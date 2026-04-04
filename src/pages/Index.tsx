@@ -1,9 +1,5 @@
-import { Shield } from "lucide-react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
-import { useState, useRef } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
 import StackingCards from "@/components/ui/stacking-card";
@@ -37,27 +33,6 @@ const addOnFeatures = [
 
 const Index = () => {
   const navigate = useNavigate();
-  const [clickCount, setClickCount] = useState(0);
-  const [showSuperAdminDialog, setShowSuperAdminDialog] = useState(false);
-  const clickTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleLogoClick = () => {
-    if (clickTimeoutRef.current) {
-      clearTimeout(clickTimeoutRef.current);
-    }
-    const newCount = clickCount + 1;
-    setClickCount(newCount);
-
-    if (newCount >= 5) {
-      setShowSuperAdminDialog(true);
-      setClickCount(0);
-      return;
-    }
-
-    clickTimeoutRef.current = setTimeout(() => {
-      setClickCount(0);
-    }, 2000);
-  };
 
   return (
     <ReactLenis root>
@@ -67,8 +42,7 @@ const Index = () => {
           <img
             src={menufyLogo}
             alt="MENUfy by Bisionn"
-            onClick={handleLogoClick}
-            className="h-8 sm:h-10 cursor-pointer select-none"
+            className="h-8 sm:h-10 select-none"
           />
         </header>
 
@@ -99,38 +73,6 @@ const Index = () => {
             POWERED BY BLEU
           </a>
         </footer>
-
-        {/* Super Admin Dialog */}
-        <Dialog open={showSuperAdminDialog} onOpenChange={setShowSuperAdminDialog}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-primary-foreground" />
-                </div>
-                Super Admin Access
-              </DialogTitle>
-              <DialogDescription>
-                Access the Super Admin dashboard to manage all stores, generate access codes, and oversee the entire platform.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-3 mt-4">
-              <Button
-                onClick={() => {
-                  setShowSuperAdminDialog(false);
-                  navigate("/super-admin/login");
-                }}
-                className="w-full"
-              >
-                <Shield className="w-4 h-4 mr-2" />
-                Continue to Super Admin Login
-              </Button>
-              <Button variant="outline" onClick={() => setShowSuperAdminDialog(false)} className="w-full">
-                Cancel
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
       </div>
     </ReactLenis>
   );

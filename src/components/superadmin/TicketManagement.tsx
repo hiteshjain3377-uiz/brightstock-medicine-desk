@@ -482,7 +482,7 @@ const TicketManagement = () => {
                   <SelectItem value="not_overdue">Not overdue</SelectItem>
                 </SelectContent>
               </Select>
-              <SoftwareFilter value={softwareFilter} onChange={setSoftwareFilter} className="w-full" />
+              
             </div>
           </CardHeader>
           <CardContent className="p-0">

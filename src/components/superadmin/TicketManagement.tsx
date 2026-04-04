@@ -101,7 +101,7 @@ const TicketManagement = () => {
       .order("created_at", { ascending: true });
 
     if (!error && data) {
-      setReplies(data as Reply[]);
+      setReplies(data as unknown as Reply[]);
     }
     setIsLoadingReplies(false);
   };

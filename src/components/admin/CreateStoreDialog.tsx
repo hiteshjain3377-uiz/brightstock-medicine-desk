@@ -41,16 +41,10 @@ const generatePassword = (): string => {
 export const CreateStoreDialog = ({
   open,
   onOpenChange,
-  branchId,
-  managerAccessId,
   title = "Create Your Store",
   description = "Register your business on MENUfy. Fill in the details below and enjoy 3 months free trial.",
   successDescription = "Save your credentials below. You'll need them to access your store dashboard.",
   onStoreCreated,
-  showSoftwareDropdown = false,
-  fixedProductSlug = null,
-  createdByLevel = null,
-  createdById = null,
 }: CreateStoreDialogProps) => {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);

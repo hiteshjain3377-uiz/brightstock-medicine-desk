@@ -174,10 +174,6 @@ export const CreateStoreDialog = ({
   };
 
   const validateForm = () => {
-    if (showSoftwareDropdown && !selectedProductSlug) {
-      toast({ title: "Please select a software", variant: "destructive" });
-      return false;
-    }
     if (!storeName.trim()) {
       toast({ title: "Store name is required", variant: "destructive" });
       return false;

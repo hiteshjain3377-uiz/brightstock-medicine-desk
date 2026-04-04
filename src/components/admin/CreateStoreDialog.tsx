@@ -205,8 +205,7 @@ export const CreateStoreDialog = ({
         second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
-        branch_id: branchId ?? null,
-        ...ownershipFields,
+        status: "active",
         status: "active",
       } as any)
       .select()

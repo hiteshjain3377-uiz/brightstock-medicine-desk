@@ -18,7 +18,7 @@ import { generateStoreAccessCode } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 
-import { formatSoftwareLabel } from "@/lib/software-label";
+
 
 interface CreateStoreDialogProps {
   open: boolean;

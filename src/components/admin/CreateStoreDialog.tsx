@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { generateStoreAccessCode, getBranchCodeFromName } from "@/lib/access-codes";
+import { generateStoreAccessCode } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 

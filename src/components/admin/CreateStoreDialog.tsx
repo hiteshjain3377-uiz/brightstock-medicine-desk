@@ -74,14 +74,6 @@ export const CreateStoreDialog = ({
   const [isRegisteringFace, setIsRegisteringFace] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   
-  // Software selection
-  const [selectedProductSlug, setSelectedProductSlug] = useState(fixedProductSlug ?? "");
-  const [softwareOptions, setSoftwareOptions] = useState<{ slug: string; name: string }[]>([]);
-
-  useEffect(() => {
-    // Software dropdown is not used in the Spoke — no connected_products table
-  }, [showSoftwareDropdown]);
-  
   // Created store credentials
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");

@@ -1,0 +1,1 @@
+ALTER TABLE public.connected_products ADD COLUMN IF NOT EXISTS dashboard_url text;

@@ -1,0 +1,1 @@
+ALTER TABLE public.connected_products ADD COLUMN IF NOT EXISTS headadmin_supabase_url text DEFAULT NULL;

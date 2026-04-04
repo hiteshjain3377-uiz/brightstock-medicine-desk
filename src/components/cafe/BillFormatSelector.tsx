@@ -1,0 +1,310 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Printer, FileText, Receipt } from "lucide-react";
+
+type BillFormat = "thermal58" | "thermal80" | "a4" | "a5";
+
+interface BillFormatSelectorProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSelectFormat: (format: BillFormat) => void;
+  defaultFormat?: BillFormat;
+}
+
+const formats: { value: BillFormat; label: string; desc: string; icon: React.ReactNode; badge?: string }[] = [
+  { value: "thermal58", label: "Thermal 58mm", desc: "Compact receipt for small thermal printers", icon: <Receipt className="w-6 h-6" />, badge: "Default" },
+  { value: "thermal80", label: "Thermal 80mm", desc: "Wider thermal receipt with more detail", icon: <Receipt className="w-6 h-6" /> },
+  { value: "a4", label: "A4 Invoice", desc: "Full-page GST tax invoice format", icon: <FileText className="w-6 h-6" /> },
+  { value: "a5", label: "A5 Half-page", desc: "Half-page bill for restaurants", icon: <FileText className="w-6 h-6" /> },
+];
+
+export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, defaultFormat = "thermal58" }: BillFormatSelectorProps) => {
+  const [selected, setSelected] = useState<BillFormat>(defaultFormat);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Printer className="w-5 h-5" />
+            Select Bill Format
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-2">
+          {formats.map(f => (
+            <button
+              key={f.value}
+              onClick={() => setSelected(f.value)}
+              className={`w-full flex items-center gap-3 p-3 rounded-lg border-2 transition-colors text-left ${
+                selected === f.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/30"
+              }`}
+            >
+              <div className={`p-2 rounded-lg ${selected === f.value ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                {f.icon}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-sm">{f.label}</span>
+                  {f.badge && <Badge variant="secondary" className="text-xs">{f.badge}</Badge>}
+                </div>
+                <p className="text-xs text-muted-foreground">{f.desc}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button onClick={() => { onSelectFormat(selected); onOpenChange(false); }}>
+            <Printer className="w-4 h-4 mr-2" />
+            Print
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Multi-format print helper
+interface PrintData {
+  store: {
+    name: string;
+    tagline?: string | null;
+    address?: string | null;
+    phone?: string | null;
+    upiId?: string | null;
+    upiName?: string | null;
+    logoUrl?: string | null;
+    gstNumber?: string | null;
+  };
+  receipt: {
+    orderNumber: string;
+    orderType: string;
+    date: Date;
+    items: { name: string; quantity: number; unitPrice: number; totalPrice: number; variant?: string }[];
+    subtotal: number;
+    gstAmount: number;
+    gstPercent: number;
+    packingCharge: number;
+    milestoneDiscount: number;
+    promoDiscount: number;
+    promoCode?: string;
+    total: number;
+    paymentMethod: string;
+    customerName?: string;
+    customerPhone?: string;
+    tableNumber?: string;
+  };
+  splitInfo?: { label: string; amount: number }[];
+}
+
+export const printInFormat = (format: BillFormat, data: PrintData) => {
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) return;
+
+  const { store, receipt, splitInfo } = data;
+  const dateStr = receipt.date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const timeStr = receipt.date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+  const upiQrUrl = store.upiId
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`upi://pay?pa=${store.upiId}&pn=${store.upiName || store.name}&am=${receipt.total.toFixed(2)}&cu=INR`)}`
+    : null;
+
+  const pageSize = format === "thermal58" ? "58mm auto"
+    : format === "thermal80" ? "80mm auto"
+    : format === "a5" ? "A5"
+    : "A4";
+
+  const bodyWidth = format === "thermal58" ? "58mm"
+    : format === "thermal80" ? "80mm"
+    : format === "a5" ? "148mm"
+    : "210mm";
+
+  const fontSize = format.startsWith("thermal") ? "10px" : "12px";
+  const fontFamily = format.startsWith("thermal") ? "'Courier New', Courier, monospace" : "'Segoe UI', Arial, sans-serif";
+  const isInvoice = format === "a4" || format === "a5";
+
+  let html = "";
+
+  if (isInvoice) {
+    // A4/A5 GST Invoice style
+    html = `
+      <div style="padding: ${format === "a4" ? "20mm" : "10mm"}; max-width: ${bodyWidth}; margin: 0 auto;">
+        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px;">
+          ${store.logoUrl ? `<img src="${store.logoUrl}" style="width:60px;height:60px;object-fit:contain;margin:0 auto 8px;display:block;" />` : ""}
+          <h1 style="margin:0;font-size:${format === "a4" ? "22px" : "18px"};font-weight:bold;">${store.name}</h1>
+          ${store.tagline ? `<p style="margin:2px 0;font-size:11px;color:#666;">${store.tagline}</p>` : ""}
+          ${store.address ? `<p style="margin:2px 0;font-size:11px;color:#666;">${store.address}</p>` : ""}
+          ${store.phone ? `<p style="margin:2px 0;font-size:11px;color:#666;">Tel: ${store.phone}</p>` : ""}
+          <p style="margin:8px 0 0;font-size:14px;font-weight:bold;letter-spacing:2px;">TAX INVOICE</p>
+        </div>
+
+        <table style="width:100%;font-size:12px;margin-bottom:15px;">
+          <tr>
+            <td><strong>Invoice #:</strong> ${receipt.orderNumber}</td>
+            <td style="text-align:right;"><strong>Date:</strong> ${dateStr} ${timeStr}</td>
+          </tr>
+          <tr>
+            <td><strong>Type:</strong> ${receipt.orderType.replace("_", " ").toUpperCase()}</td>
+            ${receipt.tableNumber ? `<td style="text-align:right;"><strong>Table:</strong> ${receipt.tableNumber}</td>` : "<td></td>"}
+          </tr>
+          ${receipt.customerName ? `<tr><td><strong>Customer:</strong> ${receipt.customerName}</td><td style="text-align:right;">${receipt.customerPhone ? `<strong>Phone:</strong> ${receipt.customerPhone}` : ""}</td></tr>` : ""}
+        </table>
+
+        <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:15px;">
+          <thead>
+            <tr style="border-bottom:2px solid #000;border-top:2px solid #000;">
+              <th style="padding:8px 4px;text-align:left;">Sr.</th>
+              <th style="padding:8px 4px;text-align:left;">Item</th>
+              <th style="padding:8px 4px;text-align:center;">Qty</th>
+              <th style="padding:8px 4px;text-align:right;">Rate</th>
+              <th style="padding:8px 4px;text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${receipt.items.map((item, i) => `
+              <tr style="border-bottom:1px solid #eee;">
+                <td style="padding:6px 4px;">${i + 1}</td>
+                <td style="padding:6px 4px;">${item.name}${item.variant ? ` (${item.variant})` : ""}</td>
+                <td style="padding:6px 4px;text-align:center;">${item.quantity}</td>
+                <td style="padding:6px 4px;text-align:right;">₹${item.unitPrice.toFixed(2)}</td>
+                <td style="padding:6px 4px;text-align:right;">₹${item.totalPrice.toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <table style="font-size:12px;min-width:200px;">
+            <tr><td style="padding:3px 12px;">Subtotal</td><td style="text-align:right;padding:3px 0;">₹${receipt.subtotal.toFixed(2)}</td></tr>
+            ${receipt.gstAmount > 0 ? `<tr><td style="padding:3px 12px;">GST (${receipt.gstPercent}%)</td><td style="text-align:right;padding:3px 0;">₹${receipt.gstAmount.toFixed(2)}</td></tr>` : ""}
+            ${receipt.packingCharge > 0 ? `<tr><td style="padding:3px 12px;">Packing</td><td style="text-align:right;padding:3px 0;">₹${receipt.packingCharge.toFixed(2)}</td></tr>` : ""}
+            ${receipt.milestoneDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Discount</td><td style="text-align:right;padding:3px 0;">-₹${receipt.milestoneDiscount.toFixed(2)}</td></tr>` : ""}
+            ${receipt.promoDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}</td><td style="text-align:right;padding:3px 0;">-₹${receipt.promoDiscount.toFixed(2)}</td></tr>` : ""}
+            <tr style="border-top:2px solid #000;font-weight:bold;font-size:14px;">
+              <td style="padding:6px 12px;">TOTAL</td>
+              <td style="text-align:right;padding:6px 0;">₹${receipt.total.toFixed(2)}</td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="margin-top:15px;text-align:center;font-size:11px;">
+          <p>Payment: <strong>${receipt.paymentMethod.toUpperCase()}</strong></p>
+          ${upiQrUrl ? `<div style="margin:10px 0;"><img src="${upiQrUrl}" style="width:100px;height:100px;margin:0 auto;display:block;" /><p style="font-size:10px;color:#666;">Scan to Pay</p></div>` : ""}
+        </div>
+
+        ${splitInfo ? `
+          <div style="margin-top:20px;border-top:1px dashed #000;padding-top:10px;">
+            <h3 style="text-align:center;font-size:13px;margin-bottom:8px;">Split Bill Summary</h3>
+            ${splitInfo.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span>${s.label}</span><strong>₹${s.amount.toFixed(2)}</strong></div>`).join("")}
+          </div>
+        ` : ""}
+
+        <div style="text-align:center;margin-top:20px;border-top:1px solid #ccc;padding-top:10px;">
+          <p style="font-size:12px;font-weight:bold;">Thank you for your visit!</p>
+          <p style="font-size:10px;color:#999;">Please come again</p>
+        </div>
+      </div>
+    `;
+  } else {
+    // Thermal receipt style
+    const width = format === "thermal58" ? "58mm" : "80mm";
+    const itemWidth = format === "thermal58" ? "40px" : "55px";
+    
+    html = `
+      <div style="width:${width};padding:2mm;font-family:${fontFamily};font-size:${fontSize};">
+        <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;">
+          ${store.logoUrl ? `<img src="${store.logoUrl}" style="width:50px;height:50px;margin:0 auto 4px;display:block;object-fit:contain;" />` : ""}
+          <div style="font-size:12px;font-weight:bold;">${store.name}</div>
+          ${store.tagline ? `<div style="font-size:8px;">${store.tagline}</div>` : ""}
+          ${store.address ? `<div style="font-size:8px;">${store.address}</div>` : ""}
+          ${store.phone ? `<div style="font-size:8px;">Tel: ${store.phone}</div>` : ""}
+        </div>
+
+        <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
+          <div style="display:flex;justify-content:space-between;"><span>Bill#:</span><span style="font-weight:bold;">${receipt.orderNumber}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Date:</span><span>${dateStr} ${timeStr}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Type:</span><span style="text-transform:uppercase;">${receipt.orderType.replace("_", " ")}</span></div>
+          ${receipt.tableNumber ? `<div style="display:flex;justify-content:space-between;"><span>Table:</span><span>${receipt.tableNumber}</span></div>` : ""}
+          ${receipt.customerName ? `<div style="display:flex;justify-content:space-between;"><span>Customer:</span><span>${receipt.customerName}</span></div>` : ""}
+        </div>
+
+        <div style="border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:4px;font-size:8px;font-weight:bold;">
+          <div style="display:flex;"><span style="flex:1;">ITEM</span><span style="width:20px;text-align:center;">QTY</span><span style="width:${itemWidth};text-align:right;">AMT</span></div>
+        </div>
+
+        <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
+          ${receipt.items.map(item => `
+            <div style="display:flex;margin-bottom:2px;">
+              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}${item.variant ? ` (${item.variant})` : ""}</span>
+              <span style="width:20px;text-align:center;">${item.quantity}</span>
+              <span style="width:${itemWidth};text-align:right;">₹${item.totalPrice.toFixed(0)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
+          <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>₹${receipt.subtotal.toFixed(2)}</span></div>
+          ${receipt.gstAmount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>GST (${receipt.gstPercent}%):</span><span>₹${receipt.gstAmount.toFixed(2)}</span></div>` : ""}
+          ${receipt.packingCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Packing:</span><span>₹${receipt.packingCharge.toFixed(2)}</span></div>` : ""}
+          ${receipt.milestoneDiscount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Discount:</span><span>-₹${receipt.milestoneDiscount.toFixed(2)}</span></div>` : ""}
+          ${receipt.promoDiscount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}:</span><span>-₹${receipt.promoDiscount.toFixed(2)}</span></div>` : ""}
+          <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:11px;border-top:1px solid #000;padding-top:2px;margin-top:2px;">
+            <span>TOTAL:</span><span>₹${receipt.total.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div style="text-align:center;font-size:9px;margin-bottom:4px;">Paid by: <strong style="text-transform:uppercase;">${receipt.paymentMethod}</strong></div>
+
+        ${upiQrUrl ? `
+          <div style="text-align:center;border-top:1px dashed #000;padding-top:4px;margin-bottom:4px;">
+            <div style="font-size:8px;margin-bottom:2px;">Scan to Pay ₹${receipt.total.toFixed(2)}</div>
+            <img src="${upiQrUrl}" style="width:80px;height:80px;margin:0 auto;display:block;" />
+          </div>
+        ` : ""}
+
+        ${splitInfo ? `
+          <div style="border-top:1px dashed #000;padding-top:4px;margin-bottom:4px;font-size:9px;">
+            <div style="text-align:center;font-weight:bold;margin-bottom:3px;">SPLIT BILL</div>
+            ${splitInfo.map(s => `<div style="display:flex;justify-content:space-between;"><span>${s.label}</span><strong>₹${s.amount.toFixed(2)}</strong></div>`).join("")}
+          </div>
+        ` : ""}
+
+        <div style="text-align:center;border-top:1px dashed #000;padding-top:4px;">
+          <div style="font-size:9px;">Thank you for your visit!</div>
+          <div style="font-size:8px;color:#666;">Please come again</div>
+        </div>
+      </div>
+    `;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Bill - ${receipt.orderNumber}</title>
+        <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          @page { size: ${pageSize}; margin: ${isInvoice ? "5mm" : "0"}; }
+          body { font-family: ${fontFamily}; font-size: ${fontSize}; background: white; color: black; }
+          @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
+        </style>
+      </head>
+      <body>${html}
+        <script>
+          window.onload = function() {
+            setTimeout(function() { window.print(); window.onafterprint = function() { window.close(); }; }, 200);
+          };
+        </script>
+      </body>
+    </html>
+  `);
+  printWindow.document.close();
+};

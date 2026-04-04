@@ -1,0 +1,112 @@
+import { useState } from "react";
+import menufyLogo from "@/assets/menufy-logo.png";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import BrandFooter from "@/components/BrandFooter";
+import { supabase } from "@/integrations/supabase/client";
+
+const HeadAdminLogin = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [accessCode, setAccessCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const { data: settings, error } = await supabase
+        .from("head_admin_settings")
+        .select("access_code, password")
+        .single();
+
+      if (error) {
+        toast({ title: "Error", description: "Could not verify credentials.", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
+
+      if (accessCode !== settings.access_code) {
+        toast({ title: "Invalid Access Code", description: "The access code is incorrect.", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
+
+      if (password !== settings.password) {
+        toast({ title: "Invalid Password", description: "The password is incorrect.", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
+
+      toast({ title: "Access Granted", description: "Redirecting to dashboard..." });
+      setTimeout(() => navigate("/head-admin/dashboard"), 500);
+    } catch {
+      toast({ title: "Error", description: "An error occurred. Please try again.", variant: "destructive" });
+    }
+    setIsLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="flex items-center justify-between px-8 py-6">
+        <Button variant="ghost" onClick={() => navigate("/")} className="gap-2">
+          <ArrowLeft className="w-4 h-4" />
+          Back
+        </Button>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center px-6">
+        <div className="w-full max-w-sm">
+          <div className="text-center mb-10">
+            <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 mx-auto mb-4" />
+            <h2 className="text-xl font-medium text-foreground mb-2">Head Admin</h2>
+            <p className="text-muted-foreground text-sm">Enter your credentials to continue</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="access-code" className="text-muted-foreground text-sm">Access Code</Label>
+              <Input
+                id="access-code"
+                type="password"
+                placeholder="••••••••••••"
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value)}
+                className="h-12 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                required
+                autoFocus
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-muted-foreground text-sm">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-12 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                required
+              />
+            </div>
+
+            <Button type="submit" variant="hero" className="w-full h-12" disabled={isLoading}>
+              {isLoading ? "Verifying..." : "Continue"}
+            </Button>
+          </form>
+        </div>
+      </main>
+
+      <BrandFooter />
+    </div>
+  );
+};
+
+export default HeadAdminLogin;

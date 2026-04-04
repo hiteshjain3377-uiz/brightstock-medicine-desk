@@ -1,0 +1,269 @@
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
+import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
+import { POSBilling } from "@/components/cafe/POSBilling";
+import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
+import { OrderNotification } from "@/components/cafe/OrderNotification";
+import { IndianRupee, Clock, ShoppingBag, ListOrdered, Lock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const EmployeeCashCounter = () => {
+  const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
+  const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
+  const { toast } = useToast();
+
+  const [storeName, setStoreName] = useState("");
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [activeTab, setActiveTab] = useState("register");
+
+  // Password gate state
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [requiresPassword, setRequiresPassword] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    if (storeId) {
+      loadStore();
+      checkCounterPassword();
+    }
+  }, [storeId, decodedCounterName]);
+
+  const loadStore = async () => {
+    const { data: store } = await supabase
+      .from("stores")
+      .select("name, logo_url")
+      .eq("id", storeId!)
+      .single();
+
+    if (!store) {
+      setNotFound(true);
+      setIsLoading(false);
+      return;
+    }
+    setStoreName(store.name);
+    setLogoUrl(store.logo_url);
+    setIsLoading(false);
+  };
+
+  const checkCounterPassword = async () => {
+    setCheckingAuth(true);
+    const { data } = await supabase
+      .from("store_counters")
+      .select("password")
+      .eq("store_id", storeId!)
+      .eq("counter_name", decodedCounterName)
+      .single();
+
+    if (data && data.password) {
+      setRequiresPassword(true);
+      // Check if already authenticated in this session
+      const sessionKey = `counter_auth_${storeId}_${decodedCounterName}`;
+      if (sessionStorage.getItem(sessionKey) === "true") {
+        setIsAuthenticated(true);
+      }
+    } else {
+      // No password set, or counter not found in store_counters — allow access
+      setIsAuthenticated(true);
+    }
+    setCheckingAuth(false);
+  };
+
+  const handlePasswordSubmit = async () => {
+    if (!passwordInput.trim()) {
+      setPasswordError("Please enter the password");
+      return;
+    }
+
+    const { data } = await supabase
+      .from("store_counters")
+      .select("password")
+      .eq("store_id", storeId!)
+      .eq("counter_name", decodedCounterName)
+      .single();
+
+    if (data && data.password === passwordInput.trim()) {
+      setIsAuthenticated(true);
+      setPasswordError("");
+      const sessionKey = `counter_auth_${storeId}_${decodedCounterName}`;
+      sessionStorage.setItem(sessionKey, "true");
+      toast({ title: "Access granted!" });
+    } else {
+      setPasswordError("Incorrect password. Please try again.");
+    }
+  };
+
+  if (isLoading || checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="max-w-md w-full">
+          <CardContent className="pt-6 text-center">
+            <p className="text-xl font-bold text-destructive">Store not found</p>
+            <p className="text-muted-foreground mt-2">This link may be invalid or expired.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Password gate
+  if (requiresPassword && !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="max-w-sm w-full">
+          <CardContent className="pt-6 space-y-6">
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <Lock className="w-8 h-8 text-primary" />
+              </div>
+              <h2 className="text-xl font-bold">{storeName}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{decodedCounterName}</p>
+              <p className="text-sm text-muted-foreground mt-3">Enter the counter password to continue</p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="grid gap-2">
+                <Label htmlFor="counter-password">Password</Label>
+                <Input
+                  id="counter-password"
+                  type="password"
+                  placeholder="Enter counter password"
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    setPasswordError("");
+                  }}
+                  onKeyDown={(e) => e.key === "Enter" && handlePasswordSubmit()}
+                  autoFocus
+                />
+                {passwordError && (
+                  <p className="text-sm text-destructive">{passwordError}</p>
+                )}
+              </div>
+              <Button className="w-full" onClick={handlePasswordSubmit}>
+                <Lock className="w-4 h-4 mr-2" />
+                Unlock Counter
+              </Button>
+            </div>
+
+            <p className="text-[10px] text-muted-foreground text-center">Powered by MENUfy</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const menuItems = [
+    { value: "register", label: "Cash Register", icon: IndianRupee },
+    { value: "pending", label: "Pending", icon: Clock },
+    { value: "pos", label: "POS Billing", icon: ShoppingBag },
+    { value: "orders", label: "Orders", icon: ListOrdered },
+  ];
+
+  return (
+    <div className="min-h-screen flex" style={{ backgroundColor: '#f5f5f5' }}>
+      {storeId && (
+        <OrderNotification
+          storeId={storeId}
+          onNavigateToOrders={() => setActiveTab("orders")}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className="w-[200px] min-w-[200px] bg-card border-r border-border flex flex-col h-screen sticky top-0">
+        <div className="p-4 border-b border-border">
+          {logoUrl && (
+            <img src={logoUrl} alt={storeName} className="w-12 h-12 rounded-lg object-cover mb-2" />
+          )}
+          <h1 className="text-base font-bold text-primary truncate">{storeName}</h1>
+          <p className="text-xs text-muted-foreground mt-0.5">{decodedCounterName}</p>
+        </div>
+
+        <nav className="flex-1 p-2 space-y-1">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.value;
+            return (
+              <button
+                key={item.value}
+                onClick={() => setActiveTab(item.value)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-3 border-t border-border flex flex-col items-center gap-1">
+          <img src="/menufy-logo.png" alt="MENUfy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <p className="text-[10px] text-muted-foreground text-center">Powered by MENUfy</p>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-auto">
+        {activeTab === "register" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Cash Register Report</h2>
+              <p className="text-sm text-muted-foreground">Daily closing and payment breakdown</p>
+            </div>
+            <CounterCashRegister storeId={storeId!} counterName={decodedCounterName} storeName={storeName} />
+          </div>
+        )}
+        {activeTab === "pending" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Pending Payments</h2>
+              <p className="text-sm text-muted-foreground">Orders awaiting payment completion</p>
+            </div>
+            <CounterPendingPayments storeId={storeId!} counterName={decodedCounterName} />
+          </div>
+        )}
+        {activeTab === "pos" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">POS Billing</h2>
+              <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+            </div>
+            <POSBilling storeId={storeId!} counterName={decodedCounterName} hideCounterSelector />
+          </div>
+        )}
+        {activeTab === "orders" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Orders</h2>
+              <p className="text-sm text-muted-foreground">Track and manage all incoming orders</p>
+            </div>
+            <CounterOrdersTab storeId={storeId!} />
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default EmployeeCashCounter;

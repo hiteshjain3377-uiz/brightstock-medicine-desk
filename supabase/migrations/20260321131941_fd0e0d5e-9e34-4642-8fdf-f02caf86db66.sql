@@ -1,0 +1,1 @@
+ALTER TABLE public.synced_stores ADD COLUMN IF NOT EXISTS store_code text;

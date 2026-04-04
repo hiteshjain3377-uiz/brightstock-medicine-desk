@@ -1,0 +1,959 @@
+import { useState, useEffect, useRef } from "react";
+import { Search, Filter, Clock, ChefHat, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
+import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
+import { printInFormat } from "./BillFormatSelector";
+
+interface Order {
+  id: string;
+  order_number: string;
+  table_id: string | null;
+  customer_name: string | null;
+  customer_phone: string | null;
+  order_type: string;
+  status: string;
+  subtotal: number;
+  tax_amount: number;
+  discount_amount: number;
+  total_amount: number;
+  payment_method: string | null;
+  payment_status: string;
+  special_instructions: string | null;
+  delivery_address: string | null;
+  created_at: string;
+  is_online_order: boolean | null;
+  online_platform: string | null;
+  cafe_tables?: { table_number: string } | null;
+}
+
+interface OrderItem {
+  id: string;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  modifiers: any;
+  special_instructions: string | null;
+  status: string;
+}
+
+interface StoreSettings {
+  name: string;
+  tagline: string | null;
+  address: string | null;
+  contact_number: string | null;
+  gst_percentage: number;
+  upi_id: string | null;
+  upi_name: string | null;
+  logo_url: string | null;
+  slug: string | null;
+  default_bill_format: string | null;
+}
+
+interface OrderManagementProps {
+  storeId: string;
+}
+
+export const OrderManagement = ({ storeId }: OrderManagementProps) => {
+  const { toast } = useToast();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [platformFilter, setPlatformFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
+  const [datePreset, setDatePreset] = useState<string>("today");
+  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(new Date()));
+  const [dateTo, setDateTo] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  // Receipt state
+  const [showReceiptDialog, setShowReceiptDialog] = useState(false);
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+  const [receiptItems, setReceiptItems] = useState<OrderItem[]>([]);
+  const receiptRef = useRef<HTMLDivElement>(null);
+
+
+  useEffect(() => {
+    fetchOrders();
+    fetchStoreSettings();
+    
+    // Realtime subscription
+    const channel = supabase
+      .channel('orders-realtime')
+      .on('postgres_changes', { 
+        event: '*', 
+        schema: 'public', 
+        table: 'orders',
+        filter: `store_id=eq.${storeId}`
+      }, () => {
+        fetchOrders();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId, dateFrom, dateTo]);
+
+  const handleDatePreset = (preset: string) => {
+    setDatePreset(preset);
+    const now = new Date();
+    switch (preset) {
+      case "today":
+        setDateFrom(startOfDay(now));
+        setDateTo(now);
+        break;
+      case "7days":
+        setDateFrom(startOfDay(subDays(now, 7)));
+        setDateTo(now);
+        break;
+      case "month":
+        setDateFrom(startOfMonth(now));
+        setDateTo(now);
+        break;
+      case "year":
+        setDateFrom(startOfYear(now));
+        setDateTo(now);
+        break;
+    }
+  };
+
+  const fetchStoreSettings = async () => {
+    const { data } = await supabase
+      .from("stores")
+      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format")
+      .eq("id", storeId)
+      .single();
+    
+    if (data) {
+      setStoreSettings({
+        name: data.name,
+        tagline: data.tagline,
+        address: data.address,
+        contact_number: data.contact_number,
+        gst_percentage: data.gst_percentage || 0,
+        upi_id: data.upi_id,
+        upi_name: data.upi_name,
+        logo_url: (data as any).logo_url,
+        slug: (data as any).slug || null,
+        default_bill_format: (data as any).default_bill_format || "thermal58",
+      });
+    }
+  };
+
+  const fetchOrders = async () => {
+    setIsLoading(true);
+    
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*, cafe_tables(table_number)")
+      .eq("store_id", storeId)
+      .gte("created_at", dateFrom.toISOString())
+      .lte("created_at", dateTo.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(500);
+    
+    if (!error && data) {
+      setOrders(data.map(o => ({
+        ...o,
+        is_online_order: o.is_online_order ?? false,
+        online_platform: o.online_platform ?? null,
+      })));
+    }
+    setIsLoading(false);
+  };
+
+  const fetchOrderItems = async (orderId: string) => {
+    const { data } = await supabase
+      .from("order_items")
+      .select("*")
+      .eq("order_id", orderId);
+    
+    return data || [];
+  };
+
+  // Handle accept button - just accept the order without payment
+  const handleAcceptOrder = async (order: Order) => {
+    const { error } = await supabase
+      .from("orders")
+      .update({ 
+        status: "accepted",
+        payment_status: "pending"
+      })
+      .eq("id", order.id);
+    
+    if (error) {
+      toast({ title: "Error accepting order", variant: "destructive" });
+      return;
+    }
+    
+    setOrders(orders.map(o => o.id === order.id ? { ...o, status: "accepted", payment_status: "pending" } : o));
+    toast({ title: "Order accepted - Payment pending" });
+  };
+
+  const updateOrderStatus = async (orderId: string, newStatus: string) => {
+    const updates: any = { status: newStatus };
+    if (newStatus === "completed") {
+      updates.completed_at = new Date().toISOString();
+    }
+
+    const { error } = await supabase
+      .from("orders")
+      .update(updates)
+      .eq("id", orderId);
+    
+    if (error) {
+      toast({ title: "Error updating order", variant: "destructive" });
+      return;
+    }
+    
+    // Update table status if order is completed and was dine-in
+    const order = orders.find(o => o.id === orderId);
+    if (newStatus === "completed" && order?.table_id) {
+      await supabase.from("cafe_tables").update({ status: "available" }).eq("id", order.table_id);
+    }
+    
+    setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+    if (selectedOrder?.id === orderId) {
+      setSelectedOrder({ ...selectedOrder, status: newStatus });
+    }
+    
+    toast({ title: `Order ${newStatus}` });
+  };
+
+  const viewOrderDetails = async (order: Order) => {
+    setSelectedOrder(order);
+    const items = await fetchOrderItems(order.id);
+    setOrderItems(items);
+  };
+
+  // Print receipt for accepted order
+  const handlePrintReceipt = async (order: Order) => {
+    const items = await fetchOrderItems(order.id);
+    setReceiptItems(items);
+    setReceiptOrder(order);
+    setShowReceiptDialog(true);
+  };
+
+  const handlePrintAndClose = () => {
+    printReceipt(receiptRef.current);
+    setTimeout(() => {
+      setShowReceiptDialog(false);
+      setReceiptOrder(null);
+      setReceiptItems([]);
+    }, 500);
+  };
+
+  const handleSkipPrint = () => {
+    setShowReceiptDialog(false);
+    setReceiptOrder(null);
+    setReceiptItems([]);
+  };
+
+
+  // Format print handler - auto-print using default format from settings
+  const handleFormatPrint = async (order: Order) => {
+    if (!storeSettings) return;
+    const items = await fetchOrderItems(order.id);
+    const format = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5") || "thermal58";
+    printInFormat(format, {
+      store: {
+        name: storeSettings.name,
+        tagline: storeSettings.tagline,
+        address: storeSettings.address,
+        phone: storeSettings.contact_number,
+        upiId: storeSettings.upi_id,
+        upiName: storeSettings.upi_name,
+        logoUrl: storeSettings.logo_url,
+      },
+      receipt: {
+        orderNumber: order.order_number,
+        orderType: order.order_type,
+        date: new Date(order.created_at),
+        items: items.map(i => ({ name: i.item_name, quantity: i.quantity, unitPrice: i.unit_price, totalPrice: i.total_price })),
+        subtotal: order.subtotal,
+        gstAmount: order.tax_amount,
+        gstPercent: storeSettings.gst_percentage,
+        packingCharge: 0,
+        milestoneDiscount: 0,
+        promoDiscount: order.discount_amount,
+        total: order.total_amount,
+        paymentMethod: order.payment_method || "cash",
+        customerName: order.customer_name || undefined,
+        customerPhone: order.customer_phone || undefined,
+        tableNumber: order.cafe_tables?.table_number,
+      },
+    });
+  };
+
+
+  const handleSendWhatsApp = async (order: Order) => {
+    if (!order.customer_phone || !storeSettings?.slug) {
+      toast({ title: "Missing customer phone or store info", variant: "destructive" });
+      return;
+    }
+
+    // Fetch order items for the bill record
+    const { data: orderItems } = await supabase
+      .from("order_items")
+      .select("item_name, quantity, total_price, variant_id")
+      .eq("order_id", order.id);
+
+    const items = orderItems?.map(item => ({
+      name: item.item_name,
+      quantity: item.quantity,
+      totalPrice: item.total_price,
+    })) || [];
+
+    // Insert bill record so the bill link works
+    await supabase.from("bill_records").insert({
+      store_id: storeId,
+      store_slug: storeSettings.slug,
+      order_number: order.order_number,
+      store_name: storeSettings.name,
+      store_address: storeSettings.address || null,
+      store_phone: storeSettings.contact_number || null,
+      logo_url: storeSettings.logo_url || null,
+      customer_name: order.customer_name || "Customer",
+      customer_phone: order.customer_phone,
+      order_total: order.total_amount,
+      subtotal: order.subtotal ?? null,
+      gst_amount: order.tax_amount ?? null,
+      packing_charge: null,
+      discount_amount: order.discount_amount ?? null,
+      payment_method: order.payment_method || null,
+      items: items.length > 0 ? JSON.parse(JSON.stringify(items)) : null,
+    });
+
+    const APP_URL = "https://trymenu.lovable.app";
+    const billUrl = `${APP_URL}/bill/${storeSettings.slug}/${order.order_number}`;
+    const phone = order.customer_phone.replace(/[^0-9]/g, "");
+    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
+    const customerName = order.customer_name || "Customer";
+    const message =
+      `🧾 *Bill from ${storeSettings.name}*\n\n` +
+      `Hi ${customerName} 💛,\n\n` +
+      `Order: #${order.order_number}\n` +
+      `Total: ₹${order.total_amount.toFixed(2)}\n` +
+      (order.payment_method ? `Payment: ${order.payment_method.toUpperCase()}\n` : "") +
+      `\n📄 View your bill here:\n${billUrl}\n\n` +
+      `✨ Thank you for visiting ${storeSettings.name}!\n` +
+      `We loved having you. Hope to see you again soon! 🌟🙏`;
+
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+  };
+
+  // Accepted statuses include all processing states
+  const acceptedStatuses = ["accepted", "preparing", "ready", "served"];
+  
+  const filteredOrders = orders.filter(order => {
+    let matchesStatus = statusFilter === "all";
+    if (statusFilter === "accepted") {
+      matchesStatus = acceptedStatuses.includes(order.status);
+    } else if (statusFilter === "completed") {
+      matchesStatus = order.status === "completed";
+    } else if (statusFilter !== "all") {
+      matchesStatus = order.status === statusFilter;
+    }
+    const matchesType = typeFilter === "all" || order.order_type === typeFilter;
+    const matchesPlatform = platformFilter === "all" || 
+      (platformFilter === "instore" && !order.is_online_order) ||
+      (platformFilter !== "instore" && order.online_platform?.toLowerCase() === platformFilter);
+    const matchesSearch = order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          order.customer_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          order.customer_phone?.includes(searchQuery);
+    return matchesStatus && matchesType && matchesPlatform && matchesSearch;
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "accepted": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
+      case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "completed": return "bg-muted text-muted-foreground border-border";
+      case "rejected": return "bg-destructive/20 text-destructive border-destructive/30";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
+  const getPaymentMethodIcon = (method: string | null) => {
+    switch (method?.toLowerCase()) {
+      case "cash": return <Wallet className="w-3 h-3" />;
+      case "upi": return <Smartphone className="w-3 h-3" />;
+      case "card": return <CreditCard className="w-3 h-3" />;
+      default: return null;
+    }
+  };
+
+  const getOrderTypeIcon = (type: string) => {
+    switch (type) {
+      case "dine_in": return <Utensils className="w-4 h-4" />;
+      case "takeaway": return <Coffee className="w-4 h-4" />;
+      case "delivery": return <Truck className="w-4 h-4" />;
+      default: return null;
+    }
+  };
+
+  const getPlatformBadge = (order: Order) => {
+    if (!order.is_online_order || !order.online_platform) {
+      return (
+        <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30">
+          <Store className="w-3 h-3 mr-1" />
+          In-Store
+        </Badge>
+      );
+    }
+    
+    const platform = order.online_platform.toLowerCase();
+    switch (platform) {
+      case "zomato":
+        return (
+          <Badge className="text-xs bg-red-500/20 text-red-500 border-red-500/30">
+            <Globe className="w-3 h-3 mr-1" />
+            Zomato
+          </Badge>
+        );
+      case "swiggy":
+        return (
+          <Badge className="text-xs bg-orange-500/20 text-orange-500 border-orange-500/30">
+            <Globe className="w-3 h-3 mr-1" />
+            Swiggy
+          </Badge>
+        );
+      default:
+        return (
+          <Badge className="text-xs bg-blue-500/20 text-blue-500 border-blue-500/30">
+            <Globe className="w-3 h-3 mr-1" />
+            {order.online_platform}
+          </Badge>
+        );
+    }
+  };
+
+  const orderCounts = {
+    all: orders.length,
+    pending: orders.filter(o => o.status === "pending").length,
+    accepted: orders.filter(o => acceptedStatuses.includes(o.status)).length,
+    rejected: orders.filter(o => o.status === "rejected").length,
+    completed: orders.filter(o => o.status === "completed").length,
+  };
+
+  // Prepare receipt data
+  const getReceiptData = () => {
+    if (!receiptOrder || !storeSettings) return null;
+    
+    return {
+      orderNumber: receiptOrder.order_number,
+      orderType: receiptOrder.order_type,
+      date: new Date(receiptOrder.created_at),
+      items: receiptItems.map(item => ({
+        name: item.item_name,
+        quantity: item.quantity,
+        unitPrice: item.unit_price,
+        totalPrice: item.total_price,
+      })),
+      subtotal: receiptOrder.subtotal,
+      gstAmount: receiptOrder.tax_amount,
+      gstPercent: storeSettings.gst_percentage,
+      packingCharge: 0,
+      milestoneDiscount: 0,
+      milestonePercent: 0,
+      promoDiscount: receiptOrder.discount_amount,
+      total: receiptOrder.total_amount,
+      paymentMethod: receiptOrder.payment_method || "cash",
+      customerName: receiptOrder.customer_name || undefined,
+      customerPhone: receiptOrder.customer_phone || undefined,
+      tableNumber: receiptOrder.cafe_tables?.table_number,
+    };
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">Order Management</h2>
+          <p className="text-muted-foreground">Track and manage all orders</p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
+            <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col gap-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input 
+            placeholder="Search by order number, customer..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <div className="flex gap-2">
+          <Select value={platformFilter} onValueChange={setPlatformFilter}>
+            <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
+              <SelectValue placeholder="Platform" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Platforms</SelectItem>
+              <SelectItem value="instore">In-Store</SelectItem>
+              <SelectItem value="zomato">Zomato</SelectItem>
+              <SelectItem value="swiggy">Swiggy</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
+              <SelectValue placeholder="Order Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="dine_in">Dine In</SelectItem>
+              <SelectItem value="takeaway">Takeaway</SelectItem>
+              <SelectItem value="delivery">Delivery</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Date Filters */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-sm font-medium text-muted-foreground">Quick:</span>
+        {[
+          { key: "today", label: "Today" },
+          { key: "7days", label: "Last 7 Days" },
+          { key: "month", label: "This Month" },
+          { key: "year", label: "This Year" },
+        ].map(p => (
+          <Button
+            key={p.key}
+            variant={datePreset === p.key ? "default" : "outline"}
+            size="sm"
+            onClick={() => handleDatePreset(p.key)}
+          >
+            {p.label}
+          </Button>
+        ))}
+        <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
+          <PopoverTrigger asChild>
+            <Button variant={datePreset === "custom" ? "default" : "outline"} size="sm" className="gap-1.5">
+              <CalendarIcon className="w-3.5 h-3.5" />
+              {datePreset === "custom"
+                ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
+                : "Custom Range"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <div className="flex flex-col sm:flex-row">
+              <div className="p-3 border-b sm:border-b-0 sm:border-r">
+                <p className="text-xs font-medium text-muted-foreground mb-2">From</p>
+                <Calendar
+                  mode="single"
+                  selected={dateFrom}
+                  onSelect={(d) => d && setDateFrom(startOfDay(d))}
+                  initialFocus
+                />
+              </div>
+              <div className="p-3">
+                <p className="text-xs font-medium text-muted-foreground mb-2">To</p>
+                <Calendar
+                  mode="single"
+                  selected={dateTo}
+                  onSelect={(d) => {
+                    if (d) {
+                      const end = new Date(d);
+                      end.setHours(23, 59, 59, 999);
+                      setDateTo(end);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            <div className="p-3 border-t flex justify-end">
+              <Button size="sm" onClick={() => {
+                setDatePreset("custom");
+                setShowDatePicker(false);
+              }}>
+                Apply
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <Tabs value={statusFilter} onValueChange={setStatusFilter}>
+        <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1">
+          <TabsTrigger value="all" className="flex-1 min-w-[70px] text-xs sm:text-sm">
+            ALL ({orderCounts.all})
+          </TabsTrigger>
+          <TabsTrigger value="pending" className="flex-1 min-w-[70px] text-xs sm:text-sm text-yellow-500">
+            PENDING ({orderCounts.pending})
+          </TabsTrigger>
+          <TabsTrigger value="accepted" className="flex-1 min-w-[70px] text-xs sm:text-sm text-green-500">
+            ACCEPTED ({orderCounts.accepted})
+          </TabsTrigger>
+          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-destructive">
+            REJECTED ({orderCounts.rejected})
+          </TabsTrigger>
+          <TabsTrigger value="completed" className="flex-1 min-w-[70px] text-xs sm:text-sm text-blue-500">
+            COMPLETED ({orderCounts.completed})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* Orders Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredOrders.length === 0 ? (
+          <div className="col-span-full text-center py-12 text-muted-foreground">
+            No orders found
+          </div>
+        ) : (
+          filteredOrders.map(order => (
+              <div 
+                key={order.id}
+                className="bg-card border border-border rounded-lg p-4 hover:border-primary/50 transition-colors"
+              >
+                {/* Order Header */}
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      {getOrderTypeIcon(order.order_type)}
+                      <span className="font-mono font-bold">{order.order_number}</span>
+                    </div>
+                    {order.cafe_tables?.table_number && (
+                      <div className="text-sm font-medium text-primary mt-1">
+                        Table {order.cafe_tables.table_number}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <Badge className={getStatusColor(order.status)}>
+                      {order.status?.toUpperCase()}
+                    </Badge>
+                    {order.payment_method && order.status === "accepted" && (
+                      <Badge variant="outline" className="text-xs flex items-center gap-1">
+                        {getPaymentMethodIcon(order.payment_method)}
+                        {order.payment_method.toUpperCase()}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                {/* Platform Badge */}
+                <div className="mb-3">
+                  {getPlatformBadge(order)}
+                </div>
+
+                {/* Customer Info */}
+                {(order.customer_name || order.customer_phone) && (
+                  <div className="text-sm text-muted-foreground mb-3">
+                    {order.customer_name && <div>{order.customer_name}</div>}
+                    {order.customer_phone && <div>{order.customer_phone}</div>}
+                  </div>
+                )}
+
+                {/* Order Details */}
+                <div className="flex justify-between items-center mb-3">
+                  <div className="text-sm text-muted-foreground flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {format(new Date(order.created_at), 'h:mm a')}
+                  </div>
+                  <div className="font-bold text-lg">₹{order.total_amount}</div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => viewOrderDetails(order)}
+                  >
+                    <Eye className="w-4 h-4 mr-1" />
+                    View
+                  </Button>
+                  {order.status === "pending" && (
+                    <>
+                      <Button 
+                        size="sm" 
+                        className="flex-1"
+                        onClick={() => handleAcceptOrder(order)}
+                      >
+                        <CheckCircle className="w-4 h-4 mr-1" />
+                        Accept
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="destructive"
+                        onClick={() => updateOrderStatus(order.id, "rejected")}
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </Button>
+                    </>
+                  )}
+                  {acceptedStatuses.includes(order.status) && (
+                    <>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleFormatPrint(order)}
+                        title="Print in different formats"
+                      >
+                        <FileText className="w-4 h-4 mr-1" />
+                        Print
+                      </Button>
+                    </>
+                  )}
+                  {acceptedStatuses.includes(order.status) && order.payment_status === "paid" && order.customer_phone && (
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="text-green-600 border-green-500/40 hover:bg-green-500/10"
+                      onClick={() => handleSendWhatsApp(order)}
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))
+        )}
+      </div>
+
+      {/* Order Details Dialog */}
+      <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>Order {selectedOrder?.order_number}</span>
+              <Badge className={getStatusColor(selectedOrder?.status || "")}>
+                {selectedOrder?.status?.toUpperCase()}
+              </Badge>
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedOrder && (
+            <div className="space-y-4">
+              {/* Platform Badge */}
+              <div>{getPlatformBadge(selectedOrder)}</div>
+
+              {/* Order Info */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Type:</span>
+                  <span className="ml-2 capitalize">{selectedOrder.order_type.replace("_", " ")}</span>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Time:</span>
+                  <span className="ml-2">{format(new Date(selectedOrder.created_at), 'h:mm a')}</span>
+                </div>
+                {selectedOrder.customer_name && (
+                  <div>
+                    <span className="text-muted-foreground">Customer:</span>
+                    <span className="ml-2">{selectedOrder.customer_name}</span>
+                  </div>
+                )}
+                {selectedOrder.customer_phone && (
+                  <div>
+                    <span className="text-muted-foreground">Phone:</span>
+                    <span className="ml-2">{selectedOrder.customer_phone}</span>
+                  </div>
+                )}
+                {selectedOrder.cafe_tables?.table_number && (
+                  <div>
+                    <span className="text-muted-foreground">Table:</span>
+                    <span className="ml-2">{selectedOrder.cafe_tables.table_number}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-muted-foreground">Payment:</span>
+                  <span className="ml-2 capitalize flex items-center gap-1 inline-flex">
+                    {getPaymentMethodIcon(selectedOrder.payment_method)}
+                    {selectedOrder.payment_method || "N/A"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Delivery Address */}
+              {selectedOrder.delivery_address && (
+                <div className="p-3 bg-muted rounded-lg">
+                  <span className="text-sm font-medium">Delivery Address:</span>
+                  <p className="text-sm text-muted-foreground">{selectedOrder.delivery_address}</p>
+                </div>
+              )}
+
+              {/* Order Items */}
+              <div>
+                <h4 className="font-medium mb-2">Items</h4>
+                <ScrollArea className="max-h-48">
+                  <div className="space-y-2">
+                    {orderItems.map(item => (
+                      <div key={item.id} className="flex justify-between items-center p-2 bg-muted/50 rounded">
+                        <div>
+                          <span className="font-medium">{item.quantity}x {item.item_name}</span>
+                          {item.special_instructions && (
+                            <p className="text-xs text-muted-foreground">{item.special_instructions}</p>
+                          )}
+                        </div>
+                        <span>₹{item.total_price}</span>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </div>
+
+              {/* Special Instructions */}
+              {selectedOrder.special_instructions && (
+                <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+                  <span className="text-sm font-medium text-yellow-500">Special Instructions:</span>
+                  <p className="text-sm">{selectedOrder.special_instructions}</p>
+                </div>
+              )}
+
+              {/* Totals */}
+              <div className="border-t pt-3 space-y-1 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span>₹{selectedOrder.subtotal}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Tax</span>
+                  <span>₹{selectedOrder.tax_amount}</span>
+                </div>
+                {selectedOrder.discount_amount > 0 && (
+                  <div className="flex justify-between text-green-500">
+                    <span>Discount</span>
+                    <span>-₹{selectedOrder.discount_amount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                  <span>Total</span>
+                  <span>₹{selectedOrder.total_amount}</span>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                {selectedOrder.status === "pending" && (
+                  <>
+                    <Button 
+                      className="flex-1"
+                      onClick={() => {
+                        handleAcceptOrder(selectedOrder);
+                        setSelectedOrder(null);
+                      }}
+                    >
+                      <CheckCircle className="w-4 h-4 mr-1" />
+                      Accept
+                    </Button>
+                    <Button 
+                      variant="destructive"
+                      onClick={() => updateOrderStatus(selectedOrder.id, "rejected")}
+                    >
+                      <XCircle className="w-4 h-4 mr-1" />
+                      Reject
+                    </Button>
+                  </>
+                )}
+                {acceptedStatuses.includes(selectedOrder.status) && (
+                  <>
+                    <Button 
+                      className="flex-1"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedOrder(null);
+                        handleFormatPrint(selectedOrder);
+                      }}
+                    >
+                      <FileText className="w-4 h-4 mr-1" />
+                      Print Bill
+                    </Button>
+                  </>
+                )}
+                {acceptedStatuses.includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (
+                  <Button 
+                    variant="outline"
+                    className="text-green-600 border-green-500/40 hover:bg-green-500/10"
+                    onClick={() => handleSendWhatsApp(selectedOrder)}
+                  >
+                    <MessageCircle className="w-4 h-4 mr-1" />
+                    WhatsApp Bill
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Print Receipt</DialogTitle>
+          </DialogHeader>
+          
+          {receiptOrder && storeSettings && getReceiptData() && (
+            <div className="max-h-[60vh] overflow-y-auto">
+              <PrintableReceipt
+                ref={receiptRef}
+                receipt={getReceiptData()!}
+                store={{
+                  name: storeSettings.name,
+                  tagline: storeSettings.tagline,
+                  address: storeSettings.address,
+                  phone: storeSettings.contact_number,
+                  upiId: storeSettings.upi_id,
+                  upiName: storeSettings.upi_name,
+                  logoUrl: storeSettings.logo_url,
+                }}
+              />
+            </div>
+          )}
+          
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={handleSkipPrint}>
+              Skip Print
+            </Button>
+            <Button onClick={handlePrintAndClose}>
+              <Printer className="w-4 h-4 mr-2" />
+              Print Receipt
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+    </div>
+  );
+};

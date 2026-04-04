@@ -1,0 +1,1 @@
+ALTER TABLE public.stores ADD COLUMN default_bill_format text DEFAULT 'thermal58';

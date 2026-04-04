@@ -1,0 +1,208 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Search, Users, Phone, ShoppingCart, IndianRupee, RefreshCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+interface Customer {
+  name: string;
+  phone: string;
+  total_orders: number;
+  total_spent: number;
+}
+
+interface CustomerManagementProps {
+  storeId: string;
+}
+
+export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    fetchCustomers();
+  }, [storeId]);
+
+  const fetchCustomers = async () => {
+    setLoading(true);
+    try {
+      // Aggregate customer data from orders
+      const { data, error } = await supabase
+        .from("orders")
+        .select("customer_name, customer_phone, total_amount, payment_status")
+        .eq("store_id", storeId)
+        .not("customer_phone", "is", null)
+        .neq("customer_phone", "");
+
+      if (error) throw error;
+
+      // Group by phone number
+      const customerMap = new Map<string, Customer>();
+      (data || []).forEach((order) => {
+        if (!order.customer_phone) return;
+        const phone = order.customer_phone;
+        const existing = customerMap.get(phone);
+        if (existing) {
+          existing.total_orders += 1;
+          existing.total_spent += order.payment_status === "paid" ? Number(order.total_amount) : 0;
+          // Use most recent name
+          if (order.customer_name) existing.name = order.customer_name;
+        } else {
+          customerMap.set(phone, {
+            name: order.customer_name || "Unknown",
+            phone,
+            total_orders: 1,
+            total_spent: order.payment_status === "paid" ? Number(order.total_amount) : 0,
+          });
+        }
+      });
+
+      const sorted = Array.from(customerMap.values()).sort((a, b) => b.total_spent - a.total_spent);
+      setCustomers(sorted);
+    } catch (error) {
+      console.error("Error fetching customers:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = customers.filter(
+    (c) =>
+      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.phone.includes(searchQuery)
+  );
+
+  const totalCustomers = customers.length;
+  const repeatCustomers = customers.filter((c) => c.total_orders > 1).length;
+  const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">Customers</h2>
+          <p className="text-muted-foreground">Customer data from orders</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={fetchCustomers}>
+          <RefreshCcw className="w-4 h-4 mr-2" />
+          Refresh
+        </Button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Users className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{totalCustomers}</p>
+                <p className="text-xs text-muted-foreground">Total Customers</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <RefreshCcw className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{repeatCustomers}</p>
+                <p className="text-xs text-muted-foreground">Repeat Customers</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <IndianRupee className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">₹{totalRevenue.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">Total Revenue</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Search by name or phone..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      {/* Table */}
+      <Card>
+        <CardContent className="p-0">
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
+              <p>No customers found</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer Name</TableHead>
+                  <TableHead>Phone Number</TableHead>
+                  <TableHead className="text-center">Orders</TableHead>
+                  <TableHead className="text-right">Total Spent</TableHead>
+                  <TableHead className="text-center">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((customer) => (
+                  <TableRow key={customer.phone}>
+                    <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <Phone className="w-3 h-3 text-muted-foreground" />
+                        +91 {customer.phone}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    <TableCell className="text-right font-medium">₹{customer.total_spent.toLocaleString()}</TableCell>
+                    <TableCell className="text-center">
+                      {customer.total_orders > 1 ? (
+                        <Badge className="bg-primary/10 text-primary border-0">Repeat</Badge>
+                      ) : (
+                        <Badge variant="secondary">New</Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

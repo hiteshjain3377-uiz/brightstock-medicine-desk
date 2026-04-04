@@ -1,0 +1,1353 @@
+import { 
+  LayoutDashboard, ShoppingCart, UtensilsCrossed, ClipboardList, 
+  ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
+  CalendarDays, BookOpen, BarChart3, Monitor, Store, ScanFace, KeyRound,
+  Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText
+} from "lucide-react";
+
+export interface SubGuide {
+  tab: string;
+  steps: string[];
+}
+
+export interface GuideSection {
+  id: string;
+  title: string;
+  icon: React.ElementType;
+  description: string;
+  subGuides: SubGuide[];
+  tips?: string[];
+}
+
+export const guideSections: GuideSection[] = [
+  {
+    id: "dashboard",
+    title: "Dashboard",
+    icon: LayoutDashboard,
+    description: "Overview of your store's performance and quick stats.",
+    subGuides: [
+      {
+        tab: "Overview",
+        steps: [
+          "Open the Dashboard tab from the sidebar — this is your home screen.",
+          "View today's total sales amount, total orders count, and average order value.",
+          "Check the 'Orders by Status' section to see Pending, Preparing, Ready, and Completed counts.",
+          "See 'Top Selling Items' to know which dishes are performing best today.",
+          "Use 'Revenue Trend' chart to compare sales across different days."
+        ]
+      },
+      {
+        tab: "Quick Actions",
+        steps: [
+          "Use the quick action buttons at the top for common tasks.",
+          "Click 'New Order' to jump directly to POS billing.",
+          "Click 'View Orders' to go to order management.",
+          "The pending order badge on the sidebar shows unread orders in real-time."
+        ]
+      }
+    ],
+    tips: [
+      "Check your dashboard first thing every day to stay updated.",
+      "The dashboard refreshes in real-time — no need to reload the page."
+    ]
+  },
+  {
+    id: "analytics",
+    title: "Analytics",
+    icon: BarChart3,
+    description: "Detailed insights and reports for your business.",
+    subGuides: [
+      {
+        tab: "Sales Reports",
+        steps: [
+          "Navigate to the Analytics tab from the sidebar.",
+          "Select a date range using the date picker at the top.",
+          "View the 'Daily Sales' chart to see revenue trends over time.",
+          "Check 'Sales by Category' to see which categories contribute most.",
+          "View 'Payment Method Breakdown' to see Cash vs UPI vs Card splits."
+        ]
+      },
+      {
+        tab: "Item Analytics",
+        steps: [
+          "Scroll down to 'Top Selling Items' section.",
+          "See quantity sold, revenue generated, and profit margins per item.",
+          "Identify slow-moving items that may need promotion or removal.",
+          "Use 'Peak Hours' chart to plan staffing and inventory."
+        ]
+      },
+      {
+        tab: "Export Data",
+        steps: [
+          "Click the 'Export' button at the top right of any report.",
+          "Choose format: PDF or Excel.",
+          "Reports are downloaded with the selected date range.",
+          "Share with your accountant or use for tax filing."
+        ]
+      }
+    ],
+    tips: [
+      "Compare week-over-week data to identify growth patterns.",
+      "Use peak hour data to optimize staff scheduling."
+    ]
+  },
+  {
+    id: "tables",
+    title: "Table Management",
+    icon: Armchair,
+    description: "Manage your restaurant tables and seating arrangement.",
+    subGuides: [
+      {
+        tab: "Add Tables",
+        steps: [
+          "Go to the Tables tab from the sidebar.",
+          "Click the 'Add Table' button.",
+          "Enter table number (e.g., T1, T2, or any custom name).",
+          "Set the seating capacity (how many people can sit).",
+          "Select a section: Indoor, Outdoor, Terrace, Private, etc.",
+          "Click 'Save' — the table now appears in your layout."
+        ]
+      },
+      {
+        tab: "Manage Status",
+        steps: [
+          "Each table shows a color-coded status badge.",
+          "Green = Available, Red = Occupied, Yellow = Reserved, Grey = Maintenance.",
+          "Click on any table card to see its current order details.",
+          "When a customer sits, the table auto-changes to 'Occupied' after order is placed.",
+          "After payment, the table automatically becomes 'Available' again."
+        ]
+      },
+      {
+        tab: "Table Layout",
+        steps: [
+          "View tables in grid view for a quick overview.",
+          "Use the 'Live Status' view for real-time floor management.",
+          "Filter tables by section to manage specific areas.",
+          "Edit or delete tables by clicking the menu icon on each card."
+        ]
+      }
+    ],
+    tips: [
+      "Use section-based organization for large restaurants with multiple floors.",
+      "Color-coded status makes it easy to spot available tables at a glance."
+    ]
+  },
+  {
+    id: "reservations",
+    title: "Reservations",
+    icon: CalendarDays,
+    description: "Handle table reservations and advance bookings.",
+    subGuides: [
+      {
+        tab: "Create Reservation",
+        steps: [
+          "Open the Reservations tab.",
+          "Click 'New Reservation' button.",
+          "Enter customer name and phone number.",
+          "Select party size (number of guests).",
+          "Pick the reservation date and time.",
+          "Choose an available table from the dropdown.",
+          "Add optional notes (e.g., birthday, allergies).",
+          "Click 'Confirm' to save the reservation."
+        ]
+      },
+      {
+        tab: "Manage Bookings",
+        steps: [
+          "View all reservations in the list — filter by date.",
+          "Each reservation shows status: Confirmed, Seated, Completed, Cancelled.",
+          "Click 'Seat' when the customer arrives to mark them seated.",
+          "Click 'Cancel' if the customer no-shows or cancels.",
+          "Past reservations are archived automatically."
+        ]
+      },
+      {
+        tab: "Customer Booking Link",
+        steps: [
+          "Share the public reservation link with customers.",
+          "Customers can view available slots and book themselves.",
+          "You receive a notification for each new booking.",
+          "Approve or adjust bookings from the Reservations tab."
+        ]
+      }
+    ],
+    tips: [
+      "Block off tables during peak hours for walk-ins.",
+      "Enable notifications so you never miss a new reservation."
+    ]
+  },
+  {
+    id: "pos",
+    title: "POS / Billing",
+    icon: ShoppingCart,
+    description: "Create orders, process payments, and generate bills.",
+    subGuides: [
+      {
+        tab: "Create Order",
+        steps: [
+          "Go to POS tab from the sidebar.",
+          "Select order type at the top: Dine-in, Takeaway, or Delivery.",
+          "For Dine-in: select the table number from the dropdown.",
+          "For Delivery: enter customer name, phone, and address.",
+          "Browse menu categories on the left panel.",
+          "Click on items to add them to the cart on the right.",
+          "Use +/- buttons to adjust quantity.",
+          "Add special instructions for any item if needed."
+        ]
+      },
+      {
+        tab: "Apply Discounts",
+        steps: [
+          "Click 'Apply Discount' in the cart section.",
+          "Choose discount type: Percentage or Fixed amount.",
+          "Or enter a promo code in the promo code field.",
+          "The discount is applied and shown in the bill summary.",
+          "You can also apply loyalty discounts for returning customers."
+        ]
+      },
+      {
+        tab: "Payment & Receipt",
+        steps: [
+          "Review the order total including taxes and discounts.",
+          "Select payment method: Cash, UPI, Card, or Split Payment.",
+          "For cash: enter amount received — change is calculated automatically.",
+          "Click 'Complete Order' to finalize.",
+          "Print the receipt or share via WhatsApp.",
+          "Choose from multiple bill formats in Settings."
+        ]
+      },
+      {
+        tab: "Modify Orders",
+        steps: [
+          "Click on an active dine-in table to view its running order.",
+          "Add more items to the existing order.",
+          "Remove or modify items before final billing."
+        ]
+      }
+    ],
+    tips: [
+      "Use the search bar to quickly find items instead of browsing categories.",
+      "Set up keyboard shortcuts for faster billing during rush hours.",
+      "Enable WhatsApp billing to send digital receipts instantly."
+    ]
+  },
+  {
+    id: "menu",
+    title: "Menu Management",
+    icon: UtensilsCrossed,
+    description: "Add, edit, and organize your complete menu.",
+    subGuides: [
+      {
+        tab: "Categories",
+        steps: [
+          "Navigate to Menu tab from the sidebar.",
+          "Click 'Add Category' to create menu sections.",
+          "Enter category name (e.g., Starters, Main Course, Beverages).",
+          "Add an optional description and image for the category.",
+          "Drag categories to reorder their display sequence.",
+          "Toggle category visibility to show/hide on digital menu."
+        ]
+      },
+      {
+        tab: "Add Items",
+        steps: [
+          "Select a category, then click 'Add Item'.",
+          "Enter item name, price, and description.",
+          "Upload a high-quality image (recommended: 500x500px).",
+          "Mark as Vegetarian or Non-Vegetarian.",
+          "Set 'Cost Price' for profit tracking.",
+          "Set preparation time for kitchen display.",
+          "Toggle availability on/off.",
+          "Mark as 'Bestseller' to highlight on the digital menu."
+        ]
+      },
+      {
+        tab: "Variants & Modifiers",
+        steps: [
+          "Open any menu item and scroll to 'Variants' section.",
+          "Add size variants: Small, Medium, Large with different prices.",
+          "Go to 'Modifiers' section for add-on options.",
+          "Add modifiers like: Extra Cheese (+₹30), No Onion (₹0).",
+          "Set modifier type: Add-on or Customization.",
+          "Toggle individual variant/modifier availability."
+        ]
+      },
+      {
+        tab: "Occasion Menus",
+        steps: [
+          "Click 'Occasion Menus' tab within Menu Management.",
+          "Create special menus for events (Diwali Special, Weekend Brunch).",
+          "Select items from your existing menu to include.",
+          "Set validity dates — menu auto-activates and deactivates.",
+          "Customize background color and icon for the occasion."
+        ]
+      }
+    ],
+    tips: [
+      "High-quality images can increase orders by up to 30%.",
+      "Keep descriptions short, appetizing, and under 2 lines.",
+      "Use bestseller tags to guide customer choices."
+    ]
+  },
+  {
+    id: "inventory",
+    title: "Inventory Management",
+    icon: Package,
+    description: "Track stock levels, manage purchases, and set alerts.",
+    subGuides: [
+      {
+        tab: "Add Stock Items",
+        steps: [
+          "Go to the Inventory tab from the sidebar.",
+          "Click 'Add Item' to create a new stock entry.",
+          "Enter item name (e.g., Tomatoes, Cooking Oil, Napkins).",
+          "Set the current quantity and unit (kg, liters, pieces, etc.).",
+          "Enter cost per unit for expense tracking.",
+          "Set a 'Low Stock Alert' threshold.",
+          "Click 'Save' to add to inventory."
+        ]
+      },
+      {
+        tab: "Update Stock",
+        steps: [
+          "Find the item in your inventory list.",
+          "Click 'Update Stock' to add or reduce quantity.",
+          "Enter the quantity change and reason (Purchase, Usage, Wastage).",
+          "The stock history is automatically recorded.",
+          "View movement logs to track all changes over time."
+        ]
+      },
+      {
+        tab: "Link to Menu",
+        steps: [
+          "Open a menu item in Menu Management.",
+          "Scroll to 'Inventory Link' section.",
+          "Select which inventory items are used in this dish.",
+          "Set the quantity consumed per order.",
+          "When an order is placed, inventory auto-deducts.",
+          "Get alerts when linked ingredients run low."
+        ]
+      },
+      {
+        tab: "Reports",
+        steps: [
+          "View the 'Stock Summary' for current levels of all items.",
+          "Check 'Low Stock Alerts' to see items that need restocking.",
+          "View 'Usage Report' to see consumption patterns.",
+          "Export inventory data for supplier orders."
+        ]
+      }
+    ],
+    tips: [
+      "Update inventory daily, ideally at opening and closing time.",
+      "Set low-stock alerts at 2-3 days worth of usage as buffer.",
+      "Link inventory to menu items for automatic deduction."
+    ]
+  },
+  {
+    id: "orders",
+    title: "Order Management",
+    icon: ClipboardList,
+    description: "View, manage, and track all incoming orders.",
+    subGuides: [
+      {
+        tab: "View Orders",
+        steps: [
+          "Open the Orders tab from the sidebar.",
+          "See all orders sorted by newest first.",
+          "Use status filter tabs: All, Pending, Preparing, Ready, Completed.",
+          "Each order card shows: order number, items, total, table/type.",
+          "Click on any order to see full details."
+        ]
+      },
+      {
+        tab: "Update Status",
+        steps: [
+          "Click on a pending order to open it.",
+          "Click 'Accept' to move it to 'Preparing' status.",
+          "When food is ready, click 'Mark Ready'.",
+          "When served/picked up, click 'Complete'.",
+          "For issues, click 'Cancel' with a reason.",
+          "Status changes reflect in real-time across all connected screens."
+        ]
+      },
+      {
+        tab: "Online Orders",
+        steps: [
+          "Online orders from QR Menu appear with a special badge.",
+          "Platform orders (Zomato, Swiggy) show the platform name.",
+          "Accept online orders quickly — customers see live status.",
+          "Handle manual platform orders using the 'Add Platform Order' button.",
+          "Delivery orders show customer address for dispatch."
+        ]
+      },
+      {
+        tab: "KOT Printing",
+        steps: [
+          "KOT (Kitchen Order Ticket) is generated for each new order.",
+          "Click 'Print KOT' on any order to send to kitchen printer.",
+          "New items added to existing orders generate a separate KOT.",
+          "KOT shows: table number, item names, quantities, special instructions.",
+          "Kitchen staff use KOT to prepare orders in sequence."
+        ]
+      }
+    ],
+    tips: [
+      "Enable order notifications to get sound alerts for new orders.",
+      "Process pending orders within 2 minutes for best customer experience.",
+      "Use the kitchen display instead of paper KOTs to save time."
+    ]
+  },
+  {
+    id: "kitchen",
+    title: "Kitchen Display",
+    icon: ChefHat,
+    description: "Real-time kitchen view for order preparation tracking.",
+    subGuides: [
+      {
+        tab: "Setup",
+        steps: [
+          "Go to Settings tab first.",
+          "Find 'Kitchen Display' toggle and enable it.",
+          "The Kitchen tab now appears in your sidebar.",
+          "Optionally, set a shared kitchen link password for staff access.",
+          "Share the kitchen link with your chef — they can access it on a tablet."
+        ]
+      },
+      {
+        tab: "Using Kitchen Display",
+        steps: [
+          "Open Kitchen tab — orders appear in card format.",
+          "Each card shows: order number, table, items, time elapsed.",
+          "New orders appear with a highlight animation.",
+          "Click 'Start Preparing' to mark an order in progress.",
+          "Click individual items to mark them done.",
+          "Click 'Ready' when all items are prepared.",
+          "Completed orders move to the 'Done' section."
+        ]
+      },
+      {
+        tab: "Shared Access",
+        steps: [
+          "Go to Settings → Shared Links section.",
+          "Copy the Kitchen Display shared link.",
+          "Set a password if you want to restrict access.",
+          "Share the link with kitchen staff.",
+          "They can open it on any device — phone, tablet, or screen.",
+          "The display updates in real-time, no login needed."
+        ]
+      }
+    ],
+    tips: [
+      "Mount a tablet or screen in the kitchen for hands-free viewing.",
+      "The display auto-refreshes — no need to manually reload.",
+      "Color-coding shows order age: green (fresh), yellow (waiting), red (delayed)."
+    ]
+  },
+  {
+    id: "customers",
+    title: "Customer Management",
+    icon: Users,
+    description: "Build customer database, track loyalty, and manage VIPs.",
+    subGuides: [
+      {
+        tab: "Customer List",
+        steps: [
+          "Enable 'Require Customer Details' in Settings first.",
+          "Go to the Customers tab from the sidebar.",
+          "View all customers with name, phone, total orders, and total spent.",
+          "Search customers by name or phone number.",
+          "Sort by most orders, highest spend, or most recent visit."
+        ]
+      },
+      {
+        tab: "Customer Details",
+        steps: [
+          "Click on any customer to see their full profile.",
+          "View complete order history with dates and amounts.",
+          "See their favorite items and ordering patterns.",
+          "Check loyalty points earned and redeemed.",
+          "Add private notes about preferences or allergies."
+        ]
+      },
+      {
+        tab: "VIP & Loyalty",
+        steps: [
+          "Mark high-value customers as VIP using the star icon.",
+          "VIP customers can get special discounts automatically.",
+          "Set up loyalty milestones in Promotions tab.",
+          "Customers earn points on every order.",
+          "Points can be redeemed for discounts on future orders."
+        ]
+      }
+    ],
+    tips: [
+      "Customer data is auto-captured when they place an order with phone number.",
+      "Use customer insights to create personalized promotions.",
+      "VIP tagging helps staff provide premium service."
+    ]
+  },
+  {
+    id: "cashregister",
+    title: "Cash Register",
+    icon: Wallet,
+    description: "Daily cash management, tracking, and reconciliation.",
+    subGuides: [
+      {
+        tab: "Open Register",
+        steps: [
+          "Go to Cash Register tab at the start of your business day.",
+          "Click 'Open Register' or it opens automatically.",
+          "Enter the opening cash balance (amount in the drawer).",
+          "Optionally enter the cashier name for accountability.",
+          "The register now starts tracking all transactions."
+        ]
+      },
+      {
+        tab: "During the Day",
+        steps: [
+          "All completed orders are auto-recorded in the register.",
+          "Cash, UPI, and Card sales are tracked separately.",
+          "Record petty cash expenses using 'Cash Out' button.",
+          "Record any extra cash-in (e.g., change from vendor).",
+          "View running totals anytime during the day."
+        ]
+      },
+      {
+        tab: "Close Register",
+        steps: [
+          "At end of day, click 'Close Register'.",
+          "Count the actual cash in the drawer.",
+          "Enter the actual cash amount.",
+          "System calculates expected vs actual — shows difference.",
+          "Add notes explaining any variance.",
+          "Click 'Close' to finalize the day's register.",
+          "View the day's complete summary report."
+        ]
+      },
+      {
+        tab: "History",
+        steps: [
+          "View past register records by date.",
+          "Each record shows opening, closing, sales breakdown, and variance.",
+          "Track trends in cash handling over time.",
+          "Export history for accounting purposes."
+        ]
+      }
+    ],
+    tips: [
+      "Always count cash at shift change, not just end of day.",
+      "Record every cash-out immediately — don't rely on memory.",
+      "Small daily variances are normal; investigate if over ₹100."
+    ]
+  },
+  {
+    id: "cashcounters",
+    title: "Cash Counters",
+    icon: Monitor,
+    description: "Manage multiple billing counters for your store.",
+    subGuides: [
+      {
+        tab: "Setup Counters",
+        steps: [
+          "Go to Settings and enable 'Cash Counters'.",
+          "Navigate to the Cash Counters tab.",
+          "Click 'Add Counter' to create a new billing counter.",
+          "Name the counter (e.g., Counter 1, Main Counter, Drive-through).",
+          "Set a password for counter access.",
+          "Share the counter login link with the cashier."
+        ]
+      },
+      {
+        tab: "Counter Operations",
+        steps: [
+          "Each counter has its own POS billing screen.",
+          "Orders placed at a counter are tagged with the counter name.",
+          "Cash register tracks sales per counter separately.",
+          "Cashiers can only see orders from their own counter.",
+          "All counters feed into the main dashboard and analytics."
+        ]
+      },
+      {
+        tab: "Counter Cash Register",
+        steps: [
+          "Each counter has its own cash register.",
+          "Cashier enters opening balance at shift start.",
+          "Sales are auto-tracked per counter throughout the day.",
+          "At shift end, enter actual cash and save the report.",
+          "Admin can view all counter reports from the main Cash Register."
+        ]
+      }
+    ],
+    tips: [
+      "Use unique passwords for each counter for security.",
+      "Review counter-wise sales daily to identify top performers.",
+      "Starter plan allows 1 counter. Upgrade to Pro for unlimited counters."
+    ]
+  },
+  {
+    id: "expenses",
+    title: "Expense Management",
+    icon: Wallet,
+    description: "Track all business expenses and vendor bills.",
+    subGuides: [
+      {
+        tab: "Add Expense",
+        steps: [
+          "Enable 'Accounting' in Settings first.",
+          "Go to the Expenses tab from the sidebar.",
+          "Click 'Add Expense' button.",
+          "Select a category: Rent, Utilities, Supplies, Salary, Maintenance, etc.",
+          "Enter description and amount.",
+          "Select the expense date and payment method.",
+          "If you have a GST bill, toggle 'Has GST Bill' and enter the GST rate.",
+          "Optionally enter vendor name and upload receipt image.",
+          "Click 'Save' to record the expense."
+        ]
+      },
+      {
+        tab: "View & Filter",
+        steps: [
+          "View all expenses in a searchable, sortable list.",
+          "Filter by category, date range, or payment method.",
+          "See monthly expense totals at the top.",
+          "Click on any expense to view details or edit.",
+          "Delete expenses that were entered by mistake."
+        ]
+      }
+    ],
+    tips: [
+      "Record expenses the same day they occur for accuracy.",
+      "Always upload receipt photos as proof for tax purposes.",
+      "Categorize properly — it directly affects your P&L report."
+    ]
+  },
+  {
+    id: "accounting",
+    title: "Financial Accounting",
+    icon: BookOpen,
+    description: "Day book, profit & loss, and GST return reports.",
+    subGuides: [
+      {
+        tab: "Day Book",
+        steps: [
+          "Enable 'Accounting' in Settings.",
+          "Go to Accounting tab → Day Book sub-tab.",
+          "See all daily transactions: income and expenses.",
+          "Filter by date to view specific day's entries.",
+          "Each entry shows: type, description, amount, and payment method.",
+          "Running balance is calculated automatically."
+        ]
+      },
+      {
+        tab: "Profit & Loss",
+        steps: [
+          "Switch to the 'P&L' sub-tab.",
+          "Select a date range for the report.",
+          "View total revenue from all sales.",
+          "View total expenses categorized by type.",
+          "Net profit/loss is calculated automatically.",
+          "Compare across months to track business growth."
+        ]
+      },
+      {
+        tab: "GST Return",
+        steps: [
+          "Switch to the 'GST Return' sub-tab.",
+          "Select the filing period (monthly/quarterly).",
+          "View total GST collected from sales.",
+          "View total GST paid on expenses (Input Tax Credit).",
+          "Net GST payable is calculated automatically.",
+          "Export the report for your CA or for filing on GST portal."
+        ]
+      }
+    ],
+    tips: [
+      "Review P&L report monthly to understand business health.",
+      "Ensure all expenses with GST bills are marked — it reduces your tax.",
+      "Export reports before the GST filing deadline."
+    ]
+  },
+  {
+    id: "promotions",
+    title: "Promotions & Offers",
+    icon: Gift,
+    description: "Create promo codes, combos, and loyalty rewards.",
+    subGuides: [
+      {
+        tab: "Promo Codes",
+        steps: [
+          "Go to the Promotions tab from the sidebar.",
+          "Click 'Create Promo Code'.",
+          "Enter a code name (e.g., WELCOME10, FLAT50).",
+          "Select discount type: Percentage Off or Fixed Amount.",
+          "Set the discount value.",
+          "Optionally set: minimum order value, maximum discount cap.",
+          "Set validity dates (start and end).",
+          "Set usage limit (how many times it can be used).",
+          "Click 'Save' — share the code with customers."
+        ]
+      },
+      {
+        tab: "Combo Deals",
+        steps: [
+          "Switch to the 'Combos' section within Promotions.",
+          "Click 'Create Combo'.",
+          "Name the combo (e.g., Family Meal, Lunch Special).",
+          "Select menu items to include in the combo.",
+          "Set combo price (should be less than individual total).",
+          "Upload a combo image and add description.",
+          "Set validity period — combo auto-activates and deactivates."
+        ]
+      },
+      {
+        tab: "Loyalty Program",
+        steps: [
+          "Switch to 'Loyalty' section within Promotions.",
+          "Set up visit-based milestones (e.g., 5th visit = 10% off).",
+          "Or set spend-based milestones (e.g., ₹5000 spent = 15% off).",
+          "Customers automatically earn progress toward milestones.",
+          "Discounts are applied automatically at POS when threshold is met.",
+          "Share the loyalty benefits page link with customers."
+        ]
+      }
+    ],
+    tips: [
+      "Limited-time codes create urgency — use 48-hour flash deals.",
+      "Combos increase average order value — bundle a drink with mains.",
+      "Loyalty programs increase customer retention by up to 40%."
+    ]
+  },
+  {
+    id: "qrcodes",
+    title: "QR Menu",
+    icon: QrCode,
+    description: "Digital menu with QR codes for contactless ordering.",
+    subGuides: [
+      {
+        tab: "Generate QR",
+        steps: [
+          "Go to the QR Menu tab from the sidebar.",
+          "Your digital menu link is shown at the top.",
+          "Click 'Generate QR Code' to create a scannable QR.",
+          "The QR code links directly to your digital menu.",
+          "Download the QR code as an image."
+        ]
+      },
+      {
+        tab: "Customize Menu",
+        steps: [
+          "Go to Settings → Menu Theme section.",
+          "Choose a theme: Default, Coffee, Elegant, Fresh, Minimal, Comic.",
+          "Customize primary color, background color, and text color.",
+          "Upload a custom logo for the menu header.",
+          "Set a tagline that appears on the menu.",
+          "Preview changes before saving."
+        ]
+      },
+      {
+        tab: "Menu Access Control",
+        steps: [
+          "In Settings, configure 'Menu Access Type'.",
+          "Choose: Open (anyone can access), Password Protected, or Geo-fenced.",
+          "For password: set a password — customers enter it to view menu.",
+          "For geo-fence: set location and radius — only nearby customers can access.",
+          "Set operating hours — menu is only visible during open time."
+        ]
+      },
+      {
+        tab: "Print & Place",
+        steps: [
+          "Download the QR code image from QR Menu tab.",
+          "Print QR codes on table tents, stickers, or standees.",
+          "Place on each table, counter, and entrance.",
+          "Customers scan → view menu → place order.",
+          "Orders appear directly in your Orders tab.",
+          "Laminate QR codes to protect from food and spills."
+        ]
+      }
+    ],
+    tips: [
+      "Test the QR code yourself on different phones before printing.",
+      "Place QR codes at eye level on tables for easy scanning.",
+      "Update your menu online — printed QR codes still work (link stays same)."
+    ]
+  },
+  {
+    id: "settings",
+    title: "Settings",
+    icon: Settings,
+    description: "Configure all store settings and preferences.",
+    subGuides: [
+      {
+        tab: "Store Details",
+        steps: [
+          "Open Settings tab from the sidebar.",
+          "Update store name, address, and contact number.",
+          "Add store email for notifications.",
+          "Upload your store logo (used on bills, menu, and QR).",
+          "Set your Google Maps location URL for customer navigation.",
+          "Set Google Review URL to encourage customer reviews."
+        ]
+      },
+      {
+        tab: "Billing Settings",
+        steps: [
+          "Set GST percentage for tax calculation.",
+          "Configure UPI payment details (UPI ID and name).",
+          "Set takeaway packing charge amount.",
+          "Choose default bill format (Compact, Detailed, Thermal).",
+          "Enable/disable WhatsApp bill sharing.",
+          "Set up WhatsApp number for sending bills."
+        ]
+      },
+      {
+        tab: "Feature Toggles",
+        steps: [
+          "Toggle 'Kitchen Display' to enable/disable kitchen view.",
+          "Toggle 'Customer Details' to require customer info on orders.",
+          "Toggle 'Cash Counters' for multi-counter billing.",
+          "Toggle 'Accounting' for expense and financial tracking.",
+          "Each toggle adds/removes the corresponding tab from sidebar."
+        ]
+      },
+      {
+        tab: "Shared Links",
+        steps: [
+          "Set passwords for shared access links.",
+          "Kitchen Link: Share with chefs for kitchen display access.",
+          "Orders Link: Share with staff for order management.",
+          "Menu Link: Share for menu editing access.",
+          "Inventory Link: Share for stock management access.",
+          "Reservation Link: Share for booking management.",
+          "Accounting Link: Share with your accountant.",
+          "Each link has its own password — change anytime."
+        ]
+      },
+      {
+        tab: "Menu Customization",
+        steps: [
+          "Select menu theme from available options.",
+          "Customize colors: primary, background, card, and text colors.",
+          "Upload a separate menu logo (different from store logo).",
+          "Set menu open and close times.",
+          "Configure WiFi network name to show on digital menu.",
+          "Preview all changes before saving."
+        ]
+      }
+    ],
+    tips: [
+      "Keep contact details updated — they appear on all bills and menus.",
+      "Set strong passwords for shared links to prevent unauthorized access.",
+      "Review settings after any major change to your business operations."
+    ]
+  },
+  {
+    id: "multistore",
+    title: "Multi-Store Management",
+    icon: Store,
+    description: "Link and manage multiple store locations from one account.",
+    subGuides: [
+      {
+        tab: "Link Stores",
+        steps: [
+          "Go to the Multi-Store tab from the sidebar.",
+          "Click 'Link Store' button.",
+          "Enter the store ID or slug of the store you want to link.",
+          "The linked store must already exist in the system.",
+          "Once linked, you can switch between stores instantly.",
+          "Both stores share a two-way link — either can switch to the other."
+        ]
+      },
+      {
+        tab: "Switch Stores",
+        steps: [
+          "Look for the store switcher dropdown in the sidebar.",
+          "Click on it to see all your linked stores.",
+          "Select a store to switch to — you'll need the access code.",
+          "Enter the access code of the target store.",
+          "You're now managing the selected store.",
+          "All tabs (Orders, Menu, etc.) now show data for the switched store."
+        ]
+      },
+      {
+        tab: "Manage Links",
+        steps: [
+          "View all linked stores in the Multi-Store tab.",
+          "See store name and linked date for each connection.",
+          "Remove a link by clicking the 'Unlink' button if needed.",
+          "Unlinking does not delete any store data — it only removes the shortcut.",
+          "You can re-link the same store anytime."
+        ]
+      }
+    ],
+    tips: [
+      "Use multi-store to manage branches, franchises, or partner outlets.",
+      "Each store keeps its own menu, orders, and settings — they are independent.",
+      "The store switcher only appears when you have linked stores."
+    ]
+  },
+  {
+    id: "change-face",
+    title: "Change Admin Face",
+    icon: ScanFace,
+    description: "Update your face recognition data for secure admin login.",
+    subGuides: [
+      {
+        tab: "Setup Face ID",
+        steps: [
+          "Go to Settings tab from the sidebar.",
+          "Scroll to the 'Security' or 'Admin Face' section.",
+          "Click 'Update Face Data' or 'Register Face'.",
+          "Allow camera access when prompted by your browser.",
+          "Position your face in the center of the camera frame.",
+          "Hold steady — the system captures your facial data.",
+          "Click 'Save' to store the new face data.",
+          "Your face is now registered for admin login."
+        ]
+      },
+      {
+        tab: "Use Face Login",
+        steps: [
+          "On the admin login page, look for the 'Face Login' option.",
+          "Click the face scan button to activate the camera.",
+          "Position your face in the frame — it matches against stored data.",
+          "If matched, you're logged in automatically without a password.",
+          "If face doesn't match, you can still login with access code and password."
+        ]
+      },
+      {
+        tab: "Troubleshooting",
+        steps: [
+          "Make sure your camera is working and browser has permission.",
+          "Use good lighting — avoid backlighting or very dark environments.",
+          "Remove sunglasses or anything that covers your face.",
+          "If recognition fails repeatedly, re-register your face in Settings.",
+          "Face login works best with a front-facing camera at eye level."
+        ]
+      }
+    ],
+    tips: [
+      "Re-register your face if you significantly change your appearance.",
+      "Face login is optional — you can always use password as backup.",
+      "For shared devices, each admin should register their own face."
+    ]
+  },
+  {
+    id: "change-password",
+    title: "Change Password",
+    icon: KeyRound,
+    description: "Update your admin password and access code for security.",
+    subGuides: [
+      {
+        tab: "Change Admin Password",
+        steps: [
+          "Go to Settings tab from the sidebar.",
+          "Scroll to the 'Security' section.",
+          "Find the 'Admin Password' field.",
+          "Enter your new password.",
+          "Click 'Save Settings' to update.",
+          "Use the new password on your next login.",
+          "Make sure to remember or securely store your new password."
+        ]
+      },
+      {
+        tab: "Change Access Code",
+        steps: [
+          "Go to Settings tab from the sidebar.",
+          "Find the 'Access Code' field in store details.",
+          "Enter a new access code.",
+          "Click 'Save Settings' to update.",
+          "Share the new access code only with authorized personnel.",
+          "The access code is used for initial store login."
+        ]
+      },
+      {
+        tab: "Forgot Password",
+        steps: [
+          "On the admin login page, click 'Forgot Password'.",
+          "Enter the email address registered with your store.",
+          "An OTP (One-Time Password) will be sent to your email.",
+          "Enter the OTP to verify your identity.",
+          "Set a new password after verification.",
+          "Login with your new password."
+        ]
+      }
+    ],
+    tips: [
+      "Change your password regularly — at least every 3 months.",
+      "Use a strong password: mix of letters, numbers, and symbols.",
+      "Never share your admin password with counter staff — use counter passwords instead.",
+      "If you suspect unauthorized access, change your password immediately."
+    ]
+  },
+  {
+    id: "menu-access-control",
+    title: "Digital Menu Access Control",
+    icon: Shield,
+    description: "Control who can access your digital menu and when.",
+    subGuides: [
+      {
+        tab: "Access Types",
+        steps: [
+          "Go to Settings → Digital Menu tab.",
+          "Find the 'Menu Access Type' section.",
+          "Choose from 3 access types:",
+          "  • Open — Anyone with the link can view your menu.",
+          "  • Password Protected — Customers must enter a password to view.",
+          "  • Location Based (Geo-fence) — Only customers near your store can access.",
+          "Click 'Save Settings' after selecting."
+        ]
+      },
+      {
+        tab: "Password Protection",
+        steps: [
+          "Select 'Password' as the access type.",
+          "Enter a menu password in the field provided.",
+          "Click 'Save Settings'.",
+          "When customers scan the QR code, they'll be asked to enter the password.",
+          "Share the password verbally or on table cards.",
+          "Change the password anytime to revoke access."
+        ]
+      },
+      {
+        tab: "Geo-fence (Location)",
+        steps: [
+          "Select 'Location' as the access type.",
+          "Set your store's latitude and longitude (or use Google Maps URL).",
+          "Set the access radius in meters (e.g., 100m, 500m).",
+          "Click 'Save Settings'.",
+          "Customers outside the radius will see a 'Not in range' message.",
+          "This prevents competitors from viewing your menu remotely."
+        ]
+      },
+      {
+        tab: "Operating Hours",
+        steps: [
+          "In Settings → Digital Menu, find 'Operating Hours'.",
+          "Set your menu open time (e.g., 9:00 AM).",
+          "Set your menu close time (e.g., 11:00 PM).",
+          "Click 'Save Settings'.",
+          "Outside these hours, customers see a 'Currently Closed' message.",
+          "Leave blank to keep the menu available 24/7."
+        ]
+      }
+    ],
+    tips: [
+      "Use geo-fencing for dine-in only restaurants to prevent menu scraping.",
+      "Password protection is great for private events or exclusive menus.",
+      "Set operating hours to avoid orders when your kitchen is closed."
+    ]
+  },
+  {
+    id: "kot-printing",
+    title: "KOT / Receipt Printing",
+    icon: Printer,
+    description: "Print Kitchen Order Tickets and customer receipts.",
+    subGuides: [
+      {
+        tab: "KOT Printing",
+        steps: [
+          "When a new order is placed, a KOT is generated.",
+          "Click 'Print KOT' on any order card.",
+          "The KOT shows: table number, items, quantities, special instructions.",
+          "If new items are added to an existing order, a separate KOT is created.",
+          "Kitchen staff use KOTs to prepare orders in sequence."
+        ]
+      },
+      {
+        tab: "Receipt Printing",
+        steps: [
+          "After completing an order, click 'Print Receipt'.",
+          "Choose your bill format: Compact, Detailed, or Thermal.",
+          "Set default format in Settings → General → Bill Format.",
+          "The receipt includes: items, taxes, discounts, payment method.",
+          "Enable browser pop-ups if the print dialog doesn't appear."
+        ]
+      },
+      {
+        tab: "Bill Formats",
+        steps: [
+          "Go to Settings → General.",
+          "Find 'Default Bill Format' dropdown.",
+          "Choose: Compact (minimal), Detailed (full breakdown), or Thermal (80mm printer).",
+          "Preview each format before selecting.",
+          "Click 'Save Settings'.",
+          "All future receipts use the selected format."
+        ]
+      }
+    ],
+    tips: [
+      "Use thermal format for 80mm receipt printers.",
+      "Compact format saves paper for takeaway orders.",
+      "KOTs only print new/modified items — no duplicates."
+    ]
+  },
+  {
+    id: "online-platform-orders",
+    title: "Online Platform Orders",
+    icon: Truck,
+    description: "Manage orders from Zomato, Swiggy, and other platforms.",
+    subGuides: [
+      {
+        tab: "Add Platform Order",
+        steps: [
+          "Go to POS or Orders tab.",
+          "Click 'Add Platform Order' button.",
+          "Select the platform: Zomato, Swiggy, or Other.",
+          "Enter the platform order number.",
+          "Add items from your menu to the order.",
+          "Enter customer details if available.",
+          "Click 'Place Order' — it appears in your order queue.",
+          "The order is tagged with the platform name for tracking."
+        ]
+      },
+      {
+        tab: "Platform Setup",
+        steps: [
+          "Go to Settings → General.",
+          "Find the 'Platform Integration' section.",
+          "Enter API keys for Zomato or Swiggy if available.",
+          "For custom platforms, enter the platform name.",
+          "Platform orders appear with a special badge in Orders tab."
+        ]
+      }
+    ],
+    tips: [
+      "Track platform commission by comparing platform orders vs direct orders in Analytics.",
+      "Use the manual entry for platforms without API integration.",
+      "Platform orders are included in all sales reports and analytics."
+    ]
+  },
+  {
+    id: "order-notifications",
+    title: "Order Notifications",
+    icon: Bell,
+    description: "Get sound and visual alerts for new orders.",
+    subGuides: [
+      {
+        tab: "Enable Notifications",
+        steps: [
+          "New order notifications are enabled by default.",
+          "A sound plays when a new order is placed from the digital menu.",
+          "The sidebar shows a badge count for pending orders.",
+          "Visual alerts appear on the dashboard for active orders.",
+          "Make sure your device volume is turned up to hear alerts."
+        ]
+      },
+      {
+        tab: "Email Notifications",
+        steps: [
+          "Email notifications are sent for important events.",
+          "New online orders trigger an email to the store email.",
+          "Subscription expiry warnings are sent via email.",
+          "Support ticket updates are notified via email.",
+          "Ensure your store email is correct in Settings → General."
+        ]
+      }
+    ],
+    tips: [
+      "Keep a dedicated device with the dashboard open during business hours.",
+      "The kitchen display also shows new order alerts in real-time."
+    ]
+  },
+  {
+    id: "whatsapp-billing",
+    title: "WhatsApp Billing",
+    icon: Smartphone,
+    description: "Send digital bills to customers via WhatsApp.",
+    subGuides: [
+      {
+        tab: "Setup",
+        steps: [
+          "Go to Settings → Modules tab.",
+          "Enable 'WhatsApp Billing' toggle.",
+          "Go to Settings → General.",
+          "Enter your business WhatsApp number.",
+          "Click 'Save Settings'."
+        ]
+      },
+      {
+        tab: "Send Bills",
+        steps: [
+          "Complete an order in POS.",
+          "On the bill/receipt screen, click 'Send via WhatsApp'.",
+          "The bill is formatted as a clean text message.",
+          "WhatsApp opens with the customer's number pre-filled.",
+          "Click send — the customer receives their digital receipt.",
+          "Works with both personal and business WhatsApp."
+        ]
+      }
+    ],
+    tips: [
+      "Digital bills reduce paper waste and customers love them.",
+      "Make sure the customer phone number is entered during billing.",
+      "WhatsApp billing works on both mobile and desktop."
+    ]
+  },
+  {
+    id: "payment-methods",
+    title: "Payment Methods",
+    icon: CreditCard,
+    description: "Accept Cash, UPI, Card, and split payments.",
+    subGuides: [
+      {
+        tab: "Available Methods",
+        steps: [
+          "During POS billing, choose payment method before completing order.",
+          "Available methods: Cash, UPI, Card, Online.",
+          "For Cash: enter amount received — change is calculated automatically.",
+          "For UPI: customer scans your UPI QR code displayed on screen.",
+          "For Card: process on your card machine and mark as Card payment.",
+          "For Online: used for pre-paid online orders."
+        ]
+      },
+      {
+        tab: "Split Payment",
+        steps: [
+          "Click 'Split Payment' during checkout.",
+          "Divide the bill across multiple payment methods.",
+          "Example: ₹500 by Cash + ₹300 by UPI.",
+          "Enter amount for each method.",
+          "Total must match the order amount.",
+          "Each method is recorded separately in reports."
+        ]
+      },
+      {
+        tab: "UPI Setup",
+        steps: [
+          "Go to Settings → General.",
+          "Enter your UPI ID (e.g., store@upi).",
+          "Enter UPI display name.",
+          "Save — your UPI QR code is auto-generated.",
+          "The QR code appears during UPI payment in POS.",
+          "Customers scan to pay directly to your account."
+        ]
+      }
+    ],
+    tips: [
+      "UPI payments are instant — verify before completing the order.",
+      "Cash register tracks each payment method separately.",
+      "Split payments are great for group dining."
+    ]
+  },
+  {
+    id: "bill-sharing",
+    title: "Bill View & Sharing",
+    icon: FileText,
+    description: "Share bills via link, WhatsApp, or print.",
+    subGuides: [
+      {
+        tab: "Bill Link",
+        steps: [
+          "After completing an order, a unique bill link is generated.",
+          "The link shows the complete bill with store logo, items, and totals.",
+          "Share the link via WhatsApp, SMS, or email.",
+          "Customers can view and download their bill anytime.",
+          "Bill links don't expire — they're permanent records."
+        ]
+      },
+      {
+        tab: "Print Bill",
+        steps: [
+          "Click 'Print' on any completed order.",
+          "Choose your preferred bill format.",
+          "The bill opens in a print-ready format.",
+          "Use Ctrl+P (or Cmd+P) to send to printer.",
+          "Works with regular printers and thermal receipt printers."
+        ]
+      }
+    ],
+    tips: [
+      "Encourage customers to use digital bills to save paper.",
+      "Bill links are great for expense claims and corporate billing."
+    ]
+  },
+  {
+    id: "subscription",
+    title: "Subscription & Plans",
+    icon: CreditCard,
+    description: "Understand plan tiers, features, pricing, and renewal.",
+    subGuides: [
+      {
+        tab: "Plan Overview",
+        steps: [
+          "MENUfy offers two subscription tiers: Starter and Pro.",
+          "Starter includes all core POS features needed to run your store.",
+          "Pro includes everything in Starter PLUS advanced features like Tables, KDS, CRM, Accounting, and more.",
+          "Each tier is available in 3-month, 6-month, and 12-month durations.",
+          "Longer durations offer better per-month pricing and savings.",
+          "We recommend the Pro 12-month plan for the best value and full feature access."
+        ]
+      },
+      {
+        tab: "Starter Features",
+        steps: [
+          "POS Billing — Full point-of-sale with cart, discounts, and receipts.",
+          "Order Management — Track orders from pending to completed.",
+          "Scan & QR Order — Let customers scan and order digitally.",
+          "Digital QR Menu (1 Theme) — One beautiful digital menu theme.",
+          "Easy GST Billing — Auto GST calculation on all bills.",
+          "Analytics Dashboard — Sales, revenue, and item performance.",
+          "Inventory Management — Stock tracking with auto-deduction.",
+          "Store Assistant (AI) — This chatbot to help you anytime.",
+          "Multi-Store Management — Link and manage multiple stores.",
+          "Promo Codes & Discounts — Create offers and loyalty rewards.",
+          "Cash Register (1 Counter) — Daily cash reconciliation.",
+          "Offline Mode — Keep billing even without internet.",
+          "Combo & Occasion Menus — Special menus and meal deals.",
+          "Item Variants & Modifiers — Sizes, add-ons, and customizations.",
+          "Menu Scheduling — Set open/close times for your digital menu.",
+          "Priority Support — Get help via support tickets."
+        ]
+      },
+      {
+        tab: "Pro Features",
+        steps: [
+          "E-Invoice Sharing — Send digital invoices to customers.",
+          "WhatsApp Bill Sharing — One-tap bill sharing via WhatsApp.",
+          "Table Management — Add tables, sections, and track live status.",
+          "Reservations System — Let customers book tables in advance.",
+          "Kitchen Display (KDS) — Real-time order display for kitchen staff.",
+          "CRM + Loyalty Programs — Customer profiles, VIP tagging, and loyalty points.",
+          "Expense Tracking & Categories — Log all business expenses with receipts.",
+          "Financial Accounting — Daybook, P&L, and GST return reports.",
+          "Multiple Cash Counters — Run multiple billing points simultaneously.",
+          "Counter Analytics — Performance tracking per counter.",
+          "Multiple Digital Menu Themes — 6 beautiful themes to choose from.",
+          "Menu Geo-Fencing & WiFi Lock — Restrict menu access by location or password.",
+          "Advanced Customer Insights — Spending patterns and order history.",
+          "Vendor & Receipt Management — Track vendor bills and upload receipts."
+        ]
+      },
+      {
+        tab: "Check Status",
+        steps: [
+          "Your current plan and expiry date are shown on the Dashboard under 'Subscription Status'.",
+          "You can also ask the MENUfy Assistant: 'What is my current plan?'",
+          "If your plan is expiring within 28 days, you'll see a warning badge.",
+          "If expired, your store will be frozen and you'll be redirected to the subscription page.",
+          "All your data is preserved even when frozen — nothing is deleted."
+        ]
+      },
+      {
+        tab: "Renew / Upgrade",
+        steps: [
+          "Go to the Subscription page from the dashboard or sidebar.",
+          "Choose your desired plan tier (Starter or Pro) and duration.",
+          "Make payment via UPI and enter the UPI Transaction ID.",
+          "Your subscription activates after payment verification.",
+          "To upgrade from Starter to Pro, simply purchase a Pro plan — it replaces your current plan.",
+          "We recommend the Pro 12-month plan for maximum savings and all features unlocked."
+        ]
+      }
+    ],
+    tips: [
+      "The Pro 12-month plan offers the best per-month rate and unlocks every feature.",
+      "Renew at least a week before expiry to avoid any service interruption.",
+      "Free trial includes 3 months of Starter features to get you started.",
+      "You can upgrade from Starter to Pro anytime without losing data."
+    ]
+  }
+];

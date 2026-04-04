@@ -1,0 +1,69 @@
+import { supabase } from "@/integrations/supabase/client";
+
+interface BillData {
+  storeName: string;
+  storeSlug: string;
+  customerName: string;
+  customerPhone: string;
+  orderNumber: string;
+  orderTotal: number;
+  paymentMethod?: string;
+  items?: { name: string; quantity: number; totalPrice: number; variant?: string }[];
+  logoUrl?: string | null;
+  storeAddress?: string | null;
+  storePhone?: string | null;
+  gstAmount?: number;
+  packingCharge?: number;
+  discountAmount?: number;
+  subtotal?: number;
+  storeId?: string;
+}
+
+const APP_URL = "https://trymenu.lovable.app";
+
+export async function generateBillPdfAndSendWhatsApp(data: BillData) {
+  const {
+    storeName, storeSlug, customerName, customerPhone, orderNumber, orderTotal,
+    paymentMethod, items, logoUrl, storeAddress, storePhone,
+    gstAmount, packingCharge, discountAmount, subtotal, storeId
+  } = data;
+
+  // Save bill record to database
+  await supabase.from("bill_records").insert({
+    store_id: storeId || storeSlug,
+    store_slug: storeSlug,
+    order_number: orderNumber,
+    store_name: storeName,
+    store_address: storeAddress || null,
+    store_phone: storePhone || null,
+    logo_url: logoUrl || null,
+    customer_name: customerName,
+    customer_phone: customerPhone,
+    order_total: orderTotal,
+    subtotal: subtotal ?? null,
+    gst_amount: gstAmount ?? null,
+    packing_charge: packingCharge ?? null,
+    discount_amount: discountAmount ?? null,
+    payment_method: paymentMethod || null,
+    items: items ? JSON.parse(JSON.stringify(items)) : null,
+  });
+
+  // Build the public bill URL
+  const billUrl = `${APP_URL}/bill/${storeSlug}/${orderNumber}`;
+
+  const phone = customerPhone.replace(/[^0-9]/g, "");
+  const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
+
+  const message =
+    `🧾 *Bill from ${storeName}*\n\n` +
+    `Hi ${customerName} 💛,\n\n` +
+    `Order: #${orderNumber}\n` +
+    `Total: ₹${orderTotal.toFixed(2)}\n` +
+    (paymentMethod ? `Payment: ${paymentMethod.toUpperCase()}\n` : "") +
+    `\n📄 View your bill here:\n${billUrl}\n\n` +
+    `✨ Thank you for visiting ${storeName}!\n` +
+    `We loved having you. Hope to see you again soon! 🌟🙏`;
+
+  // Open WhatsApp desktop app directly to the customer's number with the bill link
+  window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+}

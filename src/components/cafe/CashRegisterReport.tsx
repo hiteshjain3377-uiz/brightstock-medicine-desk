@@ -1,0 +1,1278 @@
+import { useState, useEffect, useRef } from "react";
+import { 
+  IndianRupee, Wallet, CreditCard, Smartphone, FileText, 
+  Calendar, Printer, Download, RefreshCw, Clock, Save, AlertTriangle, MessageCircle,
+  Plus, Users, Trash2, Share2, Copy, ExternalLink, Receipt, Lock, Eye, EyeOff, Crown, TrendingUp
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { format, subDays } from "date-fns";
+import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { CashHistoryReport } from "./CashHistoryReport";
+import { CounterAnalytics } from "./CounterAnalytics";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+interface CashRegisterReportProps {
+  storeId: string;
+  onOpenPOSForCounter?: (counterName: string) => void;
+  defaultTab?: string;
+  hideTabs?: string[];
+  isPro?: boolean;
+}
+
+interface DailySummary {
+  totalSales: number;
+  totalOrders: number;
+  cashSales: number;
+  upiSales: number;
+  cardSales: number;
+  otherSales: number;
+  cashOrderCount: number;
+  upiOrderCount: number;
+  cardOrderCount: number;
+  dineInSales: number;
+  takeawaySales: number;
+  deliverySales: number;
+  taxCollected: number;
+  discountsGiven: number;
+}
+
+interface CounterSummary {
+  totalSales: number;
+  totalOrders: number;
+  cashSales: number;
+  upiSales: number;
+  cardSales: number;
+  cashOrderCount: number;
+  upiOrderCount: number;
+  cardOrderCount: number;
+}
+
+interface PendingOrder {
+  id: string;
+  order_number: string;
+  customer_name: string | null;
+  customer_phone: string | null;
+  total_amount: number;
+  created_at: string;
+  order_type: string;
+}
+
+interface StoreInfo {
+  name: string;
+  address: string | null;
+  slug: string | null;
+  whatsapp_bill_enabled: boolean;
+  logo_url: string | null;
+  contact_number: string | null;
+}
+
+interface CounterData {
+  counter_name: string;
+  cashier_name: string;
+  opening_balance: number;
+  actual_cash: string;
+  id?: string;
+  closed_at?: string | null;
+}
+
+export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs = [], isPro = false }: CashRegisterReportProps) => {
+  const { toast } = useToast();
+  const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [summary, setSummary] = useState<DailySummary | null>(null);
+  const [storeInfo, setStoreInfo] = useState<StoreInfo | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
+  const [processingPayment, setProcessingPayment] = useState<string | null>(null);
+  const [paidOrders, setPaidOrders] = useState<Map<string, { order: PendingOrder; paymentMethod: string }>>(new Map());
+  const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const reportRef = useRef<HTMLDivElement>(null);
+
+  // Multi-counter state
+  const [counters, setCounters] = useState<CounterData[]>([
+    { counter_name: "Counter 1", cashier_name: "", opening_balance: 0, actual_cash: "" }
+  ]);
+  const [activeCounter, setActiveCounter] = useState("Counter 1");
+  const [showAddCounter, setShowAddCounter] = useState(false);
+  const [newCounterName, setNewCounterName] = useState("");
+  const [newCashierName, setNewCashierName] = useState("");
+  const [newCounterPassword, setNewCounterPassword] = useState("");
+  const [activeTab, setActiveTab] = useState(defaultTab || "register");
+
+  useEffect(() => {
+    if (defaultTab) setActiveTab(defaultTab);
+  }, [defaultTab]);
+  const [counterSummaries, setCounterSummaries] = useState<Map<string, CounterSummary>>(new Map());
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [counterToDelete, setCounterToDelete] = useState<string | null>(null);
+
+  // Store counters (persistent config from store_counters table)
+  const [storeCounters, setStoreCounters] = useState<any[]>([]);
+  const [showEditCounter, setShowEditCounter] = useState(false);
+  const [editingCounter, setEditingCounter] = useState<any>(null);
+  const [editCounterPassword, setEditCounterPassword] = useState("");
+  const [editCounterCashier, setEditCounterCashier] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(false);
+
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+
+  useEffect(() => {
+    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+  }, [storeId]);
+
+  useEffect(() => {
+    fetchReport();
+    fetchStoreInfo();
+    fetchPendingOrders();
+    fetchExistingCounters();
+    fetchStoreCounters();
+  }, [selectedDate, storeId, storeHours]);
+
+  const fetchExistingCounters = async () => {
+    const { data } = await supabase
+      .from("cash_register")
+      .select("id, counter_name, cashier_name, opening_balance, actual_cash, closed_at")
+      .eq("store_id", storeId)
+      .eq("date", selectedDate)
+      .order("counter_name");
+
+    if (data && data.length > 0) {
+      const loadedCounters: CounterData[] = data.map(d => ({
+        counter_name: (d as any).counter_name || "Counter 1",
+        cashier_name: (d as any).cashier_name || "",
+        opening_balance: d.opening_balance || 0,
+        actual_cash: d.actual_cash?.toString() || "",
+        id: d.id,
+        closed_at: d.closed_at,
+      }));
+      setCounters(loadedCounters);
+      setActiveCounter(loadedCounters[0].counter_name);
+    } else {
+      setCounters([{ counter_name: "Counter 1", cashier_name: "", opening_balance: 0, actual_cash: "" }]);
+      setActiveCounter("Counter 1");
+    }
+  };
+
+  const fetchStoreInfo = async () => {
+    const { data } = await supabase
+      .from("stores")
+      .select("name, address, slug, whatsapp_bill_enabled, logo_url, contact_number")
+      .eq("id", storeId)
+      .single();
+    
+    if (data) {
+      setStoreInfo({
+        name: data.name,
+        address: data.address,
+        slug: (data as any).slug || null,
+        whatsapp_bill_enabled: (data as any).whatsapp_bill_enabled || false,
+        logo_url: (data as any).logo_url || null,
+        contact_number: data.contact_number || null,
+      });
+    }
+  };
+
+  const fetchPendingOrders = async () => {
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { data: orders } = await supabase
+      .from("orders")
+      .select("id, order_number, customer_name, customer_phone, total_amount, created_at, order_type")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .neq("payment_status", "paid")
+      .order("created_at", { ascending: false });
+    
+    if (orders) {
+      setPendingOrders(orders);
+    }
+  };
+
+  const fetchReport = async () => {
+    setIsLoading(true);
+    
+    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { data: orders, error } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart2)
+      .lt("created_at", bdEnd2)
+      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .eq("payment_status", "paid");
+
+    if (error) {
+      toast({ title: "Error fetching report", variant: "destructive" });
+      setIsLoading(false);
+      return;
+    }
+
+    const calcSummary: DailySummary = {
+      totalSales: 0, totalOrders: orders?.length || 0,
+      cashSales: 0, upiSales: 0, cardSales: 0, otherSales: 0,
+      cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0,
+      dineInSales: 0, takeawaySales: 0, deliverySales: 0,
+      taxCollected: 0, discountsGiven: 0,
+    };
+
+    const perCounter = new Map<string, CounterSummary>();
+
+    orders?.forEach(order => {
+      const amount = order.total_amount || 0;
+      calcSummary.totalSales += amount;
+      calcSummary.taxCollected += order.tax_amount || 0;
+      calcSummary.discountsGiven += order.discount_amount || 0;
+
+      switch (order.payment_method?.toLowerCase()) {
+        case "cash": calcSummary.cashSales += amount; calcSummary.cashOrderCount++; break;
+        case "upi": calcSummary.upiSales += amount; calcSummary.upiOrderCount++; break;
+        case "card": calcSummary.cardSales += amount; calcSummary.cardOrderCount++; break;
+        default: calcSummary.otherSales += amount;
+      }
+
+      switch (order.order_type) {
+        case "dine_in": calcSummary.dineInSales += amount; break;
+        case "takeaway": calcSummary.takeawaySales += amount; break;
+        case "delivery": calcSummary.deliverySales += amount; break;
+      }
+
+      // Per-counter tracking
+      const cn = (order as any).counter_name || "Unassigned";
+      if (!perCounter.has(cn)) {
+        perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 });
+      }
+      const cs = perCounter.get(cn)!;
+      cs.totalSales += amount;
+      cs.totalOrders++;
+      switch (order.payment_method?.toLowerCase()) {
+        case "cash": cs.cashSales += amount; cs.cashOrderCount++; break;
+        case "upi": cs.upiSales += amount; cs.upiOrderCount++; break;
+        case "card": cs.cardSales += amount; cs.cardOrderCount++; break;
+      }
+    });
+
+    setSummary(calcSummary);
+    setCounterSummaries(perCounter);
+    setIsLoading(false);
+  };
+
+  const markAsPaid = async (orderId: string, paymentMethod: string) => {
+    setProcessingPayment(orderId);
+    
+    const { data: orderData } = await supabase
+      .from("orders")
+      .select("table_id")
+      .eq("id", orderId)
+      .single();
+    
+    const { error } = await supabase
+      .from("orders")
+      .update({ payment_status: "paid", payment_method: paymentMethod })
+      .eq("id", orderId);
+    
+    if (error) {
+      toast({ title: "Error updating payment", variant: "destructive" });
+      setProcessingPayment(null);
+      return;
+    }
+    
+    if (orderData?.table_id) {
+      await supabase.from("cafe_tables").update({ status: "available" }).eq("id", orderData.table_id);
+    }
+    
+    const paidOrder = pendingOrders.find(o => o.id === orderId);
+    if (paidOrder) {
+      setPaidOrders(prev => {
+        const next = new Map(prev);
+        next.set(orderId, { order: paidOrder, paymentMethod });
+        return next;
+      });
+    }
+    
+    toast({ title: `Payment marked as ${paymentMethod.toUpperCase()}` });
+    setProcessingPayment(null);
+    fetchReport();
+    fetchPendingOrders();
+  };
+
+  const handleSendWhatsApp = async (order: PendingOrder, paymentMethod: string) => {
+    if (!order.customer_phone || !storeInfo?.slug) {
+      toast({ title: "Missing customer phone or store info", variant: "destructive" });
+      return;
+    }
+
+    const { data: fetchedItems } = await supabase
+      .from("order_items")
+      .select("item_name, quantity, total_price")
+      .eq("order_id", order.id);
+
+    const items = fetchedItems?.map(item => ({
+      name: item.item_name, quantity: item.quantity, totalPrice: item.total_price,
+    })) || [];
+
+    const { data: fullOrder } = await supabase
+      .from("orders")
+      .select("subtotal, tax_amount, discount_amount")
+      .eq("id", order.id)
+      .single();
+
+    await supabase.from("bill_records").insert({
+      store_id: storeId, store_slug: storeInfo.slug,
+      order_number: order.order_number, store_name: storeInfo.name,
+      store_address: storeInfo.address || null, store_phone: storeInfo.contact_number || null,
+      logo_url: storeInfo.logo_url || null, customer_name: order.customer_name || "Customer",
+      customer_phone: order.customer_phone, order_total: order.total_amount,
+      subtotal: fullOrder?.subtotal ?? null, gst_amount: fullOrder?.tax_amount ?? null,
+      packing_charge: null, discount_amount: fullOrder?.discount_amount ?? null,
+      payment_method: paymentMethod || null,
+      items: items.length > 0 ? JSON.parse(JSON.stringify(items)) : null,
+    });
+
+    const APP_URL = "https://trymenu.lovable.app";
+    const billUrl = `${APP_URL}/bill/${storeInfo.slug}/${order.order_number}`;
+    const phone = order.customer_phone.replace(/[^0-9]/g, "");
+    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
+    const message =
+      `🧾 *Bill from ${storeInfo.name}*\n\nHi ${order.customer_name || "Customer"} 💛,\n\nOrder: #${order.order_number}\nTotal: ₹${order.total_amount.toFixed(2)}\nPayment: ${paymentMethod.toUpperCase()}\n\n📄 View your bill here:\n${billUrl}\n\n✨ Thank you for visiting ${storeInfo.name}!\nWe loved having you. Hope to see you again soon! 🌟🙏`;
+
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+    
+    setPaidOrders(prev => {
+      const next = new Map(prev);
+      next.delete(order.id);
+      return next;
+    });
+  };
+
+  // Store counters management (persistent config)
+  const fetchStoreCounters = async () => {
+    const { data } = await supabase
+      .from("store_counters")
+      .select("*")
+      .eq("store_id", storeId)
+      .order("created_at");
+    if (data) setStoreCounters(data);
+  };
+
+  const STARTER_COUNTER_LIMIT = 1;
+
+  const addCounter = async () => {
+    // Check starter plan limit
+    if (!isPro && storeCounters.length >= STARTER_COUNTER_LIMIT) {
+      toast({ 
+        title: "Upgrade Required", 
+        description: "Starter plan allows only 1 counter. Upgrade to Pro to add more counters.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+    if (!newCounterName.trim()) {
+      toast({ title: "Please enter a counter name", variant: "destructive" });
+      return;
+    }
+    if (storeCounters.find((c: any) => c.counter_name === newCounterName.trim())) {
+      toast({ title: "Counter name already exists", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from("store_counters").insert({
+      store_id: storeId,
+      counter_name: newCounterName.trim(),
+      cashier_name: newCashierName.trim() || null,
+      password: newCounterPassword.trim() || null,
+    });
+    if (error) {
+      toast({ title: "Error adding counter", variant: "destructive" });
+      return;
+    }
+    // Also add to local counters for cash register
+    const newCounter: CounterData = {
+      counter_name: newCounterName.trim(),
+      cashier_name: newCashierName.trim(),
+      opening_balance: 0,
+      actual_cash: "",
+    };
+    setCounters(prev => [...prev, newCounter]);
+    setActiveCounter(newCounter.counter_name);
+    setShowAddCounter(false);
+    setNewCounterName("");
+    setNewCashierName("");
+    setNewCounterPassword("");
+    toast({ title: `${newCounter.counter_name} added` });
+    fetchStoreCounters();
+  };
+
+  const updateStoreCounter = async () => {
+    if (!editingCounter) return;
+    const { error } = await supabase
+      .from("store_counters")
+      .update({
+        cashier_name: editCounterCashier.trim() || null,
+        password: editCounterPassword.trim() || null,
+      })
+      .eq("id", editingCounter.id);
+    if (error) {
+      toast({ title: "Error updating counter", variant: "destructive" });
+      return;
+    }
+    toast({ title: `${editingCounter.counter_name} updated` });
+    setShowEditCounter(false);
+    setEditingCounter(null);
+    fetchStoreCounters();
+  };
+
+  const confirmRemoveCounter = (counterName: string) => {
+    if (counters.length <= 1) {
+      toast({ title: "You need at least one counter", variant: "destructive" });
+      return;
+    }
+    setCounterToDelete(counterName);
+    setShowDeleteConfirmation(true);
+  };
+
+  const removeCounter = async () => {
+    if (!counterToDelete) return;
+    // Delete from store_counters table
+    await supabase
+      .from("store_counters")
+      .delete()
+      .eq("id", counterToDelete);
+    // Also clean up cash_register entries
+    const deletedCounter = storeCounters.find((c: any) => c.id === counterToDelete);
+    if (deletedCounter) {
+      await supabase
+        .from("cash_register")
+        .delete()
+        .eq("store_id", storeId)
+        .eq("date", selectedDate)
+        .eq("counter_name", deletedCounter.counter_name);
+      setCounters(prev => prev.filter(c => c.counter_name !== deletedCounter.counter_name));
+      if (activeCounter === deletedCounter.counter_name) {
+        setActiveCounter(counters.find(c => c.counter_name !== deletedCounter.counter_name)?.counter_name || "Counter 1");
+      }
+    }
+    toast({ title: "Counter removed" });
+    setShowDeleteConfirmation(false);
+    setCounterToDelete(null);
+    fetchStoreCounters();
+  };
+
+  const updateCounterField = (counterName: string, field: keyof CounterData, value: any) => {
+    setCounters(prev => prev.map(c => 
+      c.counter_name === counterName ? { ...c, [field]: value } : c
+    ));
+  };
+
+  const currentCounter = counters.find(c => c.counter_name === activeCounter) || counters[0];
+  const getCounterSales = (counterName: string) => counterSummaries.get(counterName) || { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 };
+  const currentCounterSales = getCounterSales(currentCounter?.counter_name || "");
+  const expectedCash = (currentCounter?.opening_balance || 0) + currentCounterSales.cashSales;
+  const difference = (parseFloat(currentCounter?.actual_cash || "0") || 0) - expectedCash;
+
+  const handleSaveClick = () => {
+    if (!currentCounter?.actual_cash) {
+      toast({ title: "Please enter actual cash in hand", variant: "destructive" });
+      return;
+    }
+    setShowSaveConfirmation(true);
+  };
+
+  const saveCashRegister = async () => {
+    if (!summary || !currentCounter) return;
+
+    setIsSaving(true);
+    const cs = getCounterSales(currentCounter.counter_name);
+    const expCash = currentCounter.opening_balance + cs.cashSales;
+    const actualCashNum = parseFloat(currentCounter.actual_cash) || 0;
+    const diff = actualCashNum - expCash;
+
+    const { error } = await supabase
+      .from("cash_register")
+      .upsert({
+        store_id: storeId,
+        date: selectedDate,
+        counter_name: currentCounter.counter_name,
+        cashier_name: currentCounter.cashier_name || null,
+        opening_balance: currentCounter.opening_balance,
+        cash_sales: cs.cashSales,
+        upi_sales: cs.upiSales,
+        card_sales: cs.cardSales,
+        online_sales: cs.upiSales + cs.cardSales,
+        actual_cash: actualCashNum,
+        closing_balance: actualCashNum,
+        difference: diff,
+        closed_at: new Date().toISOString(),
+      }, {
+        onConflict: 'store_id,date,counter_name'
+      });
+
+    setIsSaving(false);
+    setShowSaveConfirmation(false);
+
+    if (error) {
+      toast({ title: "Error saving report", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: `${currentCounter.counter_name} report saved!` });
+    fetchExistingCounters();
+  };
+
+  const printReport = () => {
+    if (!reportRef.current || !currentCounter) return;
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Cash Register Report - ${currentCounter.counter_name} - ${selectedDate}</title>
+          <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { font-family: 'Courier New', Courier, monospace; font-size: 11px; padding: 10mm; color: #000; }
+            .header { text-align: center; margin-bottom: 10px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+            .header h1 { font-size: 16px; }
+            .header h2 { font-size: 12px; margin-top: 5px; }
+            .section { margin: 10px 0; }
+            .section-title { font-weight: bold; font-size: 12px; border-bottom: 1px dashed #000; margin-bottom: 5px; padding-bottom: 3px; }
+            .row { display: flex; justify-content: space-between; padding: 2px 0; }
+            .row.total { font-weight: bold; border-top: 1px solid #000; margin-top: 5px; padding-top: 5px; }
+            .row.grand-total { font-weight: bold; font-size: 14px; border-top: 2px solid #000; margin-top: 10px; padding-top: 10px; }
+            .signature { margin-top: 30px; }
+            .signature-line { border-top: 1px solid #000; width: 150px; margin-top: 40px; padding-top: 5px; }
+            @media print { body { padding: 5mm; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>${storeInfo?.name || 'Restaurant'}</h1>
+            <h2>DAILY CASH REGISTER REPORT</h2>
+            <p><strong>${currentCounter.counter_name}</strong>${currentCounter.cashier_name ? ` — Cashier: ${currentCounter.cashier_name}` : ''}</p>
+            <p>Date: ${format(new Date(selectedDate), 'dd MMMM yyyy')}</p>
+            <p>Generated: ${format(new Date(), 'dd/MM/yyyy hh:mm a')}</p>
+          </div>
+
+          <div class="section">
+            <div class="section-title">SALES SUMMARY</div>
+            <div class="row"><span>Total Orders:</span><span>${summary?.totalOrders || 0}</span></div>
+            <div class="row"><span>Total Sales:</span><span>₹${summary?.totalSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Tax Collected:</span><span>₹${summary?.taxCollected.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Discounts Given:</span><span>₹${summary?.discountsGiven.toFixed(2) || '0.00'}</span></div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">PAYMENT METHOD BREAKDOWN</div>
+            <div class="row"><span>Cash (${summary?.cashOrderCount || 0} orders):</span><span>₹${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>UPI (${summary?.upiOrderCount || 0} orders):</span><span>₹${summary?.upiSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Card (${summary?.cardOrderCount || 0} orders):</span><span>₹${summary?.cardSales.toFixed(2) || '0.00'}</span></div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">CASH RECONCILIATION — ${currentCounter.counter_name}</div>
+            <div class="row"><span>Opening Balance:</span><span>₹${currentCounter.opening_balance.toFixed(2)}</span></div>
+            <div class="row"><span>Cash Sales:</span><span>₹${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row total"><span>Expected Cash:</span><span>₹${expectedCash.toFixed(2)}</span></div>
+            <div class="row"><span>Actual Cash:</span><span>₹${parseFloat(currentCounter.actual_cash || '0').toFixed(2)}</span></div>
+            <div class="row grand-total"><span>Difference:</span><span>₹${difference.toFixed(2)}</span></div>
+          </div>
+
+          <div class="signature">
+            <div class="signature-line">${currentCounter.cashier_name || 'Cashier'} Signature</div>
+            <div class="signature-line" style="margin-left: auto;">Manager Signature</div>
+          </div>
+        </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.onload = () => { printWindow.print(); };
+  };
+
+  return (
+    <div className="space-y-6" ref={reportRef}>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">
+            {activeTab === "counters" ? "Cash Counters" : activeTab === "history" ? "Cash History" : "Cash Register Report"}
+          </h2>
+          <p className="text-muted-foreground">
+            {activeTab === "counters" ? "Manage billing counters and cashier reconciliation" : activeTab === "history" ? "View past cash register records" : "Daily closing and payment breakdown"}
+          </p>
+        </div>
+        {activeTab !== "counters" && activeTab !== "history" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted-foreground">Quick:</span>
+            {(() => {
+              const todayStr = format(new Date(), 'yyyy-MM-dd');
+              const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+              return (
+                <>
+                  <Button 
+                    variant={selectedDate === todayStr ? "default" : "outline"} 
+                    size="sm"
+                    className="h-8"
+                    onClick={() => setSelectedDate(todayStr)}
+                  >
+                    Today
+                  </Button>
+                  <Button 
+                    variant={selectedDate === yesterdayStr ? "default" : "outline"} 
+                    size="sm"
+                    className="h-8"
+                    onClick={() => setSelectedDate(yesterdayStr)}
+                  >
+                    Yesterday
+                  </Button>
+                </>
+              );
+            })()}
+            <Input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="w-40 h-8"
+            />
+            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Main Tabs: Register, Counters, History */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        {/* Only show TabsList if more than one tab is visible */}
+        {[!hideTabs.includes("register"), !hideTabs.includes("counters"), !hideTabs.includes("history"), !hideTabs.includes("analytics")].filter(Boolean).length > 1 && (
+          <TabsList className="w-full sm:w-auto">
+            {!hideTabs.includes("register") && (
+              <TabsTrigger value="register" className="flex items-center gap-2">
+                <IndianRupee className="w-4 h-4" />
+                Cash Register
+              </TabsTrigger>
+            )}
+            {!hideTabs.includes("counters") && (
+              <TabsTrigger value="counters" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Cash Counters
+              </TabsTrigger>
+            )}
+            {!hideTabs.includes("history") && (
+              <TabsTrigger value="history" className="flex items-center gap-2">
+                <Calendar className="w-4 h-4" />
+                History
+              </TabsTrigger>
+            )}
+            {!hideTabs.includes("analytics") && (
+              <TabsTrigger value="analytics" className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" />
+                Analytics
+              </TabsTrigger>
+            )}
+          </TabsList>
+        )}
+
+        {/* Cash Register Tab - Sales Summary */}
+        <TabsContent value="register" className="space-y-6">
+          {/* Recently Paid - Show WhatsApp button */}
+          {paidOrders.size > 0 && storeInfo?.whatsapp_bill_enabled && (
+            <Card className="border-green-500/30 bg-green-500/5">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <MessageCircle className="w-5 h-5 text-green-500" />
+                  Send Bill via WhatsApp
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {Array.from(paidOrders.entries()).map(([orderId, { order, paymentMethod }]) => (
+                    <div key={orderId} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 p-3 bg-background rounded-lg border">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold">{order.order_number}</span>
+                          <Badge variant="outline" className="text-xs capitalize">{paymentMethod}</Badge>
+                        </div>
+                        {order.customer_name && <p className="text-sm text-muted-foreground">{order.customer_name}</p>}
+                      </div>
+                      <div className="font-bold text-lg">₹{order.total_amount}</div>
+                      <div className="flex gap-2">
+                        {order.customer_phone ? (
+                          <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => handleSendWhatsApp(order, paymentMethod)}>
+                            <MessageCircle className="w-3 h-3 mr-1" />Send WhatsApp
+                          </Button>
+                        ) : <span className="text-xs text-muted-foreground">No phone number</span>}
+                        <Button size="sm" variant="ghost" onClick={() => { setPaidOrders(prev => { const next = new Map(prev); next.delete(orderId); return next; }); }}>Dismiss</Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Pending Payments */}
+          {pendingOrders.length > 0 && (
+            <Card className="border-yellow-500/30 bg-yellow-500/5">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-yellow-500" />
+                  Pending Payments
+                  <Badge className="bg-yellow-500/20 text-yellow-500 border-yellow-500/30">{pendingOrders.length} orders</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground mb-4">
+                  These orders are accepted but payment is not recorded. Total pending: ₹{pendingOrders.reduce((sum, o) => sum + o.total_amount, 0).toLocaleString()}
+                </p>
+                <div className="space-y-3">
+                  {pendingOrders.map(order => (
+                    <div key={order.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 p-3 bg-background rounded-lg border">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold">{order.order_number}</span>
+                          <Badge variant="outline" className="text-xs">{order.order_type.replace('_', ' ')}</Badge>
+                        </div>
+                        {order.customer_name && <p className="text-sm text-muted-foreground">{order.customer_name}</p>}
+                        <p className="text-xs text-muted-foreground">{format(new Date(order.created_at), 'h:mm a')}</p>
+                      </div>
+                      <div className="font-bold text-lg">₹{order.total_amount}</div>
+                      <div className="flex gap-2 flex-wrap">
+                        <Button size="sm" variant="outline" className="bg-green-500/10 border-green-500/30 hover:bg-green-500/20" onClick={() => markAsPaid(order.id, "cash")} disabled={processingPayment === order.id}>
+                          <Wallet className="w-3 h-3 mr-1" />Cash
+                        </Button>
+                        <Button size="sm" variant="outline" className="bg-blue-500/10 border-blue-500/30 hover:bg-blue-500/20" onClick={() => markAsPaid(order.id, "upi")} disabled={processingPayment === order.id}>
+                          <Smartphone className="w-3 h-3 mr-1" />UPI
+                        </Button>
+                        <Button size="sm" variant="outline" className="bg-purple-500/10 border-purple-500/30 hover:bg-purple-500/20" onClick={() => markAsPaid(order.id, "card")} disabled={processingPayment === order.id}>
+                          <CreditCard className="w-3 h-3 mr-1" />Card
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {summary && (
+            <>
+              {/* Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      <IndianRupee className="w-4 h-4" />Total Sales
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold">₹{summary.totalSales.toLocaleString()}</div>
+                    <p className="text-sm text-muted-foreground">{summary.totalOrders} orders</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      <Wallet className="w-4 h-4" />Cash Sales
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-green-600">₹{summary.cashSales.toLocaleString()}</div>
+                    <p className="text-sm text-muted-foreground">{summary.cashOrderCount} orders</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      <Smartphone className="w-4 h-4" />UPI Sales
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-blue-600">₹{summary.upiSales.toLocaleString()}</div>
+                    <p className="text-sm text-muted-foreground">{summary.upiOrderCount} orders</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      <CreditCard className="w-4 h-4" />Card Sales
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-purple-600">₹{summary.cardSales.toLocaleString()}</div>
+                    <p className="text-sm text-muted-foreground">{summary.cardOrderCount} orders</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Payment & Order Breakdown */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Payment Method Breakdown</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center p-3 bg-green-500/10 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Wallet className="w-5 h-5 text-green-600" />
+                          <div><p className="font-medium">Cash</p><p className="text-sm text-muted-foreground">{summary.cashOrderCount} orders</p></div>
+                        </div>
+                        <span className="text-xl font-bold">₹{summary.cashSales.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-blue-500/10 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Smartphone className="w-5 h-5 text-blue-600" />
+                          <div><p className="font-medium">UPI</p><p className="text-sm text-muted-foreground">{summary.upiOrderCount} orders</p></div>
+                        </div>
+                        <span className="text-xl font-bold">₹{summary.upiSales.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-purple-500/10 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <CreditCard className="w-5 h-5 text-purple-600" />
+                          <div><p className="font-medium">Card</p><p className="text-sm text-muted-foreground">{summary.cardOrderCount} orders</p></div>
+                        </div>
+                        <span className="text-xl font-bold">₹{summary.cardSales.toLocaleString()}</span>
+                      </div>
+                    </div>
+                    <Separator />
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Tax Collected</span>
+                        <span>₹{summary.taxCollected.toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Discounts Given</span>
+                        <span className="text-red-500">-₹{summary.discountsGiven.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Sales by Order Type</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="p-4 bg-muted rounded-lg text-center">
+                        <p className="text-sm text-muted-foreground">Dine-In</p>
+                        <p className="text-2xl font-bold">₹{summary.dineInSales.toLocaleString()}</p>
+                      </div>
+                      <div className="p-4 bg-muted rounded-lg text-center">
+                        <p className="text-sm text-muted-foreground">Takeaway</p>
+                        <p className="text-2xl font-bold">₹{summary.takeawaySales.toLocaleString()}</p>
+                      </div>
+                      <div className="p-4 bg-muted rounded-lg text-center">
+                        <p className="text-sm text-muted-foreground">Delivery</p>
+                        <p className="text-2xl font-bold">₹{summary.deliverySales.toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Counter Contribution Breakdown */}
+              {counterSummaries.size > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Counter-wise Contribution
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {/* Total Summary Row */}
+                      <div className="p-4 border-2 border-primary/30 rounded-lg bg-primary/5">
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                          <h4 className="font-bold text-base">📊 Total (All Counters)</h4>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="default">{summary.totalOrders} orders</Badge>
+                            <span className="text-2xl font-bold">₹{summary.totalSales.toLocaleString()}</span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="p-2 bg-green-500/10 rounded-lg text-center">
+                            <p className="text-xs text-muted-foreground">Cash</p>
+                            <p className="font-bold text-green-600">₹{summary.cashSales.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">{summary.cashOrderCount} orders</p>
+                          </div>
+                          <div className="p-2 bg-blue-500/10 rounded-lg text-center">
+                            <p className="text-xs text-muted-foreground">UPI</p>
+                            <p className="font-bold text-blue-600">₹{summary.upiSales.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">{summary.upiOrderCount} orders</p>
+                          </div>
+                          <div className="p-2 bg-purple-500/10 rounded-lg text-center">
+                            <p className="text-xs text-muted-foreground">Card</p>
+                            <p className="font-bold text-purple-600">₹{summary.cardSales.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">{summary.cardOrderCount} orders</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {Array.from(counterSummaries.entries()).map(([counterName, cs]) => (
+                        <div key={counterName} className="p-4 border rounded-lg bg-muted/30">
+                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                            <h4 className="font-semibold text-base">{counterName}</h4>
+                            <div className="flex items-center gap-2">
+                              <Badge variant="secondary">{cs.totalOrders} orders</Badge>
+                              <span className="text-xl font-bold">₹{cs.totalSales.toLocaleString()}</span>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-3 gap-3">
+                            <div className="p-2 bg-green-500/10 rounded-lg text-center">
+                              <p className="text-xs text-muted-foreground">Cash</p>
+                              <p className="font-bold text-green-600">₹{cs.cashSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{cs.cashOrderCount} orders</p>
+                            </div>
+                            <div className="p-2 bg-blue-500/10 rounded-lg text-center">
+                              <p className="text-xs text-muted-foreground">UPI</p>
+                              <p className="font-bold text-blue-600">₹{cs.upiSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{cs.upiOrderCount} orders</p>
+                            </div>
+                            <div className="p-2 bg-purple-500/10 rounded-lg text-center">
+                              <p className="text-xs text-muted-foreground">Card</p>
+                              <p className="font-bold text-purple-600">₹{cs.cardSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{cs.cardOrderCount} orders</p>
+                            </div>
+                          </div>
+                          {/* Contribution percentage */}
+                          {summary && summary.totalSales > 0 && (
+                            <div className="mt-3">
+                              <div className="flex justify-between text-sm text-muted-foreground mb-1">
+                                <span>Contribution</span>
+                                <span>{((cs.totalSales / summary.totalSales) * 100).toFixed(1)}%</span>
+                              </div>
+                              <div className="w-full bg-muted rounded-full h-2">
+                                <div 
+                                  className="bg-primary rounded-full h-2 transition-all" 
+                                  style={{ width: `${(cs.totalSales / summary.totalSales) * 100}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          )}
+        </TabsContent>
+
+        {/* Cash Counters Tab */}
+        <TabsContent value="counters" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  Cash Counters
+                </CardTitle>
+                {!isPro && storeCounters.length >= STARTER_COUNTER_LIMIT ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Crown className="w-4 h-4 text-amber-500" />
+                    <span>Upgrade to Pro for more counters</span>
+                  </div>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => setShowAddCounter(true)}>
+                    <Plus className="w-4 h-4 mr-1" />
+                    Add Counter
+                  </Button>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              {storeCounters.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <Users className="w-12 h-12 text-muted-foreground/40 mb-3" />
+                  <p className="text-lg font-medium text-muted-foreground">No counters yet</p>
+                  <p className="text-sm text-muted-foreground/70 mb-4">Add your first cash counter to get started</p>
+                  <Button size="sm" onClick={() => setShowAddCounter(true)}>
+                    <Plus className="w-4 h-4 mr-1" /> Add Counter
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {storeCounters.map((sc) => (
+                    <div key={sc.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 border rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-base truncate">{sc.counter_name}</h3>
+                          {sc.password && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary border-primary/30">
+                              🔒
+                            </Badge>
+                          )}
+                        </div>
+                        {sc.cashier_name && (
+                          <p className="text-sm text-muted-foreground mt-0.5">Cashier: {sc.cashier_name}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingCounter(sc);
+                            setEditCounterPassword(sc.password || "");
+                            setEditCounterCashier(sc.cashier_name || "");
+                            setShowEditCounter(true);
+                          }}
+                        >
+                          <FileText className="w-3.5 h-3.5 mr-1" /> Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const url = `${window.location.origin}/cash-counter/${storeId}/${encodeURIComponent(sc.counter_name)}`;
+                            navigator.clipboard.writeText(url);
+                            toast({ title: "Link copied!", description: `Share this link with the ${sc.counter_name} cashier.` });
+                          }}
+                        >
+                          <Share2 className="w-3.5 h-3.5 mr-1" /> Share Link
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            setCounterToDelete(sc.id);
+                            setShowDeleteConfirmation(true);
+                          }}
+                        >
+                          <Trash2 className="w-3.5 h-3.5 mr-1" /> Remove
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="history">
+          <CashHistoryReport storeId={storeId} />
+        </TabsContent>
+
+        <TabsContent value="analytics">
+          <CounterAnalytics storeId={storeId} />
+        </TabsContent>
+      </Tabs>
+
+      {/* Add Counter Dialog */}
+      <Dialog open={showAddCounter} onOpenChange={setShowAddCounter}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="w-5 h-5" />
+              Add New Cash Counter
+            </DialogTitle>
+            <DialogDescription>
+              Create a new cash counter for a different cashier or billing station.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid gap-2">
+              <Label>Counter Name *</Label>
+              <Input
+                placeholder="e.g. Counter 2, Main Counter, Drive-Through"
+                value={newCounterName}
+                onChange={(e) => setNewCounterName(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Cashier Name</Label>
+              <Input
+                placeholder="e.g. Rahul, Priya"
+                value={newCashierName}
+                onChange={(e) => setNewCashierName(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Password (for shared link access)</Label>
+              <div className="relative">
+                <Input
+                  type={showNewPassword ? "text" : "password"}
+                  placeholder="Set a password for this counter"
+                  value={newCounterPassword}
+                  onChange={(e) => setNewCounterPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                >
+                  {showNewPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Employees will need this password to access the counter via shared link.</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddCounter(false)}>Cancel</Button>
+            <Button onClick={addCounter}>Add Counter</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Counter Dialog */}
+      <Dialog open={showEditCounter} onOpenChange={setShowEditCounter}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Edit {editingCounter?.counter_name}
+            </DialogTitle>
+            <DialogDescription>
+              Update cashier name and password for this counter.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid gap-2">
+              <Label>Cashier Name</Label>
+              <Input
+                placeholder="e.g. Rahul, Priya"
+                value={editCounterCashier}
+                onChange={(e) => setEditCounterCashier(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Password</Label>
+              <div className="relative">
+                <Input
+                  type={showEditPassword ? "text" : "password"}
+                  placeholder="Set or update password"
+                  value={editCounterPassword}
+                  onChange={(e) => setEditCounterPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                  onClick={() => setShowEditPassword(!showEditPassword)}
+                >
+                  {showEditPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Leave empty to remove password protection.</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowEditCounter(false)}>Cancel</Button>
+            <Button onClick={updateStoreCounter}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Save Confirmation Dialog */}
+      <AlertDialog open={showSaveConfirmation} onOpenChange={setShowSaveConfirmation}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Save className="w-5 h-5 text-primary" />
+              Confirm Save — {currentCounter?.counter_name}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-3">
+              <p>Saving cash reconciliation for <strong>{currentCounter?.counter_name}</strong>{currentCounter?.cashier_name ? ` (Cashier: ${currentCounter.cashier_name})` : ''} on <strong>{format(new Date(selectedDate), 'dd MMMM yyyy')}</strong>.</p>
+              
+              <div className="bg-muted p-3 rounded-lg space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span>Opening Balance:</span>
+                  <span className="font-medium">₹{currentCounter?.opening_balance.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Cash Sales:</span>
+                  <span className="font-medium text-green-600">₹{currentCounterSales.cashSales.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between border-t pt-2">
+                  <span>Expected Cash:</span>
+                  <span className="font-bold">₹{expectedCash.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Actual Cash:</span>
+                  <span className="font-medium">₹{parseFloat(currentCounter?.actual_cash || '0').toLocaleString()}</span>
+                </div>
+                <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <span>Difference:</span>
+                  <span className="font-bold">{difference >= 0 ? '+' : ''}₹{difference.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {difference !== 0 && (
+                <div className={`flex items-center gap-2 p-2 rounded text-sm ${difference > 0 ? 'bg-yellow-500/10 text-yellow-600' : 'bg-red-500/10 text-red-600'}`}>
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>{difference > 0 ? 'Cash surplus detected' : 'Cash shortage detected'}</span>
+                </div>
+              )}
+
+              <p className="text-muted-foreground">Are you sure you want to save this report?</p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSaving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={saveCashRegister} disabled={isSaving}>
+              {isSaving ? "Saving..." : "Confirm & Save"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Counter Confirmation */}
+      <AlertDialog open={showDeleteConfirmation} onOpenChange={setShowDeleteConfirmation}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-destructive" />
+              Delete Counter?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove this counter and its saved reconciliation data. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setCounterToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={removeCounter} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete Counter
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};

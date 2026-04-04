@@ -1,0 +1,314 @@
+import { useState, useEffect } from "react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+
+interface Order {
+  id: string;
+  order_number: string;
+  customer_name: string | null;
+  customer_phone: string | null;
+  order_type: string;
+  status: string;
+  total_amount: number;
+  payment_method: string | null;
+  payment_status: string;
+  created_at: string;
+  counter_name: string | null;
+  is_online_order: boolean | null;
+  online_platform: string | null;
+  cafe_tables?: { table_number: string } | null;
+}
+
+interface OrderItem {
+  id: string;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  special_instructions: string | null;
+}
+
+interface CounterOrdersTabProps {
+  storeId: string;
+}
+
+type TabFilter = "all" | "pending" | "accepted" | "rejected" | "completed";
+
+export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
+  const { toast } = useToast();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+
+  const today = new Date().toISOString().split("T")[0];
+
+  useEffect(() => {
+    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+  }, [storeId]);
+
+  useEffect(() => {
+    fetchOrders();
+
+    const channel = supabase
+      .channel('counter-orders-realtime')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'orders',
+        filter: `store_id=eq.${storeId}`
+      }, () => {
+        fetchOrders();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId, storeHours]);
+
+  const fetchOrders = async () => {
+    setIsLoading(true);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { data } = await supabase
+      .from("orders")
+      .select("*, cafe_tables(table_number)")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    if (data) {
+      setOrders(data.map(o => ({
+        ...o,
+        is_online_order: o.is_online_order ?? false,
+        online_platform: o.online_platform ?? null,
+      })));
+    }
+    setIsLoading(false);
+  };
+
+  const handleAcceptOrder = async (order: Order) => {
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "accepted" })
+      .eq("id", order.id);
+
+    if (error) {
+      toast({ title: "Error accepting order", variant: "destructive" });
+    } else {
+      toast({ title: `Order ${order.order_number} accepted` });
+    }
+  };
+
+  const handleRejectOrder = async (order: Order) => {
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "rejected" })
+      .eq("id", order.id);
+
+    if (error) {
+      toast({ title: "Error rejecting order", variant: "destructive" });
+    } else {
+      toast({ title: `Order ${order.order_number} rejected` });
+    }
+  };
+
+  const viewOrderDetails = async (order: Order) => {
+    setSelectedOrder(order);
+    const { data } = await supabase
+      .from("order_items")
+      .select("*")
+      .eq("order_id", order.id);
+    setOrderItems(data || []);
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "pending":
+        return <Badge className="bg-orange-500 text-white border-0 text-xs font-bold uppercase">Pending</Badge>;
+      case "accepted":
+        return <Badge className="bg-green-600 text-white border-0 text-xs font-bold uppercase">Accepted</Badge>;
+      case "rejected":
+        return <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold uppercase">Rejected</Badge>;
+      case "completed":
+        return <Badge className="bg-muted text-muted-foreground border-0 text-xs font-bold uppercase">Completed</Badge>;
+      default:
+        return <Badge variant="outline" className="text-xs uppercase">{status}</Badge>;
+    }
+  };
+
+  // Filter orders
+  const filteredOrders = activeFilter === "all"
+    ? orders
+    : orders.filter(o => o.status === activeFilter);
+
+  const counts = {
+    all: orders.length,
+    pending: orders.filter(o => o.status === "pending").length,
+    accepted: orders.filter(o => ["accepted", "preparing", "ready", "served"].includes(o.status)).length,
+    rejected: orders.filter(o => o.status === "rejected").length,
+    completed: orders.filter(o => o.status === "completed").length,
+  };
+
+  const tabs: { key: TabFilter; label: string; color: string }[] = [
+    { key: "all", label: "ALL", color: "text-foreground" },
+    { key: "pending", label: "PENDING", color: "text-orange-500" },
+    { key: "accepted", label: "ACCEPTED", color: "text-green-600" },
+    { key: "rejected", label: "REJECTED", color: "text-destructive" },
+    { key: "completed", label: "COMPLETED", color: "text-primary" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Tabs row */}
+      <div className="flex items-center border-b border-border">
+        {tabs.map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveFilter(tab.key)}
+            className={`flex-1 py-3 text-center text-sm font-semibold transition-colors relative ${
+              activeFilter === tab.key
+                ? `${tab.color} border-b-2 border-current`
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {tab.label} ({counts[tab.key]})
+          </button>
+        ))}
+      </div>
+
+      {/* Orders Grid */}
+      {filteredOrders.length === 0 && !isLoading ? (
+        <div className="text-center py-12 text-muted-foreground">
+          <p>No orders found</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredOrders.map(order => (
+            <Card key={order.id} className="relative">
+              <CardContent className="p-4 space-y-3">
+                {/* Header */}
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-2">
+                    <Utensils className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-bold text-sm">{order.order_number}</span>
+                  </div>
+                  {getStatusBadge(order.status)}
+                </div>
+
+                {/* Table info */}
+                {order.cafe_tables?.table_number && (
+                  <p className="text-sm font-medium text-primary">Table {order.cafe_tables.table_number}</p>
+                )}
+
+                {/* Order type */}
+                <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+                  <Store className="w-3 h-3 mr-1" />
+                  {order.order_type === "dine_in" ? "In-Store" : order.order_type.replace("_", " ")}
+                </Badge>
+
+                {/* Customer info */}
+                {order.customer_name && (
+                  <div className="text-sm text-muted-foreground">
+                    <p>{order.customer_name}</p>
+                    {order.customer_phone && <p>{order.customer_phone}</p>}
+                  </div>
+                )}
+
+                {/* Time & Amount */}
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {format(new Date(order.created_at), "h:mm a")}
+                  </span>
+                  <span className="text-lg font-bold">₹{order.total_amount.toLocaleString()}</span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2 pt-1">
+                  <Button size="sm" variant="outline" className="flex-1" onClick={() => viewOrderDetails(order)}>
+                    <Eye className="w-3 h-3 mr-1" /> View
+                  </Button>
+
+                  {order.status === "pending" && (
+                    <>
+                      <Button
+                        size="sm"
+                        className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
+                        onClick={() => handleAcceptOrder(order)}
+                      >
+                        <CheckCircle className="w-3 h-3 mr-1" /> Accept
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        className="text-destructive border-destructive/30 hover:bg-destructive/10"
+                        onClick={() => handleRejectOrder(order)}
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </Button>
+                    </>
+                  )}
+
+                  {order.status === "accepted" && (
+                    <Button size="sm" variant="outline" className="flex-1">
+                      Print
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Order Detail Dialog */}
+      <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Order {selectedOrder?.order_number}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="flex justify-between text-sm">
+              <span>Status</span>
+              {selectedOrder && getStatusBadge(selectedOrder.status)}
+            </div>
+            <div className="flex justify-between text-sm">
+              <span>Payment</span>
+              <span>{selectedOrder?.payment_status === "paid" ? `✅ ${selectedOrder?.payment_method}` : "⏳ Pending"}</span>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              {orderItems.map(item => (
+                <div key={item.id} className="flex justify-between text-sm">
+                  <span>{item.quantity}x {item.item_name}</span>
+                  <span>₹{item.total_price.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+            <Separator />
+            <div className="flex justify-between font-bold">
+              <span>Total</span>
+              <span>₹{selectedOrder?.total_amount.toLocaleString()}</span>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};

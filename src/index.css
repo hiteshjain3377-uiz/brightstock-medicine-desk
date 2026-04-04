@@ -1,0 +1,290 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 215 28% 17%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 28% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 28% 17%;
+
+    --primary: 354 68% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 75% 97%;
+    --secondary-foreground: 215 28% 17%;
+
+    --muted: 0 10% 95%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 354 68% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 90%;
+    --input: 0 0% 88%;
+    --ring: 354 68% 45%;
+
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --glow-primary: 354 68% 45%;
+    --surface-elevated: 0 0% 100%;
+    --surface-hover: 0 10% 97%;
+    --gradient-primary: hsl(354 68% 45%);
+    --gradient-dark: hsl(0 75% 97%);
+    --shadow-glow: 0 0 40px hsl(354 68% 45% / 0.1);
+    --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.06);
+
+    /* Tertiary colors */
+    --green-subtle: 107 40% 92%;
+    --green-subtle-foreground: 107 40% 30%;
+    --blue-subtle: 209 75% 93%;
+    --blue-subtle-foreground: 209 75% 35%;
+    --orange-subtle: 31 85% 86%;
+    --orange-subtle-foreground: 31 70% 38%;
+
+    /* Chart colors */
+    --chart-1: 354 68% 45%;
+    --chart-2: 215 28% 17%;
+    --chart-3: 107 40% 40%;
+    --chart-4: 209 75% 50%;
+    --chart-5: 31 85% 55%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 215 28% 17%;
+    --sidebar-primary: 354 68% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 75% 97%;
+    --sidebar-accent-foreground: 215 28% 17%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 354 68% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    color: hsl(var(--primary));
+  }
+
+  .bg-gradient-primary {
+    background-color: hsl(var(--primary));
+  }
+
+  .bg-gradient-dark {
+    background-color: hsl(var(--secondary));
+  }
+
+  .bg-green-subtle {
+    background-color: hsl(var(--green-subtle));
+  }
+
+  .bg-blue-subtle {
+    background-color: hsl(var(--blue-subtle));
+  }
+
+  .bg-orange-subtle {
+    background-color: hsl(var(--orange-subtle));
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .glow-border {
+    position: relative;
+  }
+
+  .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid hsl(var(--primary) / 0.35);
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+  }
+
+  .glow-border:hover::before {
+    opacity: 1;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  /* Glassmorphism Shimmer Animation */
+  .shimmer-effect {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer-effect::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: hsl(var(--primary) / 0.08);
+    animation: shimmer 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%) translateY(-100%) rotate(0deg);
+    }
+    100% {
+      transform: translateX(100%) translateY(100%) rotate(0deg);
+    }
+  }
+
+  /* Hover-activated shimmer */
+  .shimmer-on-hover::after {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .shimmer-on-hover:hover::after {
+    opacity: 1;
+    animation: shimmer-fast 1.5s ease-in-out;
+  }
+
+  @keyframes shimmer-fast {
+    0% {
+      transform: translateX(-100%) translateY(-100%);
+    }
+    100% {
+      transform: translateX(100%) translateY(100%);
+    }
+  }
+
+  /* Continuous subtle glow pulse for glass cards */
+  .glass-glow {
+    animation: glass-glow-pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glass-glow-pulse {
+    0%, 100% {
+      box-shadow: 
+        0 4px 20px -5px rgba(0, 0, 0, 0.06),
+        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+    50% {
+      box-shadow: 
+        0 8px 30px -5px hsl(var(--primary) / 0.1),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+  }
+
+  /* Light sweep animation for hover effect */
+  @keyframes light-sweep {
+    0% {
+      transform: translateX(-100%) skewX(-12deg);
+    }
+    100% {
+      transform: translateX(200%) skewX(-12deg);
+    }
+  }
+}
+
+/* Coffee matte finish texture */
+.coffee-grain-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.coffee-grain-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 1;
+  background-image: url("/textures/coffee-matte-light.png");
+  background-repeat: repeat;
+  background-size: 280px 280px;
+  mix-blend-mode: multiply;
+}
+
+.coffee-grain-bg-swapped::before {
+  background-image: url("/textures/coffee-matte.png");
+  mix-blend-mode: soft-light;
+  opacity: 0.58;
+}
+
+/* Thin scrollbar utility */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--primary) / 0.4) hsl(var(--muted));
+  overflow-y: hidden;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 8px;
+  display: block !important;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.4);
+  border-radius: 4px;
+  min-width: 40px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.6);
+}
+
+/* Royal Floral Pattern for Elegant Theme */
+.elegant-floral-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.8' opacity='0.22'%3E%3Ccircle cx='60' cy='60' r='5'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(0 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(45 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(90 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(135 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(180 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(225 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(270 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(315 60 60)'/%3E%3Cpath d='M60 42 Q45 32 35 42 Q25 52 35 57' /%3E%3Cpath d='M60 42 Q75 32 85 42 Q95 52 85 57' /%3E%3Cpath d='M60 78 Q45 88 35 78 Q25 68 35 63' /%3E%3Cpath d='M60 78 Q75 88 85 78 Q95 68 85 63' /%3E%3Cpath d='M8 8 Q20 4 24 16 Q28 28 16 24 Q4 20 8 8Z' /%3E%3Cpath d='M112 8 Q100 4 96 16 Q92 28 104 24 Q116 20 112 8Z' /%3E%3Cpath d='M8 112 Q20 116 24 104 Q28 92 16 96 Q4 100 8 112Z' /%3E%3Cpath d='M112 112 Q100 116 96 104 Q92 92 104 96 Q116 100 112 112Z' /%3E%3Cpath d='M30 60 Q20 50 10 60 Q20 70 30 60Z' /%3E%3Cpath d='M90 60 Q100 50 110 60 Q100 70 90 60Z' /%3E%3Cpath d='M60 30 Q50 20 60 10 Q70 20 60 30Z' /%3E%3Cpath d='M60 90 Q50 100 60 110 Q70 100 60 90Z' /%3E%3Cpath d='M24 16 C32 32 48 42 54 50' /%3E%3Cpath d='M96 16 C88 32 72 42 66 50' /%3E%3Cpath d='M24 104 C32 88 48 78 54 70' /%3E%3Cpath d='M96 104 C88 88 72 78 66 70' /%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+.elegant-floral-bg-swapped {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23FFFDF7' stroke-width='0.8' opacity='0.15'%3E%3Ccircle cx='60' cy='60' r='5'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(0 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(45 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(90 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(135 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(180 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(225 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(270 60 60)'/%3E%3Cellipse cx='60' cy='46' rx='4' ry='12' transform='rotate(315 60 60)'/%3E%3Cpath d='M60 42 Q45 32 35 42 Q25 52 35 57' /%3E%3Cpath d='M60 42 Q75 32 85 42 Q95 52 85 57' /%3E%3Cpath d='M60 78 Q45 88 35 78 Q25 68 35 63' /%3E%3Cpath d='M60 78 Q75 88 85 78 Q95 68 85 63' /%3E%3Cpath d='M8 8 Q20 4 24 16 Q28 28 16 24 Q4 20 8 8Z' /%3E%3Cpath d='M112 8 Q100 4 96 16 Q92 28 104 24 Q116 20 112 8Z' /%3E%3Cpath d='M8 112 Q20 116 24 104 Q28 92 16 96 Q4 100 8 112Z' /%3E%3Cpath d='M112 112 Q100 116 96 104 Q92 92 104 96 Q116 100 112 112Z' /%3E%3Cpath d='M30 60 Q20 50 10 60 Q20 70 30 60Z' /%3E%3Cpath d='M90 60 Q100 50 110 60 Q100 70 90 60Z' /%3E%3Cpath d='M60 30 Q50 20 60 10 Q70 20 60 30Z' /%3E%3Cpath d='M60 90 Q50 100 60 110 Q70 100 60 90Z' /%3E%3Cpath d='M24 16 C32 32 48 42 54 50' /%3E%3Cpath d='M96 16 C88 32 72 42 66 50' /%3E%3Cpath d='M24 104 C32 88 48 78 54 70' /%3E%3Cpath d='M96 104 C88 88 72 78 66 70' /%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+}

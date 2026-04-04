@@ -1,0 +1,1 @@
+UPDATE synced_transactions SET payment_method = 'subscription' WHERE payment_method = 'completed';

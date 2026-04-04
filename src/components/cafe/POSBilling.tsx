@@ -1,0 +1,1135 @@
+import { useState, useEffect, useRef } from "react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award } from "lucide-react";
+import { ManualPlatformOrder } from "./ManualPlatformOrder";
+import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
+
+interface Category {
+  id: string;
+  name: string;
+}
+
+interface MenuItem {
+  id: string;
+  category_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  is_available: boolean;
+  is_vegetarian: boolean;
+  is_bestseller: boolean;
+  tax_percentage: number;
+}
+
+interface ItemVariant {
+  id: string;
+  menu_item_id: string;
+  name: string;
+  price: number;
+}
+
+interface CafeTable {
+  id: string;
+  table_number: string;
+  capacity: number;
+  status: string;
+  section: string | null;
+}
+
+interface CartItem {
+  id: string;
+  menuItem: MenuItem;
+  variant?: ItemVariant;
+  quantity: number;
+  modifiers: { name: string; price: number }[];
+  specialInstructions?: string;
+  totalPrice: number;
+}
+
+interface DiscountMilestone {
+  id: string;
+  threshold: number;
+  discount_percentage: number;
+}
+
+interface LoyaltyDiscount {
+  id: string;
+  visit_threshold: number;
+  discount_percentage: number;
+}
+
+interface PromoCode {
+  id: string;
+  code: string;
+  discount_type: string;
+  discount_value: number;
+  min_order_value: number | null;
+  is_active: boolean | null;
+}
+
+interface StoreSettings {
+  name: string;
+  tagline: string | null;
+  address: string | null;
+  contact_number: string | null;
+  gst_percentage: number;
+  takeaway_packing_charge: number;
+  upi_id: string | null;
+  upi_name: string | null;
+  logo_url: string | null;
+  require_customer_details: boolean;
+  whatsapp_bill_enabled: boolean;
+  business_whatsapp_number: string | null;
+  slug: string | null;
+}
+
+interface POSBillingProps {
+  storeId: string;
+  counterName?: string;
+  hideCounterSelector?: boolean;
+}
+
+export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
+  const { toast } = useToast();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [variants, setVariants] = useState<ItemVariant[]>([]);
+  const [tables, setTables] = useState<CafeTable[]>([]);
+  const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
+  const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
+  const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
+  const [customerVisitCount, setCustomerVisitCount] = useState(0);
+  const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
+  const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
+  
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [cart, setCart] = useState<CartItem[]>([]);
+  
+  const [orderType, setOrderType] = useState<"dine_in" | "takeaway">("dine_in");
+  const [selectedTable, setSelectedTable] = useState<string>("");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [specialInstructions, setSpecialInstructions] = useState("");
+  
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<string>("cash");
+  const [promoCode, setPromoCode] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [lastOrderData, setLastOrderData] = useState<{
+    orderNumber: string;
+    tableNumber?: string;
+  } | null>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
+  const receiptRef = useRef<HTMLDivElement>(null);
+  const [showManualOrder, setShowManualOrder] = useState(false);
+  const [pastCustomers, setPastCustomers] = useState<{ name: string; phone: string }[]>([]);
+  const [customerSuggestions, setCustomerSuggestions] = useState<{ name: string; phone: string }[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [availableCounters, setAvailableCounters] = useState<string[]>([]);
+  const [selectedCounter, setSelectedCounter] = useState(counterName || "");
+
+  useEffect(() => {
+    fetchData();
+    fetchPastCustomers();
+    fetchCounters();
+  }, [storeId]);
+
+  useEffect(() => {
+    if (counterName) setSelectedCounter(counterName);
+  }, [counterName]);
+
+  const fetchCounters = async () => {
+    const today = new Date().toISOString().split("T")[0];
+    const { data } = await supabase
+      .from("cash_register")
+      .select("counter_name")
+      .eq("store_id", storeId)
+      .eq("date", today);
+    
+    const names = data?.map(d => (d as any).counter_name) || [];
+    if (names.length === 0) names.push("Counter 1");
+    setAvailableCounters([...new Set(names)]);
+    if (!selectedCounter && names.length > 0) {
+      setSelectedCounter(names[0]);
+    }
+  };
+
+  const fetchData = async () => {
+    const [catRes, itemRes, varRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
+      supabase.from("menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
+      supabase.from("menu_items").select("*").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+      supabase.from("item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
+      supabase.from("cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
+      supabase.from("discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
+      supabase.from("promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
+      supabase.from("stores").select("name, tagline, address, contact_number, gst_percentage, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug").eq("id", storeId).maybeSingle(),
+      supabase.from("loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
+    ]);
+    
+    setCategories(catRes.data || []);
+    setMenuItems(itemRes.data || []);
+    setVariants(varRes.data || []);
+    setTables(tableRes.data || []);
+    setDiscountMilestones(milestoneRes.data || []);
+    setPromoCodes(promoRes.data || []);
+    setLoyaltyDiscounts((loyaltyRes.data || []).map(d => ({
+      id: d.id,
+      visit_threshold: d.visit_threshold,
+      discount_percentage: Number(d.discount_percentage),
+    })));
+    if (storeRes.data) {
+      setStoreSettings({
+        name: storeRes.data.name,
+        tagline: storeRes.data.tagline,
+        address: storeRes.data.address,
+        contact_number: storeRes.data.contact_number,
+        gst_percentage: storeRes.data.gst_percentage || 0,
+        takeaway_packing_charge: storeRes.data.takeaway_packing_charge || 0,
+        upi_id: storeRes.data.upi_id,
+        upi_name: storeRes.data.upi_name,
+        logo_url: (storeRes.data as any).logo_url,
+        require_customer_details: (storeRes.data as any).require_customer_details || false,
+        whatsapp_bill_enabled: (storeRes.data as any).whatsapp_bill_enabled || false,
+        business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
+        slug: (storeRes.data as any).slug || null,
+      });
+    }
+  };
+
+  const fetchPastCustomers = async () => {
+    const { data } = await supabase
+      .from("orders")
+      .select("customer_name, customer_phone")
+      .eq("store_id", storeId)
+      .not("customer_phone", "is", null)
+      .neq("customer_phone", "");
+    if (data) {
+      const map = new Map<string, { name: string; phone: string }>();
+      data.forEach((o) => {
+        if (o.customer_phone && o.customer_name) {
+          map.set(o.customer_phone, { name: o.customer_name, phone: o.customer_phone });
+        }
+      });
+      setPastCustomers(Array.from(map.values()));
+    }
+  };
+
+  const handleCustomerNameChange = (val: string) => {
+    setCustomerName(val);
+    if (val.length >= 2) {
+      const matches = pastCustomers.filter(c =>
+        c.name.toLowerCase().includes(val.toLowerCase())
+      );
+      setCustomerSuggestions(matches.slice(0, 5));
+      setShowSuggestions(matches.length > 0);
+    } else {
+      setShowSuggestions(false);
+    }
+  };
+
+  const handleCustomerPhoneChange = (val: string) => {
+    const clean = val.replace(/[^0-9]/g, '').slice(0, 10);
+    setCustomerPhone(clean);
+    if (clean.length >= 3) {
+      const matches = pastCustomers.filter(c =>
+        c.phone.includes(clean)
+      );
+      setCustomerSuggestions(matches.slice(0, 5));
+      setShowSuggestions(matches.length > 0);
+    } else {
+      setShowSuggestions(false);
+    }
+    // Check loyalty discount when full phone entered
+    if (clean.length === 10) {
+      checkLoyaltyDiscount(clean);
+    } else {
+      setLoyaltyDiscountPercent(0);
+      setCustomerVisitCount(0);
+    }
+  };
+
+  const checkLoyaltyDiscount = async (phone: string) => {
+    if (loyaltyDiscounts.length === 0) {
+      setLoyaltyDiscountPercent(0);
+      setCustomerVisitCount(0);
+      return;
+    }
+    // Count past orders for this phone number at this store
+    const { count } = await supabase
+      .from("orders")
+      .select("*", { count: "exact", head: true })
+      .eq("store_id", storeId)
+      .eq("customer_phone", phone);
+
+    const visitCount = count || 0;
+    setCustomerVisitCount(visitCount);
+
+    // Find the highest applicable loyalty discount
+    let applicableDiscount = 0;
+    for (const ld of loyaltyDiscounts) {
+      if (visitCount >= ld.visit_threshold) {
+        applicableDiscount = ld.discount_percentage;
+      }
+    }
+    setLoyaltyDiscountPercent(applicableDiscount);
+  };
+
+  const selectCustomerSuggestion = (c: { name: string; phone: string }) => {
+    setCustomerName(c.name);
+    setCustomerPhone(c.phone);
+    checkLoyaltyDiscount(c.phone);
+    setShowSuggestions(false);
+  };
+
+  const filteredItems = menuItems.filter(item => {
+    const matchesCategory = selectedCategory === "all" || item.category_id === selectedCategory;
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  const addToCart = (item: MenuItem, variant?: ItemVariant) => {
+    const price = variant ? variant.price : item.price;
+    const existingIndex = cart.findIndex(
+      c => c.menuItem.id === item.id && c.variant?.id === variant?.id
+    );
+    
+    if (existingIndex >= 0) {
+      const updated = [...cart];
+      updated[existingIndex].quantity += 1;
+      updated[existingIndex].totalPrice = updated[existingIndex].quantity * price;
+      setCart(updated);
+    } else {
+      setCart([...cart, {
+        id: `${item.id}-${variant?.id || 'base'}-${Date.now()}`,
+        menuItem: item,
+        variant,
+        quantity: 1,
+        modifiers: [],
+        totalPrice: price,
+      }]);
+    }
+    
+    toast({ title: `${item.name} added to cart` });
+  };
+
+  const updateQuantity = (cartId: string, delta: number) => {
+    setCart(cart.map(item => {
+      if (item.id === cartId) {
+        const newQty = Math.max(1, item.quantity + delta);
+        const unitPrice = item.variant ? item.variant.price : item.menuItem.price;
+        return { ...item, quantity: newQty, totalPrice: newQty * unitPrice };
+      }
+      return item;
+    }));
+  };
+
+  const removeFromCart = (cartId: string) => {
+    setCart(cart.filter(item => item.id !== cartId));
+  };
+
+  const getSubtotal = () => cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  
+  // Use store GST setting instead of per-item tax
+  const getGSTAmount = () => {
+    const gstPercent = storeSettings?.gst_percentage || 0;
+    return (getSubtotal() * gstPercent) / 100;
+  };
+
+  // Packing charge for takeaway orders
+  const getPackingCharge = () => {
+    if (orderType !== "takeaway") return 0;
+    return storeSettings?.takeaway_packing_charge || 0;
+  };
+
+  // Get milestone discount based on subtotal
+  const getMilestoneDiscount = () => {
+    const subtotal = getSubtotal();
+    let applicableDiscount = 0;
+    for (const milestone of discountMilestones) {
+      if (subtotal >= milestone.threshold) {
+        applicableDiscount = milestone.discount_percentage;
+      }
+    }
+    return applicableDiscount;
+  };
+
+  const getMilestoneDiscountAmount = () => {
+    const milestonePercent = getMilestoneDiscount();
+    return (getSubtotal() * milestonePercent) / 100;
+  };
+
+  // Get loyalty discount amount
+  const getLoyaltyDiscountAmount = () => {
+    if (loyaltyDiscountPercent <= 0) return 0;
+    return (getSubtotal() * loyaltyDiscountPercent) / 100;
+  };
+
+  // Get promo code discount
+  const getPromoDiscountAmount = () => {
+    if (!appliedPromo) return 0;
+    const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount();
+    return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
+  };
+
+  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount();
+  
+  const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
+
+  // Get next milestone info
+  const getNextMilestone = () => {
+    const subtotal = getSubtotal();
+    for (const milestone of discountMilestones) {
+      if (subtotal < milestone.threshold) {
+        return milestone;
+      }
+    }
+    return null;
+  };
+
+  const applyPromoCode = () => {
+    const code = promoCode.trim().toUpperCase();
+    if (!code) {
+      toast({ title: "Please enter a promo code", variant: "destructive" });
+      return;
+    }
+
+    const foundPromo = promoCodes.find(p => p.code === code && p.is_active);
+    if (!foundPromo) {
+      toast({ title: "Invalid or inactive promo code", variant: "destructive" });
+      return;
+    }
+
+    if (foundPromo.min_order_value && getSubtotal() < foundPromo.min_order_value) {
+      toast({ 
+        title: `Minimum order ₹${foundPromo.min_order_value} required`, 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    setAppliedPromo(foundPromo);
+    toast({ title: `Promo ${foundPromo.code} applied! ${foundPromo.discount_value}% off` });
+  };
+
+  const removePromo = () => {
+    setAppliedPromo(null);
+    setPromoCode("");
+  };
+
+  const generateOrderNumber = () => {
+    const date = new Date();
+    const prefix = orderType === "dine_in" ? "D" : "T";
+    return `${prefix}${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  };
+
+  const handleCheckout = async () => {
+    if (cart.length === 0) {
+      toast({ title: "Cart is empty", variant: "destructive" });
+      return;
+    }
+
+    // Validate customer details if required
+    if (storeSettings?.require_customer_details) {
+      if (!customerName.trim()) {
+        toast({ title: "Customer name is required", variant: "destructive" });
+        return;
+      }
+      const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
+      if (!phoneDigits || phoneDigits.length !== 10) {
+        toast({ title: "Valid 10-digit phone number is required", variant: "destructive" });
+        return;
+      }
+    }
+    
+    setIsProcessing(true);
+    
+    const orderNumber = generateOrderNumber();
+    
+    // Create order - directly mark as accepted and paid for POS orders
+    const { data: order, error: orderError } = await supabase
+      .from("orders")
+      .insert({
+        store_id: storeId,
+        order_number: orderNumber,
+        table_id: selectedTable || null,
+        customer_name: customerName || null,
+        customer_phone: customerPhone || null,
+        order_type: orderType,
+        status: "accepted",
+        subtotal: getSubtotal(),
+        tax_amount: getGSTAmount() + getPackingCharge(),
+        discount_amount: getTotalDiscount(),
+        total_amount: getTotal(),
+        payment_method: paymentMethod,
+        payment_status: "paid",
+        special_instructions: specialInstructions || null,
+        delivery_address: null,
+        completed_at: new Date().toISOString(),
+        counter_name: selectedCounter || null,
+      })
+      .select()
+      .single();
+    
+    if (orderError) {
+      toast({ title: "Error creating order", description: orderError.message, variant: "destructive" });
+      setIsProcessing(false);
+      return;
+    }
+
+    // Create order items
+    const orderItems = cart.map(item => ({
+      order_id: order.id,
+      menu_item_id: item.menuItem.id,
+      variant_id: item.variant?.id || null,
+      item_name: item.variant ? `${item.menuItem.name} (${item.variant.name})` : item.menuItem.name,
+      quantity: item.quantity,
+      unit_price: item.variant ? item.variant.price : item.menuItem.price,
+      total_price: item.totalPrice,
+      modifiers: item.modifiers.length > 0 ? item.modifiers : null,
+      special_instructions: item.specialInstructions || null,
+    }));
+    
+    const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+    
+    if (itemsError) {
+      toast({ title: "Error creating order items", description: itemsError.message, variant: "destructive" });
+      setIsProcessing(false);
+      return;
+    }
+
+    // Table stays available - no auto-occupy
+
+    // Store last order data for receipt
+    const tableInfo = tables.find(t => t.id === selectedTable);
+    setLastOrderData({
+      orderNumber,
+      tableNumber: tableInfo?.table_number,
+    });
+
+    toast({ 
+      title: "Order placed successfully!", 
+      description: `Order #${orderNumber} - ₹${getTotal().toFixed(2)}` 
+    });
+    
+    // Show receipt dialog
+    setShowReceipt(true);
+    setIsCheckoutOpen(false);
+    setIsProcessing(false);
+  };
+
+  const handlePrintAndReset = () => {
+    printReceipt(receiptRef.current);
+    // Reset after printing
+    setTimeout(() => {
+      setCart([]);
+      setCustomerName("");
+      setCustomerPhone("");
+      setDeliveryAddress("");
+      setSpecialInstructions("");
+      setSelectedTable("");
+      setAppliedPromo(null);
+      setPromoCode("");
+      setLoyaltyDiscountPercent(0);
+      setCustomerVisitCount(0);
+      setPromoCode("");
+      setShowReceipt(false);
+      setLastOrderData(null);
+      fetchData();
+    }, 500);
+  };
+
+  const handleSkipPrint = () => {
+    setCart([]);
+    setCustomerName("");
+    setCustomerPhone("");
+    setDeliveryAddress("");
+    setSpecialInstructions("");
+    setSelectedTable("");
+    setAppliedPromo(null);
+    setPromoCode("");
+    setLoyaltyDiscountPercent(0);
+    setCustomerVisitCount(0);
+    setPromoCode("");
+    setShowReceipt(false);
+    setLastOrderData(null);
+    fetchData();
+  };
+
+  const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
+
+  return (
+    <div className="flex flex-col lg:flex-row gap-4 max-w-full overflow-hidden h-[calc(100dvh-8rem)]">
+      {/* Counter selector removed as requested */}
+      {/* Menu Section */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-0">
+        {/* Counter selector removed as requested */}
+        {/* Search and Categories */}
+        <div className="space-y-4 mb-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search menu items..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          
+          <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-thin [touch-action:pan-x] overscroll-x-contain">
+            <div className="flex w-max gap-2 pb-2 pr-2">
+              <Button 
+                variant={selectedCategory === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("all")}
+              >
+                All
+              </Button>
+              {categories.map(cat => (
+                <Button 
+                  key={cat.id}
+                  variant={selectedCategory === cat.id ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory(cat.id)}
+                >
+                  {cat.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Menu Items Grid */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 pr-4 pb-4">
+            {filteredItems.map(item => {
+              const itemVariants = getItemVariants(item.id);
+              
+              return (
+                <div 
+                  key={item.id}
+                  className="bg-card border border-border rounded-lg p-3 hover:border-primary/50 transition-colors cursor-pointer"
+                  onClick={() => {
+                    if (itemVariants.length === 0) {
+                      addToCart(item);
+                    }
+                  }}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center gap-1">
+                      {item.is_vegetarian && <Leaf className="w-3 h-3 text-green-500" />}
+                      {item.is_bestseller && <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />}
+                    </div>
+                    <span className="font-bold text-primary text-sm sm:text-base">₹{item.price}</span>
+                  </div>
+                  <h4 className="font-medium text-xs sm:text-sm mb-1 line-clamp-2">{item.name}</h4>
+                  {item.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 hidden sm:block">{item.description}</p>
+                  )}
+                  
+                  {itemVariants.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {itemVariants.map(v => (
+                        <Button 
+                          key={v.id}
+                          variant="outline"
+                          size="sm"
+                          className="h-6 text-xs px-2"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart(item, v);
+                          }}
+                        >
+                          {v.name} ₹{v.price}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Cart Section */}
+      <div className="w-full lg:w-96 lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full">
+        {/* Order Type */}
+        <div className="p-4 border-b border-border space-y-3">
+          <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>
+            <TabsList className="grid grid-cols-2 w-full">
+              <TabsTrigger value="dine_in">Dine In</TabsTrigger>
+              <TabsTrigger value="takeaway">Takeaway</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          
+          {/* Table Selection for Dine In */}
+          {orderType === "dine_in" && (
+            <Select value={selectedTable} onValueChange={setSelectedTable}>
+              <SelectTrigger className="w-full h-12">
+                <SelectValue placeholder="Select Table" />
+              </SelectTrigger>
+              <SelectContent>
+                {tables.map(table => (
+                    <SelectItem key={table.id} value={table.id} className="py-3">
+                      Table {table.table_number} ({table.capacity} seats) - {table.section || "General"}
+                      {table.status !== "available" ? ` [${table.status}]` : ""}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          )}
+          
+          {/* Phone Order Button */}
+          <Button 
+            variant="outline" 
+            className="w-full"
+            onClick={() => setShowManualOrder(true)}
+          >
+            <Globe className="w-4 h-4 mr-2" />
+            Zomato/Swiggy Phone Order
+          </Button>
+        </div>
+
+        {/* Cart Items */}
+        <ScrollArea className="flex-1 min-h-0 p-4">
+          {cart.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
+              <p>Cart is empty</p>
+              <p className="text-sm">Add items to start an order</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {cart.map(item => (
+                <div key={item.id} className="bg-muted/50 rounded-lg p-3">
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="flex-1">
+                      <h4 className="font-medium text-sm">
+                        {item.menuItem.name}
+                        {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
+                      </h4>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={() => removeFromCart(item.id)}
+                    >
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="icon"
+                        className="h-7 w-7"
+                        onClick={() => updateQuantity(item.id, -1)}
+                      >
+                        <Minus className="w-3 h-3" />
+                      </Button>
+                      <span className="w-8 text-center font-medium">{item.quantity}</span>
+                      <Button 
+                        variant="outline" 
+                        size="icon"
+                        className="h-7 w-7"
+                        onClick={() => updateQuantity(item.id, 1)}
+                      >
+                        <Plus className="w-3 h-3" />
+                      </Button>
+                    </div>
+                    <span className="font-bold">₹{item.totalPrice.toFixed(2)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+
+        {/* Promo Code & Discounts - Pinned to Bottom */}
+        {cart.length > 0 && (
+          <div className="p-4 border-t border-border space-y-3 mt-auto bg-card">
+            {/* Progress to next milestone */}
+            {discountMilestones.length > 0 && getNextMilestone() && (
+              <div className="bg-primary/10 rounded-lg p-3">
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Add ₹{(getNextMilestone()!.threshold - getSubtotal()).toFixed(0)} more for {getNextMilestone()!.discount_percentage}% off</span>
+                </div>
+                <div className="w-full bg-muted rounded-full h-2">
+                  <div 
+                    className="bg-primary h-2 rounded-full transition-all"
+                    style={{ width: `${Math.min(100, (getSubtotal() / getNextMilestone()!.threshold) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Loyalty Discount Banner */}
+            {loyaltyDiscountPercent > 0 && (
+              <div className="bg-orange-subtle rounded-lg p-3 border border-amber-200 dark:border-amber-800">
+                <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-300">
+                  <Award className="w-4 h-4" />
+                  <span>Loyalty: {loyaltyDiscountPercent}% off ({customerVisitCount} visits)</span>
+                </div>
+              </div>
+            )}
+
+            {/* Promo Code Input */}
+            {promoCodes.length > 0 && !appliedPromo && (
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Enter promo code"
+                  value={promoCode}
+                  onChange={e => setPromoCode(e.target.value.toUpperCase())}
+                  className="flex-1"
+                />
+                <Button onClick={applyPromoCode} variant="outline">Apply</Button>
+              </div>
+            )}
+
+            {appliedPromo && (
+              <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/30 p-2 rounded-lg border border-green-200 dark:border-green-800">
+                <span className="text-sm text-green-700 dark:text-green-300">
+                  <Badge variant="default" className="mr-2">{appliedPromo.code}</Badge>
+                  {appliedPromo.discount_value}% off applied!
+                </span>
+                <Button variant="ghost" size="sm" onClick={removePromo} className="text-red-500 h-6">
+                  <Trash2 className="w-3 h-3" />
+                </Button>
+              </div>
+            )}
+
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span>₹{getSubtotal().toFixed(2)}</span>
+              </div>
+              {storeSettings?.gst_percentage ? (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">GST ({storeSettings.gst_percentage}%)</span>
+                  <span>₹{getGSTAmount().toFixed(2)}</span>
+                </div>
+              ) : null}
+              {getPackingCharge() > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Packing Charge</span>
+                  <span>₹{getPackingCharge().toFixed(2)}</span>
+                </div>
+              )}
+              {getMilestoneDiscountAmount() > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Milestone Discount ({getMilestoneDiscount()}%)</span>
+                  <span>-₹{getMilestoneDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getLoyaltyDiscountAmount() > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Loyalty Discount ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
+                  <span>-₹{getLoyaltyDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getPromoDiscountAmount() > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Promo Discount ({appliedPromo?.discount_value}%)</span>
+                  <span>-₹{getPromoDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                <span>Total</span>
+                <span className="text-primary">₹{getTotal().toFixed(2)}</span>
+              </div>
+            </div>
+            
+            <Button className="w-full" size="lg" onClick={() => setIsCheckoutOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Order
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Checkout Dialog */}
+      <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Complete Order</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {/* Customer Details */}
+            <div className="space-y-3">
+              <div className="relative">
+                <Label>Customer Name {storeSettings?.require_customer_details && <span className="text-destructive">*</span>}</Label>
+                <Input 
+                  placeholder={storeSettings?.require_customer_details ? "Required" : "Optional"}
+                  value={customerName}
+                  onChange={e => handleCustomerNameChange(e.target.value)}
+                  onFocus={() => {
+                    if (customerName.length >= 2) {
+                      const matches = pastCustomers.filter(c => c.name.toLowerCase().includes(customerName.toLowerCase()));
+                      setCustomerSuggestions(matches.slice(0, 5));
+                      setShowSuggestions(matches.length > 0);
+                    }
+                  }}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  autoComplete="off"
+                />
+                {showSuggestions && customerSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-40 overflow-auto">
+                    {customerSuggestions.map((c, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className="w-full text-left px-3 py-2 hover:bg-muted text-sm flex justify-between items-center"
+                        onMouseDown={() => selectCustomerSuggestion(c)}
+                      >
+                        <span className="font-medium">{c.name}</span>
+                        <span className="text-muted-foreground text-xs">+91 {c.phone}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div>
+                <Label>Phone Number {storeSettings?.require_customer_details && <span className="text-destructive">*</span>}</Label>
+                <div className="flex gap-2">
+                  <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
+                  <Input 
+                    placeholder={storeSettings?.require_customer_details ? "10 digit number" : "Optional"}
+                    value={customerPhone}
+                    onChange={e => handleCustomerPhoneChange(e.target.value)}
+                    maxLength={10}
+                    inputMode="numeric"
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Payment Method */}
+            <div>
+              <Label className="mb-2 block">Payment Method</Label>
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { value: "cash", label: "Cash", icon: Banknote },
+                  { value: "upi", label: "UPI", icon: Wallet },
+                  { value: "card", label: "Card", icon: CreditCard },
+                ].map(method => (
+                  <Button
+                    key={method.value}
+                    variant={paymentMethod === method.value ? "default" : "outline"}
+                    className="flex flex-col gap-1 h-auto py-3"
+                    onClick={() => setPaymentMethod(method.value)}
+                  >
+                    <method.icon className="w-5 h-5" />
+                    <span className="text-xs">{method.label}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Order Summary */}
+            <div className="bg-muted rounded-lg p-3 space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Items ({cart.length})</span>
+                <span>₹{getSubtotal().toFixed(2)}</span>
+              </div>
+              {storeSettings?.gst_percentage ? (
+                <div className="flex justify-between text-sm">
+                  <span>GST ({storeSettings.gst_percentage}%)</span>
+                  <span>₹{getGSTAmount().toFixed(2)}</span>
+                </div>
+              ) : null}
+              {getPackingCharge() > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span>Packing Charge</span>
+                  <span>₹{getPackingCharge().toFixed(2)}</span>
+                </div>
+              )}
+              {getMilestoneDiscountAmount() > 0 && (
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>Milestone Discount ({getMilestoneDiscount()}%)</span>
+                  <span>-₹{getMilestoneDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getLoyaltyDiscountAmount() > 0 && (
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>Loyalty ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
+                  <span>-₹{getLoyaltyDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getPromoDiscountAmount() > 0 && (
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>Promo ({appliedPromo?.code})</span>
+                  <span>-₹{getPromoDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              <div className="flex justify-between font-bold pt-2 border-t">
+                <span>Total</span>
+                <span>₹{getTotal().toFixed(2)}</span>
+              </div>
+            </div>
+
+            {/* UPI QR Code with exact amount */}
+            {storeSettings?.upi_id && paymentMethod === "upi" && (
+              <div className="bg-white p-4 rounded-lg text-center border">
+                <p className="text-sm font-medium mb-2">Scan to pay ₹{getTotal().toFixed(2)}</p>
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${getTotal().toFixed(2)}&cu=INR`}
+                  alt="UPI QR Code"
+                  className="w-48 h-48 mx-auto"
+                />
+                <p className="text-xs text-muted-foreground mt-2">{storeSettings.upi_name || storeSettings.name}</p>
+                <p className="text-xs text-muted-foreground">{storeSettings.upi_id}</p>
+              </div>
+            )}
+
+            <Button 
+              className="w-full" 
+              size="lg" 
+              onClick={handleCheckout}
+              disabled={isProcessing}
+            >
+              {isProcessing ? "Processing..." : `Pay ₹${getTotal().toFixed(2)}`}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Receipt Dialog */}
+      <Dialog open={showReceipt} onOpenChange={setShowReceipt}>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Receipt className="w-5 h-5" />
+              Order Receipt
+            </DialogTitle>
+          </DialogHeader>
+          
+          {lastOrderData && storeSettings && (
+            <>
+              <div className="border rounded-lg overflow-hidden">
+                <PrintableReceipt
+                  ref={receiptRef}
+                  store={{
+                    name: storeSettings.name,
+                    tagline: storeSettings.tagline,
+                    address: storeSettings.address,
+                    phone: storeSettings.contact_number,
+                    upiId: storeSettings.upi_id,
+                    upiName: storeSettings.upi_name,
+                    logoUrl: storeSettings.logo_url,
+                  }}
+                  receipt={{
+                    orderNumber: lastOrderData.orderNumber,
+                    orderType: orderType,
+                    date: new Date(),
+                    items: cart.map(item => ({
+                      name: item.menuItem.name,
+                      variant: item.variant?.name,
+                      quantity: item.quantity,
+                      unitPrice: item.variant ? item.variant.price : item.menuItem.price,
+                      totalPrice: item.totalPrice,
+                    })),
+                    subtotal: getSubtotal(),
+                    gstAmount: getGSTAmount(),
+                    gstPercent: storeSettings.gst_percentage,
+                    packingCharge: getPackingCharge(),
+                    milestoneDiscount: getMilestoneDiscountAmount(),
+                    milestonePercent: getMilestoneDiscount(),
+                    promoDiscount: getPromoDiscountAmount(),
+                    promoCode: appliedPromo?.code,
+                    total: getTotal(),
+                    paymentMethod: paymentMethod,
+                    customerName: customerName || undefined,
+                    customerPhone: customerPhone || undefined,
+                    tableNumber: lastOrderData.tableNumber,
+                  }}
+                />
+              </div>
+              
+              <div className="flex flex-col gap-2">
+                {/* WhatsApp Send Bill Button */}
+                {storeSettings.whatsapp_bill_enabled && customerPhone && (
+                  <Button
+                    variant="outline"
+                    className="w-full border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
+                    onClick={() => {
+                      generateBillPdfAndSendWhatsApp({
+                        storeName: storeSettings.name,
+                        storeSlug: storeSettings.slug || storeSettings.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                        storeId: storeId,
+                        customerName: customerName || 'Customer',
+                        customerPhone: customerPhone,
+                        orderNumber: lastOrderData?.orderNumber || '',
+                        orderTotal: getTotal(),
+                        paymentMethod: paymentMethod,
+                        items: cart.map(item => ({
+                          name: item.menuItem.name,
+                          quantity: item.quantity,
+                          totalPrice: item.totalPrice,
+                          variant: item.variant?.name,
+                        })),
+                        logoUrl: storeSettings.logo_url,
+                        storeAddress: storeSettings.address,
+                        storePhone: storeSettings.contact_number,
+                        gstAmount: getGSTAmount(),
+                        packingCharge: getPackingCharge(),
+                        discountAmount: getTotalDiscount(),
+                        subtotal: getSubtotal(),
+                      });
+                    }}
+                  >
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Send Bill to WhatsApp
+                  </Button>
+                )}
+                <div className="flex gap-2">
+                  <Button variant="outline" className="flex-1" onClick={handleSkipPrint}>
+                    Skip
+                  </Button>
+                  <Button className="flex-1" onClick={handlePrintAndReset}>
+                    <Printer className="w-4 h-4 mr-2" />
+                    Print Receipt
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Manual Platform Order Dialog */}
+      <ManualPlatformOrder
+        storeId={storeId}
+        open={showManualOrder}
+        onOpenChange={setShowManualOrder}
+        onOrderCreated={fetchData}
+      />
+    </div>
+  );
+};

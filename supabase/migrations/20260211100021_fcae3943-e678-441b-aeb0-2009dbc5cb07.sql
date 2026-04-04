@@ -1,0 +1,2 @@
+ALTER TABLE public.store_subscriptions DROP CONSTRAINT store_subscriptions_payment_status_check;
+ALTER TABLE public.store_subscriptions ADD CONSTRAINT store_subscriptions_payment_status_check CHECK (payment_status = ANY (ARRAY['pending', 'completed', 'expired', 'cancelled', 'paid']));

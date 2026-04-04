@@ -1,0 +1,1 @@
+ALTER TABLE public.registration_promo_codes ADD COLUMN applicable_plan_ids text[] DEFAULT NULL;

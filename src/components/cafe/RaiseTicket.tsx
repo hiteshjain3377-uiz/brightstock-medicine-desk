@@ -1,0 +1,567 @@
+import { useState, useEffect, useRef } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TicketPlus, Send, MessageSquare, Clock, CheckCircle2, AlertCircle, Loader2, ImagePlus, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { syncTicketById } from "@/lib/superadmin-sync";
+
+interface RaiseTicketProps {
+  storeId: string;
+  storeName: string;
+}
+
+interface Ticket {
+  id: string;
+  subject: string;
+  description: string;
+  priority: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  image_url?: string | null;
+}
+
+interface Reply {
+  id: string;
+  message: string;
+  is_admin_reply: boolean;
+  created_at: string;
+}
+
+const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeTab, setActiveTab] = useState("new");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+  const [replies, setReplies] = useState<Reply[]>([]);
+  const [newReply, setNewReply] = useState("");
+  const [isLoadingReplies, setIsLoadingReplies] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const replyFileInputRef = useRef<HTMLInputElement>(null);
+  const [replyImage, setReplyImage] = useState<File | null>(null);
+  const [replyImagePreview, setReplyImagePreview] = useState<string | null>(null);
+  const [isSendingReply, setIsSendingReply] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  
+  const [newTicket, setNewTicket] = useState({
+    subject: "",
+    description: "",
+    priority: "medium"
+  });
+
+  useEffect(() => {
+    fetchTickets();
+    
+    const channel = supabase
+      .channel('admin-ticket-updates')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'support_tickets', filter: `store_id=eq.${storeId}` },
+        () => fetchTickets()
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'ticket_replies' },
+        (payload) => {
+          if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
+            fetchReplies(selectedTicket.id);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId, selectedTicket]);
+
+  const fetchTickets = async () => {
+    const { data, error } = await supabase
+      .from("support_tickets")
+      .select("*")
+      .eq("store_id", storeId)
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      setTickets(data);
+    }
+  };
+
+  const fetchReplies = async (ticketId: string) => {
+    setIsLoadingReplies(true);
+    const { data, error } = await supabase
+      .from("ticket_replies")
+      .select("*")
+      .eq("ticket_id", ticketId)
+      .order("created_at", { ascending: true });
+
+    if (!error && data) {
+      setReplies(data);
+    }
+    setIsLoadingReplies(false);
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Please select an image under 5MB.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setImagePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const uploadImage = async (): Promise<string | null> => {
+    if (!imageFile) return null;
+
+    setIsUploading(true);
+    const fileExt = imageFile.name.split('.').pop();
+    const fileName = `${storeId}/${Date.now()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("bills")
+      .upload(fileName, imageFile);
+
+    if (uploadError) {
+      console.error("Upload error:", uploadError);
+      setIsUploading(false);
+      return null;
+    }
+
+    const { data } = supabase.storage.from("bills").getPublicUrl(fileName);
+    setIsUploading(false);
+    return data.publicUrl;
+  };
+
+  const handleSubmitTicket = async () => {
+    if (!newTicket.subject.trim() || !newTicket.description.trim()) {
+      toast({
+        title: "Missing information",
+        description: "Please fill in both subject and description.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    let imageUrl: string | null = null;
+    if (imageFile) {
+      imageUrl = await uploadImage();
+    }
+
+    const { data: createdTicket, error } = await supabase.from("support_tickets").insert({
+      store_id: storeId,
+      store_name: storeName,
+      subject: newTicket.subject,
+      description: newTicket.description,
+      priority: newTicket.priority,
+      status: "open",
+      image_url: imageUrl
+    }).select("id").single();
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to submit ticket. Please try again.",
+        variant: "destructive"
+      });
+    } else {
+      if (createdTicket?.id) {
+        void syncTicketById("head-admin", createdTicket.id);
+      }
+
+      toast({
+        title: "Ticket submitted!",
+        description: "Our support team will respond soon."
+      });
+      setNewTicket({ subject: "", description: "", priority: "medium" });
+      removeImage();
+      setActiveTab("tickets");
+      fetchTickets();
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleReplyImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Max 5MB allowed", variant: "destructive" });
+      return;
+    }
+    setReplyImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setReplyImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
+    if (replyFileInputRef.current) replyFileInputRef.current.value = "";
+  };
+
+  const handleSendReply = async () => {
+    if ((!newReply.trim() && !replyImage) || !selectedTicket) return;
+    setIsSendingReply(true);
+
+    let imageUrl: string | null = null;
+    if (replyImage) {
+      const ext = replyImage.name.split(".").pop();
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("bills")
+        .upload(`ticket-reply-store-${Date.now()}.${ext}`, replyImage);
+      if (uploadError) {
+        toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
+        setIsSendingReply(false);
+        return;
+      }
+      const { data: urlData } = supabase.storage.from("bills").getPublicUrl(uploadData.path);
+      imageUrl = urlData.publicUrl;
+    }
+
+    const { error } = await supabase.from("ticket_replies").insert({
+      ticket_id: selectedTicket.id,
+      message: newReply || "📎 Image attached",
+      is_admin_reply: false,
+      image_url: imageUrl
+    });
+
+    if (!error) {
+      setNewReply("");
+      setReplyImage(null);
+      setReplyImagePreview(null);
+      fetchReplies(selectedTicket.id);
+    }
+    setIsSendingReply(false);
+  };
+
+  const viewTicketDetails = (ticket: Ticket) => {
+    setSelectedTicket(ticket);
+    fetchReplies(ticket.id);
+  };
+
+  const getStatusBadge = (status: string) => {
+    const statusConfig: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", icon: React.ReactNode }> = {
+      open: { variant: "default", icon: <AlertCircle className="w-3 h-3" /> },
+      in_progress: { variant: "secondary", icon: <Clock className="w-3 h-3" /> },
+      resolved: { variant: "outline", icon: <CheckCircle2 className="w-3 h-3" /> },
+      closed: { variant: "outline", icon: <CheckCircle2 className="w-3 h-3" /> }
+    };
+    const config = statusConfig[status] || statusConfig.open;
+    return (
+      <Badge variant={config.variant} className="flex items-center gap-1">
+        {config.icon}
+        {status.replace("_", " ").charAt(0).toUpperCase() + status.replace("_", " ").slice(1)}
+      </Badge>
+    );
+  };
+
+  const getPriorityBadge = (priority: string) => {
+    const colors: Record<string, string> = {
+      low: "bg-green-500/20 text-green-600 border-green-500/30",
+      medium: "bg-yellow-500/20 text-yellow-600 border-yellow-500/30",
+      high: "bg-red-500/20 text-red-600 border-red-500/30"
+    };
+    return (
+      <Badge variant="outline" className={colors[priority] || colors.medium}>
+        {priority.charAt(0).toUpperCase() + priority.slice(1)}
+      </Badge>
+    );
+  };
+
+  return (
+    <Card className="border-border">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <TicketPlus className="w-5 h-5 text-primary" />
+          Support Tickets
+        </CardTitle>
+        <CardDescription>
+          Raise support tickets and track their status
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="new">New Ticket</TabsTrigger>
+            <TabsTrigger value="tickets">My Tickets ({tickets.length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="new" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="subject">Subject</Label>
+              <Input
+                id="subject"
+                placeholder="Brief summary of your issue"
+                value={newTicket.subject}
+                onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="priority">Priority</Label>
+              <Select value={newTicket.priority} onValueChange={(v) => setNewTicket({ ...newTicket, priority: v })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                placeholder="Describe your issue in detail..."
+                rows={5}
+                value={newTicket.description}
+                onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
+              />
+            </div>
+
+            {/* Image Upload Section */}
+            <div className="space-y-2">
+              <Label>Attach Screenshot (Optional)</Label>
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/*"
+                onChange={handleImageSelect}
+                className="hidden"
+              />
+              
+              {imagePreview ? (
+                <div className="relative inline-block">
+                  <img 
+                    src={imagePreview} 
+                    alt="Preview" 
+                    className="max-w-[200px] max-h-[150px] rounded-lg border border-border object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="icon"
+                    className="absolute -top-2 -right-2 h-6 w-6"
+                    onClick={removeImage}
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex items-center gap-2"
+                >
+                  <ImagePlus className="w-4 h-4" />
+                  Add Screenshot
+                </Button>
+              )}
+              <p className="text-xs text-muted-foreground">Max file size: 5MB</p>
+            </div>
+
+            <Button onClick={handleSubmitTicket} disabled={isSubmitting || isUploading} className="w-full">
+              {isSubmitting || isUploading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4 mr-2" />
+              )}
+              {isUploading ? "Uploading..." : "Submit Ticket"}
+            </Button>
+          </TabsContent>
+
+          <TabsContent value="tickets" className="mt-4">
+            {selectedTicket ? (
+              <div className="space-y-4">
+                <Button variant="ghost" size="sm" onClick={() => setSelectedTicket(null)}>
+                  ← Back to tickets
+                </Button>
+                
+                <div className="border border-border rounded-lg p-4 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <h3 className="font-semibold">{selectedTicket.subject}</h3>
+                    <div className="flex gap-2">
+                      {getPriorityBadge(selectedTicket.priority)}
+                      {getStatusBadge(selectedTicket.status)}
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{selectedTicket.description}</p>
+                  
+                  {selectedTicket.image_url && (
+                    <div className="mt-2">
+                      <a href={selectedTicket.image_url} target="_blank" rel="noopener noreferrer">
+                        <img 
+                          src={selectedTicket.image_url} 
+                          alt="Ticket attachment" 
+                          className="max-w-[300px] max-h-[200px] rounded-lg border border-border object-cover hover:opacity-90 transition-opacity"
+                        />
+                      </a>
+                    </div>
+                  )}
+                  
+                  <p className="text-xs text-muted-foreground">
+                    Created: {format(new Date(selectedTicket.created_at), "PPp")}
+                  </p>
+                </div>
+
+                <div className="border border-border rounded-lg">
+                  <div className="p-3 border-b border-border bg-muted/30">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4" />
+                      Conversation
+                    </h4>
+                  </div>
+                  
+                  <ScrollArea className="h-[250px] p-3">
+                    {isLoadingReplies ? (
+                      <div className="flex justify-center py-4">
+                        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                      </div>
+                    ) : replies.length === 0 ? (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No replies yet. Support team will respond soon.
+                      </p>
+                    ) : (
+                      <div className="space-y-3">
+                        {replies.map((reply) => (
+                          <div
+                            key={reply.id}
+                            className={`p-3 rounded-lg text-sm ${
+                              reply.is_admin_reply
+                                ? "bg-primary/10 border border-primary/20 ml-0 mr-8"
+                                : "bg-muted ml-8 mr-0"
+                            }`}
+                          >
+                            <div className="flex justify-between items-start mb-1">
+                              <span className="font-medium text-xs">
+                                {reply.is_admin_reply ? "Support Team" : "You"}
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {format(new Date(reply.created_at), "p")}
+                              </span>
+                            </div>
+                            <p>{reply.message}</p>
+                            {(reply as any).image_url && (
+                              <a href={(reply as any).image_url} target="_blank" rel="noopener noreferrer" className="mt-2 block">
+                                <img src={(reply as any).image_url} alt="Attachment" className="max-w-[200px] max-h-[150px] rounded-md border border-border object-cover" />
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </ScrollArea>
+
+                  {selectedTicket.status !== "closed" && (
+                    <div className="p-3 border-t border-border space-y-2">
+                      {replyImagePreview && (
+                        <div className="relative inline-block">
+                          <img src={replyImagePreview} alt="Preview" className="max-w-[120px] max-h-[80px] rounded-md border border-border object-cover" />
+                          <Button type="button" variant="destructive" size="icon" className="absolute -top-2 -right-2 h-5 w-5" onClick={() => { setReplyImage(null); setReplyImagePreview(null); }}>
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <input type="file" ref={replyFileInputRef} accept="image/*" onChange={handleReplyImageSelect} className="hidden" />
+                        <Button type="button" variant="ghost" size="icon" onClick={() => replyFileInputRef.current?.click()} className="shrink-0">
+                          <ImagePlus className="w-4 h-4" />
+                        </Button>
+                        <Input
+                          placeholder="Type your reply..."
+                          value={newReply}
+                          onChange={(e) => setNewReply(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && !isSendingReply && handleSendReply()}
+                        />
+                        <Button size="icon" onClick={handleSendReply} disabled={isSendingReply}>
+                          {isSendingReply ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {tickets.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <TicketPlus className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                    <p>No tickets raised yet</p>
+                    <Button variant="link" onClick={() => setActiveTab("new")}>
+                      Create your first ticket
+                    </Button>
+                  </div>
+                ) : (
+                  tickets.map((ticket) => (
+                    <div
+                      key={ticket.id}
+                      className="border border-border rounded-lg p-4 hover:bg-muted/30 cursor-pointer transition-colors"
+                      onClick={() => viewTicketDetails(ticket)}
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-medium">{ticket.subject}</h4>
+                          {ticket.image_url && (
+                            <Badge variant="outline" className="text-xs">
+                              <ImagePlus className="w-3 h-3 mr-1" />
+                              Image
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex gap-2">
+                          {getPriorityBadge(ticket.priority)}
+                          {getStatusBadge(ticket.status)}
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-1">
+                        {ticket.description}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {format(new Date(ticket.created_at), "PPp")}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default RaiseTicket;

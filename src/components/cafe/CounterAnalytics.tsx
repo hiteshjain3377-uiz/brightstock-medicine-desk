@@ -1,0 +1,319 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
+import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2, IndianRupee } from "lucide-react";
+
+interface CounterAnalyticsProps {
+  storeId: string;
+}
+
+interface CounterPerformance {
+  counter_name: string;
+  totalSales: number;
+  totalOrders: number;
+  avgOrderValue: number;
+}
+
+interface HourlyData {
+  hour: string;
+  orders: number;
+  sales: number;
+}
+
+interface TopItem {
+  item_name: string;
+  quantity: number;
+  revenue: number;
+}
+
+const CHART_COLORS = [
+  "hsl(var(--primary))",
+  "hsl(var(--chart-2, 160 60% 45%))",
+  "hsl(var(--chart-3, 30 80% 55%))",
+  "hsl(var(--chart-4, 280 65% 60%))",
+  "hsl(var(--chart-5, 340 75% 55%))",
+];
+
+export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
+  const [period, setPeriod] = useState("7");
+  const [isLoading, setIsLoading] = useState(true);
+  const [counterPerf, setCounterPerf] = useState<CounterPerformance[]>([]);
+  const [hourlyData, setHourlyData] = useState<HourlyData[]>([]);
+  const [topItems, setTopItems] = useState<Record<string, TopItem[]>>({});
+  const [counters, setCounters] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, [storeId, period]);
+
+  const fetchAnalytics = async () => {
+    setIsLoading(true);
+    const startDate = subDays(new Date(), parseInt(period));
+
+    // Fetch orders with counter_name in the period
+    const { data: orders } = await supabase
+      .from("orders")
+      .select("id, total_amount, counter_name, created_at, payment_method")
+      .eq("store_id", storeId)
+      .gte("created_at", startDate.toISOString())
+      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .not("counter_name", "is", null);
+
+    if (!orders || orders.length === 0) {
+      setCounterPerf([]);
+      setHourlyData([]);
+      setTopItems({});
+      setCounters([]);
+      setIsLoading(false);
+      return;
+    }
+
+    // Get unique counters
+    const uniqueCounters = [...new Set(orders.map(o => o.counter_name).filter(Boolean))] as string[];
+    setCounters(uniqueCounters);
+
+    // Counter performance
+    const perfMap: Record<string, CounterPerformance> = {};
+    orders.forEach(o => {
+      const cn = o.counter_name || "Unknown";
+      if (!perfMap[cn]) perfMap[cn] = { counter_name: cn, totalSales: 0, totalOrders: 0, avgOrderValue: 0 };
+      perfMap[cn].totalSales += o.total_amount || 0;
+      perfMap[cn].totalOrders += 1;
+    });
+    const perfArr = Object.values(perfMap).map(p => ({
+      ...p,
+      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0
+    })).sort((a, b) => b.totalSales - a.totalSales);
+    setCounterPerf(perfArr);
+
+    // Hourly distribution (all counters combined)
+    const hourMap: Record<number, { orders: number; sales: number }> = {};
+    for (let i = 0; i < 24; i++) hourMap[i] = { orders: 0, sales: 0 };
+    orders.forEach(o => {
+      const h = new Date(o.created_at).getHours();
+      hourMap[h].orders += 1;
+      hourMap[h].sales += o.total_amount || 0;
+    });
+    const hourlyArr: HourlyData[] = Object.entries(hourMap)
+      .map(([h, d]) => ({
+        hour: `${parseInt(h) % 12 || 12}${parseInt(h) < 12 ? 'AM' : 'PM'}`,
+        orders: d.orders,
+        sales: d.sales,
+      }))
+      .filter(h => h.orders > 0);
+    setHourlyData(hourlyArr);
+
+    // Top items per counter
+    const orderIds = orders.map(o => o.id);
+    const orderCounterMap: Record<string, string> = {};
+    orders.forEach(o => { if (o.counter_name) orderCounterMap[o.id] = o.counter_name; });
+
+    // Fetch in batches if needed (max 1000)
+    const { data: orderItems } = await supabase
+      .from("order_items")
+      .select("order_id, item_name, quantity, total_price")
+      .in("order_id", orderIds.slice(0, 500));
+
+    const itemMap: Record<string, Record<string, TopItem>> = {};
+    orderItems?.forEach(oi => {
+      const cn = orderCounterMap[oi.order_id] || "Unknown";
+      if (!itemMap[cn]) itemMap[cn] = {};
+      if (!itemMap[cn][oi.item_name]) itemMap[cn][oi.item_name] = { item_name: oi.item_name, quantity: 0, revenue: 0 };
+      itemMap[cn][oi.item_name].quantity += oi.quantity;
+      itemMap[cn][oi.item_name].revenue += oi.total_price;
+    });
+
+    const topItemsResult: Record<string, TopItem[]> = {};
+    Object.entries(itemMap).forEach(([cn, items]) => {
+      topItemsResult[cn] = Object.values(items).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
+    });
+    setTopItems(topItemsResult);
+
+    setIsLoading(false);
+  };
+
+  const topCounter = counterPerf[0];
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (counterPerf.length === 0) {
+    return (
+      <div className="text-center py-12 text-muted-foreground">
+        <TrendingUp className="w-10 h-10 mx-auto mb-2 opacity-50" />
+        <p>No counter data available for this period.</p>
+        <p className="text-sm mt-1">Orders need a counter assigned to appear here.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Period Selector */}
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-lg flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-primary" />
+          Counter Performance
+        </h3>
+        <Select value={period} onValueChange={setPeriod}>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="1">Today</SelectItem>
+            <SelectItem value="7">Last 7 days</SelectItem>
+            <SelectItem value="30">Last 30 days</SelectItem>
+            <SelectItem value="90">Last 90 days</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Top Counter Highlight */}
+      {topCounter && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="pt-4 pb-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-full bg-primary/10">
+                <Trophy className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Top Performing Counter</p>
+                <p className="font-bold text-lg">{topCounter.counter_name}</p>
+              </div>
+              <div className="ml-auto text-right">
+                <p className="text-xl font-bold text-primary">₹{topCounter.totalSales.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{topCounter.totalOrders} orders</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Sales by Counter Chart */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base flex items-center gap-2">
+            <IndianRupee className="w-4 h-4" /> Sales by Counter
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={counterPerf}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+              <XAxis dataKey="counter_name" className="text-xs" tick={{ fontSize: 12 }} />
+              <YAxis className="text-xs" tick={{ fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
+                formatter={(value: number) => [`₹${value.toLocaleString()}`, "Sales"]}
+              />
+              <Bar dataKey="totalSales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      {/* Counter Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {counterPerf.map((cp, i) => (
+          <Card key={cp.counter_name}>
+            <CardContent className="pt-4 pb-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold">{cp.counter_name}</span>
+                {i === 0 && <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30 text-xs">🏆 Top</Badge>}
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <p className="text-lg font-bold">₹{cp.totalSales.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground">Sales</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold">{cp.totalOrders}</p>
+                  <p className="text-xs text-muted-foreground">Orders</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold">₹{cp.avgOrderValue}</p>
+                  <p className="text-xs text-muted-foreground">Avg Order</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Busiest Hours Chart */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Clock className="w-4 h-4" /> Busiest Hours
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={hourlyData}>
+              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+              <XAxis dataKey="hour" className="text-xs" tick={{ fontSize: 11 }} />
+              <YAxis className="text-xs" tick={{ fontSize: 12 }} />
+              <Tooltip
+                contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
+                formatter={(value: number, name: string) => [
+                  name === "orders" ? `${value} orders` : `₹${value.toLocaleString()}`,
+                  name === "orders" ? "Orders" : "Sales"
+                ]}
+              />
+              <Bar dataKey="orders" fill="hsl(var(--chart-2, 160 60% 45%))" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      {/* Top Items per Counter */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base flex items-center gap-2">
+            <ShoppingBag className="w-4 h-4" /> Top Items by Counter
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {counters.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">No data available</p>
+          ) : (
+            <div className="space-y-4">
+              {counters.map(cn => (
+                <div key={cn}>
+                  <p className="font-medium text-sm mb-2">{cn}</p>
+                  {topItems[cn] && topItems[cn].length > 0 ? (
+                    <div className="space-y-1">
+                      {topItems[cn].map((item, idx) => (
+                        <div key={item.item_name} className="flex items-center justify-between text-sm py-1 px-2 rounded hover:bg-muted/50">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-muted-foreground w-4">#{idx + 1}</span>
+                            <span>{item.item_name}</span>
+                          </div>
+                          <div className="flex items-center gap-3 text-muted-foreground">
+                            <span>{item.quantity} sold</span>
+                            <span className="font-medium text-foreground">₹{item.revenue.toLocaleString()}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground pl-6">No item data</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

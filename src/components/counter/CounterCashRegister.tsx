@@ -1,0 +1,264 @@
+import { useState, useEffect } from "react";
+import {
+  IndianRupee, Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+interface CounterCashRegisterProps {
+  storeId: string;
+  counterName: string;
+  storeName: string;
+}
+
+export const CounterCashRegister = ({ storeId, counterName, storeName }: CounterCashRegisterProps) => {
+  const { toast } = useToast();
+  const today = new Date().toISOString().split("T")[0];
+
+  const [cashierName, setCashierName] = useState("");
+  const [openingBalance, setOpeningBalance] = useState(0);
+  const [actualCash, setActualCash] = useState("");
+  const [existingRecord, setExistingRecord] = useState<any>(null);
+  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 });
+  const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+
+  useEffect(() => {
+    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+  }, [storeId]);
+
+  useEffect(() => {
+    loadData();
+
+    const channel = supabase
+      .channel('counter-cash-register-realtime')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'orders',
+        filter: `store_id=eq.${storeId}`
+      }, () => {
+        fetchSales();
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [storeId, counterName, storeHours]);
+
+  const loadData = async () => {
+    const { data: record } = await supabase
+      .from("cash_register")
+      .select("*")
+      .eq("store_id", storeId)
+      .eq("date", today)
+      .eq("counter_name", counterName)
+      .maybeSingle();
+
+    if (record) {
+      setExistingRecord(record);
+      setCashierName((record as any).cashier_name || "");
+      setOpeningBalance(record.opening_balance || 0);
+      setActualCash(record.actual_cash?.toString() || "");
+    }
+
+    await fetchSales();
+  };
+
+  const fetchSales = async () => {
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { data: orders } = await supabase
+      .from("orders")
+      .select("total_amount, payment_method")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .eq("payment_status", "paid")
+      .eq("counter_name", counterName);
+
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 };
+    orders?.forEach(o => {
+      const amt = o.total_amount || 0;
+      s.totalSales += amt;
+      switch (o.payment_method?.toLowerCase()) {
+        case "cash": s.cashSales += amt; s.cashOrderCount++; break;
+        case "upi": s.upiSales += amt; s.upiOrderCount++; break;
+        case "card": s.cardSales += amt; s.cardOrderCount++; break;
+      }
+    });
+    setSummary(s);
+  };
+
+  const expectedCash = openingBalance + summary.cashSales;
+  const difference = (parseFloat(actualCash || "0") || 0) - expectedCash;
+
+  const handleSaveClick = () => {
+    if (!actualCash) {
+      toast({ title: "Please enter actual cash in hand", variant: "destructive" });
+      return;
+    }
+    setShowSaveConfirmation(true);
+  };
+
+  const saveCashRegister = async () => {
+    setIsSaving(true);
+    const actualCashNum = parseFloat(actualCash) || 0;
+    const diff = actualCashNum - expectedCash;
+
+    const { error } = await supabase
+      .from("cash_register")
+      .upsert({
+        store_id: storeId,
+        date: today,
+        counter_name: counterName,
+        cashier_name: cashierName || null,
+        opening_balance: openingBalance,
+        cash_sales: summary.cashSales,
+        upi_sales: summary.upiSales,
+        card_sales: summary.cardSales,
+        online_sales: summary.upiSales + summary.cardSales,
+        actual_cash: actualCashNum,
+        closing_balance: actualCashNum,
+        difference: diff,
+        closed_at: new Date().toISOString(),
+      }, { onConflict: "store_id,date,counter_name" });
+
+    setIsSaving(false);
+    setShowSaveConfirmation(false);
+
+    if (error) {
+      toast({ title: "Error saving", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Cash register saved!" });
+    loadData();
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div className="text-center space-y-1">
+        <p className="text-sm text-muted-foreground">{format(new Date(), "dd MMMM yyyy")}</p>
+        {existingRecord?.closed_at && (
+          <Badge className="bg-green-500/20 text-green-600 border-green-500/30">
+            ✓ Saved at {format(new Date(existingRecord.closed_at), "h:mm a")}
+          </Badge>
+        )}
+      </div>
+
+      {/* Sales Summary */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card><CardContent className="pt-4 pb-3 text-center">
+          <IndianRupee className="w-4 h-4 mx-auto text-muted-foreground" />
+          <p className="text-xl font-bold mt-1">₹{summary.totalSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{summary.totalOrders} orders</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 text-center">
+          <Wallet className="w-4 h-4 mx-auto text-green-600" />
+          <p className="text-xl font-bold mt-1 text-green-600">₹{summary.cashSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{summary.cashOrderCount} cash</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 text-center">
+          <Smartphone className="w-4 h-4 mx-auto text-blue-600" />
+          <p className="text-xl font-bold mt-1 text-blue-600">₹{summary.upiSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{summary.upiOrderCount} UPI</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3 text-center">
+          <CreditCard className="w-4 h-4 mx-auto text-purple-600" />
+          <p className="text-xl font-bold mt-1 text-purple-600">₹{summary.cardSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{summary.cardOrderCount} card</p>
+        </CardContent></Card>
+      </div>
+
+      {/* Reconciliation Form */}
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Cash Reconciliation</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-2">
+            <Label>Cashier Name</Label>
+            <Input placeholder="Your name" value={cashierName} onChange={e => setCashierName(e.target.value)} />
+          </div>
+          <div className="grid gap-2">
+            <Label>Opening Balance</Label>
+            <Input type="number" placeholder="0" value={openingBalance} onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)} />
+          </div>
+          <div className="p-3 bg-muted rounded-lg space-y-2">
+            <div className="flex justify-between text-sm"><span>Opening Balance</span><span>₹{openingBalance.toFixed(2)}</span></div>
+            <div className="flex justify-between text-sm"><span>+ Cash Sales</span><span className="text-green-600">₹{summary.cashSales.toFixed(2)}</span></div>
+            <Separator />
+            <div className="flex justify-between font-bold"><span>Expected Cash</span><span>₹{expectedCash.toFixed(2)}</span></div>
+          </div>
+          <div className="grid gap-2">
+            <Label>Actual Cash in Hand</Label>
+            <Input type="number" placeholder="Count and enter actual cash" value={actualCash} onChange={e => setActualCash(e.target.value)} />
+          </div>
+          {actualCash && (
+            <div className={`p-3 rounded-lg ${difference >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
+              <div className="flex justify-between items-center">
+                <span className="font-medium">Difference</span>
+                <span className={`text-xl font-bold ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {difference >= 0 ? '+' : ''}₹{difference.toFixed(2)}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                {difference === 0 && "Perfect match!"}
+                {difference > 0 && "Cash surplus."}
+                {difference < 0 && "Cash shortage."}
+              </p>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <Button className="flex-1" onClick={handleSaveClick}><Save className="w-4 h-4 mr-2" />Save Report</Button>
+            <Button variant="outline" size="icon" onClick={fetchSales}><RefreshCw className="w-4 h-4" /></Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Save Confirmation */}
+      <AlertDialog open={showSaveConfirmation} onOpenChange={setShowSaveConfirmation}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2"><Save className="w-5 h-5 text-primary" />Confirm Save</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-3">
+              <p>Saving <strong>{counterName}</strong> for <strong>{format(new Date(), "dd MMMM yyyy")}</strong>.</p>
+              <div className="bg-muted p-3 rounded-lg space-y-2 text-sm">
+                <div className="flex justify-between"><span>Opening:</span><span>₹{openingBalance.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span>Cash Sales:</span><span className="text-green-600">₹{summary.cashSales.toLocaleString()}</span></div>
+                <div className="flex justify-between border-t pt-2"><span>Expected:</span><span className="font-bold">₹{expectedCash.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span>Actual:</span><span>₹{parseFloat(actualCash || "0").toLocaleString()}</span></div>
+                <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <span>Difference:</span>
+                  <span className="font-bold">{difference >= 0 ? '+' : ''}₹{difference.toFixed(2)}</span>
+                </div>
+              </div>
+              {difference !== 0 && (
+                <div className={`flex items-center gap-2 p-2 rounded text-sm ${difference > 0 ? 'bg-yellow-500/10 text-yellow-600' : 'bg-red-500/10 text-red-600'}`}>
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>{difference > 0 ? 'Surplus' : 'Shortage'} detected</span>
+                </div>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSaving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={saveCashRegister} disabled={isSaving}>
+              {isSaving ? "Saving..." : "Confirm & Save"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};

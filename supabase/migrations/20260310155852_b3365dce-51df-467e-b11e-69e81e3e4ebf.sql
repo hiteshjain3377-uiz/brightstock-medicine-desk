@@ -1,0 +1,1 @@
+ALTER TABLE public.cafe_tables ADD COLUMN IF NOT EXISTS shape text DEFAULT 'rectangle';

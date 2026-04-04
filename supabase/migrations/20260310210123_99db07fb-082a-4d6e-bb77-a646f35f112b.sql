@@ -1,0 +1,1 @@
+UPDATE stores SET menu_bg_color = '#001635' WHERE menu_bg_color = '#1f2937';

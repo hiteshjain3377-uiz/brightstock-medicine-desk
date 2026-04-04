@@ -1,0 +1,130 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Save, Loader2, Eye, EyeOff, Shield } from "lucide-react";
+import ParentIntegration from "@/components/cafe/ParentIntegration";
+
+interface HeadAdminSettingsProps {
+  storeId?: string;
+}
+
+const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
+  const { toast } = useToast();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [showPasswords, setShowPasswords] = useState(false);
+
+  const handleChangePassword = async () => {
+    if (!newPassword || !confirmPassword) {
+      toast({ title: "Missing fields", description: "Please fill in all password fields.", variant: "destructive" });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast({ title: "Mismatch", description: "New password and confirm password do not match.", variant: "destructive" });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { data: settings, error: fetchError } = await supabase
+        .from("head_admin_settings")
+        .select("password")
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      if (currentPassword !== settings.password) {
+        toast({ title: "Wrong password", description: "Current password is incorrect.", variant: "destructive" });
+        setSaving(false);
+        return;
+      }
+
+      const { error: updateError } = await supabase
+        .from("head_admin_settings")
+        .update({ password: newPassword, updated_at: new Date().toISOString() })
+        .eq("password", currentPassword);
+
+      if (updateError) throw updateError;
+
+      toast({ title: "Password updated", description: "Your Head Admin password has been changed." });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch {
+      toast({ title: "Error", description: "Could not update password.", variant: "destructive" });
+    }
+    setSaving(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Change Password Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="w-5 h-5" />
+            Change Password
+          </CardTitle>
+          <CardDescription>Update your Head Admin login password.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Current Password</Label>
+            <div className="relative">
+              <Input
+                type={showPasswords ? "text" : "password"}
+                placeholder="Enter current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="pr-10"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                onClick={() => setShowPasswords(!showPasswords)}
+              >
+                {showPasswords ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </Button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>New Password</Label>
+              <Input
+                type={showPasswords ? "text" : "password"}
+                placeholder="New password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Confirm Password</Label>
+              <Input
+                type={showPasswords ? "text" : "password"}
+                placeholder="Confirm new password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button onClick={handleChangePassword} disabled={saving}>
+            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            Update Password
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Parent Integration / API Key Section */}
+      <ParentIntegration storeId={storeId || "head-admin"} />
+    </div>
+  );
+};
+
+export default HeadAdminSettings;

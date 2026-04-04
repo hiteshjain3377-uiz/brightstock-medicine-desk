@@ -1,0 +1,1409 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+
+type Msg = { role: "user" | "assistant"; content: string; followUps?: string[] };
+
+const renderMarkdownBold = (text: string) => {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={`b-${idx}`}>{part.slice(2, -2)}</strong>;
+    }
+    return <span key={`t-${idx}`}>{part}</span>;
+  });
+};
+const FOLLOW_UP_MAP: Record<string, string[]> = {
+  "menu": ["How to add modifiers?", "How to create categories?", "Show me my menu summary"],
+  "add item": ["How to add variants?", "How to set bestsellers?", "Show me my menu summary"],
+  "category": ["How do I add a menu item?", "How to reorder categories?"],
+  "qr": ["How to customize my menu theme?", "How to set menu access type?"],
+  "kitchen": ["How to share kitchen link with staff?", "Show pending orders"],
+  "promo": ["How to set loyalty discounts?", "How to create a combo?", "Show active promos"],
+  "table": ["Show table status", "How to create a reservation?"],
+  "expense": ["Show today's expenses", "How to set up accounting?"],
+  "order": ["Show pending orders", "Show me today's orders", "How to use POS?", "Show recent orders"],
+  "pos": ["How to apply discounts?", "How to set packing charges?"],
+  "analytics": ["Show me today's orders", "What are my top selling items?", "Show peak hours"],
+  "cash register": ["Show cash register today", "How to set up cash counters?"],
+  "setting": ["How to set up UPI?", "How to change my theme?", "How to enable modules?"],
+  "theme": ["How to swap colors?", "How to set up QR menu?"],
+  "customer": ["Show customer summary", "How to set loyalty discounts?"],
+  "inventory": ["Show me my menu summary", "Show low stock alerts"],
+  "shared link": ["How to enable Kitchen Display?", "How to set up accounting?"],
+  "cash counter": ["Show cash register today", "How to use POS?"],
+  "accounting": ["Show today's expenses", "How to set up GST?"],
+  "whatsapp": ["How to set up UPI?", "How to configure settings?"],
+  "multi store": ["How to switch stores?", "How to configure settings?"],
+  "face": ["How to change my password?", "How to configure settings?"],
+  "password": ["How to set up face login?", "How to configure settings?"],
+  "change password": ["How to set up face login?", "How to set up shared links?"],
+  "login": ["How to change my password?", "How to set up face login?", "How to set up shared links?"],
+  "subscription": ["What is my current plan?", "How to set up UPI for payment?"],
+  "upi": ["How to set up GST?", "How to configure packing charges?"],
+  "gst": ["How to set up UPI?", "Show today's expenses"],
+  "currency": ["How to set up GST?", "How to configure settings?"],
+  "logo": ["How to customize my menu theme?", "How to configure settings?"],
+  "packing charge": ["How to use POS?", "How to set up UPI?"],
+  "modifier": ["How to add variants?", "How do I add a menu item?"],
+  "variant": ["How to add modifiers?", "How do I add a menu item?"],
+  "google review": ["How to set up WiFi name?", "How to configure settings?"],
+  "wifi": ["How to set up Google Review link?", "How to configure settings?"],
+  "combo": ["How to create occasion menus?", "Show active combos"],
+  "occasion menu": ["How to create a combo?", "How to set up promotions?"],
+  "not working": ["How to log in?", "How to enable modules?", "How to configure settings?"],
+  "today order": ["What are my top selling items?", "Show pending orders", "Show payment breakdown"],
+  "top selling": ["Show me today's orders", "Show me my menu summary"],
+  "customer summary": ["Show me today's orders", "How to set loyalty discounts?"],
+  "table status": ["How to manage tables?", "Show today's reservations"],
+  "menu summary": ["How do I add a menu item?", "What are my top selling items?", "Show low stock alerts"],
+  "today expense": ["Show cash register today", "Show me today's orders"],
+  "pending order": ["Show me today's orders", "How to use POS?"],
+  "cash summary": ["Show me today's orders", "Show today's expenses"],
+  "hello": ["Show me today's orders", "How do I add a menu item?", "How to set up QR menu?"],
+  "help": ["Show me today's orders", "How do I add a menu item?", "How to set up QR menu?"],
+  "week": ["Show this month's revenue", "Show peak hours", "What are my top selling items?"],
+  "month": ["Show this week's revenue", "Show peak hours", "Show me today's orders"],
+  "recent": ["Show pending orders", "Show me today's orders"],
+  "payment": ["Show me today's orders", "Show cash register today"],
+  "stock": ["Show me my menu summary", "How do I add a menu item?"],
+  "active promo": ["How to create promotions?", "Show active combos"],
+  "reservation": ["Show table status", "How to manage tables?"],
+  "plan": ["How to configure settings?", "Show store info"],
+  "peak": ["Show me today's orders", "Show this week's revenue"],
+  "store": ["Show me today's orders", "Show my subscription status"],
+  "menu access": ["How to set up QR menu?", "How to customize my theme?"],
+  "access control": ["How to set operating hours?", "How to set up geo-fence?"],
+  "geo fence": ["How to set menu password?", "How to set operating hours?"],
+  "kot": ["How to use Kitchen Display?", "How to change bill format?"],
+  "receipt": ["How to send bill via WhatsApp?", "How to change bill format?"],
+  "bill format": ["How to print KOT?", "How to send bill via WhatsApp?"],
+  "platform": ["Show me today's orders", "How to use POS?"],
+  "zomato": ["Show me today's orders", "How to add platform order?"],
+  "swiggy": ["Show me today's orders", "How to add platform order?"],
+  "notification": ["Show pending orders", "How to configure settings?"],
+  "dashboard": ["Show me today's orders", "How to view analytics?"],
+  "booking": ["Show today's reservations", "How to manage tables?"],
+  "bill link": ["How to send bill via WhatsApp?", "How to print a receipt?"],
+  "bill sharing": ["How to send bill via WhatsApp?", "How to print a receipt?"],
+  "payment method": ["How to set up UPI?", "Show payment breakdown"],
+  "print": ["How to change bill format?", "How to print KOT?"],
+  "export": ["Show analytics", "Show me today's orders"],
+  "bestseller": ["Show top selling items", "How to add a menu item?"],
+  "prep time": ["How to use Kitchen Display?", "How to add a menu item?"],
+  "cost price": ["Show analytics", "How to add a menu item?"],
+  "profit": ["Show analytics", "How to track expenses?"],
+  "support": ["How to configure settings?", "Show store info"],
+  "ticket": ["How to configure settings?", "Show store info"],
+  "daybook": ["Show today's expenses", "How to use accounting?"],
+  "gst return": ["Show today's expenses", "How to track expenses?"],
+  "operating hours": ["How to set up menu access control?", "How to configure settings?"],
+  "loyalty": ["How to set discount milestones?", "Show customer summary"],
+  "slug": ["How to set up QR menu?", "How to customize my theme?"],
+  "tagline": ["How to upload logo?", "How to configure settings?"],
+  "menu color": ["How to change theme?", "How to swap colors?"],
+  "menu logo": ["How to upload store logo?", "How to customize theme?"],
+  "customer detail": ["How to set up loyalty?", "Show customer summary"],
+  "order type": ["How to set packing charges?", "How to use POS?"],
+  "dine in": ["How to manage tables?", "How to use POS?"],
+  "takeaway": ["How to set packing charges?", "How to use POS?"],
+  "delivery": ["How to manage orders?", "How to use POS?"],
+  "display order": ["How to add a menu item?", "How to create categories?"],
+  "image": ["How to add a menu item?", "How to upload logo?"],
+  "pairing": ["How to create combos?", "How to add a menu item?"],
+  "tax": ["How to set up GST?", "How to configure settings?"],
+  "milestone": ["How to set loyalty discounts?", "How to create promos?"],
+  "section": ["How to manage tables?", "Show table status"],
+  "capacity": ["How to manage tables?", "How to create reservations?"],
+  "cancel": ["Show me today's orders", "Show pending orders"],
+  "special instruction": ["How to use POS?", "How to use Kitchen Display?"],
+  "store info": ["How to configure settings?", "How to change logo?"],
+  "low stock": ["Show me my menu summary", "How to manage inventory?"],
+  "second owner": ["How to configure settings?", "Show store info"],
+  "co-owner": ["How to configure settings?", "Show store info"],
+  "available": ["How to manage inventory?", "How to add a menu item?"],
+  "unavailable": ["How to manage inventory?", "How to add a menu item?"],
+  "category image": ["How to add item images?", "How to create categories?"],
+  "clear chat": ["Show me today's orders", "How do I add a menu item?"],
+  "transaction": ["How to view analytics?", "How to check subscription?", "How to export transactions?"],
+  "subscription history": ["Show my subscription status", "How to view transactions?"],
+  "date filter": ["How to view analytics?", "How to view transactions?"],
+  "quick filter": ["Show me today's orders", "How to view analytics?"],
+  "custom range": ["How to view analytics?", "How to view transactions?"],
+  "revenue report": ["Show me today's orders", "How to export reports?"],
+  "super admin": ["How to view transactions?", "How to manage subscriptions?"],
+  "upgrade": ["How to check subscription?", "How to view transactions?"],
+  "new store": ["How to create a store?", "How to view transactions?"],
+  "payment history": ["How to view transactions?", "Show payment breakdown"],
+  "approved": ["How to view transactions?", "Show my subscription status"],
+  "rejected": ["How to view transactions?", "How to raise a ticket?"],
+  "csv export": ["How to export reports?", "How to view transactions?"],
+  "filter by date": ["How to use date filters?", "How to view analytics?"],
+  "registration fee": ["How to change registration fee?", "How to view transactions?"],
+  "store creation": ["What is the registration fee?", "How does store checkout work?"],
+  "checkout": ["What payment methods are available?", "What is the registration fee?"],
+  "create store": ["What is the registration fee?", "How does store checkout work?"],
+  "789": ["How to change registration fee?", "How does store checkout work?"],
+};
+
+function getFollowUps(query: string): string[] {
+  const q = query.toLowerCase().trim();
+  for (const [key, followUps] of Object.entries(FOLLOW_UP_MAP)) {
+    if (q.includes(key)) return followUps;
+  }
+  return ["Show me today's orders", "How do I add a menu item?", "How to configure settings?"];
+}
+
+// Static knowledge base for how-to questions
+const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
+  {
+    keywords: ["menu", "add item", "new item", "menu item", "add food", "create item"],
+    answer: `**Adding a Menu Item:**\n\n1. Go to the **Menu** tab in the sidebar\n2. Select a category (or create one first)\n3. Click **"Add Item"**\n4. Fill in the item name, price, description\n5. Mark as Veg/Non-Veg and set availability\n6. Optionally add modifiers, variants, or stock tracking\n7. Click **Save**\n\n💡 Tip: Mark popular items as "Bestseller" to highlight them on your digital menu!`
+  },
+  {
+    keywords: ["category", "add category", "menu category", "create category"],
+    answer: `**Managing Categories:**\n\n1. Go to the **Menu** tab\n2. Click **"Add Category"** at the top\n3. Enter the category name and optional description\n4. Set the display order to control how categories appear\n5. Click **Save**\n\n💡 Tip: Drag categories to reorder them on your digital menu.`
+  },
+  {
+    keywords: ["qr", "qr code", "qr menu", "scan", "digital menu link"],
+    answer: `**Setting Up QR Code Menu:**\n\n1. Go to the **QR Menu** tab in the sidebar\n2. Your unique QR code is auto-generated\n3. Click **Download** to save the QR image\n4. Print and place it on tables for customers to scan\n\nCustomers scan → view your menu → add items to cart → place orders!\n\n💡 Tip: Customize your digital menu theme in Settings → Digital Menu.`
+  },
+  {
+    keywords: ["kitchen", "kds", "kitchen display", "cook", "chef"],
+    answer: `**Kitchen Display System (KDS):**\n\n1. Go to **Settings → Modules** tab\n2. Enable **"Kitchen Display"**\n3. Save settings\n4. The **Kitchen** tab will now appear in the sidebar\n\nKDS shows real-time orders for your kitchen staff. You can also share a password-protected kitchen link via **Settings → Shared Links**.`
+  },
+  {
+    keywords: ["promo", "promotion", "discount", "coupon", "promo code", "offer"],
+    answer: `**Creating Promotions:**\n\n1. Go to the **Promotions** tab\n2. You can set up:\n   - **Promo Codes** – Custom discount codes customers can apply\n   - **Discount Milestones** – Auto-discounts based on order value (e.g., 10% off on ₹500+)\n   - **Loyalty Discounts** – Rewards for repeat customers\n3. Set discount type (percentage/fixed), validity dates, and usage limits\n4. Click **Save**`
+  },
+  {
+    keywords: ["table", "tables", "dine-in", "reservation", "seating", "table management"],
+    answer: `**Managing Tables:**\n\n1. Go to the **Tables** tab\n2. Click **"Add Table"** to create tables with numbers, capacity, and sections\n3. Track live status: Available, Occupied, Reserved\n4. Create reservations with customer name, date, time, and party size\n5. View table analytics for occupancy insights\n\n💡 Tip: Assign sections (e.g., Indoor, Outdoor, Terrace) to organize your layout.`
+  },
+  {
+    keywords: ["expense", "expenses", "spending", "cost", "vendor"],
+    answer: `**Tracking Expenses:**\n\n1. First, enable **Accounting** in **Settings → Modules**\n2. Go to the **Expenses** tab\n3. Click **"Add Expense"**\n4. Enter amount, category, vendor, description, and date\n5. Mark if it has a GST bill and set the GST rate\n6. Optionally upload a receipt\n7. Click **Save**\n\nCategories include: Rent, Salaries, Ingredients, Utilities, Equipment, Marketing, and more.`
+  },
+  {
+    keywords: ["order", "orders", "pending", "status", "order management"],
+    answer: `**Managing Orders:**\n\n1. Go to the **Orders** tab\n2. View all orders sorted by date with status filters\n3. Order statuses: **Pending → Preparing → Ready → Completed**\n4. Click on an order to update its status or view details\n5. You can also cancel orders if needed\n\n💡 Tip: Enable notifications to get alerts for new orders!`
+  },
+  {
+    keywords: ["pos", "billing", "bill", "checkout", "point of sale", "payment"],
+    answer: `**Using POS Billing:**\n\n1. Go to the **POS** tab\n2. Browse menu items or search to add them to the cart\n3. Adjust quantities, apply modifiers/variants\n4. Select order type: Dine-in, Takeaway, or Delivery\n5. Apply discounts or promo codes if applicable\n6. Choose payment method: Cash, UPI, Card, or Online\n7. Click **Place Order** to complete\n\n💡 Tip: For dine-in, select the table number to link the order.`
+  },
+  {
+    keywords: ["analytics", "report", "sales", "revenue", "insights", "chart"],
+    answer: `**Viewing Analytics:**\n\n1. Go to the **Analytics** tab\n2. View key metrics: Total Revenue, Orders, Average Order Value\n3. See charts for sales trends, peak hours, and top-selling items\n4. Use date filters to analyze specific periods\n5. Compare performance across days, weeks, or months\n\n💡 Tip: Check peak hours to optimize staffing schedules.`
+  },
+  {
+    keywords: ["cash register", "cash", "opening balance", "closing", "reconciliation"],
+    answer: `**Cash Register Management:**\n\n1. Go to the **Cash Register** tab\n2. Set your **Opening Balance** at the start of the day\n3. Track cash sales, UPI, card, and online payments automatically\n4. Record **Cash In** (extra deposits) and **Cash Out** (withdrawals)\n5. At end of day, enter **Actual Cash** to reconcile\n6. The system shows any discrepancy automatically\n\n💡 Tip: Add notes for any cash differences to keep records clean.`
+  },
+  {
+    keywords: ["setting", "settings", "configure", "setup", "store info"],
+    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, Accounting, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff to access Menu, Orders, Kitchen, Inventory, and Accounting\n\n💡 Always click **Save Settings** after making changes!`
+  },
+  {
+    keywords: ["theme", "digital menu theme", "menu design", "menu look", "appearance"],
+    answer: `**Digital Menu Themes:**\n\n1. Go to **Settings → Digital Menu** tab\n2. Choose from 6 themes:\n   - **Default** – Dark/Red classic look\n   - **Comic** – Fun pop-art style\n   - **Minimal** – Clean white/black\n   - **Elegant** – Ivory with gold accents\n   - **Coffee** – Warm brown matte finish\n   - **Fresh** – Deep green with light accents\n3. Toggle **"Swap Colors"** to invert the theme palette\n4. Preview the theme before saving\n5. Click **Save Settings**`
+  },
+  {
+    keywords: ["customer", "customers", "loyalty", "vip", "loyalty points"],
+    answer: `**Customer Management:**\n\n1. Enable customer tracking in **Settings → Modules → Require Customer Details**\n2. The **Customers** tab will appear in the sidebar\n3. View customer profiles, order history, and spending\n4. Customers earn loyalty points automatically\n5. Mark frequent visitors as **VIP**\n\n💡 Set up Loyalty Discounts in Promotions to reward returning customers!`
+  },
+  {
+    keywords: ["inventory", "stock", "ingredient", "supply", "low stock"],
+    answer: `**Inventory Management:**\n\n1. Go to the **Inventory** tab\n2. Add ingredients/supplies with name, quantity, and unit\n3. Set low-stock alert thresholds\n4. Stock auto-deducts when orders are placed (if linked to menu items)\n5. Get alerts when items fall below threshold\n\n💡 Tip: Link menu items to stock in Menu → Edit Item → Stock field.`
+  },
+  {
+    keywords: ["shared link", "share", "staff access", "password link", "external link"],
+    answer: `**Shared Links for Staff:**\n\n1. Go to **Settings → Shared Links** tab\n2. Set a password for each link you want to share:\n   - 📋 Menu Management\n   - 📦 Orders\n   - 👨‍🍳 Kitchen Display\n   - 📊 Inventory\n   - 📒 Accounting\n3. Share the generated link + password with your staff\n4. They get limited access without needing admin credentials\n\n💡 Change passwords anytime to revoke access.`
+  },
+  {
+    keywords: ["cash counter", "counter", "multiple counter", "cashier"],
+    answer: `**Cash Counters:**\n\n1. Enable in **Settings → Modules → Cash Counters**\n2. The **Cash Counters** tab appears in the sidebar\n3. Create named counters (e.g., Counter 1, Counter 2)\n4. Assign cashiers to each counter\n5. Each counter has its own billing session and cash tracking\n\n💡 Useful for stores with multiple billing points.`
+  },
+  {
+    keywords: ["accounting", "financial", "daybook", "gst", "gst return"],
+    answer: `**Financial Accounting:**\n\n1. Enable in **Settings → Modules → Accounting**\n2. Two reports available:\n   - **Daybook** – Daily income & expense summary\n   - **GST Return** – Tax summary for filing\n3. All data is auto-generated from orders and expenses\n\n💡 Make sure to log expenses with correct GST details for accurate reports.`
+  },
+  {
+    keywords: ["whatsapp", "whatsapp bill", "send bill"],
+    answer: `**WhatsApp Billing:**\n\n1. Enable in **Settings → Modules → WhatsApp Billing**\n2. Set your business WhatsApp number in **Settings → General**\n3. After completing an order, click **"Send via WhatsApp"** on the bill\n4. The bill is formatted and sent directly to the customer's WhatsApp\n\n💡 Customers appreciate digital bills — great for record-keeping!`
+  },
+  {
+    keywords: ["multi store", "multiple store", "linked store", "branch", "link store", "switch store", "store switch"],
+    answer: `**Multi-Store Management:**\n\n**Linking Stores:**\n1. Go to **Settings → General** (scroll down)\n2. Find the **Multi-Store Management** section\n3. Enter the Store ID or slug of the store you want to link\n4. Click **Link Store** — both stores are now connected\n\n**Switching Stores:**\n1. Look for the **Store Switcher** dropdown in the sidebar\n2. Click it to see all linked stores\n3. Select a store and enter its **access code**\n4. You're now managing the selected store\n\n**Managing Links:**\n• View all linked stores in the Multi-Store tab\n• Unlink a store anytime — it won't delete any data\n• Re-link the same store whenever needed\n\n💡 Each store keeps its own menu, orders, and settings — they are fully independent.`
+  },
+  {
+    keywords: ["login", "access code", "security", "forgot password"],
+    answer: `**Admin Login & Security:**\n\n**How to Log In:**\n1. Go to the admin login page\n2. Enter your **Store Access Code**\n3. Enter your **Admin Password**\n4. Click **Login**\n\n**Forgot Password?**\n1. Click **"Forgot Password"** on the login page\n2. Enter the email linked to your store\n3. An OTP will be sent to verify your identity\n4. Once verified, you can set a new password\n\n⚠️ Don't share admin credentials — use **Shared Links** for staff access.`
+  },
+  {
+    keywords: ["change password", "update password", "new password", "reset password", "password change", "admin password", "password", "chnage password", "change pasword", "pasword"],
+    answer: `**Changing Your Admin Password:**\n\n1. Go to **Settings** tab from the sidebar\n2. Scroll to the **Security** section\n3. Find the **Admin Password** field\n4. Enter your new password\n5. Click **Save Settings** to update\n6. Use the new password on your next login\n\n**Changing Access Code:**\n1. Go to **Settings → General**\n2. Find the **Access Code** field\n3. Enter a new access code\n4. Click **Save Settings**\n\n**Forgot Password?**\n1. On the login page, click **"Forgot Password"**\n2. Enter your registered email\n3. Verify with the OTP sent to your email\n4. Set a new password\n\n💡 Change your password regularly — at least every 3 months for security.`
+  },
+  {
+    keywords: ["face", "face login", "face id", "face recognition", "face data", "admin face", "change face", "face scan"],
+    answer: `**Admin Face Login:**\n\n**Setting Up Face ID:**\n1. Go to **Settings** tab from the sidebar\n2. Scroll to the **Security** section\n3. Click **"Update Face Data"** or **"Register Face"**\n4. Allow camera access when prompted\n5. Position your face in the center of the camera frame\n6. Hold steady — the system captures your facial data\n7. Click **Save** to store the new face data\n\n**Using Face Login:**\n1. On the admin login page, click the **Face Login** button\n2. Position your face in the camera frame\n3. If matched, you're logged in automatically\n4. If it fails, use access code + password instead\n\n**Tips:**\n• Use good lighting — avoid backlighting\n• Remove sunglasses or face coverings\n• Re-register if you significantly change appearance\n• Face login is optional — password always works as backup`
+  },
+  {
+    keywords: ["subscription", "plan", "renew", "subscription plan", "expire", "frozen", "subscription status", "active plan", "what plan", "which plan", "plan feature", "feature", "pro plan", "starter plan", "growth plan", "pro feature", "starter feature", "growth feature"],
+    answer: `**Subscription & Plans:**\n\nYour store requires an active subscription to operate. MENUfy offers three tiers:\n\n**🟢 Starter Plan — Core POS features:**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register & Cash Counter (1 Counter)\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo & Occasion Menus, Item Variants & Modifiers\n• Priority Support\n\n**Pricing:** ₹999/3mo • ₹1,799/6mo • ₹3,349/12mo\n\n**🟡 Growth Plan — Everything in Starter PLUS:**\n• Menu Scheduling (Open/Close Times)\n• Table Management & Reservations System\n• Expense Tracking & Categories\n• Calculate Expenditure Reports\n• Easy GST Calculation & Summary\n• P&L Report Export\n• Vendor & Receipt Management\n• Financial Accounting\n\n**Pricing:** ₹1,299/3mo • ₹2,299/6mo • ₹3,999/12mo\n\n**🟣 Pro Plan — Everything in Growth PLUS:**\n• E-Invoice & WhatsApp Bill Sharing\n• Kitchen Display (KDS)\n• CRM + Loyalty Programs\n• Multiple Cash Counters & Counter Analytics\n• Multiple Digital Menu Themes\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights\n\n**Pricing:** ₹1,999/3mo • ₹3,499/6mo • ₹5,549/12mo\n\n**Check Subscription Status:**\n• Your current plan and expiry are shown on the dashboard\n• If your subscription expires, your store will be **frozen**\n\n**Renew Subscription:**\n1. Go to the subscription page\n2. Choose a plan and duration\n3. Make payment via UPI\n4. Enter the UPI Transaction ID\n5. Subscription activates after verification\n\n💡 **We recommend the Pro 12-month plan** — best value with all features unlocked and maximum savings!\n\n💡 Renew before expiry to avoid any service interruption!`
+  },
+  {
+    keywords: ["upi", "upi setup", "upi id", "upi qr", "payment setup", "upi payment", "payment qr"],
+    answer: `**UPI Payment Setup:**\n\n1. Go to **Settings → General**\n2. Scroll to the **UPI / Payment** section\n3. Enter your **UPI ID** (e.g., yourname@upi)\n4. Enter the **UPI Display Name** (shown to customers)\n5. Click **Save Settings**\n\nOnce set up:\n• Your UPI QR code is auto-generated\n• Customers can scan to pay directly\n• POS billing shows UPI as a payment option\n\n💡 Make sure the UPI ID is correct — test it with a small payment first!`
+  },
+  {
+    keywords: ["gst", "tax", "gst setup", "tax setup", "tax rate", "gst percentage"],
+    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n• GST reports are available in **Accounting → GST Return**\n\n💡 Different items can have individual tax rates set in Menu → Edit Item.`
+  },
+  {
+    keywords: ["currency", "change currency", "currency setting", "dollar", "rupee"],
+    answer: `**Currency Settings:**\n\n1. Go to **Settings → General**\n2. Find the **Currency** dropdown\n3. Select your currency (INR, USD, EUR, GBP, etc.)\n4. Click **Save Settings**\n\nAll prices, bills, and reports will display in your selected currency.\n\n💡 Default currency is INR (₹).`
+  },
+  {
+    keywords: ["logo", "store logo", "upload logo", "change logo", "remove logo"],
+    answer: `**Store Logo Management:**\n\n1. Go to **Settings → General**\n2. Find the **Logo** section at the top\n3. Click **Upload Logo** to add your store's logo\n4. Supported formats: PNG, JPG (recommended: square image)\n5. Click **Remove** to delete the current logo\n6. Click **Save Settings**\n\nYour logo appears on:\n• Bills and receipts\n• Digital menu (if enabled)\n• Admin dashboard header`
+  },
+  {
+    keywords: ["packing charge", "takeaway charge", "delivery charge", "extra charge"],
+    answer: `**Packing / Takeaway Charges:**\n\n1. Go to **Settings → General**\n2. Find the **Takeaway Packing Charge** field\n3. Enter the amount (e.g., ₹20)\n4. Click **Save Settings**\n\nThis charge is automatically added to all takeaway orders in POS billing.\n\n💡 Set to ₹0 if you don't charge for packing.`
+  },
+  {
+    keywords: ["modifier", "addon", "add-on", "extra topping", "customization", "item modifier"],
+    answer: `**Item Modifiers (Add-ons):**\n\n1. Go to **Menu** tab\n2. Click **Edit** on any menu item\n3. Scroll to the **Modifiers** section\n4. Click **Add Modifier**\n5. Enter name (e.g., "Extra Cheese") and price\n6. Save the item\n\nModifiers appear during POS billing and on the digital menu, allowing customers to customize their order.\n\n💡 You can also set modifiers as unavailable without deleting them.`
+  },
+  {
+    keywords: ["variant", "size", "small medium large", "item variant", "portion size"],
+    answer: `**Item Variants (Sizes):**\n\n1. Go to **Menu** tab\n2. Click **Edit** on any menu item\n3. Scroll to the **Variants** section\n4. Click **Add Variant**\n5. Enter variant name (e.g., "Small", "Large") and price\n6. Set display order and availability\n7. Save the item\n\nVariants replace the base price — when a customer selects a variant, that price is used.\n\n💡 Common variants: Small/Medium/Large, Half/Full, Regular/Family.`
+  },
+  {
+    keywords: ["google review", "review link", "feedback", "customer review"],
+    answer: `**Google Review Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Google Review URL** field\n3. Paste your Google Maps review link\n4. Click **Save Settings**\n\nThe review link can be shared with customers or displayed on bills to encourage feedback.\n\n💡 To get your review link: Search your business on Google Maps → Click "Write a review" → Copy the URL.`
+  },
+  {
+    keywords: ["wifi", "wifi name", "wifi setup", "network name"],
+    answer: `**WiFi Network Display:**\n\n1. Go to **Settings → General**\n2. Find the **WiFi Network Name** field\n3. Enter your restaurant's WiFi name\n4. Click **Save Settings**\n\nThe WiFi name is displayed on the digital menu so customers can easily connect.\n\n💡 You can also include the password in the name field (e.g., "CafeWiFi / Pass: coffee123").`
+  },
+  {
+    keywords: ["combo", "combo offer", "meal deal", "combo deal", "bundle"],
+    answer: `**Creating Combos:**\n\n1. Go to the **Menu** tab\n2. Find the **Combos** section\n3. Click **Add Combo**\n4. Enter combo name, description, and price\n5. Add menu items to the combo with quantities\n6. Set the original price (shown as strikethrough) for comparison\n7. Set validity dates if it's a limited offer\n8. Click **Save**\n\n💡 Combos appear on the digital menu and POS — great for boosting average order value!`
+  },
+  {
+    keywords: ["occasion menu", "special menu", "event menu", "festival menu", "seasonal menu"],
+    answer: `**Occasion / Special Menus:**\n\n1. Go to **Menu** tab\n2. Find the **Occasion Menus** section\n3. Click **Add Occasion Menu**\n4. Enter name (e.g., "Valentine's Special"), description, and icon\n5. Add existing menu items to this occasion menu\n6. Set valid from/until dates\n7. Toggle active status\n8. Click **Save**\n\nOccasion menus appear as special sections on your digital menu during the set dates.\n\n💡 Great for festivals, holidays, or seasonal specials!`
+  },
+  {
+    keywords: ["not working", "error", "bug", "problem", "issue", "broken", "cant access", "not loading"],
+    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital menu not showing?**\n• Verify menu items are marked as "Available"\n• Check operating hours in Settings → Digital Menu\n• Ensure menu access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Kitchen, Customers, Accounting, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
+  },
+  {
+    keywords: ["menu access", "access control", "menu access control", "digital menu access", "geo fence", "geofence", "location access", "menu password", "restrict menu", "menu access type"],
+    answer: `**Digital Menu Access Control:**\n\nControl who can view your digital menu:\n\n**Access Types:**\n1. Go to **Settings → Digital Menu** tab\n2. Find **"Menu Access Type"** section\n3. Choose from:\n   - **Open** — Anyone with the link can view\n   - **Password** — Customers enter a password to access\n   - **Location** — Only customers near your store (geo-fence)\n\n**Password Protection:**\n• Set a menu password in Settings\n• Customers must enter it after scanning QR\n• Change anytime to revoke access\n\n**Geo-fence (Location):**\n• Set your store's coordinates and radius\n• Only customers within range can view the menu\n• Great for preventing competitor menu scraping\n\n**Operating Hours:**\n• Set open/close times in Settings → Digital Menu\n• Menu shows "Currently Closed" outside hours\n• Leave blank for 24/7 access\n\n💡 Combine access type with operating hours for maximum control!`
+  },
+  {
+    keywords: ["kot", "kitchen order ticket", "print kot", "kot print"],
+    answer: `**KOT (Kitchen Order Ticket):**\n\n1. When a new order is placed, a KOT is auto-generated\n2. Click **"Print KOT"** on any order card\n3. KOT shows: table number, items, quantities, special instructions\n4. New items added to existing orders create a separate KOT\n5. Kitchen staff use KOTs to prepare orders in sequence\n\n💡 Use the Kitchen Display instead of paper KOTs for a paperless workflow!`
+  },
+  {
+    keywords: ["bill format", "receipt format", "thermal", "compact bill", "detailed bill", "receipt"],
+    answer: `**Bill / Receipt Formats:**\n\n1. Go to **Settings → General**\n2. Find **"Default Bill Format"**\n3. Choose from:\n   - **Compact** — Minimal, saves paper\n   - **Detailed** — Full breakdown with taxes\n   - **Thermal** — Optimized for 80mm receipt printers\n4. Preview each format before selecting\n5. Click **Save Settings**\n\n💡 Use thermal format for receipt printers. Compact is great for takeaway.`
+  },
+  {
+    keywords: ["platform order", "zomato", "swiggy", "online order", "food delivery", "manual order"],
+    answer: `**Online Platform Orders (Zomato/Swiggy):**\n\n**Add Platform Order Manually:**\n1. Go to **POS** tab\n2. Click **"Add Platform Order"**\n3. Select platform: Zomato, Swiggy, or Other\n4. Enter platform order number\n5. Add items from your menu\n6. Click **Place Order**\n\n**Platform Setup:**\n1. Go to **Settings → General**\n2. Enter API keys for Zomato/Swiggy if available\n3. Platform orders are tagged with a badge in Orders\n\n💡 Track platform vs direct orders in Analytics to compare performance.`
+  },
+  {
+    keywords: ["notification", "alert", "sound", "new order alert", "order notification"],
+    answer: `**Order Notifications:**\n\n• New order notifications play a **sound alert** automatically\n• Sidebar shows a **badge count** for pending orders\n• Dashboard shows **visual alerts** for active orders\n• Email notifications for subscription expiry and support tickets\n\n**To ensure alerts work:**\n1. Keep device volume turned up\n2. Allow browser notifications if prompted\n3. Keep the dashboard open during business hours\n\n💡 The kitchen display also shows real-time new order alerts.`
+  },
+  {
+    keywords: ["dashboard", "home", "overview", "main screen", "home page"],
+    answer: `**Dashboard Overview:**\n\nYour dashboard is the home screen showing:\n\n📊 **Key Metrics:**\n• Today's total sales amount\n• Total orders count\n• Average order value\n\n📋 **Orders by Status:**\n• Pending, Preparing, Ready, and Completed counts\n\n🏆 **Top Selling Items:**\n• Which dishes are performing best today\n\n📈 **Revenue Trend:**\n• Compare sales across different days\n\n⚡ **Quick Actions:**\n• Click "New Order" to jump to POS\n• Click "View Orders" for order management\n• Pending order badge shows unread orders\n\n💡 Dashboard refreshes in real-time — no need to reload!`
+  },
+  {
+    keywords: ["reservation", "reservations", "booking", "book table", "advance booking", "reserve"],
+    answer: `**Table Reservations:**\n\n**Create Reservation:**\n1. Go to the **Reservations** tab\n2. Click **"New Reservation"**\n3. Enter customer name and phone number\n4. Select party size (number of guests)\n5. Pick reservation date and time\n6. Choose an available table\n7. Add optional notes (birthday, allergies)\n8. Click **"Confirm"**\n\n**Manage Bookings:**\n• View all reservations filtered by date\n• Statuses: Confirmed → Seated → Completed / Cancelled\n• Click "Seat" when customer arrives\n• Cancel for no-shows\n\n**Customer Booking Link:**\n• Share the public reservation link with customers\n• They can view slots and book themselves\n• You get notified for each new booking\n\n💡 Block tables during peak hours for walk-ins.`
+  },
+  {
+    keywords: ["bill link", "bill view", "share bill", "bill sharing", "digital bill", "bill url", "view bill"],
+    answer: `**Bill View & Sharing:**\n\n**Bill Link:**\n1. After completing an order, a unique bill link is generated\n2. The link shows the complete bill with store logo, items, and totals\n3. Share via WhatsApp, SMS, or email\n4. Customers can view and download their bill anytime\n5. Bill links don't expire — they're permanent records\n\n**Print Bill:**\n1. Click **"Print"** on any completed order\n2. Choose your preferred bill format\n3. The bill opens in print-ready format\n4. Use Ctrl+P (or Cmd+P) to send to printer\n5. Works with regular and thermal receipt printers\n\n💡 Encourage customers to use digital bills to save paper!`
+  },
+  {
+    keywords: ["payment method", "cash payment", "card payment", "split payment", "payment option", "how to pay"],
+    answer: `**Payment Methods:**\n\n**Available Methods:**\n• **Cash** — Enter amount received, change calculated automatically\n• **UPI** — Customer scans your UPI QR code on screen\n• **Card** — Process on your card machine, mark as Card payment\n• **Online** — For pre-paid online orders\n\n**Split Payment:**\n1. Click **"Split Payment"** during checkout\n2. Divide the bill across multiple payment methods\n3. Example: ₹500 Cash + ₹300 UPI\n4. Enter amount for each method\n5. Total must match the order amount\n6. Each method is recorded separately in reports\n\n**UPI Setup:**\n• Go to **Settings → General**\n• Enter UPI ID and display name\n• QR code is auto-generated\n\n💡 Cash register tracks each payment method separately.`
+  },
+  {
+    keywords: ["print", "print receipt", "print bill", "printer", "receipt print"],
+    answer: `**Printing Bills & Receipts:**\n\n1. After completing an order, click **"Print Receipt"**\n2. Choose your bill format: Compact, Detailed, or Thermal\n3. Set default format in **Settings → General → Bill Format**\n4. The receipt includes: items, taxes, discounts, payment method\n5. Enable browser pop-ups if the print dialog doesn't appear\n\n**Supported Printers:**\n• Regular A4 printers\n• Thermal receipt printers (58mm/80mm)\n• Any browser-compatible printer\n\n💡 Use Compact format for takeaway to save paper. Thermal for receipt printers.`
+  },
+  {
+    keywords: ["export", "download report", "excel", "pdf", "export data"],
+    answer: `**Exporting Reports:**\n\n1. Go to **Analytics** tab\n2. Select a date range using the date picker\n3. Click the **"Export"** button at the top right\n4. Choose format: PDF or Excel\n5. Reports download with the selected date range\n6. Share with your accountant or use for tax filing\n\n💡 Export monthly reports for accounting and tax purposes.`
+  },
+  {
+    keywords: ["bestseller", "best seller", "popular item", "mark bestseller", "top item"],
+    answer: `**Marking Bestsellers:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a popular item\n3. Toggle the **"Bestseller"** switch ON\n4. Click **Save**\n\nBestseller items get a special badge on:\n• Your digital menu (highlighted for customers)\n• POS billing screen\n• Analytics reports\n\n💡 Mark your top 3-5 items as bestsellers to guide customer choices.`
+  },
+  {
+    keywords: ["preparation time", "prep time", "cooking time", "item time"],
+    answer: `**Setting Preparation Time:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find the **"Preparation Time"** field\n4. Enter time in minutes (e.g., 15, 30)\n5. Click **Save**\n\nPreparation time is shown on:\n• Kitchen Display — helps prioritize orders\n• Digital menu — sets customer expectations\n\n💡 Set accurate prep times so kitchen staff can plan efficiently.`
+  },
+  {
+    keywords: ["cost price", "profit", "margin", "food cost", "item cost"],
+    answer: `**Cost Price & Profit Tracking:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Enter the **"Cost Price"** (your cost to make the item)\n4. Click **Save**\n\nThe system calculates:\n• **Profit Margin** = Selling Price - Cost Price\n• **Margin %** = (Profit / Selling Price) × 100\n\nView profit analytics in the **Analytics** tab.\n\n💡 Track cost prices to identify your most and least profitable items.`
+  },
+  {
+    keywords: ["google maps", "location", "store location", "google location", "map link"],
+    answer: `**Google Maps Location:**\n\n1. Go to **Settings → General**\n2. Find the **"Google Location URL"** field\n3. Paste your Google Maps link\n4. Click **Save Settings**\n\nYour location link appears on:\n• Digital menu — customers can navigate to your store\n• QR menu header\n\n**How to get your Google Maps link:**\n1. Open Google Maps\n2. Search for your business\n3. Click **"Share"** → Copy link\n\n💡 Also set latitude/longitude for geo-fence menu access control.`
+  },
+  {
+    keywords: ["support", "ticket", "raise ticket", "help ticket", "contact support", "report issue"],
+    answer: `**Raising Support Tickets:**\n\n1. Go to **Help & Guide** tab\n2. Click **"Raise a Ticket"**\n3. Enter a subject describing your issue\n4. Write a detailed description\n5. Set priority: Low, Medium, or High\n6. Optionally attach a screenshot\n7. Click **Submit**\n\nYour ticket will be reviewed by the support team. You'll receive updates via email and can view replies in the ticket thread.\n\n💡 Include screenshots for faster resolution!`
+  },
+  {
+    keywords: ["daybook", "day book", "daily transactions", "daily summary"],
+    answer: `**Day Book:**\n\n1. Enable **Accounting** in **Settings → Modules**\n2. Go to **Accounting** tab → **Day Book** sub-tab\n3. See all daily transactions: income and expenses\n4. Filter by date to view specific day's entries\n5. Each entry shows: type, description, amount, payment method\n6. Running balance is calculated automatically\n\n💡 Review the day book daily to ensure all transactions are recorded.`
+  },
+  {
+    keywords: ["profit loss", "p&l", "profit and loss", "pnl", "net profit"],
+    answer: `**Profit & Loss Report:**\n\n1. Go to **Accounting** tab → **P&L** sub-tab\n2. Select a date range for the report\n3. View total revenue from all sales\n4. View total expenses categorized by type\n5. Net profit/loss is calculated automatically\n6. Compare across months to track business growth\n\n💡 Review P&L monthly to understand your business health.`
+  },
+  {
+    keywords: ["gst return", "gst filing", "tax return", "gst report", "input tax credit"],
+    answer: `**GST Return Report:**\n\n1. Go to **Accounting** tab → **GST Return** sub-tab\n2. Select the filing period (monthly/quarterly)\n3. View total GST collected from sales\n4. View total GST paid on expenses (Input Tax Credit)\n5. Net GST payable is calculated automatically\n6. Export the report for filing on the GST portal\n\n💡 Ensure all expenses with GST bills are marked for accurate Input Tax Credit.`
+  },
+  {
+    keywords: ["operating hours", "open time", "close time", "business hours", "menu timing"],
+    answer: `**Setting Operating Hours:**\n\n1. Go to **Settings → Digital Menu** tab\n2. Find **"Operating Hours"** section\n3. Set your **Menu Open Time** (e.g., 9:00 AM)\n4. Set your **Menu Close Time** (e.g., 11:00 PM)\n5. Click **Save Settings**\n\nOutside these hours, customers see a **"Currently Closed"** message on the digital menu.\n\n💡 Leave blank to keep the menu available 24/7.`
+  },
+  {
+    keywords: ["loyalty", "loyalty points", "loyalty program", "reward points", "repeat customer"],
+    answer: `**Loyalty Points & Rewards:**\n\n1. Go to **Promotions** tab\n2. Find **"Loyalty Discounts"** section\n3. Click **"Add Loyalty Discount"**\n4. Set **Visit Threshold** (e.g., after 5 visits)\n5. Set **Discount Percentage** (e.g., 10% off)\n6. Click **Save**\n\n**How It Works:**\n• Customers earn points with every order\n• After reaching the visit threshold, discount auto-applies\n• Multiple tiers possible (5 visits = 5%, 10 visits = 10%)\n• Points and visits tracked in Customer Management\n\n💡 Loyalty programs increase repeat visits by up to 30%!`
+  },
+  {
+    keywords: ["slug", "store link", "store url", "custom link", "menu url", "store slug"],
+    answer: `**Store Slug / Custom URL:**\n\nYour store slug is a unique identifier used in URLs:\n• Digital menu: \`/menu/your-slug\`\n• Customer reservation: \`/reserve/your-slug\`\n• Bill view: \`/bill/your-slug/order-id\`\n\n**How to Set:**\n1. Your slug is auto-generated from your store name\n2. It's shown in **Settings → General**\n3. Use lowercase, hyphens allowed (e.g., "my-cafe")\n\n💡 Share your digital menu link: yoursite.com/menu/your-slug`
+  },
+  {
+    keywords: ["tagline", "store tagline", "slogan", "subtitle", "store description"],
+    answer: `**Store Tagline:**\n\n1. Go to **Settings → General**\n2. Find the **"Tagline"** field\n3. Enter a short tagline (e.g., "Best Coffee in Town!")\n4. Click **Save Settings**\n\nYour tagline appears on:\n• Digital menu header\n• QR menu page\n• Customer-facing pages\n\n💡 Keep it short and catchy — under 50 characters works best!`
+  },
+  {
+    keywords: ["menu color", "custom color", "primary color", "background color", "text color", "swap color", "color swap"],
+    answer: `**Menu Color Customization:**\n\n1. Go to **Settings → Digital Menu** tab\n2. You can customize:\n   - **Primary Color** — Buttons, accents, highlights\n   - **Background Color** — Page background\n   - **Card Color** — Item card backgrounds\n   - **Text Color** — Font color on cards\n3. Use the color picker or enter hex values\n4. Toggle **"Swap Colors"** to invert primary and background\n5. Preview changes in the **Theme Preview** panel\n6. Click **Save Settings**\n\n💡 Use contrasting colors for better readability!`
+  },
+  {
+    keywords: ["menu logo", "digital menu logo", "customer logo", "menu branding"],
+    answer: `**Digital Menu Logo:**\n\n1. Go to **Settings → Digital Menu** tab\n2. Find **"Menu Logo"** section\n3. Upload a separate logo for your digital menu\n4. This can be different from your admin/store logo\n5. Click **Save Settings**\n\nThe menu logo appears at the top of your digital menu that customers see.\n\n💡 Use a transparent PNG for the best look on any theme!`
+  },
+  {
+    keywords: ["customer detail", "require customer", "customer info", "collect customer", "customer name phone"],
+    answer: `**Requiring Customer Details:**\n\n1. Go to **Settings → Modules** tab\n2. Toggle **"Require Customer Details"** ON\n3. Click **Save Settings**\n\nWhen enabled:\n• POS asks for customer name & phone before placing orders\n• Customer profiles are auto-created in the Customers tab\n• Order history is tracked per customer\n• Loyalty points accumulate automatically\n\n💡 Essential for loyalty programs and customer analytics!`
+  },
+  {
+    keywords: ["order type", "dine in", "takeaway", "delivery", "order mode"],
+    answer: `**Order Types:**\n\nMENUfy supports three order types:\n\n🪑 **Dine-in:**\n• Select a table when creating the order\n• Table status updates to "Occupied"\n• Bill linked to the table\n\n🛍️ **Takeaway:**\n• Packing charge added automatically (if configured)\n• No table assignment needed\n• Quick checkout flow\n\n🚗 **Delivery:**\n• Enter customer name, phone, and delivery address\n• Track delivery orders separately\n• Delivery address saved for repeat customers\n\n💡 Set takeaway packing charge in Settings → General.`
+  },
+  {
+    keywords: ["display order", "reorder", "sort item", "item order", "arrange", "rearrange"],
+    answer: `**Reordering Menu Items & Categories:**\n\n**Categories:**\n1. Go to **Menu** tab\n2. Each category has a **"Display Order"** field\n3. Lower numbers appear first (1, 2, 3...)\n4. Edit the number to rearrange\n\n**Items within Categories:**\n1. Click **Edit** on a menu item\n2. Set the **"Display Order"** number\n3. Items with lower numbers appear first\n4. Click **Save**\n\n💡 Use increments of 10 (10, 20, 30) to easily insert items later!`
+  },
+  {
+    keywords: ["image", "item image", "upload image", "photo", "menu photo", "food photo", "item photo"],
+    answer: `**Adding Item Images:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find the **"Image"** section\n4. Click **Upload** or paste an image URL\n5. Supported: PNG, JPG, WEBP\n6. Click **Save**\n\nImages appear on:\n• Digital menu — customers see the dish photo\n• POS billing — helps staff identify items\n\n💡 Use well-lit, appetizing photos. Square images (1:1) work best!`
+  },
+  {
+    keywords: ["pairing", "recommended pairing", "food pairing", "pair with", "goes well"],
+    answer: `**Setting Recommended Pairings:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find **"Recommended Pairing"** field\n4. Type item names that pair well (e.g., "Garlic Bread, Coke")\n5. Add multiple pairings separated by commas\n6. Click **Save**\n\nPairings show up:\n• On the digital menu — "Goes well with..."\n• In the chatbot — combo suggestions\n• Helps increase average order value\n\n💡 Pair mains with sides and beverages for best combos!`
+  },
+  {
+    keywords: ["tax percentage", "item tax", "individual tax", "tax per item", "custom tax"],
+    answer: `**Individual Item Tax Rates:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find the **"Tax Percentage"** field\n4. Enter the specific tax rate for this item\n5. Leave empty to use the store's default GST rate\n6. Click **Save**\n\n**How Tax Works:**\n• Store-level GST: Applied to all items (set in Settings)\n• Item-level tax: Overrides store GST for that specific item\n• Bills show tax breakdown automatically\n\n💡 Useful when different items have different GST slabs (5%, 12%, 18%).`
+  },
+  {
+    keywords: ["discount milestone", "auto discount", "order value discount", "spend discount"],
+    answer: `**Discount Milestones:**\n\n1. Go to **Promotions** tab\n2. Find **"Discount Milestones"** section\n3. Click **"Add Milestone"**\n4. Set **Threshold Amount** (e.g., ₹500)\n5. Set **Discount Percentage** (e.g., 10%)\n6. Click **Save**\n\n**How It Works:**\n• When a customer's order exceeds the threshold, discount auto-applies\n• Multiple tiers: ₹500 = 5%, ₹1000 = 10%, ₹2000 = 15%\n• Shown to customers on the digital menu\n• Encourages larger orders\n\n💡 Set 3-4 tiers to motivate customers to spend more!`
+  },
+  {
+    keywords: ["table section", "section", "indoor", "outdoor", "terrace", "area"],
+    answer: `**Table Sections:**\n\n1. Go to **Tables** tab\n2. Click **"Add Table"** or edit an existing table\n3. Find the **"Section"** dropdown\n4. Enter section name (e.g., Indoor, Outdoor, Terrace, VIP)\n5. Click **Save**\n\n**Benefits:**\n• Organize tables by physical area\n• Filter tables by section in table overview\n• Easier for staff to locate and manage tables\n• Reservation system shows section info\n\n💡 Common sections: Indoor, Outdoor, Terrace, Private, Bar Area, Rooftop.`
+  },
+  {
+    keywords: ["table capacity", "seating", "seats", "how many seats", "party size"],
+    answer: `**Table Capacity:**\n\n1. Go to **Tables** tab\n2. Click **Edit** on a table\n3. Set the **"Capacity"** (number of seats)\n4. Click **Save**\n\n**How It's Used:**\n• Reservations validate party size against capacity\n• Table analytics show occupancy utilization\n• Helps optimize seating during peak hours\n• Customers see available capacity when booking\n\n💡 Set accurate capacity for better reservation management!`
+  },
+  {
+    keywords: ["cancel order", "cancelled", "void order", "delete order"],
+    answer: `**Cancelling Orders:**\n\n1. Go to **Orders** tab\n2. Find the order you want to cancel\n3. Click on the order card\n4. Click **"Cancel Order"** button\n5. The order status changes to **Cancelled**\n\n**Important Notes:**\n• Cancelled orders are NOT deleted — they're kept for records\n• Revenue from cancelled orders is excluded from analytics\n• Cash register adjusts automatically\n• You cannot cancel a completed order\n\n💡 Review cancellation reasons to reduce future cancellations.`
+  },
+  {
+    keywords: ["special instruction", "note", "order note", "dietary", "allergy", "customer note"],
+    answer: `**Special Instructions & Notes:**\n\n**For Customers (Digital Menu):**\n• Customers can add notes when placing orders\n• E.g., "No onions", "Extra spicy", "Nut allergy"\n\n**For Staff (POS):**\n1. While adding items in POS, find the **"Special Instructions"** field\n2. Enter any notes (allergies, preferences)\n3. Notes appear on:\n   - Kitchen Display — chefs see special requests\n   - KOT printout\n   - Order details\n\n💡 Always check special instructions to avoid allergy incidents!`
+  },
+  {
+    keywords: ["store info", "my store", "store details", "store name", "about store"],
+    answer: `**Viewing Store Information:**\n\nYour store details are managed in **Settings → General**:\n\n• **Store Name** — Displayed everywhere\n• **Owner Name** — Primary owner details\n• **Email** — Used for login recovery & notifications\n• **Contact Number** — Shown on bills & digital menu\n• **Address** — Printed on receipts\n• **Tagline** — Shown on digital menu\n• **Google Maps URL** — Navigation link for customers\n• **WhatsApp Number** — For WhatsApp billing\n• **Store Slug** — Used in all public URLs\n\n💡 Keep all details up-to-date for accurate bills and customer communication!`
+  },
+  {
+    keywords: ["low stock", "stock alert", "inventory alert", "out of stock", "stock warning"],
+    answer: `**Low Stock Alerts:**\n\n1. Go to **Inventory** tab\n2. Each item has a **"Low Stock Threshold"**\n3. When stock falls below this number, an alert appears\n4. Items with low stock show a ⚠️ warning badge\n5. Restock by editing the item and updating the quantity\n\n**Auto-Deduction:**\n• When menu items are linked to inventory, stock deducts on each order\n• Set stock in **Menu → Edit Item → Stock** field\n• Items auto-mark as "Unavailable" when stock hits 0\n\n💡 Check low stock alerts daily before business hours!`
+  },
+  {
+    keywords: ["second owner", "co-owner", "partner", "additional owner"],
+    answer: `**Second Owner / Co-Owner:**\n\n1. Go to **Settings → General**\n2. Scroll to the **Second Owner** section\n3. Enter:\n   - Second Owner Name\n   - Email\n   - Contact Number\n   - WhatsApp Number\n4. Click **Save Settings**\n\n**Why Add a Co-Owner?**\n• Both owners receive important notifications\n• Contact info recorded for business records\n• Useful for partnership businesses\n\n💡 The second owner can use the same admin credentials to log in.`
+  },
+  {
+    keywords: ["whatsapp number", "business whatsapp", "contact whatsapp"],
+    answer: `**WhatsApp Number Setup:**\n\nMENUfy uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital menu for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
+  },
+  {
+    keywords: ["availability", "available", "unavailable", "hide item", "out of menu", "item status"],
+    answer: `**Item Availability:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Toggle **"Available"** ON or OFF\n4. Click **Save**\n\n**When Unavailable:**\n• Item is hidden from the digital menu\n• Item is grayed out in POS\n• Cannot be added to orders\n• Item is NOT deleted — toggle back anytime\n\n**Auto-Unavailable:**\n• Items with 0 stock auto-mark as unavailable\n• Restock to make available again\n\n💡 Use this for seasonal items or when ingredients run out!`
+  },
+  {
+    keywords: ["category image", "category photo", "category icon"],
+    answer: `**Category Images:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a category\n3. Upload an image or enter an image URL\n4. Click **Save**\n\nCategory images appear on the digital menu to help customers browse visually.\n\n💡 Use consistent, high-quality images across all categories for a professional look.`
+  },
+  {
+    keywords: ["clear chat", "reset chat", "delete messages", "new conversation"],
+    answer: `**Clearing Chat History:**\n\n• Click the **🗑️ trash icon** at the top of this chat\n• This clears all messages and starts fresh\n• Your store data is NOT affected — only chat history is cleared\n\n💡 Clear chat when switching topics for a cleaner experience!`
+  },
+  {
+    keywords: ["transaction", "transaction history", "all transactions", "subscription transaction", "payment history", "transaction tab"],
+    answer: `**Transaction History (Super Admin):**\n\nThe **Transactions** tab shows all subscription payments across stores:\n\n📊 **Summary Cards:**\n• Total Revenue — sum of all approved payments\n• Pending Payments — awaiting verification\n• Total Transactions — complete count\n\n📋 **Transaction Table:**\n• Store name, email, plan type, amount\n• UPI Transaction ID\n• Payment status: Approved ✅, Pending ⏳, Rejected ❌\n• Date & time of each transaction\n\n🔍 **Search & Filter:**\n• Search by store name, email, or UPI ID\n• Filter by payment status (Approved/Pending/Rejected)\n• Use Quick Date Filters: Today, Yesterday, Last 7 Days, This Month, This Year\n• Custom date range with calendar picker\n\n📥 **Export:**\n• Click **"Export CSV"** to download filtered transactions\n• CSV includes all visible columns\n\n💡 Review pending transactions daily to approve or reject promptly!`
+  },
+  {
+    keywords: ["date filter", "quick filter", "filter by date", "custom range", "date range", "today filter", "yesterday filter", "last 7 days", "this month filter", "this year filter"],
+    answer: `**Quick Date Filters:**\n\nAvailable on both **Transactions** and **Analytics** tabs:\n\n📅 **Preset Filters:**\n• **Today** — Current day's data\n• **Yesterday** — Previous day only\n• **Last 7 Days** — Past week including today\n• **This Month** — Current month (1st to today)\n• **This Year** — January 1st to today\n\n📆 **Custom Range:**\n1. Click the **calendar icon** button\n2. Select start date on the calendar\n3. Select end date\n4. Data filters automatically after both dates are picked\n\n🔄 **Clear Filter:**\n• Click **"Clear"** to remove date filters and show all data\n\n💡 Use "Last 7 Days" for weekly performance reviews and "This Month" for monthly reports!`
+  },
+  {
+    keywords: ["subscription management", "manage subscription", "approve subscription", "reject subscription", "verify payment"],
+    answer: `**Subscription Management (Super Admin):**\n\n1. Go to **Subscriptions** tab in Super Admin\n2. View all subscription requests from stores\n3. Each request shows:\n   - Store name & email\n   - Plan type & duration\n   - Amount & UPI Transaction ID\n   - Payment status\n\n**Actions:**\n• **Approve** — Activates the store's subscription\n• **Reject** — Declines the payment (store stays frozen)\n• Verify UPI Transaction ID before approving\n\n💡 Cross-check UPI Transaction IDs with your bank statement for accuracy!`
+  },
+  {
+    keywords: ["analytics filter", "analytics date", "analytics report", "revenue analytics", "sales analytics", "super admin analytics"],
+    answer: `**Analytics with Date Filters:**\n\nThe **Analytics** tab provides insights filtered by date:\n\n📊 **Metrics Available:**\n• Total stores count\n• Active vs expired subscriptions\n• Revenue by plan type\n• New store registrations over time\n\n📅 **Date Filtering:**\n1. Use **Quick Date Filters** at the top\n2. Choose: Today, Yesterday, Last 7 Days, This Month, This Year\n3. Or pick a **Custom Range** with the calendar\n4. All charts and metrics update based on selected dates\n\n📈 **Charts:**\n• Revenue trends\n• Subscription distribution\n• Store growth over time\n\n💡 Compare different date ranges to identify growth trends!`
+  },
+  {
+    keywords: ["csv", "export csv", "download csv", "export transaction", "download transaction"],
+    answer: `**Exporting Transactions to CSV:**\n\n1. Go to **Transactions** tab\n2. Apply any filters (date, status, search)\n3. Click the **"Export CSV"** button at the top\n4. A CSV file downloads with all filtered transactions\n\n**CSV Includes:**\n• Store Name & Email\n• Plan Type & Duration\n• Amount\n• Payment Status\n• UPI Transaction ID\n• Transaction Date\n\n💡 Export monthly for accounting records and tax filing!`
+  },
+  {
+    keywords: ["new store registration", "store registration", "registration request", "pending store", "approve store"],
+    answer: `**Store Registration Requests:**\n\n1. Go to **Stores** tab in Super Admin\n2. View all registration requests\n3. Each request shows:\n   - Store name & owner details\n   - Contact info & address\n   - Registration fee & payment status\n   - UPI Transaction ID\n\n**Processing:**\n• Review owner details and payment\n• Approve to create the store\n• Reject with admin notes if needed\n• Store gets auto-created on approval\n\n💡 Verify registration fee payment before approving!`
+  },
+  {
+    keywords: ["upgrade plan", "upgrade subscription", "plan upgrade", "change plan", "switch plan"],
+    answer: `**Upgrading Subscription Plans:**\n\nStores can upgrade their subscription:\n\n1. Store admin visits the **Subscription** page\n2. Views available plans with pricing\n3. Selects a higher-tier or longer-duration plan\n4. Makes payment via UPI\n5. Enters UPI Transaction ID\n6. Submits for verification\n\n**Super Admin Side:**\n• Upgrade requests appear in **Transactions** tab\n• Plan type shows the new plan selected\n• Approve to activate the upgraded plan\n• Previous plan end date extends accordingly\n\n💡 Track upgrades in Transactions to see store growth patterns!`
+  },
+  {
+    keywords: ["plan settings", "plan pricing", "configure plans", "add plan", "edit plan"],
+    answer: `**Managing Subscription Plans (Super Admin):**\n\n1. Go to **Plans** tab in Super Admin\n2. View all subscription plans\n3. Each plan has:\n   - Plan Name & Key\n   - Plan Tier (Starter / Pro)\n   - Duration (months)\n   - Price\n   - Active/Inactive status\n\n**Registration Fee:**\n• At the top of Plans, you'll see the **Store Registration Fee** card\n• This is the one-time fee charged when a new store is created (default ₹789)\n• Edit the amount and click **Save** to update it instantly\n• The new fee applies to all future store registrations\n\n**Plan Actions:**\n• **Edit** — Update pricing, duration, or description\n• **Toggle Active** — Enable/disable plans\n• Inactive plans won't show to stores\n\n💡 Offer longer-duration plans at discounted rates to encourage commitment!`
+  },
+  {
+    keywords: ["registration fee", "store fee", "create store fee", "789", "store creation fee", "change registration fee", "update registration fee"],
+    answer: `**Store Registration Fee:**\n\nEvery new store pays a one-time registration fee when signing up.\n\n**Current Default:** ₹789\n\n**How It Works:**\n1. Store owner fills in the registration form at **/create-store**\n2. Clicks **"Proceed to Payment"**\n3. Sees a checkout page with:\n   - All included features (POS, QR Menu, Analytics, etc.)\n   - Order summary with the registration fee\n   - Payment options: UPI, Net Banking, or Card\n4. Pays via UPI and enters the **UPI Transaction ID**\n5. Store is created immediately\n6. Payment is verified by Super Admin later\n\n**Changing the Fee (Super Admin):**\n1. Go to **Plans** tab in Super Admin dashboard\n2. Find the **Store Registration Fee** card at the top\n3. Edit the amount (e.g., change ₹789 to ₹999)\n4. Click **Save**\n5. New fee applies to all future registrations instantly\n\n💡 The registration fee includes a 3-month free trial!`
+  },
+  {
+    keywords: ["store checkout", "payment checkout", "store payment", "create store payment", "registration payment"],
+    answer: `**Store Creation Payment Checkout:**\n\nWhen a new store owner registers, they go through a payment checkout:\n\n**Step 1 — Fill Form:**\n• Store name, email, contact details\n• Owner information\n• Optional second owner details\n\n**Step 2 — Payment Checkout:**\n• Shows all **included features** (POS, QR Menu, Analytics, Inventory, etc.)\n• Displays **Order Summary** with registration fee\n• **3 Months Free Trial** included\n• Choose payment method: UPI, Net Banking, or Card\n• Pay via UPI and enter Transaction ID\n\n**Step 3 — Face Registration:**\n• Optional face capture for account recovery\n• Can be skipped and done later\n\n**Step 4 — Success:**\n• Access Code and Password displayed\n• Store is active immediately\n\n💡 Payment verification happens in the background by Super Admin.`
+  },
+  {
+    keywords: ["payment method store", "upi store creation", "net banking store", "card payment store", "how to pay registration"],
+    answer: `**Payment Methods for Store Registration:**\n\nThe store creation checkout offers 3 payment options:\n\n📱 **UPI:**\n• Pay to the displayed UPI ID (menufy@upi)\n• Enter the UPI Transaction ID after payment\n• Most popular and fastest method\n\n🏦 **Net Banking:**\n• Transfer to the displayed account\n• Enter the transaction reference number\n\n💳 **Card:**\n• Pay using debit/credit card\n• Enter the transaction ID\n\n**After Payment:**\n1. Enter the Transaction ID in the checkout form\n2. Click **Confirm Payment**\n3. Store is created immediately\n4. Super Admin verifies the payment later\n\n💡 UPI is recommended for instant processing!`
+  },
+  {
+    keywords: ["store frozen", "frozen store", "expired subscription", "store inactive", "store disabled"],
+    answer: `**Frozen / Expired Stores:**\n\nA store becomes **frozen** when:\n• Subscription expires\n• Payment is rejected\n• No active subscription exists\n\n**What Happens:**\n• Store admin is redirected to subscription page\n• Digital menu stays visible to customers\n• No new orders can be placed\n• All data is preserved (not deleted)\n\n**To Reactivate:**\n1. Store admin purchases a new subscription\n2. Makes UPI payment & submits Transaction ID\n3. Super Admin approves the payment\n4. Store is automatically reactivated\n\n💡 Send reminders before subscription expiry to avoid disruption!`
+  },
+  {
+    keywords: ["hello", "hi", "hey", "help", "what can you do", "start", "guide"],
+    answer: `👋 **Welcome to MENUfy Assistant!**\n\nI can help you with:\n\n• 📋 **Menu** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• 📱 **QR Menu** – Digital menu setup & customization\n• 🔒 **Menu Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Kitchen Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 📒 **Accounting** – Day book, P&L & GST returns\n• 💸 **Expenses** – Track business expenses & vendor bills\n• 🏪 **Multi-Store** – Link & switch between stores\n• 🔐 **Password & Security** – Change password, access code\n• 🤳 **Face Login** – Set up or update face recognition\n• 🖨️ **KOT & Receipts** – Print kitchen tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control menu visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
+  },
+];
+
+// Data query patterns — these fetch live store data
+type DataQuery = {
+  keywords: string[];
+  fetch: (storeId: string) => Promise<string>;
+};
+
+const DATA_QUERIES: DataQuery[] = [
+  {
+    keywords: ["today order", "today's order", "orders today", "how many orders", "today sales", "today revenue", "today's revenue", "today's sales"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("id, total_amount, status, order_type, payment_method")
+        .eq("store_id", storeId)
+        .gte("created_at", `${today}T00:00:00`)
+        .lte("created_at", `${today}T23:59:59`);
+
+      if (error || !orders) return "❌ Could not fetch today's orders. Please try again.";
+      if (orders.length === 0) return "📭 **No orders today yet.**\n\nOnce customers start ordering, you'll see the data here!";
+
+      const total = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const pending = orders.filter((o) => o.status === "pending").length;
+      const completed = orders.filter((o) => o.status === "completed").length;
+      const preparing = orders.filter((o) => o.status === "preparing").length;
+      const cancelled = orders.filter((o) => o.status === "cancelled").length;
+      const dineIn = orders.filter((o) => o.order_type === "dine_in").length;
+      const takeaway = orders.filter((o) => o.order_type === "takeaway").length;
+      const delivery = orders.filter((o) => o.order_type === "delivery").length;
+
+      return `📊 **Today's Orders Summary**\n\n` +
+        `🧾 Total Orders: **${orders.length}**\n` +
+        `💰 Total Revenue: **₹${total.toLocaleString("en-IN")}**\n` +
+        `📦 Avg Order Value: **₹${Math.round(total / orders.length).toLocaleString("en-IN")}**\n\n` +
+        `**By Status:**\n` +
+        `• ⏳ Pending: ${pending}\n` +
+        `• 🍳 Preparing: ${preparing}\n` +
+        `• ✅ Completed: ${completed}\n` +
+        (cancelled > 0 ? `• ❌ Cancelled: ${cancelled}\n` : "") +
+        `\n**By Type:**\n` +
+        `• 🪑 Dine-in: ${dineIn}\n` +
+        `• 🛍️ Takeaway: ${takeaway}\n` +
+        `• 🚗 Delivery: ${delivery}`;
+    },
+  },
+  {
+    keywords: ["top selling", "best selling", "popular item", "top item", "most ordered", "bestseller"],
+    fetch: async (storeId: string) => {
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
+      const { data: items, error } = await supabase
+        .from("order_items")
+        .select("item_name, quantity, order_id, total_price")
+        .gte("created_at", thirtyDaysAgo);
+
+      if (error || !items) return "❌ Could not fetch top-selling items. Please try again.";
+
+      // Filter by store - get order ids for this store
+      const { data: storeOrders } = await supabase
+        .from("orders")
+        .select("id")
+        .eq("store_id", storeId)
+        .gte("created_at", thirtyDaysAgo);
+
+      if (!storeOrders || storeOrders.length === 0) return "📭 **No orders in the last 30 days** to determine top sellers.";
+
+      const orderIds = new Set(storeOrders.map((o) => o.id));
+      const storeItems = items.filter((i) => orderIds.has(i.order_id));
+
+      if (storeItems.length === 0) return "📭 **No item data available** for the last 30 days.";
+
+      // Aggregate
+      const agg: Record<string, { qty: number; revenue: number }> = {};
+      for (const item of storeItems) {
+        if (!agg[item.item_name]) agg[item.item_name] = { qty: 0, revenue: 0 };
+        agg[item.item_name].qty += item.quantity;
+        agg[item.item_name].revenue += Number(item.total_price || 0);
+      }
+
+      const sorted = Object.entries(agg).sort((a, b) => b[1].qty - a[1].qty).slice(0, 10);
+
+      let result = `🏆 **Top Selling Items (Last 30 Days)**\n\n`;
+      sorted.forEach(([name, data], i) => {
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`;
+        result += `${medal} **${name}** — ${data.qty} sold (₹${data.revenue.toLocaleString("en-IN")})\n`;
+      });
+
+      return result;
+    },
+  },
+  {
+    keywords: ["total customer", "how many customer", "customer count", "customer summary"],
+    fetch: async (storeId: string) => {
+      const { data: customers, error } = await supabase
+        .from("customers")
+        .select("id, name, total_orders, total_spent, is_vip, loyalty_points")
+        .eq("store_id", storeId)
+        .order("total_spent", { ascending: false });
+
+      if (error || !customers) return "❌ Could not fetch customer data. Please try again.";
+      if (customers.length === 0) return "📭 **No customers recorded yet.**\n\nEnable customer details in Settings → Modules to start tracking.";
+
+      const vipCount = customers.filter((c) => c.is_vip).length;
+      const totalSpent = customers.reduce((s, c) => s + Number(c.total_spent || 0), 0);
+      const totalOrders = customers.reduce((s, c) => s + Number(c.total_orders || 0), 0);
+      const top5 = customers.slice(0, 5);
+
+      let result = `👥 **Customer Summary**\n\n` +
+        `• Total Customers: **${customers.length}**\n` +
+        `• VIP Customers: **${vipCount}**\n` +
+        `• Total Revenue from Customers: **₹${totalSpent.toLocaleString("en-IN")}**\n` +
+        `• Total Orders: **${totalOrders}**\n\n` +
+        `🌟 **Top 5 Customers by Spending:**\n`;
+
+      top5.forEach((c, i) => {
+        result += `${i + 1}. **${c.name}** — ₹${Number(c.total_spent || 0).toLocaleString("en-IN")} (${c.total_orders || 0} orders)${c.is_vip ? " ⭐ VIP" : ""}\n`;
+      });
+
+      return result;
+    },
+  },
+  {
+    keywords: ["table status", "table occupied", "available table", "table overview", "how many table"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const [{ data: tables, error: tablesError }, { data: reservations, error: reservationsError }] = await Promise.all([
+        supabase
+          .from("cafe_tables")
+          .select("id, table_number, status, capacity, section")
+          .eq("store_id", storeId),
+        supabase
+          .from("table_reservations")
+          .select("table_id, reservation_time, duration_minutes")
+          .eq("store_id", storeId)
+          .eq("reservation_date", today)
+          .eq("status", "confirmed"),
+      ]);
+
+      if (tablesError || reservationsError || !tables) return "❌ Could not fetch table data. Please try again.";
+      if (tables.length === 0) return "📭 **No tables set up yet.**\n\nGo to the Tables tab to add your tables.";
+
+      const now = new Date();
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const activeReservedTableIds = new Set<string>();
+
+      (reservations || []).forEach((r) => {
+        const [h, m] = r.reservation_time.split(":").map(Number);
+        const startMin = h * 60 + m;
+        const endMin = startMin + (r.duration_minutes || 90);
+        if (currentMinutes >= startMin && currentMinutes < endMin) {
+          activeReservedTableIds.add(r.table_id);
+        }
+      });
+
+      const withLiveStatus = tables.map((t) => ({
+        ...t,
+        liveStatus: t.status === "occupied"
+          ? "occupied"
+          : activeReservedTableIds.has(t.id)
+            ? "reserved"
+            : "available",
+      }));
+
+      const available = withLiveStatus.filter((t) => t.liveStatus === "available");
+      const occupied = withLiveStatus.filter((t) => t.liveStatus === "occupied");
+      const reserved = withLiveStatus.filter((t) => t.liveStatus === "reserved");
+
+      let result = `🪑 **Table Status Overview**\n\n` +
+        `• Total Tables: **${tables.length}**\n` +
+        `• 🟢 Available: **${available.length}**\n` +
+        `• 🔴 Occupied: **${occupied.length}**\n` +
+        `• 🟡 Reserved: **${reserved.length}**\n` +
+        `\n_Status is based on the current reservation time window._`;
+
+      if (occupied.length > 0) {
+        result += `\n\n**Occupied Tables:** ${occupied.map((t) => t.table_number).join(", ")}`;
+      }
+      if (reserved.length > 0) {
+        result += `\n**Reserved Tables:** ${reserved.map((t) => t.table_number).join(", ")}`;
+      }
+
+      return result;
+    },
+  },
+  {
+    keywords: ["menu count", "how many item", "menu summary", "total item", "menu overview"],
+    fetch: async (storeId: string) => {
+      const [{ data: categories }, { data: items }] = await Promise.all([
+        supabase.from("menu_categories").select("id, name").eq("store_id", storeId),
+        supabase.from("menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
+      ]);
+
+      if (!categories || !items) return "❌ Could not fetch menu data. Please try again.";
+      if (items.length === 0) return "📭 **No menu items yet.**\n\nGo to the Menu tab to start adding items.";
+
+      const available = items.filter((i) => i.is_available);
+      const unavailable = items.filter((i) => !i.is_available);
+      const veg = items.filter((i) => i.is_vegetarian);
+      const bestsellers = items.filter((i) => i.is_bestseller);
+      const avgPrice = items.reduce((s, i) => s + Number(i.price), 0) / items.length;
+
+      let result = `📋 **Menu Summary**\n\n` +
+        `• Total Categories: **${categories.length}**\n` +
+        `• Total Items: **${items.length}**\n` +
+        `• 🟢 Available: **${available.length}**\n` +
+        `• 🔴 Unavailable: **${unavailable.length}**\n` +
+        `• 🥬 Vegetarian: **${veg.length}**\n` +
+        `• 🔥 Bestsellers: **${bestsellers.length}**\n` +
+        `• 💰 Avg Price: **₹${Math.round(avgPrice)}**\n\n` +
+        `**Categories:**\n`;
+
+      for (const cat of categories) {
+        const catItems = items.filter((i) => i.category_id === cat.id);
+        result += `• ${cat.name} — ${catItems.length} items\n`;
+      }
+
+      return result;
+    },
+  },
+  {
+    keywords: ["today expense", "expense today", "today's expense", "expense summary"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: expenses, error } = await supabase
+        .from("expenses")
+        .select("amount, category, description, payment_method")
+        .eq("store_id", storeId)
+        .eq("expense_date", today);
+
+      if (error || !expenses) return "❌ Could not fetch expense data. Please try again.";
+      if (expenses.length === 0) return "📭 **No expenses recorded today.**";
+
+      const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
+      const byCategory: Record<string, number> = {};
+      for (const e of expenses) {
+        byCategory[e.category] = (byCategory[e.category] || 0) + Number(e.amount);
+      }
+
+      let result = `💸 **Today's Expenses**\n\n` +
+        `• Total: **₹${total.toLocaleString("en-IN")}**\n` +
+        `• Entries: **${expenses.length}**\n\n` +
+        `**By Category:**\n`;
+
+      Object.entries(byCategory).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
+        result += `• ${cat}: ₹${amt.toLocaleString("en-IN")}\n`;
+      });
+
+      return result;
+    },
+  },
+  {
+    keywords: ["pending order", "waiting order", "unfinished order"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("order_number, customer_name, total_amount, order_type, created_at, status")
+        .eq("store_id", storeId)
+        .in("status", ["pending", "preparing"])
+        .gte("created_at", `${today}T00:00:00`)
+        .order("created_at", { ascending: true });
+
+      if (error || !orders) return "❌ Could not fetch pending orders.";
+      if (orders.length === 0) return "✅ **No pending orders right now!** All caught up.";
+
+      let result = `⏳ **Pending & Preparing Orders (${orders.length})**\n\n`;
+      orders.forEach((o) => {
+        const time = new Date(o.created_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        const type = o.order_type === "dine_in" ? "🪑" : o.order_type === "takeaway" ? "🛍️" : "🚗";
+        const status = o.status === "pending" ? "⏳" : "🍳";
+        result += `${status} **#${o.order_number}** ${type} — ₹${Number(o.total_amount).toLocaleString("en-IN")}${o.customer_name ? ` (${o.customer_name})` : ""} — ${time}\n`;
+      });
+
+      return result;
+    },
+  },
+  {
+    keywords: ["cash register today", "cash summary", "cash status", "register status"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: registers, error } = await supabase
+        .from("cash_register")
+        .select("*")
+        .eq("store_id", storeId)
+        .eq("date", today);
+
+      if (error || !registers) return "❌ Could not fetch cash register data.";
+      if (registers.length === 0) return "📭 **No cash register opened today.**\n\nGo to Cash Register to set your opening balance.";
+
+      let result = `💰 **Cash Register — Today**\n\n`;
+      registers.forEach((r) => {
+        result += `**${r.counter_name}**${r.cashier_name ? ` (${r.cashier_name})` : ""}\n` +
+          `• Opening: ₹${Number(r.opening_balance).toLocaleString("en-IN")}\n` +
+          `• Cash Sales: ₹${Number(r.cash_sales || 0).toLocaleString("en-IN")}\n` +
+          `• UPI Sales: ₹${Number(r.upi_sales || 0).toLocaleString("en-IN")}\n` +
+          `• Card Sales: ₹${Number(r.card_sales || 0).toLocaleString("en-IN")}\n` +
+          `• Cash In: ₹${Number(r.cash_in || 0).toLocaleString("en-IN")} | Cash Out: ₹${Number(r.cash_out || 0).toLocaleString("en-IN")}\n` +
+          (r.closed_at ? `• ✅ Closed | Actual Cash: ₹${Number(r.actual_cash || 0).toLocaleString("en-IN")}${r.difference ? ` | Diff: ₹${Number(r.difference).toLocaleString("en-IN")}` : ""}\n` : `• 🟢 **Open**\n`) +
+          `\n`;
+      });
+
+      return result;
+    },
+  },
+  {
+    keywords: ["store name", "my store", "store info", "store detail", "what is my store", "which store"],
+    fetch: async (storeId: string) => {
+      const { data: store, error } = await supabase
+        .from("stores")
+        .select("name, address, email, contact_number, owner_name, currency, slug, tagline")
+        .eq("id", storeId)
+        .single();
+
+      if (error || !store) return "❌ Could not fetch store info.";
+
+      let result = `🏪 **Your Store Info**\n\n` +
+        `• Store Name: **${store.name}**\n`;
+      if (store.tagline) result += `• Tagline: ${store.tagline}\n`;
+      if (store.owner_name) result += `• Owner: **${store.owner_name}**\n`;
+      if (store.email) result += `• Email: ${store.email}\n`;
+      if (store.contact_number) result += `• Contact: ${store.contact_number}\n`;
+      if (store.address) result += `• Address: ${store.address}\n`;
+      if (store.currency) result += `• Currency: ${store.currency}\n`;
+      if (store.slug) result += `• Menu Link: /menu/${store.slug}`;
+
+      return result;
+    },
+  },
+  {
+    keywords: ["week revenue", "this week", "weekly sales", "weekly revenue", "week order", "this week order"],
+    fetch: async (storeId: string) => {
+      const now = new Date();
+      const weekStart = new Date(now);
+      weekStart.setDate(now.getDate() - now.getDay());
+      const weekStartStr = weekStart.toISOString().split("T")[0];
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("id, total_amount, status, created_at")
+        .eq("store_id", storeId)
+        .gte("created_at", `${weekStartStr}T00:00:00`);
+
+      if (error || !orders) return "❌ Could not fetch weekly data.";
+      if (orders.length === 0) return "📭 **No orders this week yet.**";
+
+      const total = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const completed = orders.filter((o) => o.status === "completed").length;
+      const dayMap: Record<string, { count: number; revenue: number }> = {};
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      for (const o of orders) {
+        const d = dayNames[new Date(o.created_at).getDay()];
+        if (!dayMap[d]) dayMap[d] = { count: 0, revenue: 0 };
+        dayMap[d].count++;
+        dayMap[d].revenue += Number(o.total_amount || 0);
+      }
+
+      let result = `📅 **This Week's Summary**\n\n` +
+        `• Total Orders: **${orders.length}**\n` +
+        `• Total Revenue: **₹${total.toLocaleString("en-IN")}**\n` +
+        `• Completed: **${completed}**\n` +
+        `• Avg Order: **₹${Math.round(total / orders.length).toLocaleString("en-IN")}**\n\n` +
+        `**Day-wise Breakdown:**\n`;
+
+      for (const day of dayNames) {
+        if (dayMap[day]) {
+          result += `• ${day}: ${dayMap[day].count} orders — ₹${dayMap[day].revenue.toLocaleString("en-IN")}\n`;
+        }
+      }
+      return result;
+    },
+  },
+  {
+    keywords: ["month revenue", "this month", "monthly sales", "monthly revenue", "month order", "last month"],
+    fetch: async (storeId: string) => {
+      const now = new Date();
+      const targetMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const nextMonth = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 1);
+      const monthName = targetMonth.toLocaleString("en-IN", { month: "long", year: "numeric" });
+
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("id, total_amount, status")
+        .eq("store_id", storeId)
+        .gte("created_at", targetMonth.toISOString())
+        .lt("created_at", nextMonth.toISOString());
+
+      if (error || !orders) return "❌ Could not fetch monthly data.";
+      if (orders.length === 0) return `📭 **No orders in ${monthName}.**`;
+
+      const total = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const completed = orders.filter((o) => o.status === "completed").length;
+
+      return `📅 **${monthName} Summary**\n\n` +
+        `• Total Orders: **${orders.length}**\n` +
+        `• Total Revenue: **₹${total.toLocaleString("en-IN")}**\n` +
+        `• Completed: **${completed}**\n` +
+        `• Avg Order: **₹${Math.round(total / orders.length).toLocaleString("en-IN")}**`;
+    },
+  },
+  {
+    keywords: ["recent order", "last order", "last 5 order", "latest order", "show order"],
+    fetch: async (storeId: string) => {
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("order_number, customer_name, total_amount, order_type, status, payment_method, created_at")
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      if (error || !orders) return "❌ Could not fetch recent orders.";
+      if (orders.length === 0) return "📭 **No orders found.**";
+
+      let result = `🧾 **Last ${orders.length} Orders**\n\n`;
+      orders.forEach((o) => {
+        const time = new Date(o.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+        const type = o.order_type === "dine_in" ? "🪑" : o.order_type === "takeaway" ? "🛍️" : "🚗";
+        const statusIcon = o.status === "completed" ? "✅" : o.status === "pending" ? "⏳" : o.status === "preparing" ? "🍳" : o.status === "cancelled" ? "❌" : "📦";
+        result += `${statusIcon} **#${o.order_number}** ${type} — ₹${Number(o.total_amount).toLocaleString("en-IN")}${o.customer_name ? ` (${o.customer_name})` : ""}\n   ${o.payment_method || "N/A"} • ${time}\n\n`;
+      });
+      return result;
+    },
+  },
+  {
+    keywords: ["payment breakdown", "payment method", "upi vs cash", "how much upi", "how much cash", "payment summary"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("payment_method, total_amount")
+        .eq("store_id", storeId)
+        .gte("created_at", `${today}T00:00:00`)
+        .lte("created_at", `${today}T23:59:59`);
+
+      if (error || !orders) return "❌ Could not fetch payment data.";
+      if (orders.length === 0) return "📭 **No orders today** to show payment breakdown.";
+
+      const byMethod: Record<string, { count: number; total: number }> = {};
+      for (const o of orders) {
+        const method = o.payment_method || "Not specified";
+        if (!byMethod[method]) byMethod[method] = { count: 0, total: 0 };
+        byMethod[method].count++;
+        byMethod[method].total += Number(o.total_amount || 0);
+      }
+
+      const grandTotal = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      let result = `💳 **Today's Payment Breakdown**\n\n` +
+        `Total: **₹${grandTotal.toLocaleString("en-IN")}** from **${orders.length}** orders\n\n`;
+
+      const icons: Record<string, string> = { cash: "💵", upi: "📱", card: "💳", online: "🌐" };
+      Object.entries(byMethod).sort((a, b) => b[1].total - a[1].total).forEach(([method, data]) => {
+        const icon = icons[method.toLowerCase()] || "💰";
+        const pct = Math.round((data.total / grandTotal) * 100);
+        result += `${icon} **${method}**: ₹${data.total.toLocaleString("en-IN")} (${data.count} orders, ${pct}%)\n`;
+      });
+      return result;
+    },
+  },
+  {
+    keywords: ["low stock", "out of stock", "stock alert", "stock warning", "running low"],
+    fetch: async (storeId: string) => {
+      const { data: items, error } = await supabase
+        .from("menu_items")
+        .select("name, stock, is_available")
+        .eq("store_id", storeId)
+        .not("stock", "is", null)
+        .order("stock", { ascending: true });
+
+      if (error || !items) return "❌ Could not fetch stock data.";
+      if (items.length === 0) return "📭 **No items have stock tracking enabled.**\n\nEnable stock tracking in Menu → Edit Item → Stock field.";
+
+      const outOfStock = items.filter((i) => Number(i.stock) <= 0);
+      const low = items.filter((i) => Number(i.stock) > 0 && Number(i.stock) <= 5);
+      const ok = items.filter((i) => Number(i.stock) > 5);
+
+      let result = `📦 **Stock Status**\n\n` +
+        `• Tracked Items: **${items.length}**\n` +
+        `• 🔴 Out of Stock: **${outOfStock.length}**\n` +
+        `• 🟡 Low (≤5): **${low.length}**\n` +
+        `• 🟢 OK: **${ok.length}**\n`;
+
+      if (outOfStock.length > 0) {
+        result += `\n**🔴 Out of Stock:**\n`;
+        outOfStock.forEach((i) => { result += `• ${i.name}\n`; });
+      }
+      if (low.length > 0) {
+        result += `\n**🟡 Low Stock:**\n`;
+        low.forEach((i) => { result += `• ${i.name} — ${i.stock} left\n`; });
+      }
+      return result;
+    },
+  },
+  {
+    keywords: ["active promo", "active promotion", "promo code", "active coupon", "show promo", "show promotion"],
+    fetch: async (storeId: string) => {
+      const { data: promos, error } = await supabase
+        .from("promo_codes")
+        .select("code, description, discount_type, discount_value, min_order_value, max_discount, usage_limit, used_count, valid_until, is_active")
+        .eq("store_id", storeId)
+        .eq("is_active", true);
+
+      if (error || !promos) return "❌ Could not fetch promotions.";
+      if (promos.length === 0) return "📭 **No active promotions.**\n\nGo to Promotions tab to create one.";
+
+      let result = `🎟️ **Active Promo Codes (${promos.length})**\n\n`;
+      promos.forEach((p) => {
+        const discount = p.discount_type === "percentage" ? `${p.discount_value}% off` : `₹${p.discount_value} off`;
+        const expiry = p.valid_until ? new Date(p.valid_until).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "No expiry";
+        result += `🏷️ **${p.code}** — ${discount}\n` +
+          `   ${p.description || ""}\n` +
+          `   Min order: ₹${p.min_order_value || 0}${p.max_discount ? ` | Max off: ₹${p.max_discount}` : ""}\n` +
+          `   Used: ${p.used_count || 0}${p.usage_limit ? `/${p.usage_limit}` : ""} | Expires: ${expiry}\n\n`;
+      });
+      return result;
+    },
+  },
+  {
+    keywords: ["today reservation", "reservation today", "booking today", "any reservation", "upcoming reservation", "reservation", "reservations", "show reservation", "my reservation"],
+    fetch: async (storeId: string) => {
+      const today = new Date().toISOString().split("T")[0];
+      const { data: reservations, error } = await supabase
+        .from("table_reservations")
+        .select("customer_name, customer_phone, party_size, reservation_time, status, notes, table_id")
+        .eq("store_id", storeId)
+        .eq("reservation_date", today)
+        .order("reservation_time", { ascending: true });
+
+      if (error || !reservations) return "❌ Could not fetch reservations.";
+      if (reservations.length === 0) return "📭 **No reservations for today.**";
+
+      const confirmed = reservations.filter((r) => r.status === "confirmed").length;
+      const cancelled = reservations.filter((r) => r.status === "cancelled").length;
+
+      let result = `📅 **Today's Reservations (${reservations.length})**\n\n` +
+        `• Confirmed: **${confirmed}** | Cancelled: **${cancelled}**\n\n`;
+
+      reservations.forEach((r) => {
+        const statusIcon = r.status === "confirmed" ? "✅" : r.status === "cancelled" ? "❌" : "⏳";
+        result += `${statusIcon} **${r.customer_name}** — ${r.party_size} guests @ ${r.reservation_time}\n` +
+          (r.customer_phone ? `   📞 ${r.customer_phone}\n` : "") +
+          (r.notes ? `   📝 ${r.notes}\n` : "") + `\n`;
+      });
+      return result;
+    },
+  },
+  {
+    keywords: ["subscription status", "my plan", "plan expire", "when expire", "subscription expire", "current plan", "my subscription", "show subscription", "show plan", "what is my plan"],
+    fetch: async (storeId: string) => {
+      // Fetch current subscription
+      const { data: subs, error } = await supabase
+        .from("store_subscriptions")
+        .select("plan_type, start_date, end_date, payment_status, amount")
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      // Fetch dynamic plan prices
+      const { data: dbPlans } = await supabase
+        .from("subscription_plans")
+        .select("plan_key, price, duration_months, plan_tier")
+        .eq("is_active", true);
+
+      if (error || !subs) return "❌ Could not fetch subscription data.";
+      if (subs.length === 0) return "📭 **No subscription found.**\n\nPlease subscribe to a plan to keep your store active.\n\n💡 We recommend the **Pro 12-month plan** for maximum features and savings!";
+
+      const sub = subs[0];
+      const endDate = sub.end_date ? new Date(sub.end_date) : null;
+      const now = new Date();
+      const isExpired = endDate && endDate < now;
+      const daysLeft = endDate ? Math.ceil((endDate.getTime() - now.getTime()) / 86400000) : null;
+      const isStarter = sub.plan_type.startsWith("starter") || !sub.plan_type.startsWith("pro");
+      const tierName = sub.plan_type.startsWith("pro") ? "🟣 Pro" : "🟢 Starter";
+
+      let result = `📋 **Your Subscription Status**\n\n` +
+        `• Plan: **${tierName}**\n` +
+        `• Duration: **${sub.plan_type.replace("starter_", "").replace("pro_", "")} months**\n` +
+        `• Amount Paid: **${Number(sub.amount) === 0 ? "FREE (Trial)" : `₹${Number(sub.amount).toLocaleString("en-IN")}`}**\n` +
+        `• Payment: **${sub.payment_status}**\n` +
+        `• Start: ${new Date(sub.start_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}\n`;
+
+      if (endDate) {
+        result += `• Expires: ${endDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}\n`;
+        if (isExpired) {
+          result += `\n⚠️ **Your plan has expired!** Please renew immediately to continue using all features.`;
+        } else if (daysLeft !== null && daysLeft <= 28) {
+          result += `\n🔶 **Only ${daysLeft} days remaining!** Renew soon to avoid service interruption.`;
+        } else {
+          result += `\n✅ **${daysLeft} days remaining**`;
+        }
+      }
+
+      // Show available plans with dynamic pricing
+      if (dbPlans && dbPlans.length > 0) {
+        const starterPlans = dbPlans.filter(p => p.plan_tier === "starter").sort((a, b) => a.duration_months - b.duration_months);
+        const proPlans = dbPlans.filter(p => p.plan_tier === "pro").sort((a, b) => a.duration_months - b.duration_months);
+
+        result += `\n\n📦 **Available Plans:**\n\n`;
+        if (starterPlans.length > 0) {
+          result += `**🟢 Starter:**\n`;
+          starterPlans.forEach(p => {
+            result += `• ${p.duration_months} months — ₹${p.price.toLocaleString("en-IN")} (₹${Math.round(p.price / p.duration_months)}/mo)\n`;
+          });
+        }
+        if (proPlans.length > 0) {
+          result += `\n**🟣 Pro:**\n`;
+          proPlans.forEach(p => {
+            const tag = p.plan_key === "pro_12" ? " ⭐ Best Value" : "";
+            result += `• ${p.duration_months} months — ₹${p.price.toLocaleString("en-IN")} (₹${Math.round(p.price / p.duration_months)}/mo)${tag}\n`;
+          });
+        }
+      }
+
+      // Recommend Pro upgrade if on Starter
+      if (isStarter) {
+        result += `\n\n💡 **Upgrade Recommendation:**\nYou're on the **Starter** plan. Upgrade to **Pro 12-month** to unlock:\n• Table Management & Reservations\n• Kitchen Display (KDS)\n• CRM & Loyalty Programs\n• Financial Accounting & P&L Reports\n• Multiple Menu Themes & Cash Counters\n• WhatsApp Bill Sharing & more!\n\nGo to **Subscription** page to upgrade.`;
+      }
+
+      return result;
+    },
+  },
+  {
+    keywords: ["active combo", "show combo", "combo list", "my combo"],
+    fetch: async (storeId: string) => {
+      const { data: combos, error } = await supabase
+        .from("combos")
+        .select("name, description, price, original_price, is_active, valid_until")
+        .eq("store_id", storeId)
+        .eq("is_active", true);
+
+      if (error || !combos) return "❌ Could not fetch combos.";
+      if (combos.length === 0) return "📭 **No active combos.**\n\nGo to Menu → Combos to create one.";
+
+      let result = `🍱 **Active Combos (${combos.length})**\n\n`;
+      combos.forEach((c) => {
+        const savings = c.original_price ? ` (Save ₹${Number(c.original_price) - Number(c.price)})` : "";
+        const expiry = c.valid_until ? ` | Until: ${new Date(c.valid_until).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}` : "";
+        result += `🎯 **${c.name}** — ₹${Number(c.price).toLocaleString("en-IN")}${savings}${expiry}\n` +
+          (c.description ? `   ${c.description}\n` : "") + `\n`;
+      });
+      return result;
+    },
+  },
+  {
+    keywords: ["peak hour", "busy hour", "busiest hour", "rush hour", "busy time"],
+    fetch: async (storeId: string) => {
+      const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+      const { data: orders, error } = await supabase
+        .from("orders")
+        .select("created_at")
+        .eq("store_id", storeId)
+        .gte("created_at", sevenDaysAgo);
+
+      if (error || !orders) return "❌ Could not fetch order timing data.";
+      if (orders.length === 0) return "📭 **No orders in the last 7 days** to analyze peak hours.";
+
+      const hourMap: Record<number, number> = {};
+      for (const o of orders) {
+        const hour = new Date(o.created_at).getHours();
+        hourMap[hour] = (hourMap[hour] || 0) + 1;
+      }
+
+      const sorted = Object.entries(hourMap).sort((a, b) => Number(b[1]) - Number(a[1]));
+      const peakHour = Number(sorted[0][0]);
+      const formatHour = (h: number) => `${h % 12 || 12}${h < 12 ? "AM" : "PM"}`;
+
+      let result = `⏰ **Peak Hours (Last 7 Days)**\n\n` +
+        `🔥 Busiest Hour: **${formatHour(peakHour)}–${formatHour(peakHour + 1)}** (${sorted[0][1]} orders)\n\n` +
+        `**Hourly Breakdown (Top 8):**\n`;
+
+      sorted.slice(0, 8).forEach(([hour, count]) => {
+        const h = Number(hour);
+        const bar = "█".repeat(Math.min(Math.round((count / Number(sorted[0][1])) * 10), 10));
+        result += `${formatHour(h).padStart(4)}–${formatHour(h + 1).padEnd(4)} ${bar} ${count}\n`;
+      });
+
+      return result;
+    },
+  },
+];
+
+// Determine if query is a data query or a knowledge query
+async function findAnswer(query: string, storeId: string): Promise<string> {
+  const q = query.toLowerCase().trim();
+
+  // If the query is a "how to" / guidance question, check knowledge base FIRST
+  const isGuidanceIntent = /^(how|what is|explain|guide|help me|tell me how|steps to|way to|can i|how do i|how to)/.test(q);
+
+  const findBestKnowledge = () => {
+    let bestIdx = -1;
+    let bestScore = 0;
+    for (let i = 0; i < KNOWLEDGE_BASE.length; i++) {
+      let score = 0;
+      for (const kw of KNOWLEDGE_BASE[i].keywords) {
+        if (q.includes(kw.toLowerCase())) score += kw.split(" ").length;
+      }
+      if (score > bestScore) { bestScore = score; bestIdx = i; }
+    }
+    return { bestIdx, bestScore };
+  };
+
+  const findBestData = () => {
+    let bestDataIdx = -1;
+    let bestDataScore = 0;
+    for (let i = 0; i < DATA_QUERIES.length; i++) {
+      let score = 0;
+      for (const kw of DATA_QUERIES[i].keywords) {
+        if (q.includes(kw.toLowerCase())) score += kw.split(" ").length + 1;
+      }
+      if (score > bestDataScore) { bestDataScore = score; bestDataIdx = i; }
+    }
+    return { bestDataIdx, bestDataScore };
+  };
+
+  if (isGuidanceIntent) {
+    // Try knowledge base first for guidance questions
+    const { bestIdx, bestScore } = findBestKnowledge();
+    if (bestIdx >= 0 && bestScore >= 1) return KNOWLEDGE_BASE[bestIdx].answer;
+    // Fall through to data if no knowledge match
+    const { bestDataIdx, bestDataScore } = findBestData();
+    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId);
+  } else {
+    // For data-intent queries, check data first
+    const { bestDataIdx, bestDataScore } = findBestData();
+    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId);
+    // Fall through to knowledge
+    const { bestIdx } = findBestKnowledge();
+    if (bestIdx >= 0) return KNOWLEDGE_BASE[bestIdx].answer;
+  }
+
+  return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Menu, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Kitchen Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• QR Code & Digital Menu Setup\n• Menu Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Password & Security\n• Face Login Setup\n• KOT & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Expense Tracking\n• Accounting (Day Book, P&L, GST Return)\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Menu summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Today's expenses" — expense tracking\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
+}
+
+const SUGGESTIONS = [
+  "Show me today's orders",
+  "What are my top selling items?",
+  "Show low stock alerts",
+  "Show active promotions",
+  "Show this week's revenue",
+  "Show my subscription status",
+  "Show peak hours",
+  "Show today's reservations",
+];
+
+export const StoreAssistant = ({ storeId }: { storeId: string }) => {
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
+
+  const sendMessage = useCallback(async (text: string) => {
+    if (!text.trim() || isLoading) return;
+    const userMsg: Msg = { role: "user", content: text.trim() };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput("");
+    setIsLoading(true);
+
+    try {
+      const answer = await findAnswer(text, storeId);
+      const followUps = getFollowUps(text);
+      setMessages((prev) => [...prev, { role: "assistant", content: answer, followUps }]);
+    } catch {
+      setMessages((prev) => [...prev, { role: "assistant", content: "❌ Something went wrong. Please try again." }]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [isLoading, storeId]);
+
+  return (
+    <div className="flex flex-col h-full max-w-3xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Bot className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">MENUfy Assistant</h2>
+            <p className="text-xs text-muted-foreground">Your guide to managing your store</p>
+          </div>
+        </div>
+        {messages.length > 0 && (
+          <Button variant="ghost" size="sm" onClick={() => setMessages([])} className="text-muted-foreground hover:text-destructive">
+            <Trash2 className="w-4 h-4 mr-1" /> Clear
+          </Button>
+        )}
+      </div>
+
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-4 pr-1">
+        {messages.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center px-4">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
+              <Sparkles className="w-8 h-8 text-primary" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">How can I help you today?</h3>
+            <p className="text-sm text-muted-foreground mb-6 max-w-md">
+              Ask about features, get how-to guides, or check your live store data — orders, sales, tables & more.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} onClick={() => sendMessage(s)}
+                  className="text-left text-sm px-4 py-3 rounded-xl border border-border bg-card hover:bg-muted transition-colors text-foreground">
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((m, i) => (
+            <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
+              <div className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                {m.role === "assistant" && (
+                  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <Bot className="w-4 h-4 text-primary" />
+                  </div>
+                )}
+                <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                  m.role === "user"
+                    ? "bg-primary text-primary-foreground rounded-br-md"
+                    : "bg-muted text-foreground rounded-bl-md"
+                }`}>
+                  {m.role === "assistant" ? renderMarkdownBold(m.content) : m.content}
+                </div>
+                {m.role === "user" && (
+                  <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                    <User className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                )}
+              </div>
+              {/* Quick-reply follow-up buttons */}
+              {m.role === "assistant" && m.followUps && m.followUps.length > 0 && i === messages.length - 1 && !isLoading && (
+                <div className="flex flex-wrap gap-1.5 mt-2 ml-10">
+                  {m.followUps.map((fu) => (
+                    <button
+                      key={fu}
+                      onClick={() => sendMessage(fu)}
+                      className="text-xs px-3 py-1.5 rounded-full border border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 transition-colors"
+                    >
+                      {fu}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))
+        )}
+        {isLoading && (
+          <div className="flex gap-3">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+              <Bot className="w-4 h-4 text-primary" />
+            </div>
+            <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Fetching data...
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Input */}
+      <div className="pt-4 border-t border-border mt-4">
+        <form onSubmit={(e) => { e.preventDefault(); sendMessage(input); }} className="flex items-center gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask me anything about your store..."
+            className="flex-1 bg-muted rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+            disabled={isLoading}
+          />
+          <Button type="submit" size="icon" className="rounded-xl h-11 w-11 shrink-0" disabled={!input.trim() || isLoading}>
+            <Send className="w-4 h-4" />
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+};

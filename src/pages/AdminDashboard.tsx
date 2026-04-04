@@ -1,0 +1,480 @@
+import { useState, useEffect } from "react";
+import menufyLogo from "@/assets/menufy-logo.png";
+import menufyIcon from "@/assets/menufy-icon.png";
+import { useNavigate } from "react-router-dom";
+import { 
+  LogOut, LayoutDashboard, UtensilsCrossed, 
+  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle
+} from "lucide-react";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { PRO_ONLY_TABS, GROWTH_ONLY_TABS } from "@/lib/subscription-plans";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+
+import { CafeDashboard } from "@/components/cafe/CafeDashboard";
+import { MenuManagement } from "@/components/cafe/MenuManagement";
+import { POSBilling } from "@/components/cafe/POSBilling";
+import { OrderManagement } from "@/components/cafe/OrderManagement";
+import { PromotionManagement } from "@/components/cafe/PromotionManagement";
+import { CafeAnalytics } from "@/components/cafe/CafeAnalytics";
+import { CashRegisterReport } from "@/components/cafe/CashRegisterReport";
+import QRCodeManager from "@/components/cafe/QRCodeManager";
+import { CafeSettings } from "@/components/cafe/CafeSettings";
+import { FinancialAccounting } from "@/components/cafe/FinancialAccounting";
+import { ExpenseManagement } from "@/components/cafe/ExpenseManagement";
+
+import { KitchenDisplay } from "@/components/cafe/KitchenDisplay";
+import { TablesTab } from "@/components/cafe/TablesTab";
+import { ReservationManagement } from "@/components/cafe/ReservationManagement";
+import { CustomerManagement } from "@/components/cafe/CustomerManagement";
+import { InventoryManagement } from "@/components/cafe/InventoryManagement";
+import { StoreSwitcher } from "@/components/cafe/StoreSwitcher";
+import { StoreAssistant } from "@/components/cafe/StoreAssistant";
+import { OrderNotification } from "@/components/cafe/OrderNotification";
+
+import { SubscriptionGate } from "@/components/subscription/SubscriptionGate";
+import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
+import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("dashboard");
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [storeData, setStoreData] = useState<{ id: string; name: string; created_at?: string } | null>(null);
+  const [pendingOrderCount, setPendingOrderCount] = useState(0);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [kitchenDisplayEnabled, setKitchenDisplayEnabled] = useState(false);
+  const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
+  const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
+  const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
+  const [accountingEnabled, setAccountingEnabled] = useState(false);
+
+  const { isPro, isGrowthOrAbove, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
+
+  // Build nav items dynamically based on kitchen setting + tier
+  const allNavItems = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
+    { id: "tables", label: "Tables", icon: Armchair },
+    { id: "reservations", label: "Reservations", icon: CalendarDays },
+    { id: "pos", label: "POS", icon: ShoppingCart },
+    { id: "menu", label: "Menu", icon: UtensilsCrossed },
+    { id: "inventory", label: "Inventory", icon: Package },
+    { id: "orders", label: "Orders", icon: ClipboardList },
+    ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
+    ...(customerDetailsEnabled ? [{ id: "customers", label: "Customers", icon: Users }] : []),
+    { id: "cashregister", label: "Cash Register", icon: Wallet },
+    ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
+    ...(accountingEnabled ? [{ id: "expenses", label: "Expenses", icon: Wallet }] : []),
+    ...(accountingEnabled ? [{ id: "accounting", label: "Accounting", icon: BookOpen }] : []),
+    { id: "promotions", label: "Promotions", icon: Gift },
+    { id: "qrcodes", label: "QR Menu", icon: QrCode },
+    { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
+    { id: "settings", label: "Settings", icon: Settings },
+  ];
+
+  // Filter: show all items but mark locked ones based on tier
+  const navItems = allNavItems.map(item => ({
+    ...item,
+    locked: (!isPro && PRO_ONLY_TABS.includes(item.id)) || (!isGrowthOrAbove && GROWTH_ONLY_TABS.includes(item.id)),
+  }));
+
+  useEffect(() => {
+    const loadStore = async () => {
+      const stored = localStorage.getItem("currentStore");
+      if (stored) {
+        const store = JSON.parse(stored);
+        // Fetch full store data including created_at and status
+        const { data: fullStore } = await supabase
+          .from("stores")
+          .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled, accounting_enabled")
+          .eq("id", store.id)
+          .single();
+        
+        if (fullStore) {
+          // If store is frozen, redirect to subscription page
+          if (fullStore.status === "frozen") {
+            // Keep store in localStorage so subscription page can access it
+            localStorage.setItem("currentStore", JSON.stringify({
+              id: fullStore.id,
+              name: fullStore.name,
+              created_at: fullStore.created_at,
+            }));
+            navigate("/subscription");
+            return;
+          }
+          setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
+          setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
+          setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
+          setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
+          setAccountingEnabled((fullStore as any).accounting_enabled || false);
+        } else {
+          // Store not found
+          localStorage.removeItem("currentStore");
+          navigate("/admin/login");
+        }
+      } else {
+        navigate("/admin/login");
+      }
+    };
+    loadStore();
+  }, [navigate]);
+
+  const fetchKitchenSetting = async (storeId: string) => {
+    const { data } = await supabase
+      .from("stores")
+      .select("kitchen_display_enabled")
+      .eq("id", storeId)
+      .single();
+    
+    if (data) {
+      setKitchenDisplayEnabled((data as any).kitchen_display_enabled || false);
+    }
+  };
+
+  // Fetch pending order count
+  useEffect(() => {
+    if (!storeData?.id) return;
+
+    const fetchPendingCount = async () => {
+      const today = new Date().toISOString().split('T')[0];
+      const { count } = await supabase
+        .from("orders")
+        .select("*", { count: "exact", head: true })
+        .eq("store_id", storeData.id)
+        .eq("status", "pending")
+        .gte("created_at", `${today}T00:00:00`);
+      
+      setPendingOrderCount(count || 0);
+    };
+
+    fetchPendingCount();
+
+    // Subscribe to order changes
+    const channel = supabase
+      .channel('pending-orders-count')
+      .on('postgres_changes', { 
+        event: '*', 
+        schema: 'public', 
+        table: 'orders',
+        filter: `store_id=eq.${storeData.id}`
+      }, () => {
+        fetchPendingCount();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeData?.id]);
+
+  // Real-time listener for store status changes (e.g., frozen by super admin)
+  useEffect(() => {
+    if (!storeData?.id) return;
+
+    const channel = supabase
+      .channel('store-status-watch')
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'stores',
+        filter: `id=eq.${storeData.id}`
+      }, (payload) => {
+        const newStatus = (payload.new as any)?.status;
+        if (newStatus === 'frozen') {
+          navigate("/subscription");
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeData?.id, navigate, toast]);
+  const handleLogout = () => {
+    localStorage.removeItem("currentStore");
+    toast({ title: "Logged out successfully" });
+    navigate("/admin/login");
+  };
+
+  const handleNavClick = (id: string) => {
+    setActiveTab(id);
+    setMobileMenuOpen(false);
+  };
+
+  if (!storeData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case "dashboard":
+        return <CafeDashboard storeId={storeData.id} storeName={storeData.name} />;
+      case "analytics":
+        return (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Analytics</h2>
+              <p className="text-sm text-muted-foreground">Track your store performance and insights</p>
+            </div>
+            <CafeAnalytics storeId={storeData.id} />
+          </div>
+        );
+      case "tables":
+        return <TablesTab storeId={storeData.id} />;
+      case "reservations":
+        return <ReservationManagement storeId={storeData.id} />;
+      case "pos":
+        return (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">POS Billing</h2>
+              <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+            </div>
+            <POSBilling storeId={storeData.id} counterName={activeCounterName} />
+          </div>
+        );
+      case "menu":
+        return <MenuManagement storeId={storeData.id} />;
+      case "orders":
+        return <OrderManagement storeId={storeData.id} />;
+      case "kitchen":
+        return <KitchenDisplay storeId={storeData.id} />;
+      case "inventory":
+        return <InventoryManagement storeId={storeData.id} />;
+      case "customers":
+        return <CustomerManagement storeId={storeData.id} />;
+      case "cashregister":
+        return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
+      case "cashcounters":
+        return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register", "history"]} isPro={isPro} />;
+      case "expenses":
+        return <ExpenseManagement storeId={storeData.id} />;
+      case "accounting":
+        return <FinancialAccounting storeId={storeData.id} visibleTabs={["daybook", "pnl", "gst-return"]} />;
+      case "promotions":
+        return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
+      case "qrcodes":
+        return <QRCodeManager storeId={storeData.id} />;
+      case "helpguide":
+        return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
+      case "settings":
+        return <CafeSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onKitchenSettingChange={setKitchenDisplayEnabled} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} onAccountingSettingChange={setAccountingEnabled} />;
+      default:
+        return <CafeDashboard storeId={storeData.id} />;
+    }
+  };
+
+  const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
+    <>
+      {/* Brand Header */}
+      <div className={cn("border-b border-border", sidebarCollapsed && !isMobile ? "p-2 py-3" : "px-3 py-4")}>
+        <div className={cn("flex items-center", sidebarCollapsed && !isMobile ? "justify-center" : "justify-start")}>
+          {(isMobile || !sidebarCollapsed) ? (
+            <div className="overflow-hidden">
+              <img src={menufyLogo} alt="MENUfy" className="h-12" />
+            </div>
+          ) : (
+            <img src={menufyIcon} alt="MENUfy" className="h-10 w-10 object-contain" />
+          )}
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          const isLocked = (item as any).locked;
+          
+          const navButton = (
+            <button
+              key={item.id}
+              onClick={() => {
+                if (isLocked) {
+                  toast({ title: "Pro Feature", description: `${item.label} requires a Pro plan. Upgrade to unlock!` });
+                  return;
+                }
+                isMobile ? handleNavClick(item.id) : setActiveTab(item.id);
+              }}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors relative",
+                isLocked
+                  ? "text-muted-foreground/50 cursor-not-allowed"
+                  : isActive 
+                    ? "bg-primary/10 text-primary" 
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                !isMobile && sidebarCollapsed && "justify-center px-2"
+              )}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              {(isMobile || !sidebarCollapsed) && <span>{item.label}</span>}
+              {isLocked && (isMobile || !sidebarCollapsed) && (
+                <Lock className="w-3 h-3 ml-auto text-muted-foreground/50" />
+              )}
+              {item.id === "orders" && pendingOrderCount > 0 && !isLocked && (
+                <Badge className={cn(
+                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground",
+                  !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
+                )}>
+                  {pendingOrderCount}
+                </Badge>
+              )}
+            </button>
+          );
+
+          if (!isMobile && sidebarCollapsed) {
+            return (
+              <Tooltip key={item.id}>
+                <TooltipTrigger asChild>
+                  {navButton}
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {item.label}
+                </TooltipContent>
+              </Tooltip>
+            );
+          }
+
+          return navButton;
+        })}
+      </nav>
+
+      {/* Footer with Theme & Logout */}
+      <div className={cn(
+        "p-4 border-t border-border space-y-2",
+        !isMobile && sidebarCollapsed && "p-2"
+      )}>
+        {!isMobile && sidebarCollapsed ? (
+          <>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                  variant="ghost" 
+                  size="icon"
+                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Logout</TooltipContent>
+            </Tooltip>
+          </>
+        ) : (
+          <>
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={handleLogout}
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </>
+        )}
+      </div>
+    </>
+  );
+
+  return (
+    <SubscriptionGate 
+      storeId={storeData.id} 
+      storeName={storeData.name}
+      storeCreatedAt={storeData.created_at || new Date().toISOString()}
+    >
+      <div className="min-h-screen" style={{ backgroundColor: '#f5f5f5' }}>
+        {/* Real-time Order Notifications */}
+        <OrderNotification 
+          storeId={storeData.id} 
+          onNavigateToOrders={() => setActiveTab("orders")}
+          
+        />
+
+        {/* Mobile Header */}
+        <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-card border-b border-border flex items-center justify-between px-4 z-50">
+          <div className="flex items-center gap-3">
+            <img src={menufyLogo} alt="MENUfy" className="h-6" />
+          </div>
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-64 p-0">
+              <div className="flex flex-col h-full">
+                <SidebarContent isMobile />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+
+        {/* Desktop Sidebar - Fixed */}
+        <aside className={cn(
+          "hidden lg:flex fixed top-0 left-0 h-screen bg-card border-r border-border flex-col transition-all duration-300 z-40",
+          sidebarCollapsed ? "w-16" : "w-56"
+        )}>
+          {/* Toggle Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-20 -right-3 h-6 w-6 rounded-full border border-border bg-card shadow-sm hover:bg-muted z-10"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+          >
+            {sidebarCollapsed ? (
+              <ChevronRight className="h-3 w-3" />
+            ) : (
+              <ChevronLeft className="h-3 w-3" />
+            )}
+          </Button>
+
+          <SidebarContent />
+        </aside>
+
+        {/* Main Content - with left margin for fixed sidebar */}
+        <main className={cn(
+          "min-h-screen pt-14 lg:pt-0 transition-all duration-300",
+          sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
+        )}>
+          <div className="p-6">
+            {renderContent()}
+          </div>
+        </main>
+
+        {/* Floating Assistant Button */}
+        <Sheet open={assistantOpen} onOpenChange={setAssistantOpen}>
+          <SheetTrigger asChild>
+            <button
+              className={cn(
+                "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl",
+                assistantOpen && "scale-0 opacity-0"
+              )}
+              aria-label="Open Assistant"
+            >
+              <Bot className="w-6 h-6" />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-full sm:w-[440px] p-0 flex flex-col">
+            <div className="flex-1 overflow-hidden p-4">
+              <StoreAssistant storeId={storeData.id} />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </SubscriptionGate>
+  );
+};
+
+export default AdminDashboard;

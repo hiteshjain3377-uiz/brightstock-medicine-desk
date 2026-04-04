@@ -176,7 +176,7 @@ const ContactQueriesPanel = () => {
       .from("contact_queries")
       .update({ interest_percentage: parsed } as never)
       .eq("id", queryId)
-      .select("id, name, email, phone_number, city, business_name, message, status, branch_id, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
+      .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
       .single();
     setSavingInterestId(null);
 

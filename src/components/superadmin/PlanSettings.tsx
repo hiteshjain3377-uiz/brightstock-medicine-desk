@@ -243,13 +243,13 @@ const PlanSettings = () => {
 
   const fetchRegistrationFee = async () => {
     const { data } = await supabase
-      .from("super_admin_settings")
+      .from("head_admin_settings")
       .select("id, registration_fee")
       .limit(1)
       .single();
     if (data) {
-      setRegistrationFee(data.registration_fee ?? 789);
-      setAdminSettingsId(data.id);
+      setRegistrationFee((data as any).registration_fee ?? 789);
+      setAdminSettingsId((data as any).id);
     }
   };
 
@@ -257,8 +257,8 @@ const PlanSettings = () => {
     if (editedFee === null || !adminSettingsId) return;
     setSavingFee(true);
     const { error } = await supabase
-      .from("super_admin_settings")
-      .update({ registration_fee: editedFee, updated_at: new Date().toISOString() })
+      .from("head_admin_settings")
+      .update({ registration_fee: editedFee, updated_at: new Date().toISOString() } as any)
       .eq("id", adminSettingsId);
     if (error) {
       toast({ title: "Error saving fee", description: error.message, variant: "destructive" });

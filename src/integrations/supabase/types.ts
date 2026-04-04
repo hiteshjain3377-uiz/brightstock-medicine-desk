@@ -533,6 +533,7 @@ export type Database = {
           created_at: string
           id: string
           password: string
+          registration_fee: number
           updated_at: string
         }
         Insert: {
@@ -541,6 +542,7 @@ export type Database = {
           created_at?: string
           id?: string
           password?: string
+          registration_fee?: number
           updated_at?: string
         }
         Update: {
@@ -549,6 +551,7 @@ export type Database = {
           created_at?: string
           id?: string
           password?: string
+          registration_fee?: number
           updated_at?: string
         }
         Relationships: []

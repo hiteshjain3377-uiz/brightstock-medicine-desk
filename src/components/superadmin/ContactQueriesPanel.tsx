@@ -361,7 +361,7 @@ const ContactQueriesPanel = () => {
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search query, name or ID" className="h-10 w-full rounded-xl pl-9 text-sm" />
               </div>
-              <SoftwareFilter value={softwareFilter} onChange={setSoftwareFilter} className="h-10 w-full rounded-xl text-sm" />
+              
               <Select value={lifecycleFilter} onValueChange={setLifecycleFilter}>
                 <SelectTrigger className="h-10 w-full rounded-xl text-sm">
                   <SelectValue placeholder="Filter state" />

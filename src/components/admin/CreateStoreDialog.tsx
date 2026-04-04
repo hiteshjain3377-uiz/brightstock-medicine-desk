@@ -234,7 +234,7 @@ export const CreateStoreDialog = ({
 
       toast({
         title: "Store Created!",
-        description: branchId ? "The store was added to this branch. Now please register a face for recovery." : "Now please register your face for account recovery.",
+        description: "Now please register your face for account recovery.",
       });
     } catch (error) {
       console.error("Store creation error:", error);

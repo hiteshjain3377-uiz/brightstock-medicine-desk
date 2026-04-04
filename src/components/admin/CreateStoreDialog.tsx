@@ -211,13 +211,6 @@ export const CreateStoreDialog = ({
           createdByLevel === "executive" ? (createdById ?? null) : null,
       };
 
-      const branchCode = branchId
-        ? await (async () => {
-            const { data } = await supabase.from("branches" as any).select("name").eq("id", branchId).maybeSingle();
-            return getBranchCodeFromName((data as { name?: string } | null)?.name, "HQ");
-          })()
-        : "HQ";
-
       const accessCode = await generateStoreAccessCode(storeName);
       const password = accessCode;
 

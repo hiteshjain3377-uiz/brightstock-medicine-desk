@@ -275,29 +275,8 @@ export const CreateStoreDialog = ({
         return;
       }
 
-      // If created from hierarchy with software dropdown, sync to SuperAdmin + HeadAdmin
-      if (showSoftwareDropdown && selectedProductSlug) {
-        void hierarchySyncStore(
-          {
-            productSlug: selectedProductSlug,
-            createdByLevel: createdByLevel || "unknown",
-            createdById: createdById || "unknown",
-            branchId: branchId,
-          },
-          {
-            id: newStore.id,
-            name: newStore.name,
-            owner_name: newStore.owner_name,
-            email: newStore.email,
-            contact_number: newStore.contact_number,
-            access_code: newStore.access_code,
-            status: newStore.status,
-            branch_id: newStore.branch_id,
-          }
-        );
-      } else {
-        void syncStoreById("head-admin", newStore.id);
-      }
+      // Sync store to Hub
+      void syncStoreById("head-admin", newStore.id);
 
       setCreatedAccessCode(accessCode);
       setCreatedPassword(password);

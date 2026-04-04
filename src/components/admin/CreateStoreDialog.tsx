@@ -367,28 +367,6 @@ export const CreateStoreDialog = ({
                 </div>
               </div>
 
-              {/* Software Selection - shown for hierarchy levels */}
-              {showSoftwareDropdown && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-base border-b pb-2">Software Selection</h3>
-                  <div className="space-y-2">
-                    <Label>Select Software *</Label>
-                    <Select value={selectedProductSlug} onValueChange={setSelectedProductSlug}>
-                      <SelectTrigger className="bg-background">
-                        <SelectValue placeholder="Choose which software this store belongs to" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {softwareOptions.map((opt) => (
-                          <SelectItem key={opt.slug} value={opt.slug}>
-                            {formatSoftwareLabel(opt.slug)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-muted-foreground">This store will be synced to the selected software's HeadAdmin dashboard.</p>
-                  </div>
-                </div>
-              )}
 
               {/* Store Information */}
               <div className="space-y-4">

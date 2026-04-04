@@ -469,7 +469,7 @@ const HeadAdminDashboard = () => {
             </>
           )}
 
-          {activeTab === "analytics" && <SuperAdminAnalytics dataSource="local" />}
+          {activeTab === "analytics" && <SuperAdminAnalytics />}
           {activeTab === "subscriptions" && <SubscriptionManagement />}
           {activeTab === "transactions" && <TransactionHistory />}
           {activeTab === "plans" && <PlanSettings />}

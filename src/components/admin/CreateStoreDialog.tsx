@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode, getBranchCodeFromName } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
-import { hierarchySyncStore } from "@/lib/hierarchy-sync";
+
 import { formatSoftwareLabel } from "@/lib/software-label";
 
 interface CreateStoreDialogProps {

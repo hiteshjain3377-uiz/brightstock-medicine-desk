@@ -1,8 +1,5 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { GitBranch } from "lucide-react";
-import { SoftwareBadge } from "@/components/superadmin/SoftwareBadge";
-import { SoftwareFilter } from "@/components/superadmin/SoftwareFilter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

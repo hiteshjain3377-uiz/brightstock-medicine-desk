@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { endOfDay, format, isWithinInterval, startOfDay } from "date-fns";
-import { AlertTriangle, CheckCheck, ChevronDown, CirclePause, Clock3, GitBranch, Loader2, Mail, MapPin, MessageSquare, Phone, Search, Send, Workflow } from "lucide-react";
-import { SoftwareBadge } from "@/components/superadmin/SoftwareBadge";
-import { SoftwareFilter } from "@/components/superadmin/SoftwareFilter";
+import { AlertTriangle, CheckCheck, ChevronDown, CirclePause, Clock3, Loader2, Mail, MapPin, MessageSquare, Phone, Search, Send, Workflow } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";

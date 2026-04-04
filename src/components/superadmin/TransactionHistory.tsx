@@ -14,8 +14,6 @@ import { Search, ArrowUpDown, Download, IndianRupee, Calendar, Store, CreditCard
 import { format, subDays, startOfDay } from "date-fns";
 import QuickDateFilter from "./QuickDateFilter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { useSoftwareColors } from "@/hooks/useSoftwareColors";
-import { SoftwareBadge } from "./SoftwareBadge";
 
 interface Transaction {
   id: string;

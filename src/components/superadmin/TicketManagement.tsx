@@ -1,8 +1,5 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { GitBranch } from "lucide-react";
-import { SoftwareBadge } from "@/components/superadmin/SoftwareBadge";
-import { SoftwareFilter } from "@/components/superadmin/SoftwareFilter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -485,7 +482,7 @@ const TicketManagement = () => {
                   <SelectItem value="not_overdue">Not overdue</SelectItem>
                 </SelectContent>
               </Select>
-              <SoftwareFilter value={softwareFilter} onChange={setSoftwareFilter} className="w-full" />
+              
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -518,24 +515,8 @@ const TicketManagement = () => {
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
                           <Store className="w-3 h-3" />
                           {ticket.store_name}
-                          {ticket.product_slug && <SoftwareBadge slug={ticket.product_slug} />}
                           {ticket.image_url && <ImageIcon className="w-3 h-3 text-primary" />}
                         </div>
-                        {(() => {
-                          const path = getHierarchyPath(ticket);
-                          if (path.length > 0) return (
-                            <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground mb-2">
-                              <GitBranch className="w-3 h-3 shrink-0" />
-                              {path.map((name, i) => (
-                                <span key={i} className="flex items-center gap-0.5">
-                                  {i > 0 && <span>→</span>}
-                                  <span>{name}</span>
-                                </span>
-                              ))}
-                            </div>
-                          );
-                          return null;
-                        })()}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             {getStatusBadge(ticket.status)}
@@ -570,26 +551,9 @@ const TicketManagement = () => {
                     <CardDescription className="flex items-center gap-2 mt-1">
                       <Store className="w-4 h-4" />
                       {selectedTicket.store_name}
-                      {selectedTicket.product_slug && <SoftwareBadge slug={selectedTicket.product_slug} />}
                       <span>•</span>
                       {format(new Date(selectedTicket.created_at), "PPp")}
                     </CardDescription>
-                    {(() => {
-                      const path = getHierarchyPath(selectedTicket);
-                      if (path.length === 0) return <p className="text-[11px] text-muted-foreground italic flex items-center gap-1 mt-1"><GitBranch className="h-3 w-3" /> Unassigned</p>;
-                      return (
-                        <div className="flex flex-wrap items-center gap-1 text-[11px] mt-1">
-                          <GitBranch className="h-3 w-3 text-muted-foreground" />
-                          <span className="font-medium text-muted-foreground">Assigned:</span>
-                          {path.map((name, i) => (
-                            <span key={i} className="flex items-center gap-1">
-                              {i > 0 && <span className="text-muted-foreground">→</span>}
-                              <Badge variant="outline" className="text-[10px] py-0 px-1.5">{name}</Badge>
-                            </span>
-                          ))}
-                        </div>
-                      );
-                    })()}
                   </div>
                   <div className="flex items-center gap-2">
                     {isTicketOverdue(selectedTicket) && (

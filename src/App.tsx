@@ -5,8 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import Index from "./pages/Index";
-import SuperAdminLogin from "./pages/SuperAdminLogin";
-import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import DigitalMenu from "./pages/DigitalMenu";
@@ -23,8 +21,6 @@ import SharedKitchenDisplay from "./pages/SharedKitchenDisplay";
 import SharedFinancialAccounting from "./pages/SharedFinancialAccounting";
 import SharedReservationManagement from "./pages/SharedReservationManagement";
 import CustomerReservation from "./pages/CustomerReservation";
-
-import SharedTicketManagement from "./pages/SharedTicketManagement";
 import HeadAdminLogin from "./pages/HeadAdminLogin";
 import HeadAdminDashboard from "./pages/HeadAdminDashboard";
 import NotFound from "./pages/NotFound";
@@ -41,8 +37,6 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/super-admin/login" element={<SuperAdminLogin />} />
-            <Route path="/super-admin/dashboard" element={<SuperAdminDashboard />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/menu/:slug" element={<DigitalMenu />} />
@@ -60,13 +54,8 @@ const App = () => (
             <Route path="/shared/reservations/:storeId" element={<SharedReservationManagement />} />
             <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />
             <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />
-
             <Route path="/head-admin/login" element={<HeadAdminLogin />} />
             <Route path="/head-admin/dashboard" element={<HeadAdminDashboard />} />
-            <Route path="/director" element={<SharedTicketManagement />} />
-            <Route path="/shared/tickets" element={<SharedTicketManagement />} />
-            <Route path="/shared/tickets/:branchSlug" element={<SharedTicketManagement />} />
-            <Route path="/shared/management" element={<SharedTicketManagement />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { useSoftwareColors } from "@/hooks/useSoftwareColors";
+
 import { supabase } from "@/integrations/supabase/client";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,8 +21,9 @@ interface StoreGrowthChartProps {
 
 type GroupMode = "weekly" | "monthly";
 
-const StoreGrowthChart = ({ scopeFilter, title = "Stores Added by Software", subtitle = "Breakdown of stores created, grouped by software" }: StoreGrowthChartProps) => {
-  const { colors: softwareColors, loading: colorsLoading } = useSoftwareColors();
+const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Stores created over time" }: StoreGrowthChartProps) => {
+  const softwareColors: { slug: string; name: string; brandColor: string }[] = [];
+  const colorsLoading = false;
   const [stores, setStores] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [groupMode, setGroupMode] = useState<GroupMode>("weekly");

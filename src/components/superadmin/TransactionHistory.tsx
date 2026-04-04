@@ -14,8 +14,6 @@ import { Search, ArrowUpDown, Download, IndianRupee, Calendar, Store, CreditCard
 import { format, subDays, startOfDay } from "date-fns";
 import QuickDateFilter from "./QuickDateFilter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { useSoftwareColors } from "@/hooks/useSoftwareColors";
-import { SoftwareBadge } from "./SoftwareBadge";
 
 interface Transaction {
   id: string;
@@ -34,7 +32,6 @@ interface Transaction {
 }
 
 const TransactionHistory = () => {
-  const { colors: softwareColors, getColor } = useSoftwareColors();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -297,61 +294,25 @@ const TransactionHistory = () => {
         </div>
       </div>
 
-      {/* Daily Transaction Value Line Chart — per software */}
+      {/* Daily Transaction Value Line Chart */}
       {(() => {
-        // Get unique product_slugs from synced transactions
-        const slugs = [...new Set(
-          filteredTransactions
-            .filter(t => t.type === "synced" && t.product_slug)
-            .map(t => t.product_slug!)
-        )];
-        // If no synced data, show local as single line
-        const hasLocal = filteredTransactions.some(t => t.type !== "synced");
-        const allSeries = hasLocal ? ["local", ...slugs] : slugs;
-
         const dailyData = [];
         for (let i = 29; i >= 0; i--) {
           const day = startOfDay(subDays(new Date(), i));
           const dayStr = format(day, 'yyyy-MM-dd');
           const row: Record<string, any> = { date: format(day, 'dd MMM') };
-
-          allSeries.forEach(series => {
-            row[series] = filteredTransactions
-              .filter(t => isApproved(t.payment_status))
-              .filter(t => {
-                if (series === "local") return t.type !== "synced";
-                return t.type === "synced" && t.product_slug === series;
-              })
-              .filter(t => format(startOfDay(new Date(t.created_at)), 'yyyy-MM-dd') === dayStr)
-              .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-          });
-
+          row["revenue"] = filteredTransactions
+            .filter(t => isApproved(t.payment_status))
+            .filter(t => format(startOfDay(new Date(t.created_at)), 'yyyy-MM-dd') === dayStr)
+            .reduce((sum, t) => sum + Number(t.amount || 0), 0);
           dailyData.push(row);
         }
 
         return (
           <div className="bg-card border border-border rounded-xl p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-foreground text-sm">Daily Transaction Value (Last 30 Days)</h3>
-              </div>
-              {/* Legend */}
-              <div className="flex items-center gap-3 flex-wrap">
-                {allSeries.map(series => (
-                  <div key={series} className="flex items-center gap-1.5 text-xs">
-                    <div
-                      className="w-2.5 h-2.5 rounded-full"
-                      style={{ backgroundColor: series === "local" ? "hsl(var(--primary))" : getColor(series) }}
-                    />
-                    <span className="text-muted-foreground">
-                      {series === "local"
-                        ? "Local"
-                        : softwareColors.find(c => c.slug === series)?.name || series}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="flex items-center gap-2 mb-4">
+              <TrendingUp className="w-4 h-4 text-primary" />
+              <h3 className="font-semibold text-foreground text-sm">Daily Transaction Value (Last 30 Days)</h3>
             </div>
             <div className="h-[250px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -368,23 +329,9 @@ const TransactionHistory = () => {
                       color: 'hsl(var(--foreground))',
                       fontSize: '12px',
                     }}
-                    formatter={(value: number, name: string) => [
-                      `₹${value.toLocaleString('en-IN')}`,
-                      name === "local" ? "Local" : softwareColors.find(c => c.slug === name)?.name || name,
-                    ]}
+                    formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, "Revenue"]}
                   />
-                  {allSeries.map(series => (
-                    <Line
-                      key={series}
-                      type="monotone"
-                      dataKey={series}
-                      stroke={series === "local" ? "hsl(var(--primary))" : getColor(series)}
-                      strokeWidth={2.5}
-                      dot={false}
-                      activeDot={{ r: 4 }}
-                      name={series}
-                    />
-                  ))}
+                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -458,9 +405,6 @@ const TransactionHistory = () => {
                     </span>
                     {t.type === "registration" && (
                       <Badge variant="outline" className="text-[10px] px-1.5 py-0">Store Registration</Badge>
-                    )}
-                    {t.type === "synced" && t.product_slug && (
-                      <SoftwareBadge slug={t.product_slug} />
                     )}
                     {t.upi_transaction_id && (
                       <span className="truncate max-w-[200px]">

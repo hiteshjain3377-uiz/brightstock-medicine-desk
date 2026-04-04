@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { endOfDay, format, isWithinInterval, startOfDay } from "date-fns";
-import { AlertTriangle, CheckCheck, ChevronDown, CirclePause, Clock3, GitBranch, Loader2, Mail, MapPin, MessageSquare, Phone, Search, Send, Workflow } from "lucide-react";
-import { SoftwareBadge } from "@/components/superadmin/SoftwareBadge";
-import { SoftwareFilter } from "@/components/superadmin/SoftwareFilter";
+import { AlertTriangle, CheckCheck, ChevronDown, CirclePause, Clock3, Loader2, Mail, MapPin, MessageSquare, Phone, Search, Send, Workflow } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
@@ -363,7 +361,7 @@ const ContactQueriesPanel = () => {
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search query, name or ID" className="h-10 w-full rounded-xl pl-9 text-sm" />
               </div>
-              <SoftwareFilter value={softwareFilter} onChange={setSoftwareFilter} className="h-10 w-full rounded-xl text-sm" />
+              
               <Select value={lifecycleFilter} onValueChange={setLifecycleFilter}>
                 <SelectTrigger className="h-10 w-full rounded-xl text-sm">
                   <SelectValue placeholder="Filter state" />
@@ -453,7 +451,6 @@ const ContactQueriesPanel = () => {
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <h2 className="text-sm font-semibold text-foreground">{query.name}</h2>
-                          {query.product_slug ? <SoftwareBadge slug={query.product_slug} /> : null}
                           <Badge variant={lifecycleTone[query.lifecycle_state] ?? "secondary"} className="px-2 py-0 text-[10px] capitalize">{query.lifecycle_state}</Badge>
                           <Badge variant="outline" className="px-2 py-0 text-[10px]">{formatLeadStageLabel(query.lead_stage)}</Badge>
                           {warning ? <Badge variant="secondary" className="gap-1 px-2 py-0 text-[10px]"><AlertTriangle className="h-3 w-3" /> Warning</Badge> : null}
@@ -468,22 +465,6 @@ const ContactQueriesPanel = () => {
                             <span className="inline-flex items-center gap-1">{warning ? <AlertTriangle className="h-3 w-3 text-primary" /> : null}Awaiting first contact</span>
                           )}
                         </div>
-                        {(() => {
-                          const path = getHierarchyPath(query);
-                          if (path.length === 0) return <p className="text-[11px] text-muted-foreground italic flex items-center gap-1"><GitBranch className="h-3 w-3" /> Unassigned</p>;
-                          return (
-                            <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                              <GitBranch className="h-3 w-3 text-muted-foreground" />
-                              <span className="font-medium text-muted-foreground">Assigned:</span>
-                              {path.map((name, i) => (
-                                <span key={i} className="flex items-center gap-1">
-                                  {i > 0 && <span className="text-muted-foreground">→</span>}
-                                  <Badge variant="outline" className="text-[10px] py-0 px-1.5">{name}</Badge>
-                                </span>
-                              ))}
-                            </div>
-                          );
-                        })()}
                       </div>
 
                       <div className="grid w-full gap-1 text-[11px] text-muted-foreground sm:grid-cols-2 lg:w-auto lg:min-w-[380px] xl:grid-cols-2">

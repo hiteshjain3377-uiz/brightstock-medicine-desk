@@ -184,12 +184,6 @@ export const CreateStoreDialog = ({
     setIsSubmitting(true);
 
     try {
-      const ownershipFields = {
-        created_by_manager_access_id:
-          createdByLevel === "manager" ? (createdById ?? managerAccessId ?? null) : null,
-        created_by_executive_id:
-          createdByLevel === "executive" ? (createdById ?? null) : null,
-      };
 
       const accessCode = await generateStoreAccessCode(storeName);
       const password = accessCode;

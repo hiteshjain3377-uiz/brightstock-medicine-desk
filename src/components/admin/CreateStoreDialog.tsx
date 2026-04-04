@@ -99,7 +99,7 @@ export const CreateStoreDialog = ({
 
   const resetForm = () => {
     setStep("form");
-    setSelectedProductSlug(fixedProductSlug ?? "");
+    // reset form fields
     setStoreName("");
     setStoreEmail("");
     setStoreContactNumber("");

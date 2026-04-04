@@ -1,0 +1,1 @@
+ALTER TABLE public.head_admin_settings ADD COLUMN IF NOT EXISTS registration_fee numeric NOT NULL DEFAULT 789;

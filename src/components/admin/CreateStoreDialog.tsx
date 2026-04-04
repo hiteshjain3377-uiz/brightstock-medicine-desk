@@ -10,33 +10,23 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { generateStoreAccessCode, getBranchCodeFromName } from "@/lib/access-codes";
+import { generateStoreAccessCode } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 
-import { formatSoftwareLabel } from "@/lib/software-label";
+
 
 interface CreateStoreDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  branchId?: string | null;
-  managerAccessId?: string | null;
   title?: string;
   description?: string;
   successDescription?: string;
   onStoreCreated?: () => void;
-  /** When true, shows a required "Select Software" dropdown as the first field */
-  showSoftwareDropdown?: boolean;
-  /** Pre-selected software slug (skips dropdown) */
-  fixedProductSlug?: string | null;
-  /** Level that creates the store (for hierarchy tracking) */
-  createdByLevel?: string | null;
-  /** ID of the person creating the store */
-  createdById?: string | null;
 }
 
 const generatePassword = (): string => {
@@ -51,16 +41,10 @@ const generatePassword = (): string => {
 export const CreateStoreDialog = ({
   open,
   onOpenChange,
-  branchId,
-  managerAccessId,
   title = "Create Your Store",
   description = "Register your business on MENUfy. Fill in the details below and enjoy 3 months free trial.",
   successDescription = "Save your credentials below. You'll need them to access your store dashboard.",
   onStoreCreated,
-  showSoftwareDropdown = false,
-  fixedProductSlug = null,
-  createdByLevel = null,
-  createdById = null,
 }: CreateStoreDialogProps) => {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -73,14 +57,6 @@ export const CreateStoreDialog = ({
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isRegisteringFace, setIsRegisteringFace] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  
-  // Software selection
-  const [selectedProductSlug, setSelectedProductSlug] = useState(fixedProductSlug ?? "");
-  const [softwareOptions, setSoftwareOptions] = useState<{ slug: string; name: string }[]>([]);
-
-  useEffect(() => {
-    // Software dropdown is not used in the Spoke — no connected_products table
-  }, [showSoftwareDropdown]);
   
   // Created store credentials
   const [createdAccessCode, setCreatedAccessCode] = useState("");
@@ -107,7 +83,7 @@ export const CreateStoreDialog = ({
 
   const resetForm = () => {
     setStep("form");
-    setSelectedProductSlug(fixedProductSlug ?? "");
+    // reset form fields
     setStoreName("");
     setStoreEmail("");
     setStoreContactNumber("");
@@ -182,10 +158,6 @@ export const CreateStoreDialog = ({
   };
 
   const validateForm = () => {
-    if (showSoftwareDropdown && !selectedProductSlug) {
-      toast({ title: "Please select a software", variant: "destructive" });
-      return false;
-    }
     if (!storeName.trim()) {
       toast({ title: "Store name is required", variant: "destructive" });
       return false;
@@ -212,19 +184,6 @@ export const CreateStoreDialog = ({
     setIsSubmitting(true);
 
     try {
-      const ownershipFields = {
-        created_by_manager_access_id:
-          createdByLevel === "manager" ? (createdById ?? managerAccessId ?? null) : null,
-        created_by_executive_id:
-          createdByLevel === "executive" ? (createdById ?? null) : null,
-      };
-
-      const branchCode = branchId
-        ? await (async () => {
-            const { data } = await supabase.from("branches" as any).select("name").eq("id", branchId).maybeSingle();
-            return getBranchCodeFromName((data as { name?: string } | null)?.name, "HQ");
-          })()
-        : "HQ";
 
       const accessCode = await generateStoreAccessCode(storeName);
       const password = accessCode;
@@ -246,8 +205,6 @@ export const CreateStoreDialog = ({
         second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
-        branch_id: branchId ?? null,
-        ...ownershipFields,
         status: "active",
       } as any)
       .select()
@@ -277,7 +234,7 @@ export const CreateStoreDialog = ({
 
       toast({
         title: "Store Created!",
-        description: branchId ? "The store was added to this branch. Now please register a face for recovery." : "Now please register your face for account recovery.",
+        description: "Now please register your face for account recovery.",
       });
     } catch (error) {
       console.error("Store creation error:", error);
@@ -386,28 +343,6 @@ export const CreateStoreDialog = ({
                 </div>
               </div>
 
-              {/* Software Selection - shown for hierarchy levels */}
-              {showSoftwareDropdown && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-base border-b pb-2">Software Selection</h3>
-                  <div className="space-y-2">
-                    <Label>Select Software *</Label>
-                    <Select value={selectedProductSlug} onValueChange={setSelectedProductSlug}>
-                      <SelectTrigger className="bg-background">
-                        <SelectValue placeholder="Choose which software this store belongs to" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {softwareOptions.map((opt) => (
-                          <SelectItem key={opt.slug} value={opt.slug}>
-                            {formatSoftwareLabel(opt.slug)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-muted-foreground">This store will be synced to the selected software's HeadAdmin dashboard.</p>
-                  </div>
-                </div>
-              )}
 
               {/* Store Information */}
               <div className="space-y-4">

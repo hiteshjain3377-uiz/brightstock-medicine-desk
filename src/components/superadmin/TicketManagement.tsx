@@ -551,7 +551,6 @@ const TicketManagement = () => {
                     <CardDescription className="flex items-center gap-2 mt-1">
                       <Store className="w-4 h-4" />
                       {selectedTicket.store_name}
-                      {selectedTicket.product_slug && <SoftwareBadge slug={selectedTicket.product_slug} />}
                       <span>•</span>
                       {format(new Date(selectedTicket.created_at), "PPp")}
                     </CardDescription>

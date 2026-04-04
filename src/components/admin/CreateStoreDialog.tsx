@@ -79,18 +79,7 @@ export const CreateStoreDialog = ({
   const [softwareOptions, setSoftwareOptions] = useState<{ slug: string; name: string }[]>([]);
 
   useEffect(() => {
-    if (!showSoftwareDropdown) return;
-    const fetchSoftwares = async () => {
-      const { data } = await supabase
-        .from("connected_products" as any)
-        .select("product_slug, product_name, is_active")
-        .eq("is_active", true)
-        .order("product_name");
-      if (data) {
-        setSoftwareOptions((data as any[]).map((p) => ({ slug: p.product_slug, name: p.product_name })));
-      }
-    };
-    fetchSoftwares();
+    // Software dropdown is not used in the Spoke — no connected_products table
   }, [showSoftwareDropdown]);
   
   // Created store credentials

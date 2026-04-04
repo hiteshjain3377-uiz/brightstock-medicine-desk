@@ -48,13 +48,11 @@ const CreateStore = () => {
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
-        .from("super_admin_settings")
-        .select("registration_fee")
+        .from("head_admin_settings")
+        .select("id")
         .limit(1)
-        .single();
-      if (data && (data as any).registration_fee) {
-        setRegistrationFee((data as any).registration_fee);
-      }
+        .maybeSingle();
+      // Registration fee is managed centrally; use default if not configured
     };
     fetchFee();
   }, []);

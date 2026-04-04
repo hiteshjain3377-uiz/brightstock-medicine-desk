@@ -319,8 +319,8 @@ const ContactQueriesPanel = () => {
           <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-foreground">{stats.total}</p><p className="text-[11px] text-muted-foreground">Total Leads</p></CardContent></Card>
           <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-blue-500">{stats.active}</p><p className="text-[11px] text-muted-foreground">Active</p></CardContent></Card>
           <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-amber-500">{stats.hold}</p><p className="text-[11px] text-muted-foreground">On Hold</p></CardContent></Card>
-          <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-green-500">{stats.won}</p><p className="text-[11px] text-muted-foreground">Won</p></CardContent></Card>
-          <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-red-500">{stats.lost}</p><p className="text-[11px] text-muted-foreground">Lost</p></CardContent></Card>
+          <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-green-500">{stats.converted}</p><p className="text-[11px] text-muted-foreground">Converted</p></CardContent></Card>
+          <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-red-500">{stats.inactive}</p><p className="text-[11px] text-muted-foreground">Inactive</p></CardContent></Card>
           <Card className="border-border/70 bg-card"><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-orange-500">{stats.overdue}</p><p className="text-[11px] text-muted-foreground">Overdue</p></CardContent></Card>
         </div>
       </div>

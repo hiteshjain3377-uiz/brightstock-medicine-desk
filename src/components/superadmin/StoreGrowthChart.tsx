@@ -1,33 +1,23 @@
 import { useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-
 import { supabase } from "@/integrations/supabase/client";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, Layers } from "lucide-react";
+import { BarChart3 } from "lucide-react";
 import QuickDateFilter from "@/components/superadmin/QuickDateFilter";
 import { format, startOfWeek, startOfMonth, eachWeekOfInterval, eachMonthOfInterval, startOfDay, endOfDay, subDays } from "date-fns";
 
 interface StoreGrowthChartProps {
-  /** Filter scope — pass query constraints */
-  scopeFilter?: {
-    branchId?: string;
-    managerAccessId?: string;
-    executiveId?: string;
-  };
   title?: string;
   subtitle?: string;
 }
 
 type GroupMode = "weekly" | "monthly";
 
-const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Stores created over time" }: StoreGrowthChartProps) => {
-  const softwareColors: { slug: string; name: string; brandColor: string }[] = [];
-  const colorsLoading = false;
+const StoreGrowthChart = ({ title = "Stores Added", subtitle = "Stores created over time" }: StoreGrowthChartProps) => {
   const [stores, setStores] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [groupMode, setGroupMode] = useState<GroupMode>("weekly");
-  const [softwareFilter, setSoftwareFilter] = useState("all");
   const [dateRange, setDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({
     from: startOfDay(subDays(new Date(), 29)),
     to: endOfDay(new Date()),
@@ -36,73 +26,16 @@ const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Sto
   useEffect(() => {
     const fetchStores = async () => {
       setLoading(true);
-
-      // If manager scope, first get executive IDs under this manager
-      let managerExecIds: string[] = [];
-      if (scopeFilter?.managerAccessId) {
-        const { data: execs } = await supabase
-          .from("branch_executives")
-          .select("id")
-          .eq("parent_manager_access_id", scopeFilter.managerAccessId);
-        managerExecIds = ((execs as any[]) || []).map((e) => e.id);
-      }
-
-      // Fetch local stores
-      let localQuery = supabase
+      const { data: localStores } = await supabase
         .from("stores")
-        .select("id, created_at, branch_id, assigned_manager_access_id, created_by_manager_access_id, created_by_executive_id, created_via");
+        .select("id, created_at");
 
-      if (scopeFilter?.branchId) {
-        localQuery = localQuery.eq("branch_id", scopeFilter.branchId);
-      }
-      if (scopeFilter?.managerAccessId) {
-        const orParts = [
-          `assigned_manager_access_id.eq.${scopeFilter.managerAccessId}`,
-          `created_by_manager_access_id.eq.${scopeFilter.managerAccessId}`,
-        ];
-        managerExecIds.forEach((eid) => {
-          orParts.push(`created_by_executive_id.eq.${eid}`);
-        });
-        localQuery = localQuery.or(orParts.join(","));
-      }
-      if (scopeFilter?.executiveId) {
-        localQuery = localQuery.eq("created_by_executive_id", scopeFilter.executiveId);
-      }
-
-      const { data: localStores } = await localQuery;
-
-      // Fetch synced stores for product_slug mapping
-      const { data: syncedStores } = await supabase
-        .from("synced_stores")
-        .select("id, external_store_id, product_slug, created_at, created_by_id, created_by_level");
-
-      // Build a map: local store id -> product_slug from synced_stores
-      const syncedMap = new Map(
-        ((syncedStores as any[]) || []).map((s) => [s.external_store_id, s.product_slug])
-      );
-
-      // Build a set of local store IDs that have a synced counterpart
-      const matchedLocalIds = new Set<string>();
-      ((syncedStores as any[]) || []).forEach((s) => {
-        if (s.external_store_id) matchedLocalIds.add(s.external_store_id);
-      });
-
-      // Each local store gets its product_slug from synced_stores if matched,
-      // otherwise falls back to "menufy" (the base product)
-      const allStores: any[] = ((localStores as any[]) || []).map((s) => ({
-        ...s,
-        product_slug: syncedMap.get(s.id) || "menufy",
-      }));
-
-      // Only use local stores as the source of truth for counts.
-      // synced_stores is used solely for product_slug enrichment above.
-
-      setStores(allStores);
+      setStores((localStores || []).map((s) => ({ ...s })));
       setLoading(false);
     };
 
     fetchStores();
-  }, [scopeFilter?.branchId, scopeFilter?.managerAccessId, scopeFilter?.executiveId]);
+  }, []);
 
   const chartData = useMemo(() => {
     if (!dateRange.from || !dateRange.to || stores.length === 0) return [];
@@ -110,33 +43,18 @@ const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Sto
     const from = dateRange.from;
     const to = dateRange.to;
 
-    // Filter by date range and software filter
     const filtered = stores.filter((s) => {
       const d = new Date(s.created_at);
-      if (d < from || d > to) return false;
-      if (softwareFilter !== "all" && s.product_slug !== softwareFilter) return false;
-      return true;
+      return d >= from && d <= to;
     });
 
-    // Get unique slugs
-    const slugs = softwareFilter !== "all"
-      ? [softwareFilter]
-      : [...new Set(filtered.map((s) => s.product_slug as string))].sort();
-
-    // Create time buckets
     let buckets: { start: Date; label: string }[] = [];
     if (groupMode === "weekly") {
       const weeks = eachWeekOfInterval({ start: from, end: to }, { weekStartsOn: 1 });
-      buckets = weeks.map((w) => ({
-        start: w,
-        label: format(w, "dd MMM"),
-      }));
+      buckets = weeks.map((w) => ({ start: w, label: format(w, "dd MMM") }));
     } else {
       const months = eachMonthOfInterval({ start: from, end: to });
-      buckets = months.map((m) => ({
-        start: m,
-        label: format(m, "MMM yyyy"),
-      }));
+      buckets = months.map((m) => ({ start: m, label: format(m, "MMM yyyy") }));
     }
 
     return buckets.map((bucket, idx) => {
@@ -144,28 +62,15 @@ const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Sto
       const bucketEnd = nextBucket ? nextBucket.start : to;
 
       const row: Record<string, any> = { period: bucket.label };
-      slugs.forEach((slug) => {
-        row[slug] = filtered.filter((s) => {
-          const d = new Date(s.created_at);
-          return d >= bucket.start && d < bucketEnd && s.product_slug === slug;
-        }).length;
-      });
+      row["stores"] = filtered.filter((s) => {
+        const d = new Date(s.created_at);
+        return d >= bucket.start && d < bucketEnd;
+      }).length;
       return row;
     });
-  }, [stores, dateRange, groupMode, softwareFilter]);
+  }, [stores, dateRange, groupMode]);
 
-  const activeSlugs = useMemo(() => {
-    if (chartData.length === 0) return [];
-    const keys = Object.keys(chartData[0]).filter((k) => k !== "period");
-    return keys;
-  }, [chartData]);
-
-  const getColorForSlug = (slug: string) => {
-    const entry = softwareColors.find((c) => c.slug === slug);
-    return entry?.brandColor || "#E53935";
-  };
-
-  if (loading || colorsLoading) {
+  if (loading) {
     return (
       <Card>
         <CardContent className="py-8 text-center text-muted-foreground">Loading store growth data...</CardContent>
@@ -194,25 +99,6 @@ const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Sto
                 <SelectItem value="monthly">Monthly</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={softwareFilter} onValueChange={setSoftwareFilter}>
-              <SelectTrigger className="w-[140px] h-8 text-xs">
-                <div className="flex items-center gap-1.5">
-                  <Layers className="h-3 w-3 text-muted-foreground" />
-                  <SelectValue placeholder="All Softwares" />
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Softwares</SelectItem>
-                {softwareColors.map((sw) => (
-                  <SelectItem key={sw.slug} value={sw.slug}>
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: sw.brandColor }} />
-                      {sw.name}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
         </div>
         <div className="mt-2">
@@ -220,19 +106,7 @@ const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Sto
         </div>
       </CardHeader>
       <CardContent>
-        {/* Legend */}
-        {activeSlugs.length > 0 && (
-          <div className="flex items-center gap-4 mb-3 flex-wrap justify-end">
-            {activeSlugs.map((slug) => (
-              <div key={slug} className="flex items-center gap-1.5 text-xs">
-                <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: getColorForSlug(slug) }} />
-                <span className="text-muted-foreground capitalize">{softwareColors.find((c) => c.slug === slug)?.name || slug}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {chartData.length === 0 || activeSlugs.length === 0 ? (
+        {chartData.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground text-sm">
             No store data for the selected period
           </div>
@@ -252,9 +126,7 @@ const StoreGrowthChart = ({ scopeFilter, title = "Stores Added", subtitle = "Sto
                     fontSize: "12px",
                   }}
                 />
-                {activeSlugs.map((slug) => (
-                  <Bar key={slug} dataKey={slug} fill={getColorForSlug(slug)} radius={[4, 4, 0, 0]} name={softwareColors.find((c) => c.slug === slug)?.name || slug} />
-                ))}
+                <Bar dataKey="stores" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Stores" />
               </BarChart>
             </ResponsiveContainer>
           </div>

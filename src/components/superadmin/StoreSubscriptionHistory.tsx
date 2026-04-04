@@ -25,16 +25,8 @@ interface SubscriptionRecord {
   upi_transaction_id: string | null;
 }
 
-interface StoreIdentity {
-  localStoreId: string | null;
-  externalStoreIds: string[];
-  accessCodes: string[];
-  emails: string[];
-  createdAt: string | null;
-}
-
 interface StoreSubscriptionHistoryProps {
-  store: { id: string; name: string; created_at: string; _source?: string; _externalStoreId?: string } | null;
+  store: { id: string; name: string; created_at: string } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -43,178 +35,19 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [invoiceSub, setInvoiceSub] = useState<InvoiceSubscription | null>(null);
-  const [resolvedCreatedAt, setResolvedCreatedAt] = useState<string | null>(null);
-
-  const dedupeStrings = (values: Array<string | null | undefined>) =>
-    Array.from(new Set(values.map((value) => value?.trim()).filter(Boolean) as string[]));
-
-  const buildSubscriptionKey = (subscription: SubscriptionRecord) =>
-    [
-      subscription.plan_type,
-      subscription.payment_status,
-      subscription.start_date,
-      subscription.end_date ?? "",
-      subscription.amount,
-    ].join("|");
-
-  const getEarliestDate = (values: Array<string | null | undefined>) => {
-    const timestamps = values
-      .filter(Boolean)
-      .map((value) => new Date(value as string).getTime())
-      .filter((value) => Number.isFinite(value));
-
-    if (timestamps.length === 0) return null;
-    return new Date(Math.min(...timestamps)).toISOString();
-  };
-
-  const resolveStoreIdentity = useCallback(async (): Promise<StoreIdentity | null> => {
-    if (!store) return null;
-
-    const isSynced = store._source === "synced";
-    let localStoreId: string | null = isSynced ? null : store.id;
-    let externalStoreIds = dedupeStrings([store._externalStoreId, isSynced ? store.id : null]);
-    let accessCodes: string[] = [];
-    let emails: string[] = [];
-    let createdAt = store.created_at || null;
-
-    if (!isSynced) {
-      const { data: localStore } = await supabase
-        .from("stores")
-        .select("id, access_code, email, created_at")
-        .eq("id", store.id)
-        .maybeSingle();
-
-      if (localStore) {
-        localStoreId = localStore.id;
-        accessCodes = dedupeStrings([localStore.access_code]);
-        emails = dedupeStrings([localStore.email]);
-        createdAt = localStore.created_at ?? createdAt;
-      }
-    }
-
-    const syncedStoreQueries = [];
-
-    if (isSynced) {
-      syncedStoreQueries.push(
-        supabase
-          .from("synced_stores" as any)
-          .select("id, external_store_id, store_code, email, created_at")
-          .eq("id", store.id)
-      );
-    }
-
-    if (externalStoreIds.length > 0) {
-      syncedStoreQueries.push(
-        supabase
-          .from("synced_stores" as any)
-          .select("id, external_store_id, store_code, email, created_at")
-          .in("external_store_id", externalStoreIds)
-      );
-    }
-
-    if (!isSynced && accessCodes.length > 0) {
-      syncedStoreQueries.push(
-        supabase
-          .from("synced_stores" as any)
-          .select("id, external_store_id, store_code, email, created_at")
-          .in("store_code", accessCodes)
-      );
-    }
-
-    if (!isSynced && emails.length > 0) {
-      syncedStoreQueries.push(
-        supabase
-          .from("synced_stores" as any)
-          .select("id, external_store_id, store_code, email, created_at")
-          .in("email", emails)
-      );
-    }
-
-    const syncedStoreResults = await Promise.all(syncedStoreQueries);
-    const syncedStoreMatches = syncedStoreResults.flatMap((result) => result.data || []);
-
-    if (syncedStoreMatches.length > 0) {
-      externalStoreIds = dedupeStrings([
-        ...externalStoreIds,
-        ...syncedStoreMatches.map((match) => match.external_store_id),
-      ]);
-      accessCodes = dedupeStrings([
-        ...accessCodes,
-        ...syncedStoreMatches.map((match) => match.store_code),
-      ]);
-      emails = dedupeStrings([
-        ...emails,
-        ...syncedStoreMatches.map((match) => match.email),
-      ]);
-      createdAt = isSynced
-        ? getEarliestDate([createdAt, ...syncedStoreMatches.map((match) => match.created_at)])
-        : createdAt;
-    }
-
-    if (!localStoreId) {
-      const localStoreQueries = [];
-
-      if (accessCodes.length > 0) {
-        localStoreQueries.push(
-          supabase
-            .from("stores")
-            .select("id, created_at")
-            .in("access_code", accessCodes)
-        );
-      }
-
-      if (emails.length > 0) {
-        localStoreQueries.push(
-          supabase
-            .from("stores")
-            .select("id, created_at")
-            .in("email", emails)
-        );
-      }
-
-      const localStoreResults = await Promise.all(localStoreQueries);
-      const localMatches = localStoreResults.flatMap((result) => result.data || []);
-
-      if (localMatches.length > 0) {
-        localStoreId = localMatches[0]?.id ?? null;
-        createdAt = getEarliestDate([createdAt, ...localMatches.map((match) => match.created_at)]);
-      }
-    }
-
-    return {
-      localStoreId,
-      externalStoreIds,
-      accessCodes,
-      emails,
-      createdAt,
-    };
-  }, [store]);
 
   const fetchSubscriptions = useCallback(async () => {
     if (!store) return;
     setLoading(true);
 
     try {
-      const identity = await resolveStoreIdentity();
-      const localPromise = identity?.localStoreId
-        ? supabase
-            .from("store_subscriptions")
-            .select("*")
-            .eq("store_id", identity.localStoreId)
-            .order("created_at", { ascending: false })
-        : Promise.resolve({ data: [] as any[] });
+      const { data: localData } = await supabase
+        .from("store_subscriptions")
+        .select("*")
+        .eq("store_id", store.id)
+        .order("created_at", { ascending: false });
 
-      const syncedPromise = identity && identity.externalStoreIds.length > 0
-        ? supabase
-            .from("synced_subscriptions" as any)
-            .select("*")
-            .in("external_store_id", identity.externalStoreIds)
-            .order("created_at", { ascending: false })
-        : Promise.resolve({ data: [] as any[] });
-
-      const [{ data: localData }, { data: syncedData }] = await Promise.all([localPromise, syncedPromise]);
-
-      const localRecords: SubscriptionRecord[] = (localData || []).map((subscription: any) => ({
+      const records: SubscriptionRecord[] = (localData || []).map((subscription: any) => ({
         id: subscription.id,
         plan_type: subscription.plan_type,
         amount: subscription.amount,
@@ -225,42 +58,19 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
         upi_transaction_id: subscription.upi_transaction_id,
       }));
 
-      const localKeys = new Set(localRecords.map(buildSubscriptionKey));
-      const normalizedSynced: SubscriptionRecord[] = ((syncedData as any[]) || [])
-        .map((subscription: any) => ({
-          id: subscription.id,
-          plan_type: subscription.plan_type || "",
-          amount: Number(subscription.amount || 0),
-          payment_status: subscription.payment_status || "pending",
-          start_date: subscription.start_date,
-          end_date: subscription.end_date,
-          created_at: subscription.created_at,
-          upi_transaction_id: null,
-        }))
-        .filter((subscription) => !localKeys.has(buildSubscriptionKey(subscription)));
-
-      const allSubscriptions = [...localRecords, ...normalizedSynced].sort(
-        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      );
-
-      setResolvedCreatedAt(identity?.createdAt || store.created_at || null);
-      setSubscriptions(allSubscriptions);
+      setSubscriptions(records);
     } finally {
       setLoading(false);
     }
-  }, [resolveStoreIdentity, store]);
+  }, [store]);
 
   useEffect(() => {
     if (store && open) {
       fetchSubscriptions();
 
-      // Real-time listener for subscription changes
       const channel = supabase
         .channel(`sub-history-${store.id}`)
         .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
-          fetchSubscriptions();
-        })
-        .on("postgres_changes", { event: "*", schema: "public", table: "synced_subscriptions" }, () => {
           fetchSubscriptions();
         })
         .subscribe();
@@ -344,7 +154,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
                     Store Created
                   </p>
                   <p className="font-semibold text-foreground mt-1">
-                    {resolvedCreatedAt ? format(new Date(resolvedCreatedAt), "dd MMM yyyy, hh:mm a") : "-"}
+                    {store?.created_at ? format(new Date(store.created_at), "dd MMM yyyy, hh:mm a") : "-"}
                   </p>
                 </div>
 

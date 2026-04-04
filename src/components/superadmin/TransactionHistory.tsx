@@ -32,7 +32,6 @@ interface Transaction {
 }
 
 const TransactionHistory = () => {
-  const { colors: softwareColors, getColor } = useSoftwareColors();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");

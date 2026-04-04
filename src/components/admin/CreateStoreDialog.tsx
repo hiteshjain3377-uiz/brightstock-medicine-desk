@@ -23,20 +23,10 @@ import { checkFaceUniqueness } from "@/lib/face-verification";
 interface CreateStoreDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  branchId?: string | null;
-  managerAccessId?: string | null;
   title?: string;
   description?: string;
   successDescription?: string;
   onStoreCreated?: () => void;
-  /** When true, shows a required "Select Software" dropdown as the first field */
-  showSoftwareDropdown?: boolean;
-  /** Pre-selected software slug (skips dropdown) */
-  fixedProductSlug?: string | null;
-  /** Level that creates the store (for hierarchy tracking) */
-  createdByLevel?: string | null;
-  /** ID of the person creating the store */
-  createdById?: string | null;
 }
 
 const generatePassword = (): string => {

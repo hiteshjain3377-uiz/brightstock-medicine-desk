@@ -465,22 +465,6 @@ const ContactQueriesPanel = () => {
                             <span className="inline-flex items-center gap-1">{warning ? <AlertTriangle className="h-3 w-3 text-primary" /> : null}Awaiting first contact</span>
                           )}
                         </div>
-                        {(() => {
-                          const path = getHierarchyPath(query);
-                          if (path.length === 0) return <p className="text-[11px] text-muted-foreground italic flex items-center gap-1"><GitBranch className="h-3 w-3" /> Unassigned</p>;
-                          return (
-                            <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                              <GitBranch className="h-3 w-3 text-muted-foreground" />
-                              <span className="font-medium text-muted-foreground">Assigned:</span>
-                              {path.map((name, i) => (
-                                <span key={i} className="flex items-center gap-1">
-                                  {i > 0 && <span className="text-muted-foreground">→</span>}
-                                  <Badge variant="outline" className="text-[10px] py-0 px-1.5">{name}</Badge>
-                                </span>
-                              ))}
-                            </div>
-                          );
-                        })()}
                       </div>
 
                       <div className="grid w-full gap-1 text-[11px] text-muted-foreground sm:grid-cols-2 lg:w-auto lg:min-w-[380px] xl:grid-cols-2">

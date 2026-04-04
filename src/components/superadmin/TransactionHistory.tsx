@@ -456,9 +456,6 @@ const TransactionHistory = () => {
                     {t.type === "registration" && (
                       <Badge variant="outline" className="text-[10px] px-1.5 py-0">Store Registration</Badge>
                     )}
-                    {t.type === "synced" && t.product_slug && (
-                      <SoftwareBadge slug={t.product_slug} />
-                    )}
                     {t.upi_transaction_id && (
                       <span className="truncate max-w-[200px]">
                         {t.type === "synced" ? `Method: ${t.upi_transaction_id}` : `UPI: ${t.upi_transaction_id}`}

@@ -554,22 +554,6 @@ const TicketManagement = () => {
                       <span>•</span>
                       {format(new Date(selectedTicket.created_at), "PPp")}
                     </CardDescription>
-                    {(() => {
-                      const path = getHierarchyPath(selectedTicket);
-                      if (path.length === 0) return <p className="text-[11px] text-muted-foreground italic flex items-center gap-1 mt-1"><GitBranch className="h-3 w-3" /> Unassigned</p>;
-                      return (
-                        <div className="flex flex-wrap items-center gap-1 text-[11px] mt-1">
-                          <GitBranch className="h-3 w-3 text-muted-foreground" />
-                          <span className="font-medium text-muted-foreground">Assigned:</span>
-                          {path.map((name, i) => (
-                            <span key={i} className="flex items-center gap-1">
-                              {i > 0 && <span className="text-muted-foreground">→</span>}
-                              <Badge variant="outline" className="text-[10px] py-0 px-1.5">{name}</Badge>
-                            </span>
-                          ))}
-                        </div>
-                      );
-                    })()}
                   </div>
                   <div className="flex items-center gap-2">
                     {isTicketOverdue(selectedTicket) && (

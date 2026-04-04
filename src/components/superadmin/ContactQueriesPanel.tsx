@@ -451,7 +451,6 @@ const ContactQueriesPanel = () => {
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <h2 className="text-sm font-semibold text-foreground">{query.name}</h2>
-                          {query.product_slug ? <SoftwareBadge slug={query.product_slug} /> : null}
                           <Badge variant={lifecycleTone[query.lifecycle_state] ?? "secondary"} className="px-2 py-0 text-[10px] capitalize">{query.lifecycle_state}</Badge>
                           <Badge variant="outline" className="px-2 py-0 text-[10px]">{formatLeadStageLabel(query.lead_stage)}</Badge>
                           {warning ? <Badge variant="secondary" className="gap-1 px-2 py-0 text-[10px]"><AlertTriangle className="h-3 w-3" /> Warning</Badge> : null}

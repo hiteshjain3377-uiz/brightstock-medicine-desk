@@ -2,10 +2,6 @@ import { supabase } from "@/integrations/supabase/client";
 
 const sanitizeLetters = (value: string) => value.replace(/[^A-Za-z]/g, "").toUpperCase();
 
-export const getBranchCodeFromName = (value?: string | null, fallback = "HQ") => {
-  const normalized = sanitizeLetters(value ?? "");
-  return (normalized.slice(0, 2) || fallback).padEnd(2, "X");
-};
 
 export const getStoreCodePrefix = (value?: string | null, fallback = "STR") => {
   const normalized = sanitizeLetters(value ?? "");

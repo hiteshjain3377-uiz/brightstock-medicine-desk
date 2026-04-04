@@ -517,21 +517,6 @@ const TicketManagement = () => {
                           {ticket.store_name}
                           {ticket.image_url && <ImageIcon className="w-3 h-3 text-primary" />}
                         </div>
-                        {(() => {
-                          const path = getHierarchyPath(ticket);
-                          if (path.length > 0) return (
-                            <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground mb-2">
-                              <GitBranch className="w-3 h-3 shrink-0" />
-                              {path.map((name, i) => (
-                                <span key={i} className="flex items-center gap-0.5">
-                                  {i > 0 && <span>→</span>}
-                                  <span>{name}</span>
-                                </span>
-                              ))}
-                            </div>
-                          );
-                          return null;
-                        })()}
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             {getStatusBadge(ticket.status)}

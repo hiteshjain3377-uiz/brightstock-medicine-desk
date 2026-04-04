@@ -105,7 +105,7 @@ const ContactQueriesPanel = () => {
     setLoading(true);
     const { data: localData, error } = await supabase
       .from("contact_queries")
-      .select("id, name, email, phone_number, city, business_name, message, status, branch_id, assigned_manager_access_id, assigned_executive_id, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
+      .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
       .order("created_at", { ascending: false });
 
     setLoading(false);

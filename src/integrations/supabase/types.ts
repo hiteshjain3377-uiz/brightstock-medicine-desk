@@ -14,24 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      assignment_distribution_state: {
-        Row: {
-          entity_type: string
-          last_assigned_branch_index: number
-          updated_at: string
-        }
-        Insert: {
-          entity_type: string
-          last_assigned_branch_index?: number
-          updated_at?: string
-        }
-        Update: {
-          entity_type?: string
-          last_assigned_branch_index?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
       bill_records: {
         Row: {
           created_at: string
@@ -92,96 +74,6 @@ export type Database = {
           store_phone?: string | null
           store_slug?: string
           subtotal?: number | null
-        }
-        Relationships: []
-      }
-      branch_executives: {
-        Row: {
-          access_code: string
-          access_password: string
-          branch_id: string | null
-          created_at: string
-          id: string
-          is_enabled: boolean
-          name: string
-          parent_manager_access_id: string | null
-          updated_at: string
-        }
-        Insert: {
-          access_code: string
-          access_password: string
-          branch_id?: string | null
-          created_at?: string
-          id?: string
-          is_enabled?: boolean
-          name: string
-          parent_manager_access_id?: string | null
-          updated_at?: string
-        }
-        Update: {
-          access_code?: string
-          access_password?: string
-          branch_id?: string | null
-          created_at?: string
-          id?: string
-          is_enabled?: boolean
-          name?: string
-          parent_manager_access_id?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "branch_executives_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "branch_executives_parent_manager_access_id_fkey"
-            columns: ["parent_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      branches: {
-        Row: {
-          access_code: string
-          created_at: string
-          description: string | null
-          external_access_enabled: boolean
-          external_access_password: string | null
-          id: string
-          manager_name: string | null
-          name: string
-          slug: string
-          updated_at: string
-        }
-        Insert: {
-          access_code: string
-          created_at?: string
-          description?: string | null
-          external_access_enabled?: boolean
-          external_access_password?: string | null
-          id?: string
-          manager_name?: string | null
-          name: string
-          slug: string
-          updated_at?: string
-        }
-        Update: {
-          access_code?: string
-          created_at?: string
-          description?: string | null
-          external_access_enabled?: boolean
-          external_access_password?: string | null
-          id?: string
-          manager_name?: string | null
-          name?: string
-          slug?: string
-          updated_at?: string
         }
         Relationships: []
       }
@@ -401,86 +293,8 @@ export type Database = {
           },
         ]
       }
-      connected_products: {
-        Row: {
-          api_key: string
-          brand_color: string | null
-          created_at: string
-          dashboard_url: string | null
-          description: string | null
-          headadmin_supabase_url: string | null
-          id: string
-          is_active: boolean
-          last_sync_at: string | null
-          product_name: string
-          product_slug: string
-          total_analytics_synced: number
-          total_leads_synced: number
-          total_plans_synced: number
-          total_promo_codes_synced: number
-          total_store_directory_synced: number
-          total_stores_synced: number
-          total_subscriptions_synced: number
-          total_tickets_synced: number
-          total_transactions_synced: number
-          updated_at: string
-          webhook_url: string | null
-        }
-        Insert: {
-          api_key: string
-          brand_color?: string | null
-          created_at?: string
-          dashboard_url?: string | null
-          description?: string | null
-          headadmin_supabase_url?: string | null
-          id?: string
-          is_active?: boolean
-          last_sync_at?: string | null
-          product_name: string
-          product_slug: string
-          total_analytics_synced?: number
-          total_leads_synced?: number
-          total_plans_synced?: number
-          total_promo_codes_synced?: number
-          total_store_directory_synced?: number
-          total_stores_synced?: number
-          total_subscriptions_synced?: number
-          total_tickets_synced?: number
-          total_transactions_synced?: number
-          updated_at?: string
-          webhook_url?: string | null
-        }
-        Update: {
-          api_key?: string
-          brand_color?: string | null
-          created_at?: string
-          dashboard_url?: string | null
-          description?: string | null
-          headadmin_supabase_url?: string | null
-          id?: string
-          is_active?: boolean
-          last_sync_at?: string | null
-          product_name?: string
-          product_slug?: string
-          total_analytics_synced?: number
-          total_leads_synced?: number
-          total_plans_synced?: number
-          total_promo_codes_synced?: number
-          total_store_directory_synced?: number
-          total_stores_synced?: number
-          total_subscriptions_synced?: number
-          total_tickets_synced?: number
-          total_transactions_synced?: number
-          updated_at?: string
-          webhook_url?: string | null
-        }
-        Relationships: []
-      }
       contact_queries: {
         Row: {
-          assigned_executive_id: string | null
-          assigned_manager_access_id: string | null
-          branch_id: string | null
           business_name: string
           city: string
           closed_outcome: string | null
@@ -500,9 +314,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          assigned_executive_id?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
           business_name: string
           city: string
           closed_outcome?: string | null
@@ -522,9 +333,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          assigned_executive_id?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
           business_name?: string
           city?: string
           closed_outcome?: string | null
@@ -543,29 +351,7 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "contact_queries_assigned_executive_id_fkey"
-            columns: ["assigned_executive_id"]
-            isOneToOne: false
-            referencedRelation: "branch_executives"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "contact_queries_assigned_manager_access_id_fkey"
-            columns: ["assigned_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "contact_queries_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       contact_query_comments: {
         Row: {
@@ -683,32 +469,6 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      executive_assignment_distribution_state: {
-        Row: {
-          last_assigned_executive_index: number
-          manager_access_id: string
-          updated_at: string
-        }
-        Insert: {
-          last_assigned_executive_index?: number
-          manager_access_id: string
-          updated_at?: string
-        }
-        Update: {
-          last_assigned_executive_index?: number
-          manager_access_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "executive_assignment_distribution_state_manager_access_id_fkey"
-            columns: ["manager_access_id"]
-            isOneToOne: true
-            referencedRelation: "manager_external_accesses"
             referencedColumns: ["id"]
           },
         ]
@@ -956,73 +716,6 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      manager_assignment_distribution_state: {
-        Row: {
-          branch_id: string
-          last_assigned_manager_index: number
-          updated_at: string
-        }
-        Insert: {
-          branch_id: string
-          last_assigned_manager_index?: number
-          updated_at?: string
-        }
-        Update: {
-          branch_id?: string
-          last_assigned_manager_index?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "manager_assignment_distribution_state_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: true
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      manager_external_accesses: {
-        Row: {
-          access_code: string
-          access_password: string
-          branch_id: string | null
-          created_at: string
-          id: string
-          is_enabled: boolean
-          name: string
-          updated_at: string
-        }
-        Insert: {
-          access_code: string
-          access_password: string
-          branch_id?: string | null
-          created_at?: string
-          id?: string
-          is_enabled?: boolean
-          name: string
-          updated_at?: string
-        }
-        Update: {
-          access_code?: string
-          access_password?: string
-          branch_id?: string | null
-          created_at?: string
-          id?: string
-          is_enabled?: boolean
-          name?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "manager_external_accesses_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
             referencedColumns: ["id"]
           },
         ]
@@ -1411,54 +1104,6 @@ export type Database = {
           },
         ]
       }
-      product_sync_logs: {
-        Row: {
-          created_at: string
-          direction: string
-          error_message: string | null
-          id: string
-          product_id: string
-          records_count: number
-          status: string
-          sync_type: string
-        }
-        Insert: {
-          created_at?: string
-          direction?: string
-          error_message?: string | null
-          id?: string
-          product_id: string
-          records_count?: number
-          status?: string
-          sync_type: string
-        }
-        Update: {
-          created_at?: string
-          direction?: string
-          error_message?: string | null
-          id?: string
-          product_id?: string
-          records_count?: number
-          status?: string
-          sync_type?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "product_sync_logs_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "product_sync_logs_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       promo_codes: {
         Row: {
           code: string
@@ -1612,24 +1257,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      store_assignment_distribution_state: {
-        Row: {
-          last_assigned_branch_index: number
-          state_key: string
-          updated_at: string
-        }
-        Insert: {
-          last_assigned_branch_index?: number
-          state_key?: string
-          updated_at?: string
-        }
-        Update: {
-          last_assigned_branch_index?: number
-          state_key?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       store_counters: {
         Row: {
@@ -1813,14 +1440,10 @@ export type Database = {
           address: string | null
           admin_face_data: string | null
           admin_password: string | null
-          assigned_manager_access_id: string | null
-          branch_id: string | null
           business_whatsapp_number: string | null
           cash_counters_enabled: boolean | null
           contact_number: string | null
           created_at: string
-          created_by_executive_id: string | null
-          created_by_manager_access_id: string | null
           created_via: string
           currency: string | null
           default_bill_format: string | null
@@ -1882,14 +1505,10 @@ export type Database = {
           address?: string | null
           admin_face_data?: string | null
           admin_password?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
           business_whatsapp_number?: string | null
           cash_counters_enabled?: boolean | null
           contact_number?: string | null
           created_at?: string
-          created_by_executive_id?: string | null
-          created_by_manager_access_id?: string | null
           created_via?: string
           currency?: string | null
           default_bill_format?: string | null
@@ -1951,14 +1570,10 @@ export type Database = {
           address?: string | null
           admin_face_data?: string | null
           admin_password?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
           business_whatsapp_number?: string | null
           cash_counters_enabled?: boolean | null
           contact_number?: string | null
           created_at?: string
-          created_by_executive_id?: string | null
-          created_by_manager_access_id?: string | null
           created_via?: string
           currency?: string | null
           default_bill_format?: string | null
@@ -2013,36 +1628,7 @@ export type Database = {
           wifi_network_name?: string | null
           zomato_api_key?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "stores_assigned_manager_access_id_fkey"
-            columns: ["assigned_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "stores_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "stores_created_by_executive_id_fkey"
-            columns: ["created_by_executive_id"]
-            isOneToOne: false
-            referencedRelation: "branch_executives"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "stores_created_by_manager_access_id_fkey"
-            columns: ["created_by_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       subscription_plans: {
         Row: {
@@ -2079,78 +1665,6 @@ export type Database = {
           plan_key?: string
           plan_tier?: string
           price?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      super_admin_otp: {
-        Row: {
-          created_at: string
-          email: string
-          expires_at: string
-          id: string
-          otp_code: string
-          verified: boolean
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          expires_at?: string
-          id?: string
-          otp_code: string
-          verified?: boolean
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          expires_at?: string
-          id?: string
-          otp_code?: string
-          verified?: boolean
-        }
-        Relationships: []
-      }
-      super_admin_settings: {
-        Row: {
-          access_code: string
-          admin1_face_data: string | null
-          admin1_name: string | null
-          admin2_face_data: string | null
-          admin2_name: string | null
-          created_at: string
-          id: string
-          password: string
-          registration_fee: number
-          ticket_link_enabled: boolean | null
-          ticket_link_password: string | null
-          updated_at: string
-        }
-        Insert: {
-          access_code?: string
-          admin1_face_data?: string | null
-          admin1_name?: string | null
-          admin2_face_data?: string | null
-          admin2_name?: string | null
-          created_at?: string
-          id?: string
-          password?: string
-          registration_fee?: number
-          ticket_link_enabled?: boolean | null
-          ticket_link_password?: string | null
-          updated_at?: string
-        }
-        Update: {
-          access_code?: string
-          admin1_face_data?: string | null
-          admin1_name?: string | null
-          admin2_face_data?: string | null
-          admin2_name?: string | null
-          created_at?: string
-          id?: string
-          password?: string
-          registration_fee?: number
-          ticket_link_enabled?: boolean | null
-          ticket_link_password?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -2209,522 +1723,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "support_tickets_assigned_executive_id_fkey"
-            columns: ["assigned_executive_id"]
-            isOneToOne: false
-            referencedRelation: "branch_executives"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "support_tickets_assigned_manager_access_id_fkey"
-            columns: ["assigned_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "support_tickets_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "support_tickets_last_replied_by_manager_access_id_fkey"
-            columns: ["last_replied_by_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "support_tickets_resolved_by_manager_access_id_fkey"
-            columns: ["resolved_by_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "support_tickets_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      synced_analytics: {
-        Row: {
-          created_at: string | null
-          external_store_id: string | null
-          id: string
-          metric_date: string | null
-          metric_type: string
-          metric_value: number | null
-          product_id: string
-          product_slug: string
-          store_name: string | null
-          synced_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          external_store_id?: string | null
-          id?: string
-          metric_date?: string | null
-          metric_type: string
-          metric_value?: number | null
-          product_id: string
-          product_slug: string
-          store_name?: string | null
-          synced_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          external_store_id?: string | null
-          id?: string
-          metric_date?: string | null
-          metric_type?: string
-          metric_value?: number | null
-          product_id?: string
-          product_slug?: string
-          store_name?: string | null
-          synced_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "synced_analytics_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_analytics_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      synced_leads: {
-        Row: {
-          assigned_executive_id: string | null
-          assigned_manager_access_id: string | null
-          branch_id: string | null
-          business_name: string | null
-          city: string | null
-          created_at: string | null
-          created_by_id: string | null
-          created_by_level: string | null
-          created_from_hierarchy: boolean | null
-          email: string | null
-          external_lead_id: string
-          id: string
-          interest_percentage: number | null
-          lead_stage: string | null
-          lifecycle_state: string | null
-          message: string | null
-          name: string | null
-          phone: string | null
-          product_id: string
-          product_slug: string
-          status: string | null
-          synced_at: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          assigned_executive_id?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
-          business_name?: string | null
-          city?: string | null
-          created_at?: string | null
-          created_by_id?: string | null
-          created_by_level?: string | null
-          created_from_hierarchy?: boolean | null
-          email?: string | null
-          external_lead_id: string
-          id?: string
-          interest_percentage?: number | null
-          lead_stage?: string | null
-          lifecycle_state?: string | null
-          message?: string | null
-          name?: string | null
-          phone?: string | null
-          product_id: string
-          product_slug: string
-          status?: string | null
-          synced_at?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          assigned_executive_id?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
-          business_name?: string | null
-          city?: string | null
-          created_at?: string | null
-          created_by_id?: string | null
-          created_by_level?: string | null
-          created_from_hierarchy?: boolean | null
-          email?: string | null
-          external_lead_id?: string
-          id?: string
-          interest_percentage?: number | null
-          lead_stage?: string | null
-          lifecycle_state?: string | null
-          message?: string | null
-          name?: string | null
-          phone?: string | null
-          product_id?: string
-          product_slug?: string
-          status?: string | null
-          synced_at?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "synced_leads_assigned_executive_id_fkey"
-            columns: ["assigned_executive_id"]
-            isOneToOne: false
-            referencedRelation: "branch_executives"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_leads_assigned_manager_access_id_fkey"
-            columns: ["assigned_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_leads_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_leads_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_leads_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      synced_stores: {
-        Row: {
-          address: string | null
-          city: string | null
-          contact_number: string | null
-          created_at: string | null
-          created_by_id: string | null
-          created_by_level: string | null
-          created_from_hierarchy: boolean | null
-          email: string | null
-          external_store_id: string
-          id: string
-          name: string
-          owner_name: string | null
-          plan_type: string | null
-          product_id: string
-          product_slug: string
-          status: string | null
-          store_code: string | null
-          synced_at: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          address?: string | null
-          city?: string | null
-          contact_number?: string | null
-          created_at?: string | null
-          created_by_id?: string | null
-          created_by_level?: string | null
-          created_from_hierarchy?: boolean | null
-          email?: string | null
-          external_store_id: string
-          id?: string
-          name: string
-          owner_name?: string | null
-          plan_type?: string | null
-          product_id: string
-          product_slug: string
-          status?: string | null
-          store_code?: string | null
-          synced_at?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          address?: string | null
-          city?: string | null
-          contact_number?: string | null
-          created_at?: string | null
-          created_by_id?: string | null
-          created_by_level?: string | null
-          created_from_hierarchy?: boolean | null
-          email?: string | null
-          external_store_id?: string
-          id?: string
-          name?: string
-          owner_name?: string | null
-          plan_type?: string | null
-          product_id?: string
-          product_slug?: string
-          status?: string | null
-          store_code?: string | null
-          synced_at?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "synced_stores_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_stores_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      synced_subscriptions: {
-        Row: {
-          amount: number | null
-          created_at: string | null
-          end_date: string | null
-          external_store_id: string | null
-          external_subscription_id: string
-          id: string
-          payment_status: string | null
-          plan_type: string | null
-          product_id: string
-          product_slug: string
-          start_date: string | null
-          store_name: string | null
-          synced_at: string | null
-        }
-        Insert: {
-          amount?: number | null
-          created_at?: string | null
-          end_date?: string | null
-          external_store_id?: string | null
-          external_subscription_id: string
-          id?: string
-          payment_status?: string | null
-          plan_type?: string | null
-          product_id: string
-          product_slug: string
-          start_date?: string | null
-          store_name?: string | null
-          synced_at?: string | null
-        }
-        Update: {
-          amount?: number | null
-          created_at?: string | null
-          end_date?: string | null
-          external_store_id?: string | null
-          external_subscription_id?: string
-          id?: string
-          payment_status?: string | null
-          plan_type?: string | null
-          product_id?: string
-          product_slug?: string
-          start_date?: string | null
-          store_name?: string | null
-          synced_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "synced_subscriptions_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_subscriptions_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      synced_tickets: {
-        Row: {
-          assigned_executive_id: string | null
-          assigned_manager_access_id: string | null
-          branch_id: string | null
-          created_at: string | null
-          created_by_id: string | null
-          created_by_level: string | null
-          created_from_hierarchy: boolean | null
-          description: string | null
-          external_store_id: string | null
-          external_ticket_id: string
-          id: string
-          priority: string | null
-          product_id: string
-          product_slug: string
-          status: string | null
-          store_name: string | null
-          subject: string | null
-          synced_at: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          assigned_executive_id?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
-          created_at?: string | null
-          created_by_id?: string | null
-          created_by_level?: string | null
-          created_from_hierarchy?: boolean | null
-          description?: string | null
-          external_store_id?: string | null
-          external_ticket_id: string
-          id?: string
-          priority?: string | null
-          product_id: string
-          product_slug: string
-          status?: string | null
-          store_name?: string | null
-          subject?: string | null
-          synced_at?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          assigned_executive_id?: string | null
-          assigned_manager_access_id?: string | null
-          branch_id?: string | null
-          created_at?: string | null
-          created_by_id?: string | null
-          created_by_level?: string | null
-          created_from_hierarchy?: boolean | null
-          description?: string | null
-          external_store_id?: string | null
-          external_ticket_id?: string
-          id?: string
-          priority?: string | null
-          product_id?: string
-          product_slug?: string
-          status?: string | null
-          store_name?: string | null
-          subject?: string | null
-          synced_at?: string | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "synced_tickets_assigned_executive_id_fkey"
-            columns: ["assigned_executive_id"]
-            isOneToOne: false
-            referencedRelation: "branch_executives"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_tickets_assigned_manager_access_id_fkey"
-            columns: ["assigned_manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_tickets_branch_id_fkey"
-            columns: ["branch_id"]
-            isOneToOne: false
-            referencedRelation: "branches"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_tickets_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_tickets_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      synced_transactions: {
-        Row: {
-          amount: number | null
-          created_at: string | null
-          external_store_id: string | null
-          external_transaction_id: string
-          id: string
-          payment_method: string | null
-          payment_status: string | null
-          product_id: string
-          product_slug: string
-          store_name: string | null
-          synced_at: string | null
-          transaction_date: string | null
-          transaction_type: string | null
-        }
-        Insert: {
-          amount?: number | null
-          created_at?: string | null
-          external_store_id?: string | null
-          external_transaction_id: string
-          id?: string
-          payment_method?: string | null
-          payment_status?: string | null
-          product_id: string
-          product_slug: string
-          store_name?: string | null
-          synced_at?: string | null
-          transaction_date?: string | null
-          transaction_type?: string | null
-        }
-        Update: {
-          amount?: number | null
-          created_at?: string | null
-          external_store_id?: string | null
-          external_transaction_id?: string
-          id?: string
-          payment_method?: string | null
-          payment_status?: string | null
-          product_id?: string
-          product_slug?: string
-          store_name?: string | null
-          synced_at?: string | null
-          transaction_date?: string | null
-          transaction_type?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "synced_transactions_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "synced_transactions_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "connected_products_safe"
             referencedColumns: ["id"]
           },
         ]
@@ -2819,13 +1821,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "ticket_replies_manager_access_id_fkey"
-            columns: ["manager_access_id"]
-            isOneToOne: false
-            referencedRelation: "manager_external_accesses"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "ticket_replies_ticket_id_fkey"
             columns: ["ticket_id"]
             isOneToOne: false
@@ -2836,144 +1831,11 @@ export type Database = {
       }
     }
     Views: {
-      connected_products_safe: {
-        Row: {
-          created_at: string | null
-          dashboard_url: string | null
-          description: string | null
-          id: string | null
-          is_active: boolean | null
-          last_sync_at: string | null
-          product_name: string | null
-          product_slug: string | null
-          total_analytics_synced: number | null
-          total_leads_synced: number | null
-          total_plans_synced: number | null
-          total_promo_codes_synced: number | null
-          total_store_directory_synced: number | null
-          total_stores_synced: number | null
-          total_subscriptions_synced: number | null
-          total_tickets_synced: number | null
-          total_transactions_synced: number | null
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          dashboard_url?: string | null
-          description?: string | null
-          id?: string | null
-          is_active?: boolean | null
-          last_sync_at?: string | null
-          product_name?: string | null
-          product_slug?: string | null
-          total_analytics_synced?: number | null
-          total_leads_synced?: number | null
-          total_plans_synced?: number | null
-          total_promo_codes_synced?: number | null
-          total_store_directory_synced?: number | null
-          total_stores_synced?: number | null
-          total_subscriptions_synced?: number | null
-          total_tickets_synced?: number | null
-          total_transactions_synced?: number | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          dashboard_url?: string | null
-          description?: string | null
-          id?: string | null
-          is_active?: boolean | null
-          last_sync_at?: string | null
-          product_name?: string | null
-          product_slug?: string | null
-          total_analytics_synced?: number | null
-          total_leads_synced?: number | null
-          total_plans_synced?: number | null
-          total_promo_codes_synced?: number | null
-          total_store_directory_synced?: number | null
-          total_stores_synced?: number | null
-          total_subscriptions_synced?: number | null
-          total_tickets_synced?: number | null
-          total_transactions_synced?: number | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      super_admin_settings_safe: {
-        Row: {
-          access_code: string | null
-          admin1_face_data: string | null
-          admin1_name: string | null
-          admin2_face_data: string | null
-          admin2_name: string | null
-          created_at: string | null
-          id: string | null
-          registration_fee: number | null
-          ticket_link_enabled: boolean | null
-          ticket_link_password: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          access_code?: string | null
-          admin1_face_data?: string | null
-          admin1_name?: string | null
-          admin2_face_data?: string | null
-          admin2_name?: string | null
-          created_at?: string | null
-          id?: string | null
-          registration_fee?: number | null
-          ticket_link_enabled?: boolean | null
-          ticket_link_password?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          access_code?: string | null
-          admin1_face_data?: string | null
-          admin1_name?: string | null
-          admin2_face_data?: string | null
-          admin2_name?: string | null
-          created_at?: string | null
-          id?: string | null
-          registration_fee?: number | null
-          ticket_link_enabled?: boolean | null
-          ticket_link_password?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
-      distribute_branch_manager_stores: {
-        Args: { _branch_id: string }
-        Returns: undefined
-      }
-      distribute_branch_manager_workload: {
-        Args: { _branch_id: string; _entity_type: string }
-        Returns: undefined
-      }
-      distribute_branch_workload: {
-        Args: { _entity_type: string }
-        Returns: undefined
-      }
-      distribute_manager_executive_workload: {
-        Args: { _entity_type: string; _manager_access_id: string }
-        Returns: undefined
-      }
-      distribute_store_workload: { Args: never; Returns: undefined }
-      generate_bisionn_access_code: {
-        Args: { _branch_code: string; _role_code: string }
-        Returns: string
-      }
       generate_store_access_code: {
         Args: { _store_name: string }
-        Returns: string
-      }
-      get_bisionn_branch_code: {
-        Args: { _branch_name: string; _fallback?: string }
-        Returns: string
-      }
-      resolve_bisionn_branch_code: {
-        Args: { _branch_id: string; _fallback?: string }
         Returns: string
       }
     }

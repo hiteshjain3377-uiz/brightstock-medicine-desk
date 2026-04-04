@@ -515,7 +515,6 @@ const TicketManagement = () => {
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
                           <Store className="w-3 h-3" />
                           {ticket.store_name}
-                          {ticket.product_slug && <SoftwareBadge slug={ticket.product_slug} />}
                           {ticket.image_url && <ImageIcon className="w-3 h-3 text-primary" />}
                         </div>
                         {(() => {

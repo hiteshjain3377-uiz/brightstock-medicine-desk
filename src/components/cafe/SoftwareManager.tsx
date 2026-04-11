@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const [loading, setLoading] = useState(true);
   const [editingUrl, setEditingUrl] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -62,7 +64,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const toggleSoftware = async (platformId: string) => {
     const existing = getStoreSoftware(platformId);
     if (existing) {
-      // Toggle active state
       const { error } = await supabase
         .from("store_softwares")
         .update({ is_active: !existing.is_active } as any)
@@ -72,7 +73,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         fetchData();
       }
     } else {
-      // Add new
       const { error } = await supabase
         .from("store_softwares")
         .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
@@ -81,6 +81,25 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         fetchData();
       }
     }
+  };
+
+  const addSoftware = async (platformId: string) => {
+    const existing = getStoreSoftware(platformId);
+    if (existing) {
+      if (!existing.is_active) {
+        await supabase
+          .from("store_softwares")
+          .update({ is_active: true } as any)
+          .eq("id", existing.id);
+      }
+    } else {
+      await supabase
+        .from("store_softwares")
+        .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
+    }
+    toast({ title: "Software added" });
+    setAddDialogOpen(false);
+    fetchData();
   };
 
   const saveUrl = async (platformId: string) => {
@@ -140,7 +159,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     );
   }
 
-  // Separate into enabled and available
   const enabledSoftwares = platformSoftwares.filter((ps) => {
     const ss = getStoreSoftware(ps.id);
     return ss?.is_active;
@@ -153,135 +171,145 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold">My Softwares</h2>
-        <p className="text-sm text-muted-foreground">
-          Manage and switch between your enabled software products
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold">My Softwares</h2>
+          <p className="text-sm text-muted-foreground">
+            Manage and switch between your enabled software products
+          </p>
+        </div>
+        {availableSoftwares.length > 0 && (
+          <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="gap-2">
+                <Plus className="w-4 h-4" /> Add Software
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add Software</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                {availableSoftwares.map((ps) => (
+                  <button
+                    key={ps.id}
+                    onClick={() => addSoftware(ps.id)}
+                    className="w-full flex items-center gap-3 p-3 rounded-lg border hover:bg-accent transition-colors text-left"
+                  >
+                    {renderSoftwareIcon(ps, "bg-muted text-muted-foreground")}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">{ps.name}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-1">{ps.description}</p>
+                    </div>
+                    <Plus className="w-4 h-4 text-muted-foreground shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
-      {/* Active Softwares - Quick Switch */}
-      {enabledSoftwares.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Active Softwares</h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {enabledSoftwares.map((ps) => {
-              const ss = getStoreSoftware(ps.id);
-              const hasUrl = !!(ss?.custom_url || ps.default_url);
-              const isCurrentApp = ps.name === "Restaurant POS";
+      {enabledSoftwares.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {enabledSoftwares.map((ps) => {
+            const ss = getStoreSoftware(ps.id);
+            const hasUrl = !!(ss?.custom_url || ps.default_url);
+            const isCurrentApp = ps.name === "Restaurant POS";
 
-              return (
-                <Card
-                  key={ps.id}
-                  className={cn(
-                    "relative overflow-hidden transition-all hover:shadow-md",
-                    isCurrentApp && "border-primary/50 bg-primary/5"
-                  )}
-                >
-                  {isCurrentApp && (
-                    <div className="absolute top-2 right-2">
-                      <Badge variant="default" className="text-xs">Current</Badge>
+            return (
+              <Card
+                key={ps.id}
+                className={cn(
+                  "relative overflow-hidden transition-all hover:shadow-md",
+                  isCurrentApp && "border-primary/50 bg-primary/5"
+                )}
+              >
+                {isCurrentApp && (
+                  <div className="absolute top-2 right-2">
+                    <Badge variant="default" className="text-xs">Current</Badge>
+                  </div>
+                )}
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-3">
+                    {renderSoftwareIcon(ps, cn(
+                      isCurrentApp ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
+                    ))}
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-sm">{ps.name}</CardTitle>
+                      <CardDescription className="text-xs line-clamp-1">{ps.description}</CardDescription>
                     </div>
-                  )}
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center gap-3">
-                      {renderSoftwareIcon(ps, cn(
-                        isCurrentApp ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                      ))}
-                      <div className="flex-1 min-w-0">
-                        <CardTitle className="text-sm">{ps.name}</CardTitle>
-                        <CardDescription className="text-xs line-clamp-1">{ps.description}</CardDescription>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="flex items-center gap-2">
+                    {isCurrentApp ? (
+                      <Badge variant="outline" className="text-xs gap-1">
+                        <Check className="w-3 h-3" /> You&apos;re here
+                      </Badge>
+                    ) : hasUrl ? (
+                      <Button size="sm" className="w-full gap-2" onClick={() => launchSoftware(ps)}>
+                        <ExternalLink className="w-3.5 h-3.5" /> Open
+                        <ArrowRight className="w-3.5 h-3.5 ml-auto" />
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="outline" className="w-full gap-2" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
+                        <Settings2 className="w-3.5 h-3.5" /> Set URL
+                      </Button>
+                    )}
+                  </div>
+
+                  {editingUrl === ps.id && (
+                    <div className="mt-3 space-y-2">
+                      <Label className="text-xs">Software URL</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          value={urlInput}
+                          onChange={(e) => setUrlInput(e.target.value)}
+                          placeholder="https://your-software.lovable.app"
+                          className="text-xs h-8"
+                        />
+                        <Button size="sm" className="h-8 px-2" onClick={() => saveUrl(ps.id)}>
+                          <Check className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingUrl(null)}>
+                          <X className="w-3.5 h-3.5" />
+                        </Button>
                       </div>
                     </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
+                  )}
+
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t">
+                    <span className="text-xs text-muted-foreground">Enabled</span>
                     <div className="flex items-center gap-2">
-                      {isCurrentApp ? (
-                        <Badge variant="outline" className="text-xs gap-1">
-                          <Check className="w-3 h-3" /> You&apos;re here
-                        </Badge>
-                      ) : hasUrl ? (
-                        <Button size="sm" className="w-full gap-2" onClick={() => launchSoftware(ps)}>
-                          <ExternalLink className="w-3.5 h-3.5" /> Open
-                          <ArrowRight className="w-3.5 h-3.5 ml-auto" />
-                        </Button>
-                      ) : (
-                        <Button size="sm" variant="outline" className="w-full gap-2" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
-                          <Settings2 className="w-3.5 h-3.5" /> Set URL
+                      {!isCurrentApp && hasUrl && (
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
+                          <Pencil className="w-3 h-3" />
                         </Button>
                       )}
+                      <Switch
+                        checked={true}
+                        onCheckedChange={() => toggleSoftware(ps.id)}
+                        disabled={isCurrentApp}
+                      />
                     </div>
-
-                    {editingUrl === ps.id && (
-                      <div className="mt-3 space-y-2">
-                        <Label className="text-xs">Software URL</Label>
-                        <div className="flex gap-2">
-                          <Input
-                            value={urlInput}
-                            onChange={(e) => setUrlInput(e.target.value)}
-                            placeholder="https://your-software.lovable.app"
-                            className="text-xs h-8"
-                          />
-                          <Button size="sm" className="h-8 px-2" onClick={() => saveUrl(ps.id)}>
-                            <Check className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingUrl(null)}>
-                            <X className="w-3.5 h-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t">
-                      <span className="text-xs text-muted-foreground">Enabled</span>
-                      <div className="flex items-center gap-2">
-                        {!isCurrentApp && hasUrl && (
-                          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
-                            <Pencil className="w-3 h-3" />
-                          </Button>
-                        )}
-                        <Switch
-                          checked={true}
-                          onCheckedChange={() => toggleSoftware(ps.id)}
-                          disabled={isCurrentApp}
-                        />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
-      )}
-
-      {/* Available Softwares */}
-      {availableSoftwares.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Available Softwares</h3>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {availableSoftwares.map((ps) => {
-              return (
-                <Card key={ps.id} className="opacity-75 hover:opacity-100 transition-opacity">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center gap-3">
-                      {renderSoftwareIcon(ps, "bg-muted text-muted-foreground")}
-                      <div className="flex-1 min-w-0">
-                        <CardTitle className="text-sm">{ps.name}</CardTitle>
-                        <CardDescription className="text-xs line-clamp-1">{ps.description}</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <Button size="sm" variant="outline" className="w-full" onClick={() => toggleSoftware(ps.id)}>
-                      Enable Software
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
+      ) : (
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            <p>No softwares added yet.</p>
+            {availableSoftwares.length > 0 && (
+              <Button size="sm" className="mt-4 gap-2" onClick={() => setAddDialogOpen(true)}>
+                <Plus className="w-4 h-4" /> Add Your First Software
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {platformSoftwares.length === 0 && (

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Save, IndianRupee, Clock, Sparkles, Loader2, Zap, TrendingUp, Crown, Settings2 } from "lucide-react";
+import { Save, IndianRupee, Clock, Sparkles, Loader2, Zap, Crown, Settings2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 

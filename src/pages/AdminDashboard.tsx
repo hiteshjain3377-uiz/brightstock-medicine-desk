@@ -21,7 +21,7 @@ import { CafeAnalytics } from "@/components/cafe/CafeAnalytics";
 import { CashRegisterReport } from "@/components/cafe/CashRegisterReport";
 import QRCodeManager from "@/components/cafe/QRCodeManager";
 import { CafeSettings } from "@/components/cafe/CafeSettings";
-import { ExpenseManagement } from "@/components/cafe/ExpenseManagement";
+
 
 import { KitchenDisplay } from "@/components/cafe/KitchenDisplay";
 import { TablesTab } from "@/components/cafe/TablesTab";
@@ -256,8 +256,6 @@ const AdminDashboard = () => {
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
       case "cashcounters":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register", "history"]} isPro={isPro} />;
-      case "expenses":
-        return <ExpenseManagement storeId={storeData.id} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "qrcodes":

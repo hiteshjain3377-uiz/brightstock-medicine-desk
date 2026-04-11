@@ -167,7 +167,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {enabledSoftwares.map((ps) => {
               const ss = getStoreSoftware(ps.id);
-              const ss = getStoreSoftware(ps.id);
               const hasUrl = !!(ss?.custom_url || ps.default_url);
               const isCurrentApp = ps.name === "Restaurant POS";
 

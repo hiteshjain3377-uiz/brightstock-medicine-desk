@@ -34,17 +34,6 @@ const TIER_CONFIG = {
     accentClass: "from-emerald-500/20 to-emerald-400/5",
     iconColor: "text-emerald-500",
   },
-  growth: {
-    label: "Growth",
-    icon: TrendingUp,
-    emoji: "🟠",
-    color: "amber",
-    borderClass: "border-amber-500/40",
-    bgClass: "bg-amber-500/5",
-    badgeBg: "bg-amber-500/10 text-amber-600 border-amber-500/20",
-    accentClass: "from-amber-500/20 to-amber-400/5",
-    iconColor: "text-amber-500",
-  },
   pro: {
     label: "Pro",
     icon: Crown,
@@ -96,8 +85,8 @@ const PlanCard = ({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {plan.plan_key === "growth_12" && (
-              <Badge className="bg-amber-500 text-white text-[10px] px-1.5 py-0">Popular</Badge>
+            {plan.plan_key === "pro_12" && (
+              <Badge className="bg-primary text-primary-foreground text-[10px] px-1.5 py-0">Popular</Badge>
             )}
             <Switch
               checked={getVal("is_active") as boolean}
@@ -308,7 +297,6 @@ const PlanSettings = () => {
   }
 
   const starterPlans = plans.filter((p) => p.plan_tier === "starter");
-  const growthPlans = plans.filter((p) => p.plan_tier === "growth");
   const proPlans = plans.filter((p) => p.plan_tier === "pro");
 
   return (
@@ -366,19 +354,15 @@ const PlanSettings = () => {
 
       {/* Tier Tabs */}
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-4">
+        <TabsList className="grid w-full grid-cols-3 mb-4">
           <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
           <TabsTrigger value="starter" className="text-xs gap-1">🟢 Starter</TabsTrigger>
-          <TabsTrigger value="growth" className="text-xs gap-1">🟠 Growth</TabsTrigger>
           <TabsTrigger value="pro" className="text-xs gap-1">🟣 Pro</TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-8">
           {starterPlans.length > 0 && (
             <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
-          )}
-          {growthPlans.length > 0 && (
-            <TierSection tier="growth" plans={growthPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
           {proPlans.length > 0 && (
             <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
@@ -387,9 +371,6 @@ const PlanSettings = () => {
 
         <TabsContent value="starter">
           <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
-        </TabsContent>
-        <TabsContent value="growth">
-          <TierSection tier="growth" plans={growthPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
         </TabsContent>
         <TabsContent value="pro">
           <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />

@@ -263,7 +263,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {availableSoftwares.map((ps) => {
               return (
-              return (
                 <Card key={ps.id} className="opacity-75 hover:opacity-100 transition-opacity">
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-3">

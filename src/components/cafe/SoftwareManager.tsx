@@ -231,8 +231,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               <Card
                 key={ss.id}
                 className={cn(
-                  "group relative overflow-hidden rounded-[2rem] border-2 shadow-none transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
-                  theme.card,
+                  "group relative overflow-hidden rounded-[2rem] border bg-white shadow-none transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
                   isCurrentApp && "ring-2 ring-primary/20"
                 )}
               >
@@ -246,14 +245,14 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
                 <CardHeader className="items-center px-6 pb-3 pt-8 text-center">
                   {ps.logo_url ? (
-                    <div className={cn("mb-4 flex h-32 w-32 items-center justify-center rounded-[2rem] shadow-sm", theme.icon)}>
+                    <div className="mb-4 flex h-32 w-32 items-center justify-center rounded-[2rem] shadow-sm bg-muted">
                       <img src={ps.logo_url} alt={ps.name} className="h-20 w-20 object-contain" />
                     </div>
                   ) : (
-                    <div className={cn("mb-4 flex h-32 w-32 items-center justify-center rounded-[2rem] shadow-sm", theme.icon)}>
+                    <div className="mb-4 flex h-32 w-32 items-center justify-center rounded-[2rem] shadow-sm bg-muted">
                       {(() => {
                         const Icon = getIcon(ps.icon_name);
-                        return <Icon className="h-16 w-16" />;
+                        return <Icon className="h-16 w-16 text-muted-foreground" />;
                       })()}
                     </div>
                   )}
@@ -311,7 +310,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       You&apos;re here
                     </div>
                   ) : hasUrl ? (
-                    <Button size="lg" className={cn("mb-6 h-14 w-full rounded-2xl px-5 text-lg font-semibold", theme.action)} onClick={() => launchSoftware(ps, ss)}>
+                    <Button size="lg" className="mb-6 h-14 w-full rounded-2xl px-5 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => launchSoftware(ps, ss)}>
                       <span className="flex items-center gap-3">
                         <ExternalLink className="h-5 w-5" /> Open
                       </span>
@@ -353,7 +352,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     <div className="pt-4 text-center">
                       <button
                         type="button"
-                        className={cn("inline-flex items-center gap-2 text-base font-semibold transition-opacity hover:opacity-80", theme.link)}
+                        className="inline-flex items-center gap-2 text-base font-semibold text-primary transition-opacity hover:opacity-80"
                         onClick={() => hasUrl ? launchSoftware(ps, ss) : setEditingUrl(ss.id)}
                       >
                         {hasUrl ? "Check it out" : "Add URL"}

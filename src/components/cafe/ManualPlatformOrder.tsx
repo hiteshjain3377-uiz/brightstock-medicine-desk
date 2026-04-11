@@ -62,9 +62,10 @@ export const ManualPlatformOrder = ({
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [aggregators, setAggregators] = useState<{ id: string; name: string }[]>([]);
 
   // Form state
-  const [platform, setPlatform] = useState<string>("zomato");
+  const [platform, setPlatform] = useState<string>("");
   const [platformOrderId, setPlatformOrderId] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -78,8 +79,22 @@ export const ManualPlatformOrder = ({
     if (open) {
       fetchMenuData();
       fetchStoreSettings();
+      fetchAggregators();
     }
   }, [open, storeId]);
+
+  const fetchAggregators = async () => {
+    const { data } = await supabase
+      .from("food_aggregators")
+      .select("id, name")
+      .eq("store_id", storeId)
+      .eq("is_active", true);
+    const list = (data || []) as { id: string; name: string }[];
+    setAggregators(list);
+    if (list.length > 0 && !platform) {
+      setPlatform(list[0].name);
+    }
+  };
 
   const fetchMenuData = async () => {
     // Fetch categories - using 'any' to bypass Supabase types issue
@@ -112,7 +127,7 @@ export const ManualPlatformOrder = ({
   };
 
   const resetForm = () => {
-    setPlatform("zomato");
+    setPlatform(aggregators.length > 0 ? aggregators[0].name : "");
     setPlatformOrderId("");
     setCustomerName("");
     setCustomerPhone("");
@@ -272,20 +287,21 @@ export const ManualPlatformOrder = ({
             {/* Platform Selection */}
             <div className="space-y-2">
               <Label>Platform</Label>
-              <div className="flex gap-2">
-                {["zomato", "swiggy", "other"].map((p) => (
+              <div className="flex gap-2 flex-wrap">
+                {aggregators.length > 0 ? aggregators.map((agg) => (
                   <Button
-                    key={p}
+                    key={agg.id}
                     type="button"
-                    variant={platform === p ? "default" : "outline"}
+                    variant={platform === agg.name ? "default" : "outline"}
                     size="sm"
-                    className={platform === p ? getPlatformColor(p) : ""}
-                    onClick={() => setPlatform(p)}
+                    onClick={() => setPlatform(agg.name)}
                   >
                     <Globe className="w-4 h-4 mr-1" />
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
+                    {agg.name}
                   </Button>
-                ))}
+                )) : (
+                  <p className="text-xs text-muted-foreground">No food aggregators configured. Add them in Settings → Modules.</p>
+                )}
               </div>
             </div>
 

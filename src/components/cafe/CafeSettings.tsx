@@ -2171,6 +2171,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             )}
           </CardContent>
         </Card>
+
+        {/* Food Aggregators */}
+        <FoodAggregatorsCard storeId={storeId} />
       </div>
         </TabsContent>
 

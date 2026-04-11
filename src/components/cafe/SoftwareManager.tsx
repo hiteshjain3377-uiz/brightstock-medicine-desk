@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -7,8 +7,12 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +32,7 @@ interface StoreSoftware {
   store_id: string;
   platform_software_id: string;
   custom_url: string | null;
+  custom_name: string | null;
   is_active: boolean;
 }
 
@@ -43,6 +48,9 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const [editingUrl, setEditingUrl] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameInput, setRenameInput] = useState("");
 
   useEffect(() => {
     fetchData();
@@ -58,84 +66,66 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     setLoading(false);
   };
 
-  const getStoreSoftware = (platformId: string) =>
-    storeSoftwares.find((s) => s.platform_software_id === platformId);
+  const getPlatformSoftware = (platformId: string) =>
+    platformSoftwares.find((ps) => ps.id === platformId);
 
-  const toggleSoftware = async (platformId: string) => {
-    const existing = getStoreSoftware(platformId);
-    if (existing) {
-      const { error } = await supabase
-        .from("store_softwares")
-        .update({ is_active: !existing.is_active } as any)
-        .eq("id", existing.id);
-      if (!error) {
-        toast({ title: existing.is_active ? "Software disabled" : "Software enabled" });
-        fetchData();
-      }
-    } else {
-      const { error } = await supabase
-        .from("store_softwares")
-        .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
-      if (!error) {
-        toast({ title: "Software added to your store" });
-        fetchData();
-      }
+  const toggleSoftware = async (ssId: string, currentActive: boolean) => {
+    const { error } = await supabase
+      .from("store_softwares")
+      .update({ is_active: !currentActive } as any)
+      .eq("id", ssId);
+    if (!error) {
+      toast({ title: currentActive ? "Software disabled" : "Software enabled" });
+      fetchData();
     }
   };
 
   const addSoftware = async (platformId: string) => {
-    const existing = getStoreSoftware(platformId);
-    if (existing) {
-      if (!existing.is_active) {
-        await supabase
-          .from("store_softwares")
-          .update({ is_active: true } as any)
-          .eq("id", existing.id);
-      }
-    } else {
-      await supabase
-        .from("store_softwares")
-        .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
-    }
-    toast({ title: "Software added" });
-    setAddDialogOpen(false);
-    fetchData();
-  };
-
-  const deleteSoftware = async (platformId: string) => {
-    const existing = getStoreSoftware(platformId);
-    if (existing) {
-      const { error } = await supabase
-        .from("store_softwares")
-        .delete()
-        .eq("id", existing.id);
-      if (!error) {
-        toast({ title: "Software removed" });
-        fetchData();
-      }
+    const { error } = await supabase
+      .from("store_softwares")
+      .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
+    if (!error) {
+      toast({ title: "Software added" });
+      fetchData();
     }
   };
 
-  const saveUrl = async (platformId: string) => {
-    const existing = getStoreSoftware(platformId);
-    if (existing) {
-      await supabase
-        .from("store_softwares")
-        .update({ custom_url: urlInput || null } as any)
-        .eq("id", existing.id);
-    } else {
-      await supabase
-        .from("store_softwares")
-        .insert({ store_id: storeId, platform_software_id: platformId, is_active: true, custom_url: urlInput || null } as any);
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase
+      .from("store_softwares")
+      .delete()
+      .eq("id", deleteTarget.id);
+    if (!error) {
+      toast({ title: "Software removed" });
+      fetchData();
     }
+    setDeleteTarget(null);
+  };
+
+  const saveUrl = async (ssId: string) => {
+    await supabase
+      .from("store_softwares")
+      .update({ custom_url: urlInput || null } as any)
+      .eq("id", ssId);
     setEditingUrl(null);
     setUrlInput("");
     toast({ title: "URL saved" });
     fetchData();
   };
 
-  const launchSoftware = (ps: PlatformSoftware) => {
-    const ss = getStoreSoftware(ps.id);
+  const saveRename = async (ssId: string) => {
+    await supabase
+      .from("store_softwares")
+      .update({ custom_name: renameInput || null } as any)
+      .eq("id", ssId);
+    setRenamingId(null);
+    setRenameInput("");
+    toast({ title: "Software renamed" });
+    fetchData();
+  };
+
+  const launchSoftware = (ps: PlatformSoftware, ss: StoreSoftware) => {
     const url = ss?.custom_url || ps.default_url;
     if (url) {
       window.open(url, "_blank");
@@ -173,15 +163,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     );
   }
 
-  const enabledSoftwares = platformSoftwares.filter((ps) => {
-    const ss = getStoreSoftware(ps.id);
-    return ss?.is_active;
-  });
-
-  const availableSoftwares = platformSoftwares.filter((ps) => {
-    const ss = getStoreSoftware(ps.id);
-    return !ss?.is_active;
-  });
+  // All linked store softwares (active ones shown as cards)
+  const enabledLinks = storeSoftwares.filter((ss) => ss.is_active);
 
   return (
     <div className="space-y-6">
@@ -192,48 +175,59 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
             Manage and switch between your enabled software products
           </p>
         </div>
-        {availableSoftwares.length > 0 && (
-          <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="gap-2">
-                <Plus className="w-4 h-4" /> Add Software
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>Add Software</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-                {availableSoftwares.map((ps) => (
-                  <button
-                    key={ps.id}
-                    onClick={() => addSoftware(ps.id)}
-                    className="w-full flex items-center gap-3 p-3 rounded-lg border hover:bg-accent transition-colors text-left"
-                  >
-                    {renderSoftwareIcon(ps, "bg-muted text-muted-foreground")}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{ps.name}</p>
-                      <p className="text-xs text-muted-foreground line-clamp-1">{ps.description}</p>
+        <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="gap-2">
+              <Plus className="w-4 h-4" /> Add Software
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add Software</DialogTitle>
+              <DialogDescription>Select a software to add to your store. You can add the same software multiple times and rename each one.</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+              {platformSoftwares.map((ps) => (
+                <button
+                  key={ps.id}
+                  onClick={() => addSoftware(ps.id)}
+                  className="flex flex-col items-center gap-3 p-5 rounded-2xl border bg-gradient-to-b from-muted/60 to-background hover:shadow-lg hover:scale-[1.02] transition-all text-center group"
+                >
+                  {ps.logo_url ? (
+                    <div className="w-20 h-20 rounded-2xl bg-card shadow-md flex items-center justify-center overflow-hidden border">
+                      <img src={ps.logo_url} alt={ps.name} className="w-14 h-14 object-contain" />
                     </div>
-                    <Plus className="w-4 h-4 text-muted-foreground shrink-0" />
-                  </button>
-                ))}
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
+                  ) : (
+                    <div className="w-20 h-20 rounded-2xl bg-primary/10 shadow-md flex items-center justify-center border">
+                      {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-10 h-10 text-primary" />; })()}
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-sm font-semibold">{ps.name}</p>
+                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{ps.description}</p>
+                  </div>
+                  <span className="text-xs text-primary font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    Add <ArrowRight className="w-3 h-3" />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      {enabledSoftwares.length > 0 ? (
+      {enabledLinks.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {enabledSoftwares.map((ps) => {
-            const ss = getStoreSoftware(ps.id);
-            const hasUrl = !!(ss?.custom_url || ps.default_url);
-            const isCurrentApp = ps.name === "Restaurant POS";
+          {enabledLinks.map((ss) => {
+            const ps = getPlatformSoftware(ss.platform_software_id);
+            if (!ps) return null;
+            const displayName = ss.custom_name || ps.name;
+            const hasUrl = !!(ss.custom_url || ps.default_url);
+            const isCurrentApp = ps.name === "Restaurant POS" && !ss.custom_name;
 
             return (
               <Card
-                key={ps.id}
+                key={ss.id}
                 className={cn(
                   "relative overflow-hidden transition-all hover:shadow-md",
                   isCurrentApp && "border-primary/50 bg-primary/5"
@@ -250,30 +244,51 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       isCurrentApp ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
                     ))}
                     <div className="flex-1 min-w-0">
-                      <CardTitle className="text-sm">{ps.name}</CardTitle>
+                      <CardTitle className="text-sm">{displayName}</CardTitle>
                       <CardDescription className="text-xs line-clamp-1">{ps.description}</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <div className="flex items-center gap-2">
-                    {isCurrentApp ? (
-                      <Badge variant="outline" className="text-xs gap-1">
-                        <Check className="w-3 h-3" /> You&apos;re here
-                      </Badge>
-                    ) : hasUrl ? (
-                      <Button size="sm" className="w-full gap-2" onClick={() => launchSoftware(ps)}>
-                        <ExternalLink className="w-3.5 h-3.5" /> Open
-                        <ArrowRight className="w-3.5 h-3.5 ml-auto" />
-                      </Button>
-                    ) : (
-                      <Button size="sm" variant="outline" className="w-full gap-2" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
-                        <Settings2 className="w-3.5 h-3.5" /> Set URL
-                      </Button>
-                    )}
-                  </div>
+                  {renamingId === ss.id ? (
+                    <div className="space-y-2 mb-3">
+                      <Label className="text-xs">Custom Name</Label>
+                      <div className="flex gap-2">
+                        <Input
+                          value={renameInput}
+                          onChange={(e) => setRenameInput(e.target.value)}
+                          placeholder={ps.name}
+                          className="text-xs h-8"
+                          autoFocus
+                        />
+                        <Button size="sm" className="h-8 px-2" onClick={() => saveRename(ss.id)}>
+                          <Check className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setRenamingId(null)}>
+                          <X className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      {isCurrentApp ? (
+                        <Badge variant="outline" className="text-xs gap-1">
+                          <Check className="w-3 h-3" /> You&apos;re here
+                        </Badge>
+                      ) : hasUrl ? (
+                        <Button size="sm" className="w-full gap-2" onClick={() => launchSoftware(ps, ss)}>
+                          <ExternalLink className="w-3.5 h-3.5" /> Open
+                          <ArrowRight className="w-3.5 h-3.5 ml-auto" />
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="outline" className="w-full gap-2" onClick={() => { setEditingUrl(ss.id); setUrlInput(ss.custom_url || ""); }}>
+                          <Settings2 className="w-3.5 h-3.5" /> Set URL
+                        </Button>
+                      )}
+                    </div>
+                  )}
 
-                  {editingUrl === ps.id && (
+                  {editingUrl === ss.id && (
                     <div className="mt-3 space-y-2">
                       <Label className="text-xs">Software URL</Label>
                       <div className="flex gap-2">
@@ -283,7 +298,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                           placeholder="https://your-software.lovable.app"
                           className="text-xs h-8"
                         />
-                        <Button size="sm" className="h-8 px-2" onClick={() => saveUrl(ps.id)}>
+                        <Button size="sm" className="h-8 px-2" onClick={() => saveUrl(ss.id)}>
                           <Check className="w-3.5 h-3.5" />
                         </Button>
                         <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setEditingUrl(null)}>
@@ -297,18 +312,23 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     <span className="text-xs text-muted-foreground">Enabled</span>
                     <div className="flex items-center gap-2">
                       {!isCurrentApp && (
-                        <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:text-destructive" onClick={() => deleteSoftware(ps.id)}>
+                        <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:text-destructive" onClick={() => setDeleteTarget({ id: ss.id, name: displayName })}>
                           <Trash2 className="w-3 h-3" />
                         </Button>
                       )}
+                      {!isCurrentApp && (
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setRenamingId(ss.id); setRenameInput(ss.custom_name || ""); }}>
+                          <Type className="w-3 h-3" />
+                        </Button>
+                      )}
                       {!isCurrentApp && hasUrl && (
-                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setEditingUrl(ss.id); setUrlInput(ss.custom_url || ""); }}>
                           <Pencil className="w-3 h-3" />
                         </Button>
                       )}
                       <Switch
                         checked={true}
-                        onCheckedChange={() => toggleSoftware(ps.id)}
+                        onCheckedChange={() => toggleSoftware(ss.id, true)}
                         disabled={isCurrentApp}
                       />
                     </div>
@@ -322,22 +342,30 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
             <p>No softwares added yet.</p>
-            {availableSoftwares.length > 0 && (
-              <Button size="sm" className="mt-4 gap-2" onClick={() => setAddDialogOpen(true)}>
-                <Plus className="w-4 h-4" /> Add Your First Software
-              </Button>
-            )}
+            <Button size="sm" className="mt-4 gap-2" onClick={() => setAddDialogOpen(true)}>
+              <Plus className="w-4 h-4" /> Add Your First Software
+            </Button>
           </CardContent>
         </Card>
       )}
 
-      {platformSoftwares.length === 0 && (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            No softwares available yet. Contact your platform administrator.
-          </CardContent>
-        </Card>
-      )}
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(v) => { if (!v) setDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete "{deleteTarget?.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove this software from your store. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

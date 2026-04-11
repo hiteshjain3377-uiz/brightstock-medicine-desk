@@ -102,6 +102,20 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     fetchData();
   };
 
+  const deleteSoftware = async (platformId: string) => {
+    const existing = getStoreSoftware(platformId);
+    if (existing) {
+      const { error } = await supabase
+        .from("store_softwares")
+        .delete()
+        .eq("id", existing.id);
+      if (!error) {
+        toast({ title: "Software removed" });
+        fetchData();
+      }
+    }
+  };
+
   const saveUrl = async (platformId: string) => {
     const existing = getStoreSoftware(platformId);
     if (existing) {

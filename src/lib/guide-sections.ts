@@ -624,52 +624,6 @@ export const guideSections: GuideSection[] = [
     ]
   },
   {
-    id: "accounting",
-    title: "Financial Accounting",
-    icon: BookOpen,
-    description: "Day book, profit & loss, and GST return reports.",
-    subGuides: [
-      {
-        tab: "Day Book",
-        steps: [
-          "Enable 'Accounting' in Settings.",
-          "Go to Accounting tab → Day Book sub-tab.",
-          "See all daily transactions: income and expenses.",
-          "Filter by date to view specific day's entries.",
-          "Each entry shows: type, description, amount, and payment method.",
-          "Running balance is calculated automatically."
-        ]
-      },
-      {
-        tab: "Profit & Loss",
-        steps: [
-          "Switch to the 'P&L' sub-tab.",
-          "Select a date range for the report.",
-          "View total revenue from all sales.",
-          "View total expenses categorized by type.",
-          "Net profit/loss is calculated automatically.",
-          "Compare across months to track business growth."
-        ]
-      },
-      {
-        tab: "GST Return",
-        steps: [
-          "Switch to the 'GST Return' sub-tab.",
-          "Select the filing period (monthly/quarterly).",
-          "View total GST collected from sales.",
-          "View total GST paid on expenses (Input Tax Credit).",
-          "Net GST payable is calculated automatically.",
-          "Export the report for your CA or for filing on GST portal."
-        ]
-      }
-    ],
-    tips: [
-      "Review P&L report monthly to understand business health.",
-      "Ensure all expenses with GST bills are marked — it reduces your tax.",
-      "Export reports before the GST filing deadline."
-    ]
-  },
-  {
     id: "promotions",
     title: "Promotions & Offers",
     icon: Gift,

@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 
 const faqs = [
   {
@@ -41,31 +42,45 @@ const faqs = [
 export const FAQSection = () => {
   return (
     <section className="py-16 md:py-24">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <div className="mb-12 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Frequently Asked Questions
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            Everything you need to know about MENUfy.
-          </p>
+      <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+          {/* Left side - Title */}
+          <div className="lg:sticky lg:top-24">
+            <Badge variant="outline" className="mb-5 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">
+              FAQs
+            </Badge>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-foreground leading-tight">
+              Have a question?
+              <br />
+              Here are some
+              <br />
+              solutions
+            </h2>
+            <p className="mt-4 text-muted-foreground text-base">
+              For more queries, feel free to reach us.
+            </p>
+          </div>
+
+          {/* Right side - Accordion */}
+          <div>
+            <Accordion type="single" collapsible className="w-full space-y-3">
+              {faqs.map((faq, i) => (
+                <AccordionItem
+                  key={i}
+                  value={`item-${i}`}
+                  className="rounded-2xl border border-border bg-card px-6 data-[state=open]:shadow-card"
+                >
+                  <AccordionTrigger className="text-left text-base font-semibold text-foreground hover:no-underline py-5">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground pb-5">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
         </div>
-        <Accordion type="single" collapsible className="w-full space-y-3">
-          {faqs.map((faq, i) => (
-            <AccordionItem
-              key={i}
-              value={`item-${i}`}
-              className="rounded-2xl border border-border bg-card px-6 data-[state=open]:shadow-card"
-            >
-              <AccordionTrigger className="text-left text-base font-semibold text-foreground hover:no-underline py-5">
-                {faq.question}
-              </AccordionTrigger>
-              <AccordionContent className="text-sm leading-relaxed text-muted-foreground pb-5">
-                {faq.answer}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
       </div>
     </section>
   );

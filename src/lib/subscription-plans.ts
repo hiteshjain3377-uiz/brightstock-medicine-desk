@@ -1,4 +1,4 @@
-// Centralized subscription plan definitions for 3-tier model
+// Centralized subscription plan definitions for 2-tier model
 
 export type PlanTier = "starter" | "pro";
 
@@ -21,19 +21,13 @@ export const STARTER_PLANS: SubscriptionPlan[] = [
   { id: "starter_12", tier: "starter", name: "Starter", duration: 12, price: 3349, perMonth: 279, savings: 839, savingsPercent: 20, popular: false },
 ];
 
-export const GROWTH_PLANS: SubscriptionPlan[] = [
-  { id: "growth_3", tier: "growth", name: "Growth", duration: 3, price: 1299, perMonth: 433, savings: null, savingsPercent: null, popular: false },
-  { id: "growth_6", tier: "growth", name: "Growth", duration: 6, price: 2299, perMonth: 383, savings: 299, savingsPercent: 12, popular: false },
-  { id: "growth_12", tier: "growth", name: "Growth", duration: 12, price: 3999, perMonth: 333, savings: 1197, savingsPercent: 23, popular: true },
-];
-
 export const PRO_PLANS: SubscriptionPlan[] = [
   { id: "pro_3", tier: "pro", name: "Pro", duration: 3, price: 1999, perMonth: 666, savings: null, savingsPercent: null, popular: false },
   { id: "pro_6", tier: "pro", name: "Pro", duration: 6, price: 3499, perMonth: 583, savings: 2495, savingsPercent: 42, popular: false },
-  { id: "pro_12", tier: "pro", name: "Pro", duration: 12, price: 5549, perMonth: 462, savings: 1439, savingsPercent: 21, popular: false },
+  { id: "pro_12", tier: "pro", name: "Pro", duration: 12, price: 5549, perMonth: 462, savings: 1439, savingsPercent: 21, popular: true },
 ];
 
-export const ALL_PLANS: SubscriptionPlan[] = [...STARTER_PLANS, ...GROWTH_PLANS, ...PRO_PLANS];
+export const ALL_PLANS: SubscriptionPlan[] = [...STARTER_PLANS, ...PRO_PLANS];
 
 export const FREE_TRIAL_MONTHS = 3;
 
@@ -58,21 +52,11 @@ export const STARTER_FEATURES = [
   "Priority Support",
 ];
 
-// Features added in Growth tier (on top of Starter)
-export const GROWTH_FEATURES = [
+// Features added in Pro tier (on top of Starter)
+export const PRO_FEATURES = [
   "Menu Scheduling (Open/Close)",
   "Table Management",
   "Reservations System",
-  "Expense Tracking & Categories",
-  "Calculate Expenditure Reports",
-  "Easy GST Calculation & Summary",
-  "P&L Report Export",
-  "Vendor & Receipt Management",
-  
-];
-
-// Features added in Pro tier (on top of Growth)
-export const PRO_FEATURES = [
   "E-Invoice Sharing",
   "WhatsApp Bill Sharing",
   "Kitchen Display (KDS)",
@@ -92,30 +76,29 @@ export const buildPlanFromDb = (row: {
   duration_months: number;
   plan_tier: string;
 }): SubscriptionPlan => {
-  const tier = row.plan_tier === "pro" ? "pro" : row.plan_tier === "growth" ? "growth" : "starter" as PlanTier;
+  const tier: PlanTier = row.plan_tier === "pro" ? "pro" : "starter";
   const perMonth = Math.round(row.price / row.duration_months);
   
   return {
     id: row.plan_key,
     tier,
-    name: tier === "pro" ? "Pro" : tier === "growth" ? "Growth" : "Starter",
+    name: tier === "pro" ? "Pro" : "Starter",
     duration: row.duration_months,
     price: row.price,
     perMonth,
     savings: null,
     savingsPercent: null,
-    popular: row.plan_key === "growth_12",
+    popular: row.plan_key === "pro_12",
   };
 };
 
 /** Calculate savings for plans based on 3-month base price */
 export const calculateSavings = (plans: SubscriptionPlan[]): SubscriptionPlan[] => {
   const starterBase = plans.find(p => p.tier === "starter" && p.duration === 3);
-  const growthBase = plans.find(p => p.tier === "growth" && p.duration === 3);
   const proBase = plans.find(p => p.tier === "pro" && p.duration === 3);
   
   return plans.map(plan => {
-    const base = plan.tier === "pro" ? proBase : plan.tier === "growth" ? growthBase : starterBase;
+    const base = plan.tier === "pro" ? proBase : starterBase;
     if (!base || plan.duration === 3) return plan;
     
     const equivalentCost = base.perMonth * plan.duration;
@@ -136,7 +119,6 @@ export const getPlanById = (planId: string): SubscriptionPlan | undefined => {
 
 export const getTierFromPlanType = (planType: string): PlanTier => {
   if (planType.startsWith("pro_")) return "pro";
-  if (planType.startsWith("growth_")) return "growth";
   if (planType.startsWith("starter_")) return "starter";
   // Legacy plan_type mappings
   if (planType === "12_months") return "starter";
@@ -145,15 +127,10 @@ export const getTierFromPlanType = (planType: string): PlanTier => {
   return "starter";
 };
 
-// Sidebar nav items that require Growth tier or above
-export const GROWTH_ONLY_TABS = [
-  "tables",
-  "reservations",
-  "expenses",
-];
-
 // Sidebar nav items that require Pro tier
 export const PRO_ONLY_TABS = [
+  "tables",
+  "reservations",
   "kitchen",
   "customers",
 ];

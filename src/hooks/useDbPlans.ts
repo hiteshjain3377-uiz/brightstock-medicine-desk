@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   STARTER_PLANS,
-  GROWTH_PLANS,
   PRO_PLANS,
   buildPlanFromDb,
   calculateSavings,
@@ -12,7 +11,6 @@ import {
 /** Fetches subscription plans from DB; falls back to hardcoded plans. */
 export const useDbPlans = () => {
   const [starterPlans, setStarterPlans] = useState<SubscriptionPlan[]>(STARTER_PLANS);
-  const [growthPlans, setGrowthPlans] = useState<SubscriptionPlan[]>(GROWTH_PLANS);
   const [proPlans, setProPlans] = useState<SubscriptionPlan[]>(PRO_PLANS);
   const [loading, setLoading] = useState(true);
 
@@ -27,7 +25,6 @@ export const useDbPlans = () => {
         const built = data.map(buildPlanFromDb);
         const withSavings = calculateSavings(built);
         setStarterPlans(withSavings.filter((p) => p.tier === "starter"));
-        setGrowthPlans(withSavings.filter((p) => p.tier === "growth"));
         setProPlans(withSavings.filter((p) => p.tier === "pro"));
       }
       setLoading(false);
@@ -35,8 +32,8 @@ export const useDbPlans = () => {
     fetchPlans();
   }, []);
 
-  const allPlans = [...starterPlans, ...growthPlans, ...proPlans];
+  const allPlans = [...starterPlans, ...proPlans];
   const getPlanById = (id: string) => allPlans.find((p) => p.id === id);
 
-  return { starterPlans, growthPlans, proPlans, allPlans, getPlanById, loading };
+  return { starterPlans, proPlans, allPlans, getPlanById, loading };
 };

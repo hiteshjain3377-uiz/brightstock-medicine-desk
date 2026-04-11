@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { STARTER_FEATURES, GROWTH_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 
@@ -90,7 +90,7 @@ const CreateStore = () => {
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [appliedPromoId, setAppliedPromoId] = useState<string | null>(null);
 
-  const { starterPlans, growthPlans, proPlans, getPlanById } = useDbPlans();
+  const { starterPlans, proPlans, getPlanById } = useDbPlans();
   const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
   const isFreeTrial = selectedPlan?.id === "starter_3";
   const planPrice = isFreeTrial ? 0 : (selectedPlan?.price || 0);

@@ -10,7 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,
-  GROWTH_FEATURES,
   PRO_FEATURES,
   type PlanTier,
 } from "@/lib/subscription-plans";
@@ -20,7 +19,7 @@ const SubscriptionCheckout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { starterPlans, growthPlans, proPlans, getPlanById } = useDbPlans();
+  const { starterPlans, proPlans, getPlanById } = useDbPlans();
 
   const planId = searchParams.get("plan");
   const paramStoreId = searchParams.get("storeId");
@@ -28,7 +27,7 @@ const SubscriptionCheckout = () => {
 
   const [resolvedStoreId, setResolvedStoreId] = useState<string | null>(paramStoreId);
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
-  const [selectedTier, setSelectedTier] = useState<PlanTier>("growth");
+  const [selectedTier, setSelectedTier] = useState<PlanTier>("starter");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [storeName, setStoreName] = useState("");
   const [promoCode, setPromoCode] = useState("");
@@ -49,8 +48,6 @@ const SubscriptionCheckout = () => {
   const selectedPlan =
     selectedTier === "pro"
       ? proPlans.find((p) => p.duration === selectedDuration)
-      : selectedTier === "growth"
-      ? growthPlans.find((p) => p.duration === selectedDuration)
       : starterPlans.find((p) => p.duration === selectedDuration);
 
   useEffect(() => {
@@ -177,12 +174,10 @@ const SubscriptionCheckout = () => {
   const { startDate, endDate } = getSubscriptionDates();
   const features =
     selectedTier === "pro"
-      ? [...STARTER_FEATURES, ...GROWTH_FEATURES, ...PRO_FEATURES]
-      : selectedTier === "growth"
-      ? [...STARTER_FEATURES, ...GROWTH_FEATURES]
+      ? [...STARTER_FEATURES, ...PRO_FEATURES]
       : STARTER_FEATURES;
 
-  const tierCycle: PlanTier[] = ["starter", "growth", "pro"];
+  const tierCycle: PlanTier[] = ["starter", "pro"];
   const nextTier = (): PlanTier => {
     const idx = tierCycle.indexOf(selectedTier);
     return tierCycle[(idx + 1) % tierCycle.length];
@@ -281,8 +276,6 @@ const SubscriptionCheckout = () => {
                         <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${
                           selectedTier === "pro"
                             ? "bg-primary/10 text-primary"
-                            : selectedTier === "growth"
-                            ? "bg-amber-100 text-amber-600"
                             : "bg-green-100 text-green-600"
                         }`}>
                           <Check className="w-2.5 h-2.5" />

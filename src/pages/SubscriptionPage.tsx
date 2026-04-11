@@ -15,7 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { addMonths } from "date-fns";
-import { STARTER_FEATURES, GROWTH_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 
@@ -32,7 +32,7 @@ const SubscriptionPage = () => {
   const [searchParams] = useSearchParams();
   const isUpgrade = searchParams.get("upgrade") === "true";
   const { toast } = useToast();
-  const { starterPlans, growthPlans, proPlans } = useDbPlans();
+  const { starterPlans, proPlans } = useDbPlans();
   const [store, setStore] = useState<StoreData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFrozen, setIsFrozen] = useState(false);

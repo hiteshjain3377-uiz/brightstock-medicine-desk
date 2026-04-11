@@ -126,6 +126,11 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "unavailable": ["How to manage inventory?", "How to add a menu item?"],
   "category image": ["How to add item images?", "How to create categories?"],
   "clear chat": ["Show me today's orders", "How do I add a menu item?"],
+  "software": ["How to add software?", "How to delete software?", "How to set software URL?"],
+  "my software": ["How to add software?", "How to delete software?", "How to open software?"],
+  "add software": ["How to set software URL?", "How to delete software?"],
+  "delete software": ["How to add software?", "How to open software?"],
+  "remove software": ["How to add software?", "How to open software?"],
   "transaction": ["How to view analytics?", "How to check subscription?", "How to export transactions?"],
   "subscription history": ["Show my subscription status", "How to view transactions?"],
   "date filter": ["How to view analytics?", "How to view transactions?"],
@@ -466,8 +471,12 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
     answer: `**Category Images:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a category\n3. Upload an image or enter an image URL\n4. Click **Save**\n\nCategory images appear on the digital menu to help customers browse visually.\n\n💡 Use consistent, high-quality images across all categories for a professional look.`
   },
   {
-    keywords: ["clear chat", "reset chat", "delete messages", "new conversation"],
+   keywords: ["clear chat", "reset chat", "delete messages", "new conversation"],
     answer: `**Clearing Chat History:**\n\n• Click the **🗑️ trash icon** at the top of this chat\n• This clears all messages and starts fresh\n• Your store data is NOT affected — only chat history is cleared\n\n💡 Clear chat when switching topics for a cleaner experience!`
+  },
+  {
+    keywords: ["software", "my software", "add software", "delete software", "remove software", "software manager", "linked software", "software url", "open software", "launch software"],
+    answer: `**My Softwares (Software Manager):**\n\nThe **My Softwares** tab lets you manage and switch between different software products linked to your store.\n\n**Adding Software:**\n1. Go to **Settings → My Softwares** tab\n2. Click the **"+ Add Software"** button at the top\n3. A dialog will show all available softwares\n4. Click on any software to add it to your store\n5. It will appear on your My Softwares page\n\n**Setting a Custom URL:**\n1. On a software card, click **"Set URL"** or the ✏️ edit icon\n2. Enter the software's web address (e.g., https://your-app.lovable.app)\n3. Click the ✓ checkmark to save\n\n**Opening Software:**\n• Click **"Open"** on any software card with a URL configured\n• It opens in a new browser tab\n• The "Current" badge shows which software you're currently using\n\n**Deleting Software:**\n1. Find the software card you want to remove\n2. Click the 🗑️ **delete icon** (red trash icon) at the bottom\n3. The software is removed from your store\n4. You can re-add it anytime from the Add Software dialog\n\n**Enabling/Disabling:**\n• Use the **toggle switch** on each card to enable or disable a software without removing it\n• Disabled softwares won't appear in your active list\n\n💡 The current app (Restaurant POS) cannot be deleted or disabled — it's always active!\n\n💡 Use this feature to manage multiple business tools from one dashboard!`
   },
   {
     keywords: ["transaction", "transaction history", "all transactions", "subscription transaction", "payment history", "transaction tab"],

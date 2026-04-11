@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus } from "lucide-react";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2 } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -100,6 +100,20 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     toast({ title: "Software added" });
     setAddDialogOpen(false);
     fetchData();
+  };
+
+  const deleteSoftware = async (platformId: string) => {
+    const existing = getStoreSoftware(platformId);
+    if (existing) {
+      const { error } = await supabase
+        .from("store_softwares")
+        .delete()
+        .eq("id", existing.id);
+      if (!error) {
+        toast({ title: "Software removed" });
+        fetchData();
+      }
+    }
   };
 
   const saveUrl = async (platformId: string) => {
@@ -282,6 +296,11 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   <div className="flex items-center justify-between mt-3 pt-3 border-t">
                     <span className="text-xs text-muted-foreground">Enabled</span>
                     <div className="flex items-center gap-2">
+                      {!isCurrentApp && (
+                        <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:text-destructive" onClick={() => deleteSoftware(ps.id)}>
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      )}
                       {!isCurrentApp && hasUrl && (
                         <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
                           <Pencil className="w-3 h-3" />

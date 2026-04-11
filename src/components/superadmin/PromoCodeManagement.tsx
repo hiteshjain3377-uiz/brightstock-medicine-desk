@@ -178,7 +178,6 @@ const PromoCodeManagement = () => {
 
   const tierColor = (tier: string) => {
     if (tier === "starter") return "text-emerald-600";
-    if (tier === "growth") return "text-amber-600";
     return "text-purple-600";
   };
 
@@ -381,13 +380,13 @@ const PromoCodeManagement = () => {
 
                 {!allPlansSelected && (
                   <div className="space-y-2">
-                    {["starter", "growth", "pro"].map(tier => {
+                    {["starter", "pro"].map(tier => {
                       const tierPlans = plans.filter(p => p.plan_tier === tier);
                       if (tierPlans.length === 0) return null;
                       return (
                         <div key={tier}>
                           <p className={`text-xs font-semibold capitalize mb-1 ${tierColor(tier)}`}>
-                            {tier === "starter" ? "🟢" : tier === "growth" ? "🟠" : "🟣"} {tier}
+                            {tier === "starter" ? "🟢" : "🟣"} {tier}
                           </p>
                           <div className="grid gap-1.5 pl-4">
                             {tierPlans.map(plan => (

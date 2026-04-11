@@ -84,7 +84,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
   const getPlanLabel = (planType: string) => {
     if (planType.startsWith("pro_")) return `Pro — ${planType.replace("pro_", "")} Months`;
     if (planType.startsWith("starter_")) return `Starter — ${planType.replace("starter_", "")} Months`;
-    if (planType.startsWith("growth_")) return `Growth — ${planType.replace("growth_", "")} Months`;
+    if (planType.startsWith("growth_")) return `Starter — ${planType.replace("growth_", "")} Months`;
     if (planType === "12_months") return "Starter — 12 Months";
     if (planType === "6_months") return "Starter — 6 Months";
     if (planType === "3_months") return "Starter — 3 Months";

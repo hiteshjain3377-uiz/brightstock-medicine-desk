@@ -218,22 +218,6 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
                     </div>
                   ))}
                 </div>
-                {/* Growth Column */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-lg flex items-center gap-2">🟠 Growth <Badge className="bg-amber-500 text-white text-xs">Popular</Badge></h3>
-                  {growthPlans.map(plan => (
-                    <div key={plan.id} className={`p-3 rounded-lg border cursor-pointer hover:border-amber-500 transition-all ${plan.popular ? 'border-amber-500 ring-1 ring-amber-500/20' : 'border-border'}`} onClick={() => handleSelectPlan(plan)}>
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <div className="font-medium">{plan.duration} months</div>
-                          <div className="text-xs text-muted-foreground">₹{plan.perMonth}/mo</div>
-                        </div>
-                        <div className="text-lg font-bold">₹{plan.price.toLocaleString()}</div>
-                      </div>
-                      {plan.popular && <Badge variant="secondary" className="mt-1 bg-amber-500/20 text-amber-600 text-xs">Best Value</Badge>}
-                    </div>
-                  ))}
-                </div>
                 {/* Pro Column */}
                 <div className="space-y-3">
                   <h3 className="font-semibold text-lg flex items-center gap-2">🟣 Pro <Crown className="w-4 h-4 text-primary" /></h3>

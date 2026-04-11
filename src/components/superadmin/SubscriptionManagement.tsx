@@ -432,21 +432,6 @@ const SubscriptionManagement = () => {
                 ))}
               </div>
             </div>
-            {/* Growth */}
-            <div>
-              <h4 className="font-semibold mb-3">🟠 Growth</h4>
-              <div className="space-y-2">
-                {growthPlans.map(plan => (
-                  <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
-                    <div>
-                      <span className="font-medium">{plan.duration} months</span>
-                      <span className="text-xs text-muted-foreground ml-2">₹{plan.perMonth}/mo</span>
-                    </div>
-                    <span className="font-bold">₹{plan.price.toLocaleString()}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
             {/* Pro */}
             <div>
               <h4 className="font-semibold mb-3">🟣 Pro</h4>

@@ -44,7 +44,6 @@ interface AnalyticsData {
   totalRevenue: number;
   totalStores: number;
   starterPlanStores: number;
-  growthPlanStores: number;
   proPlanStores: number;
   monthlyRevenue: number;
   recentRevenue: Array<{ month: string; amount: number }>;
@@ -63,7 +62,6 @@ const SuperAdminAnalytics = () => {
     totalRevenue: 0,
     totalStores: 0,
     starterPlanStores: 0,
-    growthPlanStores: 0,
     proPlanStores: 0,
     monthlyRevenue: 0,
     recentRevenue: [],
@@ -158,13 +156,12 @@ const SuperAdminAnalytics = () => {
       const totalStores = stores.length || 0;
 
       const planCounts = subscriptions?.reduce((acc: any, sub) => {
-        const tier = sub.plan_type?.startsWith('pro_') ? 'pro' : sub.plan_type?.startsWith('growth_') ? 'growth' : 'starter';
+        const tier = sub.plan_type?.startsWith('pro_') ? 'pro' : 'starter';
         acc[tier] = (acc[tier] || 0) + 1;
         return acc;
       }, {}) || {};
 
       const starterPlanStores = planCounts.starter || 0;
-      const growthPlanStores = planCounts.growth || 0;
       const proPlanStores = planCounts.pro || 0;
 
       const currentDate = new Date();
@@ -189,7 +186,6 @@ const SuperAdminAnalytics = () => {
 
       const planDistribution = [
         { planType: 'Starter', count: starterPlanStores, revenue: subscriptions?.filter(sub => sub.plan_type?.startsWith('starter_')).reduce((sum, sub) => sum + (sub.amount || 0), 0) || 0 },
-        { planType: 'Growth', count: growthPlanStores, revenue: subscriptions?.filter(sub => sub.plan_type?.startsWith('growth_')).reduce((sum, sub) => sum + (sub.amount || 0), 0) || 0 },
         { planType: 'Pro', count: proPlanStores, revenue: subscriptions?.filter(sub => sub.plan_type?.startsWith('pro_')).reduce((sum, sub) => sum + (sub.amount || 0), 0) || 0 }
       ];
 
@@ -205,7 +201,7 @@ const SuperAdminAnalytics = () => {
       }
 
       setData({
-        totalRevenue, totalStores, starterPlanStores, growthPlanStores, proPlanStores,
+        totalRevenue, totalStores, starterPlanStores, proPlanStores,
         monthlyRevenue, recentRevenue, planDistribution, dailyNewStores: last30Days
       });
     } catch (error: any) {
@@ -218,7 +214,7 @@ const SuperAdminAnalytics = () => {
   const handleExportExcel = () => {
     exportSheetsToExcel(
       [
-        { name: "Overview", data: [{ "Total Revenue": data.totalRevenue, "Total Stores": data.totalStores, "Starter Plans": data.starterPlanStores, "Growth Plans": data.growthPlanStores, "Pro Plans": data.proPlanStores, "Monthly Revenue": data.monthlyRevenue }], cols: [{ wch: 18 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 16 }] },
+        { name: "Overview", data: [{ "Total Revenue": data.totalRevenue, "Total Stores": data.totalStores, "Starter Plans": data.starterPlanStores, "Pro Plans": data.proPlanStores, "Monthly Revenue": data.monthlyRevenue }], cols: [{ wch: 18 }, { wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 16 }] },
         { name: "Daily New Stores", data: data.dailyNewStores.map((item) => ({ Date: item.date, "New Stores": item.count })), cols: [{ wch: 14 }, { wch: 14 }] },
         { name: "Plan Distribution", data: data.planDistribution.map((plan) => ({ Plan: plan.planType, Subscriptions: plan.count, Revenue: plan.revenue })), cols: [{ wch: 14 }, { wch: 16 }, { wch: 14 }] },
         { name: "Revenue Trend", data: data.recentRevenue.map((item) => ({ Month: item.month, Revenue: item.amount })), cols: [{ wch: 16 }, { wch: 14 }] },
@@ -292,7 +288,7 @@ const SuperAdminAnalytics = () => {
         <KpiCard label="Hold" value={queryStats.hold} icon={CirclePause} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="bg-gradient-to-r from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900 border-emerald-200 dark:border-emerald-800">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-emerald-800 dark:text-emerald-200">Total Revenue</CardTitle>
@@ -323,17 +319,6 @@ const SuperAdminAnalytics = () => {
           <CardContent>
             <div className="text-2xl font-bold text-orange-900 dark:text-orange-100">{data.starterPlanStores}</div>
             <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">Stores on Starter plan</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-r from-teal-50 to-teal-100 dark:from-teal-950 dark:to-teal-900 border-teal-200 dark:border-teal-800">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-teal-800 dark:text-teal-200">Growth Plans</CardTitle>
-            <BarChart3 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-teal-900 dark:text-teal-100">{data.growthPlanStores}</div>
-            <p className="text-xs text-teal-600 dark:text-teal-400 mt-1">Stores on Growth plan</p>
           </CardContent>
         </Card>
 

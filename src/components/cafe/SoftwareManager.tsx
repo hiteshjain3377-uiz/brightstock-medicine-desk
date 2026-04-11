@@ -19,6 +19,7 @@ interface PlatformSoftware {
   default_url: string | null;
   is_active: boolean;
   display_order: number;
+  logo_url: string | null;
 }
 
 interface StoreSoftware {
@@ -115,6 +116,22 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     return Icon || LucideIcons.Box;
   };
 
+  const renderSoftwareIcon = (ps: PlatformSoftware, className?: string) => {
+    if (ps.logo_url) {
+      return (
+        <div className={cn("w-10 h-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden", className)}>
+          <img src={ps.logo_url} alt={ps.name} className="w-6 h-6 object-contain" />
+        </div>
+      );
+    }
+    const Icon = getIcon(ps.icon_name);
+    return (
+      <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", className)}>
+        <Icon className="w-5 h-5" />
+      </div>
+    );
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -149,7 +166,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Active Softwares</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {enabledSoftwares.map((ps) => {
-              const Icon = getIcon(ps.icon_name);
               const ss = getStoreSoftware(ps.id);
               const hasUrl = !!(ss?.custom_url || ps.default_url);
               const isCurrentApp = ps.name === "Restaurant POS";
@@ -169,12 +185,9 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   )}
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "w-10 h-10 rounded-lg flex items-center justify-center",
+                      {renderSoftwareIcon(ps, cn(
                         isCurrentApp ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                      )}>
-                        <Icon className="w-5 h-5" />
-                      </div>
+                      ))}
                       <div className="flex-1 min-w-0">
                         <CardTitle className="text-sm">{ps.name}</CardTitle>
                         <CardDescription className="text-xs line-clamp-1">{ps.description}</CardDescription>
@@ -248,14 +261,11 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Available Softwares</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {availableSoftwares.map((ps) => {
-              const Icon = getIcon(ps.icon_name);
               return (
                 <Card key={ps.id} className="opacity-75 hover:opacity-100 transition-opacity">
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
-                        <Icon className="w-5 h-5" />
-                      </div>
+                      {renderSoftwareIcon(ps, "bg-muted text-muted-foreground")}
                       <div className="flex-1 min-w-0">
                         <CardTitle className="text-sm">{ps.name}</CardTitle>
                         <CardDescription className="text-xs line-clamp-1">{ps.description}</CardDescription>

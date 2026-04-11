@@ -32,7 +32,6 @@ interface Subscription {
 }
 
 const getPlanDisplayName = (planType: string): string => {
-  const tier = getTierFromPlanType(planType);
   return tier === "pro" ? "Pro" : "Starter";
 };
 

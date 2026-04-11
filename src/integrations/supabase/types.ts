@@ -1522,8 +1522,6 @@ export type Database = {
       stores: {
         Row: {
           access_code: string
-          accounting_enabled: boolean | null
-          accounting_link_password: string | null
           address: string | null
           admin_face_data: string | null
           admin_password: string | null
@@ -1587,8 +1585,6 @@ export type Database = {
         }
         Insert: {
           access_code: string
-          accounting_enabled?: boolean | null
-          accounting_link_password?: string | null
           address?: string | null
           admin_face_data?: string | null
           admin_password?: string | null
@@ -1652,8 +1648,6 @@ export type Database = {
         }
         Update: {
           access_code?: string
-          accounting_enabled?: boolean | null
-          accounting_link_password?: string | null
           address?: string | null
           admin_face_data?: string | null
           admin_password?: string | null

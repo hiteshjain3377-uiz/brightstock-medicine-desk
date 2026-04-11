@@ -195,19 +195,19 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     className="flex flex-col items-center gap-3 p-5 rounded-2xl bg-white hover:shadow-lg hover:scale-[1.03] transition-all text-center group cursor-pointer"
                   >
                     {ps.logo_url ? (
-                      <div className="w-24 h-24 rounded-2xl bg-gray-50 shadow-sm flex items-center justify-center overflow-hidden">
+                      <div className="w-24 h-24 rounded-2xl bg-muted shadow-sm flex items-center justify-center overflow-hidden">
                         <img src={ps.logo_url} alt={ps.name} className="w-16 h-16 object-contain" />
                       </div>
                     ) : (
-                      <div className="w-24 h-24 rounded-2xl bg-gray-50 shadow-sm flex items-center justify-center">
-                        {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-12 h-12 text-gray-600" />; })()}
+                      <div className="w-24 h-24 rounded-2xl bg-muted shadow-sm flex items-center justify-center">
+                        {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-12 h-12 text-muted-foreground" />; })()}
                       </div>
                     )}
                     <div className="mt-1">
-                      <p className="text-sm font-bold lowercase text-gray-900">{ps.name}</p>
-                      <p className="text-xs text-gray-500 line-clamp-3 mt-1 leading-relaxed">{ps.description}</p>
+                      <p className="text-sm font-bold lowercase text-foreground">{ps.name}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-3 mt-1 leading-relaxed">{ps.description}</p>
                     </div>
-                    <span className="text-xs text-gray-700 font-semibold flex items-center gap-1 mt-auto pt-2">
+                    <span className="text-xs text-foreground font-semibold flex items-center gap-1 mt-auto pt-2">
                       Add it <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </button>

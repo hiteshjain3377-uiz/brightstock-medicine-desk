@@ -275,22 +275,6 @@ const SubscriptionPage = () => {
                             )}
                           </div>
                         </th>
-                        <th className="text-center p-5 w-[22%] border-l border-border">
-                          <div className="space-y-1.5">
-                            <span className="text-lg font-bold text-foreground">Growth</span>
-                            <div className="text-2xl font-extrabold text-amber-600">
-                              ₹{growthPlan?.price.toLocaleString()}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              ₹{growthPlan?.perMonth}/mo
-                            </div>
-                            {growthPlan?.savings && (
-                              <span className="inline-block bg-amber-100 text-amber-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                                Save ₹{growthPlan.savings.toLocaleString()}
-                              </span>
-                            )}
-                          </div>
-                        </th>
                         <th className="text-center p-5 bg-primary/10 w-[22%] border-l border-border">
                           <div className="space-y-1.5">
                             <span className="text-lg font-bold text-foreground">Pro</span>
@@ -317,9 +301,6 @@ const SubscriptionPage = () => {
                             {f.starter ? <Check className="w-5 h-5 text-green-500 mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/30 mx-auto" />}
                           </td>
                           <td className="p-3.5 text-center border-l border-border">
-                            {f.growth ? <Check className="w-5 h-5 text-amber-500 mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                          <td className="p-3.5 text-center border-l border-border">
                             {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/30 mx-auto" />}
                           </td>
                         </tr>
@@ -337,17 +318,6 @@ const SubscriptionPage = () => {
                             }}
                           >
                             Choose Starter
-                          </Button>
-                        </td>
-                        <td className="p-5 text-center border-l border-border">
-                          <Button
-                            variant="outline"
-                            className="w-full rounded-full border-amber-500 text-amber-600 hover:bg-amber-50"
-                            onClick={() => {
-                              if (growthPlan) navigate(`/checkout/subscription?plan=${growthPlan.id}`);
-                            }}
-                          >
-                            Choose Growth
                           </Button>
                         </td>
                         <td className="p-5 text-center border-l border-border">

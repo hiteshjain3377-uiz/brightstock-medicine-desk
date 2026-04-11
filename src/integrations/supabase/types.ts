@@ -1107,6 +1107,42 @@ export type Database = {
           },
         ]
       }
+      platform_softwares: {
+        Row: {
+          created_at: string
+          default_url: string | null
+          description: string | null
+          display_order: number
+          icon_name: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          default_url?: string | null
+          description?: string | null
+          display_order?: number
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          default_url?: string | null
+          description?: string | null
+          display_order?: number
+          icon_name?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       promo_codes: {
         Row: {
           code: string
@@ -1382,6 +1418,51 @@ export type Database = {
           {
             foreignKeyName: "store_registration_requests_created_store_id_fkey"
             columns: ["created_store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_softwares: {
+        Row: {
+          created_at: string
+          custom_url: string | null
+          id: string
+          is_active: boolean
+          platform_software_id: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_url?: string | null
+          id?: string
+          is_active?: boolean
+          platform_software_id: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_url?: string | null
+          id?: string
+          is_active?: boolean
+          platform_software_id?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_softwares_platform_software_id_fkey"
+            columns: ["platform_software_id"]
+            isOneToOne: false
+            referencedRelation: "platform_softwares"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_softwares_store_id_fkey"
+            columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]

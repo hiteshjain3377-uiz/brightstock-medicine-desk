@@ -46,7 +46,6 @@ const SubscriptionPage = () => {
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
 
   const starterPlan = starterPlans.find(p => p.duration === selectedDuration);
-  const growthPlan = growthPlans.find(p => p.duration === selectedDuration);
   const proPlan = proPlans.find(p => p.duration === selectedDuration);
 
   useEffect(() => {
@@ -174,9 +173,8 @@ const SubscriptionPage = () => {
 
   // All features combined for the comparison table
   const allFeatures = [
-    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, growth: true, pro: true })),
-    ...GROWTH_FEATURES.map(f => ({ name: f, starter: false, growth: true, pro: true })),
-    ...PRO_FEATURES.map(f => ({ name: f, starter: false, growth: false, pro: true })),
+    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, pro: true })),
+    ...PRO_FEATURES.map(f => ({ name: f, starter: false, pro: true })),
   ];
 
   return (

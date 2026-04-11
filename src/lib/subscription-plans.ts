@@ -68,7 +68,7 @@ export const GROWTH_FEATURES = [
   "Easy GST Calculation & Summary",
   "P&L Report Export",
   "Vendor & Receipt Management",
-  "Financial Accounting",
+  
 ];
 
 // Features added in Pro tier (on top of Growth)
@@ -150,7 +150,6 @@ export const GROWTH_ONLY_TABS = [
   "tables",
   "reservations",
   "expenses",
-  "accounting",
 ];
 
 // Sidebar nav items that require Pro tier

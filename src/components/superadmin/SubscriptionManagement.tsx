@@ -87,7 +87,7 @@ const SUBSCRIPTION_PLANS = [
 
 const SubscriptionManagement = () => {
   const { toast } = useToast();
-  const { starterPlans, growthPlans, proPlans, allPlans } = useDbPlans();
+  const { starterPlans, proPlans, allPlans } = useDbPlans();
   const [subscriptions, setSubscriptions] = useState<StoreSubscription[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -516,7 +516,7 @@ const SubscriptionManagement = () => {
                         )}
                         {tier && (
                           <Badge variant="outline" className="text-[10px]">
-                            {tier === "starter" ? "🟢" : tier === "growth" ? "🟠" : "🟣"} {tier}
+                            {tier === "starter" ? "🟢" : "🟣"} {tier}
                           </Badge>
                         )}
                       </div>

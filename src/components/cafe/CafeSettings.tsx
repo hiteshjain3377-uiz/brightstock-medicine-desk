@@ -1085,7 +1085,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       )}
 
       <Tabs defaultValue="general" className="w-full">
-        <TabsList className="grid w-full grid-cols-6 mb-6">
+        <TabsList className="grid w-full grid-cols-5 mb-6">
           <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm">
             <Settings2 className="w-3.5 h-3.5 hidden sm:inline" />
             General

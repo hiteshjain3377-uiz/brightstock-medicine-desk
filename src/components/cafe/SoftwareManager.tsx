@@ -226,33 +226,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
             const displayName = ss.custom_name || ps.name;
             const hasUrl = !!(ss.custom_url || ps.default_url);
             const isCurrentApp = ps.name === "Restaurant POS" && !ss.custom_name;
-            const cardThemes = [
-              {
-                card: "border-[hsl(356_88%_88%)] bg-[linear-gradient(180deg,hsl(0_0%_100%),hsl(355_100%_97%))]",
-                icon: "bg-[hsl(355_81%_56%)] text-white",
-                action: "bg-[hsl(355_81%_46%)] text-white hover:bg-[hsl(355_81%_42%)]",
-                link: "text-[hsl(355_81%_46%)]",
-              },
-              {
-                card: "border-[hsl(45_100%_82%)] bg-[linear-gradient(180deg,hsl(48_100%_98%),hsl(48_100%_95%))]",
-                icon: "bg-[hsl(45_100%_62%)] text-[hsl(222_47%_21%)]",
-                action: "bg-[hsl(45_100%_62%)] text-[hsl(222_47%_21%)] hover:bg-[hsl(45_100%_58%)]",
-                link: "text-[hsl(16_90%_55%)]",
-              },
-              {
-                card: "border-[hsl(264_100%_87%)] bg-[linear-gradient(180deg,hsl(258_100%_97%),hsl(258_100%_95%))]",
-                icon: "bg-[linear-gradient(180deg,hsl(282_82%_59%),hsl(258_62%_47%))] text-white",
-                action: "bg-[hsl(258_62%_47%)] text-white hover:bg-[hsl(258_62%_43%)]",
-                link: "text-[hsl(355_81%_46%)]",
-              },
-              {
-                card: "border-[hsl(347_100%_90%)] bg-[linear-gradient(180deg,hsl(0_0%_100%),hsl(350_100%_97%))]",
-                icon: "bg-[hsl(355_81%_56%)] text-white",
-                action: "bg-[hsl(355_81%_46%)] text-white hover:bg-[hsl(355_81%_42%)]",
-                link: "text-[hsl(355_81%_46%)]",
-              },
-            ];
-            const theme = cardThemes[index % cardThemes.length];
 
             return (
               <Card

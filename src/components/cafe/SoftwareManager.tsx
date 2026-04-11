@@ -181,36 +181,52 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               <Plus className="w-4 h-4" /> Add Software
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add Software</DialogTitle>
               <DialogDescription>Select a software to add to your store. You can add the same software multiple times and rename each one.</DialogDescription>
             </DialogHeader>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
-              {platformSoftwares.map((ps) => (
-                <button
-                  key={ps.id}
-                  onClick={() => addSoftware(ps.id)}
-                  className="flex flex-col items-center gap-3 p-5 rounded-2xl border bg-gradient-to-b from-muted/60 to-background hover:shadow-lg hover:scale-[1.02] transition-all text-center group"
-                >
-                  {ps.logo_url ? (
-                    <div className="w-20 h-20 rounded-2xl bg-card shadow-md flex items-center justify-center overflow-hidden border">
-                      <img src={ps.logo_url} alt={ps.name} className="w-14 h-14 object-contain" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 pt-4">
+              {platformSoftwares.map((ps) => {
+                const pastelColors = [
+                  'from-red-100 to-red-50 border-red-200',
+                  'from-amber-100 to-yellow-50 border-amber-200',
+                  'from-purple-100 to-violet-50 border-purple-200',
+                  'from-pink-100 to-rose-50 border-pink-200',
+                  'from-blue-100 to-sky-50 border-blue-200',
+                  'from-green-100 to-emerald-50 border-green-200',
+                  'from-orange-100 to-amber-50 border-orange-200',
+                  'from-teal-100 to-cyan-50 border-teal-200',
+                ];
+                const colorClass = pastelColors[platformSoftwares.indexOf(ps) % pastelColors.length];
+                return (
+                  <button
+                    key={ps.id}
+                    onClick={() => addSoftware(ps.id)}
+                    className={cn(
+                      "flex flex-col items-center gap-3 p-5 rounded-2xl border bg-gradient-to-b hover:shadow-xl hover:scale-[1.03] transition-all text-center group cursor-pointer",
+                      colorClass
+                    )}
+                  >
+                    {ps.logo_url ? (
+                      <div className="w-24 h-24 rounded-2xl bg-card shadow-lg flex items-center justify-center overflow-hidden border">
+                        <img src={ps.logo_url} alt={ps.name} className="w-16 h-16 object-contain" />
+                      </div>
+                    ) : (
+                      <div className="w-24 h-24 rounded-2xl bg-primary/10 shadow-lg flex items-center justify-center border">
+                        {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-12 h-12 text-primary" />; })()}
+                      </div>
+                    )}
+                    <div className="mt-1">
+                      <p className="text-sm font-bold lowercase">{ps.name}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-3 mt-1 leading-relaxed">{ps.description}</p>
                     </div>
-                  ) : (
-                    <div className="w-20 h-20 rounded-2xl bg-primary/10 shadow-md flex items-center justify-center border">
-                      {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-10 h-10 text-primary" />; })()}
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-sm font-semibold">{ps.name}</p>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{ps.description}</p>
-                  </div>
-                  <span className="text-xs text-primary font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    Add <ArrowRight className="w-3 h-3" />
-                  </span>
-                </button>
-              ))}
+                    <span className="text-xs text-primary font-semibold flex items-center gap-1 mt-auto pt-2">
+                      Add it <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </DialogContent>
         </Dialog>

@@ -36,7 +36,6 @@ interface CafeSettingsProps {
   onKitchenSettingChange?: (enabled: boolean) => void;
   onCustomerSettingChange?: (enabled: boolean) => void;
   onCashCountersSettingChange?: (enabled: boolean) => void;
-  onAccountingSettingChange?: (enabled: boolean) => void;
 }
 
 interface StoreSettings {
@@ -71,14 +70,12 @@ interface StoreSettings {
   inventory_link_password: string;
   orders_link_password: string;
   kitchen_link_password: string;
-  accounting_link_password: string;
   reservation_link_password: string;
   menu_primary_color: string;
   menu_bg_color: string;
   menu_logo_url: string;
   menu_theme: string;
   menu_colors_swapped: boolean;
-  accounting_enabled: boolean;
   default_bill_format: string;
 }
 
@@ -194,7 +191,7 @@ const SharedLinkBlock = ({ icon, label, passwordField, password, onChange, linkP
   );
 };
 
-export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, onCustomerSettingChange, onCashCountersSettingChange, onAccountingSettingChange }: CafeSettingsProps) => {
+export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, onCustomerSettingChange, onCashCountersSettingChange }: CafeSettingsProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
@@ -264,14 +261,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     inventory_link_password: "",
     orders_link_password: "",
     kitchen_link_password: "",
-    accounting_link_password: "",
     reservation_link_password: "",
     menu_primary_color: "#c12534",
     menu_bg_color: "#001635",
     menu_logo_url: "",
     menu_theme: "default",
     menu_colors_swapped: false,
-    accounting_enabled: false,
     default_bill_format: "thermal58",
   });
 
@@ -289,7 +284,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, accounting_link_password, reservation_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, accounting_enabled, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -328,14 +323,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           inventory_link_password: (data as any).inventory_link_password || "",
           orders_link_password: (data as any).orders_link_password || "",
           kitchen_link_password: (data as any).kitchen_link_password || "",
-          accounting_link_password: (data as any).accounting_link_password || "",
           reservation_link_password: (data as any).reservation_link_password || "",
           menu_primary_color: (data as any).menu_primary_color || "#c12534",
           menu_bg_color: (data as any).menu_bg_color || "#001635",
           menu_logo_url: (data as any).menu_logo_url || "",
           menu_theme: (data as any).menu_theme || "default",
           menu_colors_swapped: (data as any).menu_colors_swapped || false,
-          accounting_enabled: (data as any).accounting_enabled || false,
           default_bill_format: (data as any).default_bill_format || "thermal58",
         });
         if ((data as any).slug) setStoreSlug((data as any).slug);
@@ -419,14 +412,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           inventory_link_password: settings.inventory_link_password || null,
           orders_link_password: settings.orders_link_password || null,
           kitchen_link_password: settings.kitchen_link_password || null,
-          accounting_link_password: settings.accounting_link_password || null,
           reservation_link_password: settings.reservation_link_password || null,
           menu_primary_color: settings.menu_primary_color || null,
           menu_bg_color: settings.menu_bg_color || null,
           menu_logo_url: settings.menu_logo_url || null,
           menu_theme: settings.menu_theme || "default",
           menu_colors_swapped: settings.menu_colors_swapped,
-          accounting_enabled: settings.accounting_enabled,
           default_bill_format: settings.default_bill_format || "thermal58",
         } as any)
         .eq("id", storeId);
@@ -2104,43 +2095,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Financial Accounting Settings */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BookOpen className="w-5 h-5" />
-              Financial Accounting
-            </CardTitle>
-            <CardDescription>Enable or disable the Financial Accounting module for trade & statutory reports</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium">Enable Accounting</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, an Accounting tab will appear in the navigation with Day Book, Ledger, Trial Balance, Balance Sheet, and Tally Integration reports.
-                </p>
-              </div>
-              <Switch
-                checked={settings.accounting_enabled}
-                onCheckedChange={(checked) => {
-                  if (!isPro && checked) {
-                    showProFeatureDialog("Financial Accounting");
-                    return;
-                  }
-                  handleChange("accounting_enabled", checked);
-                  onAccountingSettingChange?.(checked);
-                }}
-              />
-            </div>
-            {settings.accounting_enabled && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Financial Accounting is active. The Accounting tab will appear in the sidebar after saving.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Customer Billing & WhatsApp */}
         <Card className="md:col-span-2">
@@ -2274,35 +2228,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <ChefHat className="w-4 h-4" />
                   <span>Kitchen Display Link — Enable the Kitchen Display System in Modules tab to configure this link.</span>
-                </div>
-              </div>
-            )}
-            {settings.accounting_enabled ? (
-              <>
-                <SharedLinkBlock
-                  icon={<BookOpen className="w-4 h-4 text-primary" />}
-                  label="Expenses Link (Daily + Fixed)"
-                  passwordField="accounting_link_password"
-                  password={settings.accounting_link_password}
-                  onChange={handleChange}
-                  linkPath={`/shared/accounting/${storeId}?tab=expenses`}
-                  toast={toast}
-                />
-                <SharedLinkBlock
-                  icon={<BookOpen className="w-4 h-4 text-primary" />}
-                  label="Reports Link (Day Book + GST Return)"
-                  passwordField="accounting_link_password"
-                  password={settings.accounting_link_password}
-                  onChange={handleChange}
-                  linkPath={`/shared/accounting/${storeId}?tab=reports`}
-                  toast={toast}
-                />
-              </>
-            ) : (
-              <div className="p-4 rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <BookOpen className="w-4 h-4" />
-                  <span>Accounting Links — Enable Accounting in Modules tab to configure these links.</span>
                 </div>
               </div>
             )}

@@ -1,0 +1,1 @@
+ALTER TABLE public.platform_softwares ADD COLUMN logo_url text DEFAULT NULL;

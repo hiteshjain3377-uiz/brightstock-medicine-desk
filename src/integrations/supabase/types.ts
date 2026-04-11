@@ -1116,6 +1116,7 @@ export type Database = {
           icon_name: string
           id: string
           is_active: boolean
+          logo_url: string | null
           name: string
           updated_at: string
         }
@@ -1127,6 +1128,7 @@ export type Database = {
           icon_name?: string
           id?: string
           is_active?: boolean
+          logo_url?: string | null
           name: string
           updated_at?: string
         }
@@ -1138,6 +1140,7 @@ export type Database = {
           icon_name?: string
           id?: string
           is_active?: boolean
+          logo_url?: string | null
           name?: string
           updated_at?: string
         }

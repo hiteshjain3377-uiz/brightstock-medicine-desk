@@ -260,16 +260,6 @@ export const ManualPlatformOrder = ({
     }
   };
 
-  const getPlatformColor = (p: string) => {
-    switch (p) {
-      case "zomato":
-        return "bg-red-500/20 text-red-500 border-red-500/30";
-      case "swiggy":
-        return "bg-orange-500/20 text-orange-500 border-orange-500/30";
-      default:
-        return "bg-blue-500/20 text-blue-500 border-blue-500/30";
-    }
-  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

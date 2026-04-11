@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, GripVertical, ExternalLink, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,7 @@ interface PlatformSoftware {
   default_url: string | null;
   is_active: boolean;
   display_order: number;
+  logo_url: string | null;
 }
 
 const ICON_OPTIONS = [
@@ -42,6 +43,10 @@ const PlatformSoftwareManager = () => {
   const [formDescription, setFormDescription] = useState("");
   const [formIcon, setFormIcon] = useState("Box");
   const [formUrl, setFormUrl] = useState("");
+  const [formLogoUrl, setFormLogoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [useCustomLogo, setUseCustomLogo] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { fetchSoftwares(); }, []);
 
@@ -60,6 +65,8 @@ const PlatformSoftwareManager = () => {
     setFormDescription("");
     setFormIcon("Box");
     setFormUrl("");
+    setFormLogoUrl(null);
+    setUseCustomLogo(false);
     setDialogOpen(true);
   };
 
@@ -69,7 +76,45 @@ const PlatformSoftwareManager = () => {
     setFormDescription(sw.description || "");
     setFormIcon(sw.icon_name);
     setFormUrl(sw.default_url || "");
+    setFormLogoUrl(sw.logo_url || null);
+    setUseCustomLogo(!!sw.logo_url);
     setDialogOpen(true);
+  };
+
+  const handleUploadLogo = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Invalid file", description: "Please upload an image file.", variant: "destructive" });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Max 2MB allowed.", variant: "destructive" });
+      return;
+    }
+
+    setUploading(true);
+    const ext = file.name.split(".").pop() || "png";
+    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+    const { error } = await supabase.storage
+      .from("software-logos")
+      .upload(fileName, file, { contentType: file.type });
+
+    if (error) {
+      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+      setUploading(false);
+      return;
+    }
+
+    const { data: urlData } = supabase.storage.from("software-logos").getPublicUrl(fileName);
+    setFormLogoUrl(urlData.publicUrl);
+    setUseCustomLogo(true);
+    setUploading(false);
+    toast({ title: "Logo uploaded" });
+  };
+
+  const removeLogo = () => {
+    setFormLogoUrl(null);
+    setUseCustomLogo(false);
   };
 
   const handleSave = async () => {
@@ -83,12 +128,13 @@ const PlatformSoftwareManager = () => {
       description: formDescription.trim() || null,
       icon_name: formIcon,
       default_url: formUrl.trim() || null,
+      logo_url: useCustomLogo ? formLogoUrl : null,
     };
 
     if (editing) {
       const { error } = await supabase
         .from("platform_softwares")
-        .update({ ...payload, updated_at: new Date().toISOString() })
+        .update({ ...payload, updated_at: new Date().toISOString() } as any)
         .eq("id", editing.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); }
       else { toast({ title: "Software updated" }); }
@@ -96,7 +142,7 @@ const PlatformSoftwareManager = () => {
       const maxOrder = softwares.length > 0 ? Math.max(...softwares.map(s => s.display_order)) + 1 : 0;
       const { error } = await supabase
         .from("platform_softwares")
-        .insert({ ...payload, display_order: maxOrder, is_active: true });
+        .insert({ ...payload, display_order: maxOrder, is_active: true } as any);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); }
       else { toast({ title: "Software added" }); }
     }
@@ -129,6 +175,26 @@ const PlatformSoftwareManager = () => {
     return Icon || LucideIcons.Box;
   };
 
+  const renderSoftwareIcon = (sw: PlatformSoftware, size: "sm" | "md" = "md") => {
+    const dim = size === "sm" ? "w-8 h-8" : "w-10 h-10";
+    const imgDim = size === "sm" ? "w-5 h-5" : "w-6 h-6";
+    const iconDim = size === "sm" ? "w-4 h-4" : "w-5 h-5";
+
+    if (sw.logo_url) {
+      return (
+        <div className={cn(dim, "rounded-lg bg-muted flex items-center justify-center overflow-hidden")}>
+          <img src={sw.logo_url} alt={sw.name} className={cn(imgDim, "object-contain")} />
+        </div>
+      );
+    }
+    const Icon = getIcon(sw.icon_name);
+    return (
+      <div className={cn(dim, "rounded-lg bg-primary/10 flex items-center justify-center text-primary")}>
+        <Icon className={iconDim} />
+      </div>
+    );
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -159,55 +225,50 @@ const PlatformSoftwareManager = () => {
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {softwares.map((sw) => {
-            const Icon = getIcon(sw.icon_name);
-            return (
-              <Card key={sw.id} className={cn("relative transition-all", !sw.is_active && "opacity-50")}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <CardTitle className="text-sm flex items-center gap-2">
-                        {sw.name}
-                        {!sw.is_active && <Badge variant="secondary" className="text-[10px]">Disabled</Badge>}
-                      </CardTitle>
-                      <CardDescription className="text-xs line-clamp-1">{sw.description || "No description"}</CardDescription>
-                    </div>
+          {softwares.map((sw) => (
+            <Card key={sw.id} className={cn("relative transition-all", !sw.is_active && "opacity-50")}>
+              <CardHeader className="pb-3">
+                <div className="flex items-center gap-3">
+                  {renderSoftwareIcon(sw)}
+                  <div className="flex-1 min-w-0">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      {sw.name}
+                      {!sw.is_active && <Badge variant="secondary" className="text-[10px]">Disabled</Badge>}
+                    </CardTitle>
+                    <CardDescription className="text-xs line-clamp-1">{sw.description || "No description"}</CardDescription>
                   </div>
-                </CardHeader>
-                <CardContent className="pt-0 space-y-3">
-                  {sw.default_url && (
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{sw.default_url}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between pt-2 border-t">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">Active</span>
-                      <Switch checked={sw.is_active} onCheckedChange={() => toggleActive(sw)} />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(sw)}>
-                        <Pencil className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => setDeleteConfirm(sw)}>
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-3">
+                {sw.default_url && (
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{sw.default_url}</span>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                )}
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Active</span>
+                    <Switch checked={sw.is_active} onCheckedChange={() => toggleActive(sw)} />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(sw)}>
+                      <Pencil className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => setDeleteConfirm(sw)}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
 
       {/* Add/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? "Edit Software" : "Add Software"}</DialogTitle>
           </DialogHeader>
@@ -224,29 +285,86 @@ const PlatformSoftwareManager = () => {
               <Label>Default URL</Label>
               <Input value={formUrl} onChange={(e) => setFormUrl(e.target.value)} placeholder="https://your-software.lovable.app" />
             </div>
+
+            {/* Logo Upload */}
             <div className="space-y-2">
-              <Label>Icon</Label>
-              <div className="grid grid-cols-5 gap-2">
-                {ICON_OPTIONS.map((name) => {
-                  const Ic = getIcon(name);
-                  return (
-                    <button
-                      key={name}
-                      onClick={() => setFormIcon(name)}
-                      className={cn(
-                        "flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition-colors",
-                        formIcon === name
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border hover:bg-muted text-muted-foreground"
-                      )}
-                    >
-                      <Ic className="w-4 h-4" />
-                      <span className="truncate w-full text-center text-[9px]">{name}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <Label>Custom Logo</Label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleUploadLogo(f);
+                  e.target.value = "";
+                }}
+              />
+              {formLogoUrl ? (
+                <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                  <img src={formLogoUrl} alt="Logo" className="w-12 h-12 object-contain rounded-md border" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-muted-foreground truncate">Custom logo uploaded</p>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => fileInputRef.current?.click()}>
+                      Change
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive" onClick={removeLogo}>
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full gap-2 h-16 border-dashed"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                >
+                  {uploading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <>
+                      <Upload className="w-4 h-4" />
+                      <span className="text-sm">Upload Logo (max 2MB)</span>
+                    </>
+                  )}
+                </Button>
+              )}
+              {!useCustomLogo && (
+                <p className="text-[11px] text-muted-foreground">
+                  No logo? A Lucide icon will be used as fallback.
+                </p>
+              )}
             </div>
+
+            {/* Icon Picker (fallback) */}
+            {!useCustomLogo && (
+              <div className="space-y-2">
+                <Label>Fallback Icon</Label>
+                <div className="grid grid-cols-5 gap-2">
+                  {ICON_OPTIONS.map((name) => {
+                    const Ic = getIcon(name);
+                    return (
+                      <button
+                        key={name}
+                        onClick={() => setFormIcon(name)}
+                        className={cn(
+                          "flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition-colors",
+                          formIcon === name
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border hover:bg-muted text-muted-foreground"
+                        )}
+                      >
+                        <Ic className="w-4 h-4" />
+                        <span className="truncate w-full text-center text-[9px]">{name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>

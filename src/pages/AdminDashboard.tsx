@@ -21,7 +21,6 @@ import { CafeAnalytics } from "@/components/cafe/CafeAnalytics";
 import { CashRegisterReport } from "@/components/cafe/CashRegisterReport";
 import QRCodeManager from "@/components/cafe/QRCodeManager";
 import { CafeSettings } from "@/components/cafe/CafeSettings";
-import { FinancialAccounting } from "@/components/cafe/FinancialAccounting";
 import { ExpenseManagement } from "@/components/cafe/ExpenseManagement";
 
 import { KitchenDisplay } from "@/components/cafe/KitchenDisplay";
@@ -55,7 +54,6 @@ const AdminDashboard = () => {
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
-  const [accountingEnabled, setAccountingEnabled] = useState(false);
 
   const { isPro, isGrowthOrAbove, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
 
@@ -73,8 +71,6 @@ const AdminDashboard = () => {
     ...(customerDetailsEnabled ? [{ id: "customers", label: "Customers", icon: Users }] : []),
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    ...(accountingEnabled ? [{ id: "expenses", label: "Expenses", icon: Wallet }] : []),
-    ...(accountingEnabled ? [{ id: "accounting", label: "Accounting", icon: BookOpen }] : []),
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
@@ -96,7 +92,7 @@ const AdminDashboard = () => {
         // Fetch full store data including created_at and status
         const { data: fullStore } = await supabase
           .from("stores")
-          .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled, accounting_enabled")
+          .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
           .single();
         
@@ -116,7 +112,6 @@ const AdminDashboard = () => {
           setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
-          setAccountingEnabled((fullStore as any).accounting_enabled || false);
         } else {
           // Store not found
           localStorage.removeItem("currentStore");
@@ -263,8 +258,6 @@ const AdminDashboard = () => {
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register", "history"]} isPro={isPro} />;
       case "expenses":
         return <ExpenseManagement storeId={storeData.id} />;
-      case "accounting":
-        return <FinancialAccounting storeId={storeData.id} visibleTabs={["daybook", "pnl", "gst-return"]} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "qrcodes":
@@ -274,7 +267,7 @@ const AdminDashboard = () => {
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":
-        return <CafeSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onKitchenSettingChange={setKitchenDisplayEnabled} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} onAccountingSettingChange={setAccountingEnabled} />;
+        return <CafeSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onKitchenSettingChange={setKitchenDisplayEnabled} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} />;
       default:
         return <CafeDashboard storeId={storeData.id} />;
     }

@@ -1,5 +1,5 @@
 import menufyLogo from "@/assets/menufy-logo.png";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
@@ -7,7 +7,7 @@ import StackingCards from "@/components/ui/stacking-card";
 import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
-import { Check, Minus, Shield } from "lucide-react";
+import { Check, Minus, Shield, ChevronDown, ChevronUp, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,8 @@ const Index = () => {
   const navigate = useNavigate();
   const { starterPlans, proPlans } = useDbPlans();
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
+  const [showAllFeatures, setShowAllFeatures] = useState(false);
+  const INITIAL_FEATURES_COUNT = 8;
 
   const starterPlan = starterPlans.find(p => p.duration === selectedDuration);
   const proPlan = proPlans.find(p => p.duration === selectedDuration);
@@ -76,7 +78,7 @@ const Index = () => {
 
           {/* Subscription Plans Section */}
           <section className="py-16 md:py-24">
-            <div className="container mx-auto px-4 max-w-5xl">
+            <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
               <div className="text-center mb-4">
                 <Badge variant="outline" className="mb-4 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">
                   Pricing
@@ -111,19 +113,17 @@ const Index = () => {
                 ))}
               </div>
 
-              {/* Comparison Table - Reference Style */}
+              {/* Comparison Table - Full Width */}
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
                   <thead>
                     <tr>
-                      {/* Key Features Header */}
                       <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-card">
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
                           <p className="text-xs text-muted-foreground mt-1 font-normal">Here are the key features that highlight our two plans:</p>
                         </div>
                       </th>
-                      {/* Starter Header */}
                       <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
@@ -144,7 +144,6 @@ const Index = () => {
                           </Button>
                         </div>
                       </th>
-                      {/* Pro Header */}
                       <th className="text-left p-5 w-[32%] border-2 border-primary rounded-t-xl bg-primary/5">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
@@ -170,22 +169,38 @@ const Index = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {allFeatures.map((f, i) => (
-                      <tr key={f.name}>
-                        <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${i === allFeatures.length - 1 ? "border-b rounded-b-xl" : ""} bg-card`}>
-                          {f.name}
-                        </td>
-                        <td className={`p-4 text-center border-x border-border ${i === allFeatures.length - 1 ? "border-b rounded-b-xl" : ""} bg-card`}>
-                          {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/20 mx-auto" />}
-                        </td>
-                        <td className={`p-4 text-center border-x border-primary/30 ${i === allFeatures.length - 1 ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
-                          {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/20 mx-auto" />}
-                        </td>
-                      </tr>
-                    ))}
+                    {(showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT)).map((f, i) => {
+                      const visibleFeatures = showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT);
+                      const isLast = i === visibleFeatures.length - 1 && showAllFeatures;
+                      return (
+                        <tr key={f.name}>
+                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.name}
+                          </td>
+                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                          <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
+                            {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
+
+              {/* Show More / Show Less Button */}
+              <button
+                onClick={() => setShowAllFeatures(!showAllFeatures)}
+                className="w-full mt-4 py-3 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-colors flex items-center justify-center gap-2"
+              >
+                {showAllFeatures ? (
+                  <>Show Less <ChevronUp className="w-4 h-4" /></>
+                ) : (
+                  <>Show More <ChevronDown className="w-4 h-4" /></>
+                )}
+              </button>
 
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6">
                 <Shield className="w-4 h-4" />

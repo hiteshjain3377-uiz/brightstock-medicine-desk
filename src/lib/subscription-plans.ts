@@ -1,6 +1,6 @@
 // Centralized subscription plan definitions for 3-tier model
 
-export type PlanTier = "starter" | "growth" | "pro";
+export type PlanTier = "starter" | "pro";
 
 export interface SubscriptionPlan {
   id: string;       // plan_key matching DB

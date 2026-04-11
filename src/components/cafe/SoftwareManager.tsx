@@ -19,6 +19,7 @@ interface PlatformSoftware {
   default_url: string | null;
   is_active: boolean;
   display_order: number;
+  logo_url: string | null;
 }
 
 interface StoreSoftware {
@@ -113,6 +114,22 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const getIcon = (iconName: string) => {
     const Icon = (LucideIcons as any)[iconName];
     return Icon || LucideIcons.Box;
+  };
+
+  const renderSoftwareIcon = (ps: PlatformSoftware, className?: string) => {
+    if (ps.logo_url) {
+      return (
+        <div className={cn("w-10 h-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden", className)}>
+          <img src={ps.logo_url} alt={ps.name} className="w-6 h-6 object-contain" />
+        </div>
+      );
+    }
+    const Icon = getIcon(ps.icon_name);
+    return (
+      <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", className)}>
+        <Icon className="w-5 h-5" />
+      </div>
+    );
   };
 
   if (loading) {

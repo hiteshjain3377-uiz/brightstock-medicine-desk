@@ -1266,7 +1266,7 @@ export const guideSections: GuideSection[] = [
           "Kitchen Display (KDS) — Real-time order display for kitchen staff.",
           "CRM + Loyalty Programs — Customer profiles, VIP tagging, and loyalty points.",
           "Expense Tracking & Categories — Log all business expenses with receipts.",
-          "Financial Accounting — Daybook, P&L, and GST return reports.",
+          
           "Multiple Cash Counters — Run multiple billing points simultaneously.",
           "Counter Analytics — Performance tracking per counter.",
           "Multiple Digital Menu Themes — 6 beautiful themes to choose from.",

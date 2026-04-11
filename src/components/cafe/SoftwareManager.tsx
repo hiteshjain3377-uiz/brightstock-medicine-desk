@@ -296,6 +296,11 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   <div className="flex items-center justify-between mt-3 pt-3 border-t">
                     <span className="text-xs text-muted-foreground">Enabled</span>
                     <div className="flex items-center gap-2">
+                      {!isCurrentApp && (
+                        <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive hover:text-destructive" onClick={() => deleteSoftware(ps.id)}>
+                          <Trash2 className="w-3 h-3" />
+                        </Button>
+                      )}
                       {!isCurrentApp && hasUrl && (
                         <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => { setEditingUrl(ps.id); setUrlInput(ss?.custom_url || ""); }}>
                           <Pencil className="w-3 h-3" />

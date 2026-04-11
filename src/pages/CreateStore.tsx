@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { STARTER_FEATURES, GROWTH_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 
@@ -90,7 +90,7 @@ const CreateStore = () => {
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [appliedPromoId, setAppliedPromoId] = useState<string | null>(null);
 
-  const { starterPlans, growthPlans, proPlans, getPlanById } = useDbPlans();
+  const { starterPlans, proPlans, getPlanById } = useDbPlans();
   const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
   const isFreeTrial = selectedPlan?.id === "starter_3";
   const planPrice = isFreeTrial ? 0 : (selectedPlan?.price || 0);
@@ -588,42 +588,6 @@ const CreateStore = () => {
                     </div>
                   </div>
 
-                  {/* Growth Plans */}
-                  <div>
-                    <p className="text-xs font-semibold text-primary-foreground/60 uppercase tracking-wider mb-2">Growth Plans</p>
-                    <div className="grid gap-2">
-                      {growthPlans.map((plan) => (
-                        <button
-                          key={plan.id}
-                          onClick={() => setSelectedPlanId(plan.id)}
-                          className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
-                            selectedPlanId === plan.id
-                              ? "border-amber-500 bg-amber-500/10"
-                              : "border-primary-foreground/10 bg-primary-foreground/5 hover:border-primary-foreground/20"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-amber-500 bg-amber-500" : "border-primary-foreground/30"}`}>
-                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
-                            </div>
-                            <div>
-                              <span className="text-sm font-semibold text-primary-foreground">Growth — {plan.duration} Months</span>
-                              <p className="text-xs text-primary-foreground/50">₹{plan.perMonth}/mo • Starter + more</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-sm font-bold text-primary-foreground">₹{plan.price}</span>
-                            {plan.savingsPercent && (
-                              <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
-                            )}
-                            {plan.popular && (
-                              <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 text-[10px] mt-0.5">Popular</Badge>
-                            )}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
 
                   {/* Pro Plans */}
                   <div>
@@ -665,21 +629,13 @@ const CreateStore = () => {
               <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
                 <CardContent className="p-4">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-primary-foreground/50 mb-3">
-                    {selectedPlan?.tier === "pro" ? "All Features Included" : selectedPlan?.tier === "growth" ? "Starter + Growth Features" : "What's Included"}
+                    {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
                   </h4>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                     {INCLUDED_FEATURES.map((feature) => (
                       <div key={feature} className="flex items-center gap-2 py-0.5">
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-green-500/20">
                           <Check className="w-2.5 h-2.5 text-green-400" />
-                        </div>
-                        <span className="text-xs text-primary-foreground/80">{feature}</span>
-                      </div>
-                    ))}
-                    {(selectedPlan?.tier === "growth" || selectedPlan?.tier === "pro") && GROWTH_FEATURES.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-0.5">
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/20">
-                          <Check className="w-2.5 h-2.5 text-amber-400" />
                         </div>
                         <span className="text-xs text-primary-foreground/80">{feature}</span>
                       </div>
@@ -718,21 +674,13 @@ const CreateStore = () => {
               <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
                 <CardContent className="p-4">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-primary-foreground/50 mb-3">
-                    {selectedPlan?.tier === "pro" ? "All Features Included" : selectedPlan?.tier === "growth" ? "Starter + Growth Features" : "What's Included"}
+                    {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
                   </h4>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                     {INCLUDED_FEATURES.map((feature) => (
                       <div key={feature} className="flex items-center gap-2 py-0.5">
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-green-500/20">
                           <Check className="w-2.5 h-2.5 text-green-400" />
-                        </div>
-                        <span className="text-xs text-primary-foreground/80">{feature}</span>
-                      </div>
-                    ))}
-                    {(selectedPlan?.tier === "growth" || selectedPlan?.tier === "pro") && GROWTH_FEATURES.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-0.5">
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-amber-500/20">
-                          <Check className="w-2.5 h-2.5 text-amber-400" />
                         </div>
                         <span className="text-xs text-primary-foreground/80">{feature}</span>
                       </div>

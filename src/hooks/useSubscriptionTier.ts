@@ -6,8 +6,6 @@ interface UseSubscriptionTierResult {
   tier: PlanTier;
   isLoading: boolean;
   isPro: boolean;
-  isGrowth: boolean;
-  isGrowthOrAbove: boolean;
   planType: string | null;
 }
 
@@ -56,8 +54,6 @@ export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTier
     tier,
     isLoading,
     isPro: tier === "pro",
-    isGrowth: tier === "growth",
-    isGrowthOrAbove: tier === "growth" || tier === "pro",
     planType,
   };
 };

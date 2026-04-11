@@ -8,7 +8,7 @@ import {
   ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
-import { PRO_ONLY_TABS, GROWTH_ONLY_TABS } from "@/lib/subscription-plans";
+import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
@@ -55,7 +55,7 @@ const AdminDashboard = () => {
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
 
-  const { isPro, isGrowthOrAbove, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
+  const { isPro, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
 
   // Build nav items dynamically based on kitchen setting + tier
   const allNavItems = [
@@ -81,7 +81,7 @@ const AdminDashboard = () => {
   // Filter: show all items but mark locked ones based on tier
   const navItems = allNavItems.map(item => ({
     ...item,
-    locked: (!isPro && PRO_ONLY_TABS.includes(item.id)) || (!isGrowthOrAbove && GROWTH_ONLY_TABS.includes(item.id)),
+    locked: !isPro && PRO_ONLY_TABS.includes(item.id),
   }));
 
   useEffect(() => {

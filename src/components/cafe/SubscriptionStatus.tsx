@@ -32,8 +32,8 @@ interface Subscription {
 }
 
 const getPlanDisplayName = (planType: string): string => {
-  const tier = getTierFromPlanType(planType);
-  return tier === "pro" ? "Pro" : "Starter";
+  const t = getTierFromPlanType(planType);
+  return t === "pro" ? "Pro" : "Starter";
 };
 
 export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStatusProps) => {

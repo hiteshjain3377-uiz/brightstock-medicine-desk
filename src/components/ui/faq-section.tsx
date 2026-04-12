@@ -42,26 +42,26 @@ const faqs = [
 export const FAQSection = () => {
   return (
     <section className="py-16 md:py-24">
-      <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-          {/* Left side - Title */}
-          <div className="lg:sticky lg:top-24 self-start">
-            <Badge variant="outline" className="mb-5 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">
-              FAQs
-            </Badge>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-foreground leading-tight">
-              Have a question?
-              <br />
-              Here are some
-              <br />
-              solutions
-            </h2>
-            <p className="mt-4 text-muted-foreground text-base">
-              For more queries, feel free to reach us.
-            </p>
+      <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div className="lg:min-h-[calc(100vh-6rem)]">
+            <div className="self-start lg:sticky lg:top-24 lg:flex lg:min-h-[calc(100vh-6rem)] lg:flex-col lg:justify-center">
+              <Badge variant="outline" className="mb-5 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest">
+                FAQs
+              </Badge>
+              <h2 className="text-3xl font-extrabold leading-tight text-foreground md:text-4xl lg:text-5xl">
+                Have a question?
+                <br />
+                Here are some
+                <br />
+                solutions
+              </h2>
+              <p className="mt-4 text-base text-muted-foreground">
+                For more queries, feel free to reach us.
+              </p>
+            </div>
           </div>
 
-          {/* Right side - Accordion */}
           <div>
             <Accordion type="single" collapsible className="w-full space-y-3">
               {faqs.map((faq, i) => (
@@ -70,10 +70,10 @@ export const FAQSection = () => {
                   value={`item-${i}`}
                   className="rounded-2xl border border-border bg-card px-6 data-[state=open]:shadow-card"
                 >
-                  <AccordionTrigger className="text-left text-base font-semibold text-foreground hover:no-underline py-5">
+                  <AccordionTrigger className="py-5 text-left text-base font-semibold text-foreground hover:no-underline">
                     {faq.question}
                   </AccordionTrigger>
-                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground pb-5">
+                  <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>

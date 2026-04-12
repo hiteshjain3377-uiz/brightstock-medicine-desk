@@ -1,5 +1,5 @@
 import featuresBento from "@/assets/features/features-bento.png";
-import ordersDashboard from "@/assets/features/orders-dashboard.png";
+import S5 from "@/assets/features/S5.png";
 import { FileText, CalendarCheck, Monitor, MapPin, Heart } from "lucide-react";
 
 const addonFeatures = [
@@ -78,8 +78,8 @@ export const FeaturesGrid = () => {
           {/* Right: Monitor mockup */}
           <div className="flex justify-end">
             <img
-              src={ordersDashboard}
-              alt="MENUfy Orders Management on Desktop"
+              src={S5}
+              alt="MENUfy Table Management on Desktop"
               className="w-full h-auto"
               loading="lazy"
             />

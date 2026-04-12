@@ -2055,18 +2055,46 @@ const DigitalMenu = () => {
 
       {/* Delete Item Confirmation */}
       <AlertDialog open={!!itemToDelete} onOpenChange={() => setItemToDelete(null)}>
-        <AlertDialogContent className="max-w-sm mx-4 rounded-2xl bg-card border-border">
+        <AlertDialogContent
+          className={`max-w-sm mx-4 p-5 ${isComic ? '' : isMinimal ? 'rounded-2xl' : isFresh ? 'rounded-2xl border-0' : isElegant ? 'rounded border-0' : isCoffee ? 'rounded-xl border-0' : isCloud ? 'rounded-2xl border-0' : 'rounded-2xl'}`}
+          style={isComic ? {
+            backgroundColor: isSwapped ? '#FFFBF0' : '#FFFDE7',
+            border: `3px solid ${comicBorder}`,
+            borderRadius: '16px',
+            boxShadow: `6px 6px 0px ${comicBorder}`,
+          } : isElegant ? { backgroundColor: isSwapped ? '#8B7332' : '#FFFDF7', border: `1px solid ${isSwapped ? 'rgba(255,253,247,0.3)' : 'rgba(212, 175, 55, 0.3)'}` } : isCoffee ? { backgroundColor: isSwapped ? '#5e2c1e' : '#ddc4a6', border: `1px solid ${isSwapped ? 'rgba(217,189,156,0.3)' : 'rgba(112, 52, 36, 0.3)'}` } : isMinimal ? { backgroundColor: isSwapped ? '#111111' : '#FFFFFF', border: `1px solid ${isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'}` } : isFresh ? { backgroundColor: isSwapped ? '#fff6d5' : '#134230', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.2)' : 'rgba(255,246,213,0.2)'}` } : isCloud ? { backgroundColor: isSwapped ? '#E8F4FD' : '#F5F0E8', border: '1px solid rgba(124,185,232,0.2)' } : { backgroundColor: isSwapped ? '#FFFFFF' : '#001635', border: isSwapped ? '1px solid rgba(0,0,0,0.06)' : '1px solid rgba(255,255,255,0.1)' }}
+        >
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-sm font-medium text-foreground">Remove Item?</AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground">
+            <AlertDialogTitle className="text-sm font-medium"
+              style={isComic ? { fontFamily: "'Bangers', cursive", color: isSwapped ? '#3a1a24' : '#000', letterSpacing: '1px' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
+            >Remove Item?</AlertDialogTitle>
+            <AlertDialogDescription className="text-xs"
+              style={isComic ? { color: `${isSwapped ? '#3a1a24' : '#000'}99`, fontFamily: 'Comic Sans MS, cursive' } : isMinimal ? { color: isSwapped ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.45)' } : isElegant ? { color: isSwapped ? 'rgba(255,253,247,0.6)' : 'rgba(0,0,0,0.45)', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: isSwapped ? 'rgba(217,189,156,0.6)' : 'rgba(112, 52, 36, 0.6)' } : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.6)' : 'rgba(255,246,213,0.6)' } : isCloud ? { color: 'rgba(90,78,60,0.6)', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.5)' }}
+            >
               Remove "{itemToDelete ? cleanName(itemToDelete.name) : ''}" from your cart?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row gap-2">
-            <AlertDialogCancel className="flex-1 h-10 text-xs rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="flex-1 h-10 text-xs border-0"
+              style={isComic ? {
+                backgroundColor: '#E0E0E0',
+                color: '#000',
+                border: `2px solid ${comicBorder}`,
+                borderRadius: '10px',
+                fontFamily: "'Bangers', cursive",
+              } : isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.1)' : '#F3F4F6', color: isSwapped ? '#FFFFFF' : '#111111', borderRadius: '9999px' } : isElegant ? { backgroundColor: isSwapped ? 'rgba(255,253,247,0.1)' : 'rgba(212,175,55,0.1)', color: isSwapped ? '#FFFDF7' : '#8B7332', borderRadius: '4px', border: `1px solid ${isSwapped ? 'rgba(255,253,247,0.2)' : 'rgba(212,175,55,0.2)'}` } : isCoffee ? { backgroundColor: isSwapped ? 'rgba(217,189,156,0.1)' : 'rgba(112,52,36,0.1)', color: isSwapped ? '#d9bd9c' : '#703424', borderRadius: '12px' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.1)' : 'rgba(255,246,213,0.1)', color: isSwapped ? '#134230' : '#fff6d5', borderRadius: '9999px' } : isCloud ? { backgroundColor: 'rgba(124,185,232,0.1)', color: isSwapped ? '#4A6B82' : '#5A4E3C', borderRadius: '12px' } : { backgroundColor: isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)', color: isSwapped ? '#111111' : '#FFFFFF', borderRadius: '12px' }}
+            >Cancel</AlertDialogCancel>
             <AlertDialogAction 
               onClick={confirmDeleteItem}
-              className="flex-1 h-10 text-xs rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              className="flex-1 h-10 text-xs border-0"
+              style={isComic ? {
+                backgroundColor: '#FF1744',
+                color: '#FFF',
+                border: `2px solid ${comicBorder}`,
+                borderRadius: '10px',
+                fontFamily: "'Bangers', cursive",
+                boxShadow: `2px 2px 0px ${comicBorder}`,
+              } : isMinimal ? { backgroundColor: '#EF4444', color: '#FFFFFF', borderRadius: '9999px' } : isElegant ? { backgroundColor: '#C62828', color: '#FFFFFF', borderRadius: '4px' } : isCoffee ? { backgroundColor: '#C62828', color: '#FFFFFF', borderRadius: '12px' } : isFresh ? { backgroundColor: '#EF4444', color: '#FFFFFF', borderRadius: '9999px' } : isCloud ? { backgroundColor: '#EF4444', color: '#FFFFFF', borderRadius: '12px' } : { backgroundColor: '#EF4444', color: '#FFFFFF', borderRadius: '12px' }}
             >
               Remove
             </AlertDialogAction>

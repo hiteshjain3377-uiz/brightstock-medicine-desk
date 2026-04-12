@@ -43,7 +43,7 @@ export const Hero195 = () => {
   return (
     <section className="relative overflow-hidden">
       {/* Pink background block */}
-      <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[25%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
+      <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
       <div className="container mx-auto px-4 pt-14 pb-8 md:pt-20 md:pb-12">
         <div className="flex flex-col items-center gap-6 text-center">

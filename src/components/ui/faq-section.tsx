@@ -43,23 +43,21 @@ export const FAQSection = () => {
   return (
     <section className="py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div className="lg:min-h-[calc(100vh-6rem)]">
-            <div className="self-start lg:sticky lg:top-24 lg:flex lg:min-h-[calc(100vh-6rem)] lg:flex-col lg:justify-center">
-              <Badge variant="outline" className="mb-5 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest">
-                FAQs
-              </Badge>
-              <h2 className="text-3xl font-extrabold leading-tight text-foreground md:text-4xl lg:text-5xl">
-                Have a question?
-                <br />
-                Here are some
-                <br />
-                solutions
-              </h2>
-              <p className="mt-4 text-base text-muted-foreground">
-                For more queries, feel free to reach us.
-              </p>
-            </div>
+        <div className="grid grid-cols-1 gap-10 items-start lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div className="self-start lg:sticky lg:top-24">
+            <Badge variant="outline" className="mb-5 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest">
+              FAQs
+            </Badge>
+            <h2 className="text-3xl font-extrabold leading-tight text-foreground md:text-4xl lg:text-5xl">
+              Have a question?
+              <br />
+              Here are some
+              <br />
+              solutions
+            </h2>
+            <p className="mt-4 text-base text-muted-foreground">
+              For more queries, feel free to reach us.
+            </p>
           </div>
 
           <div>

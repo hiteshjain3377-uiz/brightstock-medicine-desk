@@ -48,6 +48,9 @@ export const Hero195 = () => {
       img.src = tab.image;
     });
   }, []);
+
+  const [activeTab, setActiveTab] = useState("dashboard");
+
   return (
     <section className="relative overflow-hidden">
       {/* Pink background block */}

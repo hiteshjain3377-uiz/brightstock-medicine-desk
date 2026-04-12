@@ -1049,25 +1049,25 @@ const DigitalMenu = () => {
       {/* Customization Dialog */}
       <Dialog open={!!customizeItem} onOpenChange={() => setCustomizeItem(null)}>
          <DialogContent
-          className={`max-w-sm sm:max-w-md mx-4 p-0 overflow-hidden ${isComic ? '' : isMinimal || isFresh ? 'rounded-2xl border-gray-100' : isElegant ? 'rounded border-0' : isCoffee ? 'rounded-xl border-0' : 'rounded-2xl border-white/10'}`}
+          className={`max-w-sm sm:max-w-md mx-4 p-0 overflow-hidden ${isComic ? '' : isMinimal ? 'rounded-2xl' : isFresh ? 'rounded-2xl border-0' : isElegant ? 'rounded border-0' : isCoffee ? 'rounded-xl border-0' : isCloud ? 'rounded-2xl border-0' : 'rounded-2xl border-white/10'}`}
           style={isComic ? {
             backgroundColor: isSwapped ? '#FFFBF0' : '#FFFDE7',
             border: `3px solid ${comicBorder}`,
             borderRadius: '16px',
             boxShadow: `6px 6px 0px ${comicBorder}`,
-          } : isElegant ? { backgroundColor: '#FFFDF7', border: '1px solid rgba(212, 175, 55, 0.3)' } : isCoffee ? { backgroundColor: '#ddc4a6', border: '1px solid rgba(112, 52, 36, 0.3)' } : isMinimal ? { backgroundColor: '#FFFFFF' } : isFresh ? { backgroundColor: '#134230', border: '1px solid rgba(217,207,168,0.3)' } : { backgroundColor: '#001635' }}
+          } : isElegant ? { backgroundColor: isSwapped ? '#8B7332' : '#FFFDF7', border: `1px solid ${isSwapped ? 'rgba(255,253,247,0.3)' : 'rgba(212, 175, 55, 0.3)'}` } : isCoffee ? { backgroundColor: isSwapped ? '#5e2c1e' : '#ddc4a6', border: `1px solid ${isSwapped ? 'rgba(217,189,156,0.3)' : 'rgba(112, 52, 36, 0.3)'}` } : isMinimal ? { backgroundColor: isSwapped ? '#111111' : '#FFFFFF', border: `1px solid ${isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'}` } : isFresh ? { backgroundColor: isSwapped ? '#fff6d5' : '#134230', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.2)' : 'rgba(255,246,213,0.2)'}` } : isCloud ? { backgroundColor: isSwapped ? '#E8F4FD' : '#F5F0E8', border: '1px solid rgba(124,185,232,0.2)' } : { backgroundColor: isSwapped ? '#FFFFFF' : '#001635', border: isSwapped ? '1px solid rgba(0,0,0,0.06)' : 'none' }}
         >
           <div
-            className={`p-4 ${isComic ? '' : isMinimal ? 'border-b border-gray-100' : isElegant ? '' : isCoffee ? '' : 'border-b border-white/10'}`}
+            className={`p-4 ${isComic ? '' : isMinimal ? 'border-b' : isElegant ? '' : 'border-b'}`}
             style={isComic ? {
               backgroundColor: comicYellow,
               borderBottom: `3px solid ${comicBorder}`,
-            } : isElegant ? { backgroundColor: '#FFF9EE', borderBottom: '1px solid rgba(212, 175, 55, 0.2)' } : isCoffee ? { backgroundColor: '#703424', borderBottom: '1px solid rgba(221, 196, 166, 0.3)' } : isMinimal ? { backgroundColor: '#FAFAFA' } : { backgroundColor: 'rgba(0, 22, 53, 0.9)' }}
+            } : isElegant ? { backgroundColor: isSwapped ? 'rgba(255,253,247,0.1)' : '#FFF9EE', borderBottom: `1px solid ${isSwapped ? 'rgba(255,253,247,0.15)' : 'rgba(212, 175, 55, 0.2)'}` } : isCoffee ? { backgroundColor: isSwapped ? 'rgba(217,189,156,0.1)' : '#703424', borderBottom: `1px solid ${isSwapped ? 'rgba(217,189,156,0.2)' : 'rgba(221, 196, 166, 0.3)'}` } : isMinimal ? { backgroundColor: isSwapped ? '#1a1a1a' : '#FAFAFA', borderColor: isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.1)', borderBottom: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}` } : isCloud ? { backgroundColor: isSwapped ? '#dbedf7' : '#faf5ed', borderBottom: '1px solid rgba(124,185,232,0.25)' } : { backgroundColor: isSwapped ? '#F3F4F6' : 'rgba(0, 22, 53, 0.9)', borderColor: isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)' }}
           >
             <DialogHeader>
               <DialogTitle
-                className={`text-sm font-medium flex items-center gap-2 ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : isElegant ? '' : isCoffee ? '' : 'text-white'}`}
-                style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '18px', letterSpacing: '1px' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#ddc4a6' } : {}}
+                className={`text-sm font-medium flex items-center gap-2`}
+                style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '18px', letterSpacing: '1px', color: isSwapped ? '#3a1a24' : '#000' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#ddc4a6' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
               >
                 <span
                   className={`w-2.5 h-2.5 rounded-full ${
@@ -1081,13 +1081,15 @@ const DigitalMenu = () => {
           
           {customizeItem && (
             <div className="p-4 space-y-4">
-              <div className={`flex items-center justify-between pb-3 ${isComic ? 'border-b-2 border-black' : isMinimal ? 'border-b border-gray-100' : isElegant ? '' : 'border-b border-white/10'}`}
-                style={isElegant ? { borderBottom: '1px solid rgba(212, 175, 55, 0.15)' } : {}}
+              <div className="flex items-center justify-between pb-3"
+                style={isComic ? { borderBottom: `2px solid ${comicBorder}` } : isMinimal ? { borderBottom: `1px solid ${isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'}` } : isElegant ? { borderBottom: `1px solid ${isSwapped ? 'rgba(255,253,247,0.15)' : 'rgba(212, 175, 55, 0.15)'}` } : isCoffee ? { borderBottom: `1px solid ${isSwapped ? 'rgba(217,189,156,0.2)' : 'rgba(112, 52, 36, 0.2)'}` } : isFresh ? { borderBottom: `1px solid ${isSwapped ? 'rgba(19,66,48,0.1)' : 'rgba(255,246,213,0.1)'}` } : isCloud ? { borderBottom: '1px solid rgba(124,185,232,0.15)' } : { borderBottom: `1px solid ${isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)'}` }}
               >
-                <span className={`text-xs ${isComic ? 'text-black/60 font-bold' : isMinimal ? 'text-gray-400' : isElegant ? '' : 'text-white/60'}`} style={isComic ? { fontFamily: 'Comic Sans MS, cursive' } : isElegant ? { color: 'rgba(0,0,0,0.4)', fontFamily: "'Cormorant Garamond', Georgia, serif" } : {}}>Base Price</span>
+                <span className="text-xs"
+                  style={isComic ? { fontFamily: 'Comic Sans MS, cursive', color: `${isSwapped ? '#3a1a24' : '#000'}99` } : isMinimal ? { color: isSwapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)' } : isElegant ? { color: isSwapped ? 'rgba(255,253,247,0.5)' : 'rgba(0,0,0,0.4)', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: isSwapped ? 'rgba(217,189,156,0.5)' : 'rgba(112, 52, 36, 0.5)' } : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.5)' : 'rgba(255,246,213,0.5)' } : isCloud ? { color: 'rgba(90,78,60,0.5)', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)' }}
+                >Base Price</span>
                 <span
-                  className={`text-base font-semibold ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : isElegant ? '' : 'text-white'}`}
-                  style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '20px' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#8B7332' } : {}}
+                  className="text-base font-semibold"
+                  style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '20px', color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif", fontWeight: 700 } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                 >
                   ₹{customizeItem.price}
                 </span>
@@ -1096,8 +1098,8 @@ const DigitalMenu = () => {
               {getItemModifiers(customizeItem.id).length > 0 && (
                 <div>
                   <h4
-                    className={`text-xs font-medium mb-2 ${isComic ? 'text-black uppercase' : isMinimal ? 'text-gray-900 uppercase tracking-wide' : isElegant ? 'uppercase tracking-[0.1em]' : isCoffee ? '' : 'text-white'}`}
-                    style={isComic ? { fontFamily: "'Bangers', cursive", letterSpacing: '1px' } : isElegant ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: '#8B7332', fontWeight: 600 } : isCoffee ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: '#703424' } : {}}
+                    className="text-xs font-medium mb-2 uppercase tracking-wide"
+                    style={isComic ? { fontFamily: "'Bangers', cursive", letterSpacing: '1px', color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332', fontWeight: 600, letterSpacing: '0.1em' } : isCoffee ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                   >
                     Customize
                   </h4>
@@ -1105,37 +1107,33 @@ const DigitalMenu = () => {
                     {getItemModifiers(customizeItem.id).map(mod => (
                       <label
                         key={mod.id}
-                        className={`flex items-center justify-between p-3 cursor-pointer transition-all ${
-                          isComic
-                            ? ''
-                            : isMinimal
-                              ? `rounded-lg border ${selectedModifiers.some(m => m.id === mod.id)
-                                ? "bg-gray-50 border-gray-900"
-                                : "bg-white border-gray-100 hover:border-gray-300"}`
-                              : isElegant
-                                ? `rounded border ${selectedModifiers.some(m => m.id === mod.id)
-                                  ? "border-transparent"
-                                  : "border-transparent hover:border-transparent"}`
-                              : isCoffee
-                                ? `rounded-xl border ${selectedModifiers.some(m => m.id === mod.id)
-                                  ? "border-transparent"
-                                  : "border-transparent"}`
-                              : `rounded-xl border ${selectedModifiers.some(m => m.id === mod.id)
-                                ? "bg-primary/10 border-primary/30"
-                                : "bg-white/5 border-white/10 hover:border-primary/30"}`
-                        }`}
+                        className="flex items-center justify-between p-3 cursor-pointer transition-all rounded-xl"
                         style={isComic ? {
                           backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? '#E3F2FD' : '#FFF',
-                          border: `2px solid ${selectedModifiers.some(m => m.id === mod.id) ? '#2979FF' : '#000'}`,
+                          border: `2px solid ${selectedModifiers.some(m => m.id === mod.id) ? '#2979FF' : comicBorder}`,
                           borderRadius: '10px',
-                          boxShadow: selectedModifiers.some(m => m.id === mod.id) ? '2px 2px 0px #000' : '1px 1px 0px #000',
+                          boxShadow: selectedModifiers.some(m => m.id === mod.id) ? `2px 2px 0px ${comicBorder}` : `1px 1px 0px ${comicBorder}`,
+                        } : isMinimal ? {
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(255,255,255,0.1)' : '#F3F4F6') : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(255,255,255,0.3)' : '#111111') : (isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)')}`,
                         } : isElegant ? {
-                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? 'rgba(212, 175, 55, 0.1)' : 'transparent',
-                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? '#D4AF37' : 'rgba(212, 175, 55, 0.2)'}`,
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(255,253,247,0.1)' : 'rgba(212, 175, 55, 0.1)') : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(255,253,247,0.4)' : '#D4AF37') : (isSwapped ? 'rgba(255,253,247,0.2)' : 'rgba(212, 175, 55, 0.2)')}`,
+                          borderRadius: '4px',
                         } : isCoffee ? {
-                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? 'rgba(112, 52, 36, 0.15)' : 'transparent',
-                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? 'rgba(112, 52, 36, 0.5)' : 'rgba(112, 52, 36, 0.2)'}`,
-                        } : {}}
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(217,189,156,0.15)' : 'rgba(112, 52, 36, 0.15)') : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(217,189,156,0.5)' : 'rgba(112, 52, 36, 0.5)') : (isSwapped ? 'rgba(217,189,156,0.2)' : 'rgba(112, 52, 36, 0.2)')}`,
+                        } : isFresh ? {
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(19,66,48,0.1)' : 'rgba(255,246,213,0.1)') : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(19,66,48,0.3)' : 'rgba(255,246,213,0.3)') : (isSwapped ? 'rgba(19,66,48,0.1)' : 'rgba(255,246,213,0.1)')}`,
+                        } : isCloud ? {
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? 'rgba(124,185,232,0.12)' : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? 'rgba(124,185,232,0.4)' : 'rgba(124,185,232,0.15)'}`,
+                          borderRadius: '12px',
+                        } : {
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(0,0,0,0.04)' : 'rgba(193,37,52,0.1)') : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(0,0,0,0.15)' : 'rgba(193,37,52,0.3)') : (isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)')}`,
+                        }}
                       >
                         <div className="flex items-center gap-2">
                           <Checkbox
@@ -1143,12 +1141,12 @@ const DigitalMenu = () => {
                             onCheckedChange={() => toggleModifier(mod)}
                             className="w-4 h-4"
                           />
-                          <span className={`text-xs ${isComic ? 'text-black font-bold' : isMinimal ? 'text-gray-900' : isElegant ? '' : isCoffee ? '' : 'text-white'}`}
-                            style={isElegant ? { color: '#2D2A24', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: '#703424' } : {}}
+                          <span className="text-xs"
+                            style={isComic ? { fontFamily: 'Comic Sans MS, cursive', fontWeight: 700, color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { color: isSwapped ? '#FFFDF7' : '#2D2A24', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                           >{mod.name}</span>
                         </div>
-                        <span className={`text-xs font-medium ${isComic ? 'text-black/60' : isMinimal ? 'text-gray-400' : isElegant ? '' : isCoffee ? '' : 'text-white/60'}`}
-                          style={isElegant ? { color: '#B8962E', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: 'rgba(112, 52, 36, 0.5)' } : {}}
+                        <span className="text-xs font-medium"
+                          style={isComic ? { color: `${isSwapped ? '#3a1a24' : '#000'}99` } : isMinimal ? { color: isSwapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)' } : isElegant ? { color: isSwapped ? 'rgba(255,253,247,0.6)' : '#B8962E', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: isSwapped ? 'rgba(217,189,156,0.5)' : 'rgba(112, 52, 36, 0.5)' } : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.5)' : 'rgba(255,246,213,0.5)' } : isCloud ? { color: 'rgba(90,78,60,0.5)', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)' }}
                         >+₹{mod.price}</span>
                       </label>
                     ))}
@@ -1159,8 +1157,8 @@ const DigitalMenu = () => {
               {/* Special Instructions */}
               <div>
                   <h4
-                    className={`text-xs font-medium mb-2 ${isComic ? 'text-black uppercase' : isMinimal ? 'text-gray-900 uppercase tracking-wide' : isElegant ? 'uppercase tracking-[0.1em]' : isCoffee ? '' : 'text-white'}`}
-                  style={isComic ? { fontFamily: "'Bangers', cursive", letterSpacing: '1px' } : isElegant ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: '#8B7332', fontWeight: 600 } : isCoffee ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: '#703424' } : {}}
+                    className="text-xs font-medium mb-2 uppercase tracking-wide"
+                    style={isComic ? { fontFamily: "'Bangers', cursive", letterSpacing: '1px', color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332', fontWeight: 600, letterSpacing: '0.1em' } : isCoffee ? { fontFamily: "'Cormorant Garamond', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                 >
                   Special Instructions
                 </h4>
@@ -1168,66 +1166,104 @@ const DigitalMenu = () => {
                   value={specialInstructions}
                   onChange={(e) => setSpecialInstructions(e.target.value)}
                   placeholder="e.g., Extra spicy, No onions..."
-                  className={`w-full p-3 text-xs resize-none focus:outline-none ${
-                    isComic ? 'text-black placeholder:text-black/40' : isMinimal ? 'bg-gray-50 rounded-lg border border-gray-100 text-gray-900 placeholder:text-gray-300 focus:ring-1 focus:ring-gray-200' : isElegant ? 'rounded placeholder:text-opacity-40' : isCoffee ? 'rounded-xl' : 'bg-white/5 rounded-xl border border-white/10 text-white placeholder:text-white/40 focus:ring-1 focus:ring-primary/50'
-                  }`}
+                  className="w-full p-3 text-xs resize-none focus:outline-none rounded-xl"
                   style={isComic ? {
                     backgroundColor: '#FFF',
-                    border: '2px solid #000',
+                    border: `2px solid ${comicBorder}`,
                     borderRadius: '10px',
                     fontFamily: 'Comic Sans MS, cursive',
+                    color: isSwapped ? '#3a1a24' : '#000',
+                  } : isMinimal ? {
+                    backgroundColor: isSwapped ? 'rgba(255,255,255,0.05)' : '#F9FAFB',
+                    border: `1px solid ${isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'}`,
+                    color: isSwapped ? '#FFFFFF' : '#111111',
                   } : isElegant ? {
-                    backgroundColor: 'rgba(212, 175, 55, 0.05)',
-                    border: '1px solid rgba(212, 175, 55, 0.2)',
-                    color: '#2D2A24',
+                    backgroundColor: isSwapped ? 'rgba(255,253,247,0.08)' : 'rgba(212, 175, 55, 0.05)',
+                    border: `1px solid ${isSwapped ? 'rgba(255,253,247,0.2)' : 'rgba(212, 175, 55, 0.2)'}`,
+                    color: isSwapped ? '#FFFDF7' : '#2D2A24',
                     fontFamily: "'Cormorant Garamond', Georgia, serif",
+                    borderRadius: '4px',
                   } : isCoffee ? {
-                    backgroundColor: 'rgba(112, 52, 36, 0.1)',
-                    border: '1px solid rgba(112, 52, 36, 0.2)',
-                    color: '#703424',
-                  } : {}
-}
+                    backgroundColor: isSwapped ? 'rgba(217,189,156,0.1)' : 'rgba(112, 52, 36, 0.1)',
+                    border: `1px solid ${isSwapped ? 'rgba(217,189,156,0.2)' : 'rgba(112, 52, 36, 0.2)'}`,
+                    color: isSwapped ? '#d9bd9c' : '#703424',
+                  } : isFresh ? {
+                    backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)',
+                    border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.12)' : 'rgba(255,246,213,0.12)'}`,
+                    color: isSwapped ? '#134230' : '#fff6d5',
+                  } : isCloud ? {
+                    backgroundColor: 'rgba(124,185,232,0.06)',
+                    border: '1px solid rgba(124,185,232,0.15)',
+                    color: isSwapped ? '#4A6B82' : '#5A4E3C',
+                    fontFamily: "'Quicksand', sans-serif",
+                    borderRadius: '12px',
+                  } : {
+                    backgroundColor: isSwapped ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.05)',
+                    border: `1px solid ${isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)'}`,
+                    color: isSwapped ? '#111111' : '#FFFFFF',
+                  }}
                   rows={2}
                 />
               </div>
               
-              <div className={`pt-3 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-100' : isElegant ? '' : isCoffee ? '' : 'border-t border-white/10'}`}
-                style={isElegant ? { borderTop: '1px solid rgba(212, 175, 55, 0.15)' } : isCoffee ? { borderTop: '1px solid rgba(112, 52, 36, 0.2)' } : {}}
+              <div className="pt-3"
+                style={isComic ? { borderTop: `2px solid ${comicBorder}` } : isMinimal ? { borderTop: `1px solid ${isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'}` } : isElegant ? { borderTop: `1px solid ${isSwapped ? 'rgba(255,253,247,0.15)' : 'rgba(212, 175, 55, 0.15)'}` } : isCoffee ? { borderTop: `1px solid ${isSwapped ? 'rgba(217,189,156,0.2)' : 'rgba(112, 52, 36, 0.2)'}` } : isFresh ? { borderTop: `1px solid ${isSwapped ? 'rgba(19,66,48,0.1)' : 'rgba(255,246,213,0.1)'}` } : isCloud ? { borderTop: '1px solid rgba(124,185,232,0.15)' } : { borderTop: `1px solid ${isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)'}` }}
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className={`text-xs font-medium ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : isElegant ? '' : isCoffee ? '' : 'text-white'}`}
-                    style={isElegant ? { color: '#2D2A24', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: '#703424' } : {}}
+                  <span className="text-xs font-medium"
+                    style={isComic ? { color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { color: isSwapped ? '#FFFDF7' : '#2D2A24', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                   >Total</span>
                   <span
-                    className={`text-lg font-semibold ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : isElegant ? '' : isCoffee ? '' : 'text-white'}`}
-                    style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '22px' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#703424' } : {}}
+                    className="text-lg font-semibold"
+                    style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '22px', color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif", fontWeight: 700 } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                   >
                     ₹{customizeItem.price + selectedModifiers.reduce((sum, m) => sum + m.price, 0)}
                   </span>
                 </div>
                 <Button
                   onClick={confirmAddToCart}
-                  className={`w-full h-10 text-xs font-medium ${isComic ? '' : isMinimal ? 'bg-gray-900 hover:bg-gray-800 text-white rounded-full tracking-wide uppercase' : isElegant ? 'rounded tracking-[0.1em] uppercase' : isCoffee ? 'rounded-xl tracking-wide uppercase' : 'bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-glow'}`}
+                  className="w-full h-10 text-xs font-medium tracking-wide uppercase"
                   style={isComic ? {
                     backgroundColor: '#00E676',
-                    color: '#000',
-                    border: '2px solid #000',
+                    color: isSwapped ? '#3a1a24' : '#000',
+                    border: `2px solid ${comicBorder}`,
                     borderRadius: '12px',
-                    boxShadow: '3px 3px 0px #000',
+                    boxShadow: `3px 3px 0px ${comicBorder}`,
                     fontFamily: "'Bangers', cursive",
                     letterSpacing: '2px',
                     fontSize: '14px',
+                  } : isMinimal ? {
+                    backgroundColor: isSwapped ? '#FFFFFF' : '#111111',
+                    color: isSwapped ? '#111111' : '#FFFFFF',
+                    borderRadius: '9999px',
                   } : isElegant ? {
                     backgroundColor: '#D4AF37',
                     color: '#FFFFFF',
                     fontFamily: "'Cormorant Garamond', Georgia, serif",
                     fontWeight: 700,
+                    borderRadius: '4px',
+                    letterSpacing: '0.1em',
                   } : isCoffee ? {
-                    backgroundColor: '#703424',
-                    color: '#ddc4a6',
+                    backgroundColor: isSwapped ? '#d9bd9c' : '#703424',
+                    color: isSwapped ? '#5e2c1e' : '#ddc4a6',
                     fontFamily: "'Cormorant Garamond', Georgia, serif",
                     fontWeight: 700,
-                  } : {}}
+                    borderRadius: '12px',
+                  } : isFresh ? {
+                    backgroundColor: isSwapped ? '#134230' : '#fff6d5',
+                    color: isSwapped ? '#fff6d5' : '#134230',
+                    borderRadius: '9999px',
+                  } : isCloud ? {
+                    backgroundColor: '#7CB9E8',
+                    color: '#FFFFFF',
+                    fontFamily: "'Quicksand', sans-serif",
+                    fontWeight: 700,
+                    borderRadius: '12px',
+                  } : {
+                    backgroundColor: isSwapped ? '#c12534' : '#c12534',
+                    color: '#FFFFFF',
+                    borderRadius: '12px',
+                  }}
                 >
                   {isComic ? 'ADD TO CART!' : isElegant ? 'Add to Selection' : isCoffee ? 'Add to Order' : 'Add to Cart'}
                 </Button>

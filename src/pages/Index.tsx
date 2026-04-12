@@ -70,6 +70,16 @@ const Index = () => {
             projects={addOnFeatures}
           />
 
+          {/* Why Choose Us Banner - Full Width */}
+          <section className="w-full">
+            <img
+              src={whyChooseUsImage}
+              alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
+              className="w-full h-auto"
+              loading="lazy"
+            />
+          </section>
+
           {/* Subscription Plans Section */}
           <section className="py-16 md:py-24">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">

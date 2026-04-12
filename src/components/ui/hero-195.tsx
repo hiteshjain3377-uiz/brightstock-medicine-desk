@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ArrowRight, LayoutDashboard, BarChart3, Receipt, Users, Boxes } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";

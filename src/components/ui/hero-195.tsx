@@ -45,7 +45,7 @@ export const Hero195 = () => {
       {/* Pink background block */}
       <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[25%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
-      <div className="container mx-auto px-4 pt-10 pb-8 md:pt-16 md:pb-12">
+      <div className="container mx-auto px-4 pt-14 pb-8 md:pt-20 md:pb-12">
         <div className="flex flex-col items-center gap-6 text-center">
           {/* Logo */}
           <img
@@ -58,7 +58,7 @@ export const Hero195 = () => {
           <Button
             variant="default"
             size="sm"
-            className="absolute top-6 right-8 md:top-10 md:right-16 rounded-full px-6 font-bold uppercase tracking-wider text-xs"
+            className="absolute top-16 right-10 md:top-20 md:right-20 lg:right-24 rounded-full px-6 font-bold uppercase tracking-wider text-xs"
             onClick={() => navigate("/admin/login")}
           >
             Access In

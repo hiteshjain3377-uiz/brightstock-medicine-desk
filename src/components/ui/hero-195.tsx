@@ -57,7 +57,7 @@ export const Hero195 = () => {
       <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
       {/* Access In button - fixed top right, inside pink block */}
-      <div className="absolute top-8 right-8 md:top-14 md:right-14 lg:top-18 lg:right-20 z-10">
+      <div className="absolute top-10 right-10 md:top-16 md:right-16 lg:top-20 lg:right-20 z-10">
         <Button
           variant="default"
           size="sm"

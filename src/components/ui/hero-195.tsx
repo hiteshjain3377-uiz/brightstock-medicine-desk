@@ -56,15 +56,17 @@ export const Hero195 = () => {
       {/* Pink background block */}
       <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
-      {/* Access In button - fixed top right */}
-      <Button
-        variant="default"
-        size="sm"
-        className="absolute top-8 right-8 md:top-14 md:right-14 lg:top-18 lg:right-20 rounded-full px-6 font-bold uppercase tracking-wider text-xs z-10"
-        onClick={() => navigate("/admin/login")}
-      >
-        Access In
-      </Button>
+      {/* Access In button - fixed top right, inside pink block */}
+      <div className="absolute top-8 right-8 md:top-14 md:right-14 lg:top-18 lg:right-20 z-10">
+        <Button
+          variant="default"
+          size="sm"
+          className="rounded-full px-6 font-bold uppercase tracking-wider text-xs"
+          onClick={() => navigate("/admin/login")}
+        >
+          Access In
+        </Button>
+      </div>
 
       <div className="container mx-auto px-4 pt-14 pb-8 md:pt-20 md:pb-12">
         <div className="flex flex-col items-center gap-3 text-center">

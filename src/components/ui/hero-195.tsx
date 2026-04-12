@@ -89,15 +89,17 @@ export const Hero195 = () => {
           </Button>
 
           {/* Laptop Mockup with Tabs */}
-          <Tabs defaultValue="dashboard" className="mt-6 w-full max-w-5xl">
+          <Tabs defaultValue="dashboard" className="mt-6 w-full max-w-6xl">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="mb-6">
-                <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl">
+                <div className="relative mx-auto overflow-hidden rounded-2xl">
                   <img
                     src={tab.image}
                     alt={`${tab.label} preview`}
                     className="w-full aspect-[16/10] object-cover object-top"
-                    loading="lazy"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority={tab.value === "dashboard" ? "high" : "low"}
                   />
                 </div>
               </TabsContent>

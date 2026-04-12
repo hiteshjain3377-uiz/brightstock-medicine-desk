@@ -92,23 +92,13 @@ export const Hero195 = () => {
           <Tabs defaultValue="dashboard" className="mt-6 w-full max-w-5xl">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="mb-6">
-                {/* Laptop frame */}
-                <div className="relative mx-auto max-w-4xl">
-                  {/* Screen */}
-                  <div className="relative rounded-t-xl border-[6px] border-[#2a2a2a] dark:border-[#444] bg-[#2a2a2a] overflow-hidden shadow-2xl">
-                    <img
-                      src={tab.image}
-                      alt={`${tab.label} preview`}
-                      className="w-full aspect-[16/10] object-cover object-top"
-                      loading="lazy"
-                    />
-                  </div>
-                  {/* Laptop base/chin */}
-                  <div className="relative mx-auto h-5 w-[105%] -ml-[2.5%] bg-gradient-to-b from-[#c0c0c0] to-[#a0a0a0] dark:from-[#555] dark:to-[#444] rounded-b-xl flex items-center justify-center">
-                    <span className="text-[8px] font-bold tracking-[0.3em] text-[#666] dark:text-[#888] uppercase">Bisionn</span>
-                  </div>
-                  {/* Shadow under laptop */}
-                  <div className="mx-auto mt-1 h-3 w-[80%] rounded-full bg-black/10 dark:bg-black/30 blur-md" />
+                <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-border shadow-2xl">
+                  <img
+                    src={tab.image}
+                    alt={`${tab.label} preview`}
+                    className="w-full aspect-[16/10] object-cover object-top"
+                    loading="lazy"
+                  />
                 </div>
               </TabsContent>
             ))}

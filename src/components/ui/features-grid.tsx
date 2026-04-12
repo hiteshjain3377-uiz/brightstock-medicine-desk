@@ -60,16 +60,16 @@ export const FeaturesGrid = () => {
         {/* Add-on features left + Monitor mockup right */}
         <div className="grid grid-cols-1 md:grid-cols-[1fr_40%] gap-8 mt-10 md:mt-14 items-center">
           {/* Left: Add-on features list */}
-          <div className="space-y-1">
-            <h3 className="text-xl font-bold text-foreground mb-4">Add-on Features</h3>
+          <div className="space-y-2 pr-6 md:pr-12 -mt-4">
+            <h3 className="text-2xl font-bold text-foreground mb-5">Add-on Features</h3>
             {addonFeatures.map((feature) => (
-              <div key={feature.title} className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted/50 transition-colors">
-                <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center mt-0.5">
-                  <feature.icon className="w-4.5 h-4.5 text-primary" />
+              <div key={feature.title} className="flex items-start gap-4 p-4 rounded-xl hover:bg-muted/50 transition-colors">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mt-0.5">
+                  <feature.icon className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground text-sm">{feature.title}</p>
-                  <p className="text-muted-foreground text-xs leading-relaxed">{feature.description}</p>
+                  <p className="font-semibold text-foreground text-base">{feature.title}</p>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{feature.description}</p>
                 </div>
               </div>
             ))}

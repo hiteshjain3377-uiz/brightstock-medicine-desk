@@ -5,12 +5,15 @@ export const FeaturesGrid = () => {
     <section className="py-16 md:py-24">
       <div className="mx-auto px-2 sm:px-4 md:px-6 lg:px-10">
         <div className="mb-12 text-center">
+          <span className="inline-flex items-center rounded-full border border-border bg-background px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground mb-6">
+            Features
+          </span>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Everything You Need to Run Your Café
+            Powerful Tools for Modern Cafés
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            From digital menus to employee management — MENUfy handles it all so
-            you can focus on what matters most.
+            Digital menus, smart analytics, and seamless operations — 
+            we handle the tech so you can focus on the experience.
           </p>
         </div>
         <div className="w-full">

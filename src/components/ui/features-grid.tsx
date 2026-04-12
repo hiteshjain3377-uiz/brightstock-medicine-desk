@@ -28,12 +28,12 @@ export const FeaturesGrid = () => {
           />
         </div>
 
-        {/* Monitor mockup - right aligned below features */}
-        <div className="flex justify-end mt-8 md:mt-12 pr-4 md:pr-8">
+        {/* Monitor mockup - right aligned, 40% width */}
+        <div className="flex justify-end mt-8 md:mt-12">
           <img
             src={S5}
             alt="MENUfy Table Management on Desktop"
-            className="w-[260px] sm:w-[320px] md:w-[400px] h-auto"
+            className="w-[40%] h-auto"
             loading="lazy"
           />
         </div>

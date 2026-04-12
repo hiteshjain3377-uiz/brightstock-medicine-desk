@@ -45,7 +45,7 @@ export const FAQSection = () => {
       <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
           {/* Left side - Title */}
-          <div className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-24 self-start">
             <Badge variant="outline" className="mb-5 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">
               FAQs
             </Badge>

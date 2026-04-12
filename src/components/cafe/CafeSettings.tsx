@@ -1876,120 +1876,128 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </CardTitle>
             <CardDescription>Customize the look of your digital menu for customers</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <Label>Theme Preset</Label>
-              <p className="text-xs text-muted-foreground">Select the theme style for your digital menu</p>
-              {!isPro && (
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
-                  <Lock className="w-3.5 h-3.5 shrink-0" />
-                  <span>Premium themes require a <strong>Pro Plan</strong>. Upgrade to unlock all themes.</span>
-                </div>
-              )}
-              <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={() => { handleChange("menu_theme", "default"); handleChange("menu_bg_color", "#001635"); handleChange("menu_primary_color", "#c12534"); }}
-                  className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.menu_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
-                  <div className="relative group">
-                    <div className="flex rounded-md overflow-hidden w-16 h-10 border border-border">
-                      <div className="w-1/2 h-full" style={{ backgroundColor: "#001635" }} />
-                      <div className="w-1/2 h-full" style={{ backgroundColor: "#c12534" }} />
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6">
+              {/* Left: Theme Preset + Swap Colors */}
+              <div className="space-y-4">
+                <div className="space-y-3">
+                  <Label>Theme Preset</Label>
+                  <p className="text-xs text-muted-foreground">Select the theme style for your digital menu</p>
+                  {!isPro && (
+                    <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
+                      <Lock className="w-3.5 h-3.5 shrink-0" />
+                      <span>Premium themes require a <strong>Pro Plan</strong>. Upgrade to unlock all themes.</span>
                     </div>
-                    <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme("default"); }}
-                      className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
-                      <Eye className="w-3.5 h-3.5 text-white" />
-                    </button>
-                  </div>
-                  <span className="text-[10px] font-medium text-muted-foreground">Default</span>
-                </button>
-                {[
-                  { key: "comic", label: "Bold", bg: "#FFF9C4", primary: "#FF1744", colors: ["#FFF9C4", "#FF1744", "#2979FF"], borderClass: "border-2 border-black", threeCol: true },
-                  { key: "minimal", label: "Minimal", bg: "#FFFFFF", primary: "#111111", colors: ["#FFFFFF", "#111111"], borderClass: "border border-gray-200" },
-                  { key: "elegant", label: "Elegant", bg: "#FFFDF7", primary: "#D4AF37", colors: ["#FFFDF7", "#D4AF37"], borderStyle: { border: '1px solid #D4AF37' } },
-                  { key: "coffee", label: "Coffee", bg: "#ddc4a6", primary: "#703424", colors: ["#ddc4a6", "#703424"], borderStyle: { border: '1px solid rgba(112, 52, 36, 0.3)' } },
-                  { key: "fresh", label: "Fresh", bg: "#134230", primary: "#fff6d5", colors: ["#134230", "#fff6d5"], borderStyle: { border: '1px solid #fff6d5' } },
-                  { key: "cloud", label: "Soft", bg: "#F5F0E8", primary: "#7CB9E8", colors: ["#F5F0E8", "#7CB9E8", "#F5D76E"], borderStyle: { border: '1px solid rgba(124,185,232,0.4)' }, threeCol: true },
-                ].map(theme => {
-                  const isLocked = !isPro;
-                  return (
-                    <button
-                      key={theme.key}
-                      type="button"
-                      onClick={() => {
-                        handleChange("menu_theme", theme.key);
-                        handleChange("menu_bg_color", theme.bg);
-                        handleChange("menu_primary_color", theme.primary);
-                      }}
-                      className={`relative flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${
-                        settings.menu_theme === theme.key ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"
-                      }`}
-                    >
-                      {isLocked && (
-                        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center z-10">
-                          <Lock className="w-2.5 h-2.5 text-white" />
-                        </div>
-                      )}
+                  )}
+                  <div className="flex flex-wrap gap-3">
+                    <button type="button" onClick={() => { handleChange("menu_theme", "default"); handleChange("menu_bg_color", "#001635"); handleChange("menu_primary_color", "#c12534"); }}
+                      className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.menu_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
                       <div className="relative group">
-                        <div className={`flex rounded-md overflow-hidden w-16 h-10 ${theme.borderClass || ''}`} style={theme.borderStyle || {}}>
-                          {theme.colors.map((c, i) => (
-                            <div key={i} className="h-full" style={{ backgroundColor: c, width: `${100 / theme.colors.length}%` }} />
-                          ))}
+                        <div className="flex rounded-md overflow-hidden w-16 h-10 border border-border">
+                          <div className="w-1/2 h-full" style={{ backgroundColor: "#001635" }} />
+                          <div className="w-1/2 h-full" style={{ backgroundColor: "#c12534" }} />
                         </div>
-                        <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme(theme.key); }}
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme("default"); }}
                           className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
                           <Eye className="w-3.5 h-3.5 text-white" />
                         </button>
                       </div>
-                      <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-0.5">
-                        {theme.label}
-                        {isLocked && <Lock className="w-2.5 h-2.5 ml-0.5" />}
-                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground">Default</span>
                     </button>
-                  );
-                })}
-              </div>
-              {(settings.menu_theme === "default" || settings.menu_theme === "comic" || settings.menu_theme === "minimal" || settings.menu_theme === "elegant" || settings.menu_theme === "coffee" || settings.menu_theme === "fresh" || settings.menu_theme === "cloud") && (
-                <div className="flex items-center justify-between p-3 border rounded-lg mt-3">
-                  <div className="space-y-0.5">
-                    <Label className="font-medium text-sm flex items-center gap-2">
-                      <Palette className="w-4 h-4" />
-                      Swap Colors
-                      {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                    </Label>
-                    <p className="text-xs text-muted-foreground">
-                      Switch background and accent colors
-                    </p>
+                    {[
+                      { key: "comic", label: "Bold", bg: "#FFF9C4", primary: "#FF1744", colors: ["#FFF9C4", "#FF1744", "#2979FF"], borderClass: "border-2 border-black", threeCol: true },
+                      { key: "minimal", label: "Minimal", bg: "#FFFFFF", primary: "#111111", colors: ["#FFFFFF", "#111111"], borderClass: "border border-gray-200" },
+                      { key: "elegant", label: "Elegant", bg: "#FFFDF7", primary: "#D4AF37", colors: ["#FFFDF7", "#D4AF37"], borderStyle: { border: '1px solid #D4AF37' } },
+                      { key: "coffee", label: "Coffee", bg: "#ddc4a6", primary: "#703424", colors: ["#ddc4a6", "#703424"], borderStyle: { border: '1px solid rgba(112, 52, 36, 0.3)' } },
+                      { key: "fresh", label: "Fresh", bg: "#134230", primary: "#fff6d5", colors: ["#134230", "#fff6d5"], borderStyle: { border: '1px solid #fff6d5' } },
+                      { key: "cloud", label: "Soft", bg: "#F5F0E8", primary: "#7CB9E8", colors: ["#F5F0E8", "#7CB9E8", "#F5D76E"], borderStyle: { border: '1px solid rgba(124,185,232,0.4)' }, threeCol: true },
+                    ].map(theme => {
+                      const isLocked = !isPro;
+                      return (
+                        <button
+                          key={theme.key}
+                          type="button"
+                          onClick={() => {
+                            handleChange("menu_theme", theme.key);
+                            handleChange("menu_bg_color", theme.bg);
+                            handleChange("menu_primary_color", theme.primary);
+                          }}
+                          className={`relative flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${
+                            settings.menu_theme === theme.key ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"
+                          }`}
+                        >
+                          {isLocked && (
+                            <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center z-10">
+                              <Lock className="w-2.5 h-2.5 text-white" />
+                            </div>
+                          )}
+                          <div className="relative group">
+                            <div className={`flex rounded-md overflow-hidden w-16 h-10 ${theme.borderClass || ''}`} style={theme.borderStyle || {}}>
+                              {theme.colors.map((c, i) => (
+                                <div key={i} className="h-full" style={{ backgroundColor: c, width: `${100 / theme.colors.length}%` }} />
+                              ))}
+                            </div>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme(theme.key); }}
+                              className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
+                              <Eye className="w-3.5 h-3.5 text-white" />
+                            </button>
+                          </div>
+                          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-0.5">
+                            {theme.label}
+                            {isLocked && <Lock className="w-2.5 h-2.5 ml-0.5" />}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <Switch
-                    checked={settings.menu_colors_swapped}
-                    onCheckedChange={(checked) => handleChange("menu_colors_swapped", checked)}
+                </div>
+
+                {(settings.menu_theme === "default" || settings.menu_theme === "comic" || settings.menu_theme === "minimal" || settings.menu_theme === "elegant" || settings.menu_theme === "coffee" || settings.menu_theme === "fresh" || settings.menu_theme === "cloud") && (
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="space-y-0.5">
+                      <Label className="font-medium text-sm flex items-center gap-2">
+                        <Palette className="w-4 h-4" />
+                        Swap Colors
+                        {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Switch background and accent colors
+                      </p>
+                    </div>
+                    <Switch
+                      checked={settings.menu_colors_swapped}
+                      onCheckedChange={(checked) => handleChange("menu_colors_swapped", checked)}
+                    />
+                  </div>
+                )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => setPreviewTheme(settings.menu_theme)}
+                >
+                  <Smartphone className="w-4 h-4" />
+                  Interactive Mobile Preview
+                </Button>
+              </div>
+
+              {/* Right: Theme Preview */}
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2">
+                  <Eye className="w-4 h-4" />
+                  Theme Preview
+                </Label>
+                <p className="text-xs text-muted-foreground">Preview of how your digital menu will look</p>
+                <div className="w-[280px]">
+                  <ThemePreview
+                    theme={settings.menu_theme}
+                    storeName={settings.name}
+                    swapped={settings.menu_colors_swapped}
                   />
                 </div>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <Label className="flex items-center gap-2">
-                <Eye className="w-4 h-4" />
-                Theme Preview
-              </Label>
-              <p className="text-xs text-muted-foreground">Preview of how your digital menu will look</p>
-              <div className="max-w-[280px]">
-                <ThemePreview
-                  theme={settings.menu_theme}
-                  storeName={settings.name}
-                  swapped={settings.menu_colors_swapped}
-                />
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-2 gap-2"
-                onClick={() => setPreviewTheme(settings.menu_theme)}
-              >
-                <Smartphone className="w-4 h-4" />
-                Interactive Mobile Preview
-              </Button>
             </div>
           </CardContent>
         </Card>

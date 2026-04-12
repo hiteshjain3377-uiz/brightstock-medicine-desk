@@ -41,51 +41,60 @@ export const Hero195 = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative overflow-hidden pt-6 md:pt-8">
-      <div className="container mx-auto px-4 pb-8 md:pb-12">
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center text-center">
-          <div className="absolute inset-x-2 top-0 h-[27rem] rounded-[2rem] bg-[hsl(0,60%,95%)] dark:bg-primary/10 sm:inset-x-4 sm:h-[29rem] md:inset-x-6 md:h-[31rem] lg:inset-x-10 lg:h-[40rem] -z-10" />
+    <section className="relative overflow-hidden">
+      {/* Pink background block */}
+      <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
-          <div className="flex w-full max-w-[70rem] justify-end px-4 pt-10 sm:px-6 md:px-8 lg:px-10">
+      <div className="container mx-auto px-4 pt-14 pb-8 md:pt-20 md:pb-12">
+        <div className="flex flex-col items-center gap-3 text-center">
+          {/* Access In button - top right inside container */}
+          <div className="w-full flex justify-end -mb-6 sm:-mb-8">
             <Button
               variant="default"
               size="sm"
-              className="rounded-full px-5 py-2 font-bold uppercase tracking-wider text-xs sm:px-6"
+              className="rounded-full px-6 font-bold uppercase tracking-wider text-xs"
               onClick={() => navigate("/admin/login")}
             >
               Access In
             </Button>
           </div>
 
+          {/* Logo */}
           <img
             src={menufyLogo}
             alt="MENUfy by Bisionn"
-            className="mt-4 h-14 select-none sm:h-16"
+            className="h-14 sm:h-16 select-none mt-2"
           />
 
-          <h1 className="mt-4 max-w-[18rem] text-[3rem] font-semibold leading-[0.95] tracking-tight text-foreground sm:max-w-[22rem] sm:text-[4rem] md:max-w-[28rem] md:text-[4.75rem] lg:max-w-3xl lg:text-6xl">
-            Digital Menu
-            <br />
-            Management <span className="text-primary">Made Simple</span>
+          {/* Heading */}
+          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.1]">
+            Digital Menu{" "}
+            <br className="hidden sm:block" />
+            Management{" "}
+            <span className="text-primary">Made Simple</span>
           </h1>
 
-          <p className="mt-4 max-w-[20rem] text-sm leading-relaxed text-muted-foreground sm:max-w-[26rem] sm:text-base md:max-w-[34rem] lg:max-w-2xl">
+          {/* Subtitle */}
+          <p className="max-w-2xl text-sm text-muted-foreground md:text-base leading-relaxed">
             An all-in-one digital menu and café management platform for modern
-            businesses. Effortlessly manage stores, menus, orders and operations.
+            businesses. Effortlessly manage stores, menus, orders and
+            operations.
           </p>
 
+          {/* CTA */}
           <Button
             size="lg"
-            className="mt-5 gap-2 rounded-full px-8 font-bold uppercase tracking-wider"
+            className="gap-2 rounded-full px-8 font-bold uppercase tracking-wider"
             onClick={() => navigate("/admin/login")}
           >
             Get Started
           </Button>
 
-          <Tabs defaultValue="dashboard" className="mt-6 w-full max-w-6xl">
+          {/* Laptop Mockup with Tabs */}
+          <Tabs defaultValue="dashboard" className="mt-3 w-full max-w-6xl">
             {tabs.map((tab) => (
-              <TabsContent key={tab.value} value={tab.value} className="mb-5 md:mb-6">
-                <div className="relative mx-auto w-[88%] overflow-hidden rounded-2xl sm:w-[82%] md:w-[78%] lg:w-full">
+              <TabsContent key={tab.value} value={tab.value} className="mb-6">
+                <div className="relative mx-auto overflow-hidden rounded-2xl">
                   <img
                     src={tab.image}
                     alt={`${tab.label} preview`}
@@ -98,7 +107,8 @@ export const Hero195 = () => {
               </TabsContent>
             ))}
 
-            <TabsList className="mx-auto flex h-auto w-fit max-w-[21rem] flex-wrap justify-center gap-2 bg-transparent p-0 sm:max-w-none">
+            {/* Tab pills */}
+            <TabsList className="mx-auto flex h-auto w-fit flex-wrap justify-center gap-1.5 bg-transparent p-0 mt-2">
               {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.value}

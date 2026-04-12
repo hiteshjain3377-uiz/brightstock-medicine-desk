@@ -119,95 +119,106 @@ const ContactQueryFooterSection = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="contact-query-name">Name*</Label>
-              <Input
-                id="contact-query-name"
-                value={form.name}
-                onChange={(event) => setField("name", event.target.value)}
-                placeholder="Your full name"
-                maxLength={100}
-              />
-              {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+        {/* Text content above form */}
+        <div className="space-y-5">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Contact MENUfy</p>
+          <h2 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+            We&apos;d love to answer your questions
+          </h2>
+          <p className="max-w-lg text-base leading-7 text-muted-foreground">
+            Get a personalised online demo and see how MENUfy can help run your cafe, restaurant, or food business better.
+          </p>
+
+          <form onSubmit={handleSubmit} className="space-y-5 pt-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="contact-query-name">Name*</Label>
+                <Input
+                  id="contact-query-name"
+                  value={form.name}
+                  onChange={(event) => setField("name", event.target.value)}
+                  placeholder="Your full name"
+                  maxLength={100}
+                />
+                {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="contact-query-email">Email*</Label>
+                <Input
+                  id="contact-query-email"
+                  type="email"
+                  value={form.email}
+                  onChange={(event) => setField("email", event.target.value)}
+                  placeholder="you@example.com"
+                  maxLength={255}
+                />
+                {errors.email ? <p className="text-sm text-destructive">{errors.email}</p> : null}
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="space-y-2">
+                <Label htmlFor="contact-query-phone">Phone number*</Label>
+                <Input
+                  id="contact-query-phone"
+                  value={form.phoneNumber}
+                  onChange={(event) => setField("phoneNumber", event.target.value)}
+                  placeholder="+91 98765 43210"
+                  maxLength={20}
+                />
+                {errors.phoneNumber ? <p className="text-sm text-destructive">{errors.phoneNumber}</p> : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="contact-query-city">City*</Label>
+                <Input
+                  id="contact-query-city"
+                  value={form.city}
+                  onChange={(event) => setField("city", event.target.value)}
+                  placeholder="Kolkata"
+                  maxLength={80}
+                />
+                {errors.city ? <p className="text-sm text-destructive">{errors.city}</p> : null}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="contact-query-business">Business Name*</Label>
+                <Input
+                  id="contact-query-business"
+                  value={form.businessName}
+                  onChange={(event) => setField("businessName", event.target.value)}
+                  placeholder="Business name"
+                  maxLength={120}
+                />
+                {errors.businessName ? <p className="text-sm text-destructive">{errors.businessName}</p> : null}
+              </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="contact-query-email">Email*</Label>
-              <Input
-                id="contact-query-email"
-                type="email"
-                value={form.email}
-                onChange={(event) => setField("email", event.target.value)}
-                placeholder="you@example.com"
-                maxLength={255}
+              <Label htmlFor="contact-query-message">Message</Label>
+              <Textarea
+                id="contact-query-message"
+                value={form.message}
+                onChange={(event) => setField("message", event.target.value)}
+                placeholder="Tell us what you want to know"
+                maxLength={1000}
+                className="min-h-[120px] resize-none"
               />
-              {errors.email ? <p className="text-sm text-destructive">{errors.email}</p> : null}
-            </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="contact-query-phone">Phone number*</Label>
-              <Input
-                id="contact-query-phone"
-                value={form.phoneNumber}
-                onChange={(event) => setField("phoneNumber", event.target.value)}
-                placeholder="+91 98765 43210"
-                maxLength={20}
-              />
-              {errors.phoneNumber ? <p className="text-sm text-destructive">{errors.phoneNumber}</p> : null}
+              <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+                <span>{errors.message ?? "Optional details about your query"}</span>
+                <span>{messageLength}/1000</span>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="contact-query-city">City*</Label>
-              <Input
-                id="contact-query-city"
-                value={form.city}
-                onChange={(event) => setField("city", event.target.value)}
-                placeholder="Kolkata"
-                maxLength={80}
-              />
-              {errors.city ? <p className="text-sm text-destructive">{errors.city}</p> : null}
+            <div className="flex justify-end">
+              <Button type="submit" disabled={isSubmitting} className="min-w-36 gap-2 rounded-full px-8">
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {isSubmitting ? "Submitting..." : "Submit"}
+              </Button>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="contact-query-business">Business Name*</Label>
-              <Input
-                id="contact-query-business"
-                value={form.businessName}
-                onChange={(event) => setField("businessName", event.target.value)}
-                placeholder="Business name"
-                maxLength={120}
-              />
-              {errors.businessName ? <p className="text-sm text-destructive">{errors.businessName}</p> : null}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="contact-query-message">Message</Label>
-            <Textarea
-              id="contact-query-message"
-              value={form.message}
-              onChange={(event) => setField("message", event.target.value)}
-              placeholder="Tell us what you want to know"
-              maxLength={1000}
-              className="min-h-[120px] resize-none"
-            />
-            <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-              <span>{errors.message ?? "Optional details about your query"}</span>
-              <span>{messageLength}/1000</span>
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <Button type="submit" disabled={isSubmitting} className="min-w-36 gap-2 rounded-full px-8">
-              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {isSubmitting ? "Submitting..." : "Submit"}
-            </Button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </section>
   );

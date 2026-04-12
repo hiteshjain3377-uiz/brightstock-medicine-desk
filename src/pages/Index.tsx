@@ -64,7 +64,7 @@ const Index = () => {
         <main className="relative z-10 flex-1">
           <Hero195 />
           <FeaturesGrid />
-
+          <TemplateCarousel />
 
           {/* Why Choose Us Banner - Full Width */}
           <section className="w-full md:-mx-4 lg:mx-0">

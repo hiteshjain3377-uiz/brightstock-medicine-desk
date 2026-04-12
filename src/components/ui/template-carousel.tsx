@@ -41,7 +41,7 @@ export const TemplateCarousel = () => {
               key={`${t.label}-${i}`}
               className="flex-shrink-0 w-[260px] md:w-[300px] group"
             >
-              <div className="rounded-2xl overflow-hidden border border-border/40 transition-transform duration-300 group-hover:scale-[1.03]">
+              <div className="rounded-2xl overflow-hidden transition-transform duration-300 group-hover:scale-[1.03]">
                 <img
                   src={t.src}
                   alt={`${t.label} menu template`}

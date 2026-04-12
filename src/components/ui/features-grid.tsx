@@ -13,7 +13,7 @@ export const FeaturesGrid = () => {
             you can focus on what matters most.
           </p>
         </div>
-        <div className="max-w-6xl mx-auto">
+        <div className="w-full">
           <img
             src={featuresBento}
             alt="MENUfy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Menu"

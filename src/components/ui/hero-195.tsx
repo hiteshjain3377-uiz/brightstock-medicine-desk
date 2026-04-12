@@ -98,37 +98,45 @@ export const Hero195 = () => {
             Get Started
           </Button>
 
-          {/* Laptop Mockup with Tabs */}
-          <Tabs defaultValue="dashboard" className="mt-3 w-full max-w-6xl">
-            {tabs.map((tab) => (
-              <TabsContent key={tab.value} value={tab.value} className="mb-6">
-                <div className="relative mx-auto overflow-hidden rounded-2xl">
-                  <img
-                    src={tab.image}
-                    alt={`${tab.label} preview`}
-                    className="w-full aspect-[16/10] object-cover object-top"
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority={tab.value === "dashboard" ? "high" : "low"}
-                  />
+          {/* Laptop Mockup - all images in DOM, toggle visibility for instant switching */}
+          <div className="mt-3 w-full max-w-6xl">
+            <div className="relative mb-6">
+              {tabs.map((tab) => (
+                <div
+                  key={tab.value}
+                  className={activeTab === tab.value ? "block" : "hidden"}
+                >
+                  <div className="relative mx-auto overflow-hidden rounded-2xl">
+                    <img
+                      src={tab.image}
+                      alt={`${tab.label} preview`}
+                      className="w-full aspect-[16/10] object-cover object-top"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
                 </div>
-              </TabsContent>
-            ))}
+              ))}
+            </div>
 
             {/* Tab pills */}
-            <TabsList className="mx-auto flex h-auto w-fit flex-wrap justify-center gap-1.5 bg-transparent p-0 mt-2">
+            <div className="mx-auto flex h-auto w-fit flex-wrap justify-center gap-1.5 p-0 mt-2">
               {tabs.map((tab) => (
-                <TabsTrigger
+                <button
                   key={tab.value}
-                  value={tab.value}
-                  className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all"
+                  onClick={() => setActiveTab(tab.value)}
+                  className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                    activeTab === tab.value
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:bg-muted"
+                  }`}
                 >
                   {tab.icon}
                   {tab.label}
-                </TabsTrigger>
+                </button>
               ))}
-            </TabsList>
-          </Tabs>
+            </div>
+          </div>
         </div>
       </div>
     </section>

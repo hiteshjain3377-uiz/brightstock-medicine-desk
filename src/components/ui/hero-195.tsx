@@ -46,7 +46,7 @@ export const Hero195 = () => {
       <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
       <div className="container mx-auto px-4 pt-14 pb-8 md:pt-20 md:pb-12">
-        <div className="flex flex-col items-center gap-6 text-center">
+        <div className="flex flex-col items-center gap-3 text-center">
           {/* Logo */}
           <img
             src={menufyLogo}
@@ -89,7 +89,7 @@ export const Hero195 = () => {
           </Button>
 
           {/* Laptop Mockup with Tabs */}
-          <Tabs defaultValue="dashboard" className="mt-6 w-full max-w-6xl">
+          <Tabs defaultValue="dashboard" className="mt-3 w-full max-w-6xl">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="mb-6">
                 <div className="relative mx-auto overflow-hidden rounded-2xl">

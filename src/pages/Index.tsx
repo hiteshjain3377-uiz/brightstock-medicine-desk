@@ -1,4 +1,5 @@
 import menufyLogo from "@/assets/menufy-logo.png";
+import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
@@ -68,6 +69,16 @@ const Index = () => {
             subtitle="Enhance your operations with these powerful add-on features."
             projects={addOnFeatures}
           />
+
+          {/* Why Choose Us Banner - Full Width */}
+          <section className="w-full">
+            <img
+              src={whyChooseUsImage}
+              alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
+              className="w-full h-auto"
+              loading="lazy"
+            />
+          </section>
 
           {/* Subscription Plans Section */}
           <section className="py-16 md:py-24">

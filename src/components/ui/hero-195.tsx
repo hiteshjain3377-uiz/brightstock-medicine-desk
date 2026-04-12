@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowRight, LayoutDashboard, BarChart3, Receipt, Users, Boxes } from "lucide-react";
+import { ArrowRight, LayoutDashboard, BarChart3, Receipt, ShoppingCart, Boxes } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -25,10 +25,10 @@ const tabs = [
     image: "/images/pos-preview.webp",
   },
   {
-    value: "tables",
-    icon: <Users className="h-4 w-4" />,
-    label: "Table Management",
-    image: "/images/tables-preview.webp",
+    value: "orders",
+    icon: <ShoppingCart className="h-4 w-4" />,
+    label: "Orders",
+    image: "/images/orders-preview.webp",
   },
   {
     value: "inventory",

@@ -64,11 +64,6 @@ const Index = () => {
           <Hero195 />
           <FeaturesGrid />
 
-          <StackingCards
-            title="Add-On Attributes"
-            subtitle="Enhance your operations with these powerful add-on features."
-            projects={addOnFeatures}
-          />
 
           {/* Why Choose Us Banner - Full Width */}
           <section className="w-full md:-mx-4 lg:mx-0">

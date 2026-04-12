@@ -213,14 +213,14 @@ const Index = () => {
           <ContactQueryFooterSection />
         </main>
 
-        {/* Footer */}
-        <footer className="relative z-10 text-center py-4 md:py-6 text-muted-foreground text-xs md:text-sm">
-          <p className="mb-1">© 2025 MENUfy. All rights reserved.</p>
+        {/* Footer inside red section */}
+        <footer className="relative z-10 bg-primary text-center py-8 text-xs md:text-sm">
+          <p className="mb-1 text-white/80">© 2025 MENUfy. All rights reserved.</p>
           <a
             href="http://bleuaiofficial.in/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-primary/80 transition-colors font-medium"
+            className="text-white hover:text-white/80 transition-colors font-semibold tracking-wider"
           >
             POWERED BY BLEU
           </a>

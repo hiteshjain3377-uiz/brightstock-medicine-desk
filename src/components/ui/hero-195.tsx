@@ -47,22 +47,24 @@ export const Hero195 = () => {
 
       <div className="container mx-auto px-4 pt-14 pb-8 md:pt-20 md:pb-12">
         <div className="flex flex-col items-center gap-3 text-center">
+          {/* Access In button - top right inside container */}
+          <div className="w-full flex justify-end -mb-6 sm:-mb-8">
+            <Button
+              variant="default"
+              size="sm"
+              className="rounded-full px-6 font-bold uppercase tracking-wider text-xs"
+              onClick={() => navigate("/admin/login")}
+            >
+              Access In
+            </Button>
+          </div>
+
           {/* Logo */}
           <img
             src={menufyLogo}
             alt="MENUfy by Bisionn"
-            className="h-14 sm:h-16 select-none mt-8"
+            className="h-14 sm:h-16 select-none mt-2"
           />
-
-          {/* Access In button - top right */}
-          <Button
-            variant="default"
-            size="sm"
-            className="absolute top-16 right-10 md:top-20 md:right-20 lg:right-24 rounded-full px-6 font-bold uppercase tracking-wider text-xs"
-            onClick={() => navigate("/admin/login")}
-          >
-            Access In
-          </Button>
 
           {/* Heading */}
           <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.1]">

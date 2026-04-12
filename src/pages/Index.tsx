@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
+import { TemplateCarousel } from "@/components/ui/template-carousel";
 import StackingCards from "@/components/ui/stacking-card";
 import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
@@ -63,7 +64,7 @@ const Index = () => {
         <main className="relative z-10 flex-1">
           <Hero195 />
           <FeaturesGrid />
-
+          <TemplateCarousel />
 
           {/* Why Choose Us Banner - Full Width */}
           <section className="w-full md:-mx-4 lg:mx-0">

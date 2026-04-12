@@ -56,14 +56,7 @@ const Index = () => {
   return (
     <ReactLenis root>
       <div className="min-h-screen bg-background flex flex-col">
-        {/* Header */}
-        <header className="relative z-10 px-4 md:px-8 py-4 md:py-6 flex justify-between items-center">
-          <img
-            src={menufyLogo}
-            alt="MENUfy by Bisionn"
-            className="h-8 sm:h-10 select-none"
-          />
-        </header>
+        {/* Header spacer - logo is in Hero */}
 
         {/* Hero Section */}
         <main className="relative z-10 flex-1">

@@ -41,6 +41,13 @@ const tabs = [
 export const Hero195 = () => {
   const navigate = useNavigate();
 
+  // Preload all tab images on mount for instant switching
+  useEffect(() => {
+    tabs.forEach((tab) => {
+      const img = new Image();
+      img.src = tab.image;
+    });
+  }, []);
   return (
     <section className="relative overflow-hidden">
       {/* Pink background block */}

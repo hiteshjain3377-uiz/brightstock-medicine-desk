@@ -1,4 +1,5 @@
 import menufyLogo from "@/assets/menufy-logo.png";
+import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";

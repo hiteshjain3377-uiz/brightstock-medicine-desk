@@ -71,7 +71,7 @@ const Index = () => {
           />
 
           {/* Why Choose Us Banner - Full Width */}
-          <section className="w-full">
+          <section className="w-full md:-mx-4 lg:mx-0">
             <img
               src={whyChooseUsImage}
               alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"

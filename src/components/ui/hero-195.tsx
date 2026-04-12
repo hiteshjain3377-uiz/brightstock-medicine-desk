@@ -65,7 +65,7 @@ export const Hero195 = () => {
           </Button>
 
           {/* Heading */}
-          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl text-foreground leading-[1.1]">
+          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.1]">
             Digital Menu{" "}
             <br className="hidden sm:block" />
             Management{" "}

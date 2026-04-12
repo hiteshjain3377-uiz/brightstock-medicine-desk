@@ -92,7 +92,7 @@ export const Hero195 = () => {
           <Tabs defaultValue="dashboard" className="mt-6 w-full max-w-5xl">
             {tabs.map((tab) => (
               <TabsContent key={tab.value} value={tab.value} className="mb-6">
-                <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl border border-border shadow-2xl">
+                <div className="relative mx-auto max-w-4xl overflow-hidden rounded-2xl">
                   <img
                     src={tab.image}
                     alt={`${tab.label} preview`}

@@ -1,5 +1,34 @@
 import featuresBento from "@/assets/features/features-bento.png";
 import S5 from "@/assets/features/S5.png";
+import { FileText, CalendarCheck, Monitor, MapPin, Heart } from "lucide-react";
+
+const addonFeatures = [
+  {
+    icon: FileText,
+    title: "E-Invoice Sharing",
+    description: "Share digital invoices instantly via WhatsApp or email after every order.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Table & Reservations System",
+    description: "Let customers book tables online and manage reservations in real time.",
+  },
+  {
+    icon: Monitor,
+    title: "Kitchen Display (KDS)",
+    description: "Real-time order display for kitchen staff to streamline preparation.",
+  },
+  {
+    icon: MapPin,
+    title: "Menu Geo-Fencing & WiFi Lock",
+    description: "Restrict menu access by location or WiFi network for dine-in exclusivity.",
+  },
+  {
+    icon: Heart,
+    title: "CRM + Loyalty Programs",
+    description: "Track customers, reward repeat visits, and build lasting relationships.",
+  },
+];
 
 export const FeaturesGrid = () => {
   return (
@@ -28,14 +57,33 @@ export const FeaturesGrid = () => {
           />
         </div>
 
-        {/* Monitor mockup - right aligned, 40% width */}
-        <div className="flex justify-end mt-8 md:mt-12">
-          <img
-            src={S5}
-            alt="MENUfy Table Management on Desktop"
-            className="w-[40%] h-auto"
-            loading="lazy"
-          />
+        {/* Add-on features left + Monitor mockup right */}
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_40%] gap-8 mt-10 md:mt-14 items-center">
+          {/* Left: Add-on features list */}
+          <div className="space-y-1">
+            <h3 className="text-xl font-bold text-foreground mb-4">Add-on Features</h3>
+            {addonFeatures.map((feature) => (
+              <div key={feature.title} className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted/50 transition-colors">
+                <div className="flex-shrink-0 w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center mt-0.5">
+                  <feature.icon className="w-4.5 h-4.5 text-primary" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground text-sm">{feature.title}</p>
+                  <p className="text-muted-foreground text-xs leading-relaxed">{feature.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Right: Monitor mockup */}
+          <div className="flex justify-end">
+            <img
+              src={S5}
+              alt="MENUfy Table Management on Desktop"
+              className="w-full h-auto"
+              loading="lazy"
+            />
+          </div>
         </div>
       </div>
     </section>

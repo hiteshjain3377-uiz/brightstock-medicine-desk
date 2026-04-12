@@ -103,22 +103,20 @@ const ContactQueryFooterSection = () => {
       <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
 
       <div className="relative mx-auto grid max-w-7xl gap-10 rounded-[2rem] border border-border/70 bg-card px-6 py-8 shadow-card sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:px-12 lg:py-12">
-        <div className="flex max-w-xl flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Contact MENUfy</p>
-            <h2 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl">
-              We&apos;d love to answer your questions
-            </h2>
-            <p className="max-w-lg text-base leading-7 text-muted-foreground">
-              Get a personalised online demo and see how MENUfy can help run your cafe, restaurant, or food business better.
-            </p>
-          </div>
+        <div className="max-w-xl space-y-5">
           <img
             src={callCenterImage}
             alt="Customer support team ready to help"
-            className="mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-md"
+            className="w-full h-auto rounded-xl"
             loading="lazy"
           />
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Contact MENUfy</p>
+          <h2 className="text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+            We&apos;d love to answer your questions
+          </h2>
+          <p className="max-w-lg text-base leading-8 text-muted-foreground sm:text-lg">
+            Get a personalised online demo and see how MENUfy can help run your cafe, restaurant, or food business better.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

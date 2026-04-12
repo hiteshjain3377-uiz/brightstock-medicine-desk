@@ -51,7 +51,7 @@ export const Hero195 = () => {
           <img
             src={menufyLogo}
             alt="MENUfy by Bisionn"
-            className="h-14 sm:h-16 select-none mt-4"
+            className="h-14 sm:h-16 select-none mt-8"
           />
 
           {/* Access In button - top right */}

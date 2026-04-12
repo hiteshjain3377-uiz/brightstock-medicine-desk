@@ -3,20 +3,8 @@ import S5 from "@/assets/features/S5.png";
 
 export const FeaturesGrid = () => {
   return (
-    <section className="py-16 md:py-24 relative">
+    <section className="py-16 md:py-24">
       <div className="mx-auto px-2 sm:px-4 md:px-6 lg:px-10">
-        {/* Image positioned at right side of screen */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 hidden xl:block pointer-events-none">
-          <img
-            src={S5}
-            alt="MENUfy Cafe Scene"
-            className="w-[280px] h-auto opacity-90"
-            loading="lazy"
-            width={400}
-            height={600}
-          />
-        </div>
-        
         <div className="mb-12 text-center">
           <span className="inline-flex items-center rounded-full border border-border bg-background px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground mb-6">
             Features
@@ -37,6 +25,16 @@ export const FeaturesGrid = () => {
             loading="lazy"
             width={1500}
             height={800}
+          />
+        </div>
+
+        {/* Monitor mockup - right aligned below features */}
+        <div className="flex justify-end mt-8 md:mt-12 pr-4 md:pr-8">
+          <img
+            src={S5}
+            alt="MENUfy Table Management on Desktop"
+            className="w-[260px] sm:w-[320px] md:w-[400px] h-auto"
+            loading="lazy"
           />
         </div>
       </div>

@@ -224,6 +224,23 @@
       transform: translateX(200%) skewX(-12deg);
     }
   }
+
+  @keyframes slide-left {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+.animate-slide-left {
+  animation: slide-left 30s linear infinite;
+}
+
+.animate-slide-left:hover {
+  animation-play-state: paused;
 }
 
 /* Coffee matte finish texture */

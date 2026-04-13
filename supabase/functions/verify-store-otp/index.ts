@@ -63,7 +63,7 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        store: otpRecord.stores 
+        store: otpRecord.store_id ? otpRecord.store_id : null 
       }),
       {
         status: 200,

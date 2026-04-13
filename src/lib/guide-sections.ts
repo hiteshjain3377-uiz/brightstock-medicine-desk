@@ -2,7 +2,8 @@ import {
   LayoutDashboard, ShoppingCart, UtensilsCrossed, ClipboardList, 
   ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
   CalendarDays, BookOpen, BarChart3, Monitor, Store, ScanFace, KeyRound,
-  Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText
+  Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
+  Bot, Blocks
 } from "lucide-react";
 
 export interface SubGuide {

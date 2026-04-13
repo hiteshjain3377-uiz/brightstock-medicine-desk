@@ -512,7 +512,7 @@ const HeadAdminDashboard = () => {
       {/* Subscription History Dialog */}
       {subHistoryStore && (
         <StoreSubscriptionHistory
-          store={{ id: subHistoryStore.id, name: subHistoryStore.name, created_at: subHistoryStore.created_at }}
+          store={{ id: subHistoryStore.id, name: subHistoryStore.name, created_at: subHistoryStore.created_at, email: subHistoryStore.email }}
           open={!!subHistoryStore}
           onOpenChange={(open) => { if (!open) setSubHistoryStore(null); }}
         />

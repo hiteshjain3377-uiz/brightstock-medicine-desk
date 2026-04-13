@@ -253,66 +253,143 @@ const SubscriptionPage = () => {
               </div>
 
               {/* Comparison Table */}
-              <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
-                <table className="w-full text-xs sm:text-sm border-separate border-spacing-x-2 sm:border-spacing-x-3 border-spacing-y-0 min-w-[340px] sm:min-w-0">
+              <div className="mb-8 sm:hidden space-y-4">
+                <Card className="border-border shadow-sm">
+                  <CardContent className="p-5 space-y-4">
+                    <div>
+                      <p className="text-lg font-bold text-foreground">Starter</p>
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        <span className="font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
+                        <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                        {starterPlan?.savings && (
+                          <span className="block font-semibold text-emerald-600">Save ₹{starterPlan.savings.toLocaleString()}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="outline"
+                      className="w-full rounded-full"
+                      onClick={() => {
+                        if (starterPlan) navigate(`/checkout/subscription?plan=${starterPlan.id}`);
+                      }}
+                    >
+                      Choose Starter
+                    </Button>
+
+                    <div className="space-y-3 border-t border-border pt-4">
+                      {allFeatures.map((f) => (
+                        <div key={`starter-${f.name}`} className="flex items-start justify-between gap-3">
+                          <span className="text-sm text-foreground leading-snug">{f.name}</span>
+                          {f.starter ? (
+                            <Check className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                          ) : (
+                            <X className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-0.5" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-2 border-primary bg-primary/5 shadow-sm overflow-hidden">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-lg font-bold text-foreground">Pro</p>
+                        <div className="mt-2 text-sm text-muted-foreground">
+                          <span className="font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
+                          <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
+                          {proPlan?.savings && (
+                            <span className="block font-semibold text-primary">Save ₹{proPlan.savings.toLocaleString()}</span>
+                          )}
+                        </div>
+                      </div>
+                      <Badge className="bg-primary text-primary-foreground text-xs px-3 py-0.5 rounded-full font-semibold shrink-0">
+                        Best
+                      </Badge>
+                    </div>
+
+                    <Button
+                      className="w-full rounded-full"
+                      onClick={() => {
+                        if (proPlan) navigate(`/checkout/subscription?plan=${proPlan.id}`);
+                      }}
+                    >
+                      Choose Pro
+                    </Button>
+
+                    <div className="space-y-3 border-t border-primary/20 pt-4">
+                      {allFeatures.map((f) => (
+                        <div key={`pro-${f.name}`} className="flex items-start justify-between gap-3">
+                          <span className="text-sm text-foreground leading-snug">{f.name}</span>
+                          {f.pro ? (
+                            <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                          ) : (
+                            <X className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-0.5" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
+                <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
                   <thead>
                     <tr>
-                      <th className="text-left p-3 sm:p-5 w-[40%] sm:w-[36%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-card">
                         <div>
-                          <span className="text-sm sm:text-lg font-bold text-foreground">Key Features</span>
-                          <p className="text-[10px] sm:text-xs text-muted-foreground mt-1 font-normal hidden sm:block">Compare plans:</p>
+                          <span className="text-lg font-bold text-foreground">Key Features</span>
+                          <p className="text-xs text-muted-foreground mt-1 font-normal">Compare plans:</p>
                         </div>
                       </th>
-                      <th className="text-left p-3 sm:p-5 w-[30%] sm:w-[32%] border border-border rounded-t-xl bg-card">
-                        <div className="space-y-2 sm:space-y-3">
+                      <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-card">
+                        <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-base sm:text-xl font-bold text-foreground">Starter</span>
+                            <span className="text-xl font-bold text-foreground">Starter</span>
                           </div>
-                          <div className="text-[10px] sm:text-xs text-muted-foreground">
+                          <div className="text-xs text-muted-foreground">
                             <span className="font-semibold">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                            <span className="hidden sm:inline"> • ₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                            <span> • ₹{starterPlan?.perMonth ?? "333"}/mo</span>
                             {starterPlan?.savings && (
-                              <span className="block sm:inline sm:ml-2 text-green-600 font-semibold text-[10px]">Save ₹{starterPlan.savings.toLocaleString()}</span>
+                              <span className="ml-2 font-semibold text-emerald-600">Save ₹{starterPlan.savings.toLocaleString()}</span>
                             )}
                           </div>
                           <Button
                             variant="outline"
-                            size="sm"
-                            className="w-full rounded-full text-xs h-8 sm:h-10"
+                            className="w-full rounded-full"
                             onClick={() => {
                               if (starterPlan) navigate(`/checkout/subscription?plan=${starterPlan.id}`);
                             }}
                           >
-                            <span className="hidden sm:inline">Choose Starter</span>
-                            <span className="sm:hidden">Choose</span>
+                            Choose Starter
                           </Button>
                         </div>
                       </th>
-                      <th className="text-left p-3 sm:p-5 w-[30%] sm:w-[32%] border-2 border-primary rounded-t-xl bg-primary/5">
-                        <div className="space-y-2 sm:space-y-3">
-                          <div className="flex items-center justify-between flex-wrap gap-1">
-                            <span className="text-base sm:text-xl font-bold text-foreground">Pro</span>
-                            <Badge className="bg-primary text-primary-foreground text-[10px] sm:text-xs px-2 sm:px-3 py-0 sm:py-0.5 rounded-full font-semibold">
-                              <span className="hidden sm:inline">🔥 Popular</span>
-                              <span className="sm:hidden">🔥</span>
+                      <th className="text-left p-5 w-[32%] border-2 border-primary rounded-t-xl bg-primary/5">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Pro</span>
+                            <Badge className="bg-primary text-primary-foreground text-xs px-3 py-0.5 rounded-full font-semibold">
+                              🔥 Popular
                             </Badge>
                           </div>
-                          <div className="text-[10px] sm:text-xs text-muted-foreground">
+                          <div className="text-xs text-muted-foreground">
                             <span className="font-semibold">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                            <span className="hidden sm:inline"> • ₹{proPlan?.perMonth ?? "666"}/mo</span>
+                            <span> • ₹{proPlan?.perMonth ?? "666"}/mo</span>
                             {proPlan?.savings && (
-                              <span className="block sm:inline sm:ml-2 text-primary font-semibold text-[10px]">Save ₹{proPlan.savings.toLocaleString()}</span>
+                              <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
                             )}
                           </div>
                           <Button
-                            size="sm"
-                            className="w-full rounded-full text-xs h-8 sm:h-10"
+                            className="w-full rounded-full"
                             onClick={() => {
                               if (proPlan) navigate(`/checkout/subscription?plan=${proPlan.id}`);
                             }}
                           >
-                            <span className="hidden sm:inline">Choose Pro</span>
-                            <span className="sm:hidden">Choose</span>
+                            Choose Pro
                           </Button>
                         </div>
                       </th>
@@ -323,14 +400,14 @@ const SubscriptionPage = () => {
                       const isLast = i === allFeatures.length - 1;
                       return (
                         <tr key={f.name}>
-                          <td className={`p-2 sm:p-4 pl-3 sm:pl-5 text-xs sm:text-sm font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
                             {f.name}
                           </td>
-                          <td className={`p-2 sm:p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
-                            {f.starter ? <Check className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground mx-auto" /> : <X className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground/30 mx-auto" />}
+                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
-                          <td className={`p-2 sm:p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
-                            {f.pro ? <Check className="w-4 h-4 sm:w-5 sm:h-5 text-primary mx-auto" /> : <X className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground/30 mx-auto" />}
+                          <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
+                            {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
                         </tr>
                       );

@@ -22,6 +22,7 @@ export interface InvoiceSubscription {
 interface SubscriptionInvoiceProps {
   subscription: InvoiceSubscription | null;
   storeName: string;
+  storeEmail?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

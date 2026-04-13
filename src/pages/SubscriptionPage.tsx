@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, AlertCircle, Check, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus } from "lucide-react";
+import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

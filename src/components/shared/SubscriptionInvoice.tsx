@@ -138,16 +138,143 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     printWindow.document.close();
   };
 
+  const handleEmailInvoice = async () => {
+    if (!storeEmail) {
+      toast.error("No admin email found for this store");
+      return;
+    }
+    const content = printRef.current;
+    if (!content) return;
+
+    setSendingEmail(true);
+    try {
+      const formatDate = (d: string) => format(new Date(d), "dd MMM yyyy");
+      const invoiceHtml = `
+        <div style="margin-bottom:28px; display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <p style="font-weight:600; color:#374151; font-size:11px; margin:0;">MENUfy by Bisionn</p>
+            <p style="font-size:11px; color:#6b7280; margin:2px 0;">Restaurant Management Platform</p>
+            <p style="font-size:11px; color:#6b7280; margin:0;">support@bisionn.com</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:22px; font-weight:700; color:#111827; letter-spacing:-0.5px; margin:0;">INVOICE</p>
+            <p style="font-size:13px; color:#6b7280; margin:4px 0 0;">No. <strong style="color:#111827;">${invoiceNumber}</strong></p>
+            <p style="font-size:12px; color:#6b7280; margin:2px 0 0;">Date: ${format(new Date(subscription.created_at), "dd MMM yyyy")}</p>
+          </div>
+        </div>
+        <hr style="border:none; border-top:2px solid #111827; margin:0 0 24px 0;">
+        <div style="display:flex; gap:20px; margin-bottom:28px;">
+          <div style="flex:1;">
+            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 4px;">Bill To</p>
+            <p style="font-size:13px; font-weight:500; color:#111827; margin:0;">${storeName}</p>
+          </div>
+          <div style="flex:1;">
+            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 4px;">Plan Tier</p>
+            <p style="font-size:13px; font-weight:500; color:#111827; margin:0;">${tierLabel}</p>
+          </div>
+          <div style="flex:1;">
+            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 4px;">Status</p>
+            <span style="display:inline-block; padding:3px 14px; border-radius:20px; font-size:11px; font-weight:700; ${isFreeTrial ? 'background:#e0e7ff; color:#4338ca;' : isPaid ? 'background:#dcfce7; color:#15803d;' : 'background:#fef9c3; color:#a16207;'}">${isFreeTrial ? "Free Trial" : isPaid ? "Paid" : subscription.payment_status}</span>
+          </div>
+        </div>
+        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px 0;">
+        <table style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="border-bottom:1px solid #e5e7eb;">
+              <th style="text-align:left; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Description</th>
+              <th style="text-align:left; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Period</th>
+              <th style="text-align:center; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Qty</th>
+              <th style="text-align:right; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #f3f4f6;">
+              <td style="padding:14px 0; font-size:13px; color:#111827; font-weight:500;">${planLabel}${monthlyRate > 0 ? `<br/><span style="font-size:11px; color:#9ca3af;">₹${monthlyRate.toLocaleString("en-IN")}/month</span>` : ""}</td>
+              <td style="padding:14px 0; font-size:12px; color:#6b7280;">${formatDate(subscription.start_date)}${subscription.end_date ? `<br/>to ${formatDate(subscription.end_date)}` : ""}</td>
+              <td style="padding:14px 0; font-size:13px; color:#6b7280; text-align:center;">${durationMonths > 0 ? `${durationMonths} mo` : "—"}</td>
+              <td style="padding:14px 0; font-size:13px; font-weight:600; color:#111827; text-align:right;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:4px; border-top:2px solid #111827;">
+          ${!isFreeTrial ? `
+            <div style="display:flex; justify-content:space-between; padding:10px 0;">
+              <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Subtotal</span>
+              <span style="font-size:13px; font-weight:500; color:#374151;">₹${subscription.amount.toLocaleString("en-IN")}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:10px 0;">
+              <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Tax (Inclusive)</span>
+              <span style="font-size:13px; font-weight:500; color:#374151;">₹0</span>
+            </div>
+          ` : ""}
+          <div style="display:flex; justify-content:space-between; padding:14px 0; border-top:1px solid #e5e7eb;">
+            <span style="font-size:14px; font-weight:700; color:#111827;">Grand Total</span>
+            <span style="font-size:18px; font-weight:800; color:#111827;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</span>
+          </div>
+        </div>
+        ${subscription.upi_transaction_id ? `
+          <div style="margin-top:24px; padding:14px 16px; background:#f9fafb; border-radius:8px; border:1px solid #f3f4f6;">
+            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 6px;">Payment Details</p>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span style="color:#6b7280;">Transaction ID</span>
+              <span style="font-family:monospace; font-weight:500; color:#111827;">${subscription.upi_transaction_id}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span style="color:#6b7280;">Payment Method</span>
+              <span style="font-weight:500; color:#111827;">UPI</span>
+            </div>
+          </div>
+        ` : ""}
+        ${isPaid ? `
+          <div style="margin-top:28px; padding:16px; background:#f0fdf4; border-radius:8px; border:1px solid #bbf7d0;">
+            <p style="font-size:11px; font-weight:600; color:#15803d; margin:0 0 6px;">Thank You!</p>
+            <p style="font-size:11px; color:#166534; line-height:1.5; margin:0;">Your subscription is active. Enjoy all the features of MENUfy ${tierLabel} plan. For any queries, reach out to us at support@bisionn.com.</p>
+          </div>
+        ` : ""}
+        <div style="margin-top:32px; padding-top:20px; border-top:1px solid #e5e7eb; text-align:center;">
+          <p style="font-size:10px; color:#9ca3af; line-height:1.6; margin:0;">This is a computer-generated invoice by MENUfy by Bisionn and does not require a signature.</p>
+          <p style="font-size:11px; color:#6b7280; font-weight:600; margin:8px 0 0;">MENUfy by Bisionn — Restaurant Management Platform</p>
+        </div>
+      `;
+
+      const { data, error } = await supabase.functions.invoke("send-notification-email", {
+        body: {
+          to: storeEmail,
+          subject: `Subscription Invoice ${invoiceNumber} — MENUfy by Bisionn`,
+          employeeName: storeName,
+          type: "subscription_invoice",
+          invoiceHtml,
+        },
+      });
+
+      if (error) throw error;
+      toast.success(`E-Bill sent to ${storeEmail}`);
+    } catch (err: any) {
+      console.error("Failed to send invoice email:", err);
+      toast.error("Failed to send e-bill email");
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card border-border max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span>Subscription Invoice</span>
-            <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
-              <Printer className="w-3.5 h-3.5" />
-              Print
-            </Button>
+            <div className="flex items-center gap-1.5">
+              {storeEmail && (
+                <Button variant="outline" size="sm" onClick={handleEmailInvoice} disabled={sendingEmail} className="gap-1.5">
+                  {sendingEmail ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+                  Email
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
+                <Printer className="w-3.5 h-3.5" />
+                Print
+              </Button>
+            </div>
           </DialogTitle>
         </DialogHeader>
 

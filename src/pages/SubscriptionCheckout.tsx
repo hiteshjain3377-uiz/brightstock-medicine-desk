@@ -165,8 +165,34 @@ const SubscriptionCheckout = () => {
     setPromoApplied(false);
   };
 
+  const sendSubscriptionEmail = async () => {
+    if (!storeEmail || !selectedPlan) return;
+    try {
+      await supabase.functions.invoke("send-notification-email", {
+        body: {
+          to: storeEmail,
+          subject: `✅ Subscription Confirmed — ${selectedPlan.name} Plan — MENUfy`,
+          employeeName: storeName || "Store Owner",
+          type: "subscription_confirmation",
+          details: {
+            storeName,
+            planName: `${selectedPlan.name} Plan`,
+            planDuration: `${selectedPlan.duration} Months`,
+            startDate: format(startDate, "dd MMM yyyy"),
+            endDate: format(endDate, "dd MMM yyyy"),
+            amount: finalPrice.toLocaleString(),
+          },
+        },
+      });
+    } catch (error) {
+      console.error("Failed to send subscription confirmation email:", error);
+    }
+  };
+
   const handlePayNow = () => {
     if (!selectedPlan || !resolvedStoreId) return;
+    // Send subscription confirmation email (fire and forget)
+    void sendSubscriptionEmail();
     toast({
       title: "Payment gateway coming soon",
       description: "Razorpay integration will be added shortly.",

@@ -257,6 +257,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
       <SubscriptionInvoice
         subscription={invoiceSub}
         storeName={store?.name || ""}
+        storeEmail={store?.email || ""}
         open={!!invoiceSub}
         onOpenChange={(o) => !o && setInvoiceSub(null)}
       />

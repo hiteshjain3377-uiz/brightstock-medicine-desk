@@ -29,7 +29,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Find matching OTP record
     const { data: otpRecord, error: fetchError } = await supabase
       .from("store_admin_otp")
-      .select("*, stores(*)")
+      .select("*")
       .eq("email", email)
       .eq("otp_code", otp)
       .eq("verified", false)

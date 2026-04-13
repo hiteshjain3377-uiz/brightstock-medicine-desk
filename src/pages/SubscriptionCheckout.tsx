@@ -70,10 +70,13 @@ const SubscriptionCheckout = () => {
     const fetchStore = async () => {
       const { data } = await supabase
         .from("stores")
-        .select("name")
+        .select("name, email")
         .eq("id", storeId!)
         .single();
-      if (data) setStoreName(data.name);
+      if (data) {
+        setStoreName(data.name);
+        setStoreEmail(data.email || "");
+      }
     };
     fetchStore();
   }, [paramStoreId, navigate]);

@@ -1304,7 +1304,6 @@ export const guideSections: GuideSection[] = [
       "Free trial includes 3 months of Starter features to get you started.",
       "You can upgrade from Starter to Pro anytime without losing data."
     ]
-  }
   },
   {
     id: "softwares",

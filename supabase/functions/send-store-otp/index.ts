@@ -43,7 +43,7 @@ const handler = async (req: Request): Promise<Response> => {
       .insert({
         email,
         otp_code: otpCode,
-        store_id: storeId,
+        store_id: storeId === "new-store" ? null : storeId,
       });
 
     if (insertError) {

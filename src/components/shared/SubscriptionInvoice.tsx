@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Printer } from "lucide-react";
+import { Printer, Download } from "lucide-react";
 
 export interface InvoiceSubscription {
   id: string;
@@ -33,6 +33,64 @@ const getPlanLabel = (planType: string) => {
   return planType;
 };
 
+const getTierLabel = (planType: string) => {
+  if (planType.startsWith("pro_")) return "Pro";
+  return "Starter";
+};
+
+const getDurationMonths = (planType: string): number => {
+  const match = planType.match(/(\d+)/);
+  return match ? parseInt(match[1]) : 0;
+};
+
+const printStyles = `
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 0; color: #1a1a1a; margin: 0; background: #fff; }
+  .invoice-wrapper { max-width: 680px; margin: 0 auto; padding: 40px; }
+  .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  .brand-logo { height: 36px; margin-bottom: 10px; }
+  .company-info { font-size: 11px; color: #6b7280; line-height: 1.6; }
+  .invoice-title-block { text-align: right; }
+  .invoice-title { font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.5px; }
+  .invoice-number { font-size: 13px; color: #6b7280; margin-top: 4px; }
+  .invoice-number strong { color: #111827; font-weight: 600; }
+  .invoice-date { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .top-divider { border: none; border-top: 2px solid #111827; margin: 0 0 24px 0; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .info-block {}
+  .info-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 4px; }
+  .info-value { font-size: 13px; font-weight: 500; color: #111827; line-height: 1.4; }
+  .status-badge { display: inline-block; padding: 3px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .status-paid { background: #dcfce7; color: #15803d; }
+  .status-pending { background: #fef9c3; color: #a16207; }
+  .status-free { background: #e0e7ff; color: #4338ca; }
+  .section-divider { border: none; border-top: 1px solid #e5e7eb; margin: 0 0 20px 0; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 0; }
+  thead th { text-align: left; font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+  thead th.amount-col { text-align: right; }
+  tbody td { padding: 14px 0; font-size: 13px; color: #374151; border-bottom: 1px solid #f3f4f6; }
+  tbody td.amount-col { text-align: right; font-weight: 600; color: #111827; }
+  .item-desc { font-weight: 500; color: #111827; }
+  .item-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+  .totals-section { margin-top: 4px; border-top: 2px solid #111827; }
+  .total-row { display: flex; justify-content: space-between; padding: 14px 0; }
+  .total-label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  .total-value { font-size: 13px; font-weight: 500; color: #374151; }
+  .grand-total { border-top: 1px solid #e5e7eb; padding-top: 12px; }
+  .grand-total .total-label { font-size: 14px; font-weight: 700; color: #111827; text-transform: none; }
+  .grand-total .total-value { font-size: 18px; font-weight: 800; color: #111827; }
+  .txn-section { margin-top: 24px; padding: 14px 16px; background: #f9fafb; border-radius: 8px; border: 1px solid #f3f4f6; }
+  .txn-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 3px; }
+  .txn-value { font-size: 13px; font-weight: 500; color: #111827; font-family: monospace; }
+  .payment-method { margin-top: 8px; }
+  .notes-section { margin-top: 28px; padding: 16px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; }
+  .notes-title { font-size: 11px; font-weight: 600; color: #15803d; margin-bottom: 6px; }
+  .notes-text { font-size: 11px; color: #166534; line-height: 1.5; }
+  .footer-section { margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; }
+  .footer-text { font-size: 10px; color: #9ca3af; line-height: 1.6; }
+  .footer-brand { font-size: 11px; color: #6b7280; font-weight: 600; margin-top: 8px; }
+  @media print { body { padding: 0; } .invoice-wrapper { padding: 20px; } }
+`;
+
 const SubscriptionInvoice = ({ subscription, storeName, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -41,6 +99,10 @@ const SubscriptionInvoice = ({ subscription, storeName, open, onOpenChange }: Su
   const invoiceNumber = `MFB-${subscription.id.slice(0, 8).toUpperCase()}`;
   const isPaid = subscription.payment_status === "completed" || subscription.payment_status === "paid";
   const isFreeTrial = subscription.amount === 0;
+  const planLabel = getPlanLabel(subscription.plan_type);
+  const tierLabel = getTierLabel(subscription.plan_type);
+  const durationMonths = getDurationMonths(subscription.plan_type);
+  const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subscription.amount / durationMonths) : 0;
 
   const handlePrint = () => {
     const content = printRef.current;
@@ -51,30 +113,10 @@ const SubscriptionInvoice = ({ subscription, storeName, open, onOpenChange }: Su
       <html>
         <head>
           <title>Invoice ${invoiceNumber}</title>
-          <style>
-            body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; color: #1a1a1a; max-width: 700px; margin: 0 auto; }
-            .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
-            .brand { font-size: 22px; font-weight: 700; }
-            .invoice-title { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
-            .invoice-num { font-size: 18px; font-weight: 600; }
-            .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
-            .meta-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-            .meta-value { font-size: 14px; font-weight: 500; }
-            .divider { border: none; border-top: 1px solid #e5e5e5; margin: 24px 0; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-            th { text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 0; border-bottom: 1px solid #e5e5e5; }
-            td { padding: 12px 0; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
-            .amount-col { text-align: right; }
-            .total-row td { font-weight: 700; font-size: 16px; border-bottom: none; border-top: 2px solid #1a1a1a; }
-            .status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-            .status-paid { background: #dcfce7; color: #16a34a; }
-            .status-pending { background: #fef9c3; color: #ca8a04; }
-            .footer { margin-top: 48px; text-align: center; font-size: 12px; color: #aaa; }
-            @media print { body { padding: 20px; } }
-          </style>
+          <style>${printStyles}</style>
         </head>
         <body>
-          ${content.innerHTML}
+          <div class="invoice-wrapper">${content.innerHTML}</div>
           <script>
             var imgs = document.images;
             if (imgs.length > 0) {
@@ -94,7 +136,7 @@ const SubscriptionInvoice = ({ subscription, storeName, open, onOpenChange }: Su
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card border-border max-w-lg">
+      <DialogContent className="bg-card border-border max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span>Subscription Invoice</span>
@@ -107,79 +149,146 @@ const SubscriptionInvoice = ({ subscription, storeName, open, onOpenChange }: Su
 
         <div ref={printRef}>
           {/* Header */}
-          <div className="header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px" }}>
             <div>
-              <img src={menufyLogo} alt="MENUfy by Bisionn" style={{ height: "40px", marginBottom: "8px" }} />
-              <p className="text-xs text-muted-foreground font-medium">From: MENUfy by Bisionn</p>
+              <img src={menufyLogo} alt="MENUfy by Bisionn" style={{ height: "36px", marginBottom: "10px" }} />
+              <div className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="font-medium">MENUfy by Bisionn</p>
+                <p>Restaurant Management Platform</p>
+                <p>support@bisionn.com</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-xl font-bold text-foreground tracking-tight">INVOICE</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                No. <span className="font-semibold text-foreground">{invoiceNumber}</span>
+              </p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Date: {format(new Date(subscription.created_at), "dd MMM yyyy")}
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-lg font-bold text-foreground">Subscription Invoice</p>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mt-1">Invoice No.</p>
-              <p className="text-sm font-semibold text-foreground">{invoiceNumber}</p>
-            </div>
           </div>
 
-          <Separator className="my-4" />
+          {/* Top thick divider */}
+          <div className="h-0.5 bg-foreground mb-5" />
 
-          {/* Bill To & Plan Info */}
-          <div className="grid grid-cols-2 gap-4 text-sm">
+          {/* Info Grid */}
+          <div className="grid grid-cols-3 gap-4 mb-5">
             <div>
-              <p className="text-[11px] text-muted-foreground uppercase tracking-wide mb-1">Bill To</p>
-              <p className="font-medium text-foreground">{storeName}</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-1">Bill To</p>
+              <p className="text-sm font-medium text-foreground">{storeName}</p>
             </div>
             <div>
-              <p className="text-[11px] text-muted-foreground uppercase tracking-wide mb-1">Status</p>
-              <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${isPaid ? "bg-green-500/15 text-green-600" : "bg-yellow-500/15 text-yellow-600"}`}>
-                {isPaid ? "Paid" : subscription.payment_status}
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-1">Plan Tier</p>
+              <p className="text-sm font-medium text-foreground">{tierLabel}</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-1">Status</p>
+              <span className={`inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${
+                isFreeTrial ? "bg-indigo-500/15 text-indigo-600" :
+                isPaid ? "bg-green-500/15 text-green-600" : "bg-yellow-500/15 text-yellow-600"
+              }`}>
+                {isFreeTrial ? "Free Trial" : isPaid ? "Paid" : subscription.payment_status}
               </span>
             </div>
           </div>
 
-          <Separator className="my-4" />
+          <Separator className="mb-5" />
 
           {/* Line Items Table */}
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left text-[11px] text-muted-foreground uppercase tracking-wide py-2">Description</th>
-                <th className="text-left text-[11px] text-muted-foreground uppercase tracking-wide py-2">Period</th>
-                <th className="text-right text-[11px] text-muted-foreground uppercase tracking-wide py-2">Amount</th>
+                <th className="text-left text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Description</th>
+                <th className="text-left text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Period</th>
+                <th className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Qty</th>
+                <th className="text-right text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Amount</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-border/50">
-                <td className="py-3 text-foreground font-medium">{getPlanLabel(subscription.plan_type)}</td>
-                <td className="py-3 text-muted-foreground">
-                  {format(new Date(subscription.start_date), "dd MMM yyyy")}
-                  {subscription.end_date && ` – ${format(new Date(subscription.end_date), "dd MMM yyyy")}`}
+                <td className="py-3">
+                  <p className="font-medium text-foreground">{planLabel}</p>
+                  {monthlyRate > 0 && (
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      ₹{monthlyRate.toLocaleString("en-IN")}/month
+                    </p>
+                  )}
                 </td>
-                <td className="py-3 text-right text-foreground font-medium">
-                  {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                <td className="py-3 text-muted-foreground text-xs">
+                  <p>{format(new Date(subscription.start_date), "dd MMM yyyy")}</p>
+                  {subscription.end_date && (
+                    <p>to {format(new Date(subscription.end_date), "dd MMM yyyy")}</p>
+                  )}
                 </td>
-              </tr>
-              <tr>
-                <td colSpan={2} className="py-3 text-right font-bold text-foreground border-t-2 border-foreground/20">Total</td>
-                <td className="py-3 text-right font-bold text-foreground border-t-2 border-foreground/20">
+                <td className="py-3 text-center text-muted-foreground">
+                  {durationMonths > 0 ? `${durationMonths} mo` : "—"}
+                </td>
+                <td className="py-3 text-right font-semibold text-foreground">
                   {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
                 </td>
               </tr>
             </tbody>
           </table>
 
-          {/* Transaction ID */}
-          {subscription.upi_transaction_id && (
-            <div className="mt-2 text-xs text-muted-foreground">
-              <span className="uppercase tracking-wide">Transaction ID:</span>{" "}
-              <span className="font-medium text-foreground">{subscription.upi_transaction_id}</span>
+          {/* Totals */}
+          <div className="mt-1 border-t-2 border-foreground/20">
+            {!isFreeTrial && (
+              <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
+                <span className="text-[11px] uppercase tracking-wide">Subtotal</span>
+                <span className="font-medium text-foreground">₹{subscription.amount.toLocaleString("en-IN")}</span>
+              </div>
+            )}
+            {!isFreeTrial && (
+              <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
+                <span className="text-[11px] uppercase tracking-wide">Tax (Inclusive)</span>
+                <span className="font-medium text-foreground">₹0</span>
+              </div>
+            )}
+            <div className="flex justify-between py-3 border-t border-border">
+              <span className="text-sm font-bold text-foreground">Grand Total</span>
+              <span className="text-lg font-extrabold text-foreground">
+                {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+              </span>
+            </div>
+          </div>
+
+          {/* Transaction Details */}
+          {(subscription.upi_transaction_id || isPaid) && (
+            <div className="mt-5 p-3.5 bg-muted/50 rounded-lg border border-border/50">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-2">Payment Details</p>
+              {subscription.upi_transaction_id && (
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-muted-foreground">Transaction ID</span>
+                  <span className="font-mono font-medium text-foreground">{subscription.upi_transaction_id}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Payment Method</span>
+                <span className="font-medium text-foreground">{subscription.upi_transaction_id ? "UPI" : "Online"}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Thank you note */}
+          {isPaid && (
+            <div className="mt-5 p-3.5 bg-green-500/5 rounded-lg border border-green-500/15">
+              <p className="text-[11px] font-semibold text-green-700 dark:text-green-400 mb-1">Thank You!</p>
+              <p className="text-[11px] text-green-600 dark:text-green-500 leading-relaxed">
+                Your subscription is active. Enjoy all the features of MENUfy {tierLabel} plan. 
+                For any queries, reach out to us at support@bisionn.com.
+              </p>
             </div>
           )}
 
           {/* Footer */}
-          <div className="mt-8 text-center text-[11px] text-muted-foreground">
-            <p>This is a computer-generated invoice by MENUfy by Bisionn and does not require a signature.</p>
+          <div className="mt-7 pt-4 border-t border-border text-center">
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              This is a computer-generated invoice by MENUfy by Bisionn and does not require a signature.
+            </p>
+            <p className="text-[11px] text-muted-foreground font-semibold mt-2">
+              MENUfy by Bisionn — Restaurant Management Platform
+            </p>
           </div>
         </div>
       </DialogContent>

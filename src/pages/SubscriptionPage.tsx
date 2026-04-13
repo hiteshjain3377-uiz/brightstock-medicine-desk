@@ -253,63 +253,27 @@ const SubscriptionPage = () => {
               </div>
 
               {/* Comparison Table */}
-              <Card className="border-border shadow-sm overflow-hidden mb-8">
-                <CardContent className="p-0 overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-border bg-secondary/50">
-                        <th className="text-left p-5 w-[34%]"><span className="text-2xl font-black uppercase text-primary tracking-wide">FEATURES</span></th>
-                        <th className="text-center p-5 w-[22%] border-l border-border">
-                          <div className="space-y-1.5">
-                            <span className="text-lg font-bold text-foreground">Starter</span>
-                            <div className="text-2xl font-extrabold text-foreground">
-                              ₹{starterPlan?.price.toLocaleString()}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              ₹{starterPlan?.perMonth}/mo
-                            </div>
+              <div className="overflow-x-auto mb-8">
+                <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
+                  <thead>
+                    <tr>
+                      <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-card">
+                        <div>
+                          <span className="text-lg font-bold text-foreground">Key Features</span>
+                          <p className="text-xs text-muted-foreground mt-1 font-normal">Here are the key features that highlight our two plans:</p>
+                        </div>
+                      </th>
+                      <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-card">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Starter</span>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            ₹{starterPlan?.price.toLocaleString() ?? "999"} • ₹{starterPlan?.perMonth ?? "333"}/mo
                             {starterPlan?.savings && (
-                              <span className="inline-block bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                                Save ₹{starterPlan.savings.toLocaleString()}
-                              </span>
+                              <span className="ml-2 text-green-600 font-semibold">Save ₹{starterPlan.savings.toLocaleString()}</span>
                             )}
                           </div>
-                        </th>
-                        <th className="text-center p-5 bg-primary/10 w-[22%] border-l border-border">
-                          <div className="space-y-1.5">
-                            <span className="text-lg font-bold text-foreground">Pro</span>
-                            <div className="text-2xl font-extrabold text-primary">
-                              ₹{proPlan?.price.toLocaleString()}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              ₹{proPlan?.perMonth}/mo
-                            </div>
-                            {proPlan?.savings && (
-                              <span className="inline-block bg-primary/10 text-primary text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                                Save ₹{proPlan.savings.toLocaleString()}
-                              </span>
-                            )}
-                          </div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {allFeatures.map((f, i) => (
-                        <tr key={f.name} className={`${i % 2 === 0 ? "bg-card" : "bg-secondary/30"} transition-colors`}>
-                          <td className="p-3.5 pl-5 font-medium text-foreground">{f.name}</td>
-                          <td className="p-3.5 text-center border-l border-border">
-                            {f.starter ? <Check className="w-5 h-5 text-green-500 mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                          <td className="p-3.5 text-center border-l border-border">
-                            {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <Minus className="w-5 h-5 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr className="border-t-2 border-border bg-secondary/30">
-                        <td className="p-5"></td>
-                        <td className="p-5 text-center border-l border-border">
                           <Button
                             variant="outline"
                             className="w-full rounded-full"
@@ -319,8 +283,22 @@ const SubscriptionPage = () => {
                           >
                             Choose Starter
                           </Button>
-                        </td>
-                        <td className="p-5 text-center border-l border-border">
+                        </div>
+                      </th>
+                      <th className="text-left p-5 w-[32%] border-2 border-primary rounded-t-xl bg-primary/5">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Pro</span>
+                            <Badge className="bg-primary text-primary-foreground text-xs px-3 py-0.5 rounded-full font-semibold">
+                              🔥 Popular
+                            </Badge>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            ₹{proPlan?.price.toLocaleString() ?? "1,999"} • ₹{proPlan?.perMonth ?? "666"}/mo
+                            {proPlan?.savings && (
+                              <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
+                            )}
+                          </div>
                           <Button
                             className="w-full rounded-full"
                             onClick={() => {
@@ -329,12 +307,30 @@ const SubscriptionPage = () => {
                           >
                             Choose Pro
                           </Button>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </CardContent>
-              </Card>
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allFeatures.map((f, i) => {
+                      const isLast = i === allFeatures.length - 1;
+                      return (
+                        <tr key={f.name}>
+                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.name}
+                          </td>
+                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                          <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
+                            {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mb-6">
                 <Shield className="w-4 h-4" />

@@ -57,11 +57,11 @@ export const Hero195 = () => {
       <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(0,60%,95%)] dark:bg-primary/10 -z-10" />
 
       {/* Access In button - fixed top right, inside pink block */}
-      <div className="absolute top-10 right-10 md:top-16 md:right-16 lg:top-20 lg:right-20 z-10">
+      <div className="absolute top-9 right-8 md:top-16 md:right-16 lg:top-20 lg:right-20 z-10">
         <Button
           variant="default"
           size="sm"
-          className="rounded-full px-6 font-bold uppercase tracking-wider text-xs"
+          className="h-9 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:px-6 sm:text-xs"
           onClick={() => navigate("/admin/login")}
         >
           Access In
@@ -75,11 +75,11 @@ export const Hero195 = () => {
           <img
             src={menufyLogo}
             alt="MENUfy by Bisionn"
-            className="h-14 sm:h-16 select-none mt-2"
+            className="mt-2 h-12 select-none sm:h-16"
           />
 
           {/* Heading */}
-          <h1 className="max-w-3xl text-[1.65rem] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.1]">
+          <h1 className="max-w-3xl text-[1.25rem] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
             Digital Menu{" "}
             <br className="hidden sm:block" />
             Management{" "}
@@ -87,7 +87,7 @@ export const Hero195 = () => {
           </h1>
 
           {/* Subtitle */}
-          <p className="max-w-2xl text-xs text-muted-foreground sm:text-sm md:text-base leading-relaxed">
+          <p className="max-w-[20rem] text-[11px] text-muted-foreground sm:max-w-2xl sm:text-sm md:text-base leading-relaxed">
             An all-in-one digital menu and café management platform for modern
             businesses. Effortlessly manage stores, menus, orders and
             operations.
@@ -96,7 +96,7 @@ export const Hero195 = () => {
           {/* CTA */}
           <Button
             size="lg"
-            className="gap-2 rounded-full px-6 py-2 text-sm sm:px-8 sm:text-base font-bold uppercase tracking-wider"
+            className="h-11 gap-2 rounded-full px-5 text-[13px] font-bold uppercase tracking-wide sm:h-auto sm:px-8 sm:text-base"
             onClick={() => navigate("/admin/login")}
           >
             Get Started
@@ -124,12 +124,12 @@ export const Hero195 = () => {
             </div>
 
             {/* Tab pills */}
-            <div className="mx-auto flex h-auto w-fit flex-wrap justify-center gap-1.5 p-0 mt-2">
+            <div className="mx-auto mt-2 flex h-auto w-fit max-w-[19rem] flex-wrap justify-center gap-1.5 p-0 sm:max-w-none">
               {tabs.map((tab) => (
                 <button
                   key={tab.value}
                   onClick={() => setActiveTab(tab.value)}
-                  className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
                     activeTab === tab.value
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-foreground hover:bg-muted"

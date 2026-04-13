@@ -27,6 +27,7 @@ import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import SubscriptionHistoryTab from "./SubscriptionHistoryTab";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { REQUIRED_FACE_SAMPLES, getFaceSamplePrompt, serializeFaceRegistration, verifyFaceMatch, checkFaceUniqueness } from "@/lib/face-verification";
+import { formatMaskedPhone } from "@/lib/phone-mask";
 
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
@@ -1235,9 +1236,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <Label htmlFor="phone">Phone Number</Label>
               <Input
                 id="phone"
-                value={settings.contact_number}
+                value={formatMaskedPhone(settings.contact_number)}
                 onChange={(e) => handleChange("contact_number", e.target.value)}
-                placeholder="+91 98765 43210"
+                placeholder="+91 XXXXX43210"
               />
               <p className="text-xs text-muted-foreground">Call button on digital menu and displayed on bills</p>
             </div>
@@ -2159,12 +2160,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <Label htmlFor="business_whatsapp">Business WhatsApp Number</Label>
                 <Input
                   id="business_whatsapp"
-                  value={settings.business_whatsapp_number}
+                  value={formatMaskedPhone(settings.business_whatsapp_number)}
                   onChange={(e) => {
                     const val = e.target.value.replace(/[^0-9+]/g, '');
                     handleChange("business_whatsapp_number", val);
                   }}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 XXXXX43210"
                 />
                 <p className="text-xs text-muted-foreground">
                   This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.

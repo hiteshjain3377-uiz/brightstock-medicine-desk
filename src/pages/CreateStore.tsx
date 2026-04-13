@@ -509,12 +509,13 @@ const CreateStore = () => {
           onClick={() => {
             if (step === "payment") setStep("plan");
             else if (step === "plan") setStep("form");
+            else if (step === "email-verify") setStep("form");
             else navigate("/admin/login");
           }}
           className="gap-2 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
         >
           <ArrowLeft className="w-4 h-4" />
-          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : "Back to Login"}
+          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back to Login"}
         </Button>
       </header>
 

@@ -173,6 +173,68 @@ const CreateStore = () => {
     return true;
   };
 
+  // OTP resend timer
+  useEffect(() => {
+    if (otpResendTimer <= 0) return;
+    const interval = setInterval(() => setOtpResendTimer((t) => t - 1), 1000);
+    return () => clearInterval(interval);
+  }, [otpResendTimer]);
+
+  const handleSendOtp = async () => {
+    if (!storeEmail.trim()) {
+      toast({ title: "Email is required", variant: "destructive" });
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(storeEmail.trim())) {
+      toast({ title: "Please enter a valid email address", variant: "destructive" });
+      return;
+    }
+    setIsSendingOtp(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("send-store-otp", {
+        body: { email: storeEmail.trim().toLowerCase(), storeId: "new-store" },
+      });
+      if (error) throw error;
+      setOtpSent(true);
+      setOtpResendTimer(60);
+      toast({ title: "Verification code sent!", description: `Check your email at ${storeEmail}` });
+    } catch (error) {
+      toast({ title: "Failed to send OTP", description: "Please try again.", variant: "destructive" });
+    }
+    setIsSendingOtp(false);
+  };
+
+  const handleVerifyOtp = async () => {
+    if (emailOtp.length !== 6) {
+      toast({ title: "Please enter the 6-digit code", variant: "destructive" });
+      return;
+    }
+    setIsVerifyingOtp(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-store-otp", {
+        body: { email: storeEmail.trim().toLowerCase(), otp: emailOtp },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        setEmailVerified(true);
+        toast({ title: "Email verified!", description: "Your email has been verified successfully." });
+        setStep("plan");
+      } else {
+        toast({ title: "Invalid or expired code", description: "Please try again.", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Verification failed", description: "Please try again.", variant: "destructive" });
+    }
+    setIsVerifyingOtp(false);
+  };
+
+  const handleProceedToEmailVerify = () => {
+    if (!validateForm()) return;
+    setStep("email-verify");
+    handleSendOtp();
+  };
+
   const handleProceedToPayment = () => {
     if (!validateForm()) return;
     setStep("plan");
@@ -180,6 +242,27 @@ const CreateStore = () => {
 
   const handleProceedToCheckout = () => {
     setStep("payment");
+  };
+
+  const sendCongratulationsEmail = async (storeId: string, accessCode: string, password: string) => {
+    try {
+      await supabase.functions.invoke("send-notification-email", {
+        body: {
+          to: storeEmail.trim().toLowerCase(),
+          subject: "🎉 Welcome to MENUfy — Your Store is Live!",
+          employeeName: ownerName.trim() || storeName.trim(),
+          type: "store_created",
+          details: {
+            storeName: storeName.trim(),
+            accessCode: accessCode,
+            password: password,
+          },
+        },
+      });
+      console.log("Congratulations email sent");
+    } catch (error) {
+      console.error("Failed to send congratulations email:", error);
+    }
   };
 
   const handleApplyPromo = async () => {

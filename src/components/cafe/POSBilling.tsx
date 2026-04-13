@@ -909,7 +909,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         onMouseDown={() => selectCustomerSuggestion(c)}
                       >
                         <span className="font-medium">{c.name}</span>
-                        <span className="text-muted-foreground text-xs">+91 {c.phone}</span>
+                        <span className="text-muted-foreground text-xs">+91 {maskPhoneNumber(c.phone)}</span>
                       </button>
                     ))}
                   </div>

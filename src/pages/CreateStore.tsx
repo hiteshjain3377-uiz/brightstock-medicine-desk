@@ -623,6 +623,80 @@ const CreateStore = () => {
             </>
           )}
 
+          {step === "email-verify" && (
+            <div className="space-y-5 max-w-lg mx-auto">
+              <div className="flex justify-center mb-2">
+                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain brightness-0 invert" />
+              </div>
+              <div className="text-center mb-4">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
+                  <Mail className="w-8 h-8 text-primary" />
+                </div>
+                <h1 className="text-2xl font-bold text-primary-foreground">Verify Your Email</h1>
+                <p className="text-primary-foreground/60 text-sm mt-2">
+                  We've sent a 6-digit verification code to
+                </p>
+                <p className="text-primary-foreground font-semibold mt-1">{storeEmail}</p>
+              </div>
+
+              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+                <CardContent className="p-6 space-y-6">
+                  <div className="flex justify-center">
+                    <InputOTP
+                      maxLength={6}
+                      value={emailOtp}
+                      onChange={setEmailOtp}
+                    >
+                      <InputOTPGroup>
+                        <InputOTPSlot index={0} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={1} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={2} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={3} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={4} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={5} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                      </InputOTPGroup>
+                    </InputOTP>
+                  </div>
+
+                  <Button
+                    className="w-full h-11 text-base rounded-xl"
+                    onClick={handleVerifyOtp}
+                    disabled={isVerifyingOtp || emailOtp.length !== 6}
+                  >
+                    {isVerifyingOtp ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4 mr-2" />
+                        Verify & Continue
+                      </>
+                    )}
+                  </Button>
+
+                  <div className="text-center">
+                    <p className="text-primary-foreground/50 text-sm">
+                      Didn't receive the code?{" "}
+                      {otpResendTimer > 0 ? (
+                        <span className="text-primary-foreground/70">Resend in {otpResendTimer}s</span>
+                      ) : (
+                        <button
+                          onClick={handleSendOtp}
+                          disabled={isSendingOtp}
+                          className="text-primary hover:underline font-medium"
+                        >
+                          {isSendingOtp ? "Sending..." : "Resend Code"}
+                        </button>
+                      )}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           {step === "plan" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">

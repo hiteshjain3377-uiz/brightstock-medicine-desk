@@ -61,7 +61,7 @@ export const Hero195 = () => {
         <Button
           variant="default"
           size="sm"
-          className="h-9 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:px-6 sm:text-xs"
+          className="h-7 rounded-full px-3 text-[10px] font-bold uppercase tracking-wide sm:h-10 sm:px-6 sm:text-xs"
           onClick={() => navigate("/admin/login")}
         >
           Access In
@@ -96,7 +96,7 @@ export const Hero195 = () => {
           {/* CTA */}
           <Button
             size="lg"
-            className="h-11 gap-2 rounded-full px-5 text-[13px] font-bold uppercase tracking-wide sm:h-auto sm:px-8 sm:text-base"
+            className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-auto sm:gap-2 sm:px-8 sm:text-base"
             onClick={() => navigate("/admin/login")}
           >
             Get Started

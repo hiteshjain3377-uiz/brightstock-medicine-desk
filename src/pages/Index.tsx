@@ -92,12 +92,12 @@ const Index = () => {
               </div>
 
               {/* Duration Selector */}
-              <div className="flex justify-center gap-3 mb-10">
+              <div className="flex justify-center gap-2 sm:gap-3 mb-10">
                 {([3, 6, 12] as const).map(d => (
                   <button
                     key={d}
                     onClick={() => setSelectedDuration(d)}
-                    className={`relative px-6 py-3 rounded-full text-sm font-semibold transition-all duration-200 ${
+                    className={`relative min-w-[92px] px-4 sm:px-6 py-3 rounded-full text-sm font-semibold transition-all duration-200 ${
                       selectedDuration === d
                         ? "bg-primary text-primary-foreground shadow-md"
                         : "bg-secondary text-muted-foreground hover:bg-muted border border-border"
@@ -113,8 +113,80 @@ const Index = () => {
                 ))}
               </div>
 
-              {/* Comparison Table - Full Width */}
-              <div className="overflow-x-auto">
+              {/* Comparison Table - Mobile */}
+              <div className="mb-6 sm:hidden">
+                <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
+                  <table className="w-full table-fixed text-xs">
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th className="w-[40%] px-4 py-5 text-left align-top">
+                          <div>
+                            <span className="block text-[1.85rem] font-bold leading-none text-foreground">Key</span>
+                            <span className="mt-1 block text-[1.85rem] font-bold leading-none text-foreground">Features</span>
+                          </div>
+                        </th>
+                        <th className="w-[27%] border-l border-border px-2 py-5 text-center align-top">
+                          <div className="space-y-1">
+                            <span className="block text-xl font-bold leading-none text-foreground">Starter</span>
+                            <div className="text-[11px] leading-4 text-muted-foreground">
+                              <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
+                              <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                            </div>
+                          </div>
+                        </th>
+                        <th className="relative w-[33%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
+                          <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
+                            Popular
+                          </Badge>
+                          <div className="space-y-1 pt-4">
+                            <span className="block text-xl font-bold leading-none text-foreground">Pro</span>
+                            <div className="text-[11px] leading-4 text-muted-foreground">
+                              <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
+                              <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
+                            </div>
+                          </div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT)).map((f, i, visibleFeatures) => {
+                        const isLast = i === visibleFeatures.length - 1;
+
+                        return (
+                          <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
+                            <td className="px-4 py-3 text-left text-base leading-6 text-foreground">{f.name}</td>
+                            <td className="border-l border-border px-2 py-3 text-center">
+                              {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                            </td>
+                            <td className="border-l border-primary/20 bg-primary/5 px-2 py-3 text-center">
+                              {f.pro ? <Check className="mx-auto h-5 w-5 text-primary" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <Button
+                    variant="outline"
+                    className="h-11 rounded-xl"
+                    onClick={() => navigate("/admin/login")}
+                  >
+                    Get Started
+                  </Button>
+                  <Button
+                    className="h-11 rounded-xl"
+                    onClick={() => navigate("/admin/login")}
+                  >
+                    Get Started
+                  </Button>
+                </div>
+              </div>
+
+              {/* Comparison Table - Desktop */}
+              <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
                   <thead>
                     <tr>

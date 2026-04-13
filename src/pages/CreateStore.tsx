@@ -613,9 +613,9 @@ const CreateStore = () => {
                   </div>
 
                   <div className="pt-2 pb-4">
-                    <Button className="w-full" onClick={handleProceedToPayment} disabled={isSubmitting}>
-                      <Store className="w-4 h-4 mr-2" />
-                      Proceed to Payment — ₹{registrationFee}
+                    <Button className="w-full" onClick={handleProceedToEmailVerify} disabled={isSubmitting}>
+                      <Mail className="w-4 h-4 mr-2" />
+                      Verify Email & Proceed — ₹{registrationFee}
                     </Button>
                   </div>
                 </div>

@@ -181,8 +181,8 @@ const SubscriptionPage = () => {
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 border-b border-border bg-card/80 backdrop-blur-sm">
-        <Button variant="ghost" size="sm" onClick={handleBackToLogin} className="gap-2 text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="w-4 h-4" /> Back to Login
+        <Button variant="ghost" size="sm" onClick={() => navigate("/admin/dashboard")} className="gap-2 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </Button>
       </header>
 

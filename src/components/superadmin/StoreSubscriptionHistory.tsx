@@ -26,7 +26,7 @@ interface SubscriptionRecord {
 }
 
 interface StoreSubscriptionHistoryProps {
-  store: { id: string; name: string; created_at: string } | null;
+  store: { id: string; name: string; created_at: string; email?: string } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

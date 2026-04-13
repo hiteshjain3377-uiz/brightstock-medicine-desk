@@ -96,7 +96,7 @@ const A4Preview = () => (
       </div>
     </div>
     <div className="border-t border-b py-1.5 mb-2 text-[9px] text-gray-600">
-      <span className="font-medium">Bill To:</span> Rahul Sharma &nbsp;|&nbsp; Ph: 9876543210 &nbsp;|&nbsp; Dine In - Table 3
+      <span className="font-medium">Bill To:</span> Rahul Sharma &nbsp;|&nbsp; Ph: XXXXXX3210 &nbsp;|&nbsp; Dine In - Table 3
     </div>
     <table className="w-full text-[9px] mb-2">
       <thead>

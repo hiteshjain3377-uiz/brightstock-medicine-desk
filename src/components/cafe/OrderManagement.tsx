@@ -26,6 +26,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 
 interface Order {
   id: string;
@@ -680,7 +681,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 {(order.customer_name || order.customer_phone) && (
                   <div className="text-sm text-muted-foreground mb-3">
                     {order.customer_name && <div>{order.customer_name}</div>}
-                    {order.customer_phone && <div>{order.customer_phone}</div>}
+                    {order.customer_phone && <div>{maskPhoneNumber(order.customer_phone)}</div>}
                   </div>
                 )}
 
@@ -788,7 +789,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 {selectedOrder.customer_phone && (
                   <div>
                     <span className="text-muted-foreground">Phone:</span>
-                    <span className="ml-2">{selectedOrder.customer_phone}</span>
+                    <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
                   </div>
                 )}
                 {selectedOrder.cafe_tables?.table_number && (

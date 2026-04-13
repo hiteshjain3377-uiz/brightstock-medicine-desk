@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle } from "lucide-react";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 
 interface BillRecord {
   id: string;
@@ -123,7 +124,7 @@ const BillView = () => {
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-gray-500">Phone</span>
-            <span className="text-gray-700">+91 {bill.customer_phone}</span>
+            <span className="text-gray-700">+91 {maskPhoneNumber(bill.customer_phone)}</span>
           </div>
         </div>
 

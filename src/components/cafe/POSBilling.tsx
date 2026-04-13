@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award } from "lucide-react";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -908,7 +909,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         onMouseDown={() => selectCustomerSuggestion(c)}
                       >
                         <span className="font-medium">{c.name}</span>
-                        <span className="text-muted-foreground text-xs">+91 {c.phone}</span>
+                        <span className="text-muted-foreground text-xs">+91 {maskPhoneNumber(c.phone)}</span>
                       </button>
                     ))}
                   </div>

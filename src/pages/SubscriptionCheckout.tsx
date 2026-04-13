@@ -167,6 +167,7 @@ const SubscriptionCheckout = () => {
 
   const sendSubscriptionEmail = async () => {
     if (!storeEmail || !selectedPlan) return;
+    const dates = getSubscriptionDates();
     try {
       await supabase.functions.invoke("send-notification-email", {
         body: {
@@ -178,8 +179,8 @@ const SubscriptionCheckout = () => {
             storeName,
             planName: `${selectedPlan.name} Plan`,
             planDuration: `${selectedPlan.duration} Months`,
-            startDate: format(startDate, "dd MMM yyyy"),
-            endDate: format(endDate, "dd MMM yyyy"),
+            startDate: format(dates.startDate, "dd MMM yyyy"),
+            endDate: format(dates.endDate, "dd MMM yyyy"),
             amount: finalPrice.toLocaleString(),
           },
         },

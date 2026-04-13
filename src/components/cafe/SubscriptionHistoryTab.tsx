@@ -28,18 +28,27 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [invoiceSub, setInvoiceSub] = useState<InvoiceSubscription | null>(null);
+  const [storeEmail, setStoreEmail] = useState<string>("");
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data } = await supabase
-        .from("store_subscriptions")
-        .select("*")
-        .eq("store_id", storeId)
-        .order("created_at", { ascending: false });
-      setSubscriptions(data || []);
+    const fetchData = async () => {
+      const [{ data: subData }, { data: storeData }] = await Promise.all([
+        supabase
+          .from("store_subscriptions")
+          .select("*")
+          .eq("store_id", storeId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("stores")
+          .select("email")
+          .eq("id", storeId)
+          .maybeSingle(),
+      ]);
+      setSubscriptions(subData || []);
+      setStoreEmail(storeData?.email || "");
       setLoading(false);
     };
-    fetch();
+    fetchData();
   }, [storeId]);
 
   const getPlanLabel = (planType: string) => {

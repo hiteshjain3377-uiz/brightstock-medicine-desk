@@ -212,6 +212,7 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
       <SubscriptionInvoice
         subscription={invoiceSub}
         storeName={storeName}
+        storeEmail={storeEmail}
         open={!!invoiceSub}
         onOpenChange={(o) => !o && setInvoiceSub(null)}
       />

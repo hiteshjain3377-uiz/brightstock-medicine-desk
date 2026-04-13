@@ -95,8 +95,8 @@ export const Hero195 = () => {
 
           {/* CTA */}
           <Button
-            size="lg"
-            className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-auto sm:gap-2 sm:px-8 sm:text-base"
+            size="default"
+            className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
             onClick={() => navigate("/admin/login")}
           >
             Get Started

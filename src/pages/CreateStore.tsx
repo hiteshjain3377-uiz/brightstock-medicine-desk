@@ -62,6 +62,12 @@ const CreateStore = () => {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isRegisteringFace, setIsRegisteringFace] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpResendTimer, setOtpResendTimer] = useState(0);
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");

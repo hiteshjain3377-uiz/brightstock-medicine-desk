@@ -409,6 +409,9 @@ const CreateStore = () => {
       setStep("face-capture");
       setIsProcessingPayment(false);
 
+      // Send congratulations email
+      void sendCongratulationsEmail(newStore.id, accessCode, password);
+
       toast({
         title: "Payment Received & Store Created!",
         description: "Now please register your face for account recovery.",

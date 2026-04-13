@@ -30,6 +30,7 @@ const SubscriptionCheckout = () => {
   const [selectedTier, setSelectedTier] = useState<PlanTier>("starter");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [storeName, setStoreName] = useState("");
+  const [storeEmail, setStoreEmail] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);

@@ -30,6 +30,7 @@ const SubscriptionCheckout = () => {
   const [selectedTier, setSelectedTier] = useState<PlanTier>("starter");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [storeName, setStoreName] = useState("");
+  const [storeEmail, setStoreEmail] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);
@@ -69,10 +70,13 @@ const SubscriptionCheckout = () => {
     const fetchStore = async () => {
       const { data } = await supabase
         .from("stores")
-        .select("name")
+        .select("name, email")
         .eq("id", storeId!)
         .single();
-      if (data) setStoreName(data.name);
+      if (data) {
+        setStoreName(data.name);
+        setStoreEmail(data.email || "");
+      }
     };
     fetchStore();
   }, [paramStoreId, navigate]);
@@ -161,8 +165,35 @@ const SubscriptionCheckout = () => {
     setPromoApplied(false);
   };
 
+  const sendSubscriptionEmail = async () => {
+    if (!storeEmail || !selectedPlan) return;
+    const dates = getSubscriptionDates();
+    try {
+      await supabase.functions.invoke("send-notification-email", {
+        body: {
+          to: storeEmail,
+          subject: `✅ Subscription Confirmed — ${selectedPlan.name} Plan — MENUfy`,
+          employeeName: storeName || "Store Owner",
+          type: "subscription_confirmation",
+          details: {
+            storeName,
+            planName: `${selectedPlan.name} Plan`,
+            planDuration: `${selectedPlan.duration} Months`,
+            startDate: format(dates.startDate, "dd MMM yyyy"),
+            endDate: format(dates.endDate, "dd MMM yyyy"),
+            amount: finalPrice.toLocaleString(),
+          },
+        },
+      });
+    } catch (error) {
+      console.error("Failed to send subscription confirmation email:", error);
+    }
+  };
+
   const handlePayNow = () => {
     if (!selectedPlan || !resolvedStoreId) return;
+    // Send subscription confirmation email (fire and forget)
+    void sendSubscriptionEmail();
     toast({
       title: "Payment gateway coming soon",
       description: "Razorpay integration will be added shortly.",

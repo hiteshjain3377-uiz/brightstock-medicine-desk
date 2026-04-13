@@ -1,12 +1,13 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
@@ -42,7 +43,7 @@ const CreateStore = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const [step, setStep] = useState<"form" | "plan" | "payment" | "face-capture" | "success">("form");
+  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "face-capture" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
 
   useEffect(() => {
@@ -61,6 +62,12 @@ const CreateStore = () => {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isRegisteringFace, setIsRegisteringFace] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpResendTimer, setOtpResendTimer] = useState(0);
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");
@@ -166,6 +173,68 @@ const CreateStore = () => {
     return true;
   };
 
+  // OTP resend timer
+  useEffect(() => {
+    if (otpResendTimer <= 0) return;
+    const interval = setInterval(() => setOtpResendTimer((t) => t - 1), 1000);
+    return () => clearInterval(interval);
+  }, [otpResendTimer]);
+
+  const handleSendOtp = async () => {
+    if (!storeEmail.trim()) {
+      toast({ title: "Email is required", variant: "destructive" });
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(storeEmail.trim())) {
+      toast({ title: "Please enter a valid email address", variant: "destructive" });
+      return;
+    }
+    setIsSendingOtp(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("send-store-otp", {
+        body: { email: storeEmail.trim().toLowerCase(), storeId: "new-store" },
+      });
+      if (error) throw error;
+      setOtpSent(true);
+      setOtpResendTimer(60);
+      toast({ title: "Verification code sent!", description: `Check your email at ${storeEmail}` });
+    } catch (error) {
+      toast({ title: "Failed to send OTP", description: "Please try again.", variant: "destructive" });
+    }
+    setIsSendingOtp(false);
+  };
+
+  const handleVerifyOtp = async () => {
+    if (emailOtp.length !== 6) {
+      toast({ title: "Please enter the 6-digit code", variant: "destructive" });
+      return;
+    }
+    setIsVerifyingOtp(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-store-otp", {
+        body: { email: storeEmail.trim().toLowerCase(), otp: emailOtp },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        setEmailVerified(true);
+        toast({ title: "Email verified!", description: "Your email has been verified successfully." });
+        setStep("plan");
+      } else {
+        toast({ title: "Invalid or expired code", description: "Please try again.", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Verification failed", description: "Please try again.", variant: "destructive" });
+    }
+    setIsVerifyingOtp(false);
+  };
+
+  const handleProceedToEmailVerify = () => {
+    if (!validateForm()) return;
+    setStep("email-verify");
+    handleSendOtp();
+  };
+
   const handleProceedToPayment = () => {
     if (!validateForm()) return;
     setStep("plan");
@@ -173,6 +242,27 @@ const CreateStore = () => {
 
   const handleProceedToCheckout = () => {
     setStep("payment");
+  };
+
+  const sendCongratulationsEmail = async (storeId: string, accessCode: string, password: string) => {
+    try {
+      await supabase.functions.invoke("send-notification-email", {
+        body: {
+          to: storeEmail.trim().toLowerCase(),
+          subject: "🎉 Welcome to MENUfy — Your Store is Live!",
+          employeeName: ownerName.trim() || storeName.trim(),
+          type: "store_created",
+          details: {
+            storeName: storeName.trim(),
+            accessCode: accessCode,
+            password: password,
+          },
+        },
+      });
+      console.log("Congratulations email sent");
+    } catch (error) {
+      console.error("Failed to send congratulations email:", error);
+    }
   };
 
   const handleApplyPromo = async () => {
@@ -319,6 +409,9 @@ const CreateStore = () => {
       setStep("face-capture");
       setIsProcessingPayment(false);
 
+      // Send congratulations email
+      void sendCongratulationsEmail(newStore.id, accessCode, password);
+
       toast({
         title: "Payment Received & Store Created!",
         description: "Now please register your face for account recovery.",
@@ -416,12 +509,13 @@ const CreateStore = () => {
           onClick={() => {
             if (step === "payment") setStep("plan");
             else if (step === "plan") setStep("form");
+            else if (step === "email-verify") setStep("form");
             else navigate("/admin/login");
           }}
           className="gap-2 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
         >
           <ArrowLeft className="w-4 h-4" />
-          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : "Back to Login"}
+          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back to Login"}
         </Button>
       </header>
 
@@ -519,14 +613,88 @@ const CreateStore = () => {
                   </div>
 
                   <div className="pt-2 pb-4">
-                    <Button className="w-full" onClick={handleProceedToPayment} disabled={isSubmitting}>
-                      <Store className="w-4 h-4 mr-2" />
-                      Proceed to Payment — ₹{registrationFee}
+                    <Button className="w-full" onClick={handleProceedToEmailVerify} disabled={isSubmitting}>
+                      <Mail className="w-4 h-4 mr-2" />
+                      Verify Email & Proceed — ₹{registrationFee}
                     </Button>
                   </div>
                 </div>
               </div>
             </>
+          )}
+
+          {step === "email-verify" && (
+            <div className="space-y-5 max-w-lg mx-auto">
+              <div className="flex justify-center mb-2">
+                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain brightness-0 invert" />
+              </div>
+              <div className="text-center mb-4">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
+                  <Mail className="w-8 h-8 text-primary" />
+                </div>
+                <h1 className="text-2xl font-bold text-primary-foreground">Verify Your Email</h1>
+                <p className="text-primary-foreground/60 text-sm mt-2">
+                  We've sent a 6-digit verification code to
+                </p>
+                <p className="text-primary-foreground font-semibold mt-1">{storeEmail}</p>
+              </div>
+
+              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+                <CardContent className="p-6 space-y-6">
+                  <div className="flex justify-center">
+                    <InputOTP
+                      maxLength={6}
+                      value={emailOtp}
+                      onChange={setEmailOtp}
+                    >
+                      <InputOTPGroup>
+                        <InputOTPSlot index={0} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={1} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={2} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={3} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={4} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={5} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                      </InputOTPGroup>
+                    </InputOTP>
+                  </div>
+
+                  <Button
+                    className="w-full h-11 text-base rounded-xl"
+                    onClick={handleVerifyOtp}
+                    disabled={isVerifyingOtp || emailOtp.length !== 6}
+                  >
+                    {isVerifyingOtp ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-4 h-4 mr-2" />
+                        Verify & Continue
+                      </>
+                    )}
+                  </Button>
+
+                  <div className="text-center">
+                    <p className="text-primary-foreground/50 text-sm">
+                      Didn't receive the code?{" "}
+                      {otpResendTimer > 0 ? (
+                        <span className="text-primary-foreground/70">Resend in {otpResendTimer}s</span>
+                      ) : (
+                        <button
+                          onClick={handleSendOtp}
+                          disabled={isSendingOtp}
+                          className="text-primary hover:underline font-medium"
+                        >
+                          {isSendingOtp ? "Sending..." : "Resend Code"}
+                        </button>
+                      )}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           )}
 
           {step === "plan" && (

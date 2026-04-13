@@ -26,6 +26,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 
 interface Order {
   id: string;

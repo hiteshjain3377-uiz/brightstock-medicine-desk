@@ -1305,4 +1305,113 @@ export const guideSections: GuideSection[] = [
       "You can upgrade from Starter to Pro anytime without losing data."
     ]
   }
+  },
+  {
+    id: "softwares",
+    title: "My Softwares",
+    icon: Blocks,
+    description: "Add, configure, and manage your connected software products.",
+    subGuides: [
+      {
+        tab: "Add Software",
+        steps: [
+          "Go to the 'My Softwares' tab from the sidebar.",
+          "Click the 'Add Software' button at the top right.",
+          "A dialog will appear showing all available software products.",
+          "Click on any software card to add it to your store.",
+          "You can add the same software multiple times (e.g., for different branches).",
+          "The software card will appear on your dashboard immediately."
+        ]
+      },
+      {
+        tab: "Set URL",
+        steps: [
+          "After adding a software, click the 'Set URL' button on its card.",
+          "Enter the URL of your software (e.g., https://your-app.lovable.app).",
+          "Click the checkmark to save the URL.",
+          "Once the URL is set, the 'Open' button becomes active.",
+          "Click 'Open' or 'Check it out' to launch the software in a new tab."
+        ]
+      },
+      {
+        tab: "Rename Software",
+        steps: [
+          "Find the software card you want to rename.",
+          "Click the 'T' (rename) icon in the bottom action bar.",
+          "Enter your custom name (e.g., 'Branch 2 POS' instead of 'Restaurant POS').",
+          "Click the checkmark to save the new name.",
+          "The custom name will display on the card instead of the default name."
+        ]
+      },
+      {
+        tab: "Edit & Delete",
+        steps: [
+          "Click the pencil icon to edit the software URL anytime.",
+          "Click the trash icon to remove a software from your store.",
+          "A confirmation dialog will appear before deletion — click 'Delete' to confirm.",
+          "Use the toggle switch to temporarily enable or disable a software without deleting it.",
+          "The 'Current' badge marks the software you are currently using."
+        ]
+      }
+    ],
+    tips: [
+      "You can add the same software multiple times and rename each instance for different use cases.",
+      "Disabled softwares are hidden but not deleted — re-enable them anytime.",
+      "Always set the correct URL before sharing the software link with staff."
+    ]
+  },
+  {
+    id: "assistant",
+    title: "MENUfy Assistant",
+    icon: Bot,
+    description: "AI-powered assistant to help you manage your store with natural language.",
+    subGuides: [
+      {
+        tab: "Getting Started",
+        steps: [
+          "Click the 'MENUfy Assistant' tab from the sidebar.",
+          "You'll see a chat interface — type your question or command.",
+          "The assistant understands natural language, so just ask normally.",
+          "Example: 'How do I add a menu item?' or 'Show me today's orders'.",
+          "The assistant provides step-by-step instructions and can guide you to the right page."
+        ]
+      },
+      {
+        tab: "What You Can Ask",
+        steps: [
+          "Menu questions: 'How to add categories?', 'How to set variants?'",
+          "Order queries: 'Show pending orders', 'How to use POS?'",
+          "Settings help: 'How to set up UPI?', 'How to change my theme?'",
+          "Analytics: 'What are my top selling items?', 'Show peak hours'",
+          "Features: 'How to enable kitchen display?', 'How to set up cash counters?'",
+          "Subscription: 'What is my current plan?', 'How to upgrade?'"
+        ]
+      },
+      {
+        tab: "Follow-Up Suggestions",
+        steps: [
+          "After each answer, the assistant suggests related follow-up questions.",
+          "Click on any suggestion to instantly ask that question.",
+          "Suggestions are contextual — they relate to your previous query.",
+          "This helps you discover features you might not know about.",
+          "You can always type your own question instead of using suggestions."
+        ]
+      },
+      {
+        tab: "Tips & Tricks",
+        steps: [
+          "Use the 'Clear Chat' button (trash icon) to start a fresh conversation.",
+          "The assistant remembers context within the current session.",
+          "Ask 'Show me my menu summary' to get a quick overview of your menu.",
+          "Ask about any feature — the assistant covers all store management topics.",
+          "If the assistant can't answer, raise a support ticket from the Help & Support tab."
+        ]
+      }
+    ],
+    tips: [
+      "The assistant is available 24/7 — use it anytime you're stuck.",
+      "Try asking broad questions first, then drill down into specifics.",
+      "The follow-up suggestions are a great way to learn about all available features."
+    ]
+  }
 ];

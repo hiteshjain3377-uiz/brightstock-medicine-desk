@@ -15,6 +15,7 @@ import {
 import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
+import HeroBannerCarousel from "@/components/cafe/HeroBannerCarousel";
 
 interface PlatformSoftware {
   id: string;

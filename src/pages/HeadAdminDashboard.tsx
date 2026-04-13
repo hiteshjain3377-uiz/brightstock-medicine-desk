@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Store, Plus, Copy, Check, LogOut, MoreVertical, Trash2, Mail, User, Search, X, Users, Play, Pause,
   Phone, Building, Eye, Edit, Filter, Menu, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
-  AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow
+  AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow, Image
 } from "lucide-react";
 import { getTicketKpis } from "@/components/superadmin/ticket-kpi";
 import { getQueryKpis } from "@/components/superadmin/query-kpi";

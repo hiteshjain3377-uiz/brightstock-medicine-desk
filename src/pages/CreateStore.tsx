@@ -43,7 +43,7 @@ const CreateStore = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const [step, setStep] = useState<"form" | "plan" | "payment" | "face-capture" | "success">("form");
+  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "face-capture" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
 
   useEffect(() => {

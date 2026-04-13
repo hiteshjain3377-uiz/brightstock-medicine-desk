@@ -15,6 +15,7 @@ import {
 import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
+import HeroBannerCarousel from "@/components/cafe/HeroBannerCarousel";
 
 interface PlatformSoftware {
   id: string;
@@ -168,6 +169,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   return (
     <div className="space-y-6">
+      <HeroBannerCarousel />
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold">My Softwares</h2>

@@ -124,18 +124,18 @@ export const Hero195 = () => {
             </div>
 
             {/* Tab pills */}
-            <div className="mx-auto mt-2 flex h-auto w-fit max-w-[19rem] flex-wrap justify-center gap-1.5 p-0 sm:max-w-none">
+            <div className="mx-auto mt-2 flex h-auto w-fit max-w-[17rem] flex-wrap justify-center gap-1 p-0 sm:max-w-none sm:gap-1.5">
               {tabs.map((tab) => (
                 <button
                   key={tab.value}
                   onClick={() => setActiveTab(tab.value)}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+                  className={`flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-medium transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
                     activeTab === tab.value
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-foreground hover:bg-muted"
                   }`}
                 >
-                  {tab.icon}
+                  <span className="[&>svg]:h-3 [&>svg]:w-3 sm:[&>svg]:h-4 sm:[&>svg]:w-4">{tab.icon}</span>
                   {tab.label}
                 </button>
               ))}

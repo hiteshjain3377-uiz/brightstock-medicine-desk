@@ -121,14 +121,14 @@ const Index = () => {
                       <tr className="border-b border-border">
                         <th className="w-[40%] px-4 py-5 text-left align-top">
                           <div>
-                            <span className="block text-[1.55rem] font-bold leading-none text-foreground">Key</span>
-                            <span className="mt-1 block text-[1.55rem] font-bold leading-none text-foreground">Features</span>
+                            <span className="block text-[1.3rem] font-bold leading-none text-foreground">Key</span>
+                            <span className="mt-1 block text-[1.3rem] font-bold leading-none text-foreground">Features</span>
                           </div>
                         </th>
                         <th className="w-[27%] border-l border-border px-2 py-5 text-center align-top">
                           <div className="space-y-1">
-                            <span className="block text-lg font-bold leading-none text-foreground">Starter</span>
-                            <div className="text-[11px] leading-4 text-muted-foreground">
+                            <span className="block text-base font-bold leading-none text-foreground">Starter</span>
+                            <div className="text-[10px] leading-4 text-muted-foreground">
                               <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
                               <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
                             </div>
@@ -139,8 +139,8 @@ const Index = () => {
                             Popular
                           </Badge>
                           <div className="space-y-1 pt-4">
-                            <span className="block text-lg font-bold leading-none text-foreground">Pro</span>
-                            <div className="text-[11px] leading-4 text-muted-foreground">
+                            <span className="block text-base font-bold leading-none text-foreground">Pro</span>
+                            <div className="text-[10px] leading-4 text-muted-foreground">
                               <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
                               <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
                             </div>
@@ -154,7 +154,7 @@ const Index = () => {
 
                         return (
                           <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
-                            <td className="px-4 py-3 text-left text-[15px] leading-6 text-foreground">{f.name}</td>
+                            <td className="px-4 py-3 text-left text-[13px] leading-5 text-foreground">{f.name}</td>
                             <td className="border-l border-border px-2 py-3 text-center">
                               {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
                             </td>

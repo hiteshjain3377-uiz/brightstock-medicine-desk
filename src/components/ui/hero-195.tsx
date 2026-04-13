@@ -79,7 +79,7 @@ export const Hero195 = () => {
           />
 
           {/* Heading */}
-          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.1]">
+          <h1 className="max-w-3xl text-[1.65rem] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.1]">
             Digital Menu{" "}
             <br className="hidden sm:block" />
             Management{" "}
@@ -87,7 +87,7 @@ export const Hero195 = () => {
           </h1>
 
           {/* Subtitle */}
-          <p className="max-w-2xl text-sm text-muted-foreground md:text-base leading-relaxed">
+          <p className="max-w-2xl text-xs text-muted-foreground sm:text-sm md:text-base leading-relaxed">
             An all-in-one digital menu and café management platform for modern
             businesses. Effortlessly manage stores, menus, orders and
             operations.
@@ -96,7 +96,7 @@ export const Hero195 = () => {
           {/* CTA */}
           <Button
             size="lg"
-            className="gap-2 rounded-full px-8 font-bold uppercase tracking-wider"
+            className="gap-2 rounded-full px-6 py-2 text-sm sm:px-8 sm:text-base font-bold uppercase tracking-wider"
             onClick={() => navigate("/admin/login")}
           >
             Get Started

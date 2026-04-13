@@ -22,6 +22,7 @@ import StoreSubscriptionHistory from "@/components/superadmin/StoreSubscriptionH
 import { CreateStoreDialog } from "@/components/admin/CreateStoreDialog";
 import HeadAdminSettings from "@/components/head-admin/HeadAdminSettings";
 import PlatformSoftwareManager from "@/components/head-admin/PlatformSoftwareManager";
+import HeroBannerManager from "@/components/head-admin/HeroBannerManager";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,7 +67,7 @@ interface StoreData {
   lastSubscriptionActivityAt?: string | null;
 }
 
-type TabType = "stores" | "analytics" | "subscriptions" | "transactions" | "plans" | "promocodes" | "directory" | "tickets" | "queries" | "softwares" | "settings";
+type TabType = "stores" | "analytics" | "subscriptions" | "transactions" | "plans" | "promocodes" | "directory" | "tickets" | "queries" | "softwares" | "banners" | "settings";
 
 const sidebarItems: { key: TabType; label: string; icon: any }[] = [
   { key: "stores", label: "Dashboard", icon: Store },
@@ -79,6 +80,7 @@ const sidebarItems: { key: TabType; label: string; icon: any }[] = [
   { key: "tickets", label: "Support Tickets", icon: Ticket },
   { key: "queries", label: "Leads / Queries", icon: MessageSquare },
   { key: "softwares", label: "Softwares", icon: AppWindow },
+  { key: "banners", label: "Hero Banners", icon: Image },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -480,6 +482,7 @@ const HeadAdminDashboard = () => {
           {activeTab === "tickets" && <TicketManagement />}
           {activeTab === "queries" && <ContactQueriesPanel />}
           {activeTab === "softwares" && <PlatformSoftwareManager />}
+          {activeTab === "banners" && <HeroBannerManager />}
           {activeTab === "settings" && <HeadAdminSettings />}
         </div>
       </main>

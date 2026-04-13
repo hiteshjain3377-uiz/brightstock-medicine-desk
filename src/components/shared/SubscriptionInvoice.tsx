@@ -94,8 +94,9 @@ const printStyles = `
   @media print { body { padding: 0; } .invoice-wrapper { padding: 20px; } }
 `;
 
-const SubscriptionInvoice = ({ subscription, storeName, open, onOpenChange }: SubscriptionInvoiceProps) => {
+const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   if (!subscription) return null;
 

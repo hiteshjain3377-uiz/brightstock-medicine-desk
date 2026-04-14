@@ -1756,23 +1756,30 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <CheckCircle2 className="w-5 h-5" />
                 MENUfy is installed on your device
               </div>
-            ) : canInstall ? (
-              <Button
-                onClick={async () => {
-                  const accepted = await promptInstall();
-                  if (accepted) {
-                    toast({ title: "MENUfy installed successfully!", description: "You can now launch MENUfy from your home screen or desktop." });
-                  }
-                }}
-                className="gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Install App
-              </Button>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Use Chrome or Edge on desktop, or Safari on iOS to install the app.
-              </p>
+              <>
+                <Button
+                  onClick={async () => {
+                    if (canInstall) {
+                      const accepted = await promptInstall();
+                      if (accepted) {
+                        toast({ title: "MENUfy installed successfully!", description: "You can now launch MENUfy from your home screen or desktop." });
+                      }
+                    } else {
+                      toast({ title: "Install via browser", description: "Use Chrome or Edge and look for the install icon (⊕) in your browser's address bar. On iOS, use Safari → Share → Add to Home Screen." });
+                    }
+                  }}
+                  className="gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Install App
+                </Button>
+                {!canInstall && (
+                  <p className="text-xs text-muted-foreground">
+                    Use Chrome or Edge on desktop, or Safari on iOS to install the app.
+                  </p>
+                )}
+              </>
             )}
 
             <div className="border-t pt-4 space-y-3">

@@ -29,9 +29,8 @@ import { syncStoreById } from "@/lib/superadmin-sync";
 import { REQUIRED_FACE_SAMPLES, getFaceSamplePrompt, serializeFaceRegistration, verifyFaceMatch, checkFaceUniqueness } from "@/lib/face-verification";
 import { formatMaskedPhone } from "@/lib/phone-mask";
 
-import { Lock, Download } from "lucide-react";
+import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
-import { usePwaInstall } from "@/hooks/usePwaInstall";
 
 interface CafeSettingsProps {
   storeId: string;
@@ -2183,9 +2182,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Install Desktop App */}
-        <InstallAppCard />
-
         {/* Food Aggregators */}
         <FoodAggregatorsCard storeId={storeId} />
       </div>
@@ -2327,50 +2323,3 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     </>
   );
 };
-
-function InstallAppCard() {
-  const { canInstall, isInstalled, install } = usePwaInstall();
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Download className="w-5 h-5" />
-          Install Desktop App
-        </CardTitle>
-        <CardDescription>
-          Install MENUfy on your device for quick access without opening a browser
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {isInstalled ? (
-          <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>MENUfy is installed on this device. Open it from your desktop or app drawer.</span>
-          </div>
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {canInstall
-                ? "Click below to install MENUfy as a desktop app. It will open in its own window without browser controls and keep you logged in."
-                : "To install MENUfy as a desktop app, open this site in Chrome or Edge on your published URL, then click the button below."}
-            </p>
-            <Button
-              onClick={async () => {
-                if (canInstall) {
-                  await install();
-                } else {
-                  window.open(window.location.href, '_blank');
-                }
-              }}
-              className="w-full gap-2"
-            >
-              <Download className="w-4 h-4" />
-              {canInstall ? "Install MENUfy App" : "Open in Browser to Install"}
-            </Button>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}

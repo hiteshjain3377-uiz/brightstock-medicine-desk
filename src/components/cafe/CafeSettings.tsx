@@ -1739,6 +1739,62 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         {/* Multi-Store Management */}
         <MultiStoreManagement storeId={storeId} />
 
+        {/* Install App Section */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Download className="w-5 h-5" />
+              Download MENUfy App
+            </CardTitle>
+            <CardDescription>
+              Install MENUfy on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {isInstalled ? (
+              <div className="flex items-center gap-2 text-green-600 font-medium">
+                <CheckCircle2 className="w-5 h-5" />
+                MENUfy is installed on your device
+              </div>
+            ) : canInstall ? (
+              <Button
+                onClick={async () => {
+                  const accepted = await promptInstall();
+                  if (accepted) {
+                    toast({ title: "MENUfy installed successfully!", description: "You can now launch MENUfy from your home screen or desktop." });
+                  }
+                }}
+                className="gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Install App
+              </Button>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Use Chrome or Edge on desktop, or Safari on iOS to install the app.
+              </p>
+            )}
+
+            <div className="border-t pt-4 space-y-3">
+              <h4 className="text-sm font-semibold">Platform-Specific Instructions</h4>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <div>
+                  <span className="font-medium text-foreground">Windows/Mac (Chrome/Edge):</span>{" "}
+                  Click the Install App button above, or look for the install icon (⊕) in your browser's address bar.
+                </div>
+                <div>
+                  <span className="font-medium text-foreground">iPhone/iPad (Safari):</span>{" "}
+                  Tap the Share button → scroll down → tap "Add to Home Screen" → tap Add.
+                </div>
+                <div>
+                  <span className="font-medium text-foreground">Android (Chrome):</span>{" "}
+                  Tap the menu (⋮) → tap "Add to Home screen" → tap Add.
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
       </div>
         </TabsContent>
 

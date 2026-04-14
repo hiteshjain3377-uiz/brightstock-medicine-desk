@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,6 +28,7 @@ import SubscriptionHistoryTab from "./SubscriptionHistoryTab";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { REQUIRED_FACE_SAMPLES, getFaceSamplePrompt, serializeFaceRegistration, verifyFaceMatch, checkFaceUniqueness } from "@/lib/face-verification";
 import { formatMaskedPhone } from "@/lib/phone-mask";
+import { usePwaInstall } from "@/hooks/usePwaInstall";
 
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
@@ -197,6 +198,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
   const [loading, setLoading] = useState(true);
@@ -1736,6 +1738,62 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
         {/* Multi-Store Management */}
         <MultiStoreManagement storeId={storeId} />
+
+        {/* Install App Section */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Download className="w-5 h-5" />
+              Download MENUfy App
+            </CardTitle>
+            <CardDescription>
+              Install MENUfy on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {isInstalled ? (
+              <div className="flex items-center gap-2 text-green-600 font-medium">
+                <CheckCircle2 className="w-5 h-5" />
+                MENUfy is installed on your device
+              </div>
+            ) : canInstall ? (
+              <Button
+                onClick={async () => {
+                  const accepted = await promptInstall();
+                  if (accepted) {
+                    toast({ title: "MENUfy installed successfully!", description: "You can now launch MENUfy from your home screen or desktop." });
+                  }
+                }}
+                className="gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Install App
+              </Button>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Use Chrome or Edge on desktop, or Safari on iOS to install the app.
+              </p>
+            )}
+
+            <div className="border-t pt-4 space-y-3">
+              <h4 className="text-sm font-semibold">Platform-Specific Instructions</h4>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <div>
+                  <span className="font-medium text-foreground">Windows/Mac (Chrome/Edge):</span>{" "}
+                  Click the Install App button above, or look for the install icon (⊕) in your browser's address bar.
+                </div>
+                <div>
+                  <span className="font-medium text-foreground">iPhone/iPad (Safari):</span>{" "}
+                  Tap the Share button → scroll down → tap "Add to Home Screen" → tap Add.
+                </div>
+                <div>
+                  <span className="font-medium text-foreground">Android (Chrome):</span>{" "}
+                  Tap the menu (⋮) → tap "Add to Home screen" → tap Add.
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
       </div>
         </TabsContent>

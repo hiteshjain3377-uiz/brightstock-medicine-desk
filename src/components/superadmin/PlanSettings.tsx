@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Save, IndianRupee, Clock, Sparkles, Loader2, Zap, Crown, Settings2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface Plan {
   id: string;
@@ -80,7 +81,7 @@ const PlanCard = ({
                 {plan.duration_months} Month{plan.duration_months > 1 ? "s" : ""}
               </CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                ₹{perMonth}/mo
+                {currencySymbol}{perMonth}/mo
               </p>
             </div>
           </div>
@@ -106,7 +107,7 @@ const PlanCard = ({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Price (₹)</Label>
+            <Label className="text-xs text-muted-foreground">Price ({currencySymbol})</Label>
             <div className="relative">
               <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
@@ -202,6 +203,7 @@ const TierSection = ({
 };
 
 const PlanSettings = () => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -252,7 +254,7 @@ const PlanSettings = () => {
     if (error) {
       toast({ title: "Error saving fee", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Registration fee updated!", description: `New fee: ₹${editedFee}` });
+      toast({ title: "Registration fee updated!", description: `New fee: ${currencySymbol}${editedFee}` });
       setRegistrationFee(editedFee);
       setEditedFee(null);
     }
@@ -331,7 +333,7 @@ const PlanSettings = () => {
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="space-y-1.5 flex-1 max-w-xs">
-              <Label className="text-xs text-muted-foreground">Amount (₹)</Label>
+              <Label className="text-xs text-muted-foreground">Amount ({currencySymbol})</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input

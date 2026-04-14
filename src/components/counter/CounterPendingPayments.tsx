@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface CounterPendingPaymentsProps {
   storeId: string;
@@ -13,6 +14,7 @@ interface CounterPendingPaymentsProps {
 }
 
 export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingPaymentsProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
   const [pendingOrders, setPendingOrders] = useState<any[]>([]);
@@ -79,7 +81,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
           </Badge>
         </div>
         <p className="text-sm font-medium">
-          Total: ₹{pendingOrders.reduce((sum, o) => sum + (o.total_amount || 0), 0).toLocaleString()}
+          Total: {currencySymbol}{pendingOrders.reduce((sum, o) => sum + (o.total_amount || 0), 0).toLocaleString()}
         </p>
       </div>
 
@@ -94,7 +96,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
               <span className="text-xs text-muted-foreground">{format(new Date(order.created_at), "h:mm a")}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-lg font-bold">₹{(order.total_amount || 0).toLocaleString()}</span>
+              <span className="text-lg font-bold">{currencySymbol}{(order.total_amount || 0).toLocaleString()}</span>
               <div className="flex gap-1">
                 <Button size="sm" variant="outline" onClick={() => handlePayment(order.id, "cash")}>
                   <Wallet className="w-3 h-3 mr-1" /> Cash

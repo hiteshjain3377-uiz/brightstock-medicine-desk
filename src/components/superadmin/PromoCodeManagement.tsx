@@ -20,6 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface PromoCode {
   id: string;
@@ -49,6 +50,7 @@ interface DbPlan {
 }
 
 const PromoCodeManagement = () => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [codes, setCodes] = useState<PromoCode[]>([]);
   const [plans, setPlans] = useState<DbPlan[]>([]);
@@ -262,8 +264,8 @@ const PromoCodeManagement = () => {
                       <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1 flex-wrap">
                         <span className="flex items-center gap-1">
                           {code.discount_type === "percentage" ? <Percent className="w-3 h-3" /> : <IndianRupee className="w-3 h-3" />}
-                          {code.discount_type === "percentage" ? `${code.discount_value}% off` : `₹${code.discount_value} off`}
-                          {code.max_discount && ` (max ₹${code.max_discount})`}
+                          {code.discount_type === "percentage" ? `${code.discount_value}% off` : `${currencySymbol}${code.discount_value} off`}
+                          {code.max_discount && ` (max ${currencySymbol}${code.max_discount})`}
                         </span>
                         <span>Used: {code.used_count || 0}{code.usage_limit ? `/${code.usage_limit}` : ""}</span>
                         {code.valid_until && <span>Expires: {format(new Date(code.valid_until), "dd MMM yyyy")}</span>}
@@ -323,7 +325,7 @@ const PromoCodeManagement = () => {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="percentage">Percentage (%)</SelectItem>
-                    <SelectItem value="flat">Flat (₹)</SelectItem>
+                    <SelectItem value="flat">Flat ({currencySymbol})</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -334,11 +336,11 @@ const PromoCodeManagement = () => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>Max Discount (₹)</Label>
+                <Label>Max Discount ({currencySymbol})</Label>
                 <Input type="number" placeholder="Optional" value={newMaxDiscount} onChange={e => setNewMaxDiscount(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label>Min Order (₹)</Label>
+                <Label>Min Order ({currencySymbol})</Label>
                 <Input type="number" placeholder="Optional" value={newMinOrder} onChange={e => setNewMinOrder(e.target.value)} />
               </div>
             </div>
@@ -397,7 +399,7 @@ const PromoCodeManagement = () => {
                                   onCheckedChange={() => togglePlanSelection(plan.id)}
                                 />
                                 <label htmlFor={`plan-${plan.id}`} className="text-xs cursor-pointer flex-1">
-                                  {plan.name} <span className="text-muted-foreground">— ₹{plan.price} / {plan.duration_months}mo</span>
+                                  {plan.name} <span className="text-muted-foreground">— {currencySymbol}{plan.price} / {plan.duration_months}mo</span>
                                 </label>
                               </div>
                             ))}

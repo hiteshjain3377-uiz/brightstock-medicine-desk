@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import * as XLSX from "xlsx";
 import PairingAutocomplete from "@/components/cafe/PairingAutocomplete";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface InventoryItem {
   id: string;
@@ -46,6 +47,7 @@ interface InventoryManagementProps {
 }
 
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [allItemNames, setAllItemNames] = useState<string[]>([]);
@@ -636,7 +638,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <TableCell>
                         <Badge variant="secondary" className="text-xs">{item.category_name}</Badge>
                       </TableCell>
-                      <TableCell className="font-medium">₹{item.price}</TableCell>
+                      <TableCell className="font-medium">{currencySymbol}{item.price}</TableCell>
                       <TableCell className="text-center">
                         {item.is_vegetarian ? (
                           <span className="inline-block w-4 h-4 border-2 border-green-600 rounded-sm">
@@ -743,7 +745,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Price (₹) *</Label>
+                <Label>Price ({currencySymbol}) *</Label>
                 <Input type="number" value={formData.price} onChange={e => setFormData(f => ({ ...f, price: e.target.value }))} placeholder="0" />
               </div>
               <div>

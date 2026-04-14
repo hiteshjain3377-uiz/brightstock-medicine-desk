@@ -1,4 +1,5 @@
 import { ShoppingCart, ChevronUp } from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface AppliedPromoCode {
   code: string;
@@ -38,6 +39,7 @@ const ComicFloatingCart = ({
   onOpenCart,
   swapped = false,
 }: ComicFloatingCartProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   if (cartCount === 0) return null;
 
   const c = swapped
@@ -61,7 +63,7 @@ const ComicFloatingCart = ({
             }}
           >
             <div className="flex items-center justify-between text-[10px] font-bold mb-1" style={{ fontFamily: "'Bangers', cursive", color: c.fg }}>
-              <span>Add ₹{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% OFF!</span>
+              <span>Add {currencySymbol}{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% OFF!</span>
               <span>{nextMilestone.progress.toFixed(0)}%</span>
             </div>
             <div className="h-2 bg-white rounded-full overflow-hidden" style={{ border: `1px solid ${c.border}` }}>
@@ -88,7 +90,7 @@ const ComicFloatingCart = ({
             }}
           >
             <span className="text-xs font-bold" style={{ fontFamily: "'Bangers', cursive", letterSpacing: '1px', color: c.fg }}>
-              💥 SAVING ₹{totalDiscountAmount.toFixed(0)}! 💥
+              💥 SAVING {currencySymbol}{totalDiscountAmount.toFixed(0)}! 💥
             </span>
           </div>
         )}
@@ -129,11 +131,11 @@ const ComicFloatingCart = ({
             <div className="text-right">
               {hasSaving ? (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs line-through opacity-50">₹{cartTotal}</span>
-                  <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>₹{discountedTotal.toFixed(0)}</span>
+                  <span className="text-xs line-through opacity-50">{currencySymbol}{cartTotal}</span>
+                  <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>{currencySymbol}{discountedTotal.toFixed(0)}</span>
                 </div>
               ) : (
-                <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>₹{cartTotal}</span>
+                <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>{currencySymbol}{cartTotal}</span>
               )}
             </div>
             <ChevronUp className="h-4 w-4 opacity-60" />

@@ -47,15 +47,18 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { data } = await supabase
         .from("stores")
-        .select("currency, currency_symbol, country_code, country_name")
+        .select("currency, country_code, country_name")
         .eq("id", storeId)
         .maybeSingle();
 
       if (data) {
-        setCurrencySymbol(data.currency_symbol || getCurrencySymbolFromCode(data.currency || "INR"));
-        setCurrencyCode(data.currency || "INR");
-        setCountryCode(data.country_code || "IN");
-        setCountryName(data.country_name || "India");
+        const storeRow = data as any;
+        const sym = storeRow.currency_symbol;
+        const cur = storeRow.currency || "INR";
+        setCurrencySymbol(sym || getCurrencySymbolFromCode(cur));
+        setCurrencyCode(cur);
+        setCountryCode(storeRow.country_code || "IN");
+        setCountryName(storeRow.country_name || "India");
       }
     } catch (err) {
       console.error("Failed to load store currency:", err);

@@ -54,6 +54,7 @@ const CHART_COLORS = [
 ];
 
 export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const [stats, setStats] = useState<DashboardStats>({
     todaySales: 0, yesterdaySales: 0, orderCount: 0,
     dineInOrders: 0, takeawayOrders: 0, deliveryOrders: 0,

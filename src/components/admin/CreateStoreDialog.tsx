@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 
 
@@ -68,6 +70,11 @@ export const CreateStoreDialog = ({
   const [storeEmail, setStoreEmail] = useState("");
   const [storeContactNumber, setStoreContactNumber] = useState("");
   const [storeWhatsappNumber, setStoreWhatsappNumber] = useState("");
+  
+  // Country selection
+  const [selectedCountry, setSelectedCountry] = useState<any>(null);
+  const [countrySearchOpen, setCountrySearchOpen] = useState(false);
+  const [availableCountries, setAvailableCountries] = useState<any[]>([]);
   
   // Owner Information
   const [ownerName, setOwnerName] = useState("");

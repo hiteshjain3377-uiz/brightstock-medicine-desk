@@ -15,7 +15,8 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "placeholder.svg"],
+      devOptions: { enabled: false },
+      includeAssets: ["favicon.ico", "icons/menufy-icon-192.png", "icons/menufy-icon-512.png", "icons/apple-touch-icon.png"],
       manifest: {
         name: "MENUfy by Bisionn",
         short_name: "MENUfy",

@@ -198,6 +198,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const navigate = useNavigate();
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
   const [loading, setLoading] = useState(true);

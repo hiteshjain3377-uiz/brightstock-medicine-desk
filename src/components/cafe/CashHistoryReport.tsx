@@ -285,7 +285,7 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
           <div className={`p-3 rounded-lg ${totalDifference >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
             <p className="text-xs text-muted-foreground">Net Difference</p>
             <p className={`text-xl font-bold ${totalDifference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              {totalDifference >= 0 ? '+' : ''{currencySymbol}{totalDifference.toFixed(2)}
+              {totalDifference >= 0 ? '+' : ''}{currencySymbol}{totalDifference.toFixed(2)}
             </p>
           </div>
           <div className="p-3 bg-muted rounded-lg">

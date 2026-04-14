@@ -1,5 +1,5 @@
-const sampleItems = [
 import { useCurrency } from "@/contexts/CurrencyContext";
+const sampleItems = [
   { name: "Masala Dosa", qty: 2, price: 120 },
   { name: "Filter Coffee", qty: 3, price: 60 },
   { name: "Vada Pav", qty: 1, price: 80 },

@@ -17,6 +17,7 @@ interface BillData {
   discountAmount?: number;
   subtotal?: number;
   storeId?: string;
+  currencySymbol?: string;
 }
 
 const APP_URL = "https://trymenu.lovable.app";

@@ -114,6 +114,8 @@ const AdminDashboard = () => {
           setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
+          // Load currency for this store
+          setCurrencyFromStore(fullStore.id);
         } else {
           // Store not found
           localStorage.removeItem("currentStore");

@@ -3,8 +3,9 @@ import {
   ShoppingBag, TrendingUp, Clock, 
   AlertTriangle, Utensils, Truck, Coffee,
   CreditCard, Wallet, ArrowUpRight, ArrowDownRight,
-  Activity, BarChart3, PieChart as PieChartIcon, IndianRupee
+  Activity, BarChart3, PieChart as PieChartIcon
 } from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";

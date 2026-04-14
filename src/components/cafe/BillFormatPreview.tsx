@@ -1,4 +1,5 @@
-import { useCurrency } from "@/contexts/CurrencyContext";
+// BillFormatPreview uses a static preview symbol — stores override at runtime
+const PREVIEW_SYMBOL = "₹";
 const sampleItems = [
   { name: "Masala Dosa", qty: 2, price: 120 },
   { name: "Filter Coffee", qty: 3, price: 60 },

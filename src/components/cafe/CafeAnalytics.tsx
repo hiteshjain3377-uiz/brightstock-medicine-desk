@@ -80,7 +80,8 @@ const CustomTooltip = ({
   totalRevenue = 0,
   totalOrders = 0,
   previousData,
-  type = 'default'
+  type = 'default',
+  currencySymbol = '₹'
 }: any) => {
   if (!active || !payload || payload.length === 0) return null;
 

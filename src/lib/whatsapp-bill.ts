@@ -1,5 +1,4 @@
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface BillData {
   storeName: string;

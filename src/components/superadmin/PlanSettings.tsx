@@ -55,6 +55,7 @@ const PlanCard = ({
   saving,
   onSave,
   onChange,
+  currencySymbol = '₹',
 }: {
   plan: Plan;
   tierConfig: (typeof TIER_CONFIG)[keyof typeof TIER_CONFIG];
@@ -62,6 +63,7 @@ const PlanCard = ({
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
+  currencySymbol?: string;
 }) => {
   const getVal = (field: keyof Plan) => editedPlans[plan.id]?.[field] ?? plan[field];
   const hasChanges = editedPlans[plan.id] && Object.keys(editedPlans[plan.id]).length > 0;

@@ -242,6 +242,9 @@ export const CreateStoreDialog = ({
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
         status: "active",
+        country_code: selectedCountry?.country_code || "IN",
+        country_name: selectedCountry?.country_name || "India",
+        currency: selectedCountry?.currency_code || "INR",
       } as any)
       .select()
       .single();
@@ -392,6 +395,42 @@ export const CreateStoreDialog = ({
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
                   />
+                </div>
+
+                {/* Country Selection */}
+                <div className="space-y-2">
+                  <Label>Country *</Label>
+                  <Popover open={countrySearchOpen} onOpenChange={setCountrySearchOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-full justify-start font-normal">
+                        <Globe className="w-4 h-4 mr-2 text-muted-foreground" />
+                        {selectedCountry
+                          ? `${getFlag(selectedCountry.country_code)} ${selectedCountry.country_name} (${selectedCountry.currency_symbol} ${selectedCountry.currency_code})`
+                          : "Select country..."}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[320px] p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Search country..." />
+                        <CommandList>
+                          <CommandEmpty>No country found.</CommandEmpty>
+                          <CommandGroup>
+                            {availableCountries.map((c: any) => (
+                              <CommandItem
+                                key={c.country_code}
+                                onSelect={() => {
+                                  setSelectedCountry(c);
+                                  setCountrySearchOpen(false);
+                                }}
+                              >
+                                {getFlag(c.country_code)} {c.country_name} ({c.currency_symbol} {c.currency_code})
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
 
                 <div className="space-y-2">

@@ -2327,3 +2327,43 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     </>
   );
 };
+
+function InstallAppCard() {
+  const { canInstall, isInstalled, install } = usePwaInstall();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Download className="w-5 h-5" />
+          Install Desktop App
+        </CardTitle>
+        <CardDescription>
+          Install MENUfy on your device for quick access without opening a browser
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {isInstalled ? (
+          <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>MENUfy is installed on this device. Open it from your desktop or app drawer.</span>
+          </div>
+        ) : canInstall ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Click below to install MENUfy as a desktop app. It will open in its own window without browser controls and keep you logged in.
+            </p>
+            <Button onClick={install} className="w-full gap-2">
+              <Download className="w-4 h-4" />
+              Install MENUfy App
+            </Button>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            The install option is available on supported browsers (Chrome, Edge). If you're already using the app or your browser doesn't support installation, this option won't appear.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

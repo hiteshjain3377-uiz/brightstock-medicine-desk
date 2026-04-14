@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 
 
@@ -69,6 +71,11 @@ export const CreateStoreDialog = ({
   const [storeContactNumber, setStoreContactNumber] = useState("");
   const [storeWhatsappNumber, setStoreWhatsappNumber] = useState("");
   
+  // Country selection
+  const [selectedCountry, setSelectedCountry] = useState<any>(null);
+  const [countrySearchOpen, setCountrySearchOpen] = useState(false);
+  const [availableCountries, setAvailableCountries] = useState<any[]>([]);
+  
   // Owner Information
   const [ownerName, setOwnerName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
@@ -81,9 +88,38 @@ export const CreateStoreDialog = ({
   const [secondOwnerContactNumber, setSecondOwnerContactNumber] = useState("");
   const [secondOwnerWhatsappNumber, setSecondOwnerWhatsappNumber] = useState("");
 
+  // Fetch active countries
+  useEffect(() => {
+    const fetchCountries = async () => {
+      const { data } = await supabase
+        .from("supported_countries")
+        .select("*")
+        .eq("is_active", true)
+        .order("country_name");
+      if (data && data.length > 0) {
+        setAvailableCountries(data);
+        // Default to India if exists
+        const india = data.find((c: any) => c.country_code === "IN");
+        if (india) setSelectedCountry(india);
+        else setSelectedCountry(data[0]);
+      } else {
+        // Fallback default
+        const fallback = { country_name: "India", country_code: "IN", currency_code: "INR", currency_symbol: "₹", currency_name: "Indian Rupee" };
+        setAvailableCountries([fallback]);
+        setSelectedCountry(fallback);
+      }
+    };
+    fetchCountries();
+  }, []);
+
+  const COUNTRY_FLAGS: Record<string, string> = {
+    IN: "🇮🇳", US: "🇺🇸", AE: "🇦🇪", GB: "🇬🇧", CA: "🇨🇦", AU: "🇦🇺",
+    SA: "🇸🇦", QA: "🇶🇦", KW: "🇰🇼", SG: "🇸🇬", JP: "🇯🇵", DE: "🇩🇪",
+  };
+  const getFlag = (code: string) => COUNTRY_FLAGS[code] || "🏳️";
+
   const resetForm = () => {
     setStep("form");
-    // reset form fields
     setStoreName("");
     setStoreEmail("");
     setStoreContactNumber("");
@@ -206,6 +242,9 @@ export const CreateStoreDialog = ({
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
         status: "active",
+        country_code: selectedCountry?.country_code || "IN",
+        country_name: selectedCountry?.country_name || "India",
+        currency: selectedCountry?.currency_code || "INR",
       } as any)
       .select()
       .single();
@@ -356,6 +395,42 @@ export const CreateStoreDialog = ({
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
                   />
+                </div>
+
+                {/* Country Selection */}
+                <div className="space-y-2">
+                  <Label>Country *</Label>
+                  <Popover open={countrySearchOpen} onOpenChange={setCountrySearchOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-full justify-start font-normal">
+                        <Globe className="w-4 h-4 mr-2 text-muted-foreground" />
+                        {selectedCountry
+                          ? `${getFlag(selectedCountry.country_code)} ${selectedCountry.country_name} (${selectedCountry.currency_symbol} ${selectedCountry.currency_code})`
+                          : "Select country..."}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[320px] p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Search country..." />
+                        <CommandList>
+                          <CommandEmpty>No country found.</CommandEmpty>
+                          <CommandGroup>
+                            {availableCountries.map((c: any) => (
+                              <CommandItem
+                                key={c.country_code}
+                                onSelect={() => {
+                                  setSelectedCountry(c);
+                                  setCountrySearchOpen(false);
+                                }}
+                              >
+                                {getFlag(c.country_code)} {c.country_name} ({c.currency_symbol} {c.currency_code})
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
 
                 <div className="space-y-2">

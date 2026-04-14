@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface ReceiptItem {
   name: string;
@@ -46,6 +47,7 @@ interface PrintableReceiptProps {
 
 export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps>(
   ({ receipt, store }, ref) => {
+  const { formatPrice, currencySymbol } = useCurrency();
     const formatDate = (date: Date) => {
       return date.toLocaleDateString("en-IN", {
         day: "2-digit",
@@ -154,7 +156,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
                   {item.variant && <span style={{ fontSize: "7px" }}> ({item.variant})</span>}
                 </span>
                 <span style={{ width: "20px", textAlign: "center" }}>{item.quantity}</span>
-                <span style={{ width: "40px", textAlign: "right" }}>₹{item.totalPrice.toFixed(0)}</span>
+                <span style={{ width: "40px", textAlign: "right" }}>{currencySymbol}{item.totalPrice.toFixed(0)}</span>
               </div>
             </div>
           ))}
@@ -164,40 +166,40 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         <div className="border-b border-dashed border-gray-800 pb-1 mb-1" style={{ fontSize: "9px" }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Subtotal:</span>
-            <span>₹{receipt.subtotal.toFixed(2)}</span>
+            <span>{currencySymbol}{receipt.subtotal.toFixed(2)}</span>
           </div>
           
           {receipt.gstPercent > 0 && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>GST ({receipt.gstPercent}%):</span>
-              <span>₹{receipt.gstAmount.toFixed(2)}</span>
+              <span>{currencySymbol}{receipt.gstAmount.toFixed(2)}</span>
             </div>
           )}
           
           {receipt.packingCharge > 0 && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Packing:</span>
-              <span>₹{receipt.packingCharge.toFixed(2)}</span>
+              <span>{currencySymbol}{receipt.packingCharge.toFixed(2)}</span>
             </div>
           )}
           
           {receipt.milestoneDiscount > 0 && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Discount ({receipt.milestonePercent}%):</span>
-              <span>-₹{receipt.milestoneDiscount.toFixed(2)}</span>
+              <span>-{currencySymbol}{receipt.milestoneDiscount.toFixed(2)}</span>
             </div>
           )}
           
           {receipt.promoDiscount > 0 && receipt.promoCode && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Promo ({receipt.promoCode}):</span>
-              <span>-₹{receipt.promoDiscount.toFixed(2)}</span>
+              <span>-{currencySymbol}{receipt.promoDiscount.toFixed(2)}</span>
             </div>
           )}
           
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>
             <span>TOTAL:</span>
-            <span>₹{receipt.total.toFixed(2)}</span>
+            <span>{currencySymbol}{receipt.total.toFixed(2)}</span>
           </div>
         </div>
 
@@ -209,7 +211,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         {/* UPI QR Code - Always show if UPI ID is configured */}
         {store.upiId && (
           <div className="text-center border-t border-dashed border-gray-800 pt-1 mb-1">
-            <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay ₹{receipt.total.toFixed(2)}</div>
+            <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay {currencySymbol}{receipt.total.toFixed(2)}</div>
             <img
               src={getUpiQrUrl()!}
               alt="UPI QR Code"

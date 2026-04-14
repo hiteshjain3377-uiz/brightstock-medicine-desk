@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface BillRecord {
   id: string;
@@ -27,6 +28,7 @@ interface BillRecord {
 const BillView = () => {
   const { storeSlug, orderNumber } = useParams<{ storeSlug: string; orderNumber: string }>();
   const [bill, setBill] = useState<BillRecord | null>(null);
+  const { formatPrice, currencySymbol } = useCurrency();
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -146,7 +148,7 @@ const BillView = () => {
                   </span>
                   <div className="flex gap-6 shrink-0">
                     <span className="text-gray-500 w-4 text-center">{item.quantity}</span>
-                    <span className="text-gray-800 font-medium w-16 text-right">₹{item.totalPrice.toFixed(0)}</span>
+                    <span className="text-gray-800 font-medium w-16 text-right">{currencySymbol}{item.totalPrice.toFixed(0)}</span>
                   </div>
                 </div>
               ))}
@@ -159,25 +161,25 @@ const BillView = () => {
           {bill.subtotal !== null && bill.subtotal !== undefined && (
             <div className="flex justify-between text-sm text-gray-600">
               <span>Subtotal</span>
-              <span>₹{Number(bill.subtotal).toFixed(2)}</span>
+              <span>{currencySymbol}{Number(bill.subtotal).toFixed(2)}</span>
             </div>
           )}
           {bill.gst_amount && Number(bill.gst_amount) > 0 && (
             <div className="flex justify-between text-sm text-gray-600">
               <span>GST</span>
-              <span>₹{Number(bill.gst_amount).toFixed(2)}</span>
+              <span>{currencySymbol}{Number(bill.gst_amount).toFixed(2)}</span>
             </div>
           )}
           {bill.packing_charge && Number(bill.packing_charge) > 0 && (
             <div className="flex justify-between text-sm text-gray-600">
               <span>Packing Charge</span>
-              <span>₹{Number(bill.packing_charge).toFixed(2)}</span>
+              <span>{currencySymbol}{Number(bill.packing_charge).toFixed(2)}</span>
             </div>
           )}
           {bill.discount_amount && Number(bill.discount_amount) > 0 && (
             <div className="flex justify-between text-sm text-green-600">
               <span>Discount</span>
-              <span>-₹{Number(bill.discount_amount).toFixed(2)}</span>
+              <span>-{currencySymbol}{Number(bill.discount_amount).toFixed(2)}</span>
             </div>
           )}
         </div>
@@ -186,7 +188,7 @@ const BillView = () => {
         <div className="px-6 py-4 bg-gray-50">
           <div className="flex justify-between items-center">
             <span className="text-base font-bold text-gray-800">TOTAL</span>
-            <span className="text-xl font-bold text-green-600">₹{Number(bill.order_total).toFixed(2)}</span>
+            <span className="text-xl font-bold text-green-600">{currencySymbol}{Number(bill.order_total).toFixed(2)}</span>
           </div>
           {bill.payment_method && (
             <div className="flex items-center gap-1.5 mt-2">

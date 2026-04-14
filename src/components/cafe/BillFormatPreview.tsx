@@ -1,4 +1,5 @@
 const sampleItems = [
+import { useCurrency } from "@/contexts/CurrencyContext";
   { name: "Masala Dosa", qty: 2, price: 120 },
   { name: "Filter Coffee", qty: 3, price: 60 },
   { name: "Vada Pav", qty: 1, price: 80 },
@@ -33,14 +34,14 @@ const Thermal58Preview = () => (
     {sampleItems.map((item, i) => (
       <div key={i} className="flex justify-between text-[7px]">
         <span className="truncate max-w-[100px]">{item.name}</span>
-        <span>{item.qty} × ₹{item.price} = ₹{item.qty * item.price}</span>
+        <span>{item.qty} × {currencySymbol}{item.price} = {currencySymbol}{item.qty * item.price}</span>
       </div>
     ))}
     <Divider width={34} />
-    <div className="flex justify-between text-[7px]"><span>Subtotal</span><span>₹{subtotal}</span></div>
-    <div className="flex justify-between text-[7px]"><span>GST (18%)</span><span>₹{gst}</span></div>
+    <div className="flex justify-between text-[7px]"><span>Subtotal</span><span>{currencySymbol}{subtotal}</span></div>
+    <div className="flex justify-between text-[7px]"><span>GST (18%)</span><span>{currencySymbol}{gst}</span></div>
     <Divider char="=" width={34} />
-    <div className="flex justify-between font-bold text-[9px]"><span>TOTAL</span><span>₹{total}</span></div>
+    <div className="flex justify-between font-bold text-[9px]"><span>TOTAL</span><span>{currencySymbol}{total}</span></div>
     <Divider width={34} />
     <div className="text-center text-[7px] text-gray-500 mt-1">Thank you! Visit again</div>
   </div>
@@ -65,14 +66,14 @@ const Thermal80Preview = () => (
     <Divider char="." width={42} />
     {sampleItems.map((item, i) => (
       <div key={i} className="grid grid-cols-[1fr_40px_55px_55px] text-[8px]">
-        <span>{item.name}</span><span className="text-center">{item.qty}</span><span className="text-right">₹{item.price}</span><span className="text-right">₹{item.qty * item.price}</span>
+        <span>{item.name}</span><span className="text-center">{item.qty}</span><span className="text-right">{currencySymbol}{item.price}</span><span className="text-right">{currencySymbol}{item.qty * item.price}</span>
       </div>
     ))}
     <Divider width={42} />
-    <div className="flex justify-between text-[8px]"><span>Subtotal</span><span>₹{subtotal}</span></div>
-    <div className="flex justify-between text-[8px]"><span>GST (18%)</span><span>₹{gst}</span></div>
+    <div className="flex justify-between text-[8px]"><span>Subtotal</span><span>{currencySymbol}{subtotal}</span></div>
+    <div className="flex justify-between text-[8px]"><span>GST (18%)</span><span>{currencySymbol}{gst}</span></div>
     <Divider char="=" width={42} />
-    <div className="flex justify-between font-bold text-[10px]"><span>TOTAL</span><span>₹{total}</span></div>
+    <div className="flex justify-between font-bold text-[10px]"><span>TOTAL</span><span>{currencySymbol}{total}</span></div>
     <Divider width={42} />
     <div className="text-center text-[8px] text-gray-500 mt-1">Thank you for dining with us!</div>
   </div>
@@ -107,16 +108,16 @@ const A4Preview = () => (
       <tbody>
         {sampleItems.map((item, i) => (
           <tr key={i} className="border-b border-dashed border-gray-200">
-            <td className="py-0.5">{i + 1}</td><td>{item.name}</td><td className="text-center">{item.qty}</td><td className="text-right">₹{item.price}</td><td className="text-right">₹{item.qty * item.price}</td>
+            <td className="py-0.5">{i + 1}</td><td>{item.name}</td><td className="text-center">{item.qty}</td><td className="text-right">{currencySymbol}{item.price}</td><td className="text-right">{currencySymbol}{item.qty * item.price}</td>
           </tr>
         ))}
       </tbody>
     </table>
     <div className="flex flex-col items-end gap-0.5 text-[9px] border-t pt-1">
-      <div className="flex gap-8"><span className="text-gray-500">Subtotal</span><span>₹{subtotal}</span></div>
-      <div className="flex gap-8"><span className="text-gray-500">CGST (9%)</span><span>₹{Math.round(gst / 2)}</span></div>
-      <div className="flex gap-8"><span className="text-gray-500">SGST (9%)</span><span>₹{Math.round(gst / 2)}</span></div>
-      <div className="flex gap-8 font-bold text-[11px] border-t pt-1 mt-0.5"><span>Grand Total</span><span>₹{total}</span></div>
+      <div className="flex gap-8"><span className="text-gray-500">Subtotal</span><span>{currencySymbol}{subtotal}</span></div>
+      <div className="flex gap-8"><span className="text-gray-500">CGST (9%)</span><span>{currencySymbol}{Math.round(gst / 2)}</span></div>
+      <div className="flex gap-8"><span className="text-gray-500">SGST (9%)</span><span>{currencySymbol}{Math.round(gst / 2)}</span></div>
+      <div className="flex gap-8 font-bold text-[11px] border-t pt-1 mt-0.5"><span>Grand Total</span><span>{currencySymbol}{total}</span></div>
     </div>
     <div className="text-center text-[8px] text-gray-400 mt-3 border-t pt-2">This is a computer-generated invoice</div>
   </div>
@@ -141,15 +142,15 @@ const A5Preview = () => (
       <tbody>
         {sampleItems.map((item, i) => (
           <tr key={i} className="border-b border-dashed border-gray-200">
-            <td className="py-0.5">{item.name}</td><td className="text-center">{item.qty}</td><td className="text-right">₹{item.price}</td><td className="text-right">₹{item.qty * item.price}</td>
+            <td className="py-0.5">{item.name}</td><td className="text-center">{item.qty}</td><td className="text-right">{currencySymbol}{item.price}</td><td className="text-right">{currencySymbol}{item.qty * item.price}</td>
           </tr>
         ))}
       </tbody>
     </table>
     <div className="flex flex-col items-end gap-0.5 text-[8px]">
-      <div className="flex gap-6"><span className="text-gray-500">Subtotal</span><span>₹{subtotal}</span></div>
-      <div className="flex gap-6"><span className="text-gray-500">GST (18%)</span><span>₹{gst}</span></div>
-      <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Total</span><span>₹{total}</span></div>
+      <div className="flex gap-6"><span className="text-gray-500">Subtotal</span><span>{currencySymbol}{subtotal}</span></div>
+      <div className="flex gap-6"><span className="text-gray-500">GST (18%)</span><span>{currencySymbol}{gst}</span></div>
+      <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Total</span><span>{currencySymbol}{total}</span></div>
     </div>
     <div className="text-center text-[7px] text-gray-400 mt-2">Thank you!</div>
   </div>
@@ -160,6 +161,7 @@ interface BillFormatPreviewProps {
 }
 
 const BillFormatPreview = ({ format }: BillFormatPreviewProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   return (
     <div className="mt-4 pt-4 border-t">
       <p className="text-xs text-muted-foreground text-center mb-3 font-medium">

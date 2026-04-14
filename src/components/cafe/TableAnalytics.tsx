@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
 import { useToast } from "@/hooks/use-toast";
 import {
+import { useCurrency } from "@/contexts/CurrencyContext";
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -47,6 +48,7 @@ const presetRanges = [
 ];
 
 export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRangeChange, onExportReady }: TableAnalyticsProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [tableStats, setTableStats] = useState<TableStats[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,7 +85,7 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
       headers.join(","),
       ...rows.map((row) => row.join(",")),
       "",
-      `Total Revenue,₹${totalTableRevenue.toLocaleString()}`,
+      `Total Revenue,${currencySymbol}${totalTableRevenue.toLocaleString()}`,
       `Total Turnovers,${totalTurnover}`,
       `Avg Turn/Day,${avgTurnTime.toFixed(1)}`,
       `Date Range,${getDateRangeLabel()}`,
@@ -135,7 +137,7 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
           <div class="summary">
             <div class="summary-card">
               <h3>Total Revenue</h3>
-              <p>₹${totalTableRevenue.toLocaleString()}</p>
+              <p>${currencySymbol}${totalTableRevenue.toLocaleString()}</p>
             </div>
             <div class="summary-card">
               <h3>Total Turnovers</h3>
@@ -170,8 +172,8 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
                   <td>${stat.section || "-"}</td>
                   <td>${stat.capacity}</td>
                   <td>${stat.totalOrders}</td>
-                  <td>₹${stat.totalRevenue.toLocaleString()}</td>
-                  <td>₹${stat.avgOrderValue.toFixed(0)}</td>
+                  <td>${currencySymbol}${stat.totalRevenue.toLocaleString()}</td>
+                  <td>${currencySymbol}${stat.avgOrderValue.toFixed(0)}</td>
                   <td>${stat.turnoverRate.toFixed(2)}</td>
                 </tr>
               `).join("")}
@@ -318,7 +320,7 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Table Revenue</p>
-                    <p className="text-xl font-bold">₹{totalTableRevenue.toLocaleString()}</p>
+                    <p className="text-xl font-bold">{currencySymbol}{totalTableRevenue.toLocaleString()}</p>
                   </div>
                 </div>
               </CardContent>
@@ -474,8 +476,8 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
                           </div>
                         </TableCell>
                         <TableCell className="text-center">{stat.totalOrders}</TableCell>
-                        <TableCell className="text-right font-medium">₹{stat.totalRevenue.toLocaleString()}</TableCell>
-                        <TableCell className="text-right">₹{stat.avgOrderValue.toFixed(0)}</TableCell>
+                        <TableCell className="text-right font-medium">{currencySymbol}{stat.totalRevenue.toLocaleString()}</TableCell>
+                        <TableCell className="text-right">{currencySymbol}{stat.avgOrderValue.toFixed(0)}</TableCell>
                         <TableCell className="text-center">
                           <Badge variant={stat.turnoverRate >= 1 ? "default" : "secondary"}>
                             {stat.turnoverRate.toFixed(2)}

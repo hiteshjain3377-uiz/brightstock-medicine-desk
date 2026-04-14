@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageCircle, X, Send, Bot, User, Sparkles, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface MenuItem {
   id: string;
@@ -158,6 +159,7 @@ const getThemeConfig = (theme: string | null | undefined, swapped: boolean, menu
 };
 
 const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, theme, swapped = false, menuPrimaryColor, menuBgColor, menuTextColor, menuCardColor }: MenuChatbotProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
@@ -225,12 +227,12 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
     if (pairing && pairing.sides.length > 0) {
       const allItems = [pairing.main, ...pairing.sides];
       const totalPrice = allItems.reduce((sum, item) => sum + item.price, 0);
-      return { items: allItems, message: `Here's a perfect combo for you! 🍽️\n\n**${pairing.main.name}** goes great with ${pairing.sides.map(s => s.name).join(" and ")}!\n\nTotal: ₹${totalPrice}` };
+      return { items: allItems, message: `Here's a perfect combo for you! 🍽️\n\n**${pairing.main.name}** goes great with ${pairing.sides.map(s => s.name).join(" and ")}!\n\nTotal: ${currencySymbol}${totalPrice}` };
     }
     const popular = getBestsellers().slice(0, 3);
     if (popular.length > 0) {
       const totalPrice = popular.reduce((sum, item) => sum + item.price, 0);
-      return { items: popular, message: `Try our popular picks! 🌟\n\n${popular.map(p => p.name).join(", ")}\n\nTotal: ₹${totalPrice}` };
+      return { items: popular, message: `Try our popular picks! 🌟\n\n${popular.map(p => p.name).join(", ")}\n\nTotal: ${currencySymbol}${totalPrice}` };
     }
     return { items: [], message: "Sorry, I couldn't find any combos right now." };
   };
@@ -240,7 +242,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
     const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const itemList = cart.map(item => `• ${item.name} x${item.quantity}`).join("\n");
-    return `Your cart (${totalItems} items):\n\n${itemList}\n\n**Total: ₹${totalPrice}**\n\nWould you like to add anything else?`;
+    return `Your cart (${totalItems} items):\n\n${itemList}\n\n**Total: ${currencySymbol}${totalPrice}**\n\nWould you like to add anything else?`;
   };
 
   const getCartRecommendations = (): MenuItem[] => {
@@ -300,7 +302,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
       const searchTerm = text.replace(/price|cost|how much|is|the|of|for|\?/gi, "").trim();
       if (searchTerm) {
         items = searchItems(searchTerm);
-        responseText = items.length > 0 ? `Here's what I found for "${searchTerm}":\n\n${items.map(i => `• ${i.name}: ₹${i.price}`).join("\n")}` : `I couldn't find items matching "${searchTerm}". Would you like to browse our menu?`;
+        responseText = items.length > 0 ? `Here's what I found for "${searchTerm}":\n\n${items.map(i => `• ${i.name}: ${currencySymbol}${i.price}`).join("\n")}` : `I couldn't find items matching "${searchTerm}". Would you like to browse our menu?`;
       } else {
         responseText = "Which item's price would you like to know? Just ask me!";
       }
@@ -490,7 +492,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
                               <span className="text-sm font-medium truncate" style={{ color: t.itemCard.fg, fontFamily: t.font }}>{item.name}</span>
                               {item.is_bestseller && <Sparkles className="h-3 w-3 text-yellow-500 flex-shrink-0" />}
                             </div>
-                            <p className="text-xs mt-0.5" style={{ color: t.itemCard.price }}>₹{item.price}</p>
+                            <p className="text-xs mt-0.5" style={{ color: t.itemCard.price }}>{currencySymbol}{item.price}</p>
                           </div>
                           <div className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             <ShoppingCart className="h-4 w-4" style={{ color: t.botIcon.fg }} />

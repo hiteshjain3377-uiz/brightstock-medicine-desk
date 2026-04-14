@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Star, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+import { useCurrency } from "@/contexts/CurrencyContext";
   Dialog,
   DialogContent,
   DialogHeader,
@@ -25,6 +26,7 @@ type Player = "🍕" | "🍔" | null;
 type Board = Player[];
 
 const OrderConfirmation = ({ open, onClose, googleReviewUrl, whatsappBillEnabled, customerPhone, customerName, storeName, storeSlug, orderNumber, orderTotal }: OrderConfirmationProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const [showGame, setShowGame] = useState(false);
   const [board, setBoard] = useState<Board>(Array(9).fill(null));
   const [isXNext, setIsXNext] = useState(true);

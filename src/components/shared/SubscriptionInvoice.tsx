@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Printer, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 export interface InvoiceSubscription {
   id: string;
@@ -96,6 +97,7 @@ const printStyles = `
 
 const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
+  const { formatPrice, currencySymbol } = useCurrency();
   const [sendingEmail, setSendingEmail] = useState(false);
 
   if (!subscription) return null;
@@ -189,10 +191,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </thead>
           <tbody>
             <tr style="border-bottom:1px solid #f3f4f6;">
-              <td style="padding:14px 0; font-size:13px; color:#111827; font-weight:500;">${planLabel}${monthlyRate > 0 ? `<br/><span style="font-size:11px; color:#9ca3af;">₹${monthlyRate.toLocaleString("en-IN")}/month</span>` : ""}</td>
+              <td style="padding:14px 0; font-size:13px; color:#111827; font-weight:500;">${planLabel}${monthlyRate > 0 ? `<br/><span style="font-size:11px; color:#9ca3af;">${currencySymbol}${monthlyRate.toLocaleString("en-IN")}/month</span>` : ""}</td>
               <td style="padding:14px 0; font-size:12px; color:#6b7280;">${formatDate(subscription.start_date)}${subscription.end_date ? `<br/>to ${formatDate(subscription.end_date)}` : ""}</td>
               <td style="padding:14px 0; font-size:13px; color:#6b7280; text-align:center;">${durationMonths > 0 ? `${durationMonths} mo` : "—"}</td>
-              <td style="padding:14px 0; font-size:13px; font-weight:600; color:#111827; text-align:right;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</td>
+              <td style="padding:14px 0; font-size:13px; font-weight:600; color:#111827; text-align:right;">${isFreeTrial ? "Free" : `${currencySymbol}${subscription.amount.toLocaleString("en-IN")}`}</td>
             </tr>
           </tbody>
         </table>
@@ -200,16 +202,16 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           ${!isFreeTrial ? `
             <div style="display:flex; justify-content:space-between; padding:10px 0;">
               <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Subtotal</span>
-              <span style="font-size:13px; font-weight:500; color:#374151;">₹${subscription.amount.toLocaleString("en-IN")}</span>
+              <span style="font-size:13px; font-weight:500; color:#374151;">${currencySymbol}${subscription.amount.toLocaleString("en-IN")}</span>
             </div>
             <div style="display:flex; justify-content:space-between; padding:10px 0;">
               <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Tax (Inclusive)</span>
-              <span style="font-size:13px; font-weight:500; color:#374151;">₹0</span>
+              <span style="font-size:13px; font-weight:500; color:#374151;">${currencySymbol}0</span>
             </div>
           ` : ""}
           <div style="display:flex; justify-content:space-between; padding:14px 0; border-top:1px solid #e5e7eb;">
             <span style="font-size:14px; font-weight:700; color:#111827;">Grand Total</span>
-            <span style="font-size:18px; font-weight:800; color:#111827;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</span>
+            <span style="font-size:18px; font-weight:800; color:#111827;">${isFreeTrial ? "Free" : `${currencySymbol}${subscription.amount.toLocaleString("en-IN")}`}</span>
           </div>
         </div>
         ${subscription.upi_transaction_id ? `
@@ -342,7 +344,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   <p className="font-medium text-foreground">{planLabel}</p>
                   {monthlyRate > 0 && (
                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                      ₹{monthlyRate.toLocaleString("en-IN")}/month
+                      {currencySymbol}{monthlyRate.toLocaleString("en-IN")}/month
                     </p>
                   )}
                 </td>
@@ -356,7 +358,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   {durationMonths > 0 ? `${durationMonths} mo` : "—"}
                 </td>
                 <td className="py-3 text-right font-semibold text-foreground">
-                  {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                  {isFreeTrial ? "Free" : `${currencySymbol}${subscription.amount.toLocaleString("en-IN")}`}
                 </td>
               </tr>
             </tbody>
@@ -367,19 +369,19 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             {!isFreeTrial && (
               <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
                 <span className="text-[11px] uppercase tracking-wide">Subtotal</span>
-                <span className="font-medium text-foreground">₹{subscription.amount.toLocaleString("en-IN")}</span>
+                <span className="font-medium text-foreground">{currencySymbol}{subscription.amount.toLocaleString("en-IN")}</span>
               </div>
             )}
             {!isFreeTrial && (
               <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
                 <span className="text-[11px] uppercase tracking-wide">Tax (Inclusive)</span>
-                <span className="font-medium text-foreground">₹0</span>
+                <span className="font-medium text-foreground">${currencySymbol}0</span>
               </div>
             )}
             <div className="flex justify-between py-3 border-t border-border">
               <span className="text-sm font-bold text-foreground">Grand Total</span>
               <span className="text-lg font-extrabold text-foreground">
-                {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                {isFreeTrial ? "Free" : `${currencySymbol}${subscription.amount.toLocaleString("en-IN")}`}
               </span>
             </div>
           </div>

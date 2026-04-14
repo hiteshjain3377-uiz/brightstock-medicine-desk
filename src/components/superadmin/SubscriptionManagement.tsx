@@ -68,6 +68,7 @@ interface Store {
 
 import { ALL_PLANS, FREE_TRIAL_MONTHS, getTierFromPlanType } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 // All plans including free trial for assignment
 const SUBSCRIPTION_PLANS = [
@@ -86,6 +87,7 @@ const SUBSCRIPTION_PLANS = [
 ];
 
 const SubscriptionManagement = () => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const { starterPlans, proPlans, allPlans } = useDbPlans();
   const [subscriptions, setSubscriptions] = useState<StoreSubscription[]>([]);
@@ -425,9 +427,9 @@ const SubscriptionManagement = () => {
                   <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
                     <div>
                       <span className="font-medium">{plan.duration} months</span>
-                      <span className="text-xs text-muted-foreground ml-2">₹{plan.perMonth}/mo</span>
+                      <span className="text-xs text-muted-foreground ml-2">{currencySymbol}{plan.perMonth}/mo</span>
                     </div>
-                    <span className="font-bold">₹{plan.price.toLocaleString()}</span>
+                    <span className="font-bold">{currencySymbol}{plan.price.toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -440,9 +442,9 @@ const SubscriptionManagement = () => {
                   <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
                     <div>
                       <span className="font-medium">{plan.duration} months</span>
-                      <span className="text-xs text-muted-foreground ml-2">₹{plan.perMonth}/mo</span>
+                      <span className="text-xs text-muted-foreground ml-2">{currencySymbol}{plan.perMonth}/mo</span>
                     </div>
-                    <span className="font-bold">₹{plan.price.toLocaleString()}</span>
+                    <span className="font-bold">{currencySymbol}{plan.price.toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -510,7 +512,7 @@ const SubscriptionManagement = () => {
                       </p>
                       {sub && (
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {sub.plan_type} • ₹{sub.amount.toLocaleString()} • 
+                          {sub.plan_type} • {currencySymbol}{sub.amount.toLocaleString()} • 
                           {sub.end_date ? ` Expires ${format(new Date(sub.end_date), "dd MMM yyyy")}` : " No expiry"}
                         </p>
                       )}
@@ -580,7 +582,7 @@ const SubscriptionManagement = () => {
               <SelectContent>
                 {SUBSCRIPTION_PLANS.map(plan => (
                   <SelectItem key={`${plan.id}-${plan.price}`} value={`${plan.id}-${plan.price}`}>
-                    {plan.name} — {plan.duration}mo — ₹{plan.price.toLocaleString()}
+                    {plan.name} — {plan.duration}mo — {currencySymbol}{plan.price.toLocaleString()}
                   </SelectItem>
                 ))}
               </SelectContent>

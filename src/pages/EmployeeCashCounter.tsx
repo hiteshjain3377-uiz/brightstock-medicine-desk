@@ -12,10 +12,12 @@ import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
 import { IndianRupee, Clock, ShoppingBag, ListOrdered, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
   const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
 
   const [storeName, setStoreName] = useState("");

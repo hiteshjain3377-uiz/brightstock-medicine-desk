@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+import { useCurrency } from "@/contexts/CurrencyContext";
   Dialog,
   DialogContent,
   DialogDescription,
@@ -101,6 +102,7 @@ interface CounterData {
 }
 
 export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs = [], isPro = false }: CashRegisterReportProps) => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [summary, setSummary] = useState<DailySummary | null>(null);
@@ -360,7 +362,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const phone = order.customer_phone.replace(/[^0-9]/g, "");
     const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
     const message =
-      `🧾 *Bill from ${storeInfo.name}*\n\nHi ${order.customer_name || "Customer"} 💛,\n\nOrder: #${order.order_number}\nTotal: ₹${order.total_amount.toFixed(2)}\nPayment: ${paymentMethod.toUpperCase()}\n\n📄 View your bill here:\n${billUrl}\n\n✨ Thank you for visiting ${storeInfo.name}!\nWe loved having you. Hope to see you again soon! 🌟🙏`;
+      `🧾 *Bill from ${storeInfo.name}*\n\nHi ${order.customer_name || "Customer"} 💛,\n\nOrder: #${order.order_number}\nTotal: ${currencySymbol}${order.total_amount.toFixed(2)}\nPayment: ${paymentMethod.toUpperCase()}\n\n📄 View your bill here:\n${billUrl}\n\n✨ Thank you for visiting ${storeInfo.name}!\nWe loved having you. Hope to see you again soon! 🌟🙏`;
 
     window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
     
@@ -583,25 +585,25 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           <div class="section">
             <div class="section-title">SALES SUMMARY</div>
             <div class="row"><span>Total Orders:</span><span>${summary?.totalOrders || 0}</span></div>
-            <div class="row"><span>Total Sales:</span><span>₹${summary?.totalSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>Tax Collected:</span><span>₹${summary?.taxCollected.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>Discounts Given:</span><span>₹${summary?.discountsGiven.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Total Sales:</span><span>${currencySymbol}${summary?.totalSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Tax Collected:</span><span>${currencySymbol}${summary?.taxCollected.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Discounts Given:</span><span>${currencySymbol}${summary?.discountsGiven.toFixed(2) || '0.00'}</span></div>
           </div>
 
           <div class="section">
             <div class="section-title">PAYMENT METHOD BREAKDOWN</div>
-            <div class="row"><span>Cash (${summary?.cashOrderCount || 0} orders):</span><span>₹${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>UPI (${summary?.upiOrderCount || 0} orders):</span><span>₹${summary?.upiSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row"><span>Card (${summary?.cardOrderCount || 0} orders):</span><span>₹${summary?.cardSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Cash (${summary?.cashOrderCount || 0} orders):</span><span>${currencySymbol}${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>UPI (${summary?.upiOrderCount || 0} orders):</span><span>${currencySymbol}${summary?.upiSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Card (${summary?.cardOrderCount || 0} orders):</span><span>${currencySymbol}${summary?.cardSales.toFixed(2) || '0.00'}</span></div>
           </div>
 
           <div class="section">
             <div class="section-title">CASH RECONCILIATION — ${currentCounter.counter_name}</div>
-            <div class="row"><span>Opening Balance:</span><span>₹${currentCounter.opening_balance.toFixed(2)}</span></div>
-            <div class="row"><span>Cash Sales:</span><span>₹${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
-            <div class="row total"><span>Expected Cash:</span><span>₹${expectedCash.toFixed(2)}</span></div>
-            <div class="row"><span>Actual Cash:</span><span>₹${parseFloat(currentCounter.actual_cash || '0').toFixed(2)}</span></div>
-            <div class="row grand-total"><span>Difference:</span><span>₹${difference.toFixed(2)}</span></div>
+            <div class="row"><span>Opening Balance:</span><span>${currencySymbol}${currentCounter.opening_balance.toFixed(2)}</span></div>
+            <div class="row"><span>Cash Sales:</span><span>${currencySymbol}${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row total"><span>Expected Cash:</span><span>${currencySymbol}${expectedCash.toFixed(2)}</span></div>
+            <div class="row"><span>Actual Cash:</span><span>${currencySymbol}${parseFloat(currentCounter.actual_cash || '0').toFixed(2)}</span></div>
+            <div class="row grand-total"><span>Difference:</span><span>${currencySymbol}${difference.toFixed(2)}</span></div>
           </div>
 
           <div class="signature">
@@ -722,7 +724,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                         </div>
                         {order.customer_name && <p className="text-sm text-muted-foreground">{order.customer_name}</p>}
                       </div>
-                      <div className="font-bold text-lg">₹{order.total_amount}</div>
+                      <div className="font-bold text-lg">{currencySymbol}{order.total_amount}</div>
                       <div className="flex gap-2">
                         {order.customer_phone ? (
                           <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => handleSendWhatsApp(order, paymentMethod)}>
@@ -750,7 +752,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4">
-                  These orders are accepted but payment is not recorded. Total pending: ₹{pendingOrders.reduce((sum, o) => sum + o.total_amount, 0).toLocaleString()}
+                  These orders are accepted but payment is not recorded. Total pending: {currencySymbol}{pendingOrders.reduce((sum, o) => sum + o.total_amount, 0).toLocaleString()}
                 </p>
                 <div className="space-y-3">
                   {pendingOrders.map(order => (
@@ -763,7 +765,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                         {order.customer_name && <p className="text-sm text-muted-foreground">{order.customer_name}</p>}
                         <p className="text-xs text-muted-foreground">{format(new Date(order.created_at), 'h:mm a')}</p>
                       </div>
-                      <div className="font-bold text-lg">₹{order.total_amount}</div>
+                      <div className="font-bold text-lg">{currencySymbol}{order.total_amount}</div>
                       <div className="flex gap-2 flex-wrap">
                         <Button size="sm" variant="outline" className="bg-green-500/10 border-green-500/30 hover:bg-green-500/20" onClick={() => markAsPaid(order.id, "cash")} disabled={processingPayment === order.id}>
                           <Wallet className="w-3 h-3 mr-1" />Cash
@@ -793,7 +795,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold">₹{summary.totalSales.toLocaleString()}</div>
+                    <div className="text-2xl font-bold">{currencySymbol}{summary.totalSales.toLocaleString()}</div>
                     <p className="text-sm text-muted-foreground">{summary.totalOrders} orders</p>
                   </CardContent>
                 </Card>
@@ -804,7 +806,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-green-600">₹{summary.cashSales.toLocaleString()}</div>
+                    <div className="text-2xl font-bold text-green-600">{currencySymbol}{summary.cashSales.toLocaleString()}</div>
                     <p className="text-sm text-muted-foreground">{summary.cashOrderCount} orders</p>
                   </CardContent>
                 </Card>
@@ -815,7 +817,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-blue-600">₹{summary.upiSales.toLocaleString()}</div>
+                    <div className="text-2xl font-bold text-blue-600">{currencySymbol}{summary.upiSales.toLocaleString()}</div>
                     <p className="text-sm text-muted-foreground">{summary.upiOrderCount} orders</p>
                   </CardContent>
                 </Card>
@@ -826,7 +828,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-purple-600">₹{summary.cardSales.toLocaleString()}</div>
+                    <div className="text-2xl font-bold text-purple-600">{currencySymbol}{summary.cardSales.toLocaleString()}</div>
                     <p className="text-sm text-muted-foreground">{summary.cardOrderCount} orders</p>
                   </CardContent>
                 </Card>
@@ -845,32 +847,32 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                           <Wallet className="w-5 h-5 text-green-600" />
                           <div><p className="font-medium">Cash</p><p className="text-sm text-muted-foreground">{summary.cashOrderCount} orders</p></div>
                         </div>
-                        <span className="text-xl font-bold">₹{summary.cashSales.toLocaleString()}</span>
+                        <span className="text-xl font-bold">{currencySymbol}{summary.cashSales.toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between items-center p-3 bg-blue-500/10 rounded-lg">
                         <div className="flex items-center gap-3">
                           <Smartphone className="w-5 h-5 text-blue-600" />
                           <div><p className="font-medium">UPI</p><p className="text-sm text-muted-foreground">{summary.upiOrderCount} orders</p></div>
                         </div>
-                        <span className="text-xl font-bold">₹{summary.upiSales.toLocaleString()}</span>
+                        <span className="text-xl font-bold">{currencySymbol}{summary.upiSales.toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between items-center p-3 bg-purple-500/10 rounded-lg">
                         <div className="flex items-center gap-3">
                           <CreditCard className="w-5 h-5 text-purple-600" />
                           <div><p className="font-medium">Card</p><p className="text-sm text-muted-foreground">{summary.cardOrderCount} orders</p></div>
                         </div>
-                        <span className="text-xl font-bold">₹{summary.cardSales.toLocaleString()}</span>
+                        <span className="text-xl font-bold">{currencySymbol}{summary.cardSales.toLocaleString()}</span>
                       </div>
                     </div>
                     <Separator />
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Tax Collected</span>
-                        <span>₹{summary.taxCollected.toFixed(2)}</span>
+                        <span>{currencySymbol}{summary.taxCollected.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Discounts Given</span>
-                        <span className="text-red-500">-₹{summary.discountsGiven.toFixed(2)}</span>
+                        <span className="text-red-500">-{currencySymbol}{summary.discountsGiven.toFixed(2)}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -884,15 +886,15 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="p-4 bg-muted rounded-lg text-center">
                         <p className="text-sm text-muted-foreground">Dine-In</p>
-                        <p className="text-2xl font-bold">₹{summary.dineInSales.toLocaleString()}</p>
+                        <p className="text-2xl font-bold">{currencySymbol}{summary.dineInSales.toLocaleString()}</p>
                       </div>
                       <div className="p-4 bg-muted rounded-lg text-center">
                         <p className="text-sm text-muted-foreground">Takeaway</p>
-                        <p className="text-2xl font-bold">₹{summary.takeawaySales.toLocaleString()}</p>
+                        <p className="text-2xl font-bold">{currencySymbol}{summary.takeawaySales.toLocaleString()}</p>
                       </div>
                       <div className="p-4 bg-muted rounded-lg text-center">
                         <p className="text-sm text-muted-foreground">Delivery</p>
-                        <p className="text-2xl font-bold">₹{summary.deliverySales.toLocaleString()}</p>
+                        <p className="text-2xl font-bold">{currencySymbol}{summary.deliverySales.toLocaleString()}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -916,23 +918,23 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                           <h4 className="font-bold text-base">📊 Total (All Counters)</h4>
                           <div className="flex items-center gap-2">
                             <Badge variant="default">{summary.totalOrders} orders</Badge>
-                            <span className="text-2xl font-bold">₹{summary.totalSales.toLocaleString()}</span>
+                            <span className="text-2xl font-bold">{currencySymbol}{summary.totalSales.toLocaleString()}</span>
                           </div>
                         </div>
                         <div className="grid grid-cols-3 gap-3">
                           <div className="p-2 bg-green-500/10 rounded-lg text-center">
                             <p className="text-xs text-muted-foreground">Cash</p>
-                            <p className="font-bold text-green-600">₹{summary.cashSales.toLocaleString()}</p>
+                            <p className="font-bold text-green-600">{currencySymbol}{summary.cashSales.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">{summary.cashOrderCount} orders</p>
                           </div>
                           <div className="p-2 bg-blue-500/10 rounded-lg text-center">
                             <p className="text-xs text-muted-foreground">UPI</p>
-                            <p className="font-bold text-blue-600">₹{summary.upiSales.toLocaleString()}</p>
+                            <p className="font-bold text-blue-600">{currencySymbol}{summary.upiSales.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">{summary.upiOrderCount} orders</p>
                           </div>
                           <div className="p-2 bg-purple-500/10 rounded-lg text-center">
                             <p className="text-xs text-muted-foreground">Card</p>
-                            <p className="font-bold text-purple-600">₹{summary.cardSales.toLocaleString()}</p>
+                            <p className="font-bold text-purple-600">{currencySymbol}{summary.cardSales.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">{summary.cardOrderCount} orders</p>
                           </div>
                         </div>
@@ -944,23 +946,23 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             <h4 className="font-semibold text-base">{counterName}</h4>
                             <div className="flex items-center gap-2">
                               <Badge variant="secondary">{cs.totalOrders} orders</Badge>
-                              <span className="text-xl font-bold">₹{cs.totalSales.toLocaleString()}</span>
+                              <span className="text-xl font-bold">{currencySymbol}{cs.totalSales.toLocaleString()}</span>
                             </div>
                           </div>
                           <div className="grid grid-cols-3 gap-3">
                             <div className="p-2 bg-green-500/10 rounded-lg text-center">
                               <p className="text-xs text-muted-foreground">Cash</p>
-                              <p className="font-bold text-green-600">₹{cs.cashSales.toLocaleString()}</p>
+                              <p className="font-bold text-green-600">{currencySymbol}{cs.cashSales.toLocaleString()}</p>
                               <p className="text-xs text-muted-foreground">{cs.cashOrderCount} orders</p>
                             </div>
                             <div className="p-2 bg-blue-500/10 rounded-lg text-center">
                               <p className="text-xs text-muted-foreground">UPI</p>
-                              <p className="font-bold text-blue-600">₹{cs.upiSales.toLocaleString()}</p>
+                              <p className="font-bold text-blue-600">{currencySymbol}{cs.upiSales.toLocaleString()}</p>
                               <p className="text-xs text-muted-foreground">{cs.upiOrderCount} orders</p>
                             </div>
                             <div className="p-2 bg-purple-500/10 rounded-lg text-center">
                               <p className="text-xs text-muted-foreground">Card</p>
-                              <p className="font-bold text-purple-600">₹{cs.cardSales.toLocaleString()}</p>
+                              <p className="font-bold text-purple-600">{currencySymbol}{cs.cardSales.toLocaleString()}</p>
                               <p className="text-xs text-muted-foreground">{cs.cardOrderCount} orders</p>
                             </div>
                           </div>
@@ -1214,23 +1216,23 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
               <div className="bg-muted p-3 rounded-lg space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span>Opening Balance:</span>
-                  <span className="font-medium">₹{currentCounter?.opening_balance.toLocaleString()}</span>
+                  <span className="font-medium">{currencySymbol}{currentCounter?.opening_balance.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Cash Sales:</span>
-                  <span className="font-medium text-green-600">₹{currentCounterSales.cashSales.toLocaleString()}</span>
+                  <span className="font-medium text-green-600">{currencySymbol}{currentCounterSales.cashSales.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between border-t pt-2">
                   <span>Expected Cash:</span>
-                  <span className="font-bold">₹{expectedCash.toLocaleString()}</span>
+                  <span className="font-bold">{currencySymbol}{expectedCash.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Actual Cash:</span>
-                  <span className="font-medium">₹{parseFloat(currentCounter?.actual_cash || '0').toLocaleString()}</span>
+                  <span className="font-medium">{currencySymbol}{parseFloat(currentCounter?.actual_cash || '0').toLocaleString()}</span>
                 </div>
                 <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   <span>Difference:</span>
-                  <span className="font-bold">{difference >= 0 ? '+' : ''}₹{difference.toFixed(2)}</span>
+                  <span className="font-bold">{difference >= 0 ? '+' : ''{currencySymbol}{difference.toFixed(2)}</span>
                 </div>
               </div>
 

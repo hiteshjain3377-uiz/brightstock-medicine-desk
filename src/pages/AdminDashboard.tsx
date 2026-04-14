@@ -40,6 +40,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -56,6 +57,7 @@ const AdminDashboard = () => {
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
 
   const { isPro, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
+  const { setCurrencyFromStore } = useCurrency();
 
   // Build nav items dynamically based on kitchen setting + tier
   const allNavItems = [
@@ -112,6 +114,8 @@ const AdminDashboard = () => {
           setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
+          // Load currency for this store
+          setCurrencyFromStore(fullStore.id);
         } else {
           // Store not found
           localStorage.removeItem("currentStore");

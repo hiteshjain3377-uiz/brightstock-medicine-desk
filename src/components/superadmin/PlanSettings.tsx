@@ -197,6 +197,7 @@ const TierSection = ({
             saving={saving}
             onSave={onSave}
             onChange={onChange}
+            currencySymbol={currencySymbol}
           />
         ))}
       </div>

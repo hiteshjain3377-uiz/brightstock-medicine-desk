@@ -1,6 +1,5 @@
 import { Sparkles, Flame } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface MenuItem {
   id: string;
@@ -44,7 +43,6 @@ const MinimalMenuItemCard = ({
   index = 0,
   swapped = false,
 }: MinimalMenuItemCardProps) => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const bg = swapped ? '#111111' : '#FFFFFF';
   const fg = swapped ? '#FFFFFF' : '#111111';
   const fgMuted = swapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)';
@@ -69,7 +67,7 @@ const MinimalMenuItemCard = ({
             )}
           </div>
           <span className="text-sm md:text-base font-medium ml-3" style={{ color: fg }}>
-            {currencySymbol}{item.price}
+            ₹{item.price}
           </span>
         </div>
         {item.description && (
@@ -111,7 +109,7 @@ const MinimalMenuItemCard = ({
               {recommendedItems.slice(0, 1).map((rec) => (
                 <div key={rec.id} className="flex items-center gap-2">
                   <span className="text-[11px] font-medium" style={{ color: fg }}>{cleanName(rec.name)}</span>
-                  <span className="text-[11px]" style={{ color: fgMuted }}>+{currencySymbol}{rec.price}</span>
+                  <span className="text-[11px]" style={{ color: fgMuted }}>+₹{rec.price}</span>
                   <button
                     onClick={() => onAddRecommended(rec)}
                     className="w-5 h-5 rounded-full flex items-center justify-center transition-all text-xs"

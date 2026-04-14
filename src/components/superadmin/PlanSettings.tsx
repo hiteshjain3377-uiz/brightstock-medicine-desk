@@ -10,7 +10,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Save, IndianRupee, Clock, Sparkles, Loader2, Zap, Crown, Settings2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface Plan {
   id: string;
@@ -55,7 +54,6 @@ const PlanCard = ({
   saving,
   onSave,
   onChange,
-  currencySymbol = '₹',
 }: {
   plan: Plan;
   tierConfig: (typeof TIER_CONFIG)[keyof typeof TIER_CONFIG];
@@ -63,7 +61,6 @@ const PlanCard = ({
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
-  currencySymbol?: string;
 }) => {
   const getVal = (field: keyof Plan) => editedPlans[plan.id]?.[field] ?? plan[field];
   const hasChanges = editedPlans[plan.id] && Object.keys(editedPlans[plan.id]).length > 0;
@@ -83,7 +80,7 @@ const PlanCard = ({
                 {plan.duration_months} Month{plan.duration_months > 1 ? "s" : ""}
               </CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {currencySymbol}{perMonth}/mo
+                ₹{perMonth}/mo
               </p>
             </div>
           </div>
@@ -109,7 +106,7 @@ const PlanCard = ({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Price ({currencySymbol})</Label>
+            <Label className="text-xs text-muted-foreground">Price (₹)</Label>
             <div className="relative">
               <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
@@ -160,7 +157,6 @@ const TierSection = ({
   saving,
   onSave,
   onChange,
-  currencySymbol = '₹',
 }: {
   tier: keyof typeof TIER_CONFIG;
   plans: Plan[];
@@ -168,7 +164,6 @@ const TierSection = ({
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
-  currencySymbol?: string;
 }) => {
   const config = TIER_CONFIG[tier];
   const TierIcon = config.icon;
@@ -199,7 +194,6 @@ const TierSection = ({
             saving={saving}
             onSave={onSave}
             onChange={onChange}
-            currencySymbol={currencySymbol}
           />
         ))}
       </div>
@@ -208,7 +202,6 @@ const TierSection = ({
 };
 
 const PlanSettings = () => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -259,7 +252,7 @@ const PlanSettings = () => {
     if (error) {
       toast({ title: "Error saving fee", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Registration fee updated!", description: `New fee: ${currencySymbol}${editedFee}` });
+      toast({ title: "Registration fee updated!", description: `New fee: ₹${editedFee}` });
       setRegistrationFee(editedFee);
       setEditedFee(null);
     }
@@ -338,7 +331,7 @@ const PlanSettings = () => {
         <CardContent>
           <div className="flex items-end gap-3">
             <div className="space-y-1.5 flex-1 max-w-xs">
-              <Label className="text-xs text-muted-foreground">Amount ({currencySymbol})</Label>
+              <Label className="text-xs text-muted-foreground">Amount (₹)</Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
@@ -369,18 +362,18 @@ const PlanSettings = () => {
 
         <TabsContent value="all" className="space-y-8">
           {starterPlans.length > 0 && (
-            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
+            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
           {proPlans.length > 0 && (
-            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
+            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
         </TabsContent>
 
         <TabsContent value="starter">
-          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
+          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
         </TabsContent>
         <TabsContent value="pro">
-          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
+          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
         </TabsContent>
       </Tabs>
 

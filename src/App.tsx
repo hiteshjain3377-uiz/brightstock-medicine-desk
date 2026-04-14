@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
-import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import Index from "./pages/Index";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -32,7 +31,6 @@ const queryClient = new QueryClient();
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} forcedTheme="light">
     <QueryClientProvider client={queryClient}>
-      <CurrencyProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -64,7 +62,6 @@ const App = () => (
         </BrowserRouter>
         <OfflineIndicator />
       </TooltipProvider>
-      </CurrencyProvider>
     </QueryClientProvider>
   </ThemeProvider>
 );

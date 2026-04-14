@@ -1,6 +1,5 @@
 import { Plus, Star } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface MenuItem { id: string; name: string; description: string | null; price: number; image_url: string | null; is_vegetarian: boolean | null; is_available: boolean | null; is_bestseller: boolean | null; category_id: string; recommended_pairing: string[] | null; }
 interface ItemModifier { id: string; menu_item_id: string; name: string; price: number; is_available: boolean; }
@@ -11,7 +10,6 @@ interface CoffeeMenuItemCardProps {
 }
 
 const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false }: CoffeeMenuItemCardProps) => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const bg = swapped ? '#5e2c1e' : '#d9bd9c';
   const fg = swapped ? '#d9bd9c' : '#5e2c1e';
   const fgAlpha = (a: number) => swapped ? `rgba(217,189,156,${a})` : `rgba(94,44,30,${a})`;
@@ -42,7 +40,7 @@ const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, 
             {modifiers.length > 0 && <p className="text-[9px] mt-1 ml-4 tracking-wider uppercase font-semibold" style={{ color: fgAlpha(0.45) }}>Customize</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
-            <span className="text-sm font-bold" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: fg }}>{currencySymbol}{item.price}</span>
+            <span className="text-sm font-bold" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: fg }}>₹{item.price}</span>
             <button onClick={() => onAddToCart(item)} className="relative flex items-center justify-center w-8 h-8 transition-colors"
               style={{ backgroundColor: totalQuantity > 0 ? fg : fgAlpha(0.4), borderRadius: '6px', color: bg }}>
               <Plus className="h-3.5 w-3.5" />

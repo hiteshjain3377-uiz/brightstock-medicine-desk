@@ -8,7 +8,6 @@ import { TrendingUp, TrendingDown, IndianRupee, ShoppingBag, Clock, Utensils, Ca
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area } from "recharts";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
 import * as XLSX from "xlsx";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface CafeAnalyticsProps {
   storeId: string;
@@ -80,8 +79,7 @@ const CustomTooltip = ({
   totalRevenue = 0,
   totalOrders = 0,
   previousData,
-  type = 'default',
-  currencySymbol = '₹'
+  type = 'default'
 }: any) => {
   if (!active || !payload || payload.length === 0) return null;
 
@@ -114,7 +112,7 @@ const CustomTooltip = ({
         {/* Revenue */}
         <div className="flex justify-between items-center">
           <span className="text-muted-foreground">Revenue:</span>
-          <span className="font-bold">{currencySymbol}{revenueValue.toLocaleString()}</span>
+          <span className="font-bold">₹{revenueValue.toLocaleString()}</span>
         </div>
         {totalRevenue > 0 && (
           <div className="flex justify-between items-center text-xs">
@@ -155,7 +153,7 @@ const CustomTooltip = ({
         {type !== 'category' && ordersValue > 0 && (
           <div className="flex justify-between items-center pt-1 border-t border-border/50">
             <span className="text-muted-foreground">Avg Order:</span>
-            <span className="font-medium">{currencySymbol}{avgOrderValue.toFixed(0)}</span>
+            <span className="font-medium">₹{avgOrderValue.toFixed(0)}</span>
           </div>
         )}
       </div>
@@ -175,7 +173,6 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   
   const [weeklyTrend, setWeeklyTrend] = useState<TrendData[]>([]);
   const [monthlyTrend, setMonthlyTrend] = useState<TrendData[]>([]);
-  const { formatPrice, currencySymbol } = useCurrency();
   const [loading, setLoading] = useState(true);
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<DateRange>({
@@ -639,7 +636,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     setMonthlyTrend(monthlyData);
   };
 
-  const formatCurrency = (value: number) => `${currencySymbol}${value.toLocaleString()}`;
+  const formatCurrency = (value: number) => `₹${value.toLocaleString()}`;
 
   const todayChange = revenue.yesterdayRevenue > 0 
     ? ((revenue.today - revenue.yesterdayRevenue) / revenue.yesterdayRevenue * 100).toFixed(1)
@@ -874,14 +871,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                 <AreaChart data={weeklyTrend}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="period" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${currencySymbol}${(v/1000).toFixed(0)}k`} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `₹${(v/1000).toFixed(0)}k`} />
                   <Tooltip 
                     content={({ active, payload, label }) => {
                       const currentIndex = weeklyTrend.findIndex(w => w.period === label);
                       const previousData = currentIndex > 0 ? weeklyTrend[currentIndex - 1] : undefined;
                       const totalRevenue = weeklyTrend.reduce((sum, w) => sum + w.revenue, 0);
                       const totalOrders = weeklyTrend.reduce((sum, w) => sum + w.orders, 0);
-                      return <CustomTooltip currencySymbol={currencySymbol} 
+                      return <CustomTooltip 
                         active={active} 
                         payload={payload} 
                         label={label}
@@ -914,14 +911,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                 <BarChart data={monthlyTrend}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="period" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${currencySymbol}${(v/1000).toFixed(0)}k`} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `₹${(v/1000).toFixed(0)}k`} />
                   <Tooltip 
                     content={({ active, payload, label }) => {
                       const currentIndex = monthlyTrend.findIndex(m => m.period === label);
                       const previousData = currentIndex > 0 ? monthlyTrend[currentIndex - 1] : undefined;
                       const totalRevenue = monthlyTrend.reduce((sum, m) => sum + m.revenue, 0);
                       const totalOrders = monthlyTrend.reduce((sum, m) => sum + m.orders, 0);
-                      return <CustomTooltip currencySymbol={currencySymbol} 
+                      return <CustomTooltip 
                         active={active} 
                         payload={payload} 
                         label={label}
@@ -962,7 +959,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                     content={({ active, payload, label }) => {
                       const totalRevenue = peakHours.reduce((sum, h) => sum + h.revenue, 0);
                       const totalOrders = peakHours.reduce((sum, h) => sum + h.orders, 0);
-                      return <CustomTooltip currencySymbol={currencySymbol} 
+                      return <CustomTooltip 
                         active={active} 
                         payload={payload} 
                         label={`${label}`}
@@ -999,7 +996,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                     content={({ active, payload, label }) => {
                       const totalRevenue = peakDays.reduce((sum, d) => sum + d.revenue, 0);
                       const totalOrders = peakDays.reduce((sum, d) => sum + d.orders, 0);
-                      return <CustomTooltip currencySymbol={currencySymbol} 
+                      return <CustomTooltip 
                         active={active} 
                         payload={payload} 
                         label={`${label}`}
@@ -1035,12 +1032,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                   <BarChart data={onlineVsOffline}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `${currencySymbol}${(v/1000).toFixed(0)}k`} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `₹${(v/1000).toFixed(0)}k`} />
                     <Tooltip 
                       content={({ active, payload, label }) => {
                         const totalRevenue = onlineVsOffline.reduce((sum, d) => sum + d.revenue, 0);
                         const totalOrders = onlineVsOffline.reduce((sum, d) => sum + d.orders, 0);
-                        return <CustomTooltip currencySymbol={currencySymbol} 
+                        return <CustomTooltip 
                           active={active} 
                           payload={payload} 
                           label={label}
@@ -1117,7 +1114,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                             <div className="space-y-2 text-sm">
                               <div className="flex justify-between items-center">
                                 <span className="text-muted-foreground">Revenue:</span>
-                                <span className="font-bold">{currencySymbol}{data.revenue.toLocaleString()}</span>
+                                <span className="font-bold">₹{data.revenue.toLocaleString()}</span>
                               </div>
                               <div className="flex justify-between items-center text-xs">
                                 <span className="text-muted-foreground">% of Online Sales:</span>
@@ -1133,7 +1130,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                               </div>
                               <div className="flex justify-between items-center pt-1 border-t border-border/50">
                                 <span className="text-muted-foreground">Avg Order:</span>
-                                <span className="font-medium">{currencySymbol}{data.orders > 0 ? (data.revenue / data.orders).toFixed(0) : 0}</span>
+                                <span className="font-medium">₹{data.orders > 0 ? (data.revenue / data.orders).toFixed(0) : 0}</span>
                               </div>
                             </div>
                           </div>
@@ -1190,7 +1187,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categorySales} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `${currencySymbol}${v}`} />
+                  <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `₹${v}`} />
                   <YAxis type="category" dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} width={100} />
                   <Tooltip 
                     content={({ active, payload, label }) => {
@@ -1207,7 +1204,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                           <div className="space-y-2 text-sm">
                             <div className="flex justify-between items-center">
                               <span className="text-muted-foreground">Revenue:</span>
-                              <span className="font-bold">{currencySymbol}{data.revenue.toLocaleString()}</span>
+                              <span className="font-bold">₹{data.revenue.toLocaleString()}</span>
                             </div>
                             <div className="flex justify-between items-center text-xs">
                               <span className="text-muted-foreground">% of Total:</span>

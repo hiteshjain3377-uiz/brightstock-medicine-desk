@@ -14,7 +14,6 @@ import { Search, ArrowUpDown, Download, IndianRupee, Calendar, Store, CreditCard
 import { format, subDays, startOfDay } from "date-fns";
 import QuickDateFilter from "./QuickDateFilter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface Transaction {
   id: string;
@@ -33,7 +32,6 @@ interface Transaction {
 
 const TransactionHistory = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const { formatPrice, currencySymbol } = useCurrency();
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -173,7 +171,7 @@ const TransactionHistory = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-card border rounded-xl p-4">
           <div className="text-sm text-muted-foreground">Total Revenue</div>
-          <div className="text-2xl font-bold text-foreground">{currencySymbol}{totalApprovedRevenue.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-foreground">₹{totalApprovedRevenue.toLocaleString()}</div>
         </div>
         <div className="bg-card border rounded-xl p-4">
           <div className="text-sm text-muted-foreground">Total Transactions</div>
@@ -246,7 +244,7 @@ const TransactionHistory = () => {
                 <Badge className={isApproved(t.payment_status) ? "bg-green-500/20 text-green-600" : isRejected(t.payment_status) ? "bg-red-500/20 text-red-500" : "bg-yellow-500/20 text-yellow-600"}>
                   {t.payment_status}
                 </Badge>
-                <span className="font-bold text-foreground whitespace-nowrap">{currencySymbol}{t.amount.toLocaleString()}</span>
+                <span className="font-bold text-foreground whitespace-nowrap">₹{t.amount.toLocaleString()}</span>
               </div>
             </div>
           ))

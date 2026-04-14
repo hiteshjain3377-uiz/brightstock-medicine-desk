@@ -18,7 +18,6 @@ import { addMonths } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface StoreData {
   id: string;
@@ -32,7 +31,6 @@ const SubscriptionPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isUpgrade = searchParams.get("upgrade") === "true";
-  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const { starterPlans, proPlans } = useDbPlans();
   const [store, setStore] = useState<StoreData | null>(null);
@@ -261,10 +259,10 @@ const SubscriptionPage = () => {
                     <div>
                       <p className="text-lg font-bold text-foreground">Starter</p>
                       <div className="mt-2 text-sm text-muted-foreground">
-                        <span className="font-semibold text-foreground">{currencySymbol}{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                        <span className="block">{currencySymbol}{starterPlan?.perMonth ?? "333"}/mo</span>
+                        <span className="font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
+                        <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
                         {starterPlan?.savings && (
-                          <span className="block font-semibold text-emerald-600">Save {currencySymbol}{starterPlan.savings.toLocaleString()}</span>
+                          <span className="block font-semibold text-emerald-600">Save ₹{starterPlan.savings.toLocaleString()}</span>
                         )}
                       </div>
                     </div>
@@ -300,10 +298,10 @@ const SubscriptionPage = () => {
                       <div>
                         <p className="text-lg font-bold text-foreground">Pro</p>
                         <div className="mt-2 text-sm text-muted-foreground">
-                          <span className="font-semibold text-foreground">{currencySymbol}{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                          <span className="block">{currencySymbol}{proPlan?.perMonth ?? "666"}/mo</span>
+                          <span className="font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
+                          <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
                           {proPlan?.savings && (
-                            <span className="block font-semibold text-primary">Save {currencySymbol}{proPlan.savings.toLocaleString()}</span>
+                            <span className="block font-semibold text-primary">Save ₹{proPlan.savings.toLocaleString()}</span>
                           )}
                         </div>
                       </div>
@@ -353,10 +351,10 @@ const SubscriptionPage = () => {
                             <span className="text-xl font-bold text-foreground">Starter</span>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            <span className="font-semibold">{currencySymbol}{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                            <span> • {currencySymbol}{starterPlan?.perMonth ?? "333"}/mo</span>
+                            <span className="font-semibold">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
+                            <span> • ₹{starterPlan?.perMonth ?? "333"}/mo</span>
                             {starterPlan?.savings && (
-                              <span className="ml-2 font-semibold text-emerald-600">Save {currencySymbol}{starterPlan.savings.toLocaleString()}</span>
+                              <span className="ml-2 font-semibold text-emerald-600">Save ₹{starterPlan.savings.toLocaleString()}</span>
                             )}
                           </div>
                           <Button
@@ -379,10 +377,10 @@ const SubscriptionPage = () => {
                             </Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            <span className="font-semibold">{currencySymbol}{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                            <span> • {currencySymbol}{proPlan?.perMonth ?? "666"}/mo</span>
+                            <span className="font-semibold">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
+                            <span> • ₹{proPlan?.perMonth ?? "666"}/mo</span>
                             {proPlan?.savings && (
-                              <span className="ml-2 text-primary font-semibold">Save {currencySymbol}{proPlan.savings.toLocaleString()}</span>
+                              <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
                             )}
                           </div>
                           <Button
@@ -445,8 +443,8 @@ const SubscriptionPage = () => {
                     <p className="text-sm text-muted-foreground">{selectedPlan.duration} months</p>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">{currencySymbol}{selectedPlan.price.toLocaleString()}</div>
-                    <div className="text-xs text-muted-foreground">{currencySymbol}{selectedPlan.perMonth}/month</div>
+                    <div className="text-2xl font-bold text-primary">₹{selectedPlan.price.toLocaleString()}</div>
+                    <div className="text-xs text-muted-foreground">₹{selectedPlan.perMonth}/month</div>
                   </div>
                 </div>
               </div>
@@ -455,7 +453,7 @@ const SubscriptionPage = () => {
                 <div className="p-4 border border-border rounded-lg">
                   <h4 className="font-medium mb-2">Pay via UPI</h4>
                   <p className="text-sm text-muted-foreground mb-3">
-                    Send {currencySymbol}{selectedPlan.price.toLocaleString()} to the UPI ID below and enter the transaction ID
+                    Send ₹{selectedPlan.price.toLocaleString()} to the UPI ID below and enter the transaction ID
                   </p>
                   <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-center font-mono text-lg mb-4">
                     menufy@upi

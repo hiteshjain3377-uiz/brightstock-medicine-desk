@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import SubscriptionInvoice, { type InvoiceSubscription } from "@/components/shared/SubscriptionInvoice";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface SubscriptionRecord {
   id: string;
@@ -34,7 +33,6 @@ interface StoreSubscriptionHistoryProps {
 
 const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscriptionHistoryProps) => {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
-  const { formatPrice, currencySymbol } = useCurrency();
   const [loading, setLoading] = useState(false);
   const [invoiceSub, setInvoiceSub] = useState<InvoiceSubscription | null>(null);
 
@@ -179,7 +177,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
                         <div>
                           <p>Amount</p>
                           <p className="font-medium text-foreground">
-                            {activeSub.amount === 0 ? "Free Trial" : `${currencySymbol}${activeSub.amount.toLocaleString("en-IN")}`}
+                            {activeSub.amount === 0 ? "Free Trial" : `₹${activeSub.amount.toLocaleString("en-IN")}`}
                           </p>
                         </div>
                         <div>
@@ -225,7 +223,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
                             <div>
                               <p>Amount</p>
                               <p className="font-medium text-foreground">
-                                {sub.amount === 0 ? "Free Trial" : `${currencySymbol}${sub.amount.toLocaleString("en-IN")}`}
+                                {sub.amount === 0 ? "Free Trial" : `₹${sub.amount.toLocaleString("en-IN")}`}
                               </p>
                             </div>
                             <div>

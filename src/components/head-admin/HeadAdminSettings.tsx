@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Save, Loader2, Eye, EyeOff, Shield } from "lucide-react";
 import ParentIntegration from "@/components/cafe/ParentIntegration";
-import CountriesPricingSection from "./CountriesPricingSection";
 
 interface HeadAdminSettingsProps {
   storeId?: string;
@@ -121,9 +120,6 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
           </Button>
         </CardContent>
       </Card>
-
-      {/* Countries & Pricing */}
-      <CountriesPricingSection />
 
       {/* Parent Integration / API Key Section */}
       <ParentIntegration storeId={storeId || "head-admin"} />

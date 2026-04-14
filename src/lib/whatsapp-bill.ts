@@ -17,7 +17,6 @@ interface BillData {
   discountAmount?: number;
   subtotal?: number;
   storeId?: string;
-  currencySymbol?: string;
 }
 
 const APP_URL = "https://trymenu.lovable.app";
@@ -26,7 +25,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
   const {
     storeName, storeSlug, customerName, customerPhone, orderNumber, orderTotal,
     paymentMethod, items, logoUrl, storeAddress, storePhone,
-    gstAmount, packingCharge, discountAmount, subtotal, storeId, currencySymbol = '₹'
+    gstAmount, packingCharge, discountAmount, subtotal, storeId
   } = data;
 
   // Save bill record to database
@@ -59,7 +58,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     `🧾 *Bill from ${storeName}*\n\n` +
     `Hi ${customerName} 💛,\n\n` +
     `Order: #${orderNumber}\n` +
-    `Total: ${currencySymbol}${orderTotal.toFixed(2)}\n` +
+    `Total: ₹${orderTotal.toFixed(2)}\n` +
     (paymentMethod ? `Payment: ${paymentMethod.toUpperCase()}\n` : "") +
     `\n📄 View your bill here:\n${billUrl}\n\n` +
     `✨ Thank you for visiting ${storeName}!\n` +

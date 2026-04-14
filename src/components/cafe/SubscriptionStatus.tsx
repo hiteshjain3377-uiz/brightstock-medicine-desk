@@ -16,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { format, addMonths, differenceInDays } from "date-fns";
 import { FREE_TRIAL_MONTHS, getTierFromPlanType, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface SubscriptionStatusProps {
   storeId: string;
@@ -41,7 +40,6 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
   const navigate = useNavigate();
   const { starterPlans, proPlans } = useDbPlans();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const { formatPrice, currencySymbol } = useCurrency();
   const [isLoading, setIsLoading] = useState(true);
   const [showRechargeDialog, setShowRechargeDialog] = useState(false);
 
@@ -202,7 +200,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                 <div>
                   <p className="text-muted-foreground">Amount Paid</p>
                   <p className="font-medium">
-                    {subscription.amount === 0 ? "FREE" : `${currencySymbol}${subscription.amount.toLocaleString()}`}
+                    {subscription.amount === 0 ? "FREE" : `₹${subscription.amount.toLocaleString()}`}
                   </p>
                 </div>
               </div>
@@ -255,9 +253,9 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="font-medium">{plan.duration} months</div>
-                      <div className="text-xs text-muted-foreground">{currencySymbol}{plan.perMonth}/mo</div>
+                      <div className="text-xs text-muted-foreground">₹{plan.perMonth}/mo</div>
                     </div>
-                    <div className="text-xl font-bold">{currencySymbol}{plan.price.toLocaleString()}</div>
+                    <div className="text-xl font-bold">₹{plan.price.toLocaleString()}</div>
                   </div>
                 </div>
               ))}
@@ -273,9 +271,9 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                   <div className="flex justify-between items-center">
                     <div>
                       <div className="font-medium">{plan.duration} months</div>
-                      <div className="text-xs text-muted-foreground">{currencySymbol}{plan.perMonth}/mo</div>
+                      <div className="text-xs text-muted-foreground">₹{plan.perMonth}/mo</div>
                     </div>
-                    <div className="text-xl font-bold">{currencySymbol}{plan.price.toLocaleString()}</div>
+                    <div className="text-xl font-bold">₹{plan.price.toLocaleString()}</div>
                   </div>
                   {plan.popular && <Badge variant="secondary" className="mt-2 bg-green-500/20 text-green-500 text-xs">Best Value</Badge>}
                 </div>

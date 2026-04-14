@@ -34,7 +34,6 @@ import { format, subDays, startOfDay } from "date-fns";
 import { exportSheetsToExcel } from "@/lib/excel";
 import { getTicketKpis } from "@/components/superadmin/ticket-kpi";
 import { getQueryKpis } from "@/components/superadmin/query-kpi";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface DailyStoreData {
   date: string;
@@ -57,7 +56,6 @@ interface AnalyticsData {
 }
 
 const SuperAdminAnalytics = () => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<AnalyticsData>({
@@ -297,7 +295,7 @@ const SuperAdminAnalytics = () => {
             <IndianRupee className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-900 dark:text-emerald-100">{currencySymbol}{data.totalRevenue.toLocaleString()}</div>
+            <div className="text-2xl font-bold text-emerald-900 dark:text-emerald-100">₹{data.totalRevenue.toLocaleString()}</div>
             <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">From all subscriptions</p>
           </CardContent>
         </Card>
@@ -399,7 +397,7 @@ const SuperAdminAnalytics = () => {
                   <span className="text-sm font-medium">{plan.count} subscriptions</span>
                 </div>
                 <div className="text-right">
-                  <div className="font-semibold">{currencySymbol}{plan.revenue.toLocaleString()}</div>
+                  <div className="font-semibold">₹{plan.revenue.toLocaleString()}</div>
                   <div className="text-xs text-muted-foreground">Revenue</div>
                 </div>
               </div>
@@ -418,14 +416,14 @@ const SuperAdminAnalytics = () => {
                 <div className="font-medium text-emerald-900 dark:text-emerald-100">This Month</div>
                 <div className="text-sm text-emerald-600 dark:text-emerald-400">Current month revenue</div>
               </div>
-              <div className="text-xl font-bold text-emerald-900 dark:text-emerald-100">{currencySymbol}{data.monthlyRevenue.toLocaleString()}</div>
+              <div className="text-xl font-bold text-emerald-900 dark:text-emerald-100">₹{data.monthlyRevenue.toLocaleString()}</div>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950 dark:to-blue-900">
               <div>
                 <div className="font-medium text-blue-900 dark:text-blue-100">Avg. Revenue per Store</div>
                 <div className="text-sm text-blue-600 dark:text-blue-400">Based on active subscriptions</div>
               </div>
-              <div className="text-xl font-bold text-blue-900 dark:text-blue-100">{currencySymbol}{data.totalStores > 0 ? Math.round(data.totalRevenue / data.totalStores).toLocaleString() : '0'}</div>
+              <div className="text-xl font-bold text-blue-900 dark:text-blue-100">₹{data.totalStores > 0 ? Math.round(data.totalRevenue / data.totalStores).toLocaleString() : '0'}</div>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-gradient-to-r from-amber-50 to-amber-100 dark:from-amber-950 dark:to-amber-900">
               <div>
@@ -449,7 +447,7 @@ const SuperAdminAnalytics = () => {
               {data.recentRevenue.map((item, index) => (
                 <div key={index} className="flex items-center justify-between p-3 rounded-lg border">
                   <div className="font-medium">{item.month}</div>
-                  <div className="font-semibold">{currencySymbol}{item.amount.toLocaleString()}</div>
+                  <div className="font-semibold">₹{item.amount.toLocaleString()}</div>
                 </div>
               ))}
             </div>

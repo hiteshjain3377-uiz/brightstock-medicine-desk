@@ -1,6 +1,5 @@
 import { Heart, Sparkles, Flame, Zap } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface MenuItem {
   id: string;
@@ -44,7 +43,6 @@ const ComicMenuItemCard = ({
   index = 0,
   swapped = false,
 }: ComicMenuItemCardProps) => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const animationDelay = Math.min(index * 0.08, 0.5);
   const rotation = index % 2 === 0 ? '-0.5deg' : '0.5deg';
 
@@ -134,7 +132,7 @@ const ComicMenuItemCard = ({
                 }}
               >
                 <span className="text-lg font-bold text-white" style={{ fontFamily: "'Bangers', cursive" }}>
-                  {currencySymbol}{item.price}
+                  ₹{item.price}
                 </span>
               </div>
             </div>
@@ -230,7 +228,7 @@ const ComicMenuItemCard = ({
                 {recommendedItems.slice(0, 1).map(rec => (
                   <div key={rec.id} className="flex items-center gap-2">
                     <span className="text-[11px] font-bold uppercase" style={{ color: c.fg }}>{cleanName(rec.name)}</span>
-                    <span className="text-[11px]" style={{ color: swapped ? '#5a3a42' : '#6b7280' }}>+{currencySymbol}{rec.price}</span>
+                    <span className="text-[11px]" style={{ color: swapped ? '#5a3a42' : '#6b7280' }}>+₹{rec.price}</span>
                     <button
                       onClick={() => onAddRecommended(rec)}
                       className="h-6 w-6 flex items-center justify-center transition-transform active:scale-90"

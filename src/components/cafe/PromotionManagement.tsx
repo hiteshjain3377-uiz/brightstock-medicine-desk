@@ -7,7 +7,6 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrency } from "@/contexts/CurrencyContext";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,7 +52,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [milestones, setMilestones] = useState<DiscountMilestone[]>([]);
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
-  const { formatPrice, currencySymbol } = useCurrency();
   const [newThreshold, setNewThreshold] = useState("");
   const [newDiscount, setNewDiscount] = useState("");
   const [loading, setLoading] = useState(true);
@@ -436,7 +434,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                       <p className="text-sm text-muted-foreground mt-1">{promo.description}</p>
                     )}
                     {promo.min_order_value && (
-                      <p className="text-xs text-muted-foreground">Min order: {currencySymbol}{promo.min_order_value}</p>
+                      <p className="text-xs text-muted-foreground">Min order: ₹{promo.min_order_value}</p>
                     )}
                     <p className="text-xs text-muted-foreground">
                       Used: {promo.used_count || 0} times
@@ -502,7 +500,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Min Order {currencySymbol} (optional)</label>
+                <label className="text-sm font-medium mb-1 block">Min Order ₹ (optional)</label>
                 <Input
                   type="number"
                   placeholder="e.g., 500"
@@ -553,8 +551,8 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                 >
                   <div className="flex-1 grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs text-muted-foreground">Threshold ({currencySymbol})</label>
-                      <div className="font-semibold">{currencySymbol}{milestone.threshold}</div>
+                      <label className="text-xs text-muted-foreground">Threshold (₹)</label>
+                      <div className="font-semibold">₹{milestone.threshold}</div>
                     </div>
                     <div>
                       <label className="text-xs text-muted-foreground">Discount %</label>
@@ -564,7 +562,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => setDeleteTarget({ type: "milestone", id: milestone.id, label: `milestone ${currencySymbol}${milestone.threshold}` })}
+                    onClick={() => setDeleteTarget({ type: "milestone", id: milestone.id, label: `milestone ₹${milestone.threshold}` })}
                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
                   >
                     <X className="w-4 h-4" />
@@ -582,7 +580,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
           <div className="flex items-end gap-3 pt-4 border-t border-border">
             <div className="flex-1">
-              <label className="text-sm font-medium mb-1 block">Threshold ({currencySymbol})</label>
+              <label className="text-sm font-medium mb-1 block">Threshold (₹)</label>
               <Input
                 type="number"
                 placeholder="e.g., 500"

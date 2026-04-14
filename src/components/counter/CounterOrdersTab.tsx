@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useCurrency } from "@/contexts/CurrencyContext";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -47,7 +46,6 @@ interface CounterOrdersTabProps {
 type TabFilter = "all" | "pending" | "accepted" | "rejected" | "completed";
 
 export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -238,7 +236,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     <Clock className="w-3 h-3" />
                     {format(new Date(order.created_at), "h:mm a")}
                   </span>
-                  <span className="text-lg font-bold">{currencySymbol}{order.total_amount.toLocaleString()}</span>
+                  <span className="text-lg font-bold">₹{order.total_amount.toLocaleString()}</span>
                 </div>
 
                 {/* Actions */}
@@ -299,14 +297,14 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
               {orderItems.map(item => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span>{item.quantity}x {item.item_name}</span>
-                  <span>{currencySymbol}{item.total_price.toLocaleString()}</span>
+                  <span>₹{item.total_price.toLocaleString()}</span>
                 </div>
               ))}
             </div>
             <Separator />
             <div className="flex justify-between font-bold">
               <span>Total</span>
-              <span>{currencySymbol}{selectedOrder?.total_amount.toLocaleString()}</span>
+              <span>₹{selectedOrder?.total_amount.toLocaleString()}</span>
             </div>
           </div>
         </DialogContent>

@@ -27,7 +27,6 @@ import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface Order {
   id: string;
@@ -80,7 +79,6 @@ interface OrderManagementProps {
 }
 
 export const OrderManagement = ({ storeId }: OrderManagementProps) => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -364,7 +362,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       `🧾 *Bill from ${storeSettings.name}*\n\n` +
       `Hi ${customerName} 💛,\n\n` +
       `Order: #${order.order_number}\n` +
-      `Total: ${currencySymbol}${order.total_amount.toFixed(2)}\n` +
+      `Total: ₹${order.total_amount.toFixed(2)}\n` +
       (order.payment_method ? `Payment: ${order.payment_method.toUpperCase()}\n` : "") +
       `\n📄 View your bill here:\n${billUrl}\n\n` +
       `✨ Thank you for visiting ${storeSettings.name}!\n` +
@@ -693,7 +691,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <Clock className="w-3 h-3" />
                     {format(new Date(order.created_at), 'h:mm a')}
                   </div>
-                  <div className="font-bold text-lg">{currencySymbol}{order.total_amount}</div>
+                  <div className="font-bold text-lg">₹{order.total_amount}</div>
                 </div>
 
                 {/* Actions */}
@@ -830,7 +828,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                             <p className="text-xs text-muted-foreground">{item.special_instructions}</p>
                           )}
                         </div>
-                        <span>{currencySymbol}{item.total_price}</span>
+                        <span>₹{item.total_price}</span>
                       </div>
                     ))}
                   </div>
@@ -849,21 +847,21 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
               <div className="border-t pt-3 space-y-1 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>{currencySymbol}{selectedOrder.subtotal}</span>
+                  <span>₹{selectedOrder.subtotal}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax</span>
-                  <span>{currencySymbol}{selectedOrder.tax_amount}</span>
+                  <span>₹{selectedOrder.tax_amount}</span>
                 </div>
                 {selectedOrder.discount_amount > 0 && (
                   <div className="flex justify-between text-green-500">
                     <span>Discount</span>
-                    <span>-{currencySymbol}{selectedOrder.discount_amount}</span>
+                    <span>-₹{selectedOrder.discount_amount}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-lg pt-2 border-t">
                   <span>Total</span>
-                  <span>{currencySymbol}{selectedOrder.total_amount}</span>
+                  <span>₹{selectedOrder.total_amount}</span>
                 </div>
               </div>
 

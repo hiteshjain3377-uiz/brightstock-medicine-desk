@@ -6,7 +6,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
 import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2, IndianRupee } from "lucide-react";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface CounterAnalyticsProps {
   storeId: string;
@@ -40,7 +39,6 @@ const CHART_COLORS = [
 ];
 
 export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
-  const { formatPrice, currencySymbol } = useCurrency();
   const [period, setPeriod] = useState("7");
   const [isLoading, setIsLoading] = useState(true);
   const [counterPerf, setCounterPerf] = useState<CounterPerformance[]>([]);
@@ -192,7 +190,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
                 <p className="font-bold text-lg">{topCounter.counter_name}</p>
               </div>
               <div className="ml-auto text-right">
-                <p className="text-xl font-bold text-primary">{currencySymbol}{topCounter.totalSales.toLocaleString()}</p>
+                <p className="text-xl font-bold text-primary">₹{topCounter.totalSales.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">{topCounter.totalOrders} orders</p>
               </div>
             </div>
@@ -215,7 +213,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
               <YAxis className="text-xs" tick={{ fontSize: 12 }} />
               <Tooltip
                 contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
-                formatter={(value: number) => [`${currencySymbol}${value.toLocaleString()}`, "Sales"]}
+                formatter={(value: number) => [`₹${value.toLocaleString()}`, "Sales"]}
               />
               <Bar dataKey="totalSales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
             </BarChart>
@@ -234,7 +232,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
-                  <p className="text-lg font-bold">{currencySymbol}{cp.totalSales.toLocaleString()}</p>
+                  <p className="text-lg font-bold">₹{cp.totalSales.toLocaleString()}</p>
                   <p className="text-xs text-muted-foreground">Sales</p>
                 </div>
                 <div>
@@ -242,7 +240,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
                   <p className="text-xs text-muted-foreground">Orders</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold">{currencySymbol}{cp.avgOrderValue}</p>
+                  <p className="text-lg font-bold">₹{cp.avgOrderValue}</p>
                   <p className="text-xs text-muted-foreground">Avg Order</p>
                 </div>
               </div>
@@ -267,7 +265,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
               <Tooltip
                 contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
                 formatter={(value: number, name: string) => [
-                  name === "orders" ? `${value} orders` : `${currencySymbol}${value.toLocaleString()}`,
+                  name === "orders" ? `${value} orders` : `₹${value.toLocaleString()}`,
                   name === "orders" ? "Orders" : "Sales"
                 ]}
               />
@@ -302,7 +300,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
                           </div>
                           <div className="flex items-center gap-3 text-muted-foreground">
                             <span>{item.quantity} sold</span>
-                            <span className="font-medium text-foreground">{currencySymbol}{item.revenue.toLocaleString()}</span>
+                            <span className="font-medium text-foreground">₹{item.revenue.toLocaleString()}</span>
                           </div>
                         </div>
                       ))}

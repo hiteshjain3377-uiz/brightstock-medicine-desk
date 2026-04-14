@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award } from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -114,6 +115,7 @@ interface POSBillingProps {
 
 export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
   const { toast } = useToast();
+  const { formatPrice, currencySymbol } = useCurrency();
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [variants, setVariants] = useState<ItemVariant[]>([]);

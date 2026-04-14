@@ -360,7 +360,7 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
                         record.difference === 0 ? 'text-green-600' :
                         record.difference > 0 ? 'text-yellow-600' : 'text-red-600'
                       }`}>
-                        {record.difference >= 0 ? '+' : ''{currencySymbol}{record.difference.toFixed(2)}
+                        {record.difference >= 0 ? '+' : ''}{currencySymbol}{record.difference.toFixed(2)}
                       </TableCell>
                       <TableCell className="text-center">
                         {record.difference === 0 ? (

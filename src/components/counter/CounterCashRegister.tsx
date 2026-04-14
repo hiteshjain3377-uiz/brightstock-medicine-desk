@@ -211,7 +211,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
               <div className="flex justify-between items-center">
                 <span className="font-medium">Difference</span>
                 <span className={`text-xl font-bold ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {difference >= 0 ? '+' : ''{currencySymbol}{difference.toFixed(2)}
+                   {difference >= 0 ? '+' : ''}{currencySymbol}{difference.toFixed(2)}
                 </span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
@@ -242,7 +242,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
                 <div className="flex justify-between"><span>Actual:</span><span>{currencySymbol}{parseFloat(actualCash || "0").toLocaleString()}</span></div>
                 <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   <span>Difference:</span>
-                  <span className="font-bold">{difference >= 0 ? '+' : ''{currencySymbol}{difference.toFixed(2)}</span>
+                  <span className="font-bold">{difference >= 0 ? '+' : ''}{currencySymbol}{difference.toFixed(2)}</span>
                 </div>
               </div>
               {difference !== 0 && (

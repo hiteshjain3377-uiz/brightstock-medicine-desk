@@ -1,5 +1,4 @@
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface BillData {
   storeName: string;
@@ -18,6 +17,7 @@ interface BillData {
   discountAmount?: number;
   subtotal?: number;
   storeId?: string;
+  currencySymbol?: string;
 }
 
 const APP_URL = "https://trymenu.lovable.app";
@@ -26,7 +26,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
   const {
     storeName, storeSlug, customerName, customerPhone, orderNumber, orderTotal,
     paymentMethod, items, logoUrl, storeAddress, storePhone,
-    gstAmount, packingCharge, discountAmount, subtotal, storeId
+    gstAmount, packingCharge, discountAmount, subtotal, storeId, currencySymbol = '₹'
   } = data;
 
   // Save bill record to database

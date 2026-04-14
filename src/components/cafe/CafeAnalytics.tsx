@@ -80,7 +80,8 @@ const CustomTooltip = ({
   totalRevenue = 0,
   totalOrders = 0,
   previousData,
-  type = 'default'
+  type = 'default',
+  currencySymbol = '₹'
 }: any) => {
   if (!active || !payload || payload.length === 0) return null;
 
@@ -880,7 +881,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                       const previousData = currentIndex > 0 ? weeklyTrend[currentIndex - 1] : undefined;
                       const totalRevenue = weeklyTrend.reduce((sum, w) => sum + w.revenue, 0);
                       const totalOrders = weeklyTrend.reduce((sum, w) => sum + w.orders, 0);
-                      return <CustomTooltip 
+                      return <CustomTooltip currencySymbol={currencySymbol} 
                         active={active} 
                         payload={payload} 
                         label={label}
@@ -920,7 +921,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                       const previousData = currentIndex > 0 ? monthlyTrend[currentIndex - 1] : undefined;
                       const totalRevenue = monthlyTrend.reduce((sum, m) => sum + m.revenue, 0);
                       const totalOrders = monthlyTrend.reduce((sum, m) => sum + m.orders, 0);
-                      return <CustomTooltip 
+                      return <CustomTooltip currencySymbol={currencySymbol} 
                         active={active} 
                         payload={payload} 
                         label={label}
@@ -961,7 +962,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                     content={({ active, payload, label }) => {
                       const totalRevenue = peakHours.reduce((sum, h) => sum + h.revenue, 0);
                       const totalOrders = peakHours.reduce((sum, h) => sum + h.orders, 0);
-                      return <CustomTooltip 
+                      return <CustomTooltip currencySymbol={currencySymbol} 
                         active={active} 
                         payload={payload} 
                         label={`${label}`}
@@ -998,7 +999,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                     content={({ active, payload, label }) => {
                       const totalRevenue = peakDays.reduce((sum, d) => sum + d.revenue, 0);
                       const totalOrders = peakDays.reduce((sum, d) => sum + d.orders, 0);
-                      return <CustomTooltip 
+                      return <CustomTooltip currencySymbol={currencySymbol} 
                         active={active} 
                         payload={payload} 
                         label={`${label}`}
@@ -1039,7 +1040,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                       content={({ active, payload, label }) => {
                         const totalRevenue = onlineVsOffline.reduce((sum, d) => sum + d.revenue, 0);
                         const totalOrders = onlineVsOffline.reduce((sum, d) => sum + d.orders, 0);
-                        return <CustomTooltip 
+                        return <CustomTooltip currencySymbol={currencySymbol} 
                           active={active} 
                           payload={payload} 
                           label={label}

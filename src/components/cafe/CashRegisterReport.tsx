@@ -27,8 +27,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
 import { useCurrency } from "@/contexts/CurrencyContext";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -1232,7 +1232,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                 </div>
                 <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   <span>Difference:</span>
-                  <span className="font-bold">{difference >= 0 ? '+' : ''{currencySymbol}{difference.toFixed(2)}</span>
+                  <span className="font-bold">{difference >= 0 ? '+' : ''}{currencySymbol}{difference.toFixed(2)}</span>
                 </div>
               </div>
 

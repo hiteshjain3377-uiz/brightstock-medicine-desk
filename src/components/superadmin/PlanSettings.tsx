@@ -55,6 +55,7 @@ const PlanCard = ({
   saving,
   onSave,
   onChange,
+  currencySymbol = '₹',
 }: {
   plan: Plan;
   tierConfig: (typeof TIER_CONFIG)[keyof typeof TIER_CONFIG];
@@ -62,6 +63,7 @@ const PlanCard = ({
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
+  currencySymbol?: string;
 }) => {
   const getVal = (field: keyof Plan) => editedPlans[plan.id]?.[field] ?? plan[field];
   const hasChanges = editedPlans[plan.id] && Object.keys(editedPlans[plan.id]).length > 0;
@@ -158,6 +160,7 @@ const TierSection = ({
   saving,
   onSave,
   onChange,
+  currencySymbol = '₹',
 }: {
   tier: keyof typeof TIER_CONFIG;
   plans: Plan[];
@@ -165,6 +168,7 @@ const TierSection = ({
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
+  currencySymbol?: string;
 }) => {
   const config = TIER_CONFIG[tier];
   const TierIcon = config.icon;
@@ -195,6 +199,7 @@ const TierSection = ({
             saving={saving}
             onSave={onSave}
             onChange={onChange}
+            currencySymbol={currencySymbol}
           />
         ))}
       </div>
@@ -364,18 +369,18 @@ const PlanSettings = () => {
 
         <TabsContent value="all" className="space-y-8">
           {starterPlans.length > 0 && (
-            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
           )}
           {proPlans.length > 0 && (
-            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
           )}
         </TabsContent>
 
         <TabsContent value="starter">
-          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
         </TabsContent>
         <TabsContent value="pro">
-          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
         </TabsContent>
       </Tabs>
 

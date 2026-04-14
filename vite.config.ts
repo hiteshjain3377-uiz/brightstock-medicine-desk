@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => ({
         background_color: "#0a0a0a",
         display: "standalone",
         orientation: "any",
-        start_url: "/admin/login",
+        start_url: "/admin/dashboard",
         scope: "/",
         icons: [
           {

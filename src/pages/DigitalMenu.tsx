@@ -154,6 +154,7 @@ interface AppliedPromoCode {
 }
 
 const DigitalMenu = () => {
+  const { formatPrice, currencySymbol } = useCurrency();
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const tableFromUrl = searchParams.get("table");

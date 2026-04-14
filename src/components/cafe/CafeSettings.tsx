@@ -2348,20 +2348,27 @@ function InstallAppCard() {
             <CheckCircle2 className="w-4 h-4" />
             <span>MENUfy is installed on this device. Open it from your desktop or app drawer.</span>
           </div>
-        ) : canInstall ? (
+        ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Click below to install MENUfy as a desktop app. It will open in its own window without browser controls and keep you logged in.
+              {canInstall
+                ? "Click below to install MENUfy as a desktop app. It will open in its own window without browser controls and keep you logged in."
+                : "To install MENUfy as a desktop app, open this site in Chrome or Edge on your published URL, then click the button below."}
             </p>
-            <Button onClick={install} className="w-full gap-2">
+            <Button
+              onClick={async () => {
+                if (canInstall) {
+                  await install();
+                } else {
+                  window.open(window.location.href, '_blank');
+                }
+              }}
+              className="w-full gap-2"
+            >
               <Download className="w-4 h-4" />
-              Install MENUfy App
+              {canInstall ? "Install MENUfy App" : "Open in Browser to Install"}
             </Button>
           </>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            The install option is available on supported browsers (Chrome, Edge). If you're already using the app or your browser doesn't support installation, this option won't appear.
-          </p>
         )}
       </CardContent>
     </Card>

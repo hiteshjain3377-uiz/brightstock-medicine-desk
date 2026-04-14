@@ -206,7 +206,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             </div>
             <div style="display:flex; justify-content:space-between; padding:10px 0;">
               <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Tax (Inclusive)</span>
-              <span style="font-size:13px; font-weight:500; color:#374151;">₹0</span>
+              <span style="font-size:13px; font-weight:500; color:#374151;">${currencySymbol}0</span>
             </div>
           ` : ""}
           <div style="display:flex; justify-content:space-between; padding:14px 0; border-top:1px solid #e5e7eb;">
@@ -375,7 +375,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             {!isFreeTrial && (
               <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
                 <span className="text-[11px] uppercase tracking-wide">Tax (Inclusive)</span>
-                <span className="font-medium text-foreground">₹0</span>
+                <span className="font-medium text-foreground">${currencySymbol}0</span>
               </div>
             )}
             <div className="flex justify-between py-3 border-t border-border">

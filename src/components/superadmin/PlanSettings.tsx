@@ -160,6 +160,7 @@ const TierSection = ({
   saving,
   onSave,
   onChange,
+  currencySymbol = '₹',
 }: {
   tier: keyof typeof TIER_CONFIG;
   plans: Plan[];
@@ -167,6 +168,7 @@ const TierSection = ({
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
+  currencySymbol?: string;
 }) => {
   const config = TIER_CONFIG[tier];
   const TierIcon = config.icon;

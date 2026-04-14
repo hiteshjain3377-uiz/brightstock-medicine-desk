@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-  const { formatPrice, currencySymbol } = useCurrency();
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";

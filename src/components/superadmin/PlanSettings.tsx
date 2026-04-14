@@ -369,18 +369,18 @@ const PlanSettings = () => {
 
         <TabsContent value="all" className="space-y-8">
           {starterPlans.length > 0 && (
-            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
           )}
           {proPlans.length > 0 && (
-            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
           )}
         </TabsContent>
 
         <TabsContent value="starter">
-          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
         </TabsContent>
         <TabsContent value="pro">
-          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} currencySymbol={currencySymbol} />
         </TabsContent>
       </Tabs>
 

@@ -162,7 +162,7 @@ interface BillFormatPreviewProps {
 }
 
 const BillFormatPreview = ({ format }: BillFormatPreviewProps) => {
-  const { formatPrice, currencySymbol } = PREVIEW_SYMBOL();
+  const currencySymbol = PREVIEW_SYMBOL;
   return (
     <div className="mt-4 pt-4 border-t">
       <p className="text-xs text-muted-foreground text-center mb-3 font-medium">

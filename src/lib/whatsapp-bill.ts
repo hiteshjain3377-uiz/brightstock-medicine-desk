@@ -26,7 +26,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
   const {
     storeName, storeSlug, customerName, customerPhone, orderNumber, orderTotal,
     paymentMethod, items, logoUrl, storeAddress, storePhone,
-    gstAmount, packingCharge, discountAmount, subtotal, storeId
+    gstAmount, packingCharge, discountAmount, subtotal, storeId, currencySymbol = '₹'
   } = data;
 
   // Save bill record to database

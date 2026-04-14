@@ -2183,6 +2183,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
+        {/* Install Desktop App */}
+        <InstallAppCard />
+
         {/* Food Aggregators */}
         <FoodAggregatorsCard storeId={storeId} />
       </div>

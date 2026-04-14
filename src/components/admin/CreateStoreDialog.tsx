@@ -88,9 +88,38 @@ export const CreateStoreDialog = ({
   const [secondOwnerContactNumber, setSecondOwnerContactNumber] = useState("");
   const [secondOwnerWhatsappNumber, setSecondOwnerWhatsappNumber] = useState("");
 
+  // Fetch active countries
+  useEffect(() => {
+    const fetchCountries = async () => {
+      const { data } = await supabase
+        .from("supported_countries")
+        .select("*")
+        .eq("is_active", true)
+        .order("country_name");
+      if (data && data.length > 0) {
+        setAvailableCountries(data);
+        // Default to India if exists
+        const india = data.find((c: any) => c.country_code === "IN");
+        if (india) setSelectedCountry(india);
+        else setSelectedCountry(data[0]);
+      } else {
+        // Fallback default
+        const fallback = { country_name: "India", country_code: "IN", currency_code: "INR", currency_symbol: "₹", currency_name: "Indian Rupee" };
+        setAvailableCountries([fallback]);
+        setSelectedCountry(fallback);
+      }
+    };
+    fetchCountries();
+  }, []);
+
+  const COUNTRY_FLAGS: Record<string, string> = {
+    IN: "🇮🇳", US: "🇺🇸", AE: "🇦🇪", GB: "🇬🇧", CA: "🇨🇦", AU: "🇦🇺",
+    SA: "🇸🇦", QA: "🇶🇦", KW: "🇰🇼", SG: "🇸🇬", JP: "🇯🇵", DE: "🇩🇪",
+  };
+  const getFlag = (code: string) => COUNTRY_FLAGS[code] || "🏳️";
+
   const resetForm = () => {
     setStep("form");
-    // reset form fields
     setStoreName("");
     setStoreEmail("");
     setStoreContactNumber("");

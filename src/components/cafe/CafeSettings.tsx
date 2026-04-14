@@ -29,8 +29,9 @@ import { syncStoreById } from "@/lib/superadmin-sync";
 import { REQUIRED_FACE_SAMPLES, getFaceSamplePrompt, serializeFaceRegistration, verifyFaceMatch, checkFaceUniqueness } from "@/lib/face-verification";
 import { formatMaskedPhone } from "@/lib/phone-mask";
 
-import { Lock } from "lucide-react";
+import { Lock, Download } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
+import { usePwaInstall } from "@/hooks/usePwaInstall";
 
 interface CafeSettingsProps {
   storeId: string;

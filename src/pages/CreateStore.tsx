@@ -552,7 +552,7 @@ const CreateStore = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#001635' }}>
+    <div className="min-h-screen flex flex-col bg-white dark:bg-background">
       <img
         src={menufyLogo}
         alt=""
@@ -573,7 +573,7 @@ const CreateStore = () => {
             else if (step === "email-verify") setStep("form");
             else navigate("/admin/login");
           }}
-          className="gap-2 text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/10"
+          className="gap-2 text-muted-foreground hover:text-foreground hover:bg-muted"
         >
           <ArrowLeft className="w-4 h-4" />
           {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back to Login"}
@@ -588,9 +588,9 @@ const CreateStore = () => {
           {step === "form" && (
             <>
               <div className="text-center mb-8">
-                <img src={menufyLogo} alt="MENUfy by Bisionn" loading="eager" fetchPriority="high" decoding="async" className="h-12 mx-auto mb-4 brightness-0 invert" />
-                <h1 className="text-3xl font-bold text-primary-foreground mb-2">Create Your Store</h1>
-                <p className="text-primary-foreground/60">
+                <img src={menufyLogo} alt="MENUfy by Bisionn" loading="eager" fetchPriority="high" decoding="async" className="h-12 mx-auto mb-4 " />
+                <h1 className="text-3xl font-bold text-foreground mb-2">Create Your Store</h1>
+                <p className="text-muted-foreground">
                   Register your business on MENUfy. Fill in the details below.
                 </p>
               </div>
@@ -600,19 +600,19 @@ const CreateStore = () => {
 
                   {/* Store Information */}
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-base border-b border-primary-foreground/20 pb-2 text-primary-foreground">Store Information</h3>
+                    <h3 className="font-semibold text-base border-b border-border pb-2 text-foreground">Store Information</h3>
 
                     <div className="space-y-2">
-                      <Label htmlFor="storeName" className="text-primary-foreground">Store Name *</Label>
-                      <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="storeName" className="text-foreground">Store Name *</Label>
+                      <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     {/* Country Selector */}
                     {supportedCountries.length > 0 && (
                       <div className="space-y-2">
-                        <Label className="text-primary-foreground flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
+                        <Label className="text-foreground flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
                         <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
-                          <SelectTrigger className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground">
+                          <SelectTrigger className="bg-muted border-border text-foreground">
                             <SelectValue placeholder="Select Country" />
                           </SelectTrigger>
                           <SelectContent>
@@ -627,68 +627,68 @@ const CreateStore = () => {
                     )}
 
                     <div className="space-y-2">
-                      <Label htmlFor="storeEmail" className="text-primary-foreground">Store Email ID *</Label>
-                      <Input id="storeEmail" type="email" placeholder="e.g., store@example.com" value={storeEmail} onChange={(e) => setStoreEmail(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="storeEmail" className="text-foreground">Store Email ID *</Label>
+                      <Input id="storeEmail" type="email" placeholder="e.g., store@example.com" value={storeEmail} onChange={(e) => setStoreEmail(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="storeContactNumber" className="text-primary-foreground">Store Contact Number</Label>
-                      <Input id="storeContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeContactNumber} onChange={(e) => setStoreContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="storeContactNumber" className="text-foreground">Store Contact Number</Label>
+                      <Input id="storeContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeContactNumber} onChange={(e) => setStoreContactNumber(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="storeWhatsappNumber" className="text-primary-foreground">Store WhatsApp Number</Label>
-                      <Input id="storeWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeWhatsappNumber} onChange={(e) => setStoreWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="storeWhatsappNumber" className="text-foreground">Store WhatsApp Number</Label>
+                      <Input id="storeWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeWhatsappNumber} onChange={(e) => setStoreWhatsappNumber(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
                   </div>
 
                   {/* Owner Information */}
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-base border-b border-primary-foreground/20 pb-2 text-primary-foreground">Owner Information</h3>
+                    <h3 className="font-semibold text-base border-b border-border pb-2 text-foreground">Owner Information</h3>
 
                     <div className="space-y-2">
-                      <Label htmlFor="ownerName" className="text-primary-foreground">Owner Name *</Label>
-                      <Input id="ownerName" placeholder="e.g., John Doe" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="ownerName" className="text-foreground">Owner Name *</Label>
+                      <Input id="ownerName" placeholder="e.g., John Doe" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="ownerEmail" className="text-primary-foreground">Owner Email ID</Label>
-                      <Input id="ownerEmail" type="email" placeholder="e.g., owner@example.com" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="ownerEmail" className="text-foreground">Owner Email ID</Label>
+                      <Input id="ownerEmail" type="email" placeholder="e.g., owner@example.com" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="ownerContactNumber" className="text-primary-foreground">Owner Contact Number</Label>
-                      <Input id="ownerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerContactNumber} onChange={(e) => setOwnerContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="ownerContactNumber" className="text-foreground">Owner Contact Number</Label>
+                      <Input id="ownerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerContactNumber} onChange={(e) => setOwnerContactNumber(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="ownerWhatsappNumber" className="text-primary-foreground">Owner WhatsApp Number</Label>
-                      <Input id="ownerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerWhatsappNumber} onChange={(e) => setOwnerWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="ownerWhatsappNumber" className="text-foreground">Owner WhatsApp Number</Label>
+                      <Input id="ownerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerWhatsappNumber} onChange={(e) => setOwnerWhatsappNumber(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
                   </div>
 
                   {/* Second Owner Information */}
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-base border-b border-primary-foreground/20 pb-2 text-primary-foreground">Second Owner Information (Optional)</h3>
+                    <h3 className="font-semibold text-base border-b border-border pb-2 text-foreground">Second Owner Information (Optional)</h3>
 
                     <div className="space-y-2">
-                      <Label htmlFor="secondOwnerName" className="text-primary-foreground">Second Owner Name</Label>
-                      <Input id="secondOwnerName" placeholder="e.g., Jane Doe" value={secondOwnerName} onChange={(e) => setSecondOwnerName(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="secondOwnerName" className="text-foreground">Second Owner Name</Label>
+                      <Input id="secondOwnerName" placeholder="e.g., Jane Doe" value={secondOwnerName} onChange={(e) => setSecondOwnerName(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="secondOwnerEmail" className="text-primary-foreground">Second Owner Email ID</Label>
-                      <Input id="secondOwnerEmail" type="email" placeholder="e.g., second@example.com" value={secondOwnerEmail} onChange={(e) => setSecondOwnerEmail(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="secondOwnerEmail" className="text-foreground">Second Owner Email ID</Label>
+                      <Input id="secondOwnerEmail" type="email" placeholder="e.g., second@example.com" value={secondOwnerEmail} onChange={(e) => setSecondOwnerEmail(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="secondOwnerContactNumber" className="text-primary-foreground">Second Owner Contact Number</Label>
-                      <Input id="secondOwnerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerContactNumber} onChange={(e) => setSecondOwnerContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="secondOwnerContactNumber" className="text-foreground">Second Owner Contact Number</Label>
+                      <Input id="secondOwnerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerContactNumber} onChange={(e) => setSecondOwnerContactNumber(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="secondOwnerWhatsappNumber" className="text-primary-foreground">Second Owner WhatsApp Number</Label>
-                      <Input id="secondOwnerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerWhatsappNumber} onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Label htmlFor="secondOwnerWhatsappNumber" className="text-foreground">Second Owner WhatsApp Number</Label>
+                      <Input id="secondOwnerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerWhatsappNumber} onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)} className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
                     </div>
                   </div>
 
@@ -706,20 +706,20 @@ const CreateStore = () => {
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain brightness-0 invert" />
+                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-4">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
                   <Mail className="w-8 h-8 text-primary" />
                 </div>
-                <h1 className="text-2xl font-bold text-primary-foreground">Verify Your Email</h1>
-                <p className="text-primary-foreground/60 text-sm mt-2">
+                <h1 className="text-2xl font-bold text-foreground">Verify Your Email</h1>
+                <p className="text-muted-foreground text-sm mt-2">
                   We've sent a 6-digit verification code to
                 </p>
-                <p className="text-primary-foreground font-semibold mt-1">{storeEmail}</p>
+                <p className="text-foreground font-semibold mt-1">{storeEmail}</p>
               </div>
 
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-6 space-y-6">
                   <div className="flex justify-center">
                     <InputOTP
@@ -728,12 +728,12 @@ const CreateStore = () => {
                       onChange={setEmailOtp}
                     >
                       <InputOTPGroup>
-                        <InputOTPSlot index={0} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={1} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={2} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={3} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={4} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={5} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={0} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={1} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={2} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={3} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={4} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                        <InputOTPSlot index={5} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
@@ -757,10 +757,10 @@ const CreateStore = () => {
                   </Button>
 
                   <div className="text-center">
-                    <p className="text-primary-foreground/50 text-sm">
+                    <p className="text-muted-foreground text-sm">
                       Didn't receive the code?{" "}
                       {otpResendTimer > 0 ? (
-                        <span className="text-primary-foreground/70">Resend in {otpResendTimer}s</span>
+                        <span className="text-muted-foreground">Resend in {otpResendTimer}s</span>
                       ) : (
                         <button
                           onClick={handleSendOtp}
@@ -780,22 +780,22 @@ const CreateStore = () => {
           {step === "plan" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain brightness-0 invert" />
+                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-2">
-                <h1 className="text-2xl font-bold text-primary-foreground">Choose Your Plan</h1>
-                <p className="text-primary-foreground/60 text-sm mt-1">
+                <h1 className="text-2xl font-bold text-foreground">Choose Your Plan</h1>
+                <p className="text-muted-foreground text-sm mt-1">
                   Select a plan to start with, or continue with just the free trial.
                 </p>
               </div>
               {/* Plan Selection */}
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-4 space-y-4">
 
 
                   {/* Starter Plans */}
                   <div>
-                    <p className="text-xs font-semibold text-primary-foreground/60 uppercase tracking-wider mb-2">Starter Plans</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Starter Plans</p>
                     <div className="grid gap-2">
                       {starterPlans.map((plan) => (
                         <button
@@ -804,19 +804,19 @@ const CreateStore = () => {
                           className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
                             selectedPlanId === plan.id
                               ? "border-emerald-500 bg-emerald-500/10"
-                              : "border-primary-foreground/10 bg-primary-foreground/5 hover:border-primary-foreground/20"
+                              : "border-border bg-muted/50 hover:border-border"
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-emerald-500 bg-emerald-500" : "border-primary-foreground/30"}`}>
-                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
+                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-foreground" />}
                             </div>
                             <div>
-                              <span className="text-sm font-semibold text-primary-foreground">
+                              <span className="text-sm font-semibold text-foreground">
                                 Starter — {plan.duration} Months
                                 {plan.duration === 3 && <span className="text-green-400 ml-1">(Free Trial)</span>}
                               </span>
-                              <p className="text-xs text-primary-foreground/50">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
+                              <p className="text-xs text-muted-foreground">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
                             </div>
                           </div>
                           <div className="text-right">
@@ -824,7 +824,7 @@ const CreateStore = () => {
                               <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Free</Badge>
                             ) : (
                               <>
-                                <span className="text-sm font-bold text-primary-foreground">{cs}{adjustPrice(plan.price)}</span>
+                                <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
                                 {plan.savingsPercent && (
                                   <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
                                 )}
@@ -839,7 +839,7 @@ const CreateStore = () => {
 
                   {/* Pro Plans */}
                   <div>
-                    <p className="text-xs font-semibold text-primary-foreground/60 uppercase tracking-wider mb-2">Pro Plans</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Pro Plans</p>
                     <div className="grid gap-2">
                       {proPlans.map((plan) => (
                         <button
@@ -848,20 +848,20 @@ const CreateStore = () => {
                           className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
                             selectedPlanId === plan.id
                               ? "border-primary bg-primary/10"
-                              : "border-primary-foreground/10 bg-primary-foreground/5 hover:border-primary-foreground/20"
+                              : "border-border bg-muted/50 hover:border-border"
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-primary bg-primary" : "border-primary-foreground/30"}`}>
-                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-primary bg-primary" : "border-border"}`}>
+                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-foreground" />}
                             </div>
                             <div>
-                              <span className="text-sm font-semibold text-primary-foreground">Pro — {plan.duration} Months</span>
-                              <p className="text-xs text-primary-foreground/50">{cs}{adjustPrice(plan.perMonth)}/mo • All features</p>
+                              <span className="text-sm font-semibold text-foreground">Pro — {plan.duration} Months</span>
+                              <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo • All features</p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <span className="text-sm font-bold text-primary-foreground">{cs}{adjustPrice(plan.price)}</span>
+                            <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
                             {plan.savingsPercent && (
                               <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
                             )}
@@ -874,9 +874,9 @@ const CreateStore = () => {
               </Card>
 
               {/* Features Included */}
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-primary-foreground/50 mb-3">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                     {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
                   </h4>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
@@ -885,7 +885,7 @@ const CreateStore = () => {
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-green-500/20">
                           <Check className="w-2.5 h-2.5 text-green-400" />
                         </div>
-                        <span className="text-xs text-primary-foreground/80">{feature}</span>
+                        <span className="text-xs text-foreground/80">{feature}</span>
                       </div>
                     ))}
                     {selectedPlan?.tier === "pro" && PRO_FEATURES.map((feature) => (
@@ -893,7 +893,7 @@ const CreateStore = () => {
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/20">
                           <Check className="w-2.5 h-2.5 text-primary" />
                         </div>
-                        <span className="text-xs text-primary-foreground/80">{feature}</span>
+                        <span className="text-xs text-foreground/80">{feature}</span>
                       </div>
                     ))}
                   </div>
@@ -909,19 +909,19 @@ const CreateStore = () => {
           {step === "payment" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain brightness-0 invert" />
+                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-2">
-                <h1 className="text-2xl font-bold text-primary-foreground">Complete Payment</h1>
-                <p className="text-primary-foreground/60 text-sm mt-1">
-                  One-time registration fee for <span className="font-semibold text-primary-foreground">{storeName}</span>
+                <h1 className="text-2xl font-bold text-foreground">Complete Payment</h1>
+                <p className="text-muted-foreground text-sm mt-1">
+                  One-time registration fee for <span className="font-semibold text-foreground">{storeName}</span>
                 </p>
               </div>
 
               {/* Features Included */}
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-primary-foreground/50 mb-3">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                     {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
                   </h4>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
@@ -930,7 +930,7 @@ const CreateStore = () => {
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-green-500/20">
                           <Check className="w-2.5 h-2.5 text-green-400" />
                         </div>
-                        <span className="text-xs text-primary-foreground/80">{feature}</span>
+                        <span className="text-xs text-foreground/80">{feature}</span>
                       </div>
                     ))}
                     {selectedPlan?.tier === "pro" && PRO_FEATURES.map((feature) => (
@@ -938,7 +938,7 @@ const CreateStore = () => {
                         <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/20">
                           <Check className="w-2.5 h-2.5 text-primary" />
                         </div>
-                        <span className="text-xs text-primary-foreground/80">{feature}</span>
+                        <span className="text-xs text-foreground/80">{feature}</span>
                       </div>
                     ))}
                   </div>
@@ -946,9 +946,9 @@ const CreateStore = () => {
               </Card>
 
               {/* Promo Code */}
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-4 space-y-3">
-                  <h4 className="font-bold text-primary-foreground text-sm">Have a Promo Code?</h4>
+                  <h4 className="font-bold text-foreground text-sm">Have a Promo Code?</h4>
                   {promoApplied ? (
                     <div className="flex items-center justify-between p-2 rounded-lg bg-green-500/10 border border-green-500/30">
                       <div className="flex items-center gap-2">
@@ -956,7 +956,7 @@ const CreateStore = () => {
                         <span className="text-sm font-mono font-bold text-green-400">{promoCode}</span>
                         <span className="text-xs text-green-400">(-{cs}{promoDiscount})</span>
                       </div>
-                      <Button variant="ghost" size="sm" className="text-xs text-primary-foreground/60 hover:text-primary-foreground" onClick={handleRemovePromo}>Remove</Button>
+                      <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground" onClick={handleRemovePromo}>Remove</Button>
                     </div>
                   ) : (
                     <div className="flex gap-2">
@@ -964,9 +964,9 @@ const CreateStore = () => {
                         placeholder="Enter promo code"
                         value={promoCode}
                         onChange={e => setPromoCode(e.target.value.toUpperCase())}
-                        className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 font-mono"
+                        className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60 font-mono"
                       />
-                      <Button variant="outline" onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode.trim()} className="border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 shrink-0">
+                      <Button variant="outline" onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode.trim()} className="border-border text-foreground hover:bg-muted shrink-0">
                         {isApplyingPromo ? "..." : "Apply"}
                       </Button>
                     </div>
@@ -975,16 +975,16 @@ const CreateStore = () => {
               </Card>
 
               {/* Order Summary */}
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-4 space-y-3">
-                  <h4 className="font-bold text-primary-foreground text-sm">Order Summary</h4>
+                  <h4 className="font-bold text-foreground text-sm">Order Summary</h4>
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between text-primary-foreground/70">
+                    <div className="flex justify-between text-muted-foreground">
                       <span>Store Registration Fee</span>
                       <span>{cs}{adjustedRegistrationFee}</span>
                     </div>
                     {selectedPlan && (
-                      <div className="flex justify-between text-primary-foreground/70">
+                      <div className="flex justify-between text-muted-foreground">
                         <span>{isFreeTrial ? "Starter Plan (3 months — Free Trial)" : `${selectedPlan.name} Plan (${selectedPlan.duration} months)`}</span>
                         <span>{isFreeTrial ? <span className="text-green-400">Free</span> : `${cs}${planPrice}`}</span>
                       </div>
@@ -995,7 +995,7 @@ const CreateStore = () => {
                         <span>-{cs}{promoDiscount}</span>
                       </div>
                     )}
-                    <div className="pt-2 border-t border-primary-foreground/10 flex justify-between font-bold text-base text-primary-foreground">
+                    <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
                       <span>Total</span>
                       <span className="text-green-400">{cs}{totalAmount}</span>
                     </div>
@@ -1004,9 +1004,9 @@ const CreateStore = () => {
               </Card>
 
               {/* Payment Method */}
-              <Card className="border-border/30 bg-primary-foreground/5 backdrop-blur-sm">
+              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
                 <CardContent className="p-4 space-y-4">
-                  <h4 className="font-bold text-primary-foreground text-sm">Payment Method</h4>
+                  <h4 className="font-bold text-foreground text-sm">Payment Method</h4>
 
                   <div className="grid grid-cols-3 gap-2">
                     {([
@@ -1020,7 +1020,7 @@ const CreateStore = () => {
                         className={`flex flex-col items-center gap-1 p-3 rounded-xl border-2 text-xs font-semibold transition-all ${
                           paymentMethod === id
                             ? "border-primary bg-primary/10 text-primary"
-                            : "border-primary-foreground/10 bg-primary-foreground/5 text-primary-foreground/60 hover:border-primary/30"
+                            : "border-border bg-muted/50 text-muted-foreground hover:border-primary/30"
                         }`}
                       >
                         <Icon className="w-5 h-5" />
@@ -1029,7 +1029,7 @@ const CreateStore = () => {
                     ))}
                   </div>
 
-                  <p className="text-xs text-primary-foreground/50 text-center">
+                  <p className="text-xs text-muted-foreground text-center">
                     You'll be redirected to complete payment securely
                   </p>
 
@@ -1051,7 +1051,7 @@ const CreateStore = () => {
                     )}
                   </Button>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-primary-foreground/40">
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/60">
                     <Shield className="w-3.5 h-3.5" />
                     <span>Secure payment • Instant store activation</span>
                   </div>

@@ -157,7 +157,7 @@ const ContactQueryFooterSection = () => {
                   id="contact-query-phone"
                   value={form.phoneNumber}
                   onChange={(event) => setField("phoneNumber", event.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 XXXXXX3210"
                   maxLength={20}
                 />
                 {errors.phoneNumber ? <p className="text-sm text-destructive">{errors.phoneNumber}</p> : null}

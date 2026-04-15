@@ -542,7 +542,7 @@ type DataQuery = {
 const DATA_QUERIES: DataQuery[] = [
   {
     keywords: ["today order", "today's order", "orders today", "how many orders", "today sales", "today revenue", "today's revenue", "today's sales"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("orders")
@@ -580,7 +580,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["top selling", "best selling", "popular item", "top item", "most ordered", "bestseller"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
       const { data: items, error } = await supabase
         .from("order_items")
@@ -624,7 +624,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["total customer", "how many customer", "customer count", "customer summary"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const { data: customers, error } = await supabase
         .from("customers")
         .select("id, name, total_orders, total_spent, is_vip, loyalty_points")
@@ -655,7 +655,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["table status", "table occupied", "available table", "table overview", "how many table"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
   const cs = useCurrency(storeId);
 
@@ -720,7 +720,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["menu count", "how many item", "menu summary", "total item", "menu overview"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const [{ data: categories }, { data: items }] = await Promise.all([
         supabase.from("menu_categories").select("id, name").eq("store_id", storeId),
         supabase.from("menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
@@ -755,7 +755,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["today expense", "expense today", "today's expense", "expense summary"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: expenses, error } = await supabase
         .from("expenses")
@@ -786,7 +786,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["pending order", "waiting order", "unfinished order"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("orders")
@@ -812,7 +812,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["cash register today", "cash summary", "cash status", "register status"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: registers, error } = await supabase
         .from("cash_register")
@@ -840,7 +840,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["store name", "my store", "store info", "store detail", "what is my store", "which store"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const { data: store, error } = await supabase
         .from("stores")
         .select("name, address, email, contact_number, owner_name, currency, slug, tagline")
@@ -864,7 +864,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["week revenue", "this week", "weekly sales", "weekly revenue", "week order", "this week order"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const now = new Date();
       const weekStart = new Date(now);
       weekStart.setDate(now.getDate() - now.getDay());
@@ -906,7 +906,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["month revenue", "this month", "monthly sales", "monthly revenue", "month order", "last month"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const now = new Date();
       const targetMonth = new Date(now.getFullYear(), now.getMonth(), 1);
       const nextMonth = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 1);
@@ -934,7 +934,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["recent order", "last order", "last 5 order", "latest order", "show order"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const { data: orders, error } = await supabase
         .from("orders")
         .select("order_number, customer_name, total_amount, order_type, status, payment_method, created_at")
@@ -957,7 +957,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["payment breakdown", "payment method", "upi vs cash", "how much upi", "how much cash", "payment summary"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("orders")
@@ -992,7 +992,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["low stock", "out of stock", "stock alert", "stock warning", "running low"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const { data: items, error } = await supabase
         .from("menu_items")
         .select("name, stock, is_available")
@@ -1026,7 +1026,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["active promo", "active promotion", "promo code", "active coupon", "show promo", "show promotion"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const { data: promos, error } = await supabase
         .from("promo_codes")
         .select("code, description, discount_type, discount_value, min_order_value, max_discount, usage_limit, used_count, valid_until, is_active")
@@ -1050,7 +1050,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["today reservation", "reservation today", "booking today", "any reservation", "upcoming reservation", "reservation", "reservations", "show reservation", "my reservation"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: reservations, error } = await supabase
         .from("table_reservations")
@@ -1079,7 +1079,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["subscription status", "my plan", "plan expire", "when expire", "subscription expire", "current plan", "my subscription", "show subscription", "show plan", "what is my plan"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       // Fetch current subscription
       const { data: subs, error } = await supabase
         .from("store_subscriptions")
@@ -1154,7 +1154,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["active combo", "show combo", "combo list", "my combo"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const { data: combos, error } = await supabase
         .from("combos")
         .select("name, description, price, original_price, is_active, valid_until")
@@ -1176,7 +1176,7 @@ const DATA_QUERIES: DataQuery[] = [
   },
   {
     keywords: ["peak hour", "busy hour", "busiest hour", "rush hour", "busy time"],
-    fetch: async (storeId: string) => {
+    fetch: async (storeId: string, cs: string) => {
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
       const { data: orders, error } = await supabase
         .from("orders")

@@ -1,10 +1,11 @@
+import bisionLogo from "@/assets/bisionn-logo.png";
+
 const BrandFooter = () => {
   return (
     <div className="mt-16 md:mt-24">
-      {/* Red background section with curved top */}
       <div className="relative bg-[#C62828] pt-16 pb-8 rounded-t-[40px] md:rounded-t-[60px]">
-        {/* Content container */}
         <div className="relative z-10 text-center px-4">
+          <img src={bisionLogo} alt="Bisionn Logo" className="h-10 mx-auto mb-4" />
           <p className="text-white/80 text-sm mb-2">© 2025 MENUfy. All rights reserved.</p>
           <a 
             href="http://bleuaiofficial.in/" 

@@ -251,8 +251,7 @@ const CreateStore = () => {
 
   const handleProceedToEmailVerify = () => {
     if (!validateForm()) return;
-    setStep("email-verify");
-    handleSendOtp();
+    setStep("plan");
   };
 
   const handleProceedToPayment = () => {
@@ -663,8 +662,8 @@ const CreateStore = () => {
 
                   <div className="pt-2 pb-4">
                     <Button className="w-full" onClick={handleProceedToEmailVerify} disabled={isSubmitting}>
-                      <Mail className="w-4 h-4 mr-2" />
-                      Verify Email & Proceed — ₹{registrationFee}
+                      <ArrowLeft className="w-4 h-4 mr-2 rotate-180" />
+                      Proceed to Plan Selection
                     </Button>
                   </div>
                 </div>

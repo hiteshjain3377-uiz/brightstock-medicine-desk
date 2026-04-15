@@ -1,13 +1,14 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
@@ -87,6 +88,25 @@ const CreateStore = () => {
   const [secondOwnerEmail, setSecondOwnerEmail] = useState("");
   const [secondOwnerContactNumber, setSecondOwnerContactNumber] = useState("");
   const [secondOwnerWhatsappNumber, setSecondOwnerWhatsappNumber] = useState("");
+
+  // Country selection
+  const [supportedCountries, setSupportedCountries] = useState<any[]>([]);
+  const [selectedCountryId, setSelectedCountryId] = useState<string>("");
+
+  useEffect(() => {
+    supabase
+      .from("supported_countries")
+      .select("*")
+      .eq("is_active", true)
+      .order("country_name")
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setSupportedCountries(data);
+          const india = data.find((c: any) => c.country_code === "IN");
+          setSelectedCountryId(india?.id || data[0].id);
+        }
+      });
+  }, []);
 
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
@@ -352,6 +372,16 @@ const CreateStore = () => {
           second_owner_contact_number: secondOwnerContactNumber.trim() || null,
           second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
           status: "active",
+          ...((() => {
+            const sc = supportedCountries.find((c: any) => c.id === selectedCountryId);
+            return sc ? {
+              country_name: sc.country_name,
+              country_code: sc.country_code,
+              currency: sc.currency_code,
+              currency_symbol: sc.currency_symbol,
+              currency_code: sc.currency_code,
+            } : {};
+          })()),
         })
         .select()
         .single();
@@ -545,6 +575,25 @@ const CreateStore = () => {
                       <Label htmlFor="storeName" className="text-primary-foreground">Store Name *</Label>
                       <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
+
+                    {/* Country Selector */}
+                    {supportedCountries.length > 0 && (
+                      <div className="space-y-2">
+                        <Label className="text-primary-foreground flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
+                        <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
+                          <SelectTrigger className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground">
+                            <SelectValue placeholder="Select Country" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {supportedCountries.map((c: any) => (
+                              <SelectItem key={c.id} value={c.id}>
+                                {c.currency_symbol} {c.country_name} ({c.currency_code})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
 
                     <div className="space-y-2">
                       <Label htmlFor="storeEmail" className="text-primary-foreground">Store Email ID *</Label>

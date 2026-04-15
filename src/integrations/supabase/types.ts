@@ -1590,9 +1590,13 @@ export type Database = {
           business_whatsapp_number: string | null
           cash_counters_enabled: boolean | null
           contact_number: string | null
+          country_code: string | null
+          country_name: string | null
           created_at: string
           created_via: string
           currency: string | null
+          currency_code: string | null
+          currency_symbol: string | null
           default_bill_format: string | null
           email: string
           geo_fence_radius: number | null
@@ -1653,9 +1657,13 @@ export type Database = {
           business_whatsapp_number?: string | null
           cash_counters_enabled?: boolean | null
           contact_number?: string | null
+          country_code?: string | null
+          country_name?: string | null
           created_at?: string
           created_via?: string
           currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
           default_bill_format?: string | null
           email: string
           geo_fence_radius?: number | null
@@ -1716,9 +1724,13 @@ export type Database = {
           business_whatsapp_number?: string | null
           cash_counters_enabled?: boolean | null
           contact_number?: string | null
+          country_code?: string | null
+          country_name?: string | null
           created_at?: string
           created_via?: string
           currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
           default_bill_format?: string | null
           email?: string
           geo_fence_radius?: number | null
@@ -1873,6 +1885,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      supported_countries: {
+        Row: {
+          country_code: string
+          country_name: string
+          created_at: string | null
+          currency_code: string
+          currency_name: string
+          currency_symbol: string
+          final_plan_price: number | null
+          id: string
+          is_active: boolean | null
+          price_step_down_percentage: number | null
+          price_step_up_percentage: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          country_code: string
+          country_name: string
+          created_at?: string | null
+          currency_code: string
+          currency_name: string
+          currency_symbol: string
+          final_plan_price?: number | null
+          id?: string
+          is_active?: boolean | null
+          price_step_down_percentage?: number | null
+          price_step_up_percentage?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          country_code?: string
+          country_name?: string
+          created_at?: string | null
+          currency_code?: string
+          currency_name?: string
+          currency_symbol?: string
+          final_plan_price?: number | null
+          id?: string
+          is_active?: boolean | null
+          price_step_down_percentage?: number | null
+          price_step_up_percentage?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       table_reservations: {
         Row: {

@@ -503,7 +503,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Min Order ₹ (optional)</label>
+                <label className="text-sm font-medium mb-1 block">Min Order {cs} (optional)</label>
                 <Input
                   type="number"
                   placeholder="e.g., 500"

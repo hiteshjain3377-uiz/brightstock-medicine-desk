@@ -1028,7 +1028,7 @@ const CreateStore = () => {
                       </>
                     ) : (
                       <>
-                        <IndianRupee className="w-4 h-4 mr-1" />
+                        <CreditCard className="w-4 h-4 mr-1" />
                         Pay {cs}{totalAmount}
                       </>
                     )}

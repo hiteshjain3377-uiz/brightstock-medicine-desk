@@ -536,7 +536,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
 // Data query patterns — these fetch live store data
 type DataQuery = {
   keywords: string[];
-  fetch: (storeId: string) => Promise<string>;
+  fetch: (storeId: string, cs: string) => Promise<string>;
 };
 
 const DATA_QUERIES: DataQuery[] = [

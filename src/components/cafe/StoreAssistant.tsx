@@ -1309,9 +1309,6 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-primary" />
-          </div>
           <div>
             <h2 className="text-lg font-semibold text-foreground">BISIONN ASSISTANT</h2>
             <p className="text-xs text-muted-foreground">Your guide to managing your store</p>

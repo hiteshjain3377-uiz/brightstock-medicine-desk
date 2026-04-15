@@ -5,11 +5,14 @@ interface AppliedPromoCode { code: string; discount_value: number; description: 
 interface ElegantFloatingCartProps {
   cartCount: number; cartTotal: number; discountedTotal: number; currentDiscount: number; totalDiscountAmount: number;
   loyaltyDiscountPercent?: number; appliedPromoCode: AppliedPromoCode | null;
-  nextMilestone: { threshold: number; discount: number; remaining: number; progress: number; } | null;
+  nextMilestone: { threshold: number; discount: number; remaining: number; progress: number; 
+  currencySymbol?: string;} | null;
   hasDiscountMilestones: boolean; onOpenCart: () => void; swapped?: boolean;
 }
 
-const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent = 0, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false }: ElegantFloatingCartProps) => {
+const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent = 0, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false ,
+  currencySymbol = "₹"
+}: ElegantFloatingCartProps) => {
   if (cartCount === 0) return null;
   const bg = swapped ? '#8B7332' : '#FFFDF7';
   const fg = swapped ? '#FFFDF7' : '#8B7332';
@@ -22,7 +25,7 @@ const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDis
         {hasDiscountMilestones && nextMilestone && (
           <div className="p-2.5" style={{ backgroundColor: swapped ? 'rgba(139,115,50,0.95)' : 'rgba(255, 253, 247, 0.95)', border: `1px solid ${border}`, borderRadius: '4px', backdropFilter: 'blur(12px)' }}>
             <div className="flex items-center justify-between text-[10px] mb-1" style={{ color: fg, fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 600, letterSpacing: '0.05em' }}>
-              <span>Add ₹{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% off</span>
+              <span>Add {currencySymbol}{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% off</span>
               <span>{nextMilestone.progress.toFixed(0)}%</span>
             </div>
             <div className="h-1 rounded-full overflow-hidden" style={{ backgroundColor: swapped ? 'rgba(255,253,247,0.15)' : 'rgba(212, 175, 55, 0.15)' }}>
@@ -32,7 +35,7 @@ const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDis
         )}
         {(currentDiscount > 0 || appliedPromoCode || loyaltyDiscountPercent > 0) && (
           <div className="px-3 py-2 text-center" style={{ backgroundColor: swapped ? 'rgba(212,175,55,0.15)' : 'rgba(212, 175, 55, 0.08)', border: `1px solid ${border}`, borderRadius: '4px' }}>
-            <span className="text-[10px] tracking-[0.15em] uppercase" style={{ color: fg, fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 600 }}>Saving ₹{totalDiscountAmount.toFixed(0)}</span>
+            <span className="text-[10px] tracking-[0.15em] uppercase" style={{ color: fg, fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 600 }}>Saving {currencySymbol}{totalDiscountAmount.toFixed(0)}</span>
           </div>
         )}
         <button onClick={onOpenCart} className="w-full p-3.5 flex items-center justify-between transition-all active:scale-[0.99]" style={{ backgroundColor: accent, color: '#FFFFFF', borderRadius: '4px', boxShadow: '0 4px 20px rgba(212, 175, 55, 0.3)' }}>
@@ -47,11 +50,11 @@ const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDis
             <div className="text-right">
               {(currentDiscount > 0 || appliedPromoCode || loyaltyDiscountPercent > 0) ? (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs line-through opacity-50">₹{cartTotal}</span>
-                  <span className="text-sm font-semibold" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>₹{discountedTotal.toFixed(0)}</span>
+                  <span className="text-xs line-through opacity-50">{currencySymbol}{cartTotal}</span>
+                  <span className="text-sm font-semibold" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>{currencySymbol}{discountedTotal.toFixed(0)}</span>
                 </div>
               ) : (
-                <span className="text-sm font-semibold" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>₹{cartTotal}</span>
+                <span className="text-sm font-semibold" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>{currencySymbol}{cartTotal}</span>
               )}
             </div>
             <ChevronUp className="h-3.5 w-3.5 opacity-60" />

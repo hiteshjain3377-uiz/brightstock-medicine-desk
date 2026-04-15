@@ -19,7 +19,8 @@ interface CloudFloatingCartProps {
     discount: number;
     remaining: number;
     progress: number;
-  } | null;
+  
+  currencySymbol?: string;} | null;
   hasDiscountMilestones: boolean;
   onOpenCart: () => void;
   swapped?: boolean;
@@ -37,6 +38,7 @@ const CloudFloatingCart = ({
   hasDiscountMilestones,
   onOpenCart,
   swapped = false,
+  currencySymbol = "₹"
 }: CloudFloatingCartProps) => {
   if (cartCount === 0) return null;
 
@@ -50,7 +52,7 @@ const CloudFloatingCart = ({
         {hasDiscountMilestones && nextMilestone && (
           <div className="p-2.5" style={{ backgroundColor: `${yellow}40`, borderRadius: '14px', border: `1px solid ${yellow}60`, backdropFilter: 'blur(8px)' }}>
             <div className="flex items-center justify-between text-[10px] font-semibold mb-1" style={{ color: fg, fontFamily: "'Quicksand', sans-serif" }}>
-              <span>Add ₹{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% off</span>
+              <span>Add {currencySymbol}{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% off</span>
               <span>{nextMilestone.progress.toFixed(0)}%</span>
             </div>
             <div className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: '#FFFFFF' }}>
@@ -62,7 +64,7 @@ const CloudFloatingCart = ({
         {(currentDiscount > 0 || appliedPromoCode || loyaltyDiscountPercent > 0) && (
           <div className="px-3 py-2 text-center" style={{ backgroundColor: `${yellow}60`, borderRadius: '14px', backdropFilter: 'blur(8px)' }}>
             <span className="text-xs font-bold" style={{ color: fg, fontFamily: "'Quicksand', sans-serif" }}>
-              ☁️ Saving ₹{totalDiscountAmount.toFixed(0)}!
+              ☁️ Saving {currencySymbol}{totalDiscountAmount.toFixed(0)}!
             </span>
           </div>
         )}
@@ -95,11 +97,11 @@ const CloudFloatingCart = ({
             <div className="text-right">
               {(currentDiscount > 0 || appliedPromoCode || loyaltyDiscountPercent > 0) ? (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs line-through opacity-50">₹{cartTotal}</span>
-                  <span className="text-base font-bold" style={{ fontFamily: "'Quicksand', sans-serif" }}>₹{discountedTotal.toFixed(0)}</span>
+                  <span className="text-xs line-through opacity-50">{currencySymbol}{cartTotal}</span>
+                  <span className="text-base font-bold" style={{ fontFamily: "'Quicksand', sans-serif" }}>{currencySymbol}{discountedTotal.toFixed(0)}</span>
                 </div>
               ) : (
-                <span className="text-base font-bold" style={{ fontFamily: "'Quicksand', sans-serif" }}>₹{cartTotal}</span>
+                <span className="text-base font-bold" style={{ fontFamily: "'Quicksand', sans-serif" }}>{currencySymbol}{cartTotal}</span>
               )}
             </div>
             <ChevronUp className="h-4 w-4 opacity-60" />

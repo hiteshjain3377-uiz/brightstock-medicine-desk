@@ -31,9 +31,12 @@ interface ElegantMenuItemCardProps {
   onAddRecommended: (item: MenuItem) => void;
   index: number;
   swapped?: boolean;
-}
 
-const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false }: ElegantMenuItemCardProps) => {
+  currencySymbol?: string;}
+
+const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
+  currencySymbol = "₹"
+}: ElegantMenuItemCardProps) => {
   const bg = swapped ? '#8B7332' : '#FFFDF7';
   const cardBg = swapped ? 'rgba(255,253,247,0.1)' : '#FFFFFF';
   const fg = swapped ? '#FFFDF7' : '#2D2A24';
@@ -66,7 +69,7 @@ const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems,
             {modifiers.length > 0 && <p className="text-[9px] mt-1 ml-4 tracking-[0.1em] uppercase" style={{ color: accent }}>Customizable</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
-            <span className="text-sm font-normal tracking-wide" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: fgPrice }}>₹{item.price}</span>
+            <span className="text-sm font-normal tracking-wide" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: fgPrice }}>{currencySymbol}{item.price}</span>
             <button onClick={() => onAddToCart(item)} className="relative flex items-center justify-center w-8 h-8 transition-all duration-200 hover:scale-105" style={{ border: `1px solid ${accent}`, borderRadius: '50%', backgroundColor: totalQuantity > 0 ? 'rgba(212, 175, 55, 0.2)' : 'transparent', color: accent }}>
               <Plus className="h-3.5 w-3.5" />
               {totalQuantity > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center text-[9px] font-semibold rounded-full" style={{ backgroundColor: accent, color: '#FFFFFF' }}>{totalQuantity}</span>}

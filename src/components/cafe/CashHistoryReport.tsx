@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import * as XLSX from "xlsx";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface CashHistoryReportProps {
   storeId: string;
@@ -47,6 +48,8 @@ interface CashRecord {
 type DateRange = { from: Date; to: Date };
 
 export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const [records, setRecords] = useState<CashRecord[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -138,13 +141,13 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
 
     const exportData = records.map(record => ({
       "Date": format(new Date(record.date), 'dd/MM/yyyy'),
-      "Opening Balance (₹)": record.opening_balance.toFixed(2),
-      "Cash Sales (₹)": record.cash_sales.toFixed(2),
-      "UPI Sales (₹)": record.upi_sales.toFixed(2),
-      "Card Sales (₹)": record.card_sales.toFixed(2),
-      "Expected Cash (₹)": (record.opening_balance + record.cash_sales).toFixed(2),
-      "Actual Cash (₹)": record.actual_cash.toFixed(2),
-      "Difference (₹)": record.difference.toFixed(2),
+      "Opening Balance ({cs})": record.opening_balance.toFixed(2),
+      "Cash Sales ({cs})": record.cash_sales.toFixed(2),
+      "UPI Sales ({cs})": record.upi_sales.toFixed(2),
+      "Card Sales ({cs})": record.card_sales.toFixed(2),
+      "Expected Cash ({cs})": (record.opening_balance + record.cash_sales).toFixed(2),
+      "Actual Cash ({cs})": record.actual_cash.toFixed(2),
+      "Difference ({cs})": record.difference.toFixed(2),
       "Status": record.difference === 0 ? "Balanced" : record.difference > 0 ? "Surplus" : "Shortage",
       "Closed At": record.closed_at ? format(new Date(record.closed_at), 'dd/MM/yyyy hh:mm a') : "Not closed"
     }));
@@ -157,13 +160,13 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
 
     exportData.push({
       "Date": "TOTAL",
-      "Opening Balance (₹)": "-",
-      "Cash Sales (₹)": totalCashSales.toFixed(2),
-      "UPI Sales (₹)": totalUpiSales.toFixed(2),
-      "Card Sales (₹)": totalCardSales.toFixed(2),
-      "Expected Cash (₹)": "-",
-      "Actual Cash (₹)": "-",
-      "Difference (₹)": totalDifference.toFixed(2),
+      "Opening Balance ({cs})": "-",
+      "Cash Sales ({cs})": totalCashSales.toFixed(2),
+      "UPI Sales ({cs})": totalUpiSales.toFixed(2),
+      "Card Sales ({cs})": totalCardSales.toFixed(2),
+      "Expected Cash ({cs})": "-",
+      "Actual Cash ({cs})": "-",
+      "Difference ({cs})": totalDifference.toFixed(2),
       "Status": totalDifference === 0 ? "Balanced" : totalDifference > 0 ? "Surplus" : "Shortage",
       "Closed At": ""
     });
@@ -278,12 +281,12 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
           </div>
           <div className="p-3 bg-green-500/10 rounded-lg">
             <p className="text-xs text-muted-foreground">Total Cash Sales</p>
-            <p className="text-xl font-bold text-green-600">₹{totalCashSales.toLocaleString()}</p>
+            <p className="text-xl font-bold text-green-600">{cs}{totalCashSales.toLocaleString()}</p>
           </div>
           <div className={`p-3 rounded-lg ${totalDifference >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
             <p className="text-xs text-muted-foreground">Net Difference</p>
             <p className={`text-xl font-bold ${totalDifference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              {totalDifference >= 0 ? '+' : ''}₹{totalDifference.toFixed(2)}
+              {totalDifference >= 0 ? '+' : ''}{cs}{totalDifference.toFixed(2)}
             </p>
           </div>
           <div className="p-3 bg-muted rounded-lg">
@@ -343,22 +346,22 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
                         {(record as any).cashier_name || '-'}
                       </TableCell>
                       <TableCell className="text-right">
-                        ₹{record.opening_balance.toLocaleString()}
+                        {cs}{record.opening_balance.toLocaleString()}
                       </TableCell>
                       <TableCell className="text-right text-green-600">
-                        ₹{record.cash_sales.toLocaleString()}
+                        {cs}{record.cash_sales.toLocaleString()}
                       </TableCell>
                       <TableCell className="text-right font-medium">
-                        ₹{expectedCash.toLocaleString()}
+                        {cs}{expectedCash.toLocaleString()}
                       </TableCell>
                       <TableCell className="text-right">
-                        ₹{record.actual_cash.toLocaleString()}
+                        {cs}{record.actual_cash.toLocaleString()}
                       </TableCell>
                       <TableCell className={`text-right font-bold ${
                         record.difference === 0 ? 'text-green-600' :
                         record.difference > 0 ? 'text-yellow-600' : 'text-red-600'
                       }`}>
-                        {record.difference >= 0 ? '+' : ''}₹{record.difference.toFixed(2)}
+                        {record.difference >= 0 ? '+' : ''}{cs}{record.difference.toFixed(2)}
                       </TableCell>
                       <TableCell className="text-center">
                         {record.difference === 0 ? (

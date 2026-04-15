@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface Order {
   id: string;
@@ -47,6 +48,8 @@ const sendBrowserNotification = (title: string, body: string) => {
 };
 
 export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotificationProps) => {
+  const cs = useCurrency(storeId);
+
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [isVisible, setIsVisible] = useState(false);
   const processedIdsRef = useRef<Set<string>>(new Set());
@@ -93,7 +96,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotifica
     playSound(800, 1000);
     sendBrowserNotification(
       `🛒 New Order #${order.order_number}`,
-      `${order.order_type.replace("_", " ")} — ₹${order.total_amount.toLocaleString()}${order.customer_name ? ` from ${order.customer_name}` : ""}`
+      `${order.order_type.replace("_", " ")} — ${cs}${order.total_amount.toLocaleString()}${order.customer_name ? ` from ${order.customer_name}` : ""}`
     );
     setTimeout(() => {
       setNotifications(prev => prev.filter(n => !(n.type === "order" && n.data.id === order.id)));
@@ -191,7 +194,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotifica
                   <Clock className="w-3 h-3" />
                   {format(new Date(notif.data.created_at), "h:mm a")}
                 </div>
-                <span className="font-bold text-primary">₹{notif.data.total_amount.toLocaleString()}</span>
+                <span className="font-bold text-primary">{cs}{notif.data.total_amount.toLocaleString()}</span>
               </div>
               {notif.data.customer_name && (
                 <p className="text-xs text-muted-foreground mt-1 truncate">{notif.data.customer_name}</p>

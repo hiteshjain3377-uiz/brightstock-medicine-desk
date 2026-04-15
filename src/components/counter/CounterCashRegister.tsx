@@ -16,6 +16,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface CounterCashRegisterProps {
   storeId: string;
@@ -24,6 +25,8 @@ interface CounterCashRegisterProps {
 }
 
 export const CounterCashRegister = ({ storeId, counterName, storeName }: CounterCashRegisterProps) => {
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
 
@@ -162,22 +165,22 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card><CardContent className="pt-4 pb-3 text-center">
           <IndianRupee className="w-4 h-4 mx-auto text-muted-foreground" />
-          <p className="text-xl font-bold mt-1">₹{summary.totalSales.toLocaleString()}</p>
+          <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.totalOrders} orders</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <Wallet className="w-4 h-4 mx-auto text-green-600" />
-          <p className="text-xl font-bold mt-1 text-green-600">₹{summary.cashSales.toLocaleString()}</p>
+          <p className="text-xl font-bold mt-1 text-green-600">{cs}{summary.cashSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.cashOrderCount} cash</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <Smartphone className="w-4 h-4 mx-auto text-blue-600" />
-          <p className="text-xl font-bold mt-1 text-blue-600">₹{summary.upiSales.toLocaleString()}</p>
+          <p className="text-xl font-bold mt-1 text-blue-600">{cs}{summary.upiSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.upiOrderCount} UPI</p>
         </CardContent></Card>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <CreditCard className="w-4 h-4 mx-auto text-purple-600" />
-          <p className="text-xl font-bold mt-1 text-purple-600">₹{summary.cardSales.toLocaleString()}</p>
+          <p className="text-xl font-bold mt-1 text-purple-600">{cs}{summary.cardSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.cardOrderCount} card</p>
         </CardContent></Card>
       </div>
@@ -195,10 +198,10 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <Input type="number" placeholder="0" value={openingBalance} onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)} />
           </div>
           <div className="p-3 bg-muted rounded-lg space-y-2">
-            <div className="flex justify-between text-sm"><span>Opening Balance</span><span>₹{openingBalance.toFixed(2)}</span></div>
-            <div className="flex justify-between text-sm"><span>+ Cash Sales</span><span className="text-green-600">₹{summary.cashSales.toFixed(2)}</span></div>
+            <div className="flex justify-between text-sm"><span>Opening Balance</span><span>{cs}{openingBalance.toFixed(2)}</span></div>
+            <div className="flex justify-between text-sm"><span>+ Cash Sales</span><span className="text-green-600">{cs}{summary.cashSales.toFixed(2)}</span></div>
             <Separator />
-            <div className="flex justify-between font-bold"><span>Expected Cash</span><span>₹{expectedCash.toFixed(2)}</span></div>
+            <div className="flex justify-between font-bold"><span>Expected Cash</span><span>{cs}{expectedCash.toFixed(2)}</span></div>
           </div>
           <div className="grid gap-2">
             <Label>Actual Cash in Hand</Label>
@@ -209,7 +212,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
               <div className="flex justify-between items-center">
                 <span className="font-medium">Difference</span>
                 <span className={`text-xl font-bold ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {difference >= 0 ? '+' : ''}₹{difference.toFixed(2)}
+                  {difference >= 0 ? '+' : ''}{cs}{difference.toFixed(2)}
                 </span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
@@ -234,13 +237,13 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <AlertDialogDescription className="space-y-3">
               <p>Saving <strong>{counterName}</strong> for <strong>{format(new Date(), "dd MMMM yyyy")}</strong>.</p>
               <div className="bg-muted p-3 rounded-lg space-y-2 text-sm">
-                <div className="flex justify-between"><span>Opening:</span><span>₹{openingBalance.toLocaleString()}</span></div>
-                <div className="flex justify-between"><span>Cash Sales:</span><span className="text-green-600">₹{summary.cashSales.toLocaleString()}</span></div>
-                <div className="flex justify-between border-t pt-2"><span>Expected:</span><span className="font-bold">₹{expectedCash.toLocaleString()}</span></div>
-                <div className="flex justify-between"><span>Actual:</span><span>₹{parseFloat(actualCash || "0").toLocaleString()}</span></div>
+                <div className="flex justify-between"><span>Opening:</span><span>{cs}{openingBalance.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span>Cash Sales:</span><span className="text-green-600">{cs}{summary.cashSales.toLocaleString()}</span></div>
+                <div className="flex justify-between border-t pt-2"><span>Expected:</span><span className="font-bold">{cs}{expectedCash.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span>Actual:</span><span>{cs}{parseFloat(actualCash || "0").toLocaleString()}</span></div>
                 <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   <span>Difference:</span>
-                  <span className="font-bold">{difference >= 0 ? '+' : ''}₹{difference.toFixed(2)}</span>
+                  <span className="font-bold">{difference >= 0 ? '+' : ''}{cs}{difference.toFixed(2)}</span>
                 </div>
               </div>
               {difference !== 0 && (

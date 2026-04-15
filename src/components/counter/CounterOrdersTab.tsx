@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface Order {
   id: string;
@@ -46,6 +47,8 @@ interface CounterOrdersTabProps {
 type TabFilter = "all" | "pending" | "accepted" | "rejected" | "completed";
 
 export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -236,7 +239,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     <Clock className="w-3 h-3" />
                     {format(new Date(order.created_at), "h:mm a")}
                   </span>
-                  <span className="text-lg font-bold">₹{order.total_amount.toLocaleString()}</span>
+                  <span className="text-lg font-bold">{cs}{order.total_amount.toLocaleString()}</span>
                 </div>
 
                 {/* Actions */}
@@ -297,14 +300,14 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
               {orderItems.map(item => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span>{item.quantity}x {item.item_name}</span>
-                  <span>₹{item.total_price.toLocaleString()}</span>
+                  <span>{cs}{item.total_price.toLocaleString()}</span>
                 </div>
               ))}
             </div>
             <Separator />
             <div className="flex justify-between font-bold">
               <span>Total</span>
-              <span>₹{selectedOrder?.total_amount.toLocaleString()}</span>
+              <span>{cs}{selectedOrder?.total_amount.toLocaleString()}</span>
             </div>
           </div>
         </DialogContent>

@@ -22,6 +22,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface MenuItem {
   id: string;
@@ -56,6 +57,8 @@ export const ManualPlatformOrder = ({
   onOpenChange,
   onOrderCreated,
 }: ManualPlatformOrderProps) => {
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -412,7 +415,7 @@ export const ManualPlatformOrder = ({
                         <span className="truncate max-w-[120px]">{item.name}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span>₹{item.totalPrice}</span>
+                        <span>{cs}{item.totalPrice}</span>
                         <Button
                           type="button"
                           variant="ghost"
@@ -429,15 +432,15 @@ export const ManualPlatformOrder = ({
                 <div className="border-t pt-2 mt-2 space-y-1 text-sm">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>₹{subtotal}</span>
+                    <span>{cs}{subtotal}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
                     <span>GST ({gstPercentage}%)</span>
-                    <span>₹{taxAmount}</span>
+                    <span>{cs}{taxAmount}</span>
                   </div>
                   <div className="flex justify-between font-bold">
                     <span>Total</span>
-                    <span>₹{totalAmount}</span>
+                    <span>{cs}{totalAmount}</span>
                   </div>
                 </div>
               </div>
@@ -487,7 +490,7 @@ export const ManualPlatformOrder = ({
                       className="text-left p-2 rounded-lg border bg-card hover:border-primary/50 transition-colors relative"
                     >
                       <div className="font-medium text-sm truncate">{item.name}</div>
-                      <div className="text-primary font-bold text-sm">₹{item.price}</div>
+                      <div className="text-primary font-bold text-sm">{cs}{item.price}</div>
                       {inCart && (
                         <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
                           {inCart.quantity}
@@ -511,7 +514,7 @@ export const ManualPlatformOrder = ({
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isLoading || orderItems.length === 0}>
-            {isLoading ? "Creating..." : `Create Order (₹${totalAmount})`}
+            {isLoading ? "Creating..." : `Create Order (${cs}${totalAmount})`}
           </Button>
         </DialogFooter>
       </DialogContent>

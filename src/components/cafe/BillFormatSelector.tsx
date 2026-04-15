@@ -11,7 +11,8 @@ interface BillFormatSelectorProps {
   onOpenChange: (open: boolean) => void;
   onSelectFormat: (format: BillFormat) => void;
   defaultFormat?: BillFormat;
-}
+
+  currencySymbol?: string;}
 
 const formats: { value: BillFormat; label: string; desc: string; icon: React.ReactNode; badge?: string }[] = [
   { value: "thermal58", label: "Thermal 58mm", desc: "Compact receipt for small thermal printers", icon: <Receipt className="w-6 h-6" />, badge: "Default" },
@@ -20,7 +21,8 @@ const formats: { value: BillFormat; label: string; desc: string; icon: React.Rea
   { value: "a5", label: "A5 Half-page", desc: "Half-page bill for restaurants", icon: <FileText className="w-6 h-6" /> },
 ];
 
-export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, defaultFormat = "thermal58" }: BillFormatSelectorProps) => {
+export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, defaultFormat = "thermal58" , currencySymbol = "₹"
+}: BillFormatSelectorProps) => {
   const [selected, setSelected] = useState<BillFormat>(defaultFormat);
 
   return (
@@ -172,8 +174,8 @@ export const printInFormat = (format: BillFormat, data: PrintData) => {
                 <td style="padding:6px 4px;">${i + 1}</td>
                 <td style="padding:6px 4px;">${item.name}${item.variant ? ` (${item.variant})` : ""}</td>
                 <td style="padding:6px 4px;text-align:center;">${item.quantity}</td>
-                <td style="padding:6px 4px;text-align:right;">₹${item.unitPrice.toFixed(2)}</td>
-                <td style="padding:6px 4px;text-align:right;">₹${item.totalPrice.toFixed(2)}</td>
+                <td style="padding:6px 4px;text-align:right;">${currencySymbol}${item.unitPrice.toFixed(2)}</td>
+                <td style="padding:6px 4px;text-align:right;">${currencySymbol}${item.totalPrice.toFixed(2)}</td>
               </tr>
             `).join("")}
           </tbody>
@@ -181,14 +183,14 @@ export const printInFormat = (format: BillFormat, data: PrintData) => {
 
         <div style="display:flex;justify-content:flex-end;">
           <table style="font-size:12px;min-width:200px;">
-            <tr><td style="padding:3px 12px;">Subtotal</td><td style="text-align:right;padding:3px 0;">₹${receipt.subtotal.toFixed(2)}</td></tr>
-            ${receipt.gstAmount > 0 ? `<tr><td style="padding:3px 12px;">GST (${receipt.gstPercent}%)</td><td style="text-align:right;padding:3px 0;">₹${receipt.gstAmount.toFixed(2)}</td></tr>` : ""}
-            ${receipt.packingCharge > 0 ? `<tr><td style="padding:3px 12px;">Packing</td><td style="text-align:right;padding:3px 0;">₹${receipt.packingCharge.toFixed(2)}</td></tr>` : ""}
-            ${receipt.milestoneDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Discount</td><td style="text-align:right;padding:3px 0;">-₹${receipt.milestoneDiscount.toFixed(2)}</td></tr>` : ""}
-            ${receipt.promoDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}</td><td style="text-align:right;padding:3px 0;">-₹${receipt.promoDiscount.toFixed(2)}</td></tr>` : ""}
+            <tr><td style="padding:3px 12px;">Subtotal</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${receipt.subtotal.toFixed(2)}</td></tr>
+            ${receipt.gstAmount > 0 ? `<tr><td style="padding:3px 12px;">GST (${receipt.gstPercent}%)</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${receipt.gstAmount.toFixed(2)}</td></tr>` : ""}
+            ${receipt.packingCharge > 0 ? `<tr><td style="padding:3px 12px;">Packing</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${receipt.packingCharge.toFixed(2)}</td></tr>` : ""}
+            ${receipt.milestoneDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Discount</td><td style="text-align:right;padding:3px 0;">-${currencySymbol}${receipt.milestoneDiscount.toFixed(2)}</td></tr>` : ""}
+            ${receipt.promoDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}</td><td style="text-align:right;padding:3px 0;">-${currencySymbol}${receipt.promoDiscount.toFixed(2)}</td></tr>` : ""}
             <tr style="border-top:2px solid #000;font-weight:bold;font-size:14px;">
               <td style="padding:6px 12px;">TOTAL</td>
-              <td style="text-align:right;padding:6px 0;">₹${receipt.total.toFixed(2)}</td>
+              <td style="text-align:right;padding:6px 0;">${currencySymbol}${receipt.total.toFixed(2)}</td>
             </tr>
           </table>
         </div>
@@ -201,7 +203,7 @@ export const printInFormat = (format: BillFormat, data: PrintData) => {
         ${splitInfo ? `
           <div style="margin-top:20px;border-top:1px dashed #000;padding-top:10px;">
             <h3 style="text-align:center;font-size:13px;margin-bottom:8px;">Split Bill Summary</h3>
-            ${splitInfo.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span>${s.label}</span><strong>₹${s.amount.toFixed(2)}</strong></div>`).join("")}
+            ${splitInfo.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span>${s.label}</span><strong>${currencySymbol}${s.amount.toFixed(2)}</strong></div>`).join("")}
           </div>
         ` : ""}
 
@@ -243,19 +245,19 @@ export const printInFormat = (format: BillFormat, data: PrintData) => {
             <div style="display:flex;margin-bottom:2px;">
               <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}${item.variant ? ` (${item.variant})` : ""}</span>
               <span style="width:20px;text-align:center;">${item.quantity}</span>
-              <span style="width:${itemWidth};text-align:right;">₹${item.totalPrice.toFixed(0)}</span>
+              <span style="width:${itemWidth};text-align:right;">${currencySymbol}${item.totalPrice.toFixed(0)}</span>
             </div>
           `).join("")}
         </div>
 
         <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
-          <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>₹${receipt.subtotal.toFixed(2)}</span></div>
-          ${receipt.gstAmount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>GST (${receipt.gstPercent}%):</span><span>₹${receipt.gstAmount.toFixed(2)}</span></div>` : ""}
-          ${receipt.packingCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Packing:</span><span>₹${receipt.packingCharge.toFixed(2)}</span></div>` : ""}
-          ${receipt.milestoneDiscount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Discount:</span><span>-₹${receipt.milestoneDiscount.toFixed(2)}</span></div>` : ""}
-          ${receipt.promoDiscount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}:</span><span>-₹${receipt.promoDiscount.toFixed(2)}</span></div>` : ""}
+          <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>${currencySymbol}${receipt.subtotal.toFixed(2)}</span></div>
+          ${receipt.gstAmount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>GST (${receipt.gstPercent}%):</span><span>${currencySymbol}${receipt.gstAmount.toFixed(2)}</span></div>` : ""}
+          ${receipt.packingCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Packing:</span><span>${currencySymbol}${receipt.packingCharge.toFixed(2)}</span></div>` : ""}
+          ${receipt.milestoneDiscount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Discount:</span><span>-${currencySymbol}${receipt.milestoneDiscount.toFixed(2)}</span></div>` : ""}
+          ${receipt.promoDiscount > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}:</span><span>-${currencySymbol}${receipt.promoDiscount.toFixed(2)}</span></div>` : ""}
           <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:11px;border-top:1px solid #000;padding-top:2px;margin-top:2px;">
-            <span>TOTAL:</span><span>₹${receipt.total.toFixed(2)}</span>
+            <span>TOTAL:</span><span>${currencySymbol}${receipt.total.toFixed(2)}</span>
           </div>
         </div>
 
@@ -263,7 +265,7 @@ export const printInFormat = (format: BillFormat, data: PrintData) => {
 
         ${upiQrUrl ? `
           <div style="text-align:center;border-top:1px dashed #000;padding-top:4px;margin-bottom:4px;">
-            <div style="font-size:8px;margin-bottom:2px;">Scan to Pay ₹${receipt.total.toFixed(2)}</div>
+            <div style="font-size:8px;margin-bottom:2px;">Scan to Pay ${currencySymbol}${receipt.total.toFixed(2)}</div>
             <img src="${upiQrUrl}" style="width:80px;height:80px;margin:0 auto;display:block;" />
           </div>
         ` : ""}
@@ -271,7 +273,7 @@ export const printInFormat = (format: BillFormat, data: PrintData) => {
         ${splitInfo ? `
           <div style="border-top:1px dashed #000;padding-top:4px;margin-bottom:4px;font-size:9px;">
             <div style="text-align:center;font-weight:bold;margin-bottom:3px;">SPLIT BILL</div>
-            ${splitInfo.map(s => `<div style="display:flex;justify-content:space-between;"><span>${s.label}</span><strong>₹${s.amount.toFixed(2)}</strong></div>`).join("")}
+            ${splitInfo.map(s => `<div style="display:flex;justify-content:space-between;"><span>${s.label}</span><strong>${currencySymbol}${s.amount.toFixed(2)}</strong></div>`).join("")}
           </div>
         ` : ""}
 

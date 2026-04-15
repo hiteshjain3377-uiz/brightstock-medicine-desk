@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface Customer {
   name: string;
@@ -27,6 +28,8 @@ interface CustomerManagementProps {
 }
 
 export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
+  const cs = useCurrency(storeId);
+
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -136,7 +139,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 <IndianRupee className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold">₹{totalRevenue.toLocaleString()}</p>
+                <p className="text-2xl font-bold">{cs}{totalRevenue.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Total Revenue</p>
               </div>
             </div>
@@ -189,7 +192,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>
-                    <TableCell className="text-right font-medium">₹{customer.total_spent.toLocaleString()}</TableCell>
+                    <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>
                     <TableCell className="text-center">
                       {customer.total_orders > 1 ? (
                         <Badge className="bg-primary/10 text-primary border-0">Repeat</Badge>

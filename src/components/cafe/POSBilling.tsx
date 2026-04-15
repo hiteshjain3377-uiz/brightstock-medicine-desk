@@ -26,6 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface Category {
   id: string;
@@ -113,6 +114,8 @@ interface POSBillingProps {
 }
 
 export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -427,7 +430,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     if (foundPromo.min_order_value && getSubtotal() < foundPromo.min_order_value) {
       toast({ 
-        title: `Minimum order ₹${foundPromo.min_order_value} required`, 
+        title: `Minimum order ${cs}${foundPromo.min_order_value} required`, 
         variant: "destructive" 
       });
       return;
@@ -534,7 +537,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     toast({ 
       title: "Order placed successfully!", 
-      description: `Order #${orderNumber} - ₹${getTotal().toFixed(2)}` 
+      description: `Order #${orderNumber} - ${cs}${getTotal().toFixed(2)}` 
     });
     
     // Show receipt dialog
@@ -645,7 +648,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       {item.is_vegetarian && <Leaf className="w-3 h-3 text-green-500" />}
                       {item.is_bestseller && <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />}
                     </div>
-                    <span className="font-bold text-primary text-sm sm:text-base">₹{item.price}</span>
+                    <span className="font-bold text-primary text-sm sm:text-base">{cs}{item.price}</span>
                   </div>
                   <h4 className="font-medium text-xs sm:text-sm mb-1 line-clamp-2">{item.name}</h4>
                   {item.description && (
@@ -665,7 +668,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                             addToCart(item, v);
                           }}
                         >
-                          {v.name} ₹{v.price}
+                          {v.name} {cs}{v.price}
                         </Button>
                       ))}
                     </div>
@@ -764,7 +767,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         <Plus className="w-3 h-3" />
                       </Button>
                     </div>
-                    <span className="font-bold">₹{item.totalPrice.toFixed(2)}</span>
+                    <span className="font-bold">{cs}{item.totalPrice.toFixed(2)}</span>
                   </div>
                 </div>
               ))}
@@ -779,7 +782,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {discountMilestones.length > 0 && getNextMilestone() && (
               <div className="bg-primary/10 rounded-lg p-3">
                 <div className="flex justify-between text-sm mb-1">
-                  <span>Add ₹{(getNextMilestone()!.threshold - getSubtotal()).toFixed(0)} more for {getNextMilestone()!.discount_percentage}% off</span>
+                  <span>Add {cs}{(getNextMilestone()!.threshold - getSubtotal()).toFixed(0)} more for {getNextMilestone()!.discount_percentage}% off</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
                   <div 
@@ -828,41 +831,41 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>₹{getSubtotal().toFixed(2)}</span>
+                <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
               {storeSettings?.gst_percentage ? (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">GST ({storeSettings.gst_percentage}%)</span>
-                  <span>₹{getGSTAmount().toFixed(2)}</span>
+                  <span>{cs}{getGSTAmount().toFixed(2)}</span>
                 </div>
               ) : null}
               {getPackingCharge() > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Packing Charge</span>
-                  <span>₹{getPackingCharge().toFixed(2)}</span>
+                  <span>{cs}{getPackingCharge().toFixed(2)}</span>
                 </div>
               )}
               {getMilestoneDiscountAmount() > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Milestone Discount ({getMilestoneDiscount()}%)</span>
-                  <span>-₹{getMilestoneDiscountAmount().toFixed(2)}</span>
+                  <span>-{cs}{getMilestoneDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
               {getLoyaltyDiscountAmount() > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Loyalty Discount ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
-                  <span>-₹{getLoyaltyDiscountAmount().toFixed(2)}</span>
+                  <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
               {getPromoDiscountAmount() > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Promo Discount ({appliedPromo?.discount_value}%)</span>
-                  <span>-₹{getPromoDiscountAmount().toFixed(2)}</span>
+                  <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-lg pt-2 border-t">
                 <span>Total</span>
-                <span className="text-primary">₹{getTotal().toFixed(2)}</span>
+                <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
               </div>
             </div>
             
@@ -957,48 +960,48 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <div className="bg-muted rounded-lg p-3 space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Items ({cart.length})</span>
-                <span>₹{getSubtotal().toFixed(2)}</span>
+                <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
               {storeSettings?.gst_percentage ? (
                 <div className="flex justify-between text-sm">
                   <span>GST ({storeSettings.gst_percentage}%)</span>
-                  <span>₹{getGSTAmount().toFixed(2)}</span>
+                  <span>{cs}{getGSTAmount().toFixed(2)}</span>
                 </div>
               ) : null}
               {getPackingCharge() > 0 && (
                 <div className="flex justify-between text-sm">
                   <span>Packing Charge</span>
-                  <span>₹{getPackingCharge().toFixed(2)}</span>
+                  <span>{cs}{getPackingCharge().toFixed(2)}</span>
                 </div>
               )}
               {getMilestoneDiscountAmount() > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Milestone Discount ({getMilestoneDiscount()}%)</span>
-                  <span>-₹{getMilestoneDiscountAmount().toFixed(2)}</span>
+                  <span>-{cs}{getMilestoneDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
               {getLoyaltyDiscountAmount() > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Loyalty ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
-                  <span>-₹{getLoyaltyDiscountAmount().toFixed(2)}</span>
+                  <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
               {getPromoDiscountAmount() > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Promo ({appliedPromo?.code})</span>
-                  <span>-₹{getPromoDiscountAmount().toFixed(2)}</span>
+                  <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold pt-2 border-t">
                 <span>Total</span>
-                <span>₹{getTotal().toFixed(2)}</span>
+                <span>{cs}{getTotal().toFixed(2)}</span>
               </div>
             </div>
 
             {/* UPI QR Code with exact amount */}
             {storeSettings?.upi_id && paymentMethod === "upi" && (
               <div className="bg-white p-4 rounded-lg text-center border">
-                <p className="text-sm font-medium mb-2">Scan to pay ₹{getTotal().toFixed(2)}</p>
+                <p className="text-sm font-medium mb-2">Scan to pay {cs}{getTotal().toFixed(2)}</p>
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${getTotal().toFixed(2)}&cu=INR`}
                   alt="UPI QR Code"
@@ -1015,7 +1018,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               onClick={handleCheckout}
               disabled={isProcessing}
             >
-              {isProcessing ? "Processing..." : `Pay ₹${getTotal().toFixed(2)}`}
+              {isProcessing ? "Processing..." : `Pay ${cs}${getTotal().toFixed(2)}`}
             </Button>
           </div>
         </DialogContent>

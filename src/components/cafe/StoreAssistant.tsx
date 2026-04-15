@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useCurrency } from "@/hooks/useCurrency";
 
 type Msg = { role: "user" | "assistant"; content: string; followUps?: string[] };
 
@@ -564,8 +565,8 @@ const DATA_QUERIES: DataQuery[] = [
 
       return `📊 **Today's Orders Summary**\n\n` +
         `🧾 Total Orders: **${orders.length}**\n` +
-        `💰 Total Revenue: **₹${total.toLocaleString("en-IN")}**\n` +
-        `📦 Avg Order Value: **₹${Math.round(total / orders.length).toLocaleString("en-IN")}**\n\n` +
+        `💰 Total Revenue: **${cs}${total.toLocaleString("en-IN")}**\n` +
+        `📦 Avg Order Value: **${cs}${Math.round(total / orders.length).toLocaleString("en-IN")}**\n\n` +
         `**By Status:**\n` +
         `• ⏳ Pending: ${pending}\n` +
         `• 🍳 Preparing: ${preparing}\n` +
@@ -615,7 +616,7 @@ const DATA_QUERIES: DataQuery[] = [
       let result = `🏆 **Top Selling Items (Last 30 Days)**\n\n`;
       sorted.forEach(([name, data], i) => {
         const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`;
-        result += `${medal} **${name}** — ${data.qty} sold (₹${data.revenue.toLocaleString("en-IN")})\n`;
+        result += `${medal} **${name}** — ${data.qty} sold (${cs}${data.revenue.toLocaleString("en-IN")})\n`;
       });
 
       return result;
@@ -641,12 +642,12 @@ const DATA_QUERIES: DataQuery[] = [
       let result = `👥 **Customer Summary**\n\n` +
         `• Total Customers: **${customers.length}**\n` +
         `• VIP Customers: **${vipCount}**\n` +
-        `• Total Revenue from Customers: **₹${totalSpent.toLocaleString("en-IN")}**\n` +
+        `• Total Revenue from Customers: **${cs}${totalSpent.toLocaleString("en-IN")}**\n` +
         `• Total Orders: **${totalOrders}**\n\n` +
         `🌟 **Top 5 Customers by Spending:**\n`;
 
       top5.forEach((c, i) => {
-        result += `${i + 1}. **${c.name}** — ₹${Number(c.total_spent || 0).toLocaleString("en-IN")} (${c.total_orders || 0} orders)${c.is_vip ? " ⭐ VIP" : ""}\n`;
+        result += `${i + 1}. **${c.name}** — ${cs}${Number(c.total_spent || 0).toLocaleString("en-IN")} (${c.total_orders || 0} orders)${c.is_vip ? " ⭐ VIP" : ""}\n`;
       });
 
       return result;
@@ -656,6 +657,8 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["table status", "table occupied", "available table", "table overview", "how many table"],
     fetch: async (storeId: string) => {
       const today = new Date().toISOString().split("T")[0];
+  const cs = useCurrency(storeId);
+
       const [{ data: tables, error: tablesError }, { data: reservations, error: reservationsError }] = await Promise.all([
         supabase
           .from("cafe_tables")
@@ -739,7 +742,7 @@ const DATA_QUERIES: DataQuery[] = [
         `• 🔴 Unavailable: **${unavailable.length}**\n` +
         `• 🥬 Vegetarian: **${veg.length}**\n` +
         `• 🔥 Bestsellers: **${bestsellers.length}**\n` +
-        `• 💰 Avg Price: **₹${Math.round(avgPrice)}**\n\n` +
+        `• 💰 Avg Price: **${cs}${Math.round(avgPrice)}**\n\n` +
         `**Categories:**\n`;
 
       for (const cat of categories) {
@@ -770,12 +773,12 @@ const DATA_QUERIES: DataQuery[] = [
       }
 
       let result = `💸 **Today's Expenses**\n\n` +
-        `• Total: **₹${total.toLocaleString("en-IN")}**\n` +
+        `• Total: **${cs}${total.toLocaleString("en-IN")}**\n` +
         `• Entries: **${expenses.length}**\n\n` +
         `**By Category:**\n`;
 
       Object.entries(byCategory).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
-        result += `• ${cat}: ₹${amt.toLocaleString("en-IN")}\n`;
+        result += `• ${cat}: ${cs}${amt.toLocaleString("en-IN")}\n`;
       });
 
       return result;
@@ -801,7 +804,7 @@ const DATA_QUERIES: DataQuery[] = [
         const time = new Date(o.created_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
         const type = o.order_type === "dine_in" ? "🪑" : o.order_type === "takeaway" ? "🛍️" : "🚗";
         const status = o.status === "pending" ? "⏳" : "🍳";
-        result += `${status} **#${o.order_number}** ${type} — ₹${Number(o.total_amount).toLocaleString("en-IN")}${o.customer_name ? ` (${o.customer_name})` : ""} — ${time}\n`;
+        result += `${status} **#${o.order_number}** ${type} — ${cs}${Number(o.total_amount).toLocaleString("en-IN")}${o.customer_name ? ` (${o.customer_name})` : ""} — ${time}\n`;
       });
 
       return result;
@@ -823,12 +826,12 @@ const DATA_QUERIES: DataQuery[] = [
       let result = `💰 **Cash Register — Today**\n\n`;
       registers.forEach((r) => {
         result += `**${r.counter_name}**${r.cashier_name ? ` (${r.cashier_name})` : ""}\n` +
-          `• Opening: ₹${Number(r.opening_balance).toLocaleString("en-IN")}\n` +
-          `• Cash Sales: ₹${Number(r.cash_sales || 0).toLocaleString("en-IN")}\n` +
-          `• UPI Sales: ₹${Number(r.upi_sales || 0).toLocaleString("en-IN")}\n` +
-          `• Card Sales: ₹${Number(r.card_sales || 0).toLocaleString("en-IN")}\n` +
-          `• Cash In: ₹${Number(r.cash_in || 0).toLocaleString("en-IN")} | Cash Out: ₹${Number(r.cash_out || 0).toLocaleString("en-IN")}\n` +
-          (r.closed_at ? `• ✅ Closed | Actual Cash: ₹${Number(r.actual_cash || 0).toLocaleString("en-IN")}${r.difference ? ` | Diff: ₹${Number(r.difference).toLocaleString("en-IN")}` : ""}\n` : `• 🟢 **Open**\n`) +
+          `• Opening: ${cs}${Number(r.opening_balance).toLocaleString("en-IN")}\n` +
+          `• Cash Sales: ${cs}${Number(r.cash_sales || 0).toLocaleString("en-IN")}\n` +
+          `• UPI Sales: ${cs}${Number(r.upi_sales || 0).toLocaleString("en-IN")}\n` +
+          `• Card Sales: ${cs}${Number(r.card_sales || 0).toLocaleString("en-IN")}\n` +
+          `• Cash In: ${cs}${Number(r.cash_in || 0).toLocaleString("en-IN")} | Cash Out: ${cs}${Number(r.cash_out || 0).toLocaleString("en-IN")}\n` +
+          (r.closed_at ? `• ✅ Closed | Actual Cash: ${cs}${Number(r.actual_cash || 0).toLocaleString("en-IN")}${r.difference ? ` | Diff: ${cs}${Number(r.difference).toLocaleString("en-IN")}` : ""}\n` : `• 🟢 **Open**\n`) +
           `\n`;
       });
 
@@ -888,14 +891,14 @@ const DATA_QUERIES: DataQuery[] = [
 
       let result = `📅 **This Week's Summary**\n\n` +
         `• Total Orders: **${orders.length}**\n` +
-        `• Total Revenue: **₹${total.toLocaleString("en-IN")}**\n` +
+        `• Total Revenue: **${cs}${total.toLocaleString("en-IN")}**\n` +
         `• Completed: **${completed}**\n` +
-        `• Avg Order: **₹${Math.round(total / orders.length).toLocaleString("en-IN")}**\n\n` +
+        `• Avg Order: **${cs}${Math.round(total / orders.length).toLocaleString("en-IN")}**\n\n` +
         `**Day-wise Breakdown:**\n`;
 
       for (const day of dayNames) {
         if (dayMap[day]) {
-          result += `• ${day}: ${dayMap[day].count} orders — ₹${dayMap[day].revenue.toLocaleString("en-IN")}\n`;
+          result += `• ${day}: ${dayMap[day].count} orders — ${cs}${dayMap[day].revenue.toLocaleString("en-IN")}\n`;
         }
       }
       return result;
@@ -924,9 +927,9 @@ const DATA_QUERIES: DataQuery[] = [
 
       return `📅 **${monthName} Summary**\n\n` +
         `• Total Orders: **${orders.length}**\n` +
-        `• Total Revenue: **₹${total.toLocaleString("en-IN")}**\n` +
+        `• Total Revenue: **${cs}${total.toLocaleString("en-IN")}**\n` +
         `• Completed: **${completed}**\n` +
-        `• Avg Order: **₹${Math.round(total / orders.length).toLocaleString("en-IN")}**`;
+        `• Avg Order: **${cs}${Math.round(total / orders.length).toLocaleString("en-IN")}**`;
     },
   },
   {
@@ -947,7 +950,7 @@ const DATA_QUERIES: DataQuery[] = [
         const time = new Date(o.created_at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
         const type = o.order_type === "dine_in" ? "🪑" : o.order_type === "takeaway" ? "🛍️" : "🚗";
         const statusIcon = o.status === "completed" ? "✅" : o.status === "pending" ? "⏳" : o.status === "preparing" ? "🍳" : o.status === "cancelled" ? "❌" : "📦";
-        result += `${statusIcon} **#${o.order_number}** ${type} — ₹${Number(o.total_amount).toLocaleString("en-IN")}${o.customer_name ? ` (${o.customer_name})` : ""}\n   ${o.payment_method || "N/A"} • ${time}\n\n`;
+        result += `${statusIcon} **#${o.order_number}** ${type} — ${cs}${Number(o.total_amount).toLocaleString("en-IN")}${o.customer_name ? ` (${o.customer_name})` : ""}\n   ${o.payment_method || "N/A"} • ${time}\n\n`;
       });
       return result;
     },
@@ -976,13 +979,13 @@ const DATA_QUERIES: DataQuery[] = [
 
       const grandTotal = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
       let result = `💳 **Today's Payment Breakdown**\n\n` +
-        `Total: **₹${grandTotal.toLocaleString("en-IN")}** from **${orders.length}** orders\n\n`;
+        `Total: **${cs}${grandTotal.toLocaleString("en-IN")}** from **${orders.length}** orders\n\n`;
 
       const icons: Record<string, string> = { cash: "💵", upi: "📱", card: "💳", online: "🌐" };
       Object.entries(byMethod).sort((a, b) => b[1].total - a[1].total).forEach(([method, data]) => {
         const icon = icons[method.toLowerCase()] || "💰";
         const pct = Math.round((data.total / grandTotal) * 100);
-        result += `${icon} **${method}**: ₹${data.total.toLocaleString("en-IN")} (${data.count} orders, ${pct}%)\n`;
+        result += `${icon} **${method}**: ${cs}${data.total.toLocaleString("en-IN")} (${data.count} orders, ${pct}%)\n`;
       });
       return result;
     },
@@ -1035,11 +1038,11 @@ const DATA_QUERIES: DataQuery[] = [
 
       let result = `🎟️ **Active Promo Codes (${promos.length})**\n\n`;
       promos.forEach((p) => {
-        const discount = p.discount_type === "percentage" ? `${p.discount_value}% off` : `₹${p.discount_value} off`;
+        const discount = p.discount_type === "percentage" ? `${p.discount_value}% off` : `${cs}${p.discount_value} off`;
         const expiry = p.valid_until ? new Date(p.valid_until).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "No expiry";
         result += `🏷️ **${p.code}** — ${discount}\n` +
           `   ${p.description || ""}\n` +
-          `   Min order: ₹${p.min_order_value || 0}${p.max_discount ? ` | Max off: ₹${p.max_discount}` : ""}\n` +
+          `   Min order: ${cs}${p.min_order_value || 0}${p.max_discount ? ` | Max off: ${cs}${p.max_discount}` : ""}\n` +
           `   Used: ${p.used_count || 0}${p.usage_limit ? `/${p.usage_limit}` : ""} | Expires: ${expiry}\n\n`;
       });
       return result;
@@ -1105,7 +1108,7 @@ const DATA_QUERIES: DataQuery[] = [
       let result = `📋 **Your Subscription Status**\n\n` +
         `• Plan: **${tierName}**\n` +
         `• Duration: **${sub.plan_type.replace("starter_", "").replace("pro_", "")} months**\n` +
-        `• Amount Paid: **${Number(sub.amount) === 0 ? "FREE (Trial)" : `₹${Number(sub.amount).toLocaleString("en-IN")}`}**\n` +
+        `• Amount Paid: **${Number(sub.amount) === 0 ? "FREE (Trial)" : `${cs}${Number(sub.amount).toLocaleString("en-IN")}`}**\n` +
         `• Payment: **${sub.payment_status}**\n` +
         `• Start: ${new Date(sub.start_date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}\n`;
 
@@ -1129,14 +1132,14 @@ const DATA_QUERIES: DataQuery[] = [
         if (starterPlans.length > 0) {
           result += `**🟢 Starter:**\n`;
           starterPlans.forEach(p => {
-            result += `• ${p.duration_months} months — ₹${p.price.toLocaleString("en-IN")} (₹${Math.round(p.price / p.duration_months)}/mo)\n`;
+            result += `• ${p.duration_months} months — ${cs}${p.price.toLocaleString("en-IN")} (${cs}${Math.round(p.price / p.duration_months)}/mo)\n`;
           });
         }
         if (proPlans.length > 0) {
           result += `\n**🟣 Pro:**\n`;
           proPlans.forEach(p => {
             const tag = p.plan_key === "pro_12" ? " ⭐ Best Value" : "";
-            result += `• ${p.duration_months} months — ₹${p.price.toLocaleString("en-IN")} (₹${Math.round(p.price / p.duration_months)}/mo)${tag}\n`;
+            result += `• ${p.duration_months} months — ${cs}${p.price.toLocaleString("en-IN")} (${cs}${Math.round(p.price / p.duration_months)}/mo)${tag}\n`;
           });
         }
       }
@@ -1163,9 +1166,9 @@ const DATA_QUERIES: DataQuery[] = [
 
       let result = `🍱 **Active Combos (${combos.length})**\n\n`;
       combos.forEach((c) => {
-        const savings = c.original_price ? ` (Save ₹${Number(c.original_price) - Number(c.price)})` : "";
+        const savings = c.original_price ? ` (Save ${cs}${Number(c.original_price) - Number(c.price)})` : "";
         const expiry = c.valid_until ? ` | Until: ${new Date(c.valid_until).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}` : "";
-        result += `🎯 **${c.name}** — ₹${Number(c.price).toLocaleString("en-IN")}${savings}${expiry}\n` +
+        result += `🎯 **${c.name}** — ${cs}${Number(c.price).toLocaleString("en-IN")}${savings}${expiry}\n` +
           (c.description ? `   ${c.description}\n` : "") + `\n`;
       });
       return result;

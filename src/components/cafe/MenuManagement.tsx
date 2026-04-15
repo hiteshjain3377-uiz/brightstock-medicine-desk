@@ -31,6 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import * as XLSX from "xlsx";
 import PairingAutocomplete from "@/components/cafe/PairingAutocomplete";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface Category {
   id: string;
@@ -78,6 +79,8 @@ interface MenuManagementProps {
 }
 
 export const MenuManagement = ({ storeId }: MenuManagementProps) => {
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -990,7 +993,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
 
                               {/* Price */}
                               <div className="text-right shrink-0">
-                                <span className="font-bold text-base md:text-lg text-primary">₹{item.price}</span>
+                                <span className="font-bold text-base md:text-lg text-primary">{cs}{item.price}</span>
                               </div>
                             </div>
                           ))}
@@ -1042,7 +1045,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                               {cat?.name || "—"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="font-bold text-primary">₹{item.price}</TableCell>
+                          <TableCell className="font-bold text-primary">{cs}{item.price}</TableCell>
                           <TableCell>
                             {item.is_vegetarian && (
                               <div className="w-4 h-4 rounded-full border-2 border-green-500 flex items-center justify-center">
@@ -1248,7 +1251,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
               />
             </div>
             <div>
-              <Label>Price (₹) *</Label>
+              <Label>Price ({cs}) *</Label>
               <Input 
                 type="number"
                 value={newItem.price}
@@ -1293,7 +1296,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                     <div key={index} className="flex items-center justify-between p-2 bg-muted rounded text-sm">
                       <span className="truncate">{mod.name}</span>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-medium">+₹{mod.price || 0}</span>
+                        <span className="font-medium">+{cs}{mod.price || 0}</span>
                         <Button 
                           variant="ghost" 
                           size="icon" 
@@ -1317,7 +1320,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                   className="flex-1 h-9 text-sm"
                 />
                 <Input 
-                  placeholder="₹"
+                  placeholder={cs}
                   type="number"
                   value={tempModifier.price}
                   onChange={e => setTempModifier({ ...tempModifier, price: e.target.value })}
@@ -1357,7 +1360,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                 />
               </div>
               <div>
-                <Label>Price (₹)</Label>
+                <Label>Price ({cs})</Label>
                 <Input 
                   type="number"
                   value={editingItem.price}
@@ -1432,7 +1435,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                     <div key={v.id} className="flex items-center justify-between p-2 bg-muted rounded text-sm">
                       <span className="truncate">{v.name}</span>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-medium">₹{v.price}</span>
+                        <span className="font-medium">{cs}{v.price}</span>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteVariant(v.id)}>
                           <Trash2 className="w-3.5 h-3.5 text-destructive" />
                         </Button>
@@ -1473,7 +1476,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                         <Badge variant="outline" className="text-[10px] shrink-0">{m.modifier_type}</Badge>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-medium">+₹{m.price}</span>
+                        <span className="font-medium">+{cs}{m.price}</span>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteModifier(m.id)}>
                           <Trash2 className="w-3.5 h-3.5 text-destructive" />
                         </Button>

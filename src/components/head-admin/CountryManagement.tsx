@@ -1,0 +1,294 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, Pencil, Trash2, Globe, Loader2 } from "lucide-react";
+
+interface Country {
+  id: string;
+  country_name: string;
+  country_code: string;
+  currency_name: string;
+  currency_code: string;
+  currency_symbol: string;
+  price_step_up_percentage: number;
+  price_step_down_percentage: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+interface FormData {
+  country_name: string;
+  country_code: string;
+  currency_name: string;
+  currency_code: string;
+  currency_symbol: string;
+  adjustment_type: "none" | "step_up" | "step_down";
+  adjustment_percentage: number;
+  is_active: boolean;
+}
+
+const emptyForm: FormData = {
+  country_name: "",
+  country_code: "",
+  currency_name: "",
+  currency_code: "",
+  currency_symbol: "",
+  adjustment_type: "none",
+  adjustment_percentage: 0,
+  is_active: true,
+};
+
+const CountryManagement = () => {
+  const { toast } = useToast();
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<FormData>(emptyForm);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetchCountries();
+  }, []);
+
+  const fetchCountries = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("supported_countries")
+      .select("*")
+      .order("country_name");
+    if (!error && data) setCountries(data as any);
+    setLoading(false);
+  };
+
+  const openAdd = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (c: Country) => {
+    setEditingId(c.id);
+    const adjType = c.price_step_up_percentage > 0 ? "step_up" : c.price_step_down_percentage > 0 ? "step_down" : "none";
+    const adjPct = c.price_step_up_percentage > 0 ? c.price_step_up_percentage : c.price_step_down_percentage > 0 ? c.price_step_down_percentage : 0;
+    setForm({
+      country_name: c.country_name,
+      country_code: c.country_code,
+      currency_name: c.currency_name,
+      currency_code: c.currency_code,
+      currency_symbol: c.currency_symbol,
+      adjustment_type: adjType,
+      adjustment_percentage: adjPct,
+      is_active: c.is_active,
+    });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.country_name || !form.country_code || !form.currency_name || !form.currency_code || !form.currency_symbol) {
+      toast({ title: "All fields are required", variant: "destructive" });
+      return;
+    }
+
+    setSaving(true);
+    const record = {
+      country_name: form.country_name.trim(),
+      country_code: form.country_code.trim().toUpperCase(),
+      currency_name: form.currency_name.trim(),
+      currency_code: form.currency_code.trim().toUpperCase(),
+      currency_symbol: form.currency_symbol.trim(),
+      price_step_up_percentage: form.adjustment_type === "step_up" ? form.adjustment_percentage : 0,
+      price_step_down_percentage: form.adjustment_type === "step_down" ? form.adjustment_percentage : 0,
+      is_active: form.is_active,
+    };
+
+    if (editingId) {
+      const { error } = await supabase.from("supported_countries").update(record).eq("id", editingId);
+      if (error) {
+        toast({ title: "Error updating country", variant: "destructive" });
+      } else {
+        toast({ title: "Country updated" });
+      }
+    } else {
+      const { error } = await supabase.from("supported_countries").insert(record);
+      if (error) {
+        toast({ title: "Error adding country", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: "Country added" });
+      }
+    }
+
+    setSaving(false);
+    setDialogOpen(false);
+    fetchCountries();
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("supported_countries").delete().eq("id", id);
+    if (error) {
+      toast({ title: "Error deleting country", variant: "destructive" });
+    } else {
+      toast({ title: "Country deleted" });
+      fetchCountries();
+    }
+  };
+
+  const getAdjustmentLabel = (c: Country) => {
+    if (c.price_step_up_percentage > 0) return `↑ ${c.price_step_up_percentage}%`;
+    if (c.price_step_down_percentage > 0) return `↓ ${c.price_step_down_percentage}%`;
+    return "None";
+  };
+
+  const getPreviewPrice = () => {
+    const base = 999;
+    if (form.adjustment_type === "step_up") return Math.round(base * (1 + form.adjustment_percentage / 100));
+    if (form.adjustment_type === "step_down") return Math.round(base * (1 - form.adjustment_percentage / 100));
+    return base;
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="w-5 h-5" />
+              Countries & Pricing
+            </CardTitle>
+            <CardDescription>Manage supported countries and currency pricing adjustments.</CardDescription>
+          </div>
+          <Button onClick={openAdd} className="gap-2">
+            <Plus className="w-4 h-4" /> Add Country
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : countries.length === 0 ? (
+          <p className="text-center text-muted-foreground py-8">No countries added yet.</p>
+        ) : (
+          <div className="overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Country</TableHead>
+                  <TableHead>Symbol</TableHead>
+                  <TableHead>Currency</TableHead>
+                  <TableHead>Price Adjustment</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {countries.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell className="font-medium">{c.country_name} ({c.country_code})</TableCell>
+                    <TableCell>{c.currency_symbol}</TableCell>
+                    <TableCell>{c.currency_code}</TableCell>
+                    <TableCell>{getAdjustmentLabel(c)}</TableCell>
+                    <TableCell>
+                      <Badge variant={c.is_active ? "default" : "secondary"}>
+                        {c.is_active ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(c.id)}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        {/* Add/Edit Dialog */}
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>{editingId ? "Edit Country" : "Add Country"}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Country Name *</Label>
+                  <Input placeholder="e.g. United States" value={form.country_name} onChange={e => setForm({ ...form, country_name: e.target.value })} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Country Code *</Label>
+                  <Input placeholder="e.g. US" value={form.country_code} onChange={e => setForm({ ...form, country_code: e.target.value })} maxLength={3} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Currency Name *</Label>
+                <Input placeholder="e.g. US Dollar" value={form.currency_name} onChange={e => setForm({ ...form, currency_name: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Currency Code *</Label>
+                  <Input placeholder="e.g. USD" value={form.currency_code} onChange={e => setForm({ ...form, currency_code: e.target.value })} maxLength={4} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Currency Symbol *</Label>
+                  <Input placeholder="e.g. $" value={form.currency_symbol} onChange={e => setForm({ ...form, currency_symbol: e.target.value })} maxLength={5} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Price Adjustment Type</Label>
+                <Select value={form.adjustment_type} onValueChange={(v) => setForm({ ...form, adjustment_type: v as any })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No Adjustment</SelectItem>
+                    <SelectItem value="step_up">Step Up (increase by %)</SelectItem>
+                    <SelectItem value="step_down">Step Down (decrease by %)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {form.adjustment_type !== "none" && (
+                <div className="space-y-2">
+                  <Label>Adjustment Percentage (%)</Label>
+                  <Input type="number" min={0} max={100} value={form.adjustment_percentage} onChange={e => setForm({ ...form, adjustment_percentage: Number(e.target.value) })} />
+                </div>
+              )}
+              {/* Preview */}
+              <div className="p-3 bg-muted rounded-lg text-sm">
+                Base plan price with this adjustment: <strong>₹999 → {form.currency_symbol}{getPreviewPrice().toLocaleString()}</strong>
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Active</Label>
+                <Switch checked={form.is_active} onCheckedChange={(v) => setForm({ ...form, is_active: v })} />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleSave} disabled={saving}>
+                {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                {editingId ? "Update" : "Save"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default CountryManagement;

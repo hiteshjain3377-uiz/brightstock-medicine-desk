@@ -372,6 +372,16 @@ const CreateStore = () => {
           second_owner_contact_number: secondOwnerContactNumber.trim() || null,
           second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
           status: "active",
+          ...((() => {
+            const sc = supportedCountries.find((c: any) => c.id === selectedCountryId);
+            return sc ? {
+              country_name: sc.country_name,
+              country_code: sc.country_code,
+              currency: sc.currency_code,
+              currency_symbol: sc.currency_symbol,
+              currency_code: sc.currency_code,
+            } : {};
+          })()),
         })
         .select()
         .single();

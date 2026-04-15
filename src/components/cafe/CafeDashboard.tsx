@@ -3,7 +3,7 @@ import {
   ShoppingBag, TrendingUp, Clock, 
   AlertTriangle, Utensils, Truck, Coffee,
   CreditCard, Wallet, ArrowUpRight, ArrowDownRight,
-  Activity, BarChart3, PieChart as PieChartIcon, IndianRupee
+  Activity, BarChart3, PieChart as PieChartIcon, IndianRupee, DollarSign, Euro, Coins
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -55,6 +55,20 @@ const CHART_COLORS = [
 
 export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const cs = useCurrency(storeId);
+  
+  // Get currency icon based on currency symbol
+  const getCurrencyIcon = () => {
+    switch (cs) {
+      case "$": return DollarSign;
+      case "₹": return IndianRupee;
+      case "€": return Euro;
+      case "£": return DollarSign; // Pound
+      case "¥": return DollarSign; // Yen
+      default: return Coins; // Generic for others
+    }
+  };
+  
+  const CurrencyIcon = getCurrencyIcon();
   const [stats, setStats] = useState<DashboardStats>({
     todaySales: 0, yesterdaySales: 0, orderCount: 0,
     dineInOrders: 0, takeawayOrders: 0, deliveryOrders: 0,
@@ -291,7 +305,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Revenue</span>
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <IndianRupee className="w-4 h-4 text-primary" />
+                <CurrencyIcon className="w-4 h-4 text-primary" />
               </div>
             </div>
             <div className="text-2xl md:text-3xl font-bold tracking-tight">{cs}{stats.todaySales.toLocaleString()}</div>

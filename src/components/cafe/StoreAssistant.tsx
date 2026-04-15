@@ -1280,6 +1280,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const cs = useCurrency(storeId);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -1293,7 +1294,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
     setIsLoading(true);
 
     try {
-      const answer = await findAnswer(text, storeId);
+      const answer = await findAnswer(text, storeId, cs);
       const followUps = getFollowUps(text);
       setMessages((prev) => [...prev, { role: "assistant", content: answer, followUps }]);
     } catch {

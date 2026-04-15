@@ -633,12 +633,12 @@ const CreateStore = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="storeContactNumber" className="text-primary-foreground">Store Contact Number</Label>
-                      <Input id="storeContactNumber" type="tel" placeholder="e.g., +91 9876543210" value={storeContactNumber} onChange={(e) => setStoreContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Input id="storeContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeContactNumber} onChange={(e) => setStoreContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="storeWhatsappNumber" className="text-primary-foreground">Store WhatsApp Number</Label>
-                      <Input id="storeWhatsappNumber" type="tel" placeholder="e.g., +91 9876543210" value={storeWhatsappNumber} onChange={(e) => setStoreWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Input id="storeWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeWhatsappNumber} onChange={(e) => setStoreWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
                   </div>
 
@@ -658,12 +658,12 @@ const CreateStore = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="ownerContactNumber" className="text-primary-foreground">Owner Contact Number</Label>
-                      <Input id="ownerContactNumber" type="tel" placeholder="e.g., +91 9876543210" value={ownerContactNumber} onChange={(e) => setOwnerContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Input id="ownerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerContactNumber} onChange={(e) => setOwnerContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="ownerWhatsappNumber" className="text-primary-foreground">Owner WhatsApp Number</Label>
-                      <Input id="ownerWhatsappNumber" type="tel" placeholder="e.g., +91 9876543210" value={ownerWhatsappNumber} onChange={(e) => setOwnerWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Input id="ownerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerWhatsappNumber} onChange={(e) => setOwnerWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
                   </div>
 
@@ -683,12 +683,12 @@ const CreateStore = () => {
 
                     <div className="space-y-2">
                       <Label htmlFor="secondOwnerContactNumber" className="text-primary-foreground">Second Owner Contact Number</Label>
-                      <Input id="secondOwnerContactNumber" type="tel" placeholder="e.g., +91 9876543210" value={secondOwnerContactNumber} onChange={(e) => setSecondOwnerContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Input id="secondOwnerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerContactNumber} onChange={(e) => setSecondOwnerContactNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="secondOwnerWhatsappNumber" className="text-primary-foreground">Second Owner WhatsApp Number</Label>
-                      <Input id="secondOwnerWhatsappNumber" type="tel" placeholder="e.g., +91 9876543210" value={secondOwnerWhatsappNumber} onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
+                      <Input id="secondOwnerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerWhatsappNumber} onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
                   </div>
 

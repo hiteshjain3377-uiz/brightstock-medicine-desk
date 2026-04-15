@@ -39,6 +39,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, CalendarIcon, MoreVertical, Edit, Trash2, CheckCircle, XCircle, Clock, Users, Phone, Link2, Copy } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 
 interface ReservationManagementProps {
   storeId: string;
@@ -421,7 +422,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
                             <p className="font-medium">{r.customer_name}</p>
                             {r.customer_phone && (
                               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Phone className="w-3 h-3" /> {r.customer_phone}
+                                <Phone className="w-3 h-3" /> {maskPhoneNumber(r.customer_phone)}
                               </p>
                             )}
                           </div>

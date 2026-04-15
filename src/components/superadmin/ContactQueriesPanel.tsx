@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { endOfDay, format, isWithinInterval, startOfDay } from "date-fns";
 import { AlertTriangle, CheckCheck, ChevronDown, CirclePause, Clock3, Loader2, Mail, MapPin, MessageSquare, Phone, Search, Send, Workflow } from "lucide-react";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
@@ -373,7 +374,7 @@ const ContactQueriesPanel = () => {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {item.email}</span>
-                        <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> {item.phone_number}</span>
+                        <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> {maskPhoneNumber(item.phone_number)}</span>
                         <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {item.city}</span>
                         <span className="font-medium text-foreground/70">{item.business_name}</span>
                       </div>

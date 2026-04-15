@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils } from "lucide-react";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -229,7 +230,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                 {order.customer_name && (
                   <div className="text-sm text-muted-foreground">
                     <p>{order.customer_name}</p>
-                    {order.customer_phone && <p>{order.customer_phone}</p>}
+                    {order.customer_phone && <p>{maskPhoneNumber(order.customer_phone)}</p>}
                   </div>
                 )}
 

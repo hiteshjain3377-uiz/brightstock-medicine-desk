@@ -204,7 +204,7 @@ const DigitalMenu = () => {
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
   const [checkingLoyalty, setCheckingLoyalty] = useState(false);
 
-  const cs = store?.currency_symbol || cs;
+  const cs = store?.currency_symbol || "₹";
 
   useEffect(() => {
     if (slug) {

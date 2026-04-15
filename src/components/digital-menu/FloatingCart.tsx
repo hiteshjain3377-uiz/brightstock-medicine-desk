@@ -19,10 +19,10 @@ interface FloatingCartProps {
     discount: number;
     remaining: number;
     progress: number;
-  
-  currencySymbol?: string;} | null;
+  } | null;
   hasDiscountMilestones: boolean;
   onOpenCart: () => void;
+  currencySymbol?: string;
 }
 
 const FloatingCart = ({

@@ -89,6 +89,25 @@ const CreateStore = () => {
   const [secondOwnerContactNumber, setSecondOwnerContactNumber] = useState("");
   const [secondOwnerWhatsappNumber, setSecondOwnerWhatsappNumber] = useState("");
 
+  // Country selection
+  const [supportedCountries, setSupportedCountries] = useState<any[]>([]);
+  const [selectedCountryId, setSelectedCountryId] = useState<string>("");
+
+  useEffect(() => {
+    supabase
+      .from("supported_countries")
+      .select("*")
+      .eq("is_active", true)
+      .order("country_name")
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setSupportedCountries(data);
+          const india = data.find((c: any) => c.country_code === "IN");
+          setSelectedCountryId(india?.id || data[0].id);
+        }
+      });
+  }, []);
+
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");

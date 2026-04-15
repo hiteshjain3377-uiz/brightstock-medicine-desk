@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import bisionnAssistantIcon from "@/assets/bisionn-assistant-icon.png";
 import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";

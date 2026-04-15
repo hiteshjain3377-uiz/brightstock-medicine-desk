@@ -1,4 +1,6 @@
-import featuresBento from "@/assets/features/features-bento.png";
+import featuresBentoDesktop from "@/assets/features/features-bento-desktop.png";
+import featuresBentoTablet from "@/assets/features/features-bento-tablet.png";
+import featuresBentoMobile from "@/assets/features/features-bento-mobile.png";
 import S5 from "@/assets/features/S5.png";
 import { FileText, CalendarCheck, Monitor, MapPin, Heart } from "lucide-react";
 
@@ -47,13 +49,26 @@ export const FeaturesGrid = () => {
           </p>
         </div>
         <div className="w-full">
+          {/* Desktop */}
           <img
-            src={featuresBento}
+            src={featuresBentoDesktop}
             alt="MENUfy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Menu"
-            className="w-full h-auto rounded-2xl"
+            className="hidden md:block w-full h-auto rounded-2xl lg:block"
             loading="lazy"
-            width={1500}
-            height={800}
+          />
+          {/* Tablet */}
+          <img
+            src={featuresBentoTablet}
+            alt="MENUfy Features"
+            className="hidden sm:block md:hidden w-full h-auto rounded-2xl"
+            loading="lazy"
+          />
+          {/* Mobile */}
+          <img
+            src={featuresBentoMobile}
+            alt="MENUfy Features"
+            className="block sm:hidden w-full h-auto rounded-2xl"
+            loading="lazy"
           />
         </div>
 

@@ -145,13 +145,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     const yestSales = yesterdayOrders.reduce((s, o) => s + (o.total_amount || 0), 0);
     const cash = todayOrders.filter(o => o.payment_method === "cash").reduce((s, o) => s + (o.total_amount || 0), 0);
 
-    // If no today orders, show sample data
-    if (todayOrders.length === 0) {
-      setUsingSampleData(true);
-      loadSampleData();
-      return;
-    }
-    setUsingSampleData(false);
+    // No sample data — show real zeros when store has no orders
 
     setStats({
       todaySales: todaySales,
@@ -169,57 +163,6 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     setRecentOrders((recentRes.data as RecentOrder[]) || []);
   };
 
-  const loadSampleData = () => {
-    const now = new Date();
-    setStats({
-      todaySales: 12450,
-      yesterdaySales: 10200,
-      orderCount: 28,
-      dineInOrders: 14,
-      takeawayOrders: 9,
-      deliveryOrders: 5,
-      avgOrderValue: 445,
-      cashSales: 7200,
-      onlineSales: 5250,
-      pendingOrders: 3,
-      preparingOrders: 2,
-    });
-
-    const sampleOrders: RecentOrder[] = [
-      { id: "s1", order_number: "ORD-028", total_amount: 680, order_type: "dine_in", status: "pending", created_at: new Date(now.getTime() - 5 * 60000).toISOString(), customer_name: "Rahul S." },
-      { id: "s2", order_number: "ORD-027", total_amount: 520, order_type: "takeaway", status: "preparing", created_at: new Date(now.getTime() - 12 * 60000).toISOString(), customer_name: "Priya M." },
-      { id: "s3", order_number: "ORD-026", total_amount: 350, order_type: "dine_in", status: "preparing", created_at: new Date(now.getTime() - 20 * 60000).toISOString(), customer_name: "Amit K." },
-      { id: "s4", order_number: "ORD-025", total_amount: 890, order_type: "delivery", status: "completed", created_at: new Date(now.getTime() - 35 * 60000).toISOString(), customer_name: "Sneha R." },
-      { id: "s5", order_number: "ORD-024", total_amount: 420, order_type: "dine_in", status: "completed", created_at: new Date(now.getTime() - 50 * 60000).toISOString(), customer_name: "Vikram P." },
-      { id: "s6", order_number: "ORD-023", total_amount: 275, order_type: "takeaway", status: "completed", created_at: new Date(now.getTime() - 65 * 60000).toISOString(), customer_name: "Neha D." },
-      { id: "s7", order_number: "ORD-022", total_amount: 560, order_type: "dine_in", status: "completed", created_at: new Date(now.getTime() - 80 * 60000).toISOString(), customer_name: "Karan T." },
-      { id: "s8", order_number: "ORD-021", total_amount: 310, order_type: "delivery", status: "completed", created_at: new Date(now.getTime() - 95 * 60000).toISOString(), customer_name: "Anita B." },
-    ];
-    setRecentOrders(sampleOrders);
-
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const sampleWeekly = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000);
-      sampleWeekly.push({
-        day: format(d, 'EEE'),
-        revenue: Math.floor(8000 + Math.random() * 8000),
-        orders: Math.floor(15 + Math.random() * 20),
-      });
-    }
-    setLast7DaysData(sampleWeekly);
-
-    const sampleHourly = [];
-    for (let h = 8; h <= 22; h++) {
-      const peak = h >= 12 && h <= 14 ? 6 : h >= 19 && h <= 21 ? 8 : Math.floor(Math.random() * 3) + 1;
-      sampleHourly.push({
-        hour: h > 12 ? `${h - 12}PM` : h === 12 ? '12PM' : `${h}AM`,
-        orders: peak,
-        revenue: peak * (300 + Math.floor(Math.random() * 200)),
-      });
-    }
-    setHourlyData(sampleHourly);
-  };
 
   const salesChange = stats.yesterdaySales > 0
     ? ((stats.todaySales - stats.yesterdaySales) / stats.yesterdaySales * 100).toFixed(1)

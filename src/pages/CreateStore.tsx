@@ -411,6 +411,23 @@ const CreateStore = () => {
         return;
       }
 
+      // Insert the subscription record for the selected plan
+      if (selectedPlan) {
+        const startDate = new Date();
+        const endDate = new Date(startDate);
+        endDate.setMonth(endDate.getMonth() + selectedPlan.duration);
+
+        await supabase.from("store_subscriptions").insert({
+          store_id: newStore.id,
+          plan_type: selectedPlan.id,
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString(),
+          amount: isFreeTrial ? 0 : planPrice,
+          payment_status: "completed",
+          upi_transaction_id: null,
+        });
+      }
+
       void syncStoreById("head-admin", newStore.id);
 
       await supabase.from("store_registration_requests").insert({

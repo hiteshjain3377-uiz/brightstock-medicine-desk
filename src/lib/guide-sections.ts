@@ -3,7 +3,7 @@ import {
   ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
   CalendarDays, BookOpen, BarChart3, Monitor, Store, ScanFace, KeyRound,
   Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
-  Bot, Blocks
+  Bot, Blocks, Download
 } from "lucide-react";
 
 export interface SubGuide {
@@ -1411,6 +1411,74 @@ export const guideSections: GuideSection[] = [
       "The assistant is available 24/7 — use it anytime you're stuck.",
       "Try asking broad questions first, then drill down into specifics.",
       "The follow-up suggestions are a great way to learn about all available features."
+    ]
+  },
+  {
+    id: "download-app",
+    title: "Download & Install App",
+    icon: Download,
+    description: "Install MENUfy on Windows, Mac, Android, and iOS devices.",
+    subGuides: [
+      {
+        tab: "Windows",
+        steps: [
+          "Open MENUfy in Google Chrome or Microsoft Edge browser.",
+          "Look for the install icon (⊕) in the address bar at the top right.",
+          "Alternatively, click the 3-dot menu (⋮) → 'Install MENUfy'.",
+          "Click 'Install' in the confirmation popup.",
+          "MENUfy will now open as a standalone desktop app — no browser bars!",
+          "Find MENUfy in your Start Menu or Desktop for quick access."
+        ]
+      },
+      {
+        tab: "Mac",
+        steps: [
+          "Open MENUfy in Google Chrome browser.",
+          "Click the install icon (⊕) in the address bar at the top right.",
+          "Or go to 3-dot menu (⋮) → 'Install MENUfy'.",
+          "Click 'Install' in the popup.",
+          "MENUfy appears in your Applications folder and Launchpad.",
+          "Open it anytime like a native Mac app."
+        ]
+      },
+      {
+        tab: "Android",
+        steps: [
+          "Open MENUfy in Google Chrome on your Android phone or tablet.",
+          "You may see an 'Add to Home Screen' banner — tap it to install instantly.",
+          "If no banner appears, tap the 3-dot menu (⋮) at the top right.",
+          "Tap 'Add to Home Screen' or 'Install App'.",
+          "Tap 'Install' or 'Add' to confirm.",
+          "MENUfy icon will appear on your home screen — tap to open like any app."
+        ]
+      },
+      {
+        tab: "iOS / iPhone / iPad",
+        steps: [
+          "Open MENUfy in Safari (must use Safari, not Chrome or other browsers).",
+          "Tap the Share button (⬆️ square with arrow) at the bottom of the screen.",
+          "Scroll down in the share menu and tap 'Add to Home Screen'.",
+          "Optionally edit the app name, then tap 'Add' in the top right.",
+          "MENUfy icon appears on your home screen.",
+          "Open it to use MENUfy as a full-screen app without Safari controls."
+        ]
+      },
+      {
+        tab: "Benefits",
+        steps: [
+          "Opens like a native app — no browser address bar or tabs.",
+          "Faster loading times and smoother performance.",
+          "Works offline for essential features like POS billing.",
+          "Receive push notifications for new orders.",
+          "Lightweight — takes minimal storage compared to traditional apps.",
+          "Always up-to-date — no manual updates needed."
+        ]
+      }
+    ],
+    tips: [
+      "Install MENUfy on your billing device for the best POS experience.",
+      "On iOS, you must use Safari — other browsers don't support 'Add to Home Screen'.",
+      "The installed app updates automatically, so you always have the latest features."
     ]
   }
 ];

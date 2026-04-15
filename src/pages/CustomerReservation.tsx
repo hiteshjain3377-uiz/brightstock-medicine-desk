@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -227,7 +228,7 @@ const CustomerReservation = () => {
             </div>
             {store?.contact_number && (
               <p className="text-xs text-muted-foreground">
-                For changes, call <a href={`tel:${store.contact_number}`} className="underline font-medium">{store.contact_number}</a>
+                For changes, call <a href={`tel:${store.contact_number}`} className="underline font-medium">{maskPhoneNumber(store.contact_number)}</a>
               </p>
             )}
             <Button

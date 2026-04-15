@@ -941,30 +941,30 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                         </div>
                       </div>
 
-                      {Array.from(counterSummaries.entries()).map(([counterName, cs]) => (
+                      {Array.from(counterSummaries.entries()).map(([counterName, ctrSum]) => (
                         <div key={counterName} className="p-4 border rounded-lg bg-muted/30">
                           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
                             <h4 className="font-semibold text-base">{counterName}</h4>
                             <div className="flex items-center gap-2">
-                              <Badge variant="secondary">{cs.totalOrders} orders</Badge>
-                              <span className="text-xl font-bold">{cs}{cs.totalSales.toLocaleString()}</span>
+                              <Badge variant="secondary">{ctrSum.totalOrders} orders</Badge>
+                              <span className="text-xl font-bold">{cs}{ctrSum.totalSales.toLocaleString()}</span>
                             </div>
                           </div>
                           <div className="grid grid-cols-3 gap-3">
                             <div className="p-2 bg-green-500/10 rounded-lg text-center">
                               <p className="text-xs text-muted-foreground">Cash</p>
-                              <p className="font-bold text-green-600">{cs}{cs.cashSales.toLocaleString()}</p>
-                              <p className="text-xs text-muted-foreground">{cs.cashOrderCount} orders</p>
+                              <p className="font-bold text-green-600">{cs}{ctrSum.cashSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{ctrSum.cashOrderCount} orders</p>
                             </div>
                             <div className="p-2 bg-blue-500/10 rounded-lg text-center">
                               <p className="text-xs text-muted-foreground">UPI</p>
-                              <p className="font-bold text-blue-600">{cs}{cs.upiSales.toLocaleString()}</p>
-                              <p className="text-xs text-muted-foreground">{cs.upiOrderCount} orders</p>
+                              <p className="font-bold text-blue-600">{cs}{ctrSum.upiSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{ctrSum.upiOrderCount} orders</p>
                             </div>
                             <div className="p-2 bg-purple-500/10 rounded-lg text-center">
                               <p className="text-xs text-muted-foreground">Card</p>
-                              <p className="font-bold text-purple-600">{cs}{cs.cardSales.toLocaleString()}</p>
-                              <p className="text-xs text-muted-foreground">{cs.cardOrderCount} orders</p>
+                              <p className="font-bold text-purple-600">{cs}{ctrSum.cardSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{ctrSum.cardOrderCount} orders</p>
                             </div>
                           </div>
                           {/* Contribution percentage */}

@@ -5,9 +5,9 @@ interface AppliedPromoCode { code: string; discount_value: number; description: 
 interface ElegantFloatingCartProps {
   cartCount: number; cartTotal: number; discountedTotal: number; currentDiscount: number; totalDiscountAmount: number;
   loyaltyDiscountPercent?: number; appliedPromoCode: AppliedPromoCode | null;
-  nextMilestone: { threshold: number; discount: number; remaining: number; progress: number; 
-  currencySymbol?: string;} | null;
+  nextMilestone: { threshold: number; discount: number; remaining: number; progress: number; } | null;
   hasDiscountMilestones: boolean; onOpenCart: () => void; swapped?: boolean;
+  currencySymbol?: string;
 }
 
 const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent = 0, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false ,

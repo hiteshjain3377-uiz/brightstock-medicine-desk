@@ -120,8 +120,23 @@ const CreateStore = () => {
   const { starterPlans, proPlans, getPlanById } = useDbPlans();
   const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
   const isFreeTrial = selectedPlan?.id === "starter_3";
-  const planPrice = isFreeTrial ? 0 : (selectedPlan?.price || 0);
-  const subtotal = registrationFee + planPrice;
+
+  // Country-based currency & price adjustment
+  const selectedCountry = supportedCountries.find((c: any) => c.id === selectedCountryId);
+  const cs = selectedCountry?.currency_symbol || "₹";
+
+  const adjustPrice = (basePrice: number) => {
+    if (!selectedCountry) return basePrice;
+    const stepUp = selectedCountry.price_step_up_percentage || 0;
+    const stepDown = selectedCountry.price_step_down_percentage || 0;
+    if (stepUp > 0) return Math.round(basePrice * (1 + stepUp / 100));
+    if (stepDown > 0) return Math.round(basePrice * (1 - stepDown / 100));
+    return basePrice;
+  };
+
+  const planPrice = isFreeTrial ? 0 : adjustPrice(selectedPlan?.price || 0);
+  const adjustedRegistrationFee = adjustPrice(registrationFee);
+  const subtotal = adjustedRegistrationFee + planPrice;
   const totalAmount = Math.max(0, subtotal - promoDiscount);
 
   const stopCamera = useCallback(() => {

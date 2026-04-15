@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import "./index.css";
 import { setupAutoSync } from "./lib/offline-sync";
@@ -11,10 +12,28 @@ const isPreviewHost =
   window.location.hostname.includes("id-preview--") ||
   window.location.hostname.includes("lovableproject.com");
 
-if (isPreviewHost || isInIframe) {
-  navigator.serviceWorker?.getRegistrations().then((regs) => {
-    regs.forEach((r) => r.unregister());
-  });
+const shouldDisablePwa = isPreviewHost || isInIframe;
+
+const resetPreviewPwaState = async () => {
+  const registrations = await navigator.serviceWorker?.getRegistrations();
+  await Promise.all((registrations ?? []).map((registration) => registration.unregister()));
+
+  if ("caches" in window) {
+    const cacheKeys = await window.caches.keys();
+    await Promise.all(cacheKeys.map((cacheKey) => window.caches.delete(cacheKey)));
+  }
+
+  const previewResetKey = "__menufy_preview_pwa_reset__";
+  if (!window.sessionStorage.getItem(previewResetKey)) {
+    window.sessionStorage.setItem(previewResetKey, "done");
+    window.location.reload();
+  }
+};
+
+if (shouldDisablePwa) {
+  void resetPreviewPwaState();
+} else {
+  registerSW({ immediate: true });
 }
 
 // Initialize offline sync

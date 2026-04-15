@@ -7,9 +7,12 @@ interface ItemModifier { id: string; menu_item_id: string; name: string; price: 
 interface FreshMenuItemCardProps {
   item: MenuItem; modifiers: ItemModifier[]; totalQuantity: number; recommendedItems: MenuItem[];
   onAddToCart: (item: MenuItem) => void; onAddRecommended: (item: MenuItem) => void; index?: number; swapped?: boolean;
-}
 
-const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index = 0, swapped = false }: FreshMenuItemCardProps) => {
+  currencySymbol?: string;}
+
+const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index = 0, swapped = false ,
+  currencySymbol = currencySymbol
+}: FreshMenuItemCardProps) => {
   const bg = swapped ? '#fff6d5' : '#134230';
   const fg = swapped ? '#134230' : '#fff6d5';
   const fgAlpha = (a: number) => swapped ? `rgba(19,66,48,${a})` : `rgba(255,246,213,${a})`;
@@ -27,7 +30,7 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
               </div>
             )}
           </div>
-          <span className="text-sm md:text-base font-medium ml-3" style={{ color: fg }}>₹{item.price}</span>
+          <span className="text-sm md:text-base font-medium ml-3" style={{ color: fg }}>{currencySymbol}{item.price}</span>
         </div>
         {item.description && <p className="text-xs leading-relaxed mb-3 ml-4" style={{ color: fgAlpha(0.6) }}>{item.description}</p>}
         <div className="flex items-center justify-end gap-2 mt-2">
@@ -50,7 +53,7 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
               {recommendedItems.slice(0, 1).map((rec) => (
                 <div key={rec.id} className="flex items-center gap-2">
                   <span className="text-[11px] font-medium" style={{ color: fg }}>{cleanName(rec.name)}</span>
-                  <span className="text-[11px]" style={{ color: fgAlpha(0.5) }}>+₹{rec.price}</span>
+                  <span className="text-[11px]" style={{ color: fgAlpha(0.5) }}>+{currencySymbol}{rec.price}</span>
                   <button onClick={() => onAddRecommended(rec)} className="w-5 h-5 rounded-full flex items-center justify-center transition-all text-xs" style={{ border: `1px solid ${fgAlpha(0.4)}`, color: fg }}>+</button>
                 </div>
               ))}

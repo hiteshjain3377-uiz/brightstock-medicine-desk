@@ -31,7 +31,8 @@ interface CloudMenuItemCardProps {
   onAddRecommended: (item: MenuItem) => void;
   index?: number;
   swapped?: boolean;
-}
+
+  currencySymbol?: string;}
 
 const CloudMenuItemCard = ({
   item,
@@ -42,6 +43,8 @@ const CloudMenuItemCard = ({
   onAddRecommended,
   index = 0,
   swapped = false,
+,
+  currencySymbol = currencySymbol
 }: CloudMenuItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   const bg = swapped ? '#E8F4FD' : '#F5F0E8';
@@ -105,7 +108,7 @@ const CloudMenuItemCard = ({
               </div>
               <div className="px-3 py-1" style={{ backgroundColor: `${accent}20`, borderRadius: '12px' }}>
                 <span className="text-base font-bold" style={{ color: accent, fontFamily: "'Quicksand', sans-serif" }}>
-                  ₹{item.price}
+                  {currencySymbol}{item.price}
                 </span>
               </div>
             </div>
@@ -178,7 +181,7 @@ const CloudMenuItemCard = ({
                 {recommendedItems.slice(0, 1).map(rec => (
                   <div key={rec.id} className="flex items-center gap-2">
                     <span className="text-[10px] font-semibold" style={{ color: fg }}>{cleanName(rec.name)}</span>
-                    <span className="text-[10px]" style={{ color: `${fg}60` }}>+₹{rec.price}</span>
+                    <span className="text-[10px]" style={{ color: `${fg}60` }}>+{currencySymbol}{rec.price}</span>
                     <button
                       onClick={() => onAddRecommended(rec)}
                       className="h-6 w-6 flex items-center justify-center transition-transform active:scale-90"

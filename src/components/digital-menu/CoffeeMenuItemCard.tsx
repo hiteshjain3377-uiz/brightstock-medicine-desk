@@ -7,9 +7,12 @@ interface ItemModifier { id: string; menu_item_id: string; name: string; price: 
 interface CoffeeMenuItemCardProps {
   item: MenuItem; modifiers: ItemModifier[]; totalQuantity: number; recommendedItems: MenuItem[];
   onAddToCart: (item: MenuItem) => void; onAddRecommended: (item: MenuItem) => void; index: number; swapped?: boolean;
-}
 
-const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false }: CoffeeMenuItemCardProps) => {
+  currencySymbol?: string;}
+
+const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
+  currencySymbol = currencySymbol
+}: CoffeeMenuItemCardProps) => {
   const bg = swapped ? '#5e2c1e' : '#d9bd9c';
   const fg = swapped ? '#d9bd9c' : '#5e2c1e';
   const fgAlpha = (a: number) => swapped ? `rgba(217,189,156,${a})` : `rgba(94,44,30,${a})`;
@@ -40,7 +43,7 @@ const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, 
             {modifiers.length > 0 && <p className="text-[9px] mt-1 ml-4 tracking-wider uppercase font-semibold" style={{ color: fgAlpha(0.45) }}>Customize</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
-            <span className="text-sm font-bold" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: fg }}>₹{item.price}</span>
+            <span className="text-sm font-bold" style={{ fontFamily: "'Playfair Display', Georgia, serif", color: fg }}>{currencySymbol}{item.price}</span>
             <button onClick={() => onAddToCart(item)} className="relative flex items-center justify-center w-8 h-8 transition-colors"
               style={{ backgroundColor: totalQuantity > 0 ? fg : fgAlpha(0.4), borderRadius: '6px', color: bg }}>
               <Plus className="h-3.5 w-3.5" />

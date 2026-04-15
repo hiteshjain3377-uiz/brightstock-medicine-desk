@@ -19,7 +19,8 @@ interface FloatingCartProps {
     discount: number;
     remaining: number;
     progress: number;
-  } | null;
+  
+  currencySymbol?: string;} | null;
   hasDiscountMilestones: boolean;
   onOpenCart: () => void;
 }
@@ -35,6 +36,8 @@ const FloatingCart = ({
   nextMilestone,
   hasDiscountMilestones,
   onOpenCart
+,
+  currencySymbol = currencySymbol
 }: FloatingCartProps) => {
   if (cartCount === 0) return null;
 
@@ -45,7 +48,7 @@ const FloatingCart = ({
         {hasDiscountMilestones && nextMilestone && (
           <div className="bg-card/90 backdrop-blur-md rounded-xl p-2.5 border border-border shadow-glow">
             <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
-              <span>Add ₹{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% off</span>
+              <span>Add {currencySymbol}{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% off</span>
               <span>{nextMilestone.progress.toFixed(0)}%</span>
             </div>
             <div className="h-1 bg-muted rounded-full overflow-hidden">
@@ -61,7 +64,7 @@ const FloatingCart = ({
         {(currentDiscount > 0 || appliedPromoCode || loyaltyDiscountPercent > 0) && (
           <div className="bg-primary/10 text-primary rounded-xl px-3 py-2 text-center border border-primary/30">
             <span className="text-[10px] font-medium">
-              Saving ₹{totalDiscountAmount.toFixed(0)}
+              Saving {currencySymbol}{totalDiscountAmount.toFixed(0)}
             </span>
           </div>
         )}
@@ -85,11 +88,11 @@ const FloatingCart = ({
             <div className="text-right">
               {(currentDiscount > 0 || appliedPromoCode || loyaltyDiscountPercent > 0) ? (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] line-through opacity-50">₹{cartTotal}</span>
-                  <span className="text-sm font-semibold">₹{discountedTotal.toFixed(0)}</span>
+                  <span className="text-[10px] line-through opacity-50">{currencySymbol}{cartTotal}</span>
+                  <span className="text-sm font-semibold">{currencySymbol}{discountedTotal.toFixed(0)}</span>
                 </div>
               ) : (
-                <span className="text-sm font-semibold">₹{cartTotal}</span>
+                <span className="text-sm font-semibold">{currencySymbol}{cartTotal}</span>
               )}
             </div>
             <ChevronUp className="h-3.5 w-3.5 opacity-60" />

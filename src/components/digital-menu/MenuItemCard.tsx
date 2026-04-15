@@ -30,7 +30,8 @@ interface MenuItemCardProps {
   onAddToCart: (item: MenuItem) => void;
   onAddRecommended: (item: MenuItem) => void;
   index?: number;
-}
+
+  currencySymbol?: string;}
 
 const MenuItemCard = ({
   item,
@@ -40,6 +41,8 @@ const MenuItemCard = ({
   onAddToCart,
   onAddRecommended,
   index = 0
+,
+  currencySymbol = currencySymbol
 }: MenuItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   
@@ -96,7 +99,7 @@ const MenuItemCard = ({
                 </span>
               </div>
               <span className="text-base md:text-lg lg:text-xl font-bold text-primary-foreground">
-                ₹{item.price}
+                {currencySymbol}{item.price}
               </span>
             </div>
           </div>
@@ -179,7 +182,7 @@ const MenuItemCard = ({
                 {recommendedItems.slice(0, 1).map(rec => (
                   <div key={rec.id} className="flex items-center gap-2">
                     <span className="text-[11px] md:text-xs font-semibold text-primary-foreground uppercase">{cleanName(rec.name)}</span>
-                    <span className="text-[11px] md:text-xs text-primary-foreground/60">+₹{rec.price}</span>
+                    <span className="text-[11px] md:text-xs text-primary-foreground/60">+{currencySymbol}{rec.price}</span>
                     <button
                       onClick={() => onAddRecommended(rec)}
                       className="h-6 w-6 md:h-7 md:w-7 rounded-md 

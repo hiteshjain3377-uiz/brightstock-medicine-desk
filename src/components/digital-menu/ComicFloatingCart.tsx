@@ -19,11 +19,11 @@ interface ComicFloatingCartProps {
     discount: number;
     remaining: number;
     progress: number;
-  
-  currencySymbol?: string;} | null;
+  } | null;
   hasDiscountMilestones: boolean;
   onOpenCart: () => void;
   swapped?: boolean;
+  currencySymbol?: string;
 }
 
 const ComicFloatingCart = ({

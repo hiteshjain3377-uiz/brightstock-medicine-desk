@@ -46,7 +46,7 @@ interface PrintableReceiptProps {
 }
 
 export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps>(
-  ({ receipt, store, currencySymbol = currencySymbol }, ref) => {
+  ({ receipt, store, currencySymbol = "₹" }, ref) => {
     const formatDate = (date: Date) => {
       return date.toLocaleDateString("en-IN", {
         day: "2-digit",

@@ -105,7 +105,7 @@ interface PrintData {
   splitInfo?: { label: string; amount: number }[];
 }
 
-export const printInFormat = (format: BillFormat, data: PrintData) => {
+export const printInFormat = (format: BillFormat, data: PrintData, currencySymbol: string = "₹") => {
   const printWindow = window.open("", "_blank");
   if (!printWindow) return;
 

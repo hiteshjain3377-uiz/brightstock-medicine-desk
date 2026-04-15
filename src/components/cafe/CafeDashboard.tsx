@@ -262,7 +262,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
         <p className="text-sm font-medium text-foreground mb-1">{label}</p>
         {payload.map((p: any, i: number) => (
           <p key={i} className="text-xs text-muted-foreground">
-            {p.name}: {p.name === "revenue" ? `₹${p.value.toLocaleString()}` : p.value}
+            {p.name}: {p.name === "revenue" ? `${cs}${p.value.toLocaleString()}` : p.value}
           </p>
         ))}
       </div>
@@ -294,7 +294,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
                 <IndianRupee className="w-4 h-4 text-primary" />
               </div>
             </div>
-            <div className="text-2xl md:text-3xl font-bold tracking-tight">₹{stats.todaySales.toLocaleString()}</div>
+            <div className="text-2xl md:text-3xl font-bold tracking-tight">{cs}{stats.todaySales.toLocaleString()}</div>
             <div className={`flex items-center gap-1 text-xs mt-2 font-medium ${isPositiveChange ? 'text-green-600 dark:text-green-400' : 'text-red-500'}`}>
               {isPositiveChange ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
               {salesChange}% vs yesterday
@@ -337,7 +337,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
                 <TrendingUp className="w-4 h-4 text-chart-3" />
               </div>
             </div>
-            <div className="text-2xl md:text-3xl font-bold tracking-tight">₹{stats.avgOrderValue.toFixed(0)}</div>
+            <div className="text-2xl md:text-3xl font-bold tracking-tight">{cs}{stats.avgOrderValue.toFixed(0)}</div>
             <p className="text-xs text-muted-foreground mt-2">Per order average</p>
           </CardContent>
         </Card>
@@ -352,10 +352,10 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
                 <Wallet className="w-4 h-4 text-chart-4" />
               </div>
             </div>
-            <div className="text-2xl md:text-3xl font-bold tracking-tight">₹{stats.cashSales.toLocaleString()}</div>
+            <div className="text-2xl md:text-3xl font-bold tracking-tight">{cs}{stats.cashSales.toLocaleString()}</div>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-2">
               <CreditCard className="w-3.5 h-3.5" />
-              Online: ₹{stats.onlineSales.toLocaleString()}
+              Online: {cs}{stats.onlineSales.toLocaleString()}
             </div>
           </CardContent>
         </Card>
@@ -382,7 +382,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
                 <AreaChart data={last7DaysData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
                   <XAxis dataKey="day" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
-                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" tickFormatter={(v) => `₹${v}`} />
+                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" tickFormatter={(v) => `${cs}${v}`} />
                   <Tooltip content={<CustomTooltip />} />
                   <Area type="monotone" dataKey="revenue" name="revenue" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.18)" strokeWidth={2.5} dot={{ r: 3, fill: "hsl(var(--primary))" }} />
                 </AreaChart>
@@ -473,7 +473,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-sm font-semibold">₹{order.total_amount}</span>
+                      <span className="text-sm font-semibold">{cs}{order.total_amount}</span>
                       <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${getStatusColor(order.status)}`}>
                         {order.status}
                       </Badge>
@@ -520,11 +520,11 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
               <div className="flex gap-4 shrink-0">
                 <div className="flex items-center gap-1.5">
                   <div className="w-2.5 h-2.5 rounded-full bg-primary" />
-                  <span className="text-xs text-muted-foreground">Cash ₹{stats.cashSales.toLocaleString()}</span>
+                  <span className="text-xs text-muted-foreground">Cash {cs}{stats.cashSales.toLocaleString()}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <div className="w-2.5 h-2.5 rounded-full bg-chart-2" />
-                  <span className="text-xs text-muted-foreground">Online ₹{stats.onlineSales.toLocaleString()}</span>
+                  <span className="text-xs text-muted-foreground">Online {cs}{stats.onlineSales.toLocaleString()}</span>
                 </div>
               </div>
             </div>

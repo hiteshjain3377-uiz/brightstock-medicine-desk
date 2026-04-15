@@ -499,6 +499,48 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       )
     : categories;
 
+  // Export all menu items to Excel
+  const exportMenuToExcel = () => {
+    if (menuItems.length === 0) {
+      toast({ title: "No items to export", description: "Add menu items first", variant: "destructive" });
+      return;
+    }
+    const exportData = menuItems.map(item => {
+      const cat = categories.find(c => c.id === item.category_id);
+      const itemModifiers = modifiers.filter(m => m.menu_item_id === item.id);
+      const itemVariants = variants.filter(v => v.menu_item_id === item.id);
+      return {
+        "Category": cat?.name || "",
+        "Item Name": item.name,
+        "Description": item.description || "",
+        "Price": item.price,
+        "Type (Veg/Non-Veg)": item.is_vegetarian ? "Veg" : "Non-Veg",
+        "Available": item.is_available ? "Yes" : "No",
+        "Bestseller": item.is_bestseller ? "Yes" : "No",
+        "Prep Time (min)": item.preparation_time,
+        "Tax %": item.tax_percentage,
+        "Variants": itemVariants.map(v => `${v.name}: ${cs.symbol}${v.price}`).join(", ") || "",
+        "Customization Name 1": itemModifiers[0]?.name || "",
+        "Customization Price 1": itemModifiers[0]?.price || "",
+        "Customization Name 2": itemModifiers[1]?.name || "",
+        "Customization Price 2": itemModifiers[1]?.price || "",
+        "Customization Name 3": itemModifiers[2]?.name || "",
+        "Customization Price 3": itemModifiers[2]?.price || "",
+        "Recommended Pairings": item.recommended_pairing?.join(", ") || "",
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Menu Items");
+    ws['!cols'] = [
+      { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 }, { wch: 15 },
+      { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 8 }, { wch: 30 },
+      { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 30 },
+    ];
+    XLSX.writeFile(wb, "menu_items_export.xlsx");
+    toast({ title: "Menu exported!", description: `${exportData.length} items exported to Excel` });
+  };
+
   // Download Excel Template
   const downloadExcelTemplate = () => {
     const templateData = [
@@ -820,6 +862,11 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" size="sm" onClick={exportMenuToExcel} className="text-xs md:text-sm h-8 md:h-9">
+            <Download className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" />
+            <span className="hidden xs:inline">Export Excel</span>
+            <span className="xs:hidden">Export</span>
+          </Button>
           <Button variant="outline" size="sm" onClick={downloadExcelTemplate} className="text-xs md:text-sm h-8 md:h-9">
             <Download className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" />
             <span className="hidden xs:inline">Template</span>

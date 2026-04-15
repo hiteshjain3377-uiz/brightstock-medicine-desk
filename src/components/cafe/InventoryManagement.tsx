@@ -246,6 +246,33 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   // ---- Excel Bulk Upload/Download ----
+  const exportInventoryToExcel = () => {
+    if (items.length === 0) {
+      toast({ title: "No items to export", description: "Add inventory items first", variant: "destructive" });
+      return;
+    }
+    const exportData = items.map(item => ({
+      "Category": item.category_name || categories.find(c => c.id === item.category_id)?.name || "",
+      "Item Name": item.name,
+      "Description": item.description || "",
+      "Price": item.price,
+      "Stock": item.stock !== null ? item.stock : "N/A",
+      "Type (Veg/Non-Veg)": item.is_vegetarian ? "Veg" : "Non-Veg",
+      "Bestseller (Yes/No)": item.is_bestseller ? "Yes" : "No",
+      "Available": item.is_available ? "Yes" : "No",
+      "Recommended Pairings": item.recommended_pairing?.join(", ") || "",
+    }));
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Inventory Items");
+    ws['!cols'] = [
+      { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 },
+      { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 30 },
+    ];
+    XLSX.writeFile(wb, "inventory_items_export.xlsx");
+    toast({ title: "Inventory exported!", description: `${exportData.length} items exported to Excel` });
+  };
+
   const downloadExcelTemplate = () => {
     const templateData = [
       {
@@ -457,6 +484,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
         </div>
         <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" size="sm" onClick={exportInventoryToExcel}>
+            <Download className="w-4 h-4 mr-1" /> Export Excel
+          </Button>
           <Button variant="outline" size="sm" onClick={downloadExcelTemplate}>
             <Download className="w-4 h-4 mr-1" /> Template
           </Button>

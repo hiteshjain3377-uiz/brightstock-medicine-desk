@@ -39,6 +39,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, CalendarIcon, MoreVertical, Edit, Trash2, CheckCircle, XCircle, Clock, Users, Phone, Link2, Copy } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 
 interface ReservationManagementProps {
   storeId: string;

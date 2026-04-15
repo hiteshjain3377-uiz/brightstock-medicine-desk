@@ -448,25 +448,6 @@ const AdminDashboard = () => {
           </div>
         </main>
 
-        {/* Floating Assistant Button */}
-        <Sheet open={assistantOpen} onOpenChange={setAssistantOpen}>
-          <SheetTrigger asChild>
-            <button
-              className={cn(
-                "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all hover:scale-105 hover:shadow-xl",
-                assistantOpen && "scale-0 opacity-0"
-              )}
-              aria-label="Open Assistant"
-            >
-              <Bot className="w-6 h-6" />
-            </button>
-          </SheetTrigger>
-          <SheetContent side="right" className="w-full sm:w-[440px] p-0 flex flex-col">
-            <div className="flex-1 overflow-hidden p-4">
-              <StoreAssistant storeId={storeData.id} />
-            </div>
-          </SheetContent>
-        </Sheet>
       </div>
     </SubscriptionGate>
   );

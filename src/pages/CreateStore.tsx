@@ -566,6 +566,25 @@ const CreateStore = () => {
                       <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />
                     </div>
 
+                    {/* Country Selector */}
+                    {supportedCountries.length > 0 && (
+                      <div className="space-y-2">
+                        <Label className="text-primary-foreground flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
+                        <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
+                          <SelectTrigger className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground">
+                            <SelectValue placeholder="Select Country" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {supportedCountries.map((c: any) => (
+                              <SelectItem key={c.id} value={c.id}>
+                                {c.currency_symbol} {c.country_name} ({c.currency_code})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )
+
                     <div className="space-y-2">
                       <Label htmlFor="storeEmail" className="text-primary-foreground">Store Email ID *</Label>
                       <Input id="storeEmail" type="email" placeholder="e.g., store@example.com" value={storeEmail} onChange={(e) => setStoreEmail(e.target.value)} className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40" />

@@ -1,4 +1,6 @@
-import featuresBento from "@/assets/features/features-bento.png";
+import featuresBentoDesktop from "@/assets/features/features-bento-desktop.png";
+import featuresBentoTablet from "@/assets/features/features-bento-tablet.png";
+import featuresBentoMobile from "@/assets/features/features-bento-mobile.png";
 import S5 from "@/assets/features/S5.png";
 import { FileText, CalendarCheck, Monitor, MapPin, Heart } from "lucide-react";
 

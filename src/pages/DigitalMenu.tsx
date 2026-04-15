@@ -130,6 +130,7 @@ interface Store {
   menu_logo_url: string | null;
   menu_theme: string;
   menu_colors_swapped: boolean;
+  currency_symbol: string | null;
 }
 
 interface CafeTable {
@@ -203,6 +204,8 @@ const DigitalMenu = () => {
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
   const [checkingLoyalty, setCheckingLoyalty] = useState(false);
 
+  const cs = store?.currency_symbol || cs;
+
   useEffect(() => {
     if (slug) {
       fetchStoreBySlug();
@@ -237,7 +240,7 @@ const DigitalMenu = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("stores")
-      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped")
+      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol")
       .eq("slug", slug)
       .maybeSingle();
     
@@ -552,7 +555,7 @@ const DigitalMenu = () => {
       }
 
       if (data.min_order_value && getCartTotal() < data.min_order_value) {
-        toast.error(`Minimum order of ₹${data.min_order_value} required for this code`);
+        toast.error(`Minimum order of ${cs}${data.min_order_value} required for this code`);
         return;
       }
 
@@ -1091,7 +1094,7 @@ const DigitalMenu = () => {
                   className="text-base font-semibold"
                   style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '20px', color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif", fontWeight: 700 } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                 >
-                  ₹{customizeItem.price}
+                  {cs}{customizeItem.price}
                 </span>
               </div>
               
@@ -1147,7 +1150,7 @@ const DigitalMenu = () => {
                         </div>
                         <span className="text-xs font-medium"
                           style={isComic ? { color: `${isSwapped ? '#3a1a24' : '#000'}99` } : isMinimal ? { color: isSwapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)' } : isElegant ? { color: isSwapped ? 'rgba(255,253,247,0.6)' : '#B8962E', fontFamily: "'Cormorant Garamond', Georgia, serif" } : isCoffee ? { color: isSwapped ? 'rgba(217,189,156,0.5)' : 'rgba(112, 52, 36, 0.5)' } : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.5)' : 'rgba(255,246,213,0.5)' } : isCloud ? { color: 'rgba(90,78,60,0.5)', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)' }}
-                        >+₹{mod.price}</span>
+                        >+{cs}{mod.price}</span>
                       </label>
                     ))}
                   </div>
@@ -1217,7 +1220,7 @@ const DigitalMenu = () => {
                     className="text-lg font-semibold"
                     style={isComic ? { fontFamily: "'Bangers', cursive", fontSize: '22px', color: isSwapped ? '#3a1a24' : '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#FFFDF7' : '#8B7332' } : isCoffee ? { fontFamily: "'Playfair Display', Georgia, serif", color: isSwapped ? '#d9bd9c' : '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif", fontWeight: 700 } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                   >
-                    ₹{customizeItem.price + selectedModifiers.reduce((sum, m) => sum + m.price, 0)}
+                    {cs}{customizeItem.price + selectedModifiers.reduce((sum, m) => sum + m.price, 0)}
                   </span>
                 </div>
                 <Button
@@ -1452,7 +1455,7 @@ const DigitalMenu = () => {
                     <p className="text-[10px] mt-0.5 ml-3.5"
                       style={isMinimal ? { color: isSwapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)' } : isElegant ? { color: 'rgba(0,0,0,0.35)' } : isCoffee ? { color: 'rgba(56,34,15,0.5)' } : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.5)' : 'rgba(255,246,213,0.5)' } : isCloud ? { color: 'rgba(90,78,60,0.5)' } : { color: isSwapped ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)' }}
                     >
-                      ₹{item.price + item.selectedModifiers.reduce((s, m) => s + m.price, 0)} each
+                      {cs}{item.price + item.selectedModifiers.reduce((s, m) => s + m.price, 0)} each
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1480,7 +1483,7 @@ const DigitalMenu = () => {
                     <span className="text-xs font-semibold w-14 text-right"
                       style={isComic ? { fontFamily: "'Bangers', cursive", color: '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#8B7332' } : isCoffee ? { color: '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                     >
-                      ₹{getItemTotal(item)}
+                      {cs}{getItemTotal(item)}
                     </span>
                   </div>
                 </div>
@@ -1524,7 +1527,7 @@ const DigitalMenu = () => {
                         <div className="flex items-center justify-between">
                           <span className="text-[9px]"
                             style={isMinimal ? { color: isSwapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)' } : isElegant ? { color: '#B8962E' } : isCoffee ? { color: 'rgba(112, 52, 36, 0.5)' } : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.5)' : 'rgba(255,246,213,0.5)' } : isCloud ? { color: 'rgba(90,78,60,0.5)' } : { color: isSwapped ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.5)' }}
-                          >₹{item.price}</span>
+                          >{cs}{item.price}</span>
                           <button
                             onClick={() => openCustomizeDialog(item)}
                             className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
@@ -1578,7 +1581,7 @@ const DigitalMenu = () => {
                     : { color: isSwapped ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)' }
                   }
                 >
-                  <span>Add ₹{getNextMilestone()!.remaining.toFixed(0)} more for {getNextMilestone()!.discount}% off</span>
+                  <span>Add {cs}{getNextMilestone()!.remaining.toFixed(0)} more for {getNextMilestone()!.discount}% off</span>
                   <span>{getNextMilestone()!.progress.toFixed(0)}%</span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden"
@@ -1878,7 +1881,7 @@ const DigitalMenu = () => {
                 }
               >
                 <span>Subtotal</span>
-                <span>₹{getCartTotal()}</span>
+                <span>{cs}{getCartTotal()}</span>
               </div>
               {getCurrentDiscount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
@@ -1892,7 +1895,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Discount ({getCurrentDiscount()}%)</span>
-                  <span>-₹{getMilestoneDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{getMilestoneDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
               {appliedPromoCode && (
@@ -1907,7 +1910,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Promo: {appliedPromoCode.code}</span>
-                  <span>-₹{getPromoDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{getPromoDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
               {loyaltyDiscountPercent > 0 && (
@@ -1922,7 +1925,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
-                  <span>-₹{getLoyaltyDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
@@ -1956,7 +1959,7 @@ const DigitalMenu = () => {
                     : isDefault ? { color: '#FFFFFF', fontSize: '18px' }
                     : {}
                   }
-                >₹{getDiscountedTotal().toFixed(0)}</span>
+                >{cs}{getDiscountedTotal().toFixed(0)}</span>
               </div>
             </div>
             

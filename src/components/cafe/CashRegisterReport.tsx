@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { 
-  IndianRupee, Wallet, CreditCard, Smartphone, FileText, 
+  Wallet, CreditCard, Smartphone, FileText, 
   Calendar, Printer, Download, RefreshCw, Clock, Save, AlertTriangle, MessageCircle,
   Plus, Users, Trash2, Share2, Copy, ExternalLink, Receipt, Lock, Eye, EyeOff, Crown, TrendingUp
 } from "lucide-react";
@@ -35,6 +35,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface CashRegisterReportProps {
@@ -103,6 +104,7 @@ interface CounterData {
 
 export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs = [], isPro = false }: CashRegisterReportProps) => {
   const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
@@ -678,7 +680,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           <TabsList className="w-full sm:w-auto">
             {!hideTabs.includes("register") && (
               <TabsTrigger value="register" className="flex items-center gap-2">
-                <IndianRupee className="w-4 h-4" />
+                <CurrencyIcon className="w-4 h-4" />
                 Cash Register
               </TabsTrigger>
             )}
@@ -792,7 +794,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                      <IndianRupee className="w-4 h-4" />Total Sales
+                      <CurrencyIcon className="w-4 h-4" />Total Sales
                     </CardTitle>
                   </CardHeader>
                   <CardContent>

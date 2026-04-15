@@ -4,10 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { TrendingUp, TrendingDown, IndianRupee, ShoppingBag, Clock, Utensils, CalendarIcon, Download, FileSpreadsheet, Store, Globe } from "lucide-react";
+import { TrendingUp, TrendingDown, ShoppingBag, Clock, Utensils, CalendarIcon, Download, FileSpreadsheet, Store, Globe } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area } from "recharts";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
 import * as XLSX from "xlsx";
+import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface CafeAnalyticsProps {
@@ -165,6 +166,7 @@ const CustomTooltip = ({
 
 export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
 
   const [revenue, setRevenue] = useState<RevenueData>({ today: 0, week: 0, month: 0, year: 0, yesterdayRevenue: 0 });
   const [topItems, setTopItems] = useState<TopItem[]>([]);
@@ -815,7 +817,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <IndianRupee className="w-4 h-4" />
+              <CurrencyIcon className="w-4 h-4" />
               Today's Revenue
             </CardTitle>
           </CardHeader>

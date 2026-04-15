@@ -10,13 +10,17 @@ import { CounterPendingPayments } from "@/components/counter/CounterPendingPayme
 import { POSBilling } from "@/components/cafe/POSBilling";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
-import { IndianRupee, Clock, ShoppingBag, ListOrdered, Lock } from "lucide-react";
+import { Clock, ShoppingBag, ListOrdered, Lock } from "lucide-react";
+import { getCurrencyIcon } from "@/lib/currency-icons";
+import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
   const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
   const { toast } = useToast();
+  const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
 
   const [storeName, setStoreName] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -171,7 +175,7 @@ const EmployeeCashCounter = () => {
   }
 
   const menuItems = [
-    { value: "register", label: "Cash Register", icon: IndianRupee },
+    { value: "register", label: "Cash Register", icon: CurrencyIcon },
     { value: "pending", label: "Pending", icon: Clock },
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },

@@ -67,7 +67,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const [hourlyData, setHourlyData] = useState<{ hour: string; orders: number; revenue: number }[]>([]);
   const [last7DaysData, setLast7DaysData] = useState<{ day: string; revenue: number; orders: number }[]>([]);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
-  const [usingSampleData, setUsingSampleData] = useState(false);
+  
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(h => {

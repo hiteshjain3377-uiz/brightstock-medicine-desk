@@ -1,44 +1,18 @@
-import menufyLogo from "@/assets/menufy-logo.png";
+import bisionnLogo from "@/assets/bisionn-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
 import { TemplateCarousel } from "@/components/ui/template-carousel";
-import StackingCards from "@/components/ui/stacking-card";
 import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
-import { Check, Minus, Shield, ChevronDown, ChevronUp, X } from "lucide-react";
+import { Check, Shield, ChevronDown, ChevronUp, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
-
-const addOnFeatures = [
-  {
-    title: "WhatsApp Bill Sharing",
-    description:
-      "Send digital bills to customers via WhatsApp with one tap. Professional receipts with your branding, order details, and a link to view the full bill online.",
-    icon: "message-square",
-    color: "#1a1a2e",
-  },
-  {
-    title: "Kitchen Display (KDS)",
-    description:
-      "Real-time kitchen order display with status tracking. Never miss an order again. Staff can mark items as preparing or ready, keeping the entire workflow in sync.",
-    icon: "chef-hat",
-    color: "#1a1a2e",
-  },
-  {
-    title: "Customer Management",
-    description:
-      "Manage customer profiles, VIP tagging, loyalty points, and order history. Identify repeat customers and reward them to build lasting relationships.",
-    icon: "users",
-    color: "#1a1a2e",
-  },
-];
 
 const Index = () => {
   const navigate = useNavigate();
@@ -47,26 +21,22 @@ const Index = () => {
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
 
-  const starterPlan = starterPlans.find(p => p.duration === selectedDuration);
-  const proPlan = proPlans.find(p => p.duration === selectedDuration);
+  const starterPlan = starterPlans.find((p) => p.duration === selectedDuration);
+  const proPlan = proPlans.find((p) => p.duration === selectedDuration);
 
   const allFeatures = [
-    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, pro: true })),
-    ...PRO_FEATURES.map(f => ({ name: f, starter: false, pro: true })),
+    ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true })),
+    ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true })),
   ];
 
   return (
     <ReactLenis root>
       <div className="min-h-screen bg-background flex flex-col">
-        {/* Header spacer - logo is in Hero */}
-
-        {/* Hero Section */}
         <main className="relative z-10 flex-1">
           <Hero195 />
           <FeaturesGrid />
           <TemplateCarousel />
 
-          {/* Why Choose Us Banner - Full Width */}
           <section className="w-full md:-mx-4 lg:mx-0">
             <img
               src={whyChooseUsImage}
@@ -76,7 +46,6 @@ const Index = () => {
             />
           </section>
 
-          {/* Subscription Plans Section */}
           <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
               <div className="text-center mb-4">
@@ -91,9 +60,8 @@ const Index = () => {
                 </p>
               </div>
 
-              {/* Duration Selector */}
               <div className="flex justify-center gap-2 sm:gap-3 mb-10">
-                {([3, 6, 12] as const).map(d => (
+                {([3, 6, 12] as const).map((d) => (
                   <button
                     key={d}
                     onClick={() => setSelectedDuration(d)}
@@ -113,7 +81,6 @@ const Index = () => {
                 ))}
               </div>
 
-              {/* Comparison Table - Mobile */}
               <div className="mb-6 sm:hidden">
                 <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
                   <table className="w-full table-fixed text-xs">
@@ -185,7 +152,6 @@ const Index = () => {
                 </div>
               </div>
 
-              {/* Comparison Table - Desktop */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
                   <thead>
@@ -262,15 +228,18 @@ const Index = () => {
                 </table>
               </div>
 
-              {/* Show More / Show Less Button */}
               <button
                 onClick={() => setShowAllFeatures(!showAllFeatures)}
                 className="w-full mt-4 py-3 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-colors flex items-center justify-center gap-2"
               >
                 {showAllFeatures ? (
-                  <>Show Less <ChevronUp className="w-4 h-4" /></>
+                  <>
+                    Show Less <ChevronUp className="w-4 h-4" />
+                  </>
                 ) : (
-                  <>Show More <ChevronDown className="w-4 h-4" /></>
+                  <>
+                    Show More <ChevronDown className="w-4 h-4" />
+                  </>
                 )}
               </button>
 
@@ -285,8 +254,14 @@ const Index = () => {
           <ContactQueryFooterSection />
         </main>
 
-        {/* Footer inside red section */}
-        <footer className="relative z-10 bg-primary text-center py-8 text-xs md:text-sm">
+        <footer className="relative z-10 bg-primary py-8 text-center text-xs md:text-sm">
+          <div className="mx-auto mb-4 flex w-fit items-center justify-center rounded-2xl bg-foreground px-5 py-3 shadow-sm ring-1 ring-white/20">
+            <img
+              src={bisionnLogo}
+              alt="Bisionn logo"
+              className="h-12 w-auto object-contain md:h-14"
+            />
+          </div>
           <p className="mb-1 text-white/80">© 2025 MENUfy. All rights reserved.</p>
           <a
             href="http://bleuaiofficial.in/"

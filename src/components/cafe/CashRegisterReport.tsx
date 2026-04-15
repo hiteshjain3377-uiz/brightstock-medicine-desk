@@ -972,12 +972,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             <div className="mt-3">
                               <div className="flex justify-between text-sm text-muted-foreground mb-1">
                                 <span>Contribution</span>
-                                <span>{((cs.totalSales / summary.totalSales) * 100).toFixed(1)}%</span>
+                                <span>{((ctrSum.totalSales / summary.totalSales) * 100).toFixed(1)}%</span>
                               </div>
                               <div className="w-full bg-muted rounded-full h-2">
                                 <div 
                                   className="bg-primary rounded-full h-2 transition-all" 
-                                  style={{ width: `${(cs.totalSales / summary.totalSales) * 100}%` }}
+                                  style={{ width: `${(ctrSum.totalSales / summary.totalSales) * 100}%` }}
                                 />
                               </div>
                             </div>

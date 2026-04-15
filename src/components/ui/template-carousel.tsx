@@ -13,7 +13,7 @@ const templates = [
   { src: template4, label: "Fresh" },
   { src: template5, label: "Cloud" },
   { src: template6, label: "Coffee" },
-  { src: template7, label: "Comic" },
+  { src: template7, label: "Default" },
 ];
 
 // Double the array for seamless infinite loop

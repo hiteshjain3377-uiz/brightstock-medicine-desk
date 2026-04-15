@@ -1595,6 +1595,8 @@ export type Database = {
           created_at: string
           created_via: string
           currency: string | null
+          currency_code: string | null
+          currency_symbol: string | null
           default_bill_format: string | null
           email: string
           geo_fence_radius: number | null
@@ -1660,6 +1662,8 @@ export type Database = {
           created_at?: string
           created_via?: string
           currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
           default_bill_format?: string | null
           email: string
           geo_fence_radius?: number | null
@@ -1725,6 +1729,8 @@ export type Database = {
           created_at?: string
           created_via?: string
           currency?: string | null
+          currency_code?: string | null
+          currency_symbol?: string | null
           default_bill_format?: string | null
           email?: string
           geo_fence_radius?: number | null

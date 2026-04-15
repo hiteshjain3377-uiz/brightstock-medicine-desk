@@ -232,13 +232,68 @@ const CountryManagement = () => {
             </DialogHeader>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+                <div className="space-y-2 relative">
                   <Label>Country Name *</Label>
-                  <Input placeholder="e.g. United States" value={form.country_name} onChange={e => setForm({ ...form, country_name: e.target.value })} />
+                  <Input
+                    placeholder="Start typing country name..."
+                    value={form.country_name}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setForm({ ...form, country_name: val });
+                      if (val.length >= 1) {
+                        const filtered = COUNTRY_LIST.filter(c =>
+                          c.name.toLowerCase().startsWith(val.toLowerCase())
+                        );
+                        setCountrySuggestions(filtered);
+                        setShowSuggestions(filtered.length > 0);
+                      } else {
+                        setShowSuggestions(false);
+                      }
+                    }}
+                    onFocus={() => {
+                      if (form.country_name.length >= 1) {
+                        const filtered = COUNTRY_LIST.filter(c =>
+                          c.name.toLowerCase().startsWith(form.country_name.toLowerCase())
+                        );
+                        setCountrySuggestions(filtered);
+                        setShowSuggestions(filtered.length > 0);
+                      }
+                    }}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                    autoComplete="off"
+                  />
+                  {showSuggestions && (
+                    <div
+                      ref={suggestionsRef}
+                      className="absolute z-50 top-full left-0 right-0 mt-1 bg-background border rounded-md shadow-lg max-h-48 overflow-y-auto"
+                    >
+                      {countrySuggestions.map((c) => (
+                        <button
+                          key={c.code}
+                          type="button"
+                          className="w-full text-left px-3 py-2 hover:bg-muted text-sm transition-colors"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setForm({
+                              ...form,
+                              country_name: c.name,
+                              country_code: c.code,
+                              currency_name: c.currencyName,
+                              currency_code: c.currencyCode,
+                              currency_symbol: c.currencySymbol,
+                            });
+                            setShowSuggestions(false);
+                          }}
+                        >
+                          {c.name} ({c.code})
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>Country Code *</Label>
-                  <Input placeholder="e.g. US" value={form.country_code} onChange={e => setForm({ ...form, country_code: e.target.value })} maxLength={3} />
+                  <Input placeholder="e.g. US" value={form.country_code} onChange={e => setForm({ ...form, country_code: e.target.value })} maxLength={3} readOnly={!!form.country_name && COUNTRY_LIST.some(c => c.name === form.country_name)} />
                 </div>
               </div>
               <div className="space-y-2">

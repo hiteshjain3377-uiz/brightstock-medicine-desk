@@ -519,7 +519,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Bestseller": item.is_bestseller ? "Yes" : "No",
         "Prep Time (min)": item.preparation_time,
         "Tax %": item.tax_percentage,
-        "Variants": itemVariants.map(v => `${v.name}: ${cs.symbol}${v.price}`).join(", ") || "",
+        "Variants": itemVariants.map(v => `${v.name}: ${cs}${v.price}`).join(", ") || "",
         "Customization Name 1": itemModifiers[0]?.name || "",
         "Customization Price 1": itemModifiers[0]?.price || "",
         "Customization Name 2": itemModifiers[1]?.name || "",

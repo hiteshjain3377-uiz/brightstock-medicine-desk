@@ -657,7 +657,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["table status", "table occupied", "available table", "table overview", "how many table"],
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
-  const cs = useCurrency(storeId);
+  
 
       const [{ data: tables, error: tablesError }, { data: reservations, error: reservationsError }] = await Promise.all([
         supabase
@@ -1213,7 +1213,7 @@ const DATA_QUERIES: DataQuery[] = [
 ];
 
 // Determine if query is a data query or a knowledge query
-async function findAnswer(query: string, storeId: string): Promise<string> {
+async function findAnswer(query: string, storeId: string, cs: string = "₹"): Promise<string> {
   const q = query.toLowerCase().trim();
 
   // If the query is a "how to" / guidance question, check knowledge base FIRST

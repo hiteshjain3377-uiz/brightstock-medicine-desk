@@ -77,7 +77,7 @@ const Index = () => {
           </section>
 
           {/* Subscription Plans Section */}
-          <section className="py-16 md:py-24">
+          <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
               <div className="text-center mb-4">
                 <Badge variant="outline" className="mb-4 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">

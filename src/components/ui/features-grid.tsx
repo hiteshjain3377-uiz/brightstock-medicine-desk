@@ -34,7 +34,7 @@ const addonFeatures = [
 
 export const FeaturesGrid = () => {
   return (
-    <section className="pt-16 md:pt-24 pb-8 md:pb-12">
+    <section className="pt-8 md:pt-12 pb-4 md:pb-6">
       <div className="mx-auto px-2 sm:px-4 md:px-6 lg:px-10">
         <div className="mb-12 text-center">
           <span className="inline-flex items-center rounded-full border border-border bg-background px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground mb-6">

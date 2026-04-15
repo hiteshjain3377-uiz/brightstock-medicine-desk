@@ -21,7 +21,7 @@ const doubled = [...templates, ...templates];
 
 export const TemplateCarousel = () => {
   return (
-    <section className="py-16 md:py-24 overflow-hidden">
+    <section className="py-8 md:py-12 overflow-hidden">
       <div className="mx-auto px-2 sm:px-4 md:px-6 lg:px-10 mb-12 text-center">
         <span className="inline-flex items-center rounded-full border border-border bg-background px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground mb-6">
           Templates

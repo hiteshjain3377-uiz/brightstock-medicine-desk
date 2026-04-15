@@ -41,7 +41,7 @@ const faqs = [
 
 export const FAQSection = () => {
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-8 md:py-12">
       <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-10 items-start lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <div className="self-start">

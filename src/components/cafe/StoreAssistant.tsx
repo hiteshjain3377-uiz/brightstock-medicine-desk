@@ -1251,11 +1251,11 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     if (bestIdx >= 0 && bestScore >= 1) return KNOWLEDGE_BASE[bestIdx].answer;
     // Fall through to data if no knowledge match
     const { bestDataIdx, bestDataScore } = findBestData();
-    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId);
+    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
   } else {
     // For data-intent queries, check data first
     const { bestDataIdx, bestDataScore } = findBestData();
-    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId);
+    if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
     // Fall through to knowledge
     const { bestIdx } = findBestKnowledge();
     if (bestIdx >= 0) return KNOWLEDGE_BASE[bestIdx].answer;

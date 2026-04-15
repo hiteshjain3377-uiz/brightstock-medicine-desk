@@ -5,7 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
-import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2, IndianRupee } from "lucide-react";
+import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2 } from "lucide-react";
+import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface CounterAnalyticsProps {
@@ -41,6 +42,7 @@ const CHART_COLORS = [
 
 export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
   const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
 
   const [period, setPeriod] = useState("7");
   const [isLoading, setIsLoading] = useState(true);
@@ -205,7 +207,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2">
-            <IndianRupee className="w-4 h-4" /> Sales by Counter
+            <CurrencyIcon className="w-4 h-4" /> Sales by Counter
           </CardTitle>
         </CardHeader>
         <CardContent>

@@ -3,13 +3,14 @@ import {
   ShoppingBag, TrendingUp, Clock, 
   AlertTriangle, Utensils, Truck, Coffee,
   CreditCard, Wallet, ArrowUpRight, ArrowDownRight,
-  Activity, BarChart3, PieChart as PieChartIcon, IndianRupee, DollarSign, Euro, Coins
+  Activity, BarChart3, PieChart as PieChartIcon
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
@@ -55,20 +56,7 @@ const CHART_COLORS = [
 
 export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const cs = useCurrency(storeId);
-  
-  // Get currency icon based on currency symbol
-  const getCurrencyIcon = () => {
-    switch (cs) {
-      case "$": return DollarSign;
-      case "₹": return IndianRupee;
-      case "€": return Euro;
-      case "£": return DollarSign; // Pound
-      case "¥": return DollarSign; // Yen
-      default: return Coins; // Generic for others
-    }
-  };
-  
-  const CurrencyIcon = getCurrencyIcon();
+  const CurrencyIcon = getCurrencyIcon(cs);
   const [stats, setStats] = useState<DashboardStats>({
     todaySales: 0, yesterdaySales: 0, orderCount: 0,
     dineInOrders: 0, takeawayOrders: 0, deliveryOrders: 0,

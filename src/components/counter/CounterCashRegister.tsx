@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  IndianRupee, Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface CounterCashRegisterProps {
@@ -26,6 +27,7 @@ interface CounterCashRegisterProps {
 
 export const CounterCashRegister = ({ storeId, counterName, storeName }: CounterCashRegisterProps) => {
   const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
@@ -164,7 +166,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       {/* Sales Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card><CardContent className="pt-4 pb-3 text-center">
-          <IndianRupee className="w-4 h-4 mx-auto text-muted-foreground" />
+          <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
           <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.totalOrders} orders</p>
         </CardContent></Card>

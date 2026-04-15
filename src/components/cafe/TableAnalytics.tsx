@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { Users, TrendingUp, IndianRupee, RotateCcw, Utensils, CalendarIcon, Download, FileSpreadsheet, FileText } from "lucide-react";
+import { Users, TrendingUp, RotateCcw, Utensils, CalendarIcon, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { format, subDays, differenceInDays } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
@@ -18,6 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface TableAnalyticsProps {
@@ -49,6 +50,7 @@ const presetRanges = [
 
 export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRangeChange, onExportReady }: TableAnalyticsProps) => {
   const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();
   const [tableStats, setTableStats] = useState<TableStats[]>([]);
@@ -317,7 +319,7 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-lg">
-                    <IndianRupee className="w-5 h-5 text-primary" />
+                    <CurrencyIcon className="w-5 h-5 text-primary" />
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Table Revenue</p>

@@ -424,7 +424,7 @@ const CreateStore = () => {
           end_date: endDate.toISOString(),
           amount: isFreeTrial ? 0 : planPrice,
           payment_status: "completed",
-          upi_transaction_id: upiTransactionId.trim() || null,
+          upi_transaction_id: null,
         });
       }
 

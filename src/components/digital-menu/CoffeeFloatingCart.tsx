@@ -11,7 +11,7 @@ interface CoffeeFloatingCartProps {
 }
 
 const CoffeeFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent = 0, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: CoffeeFloatingCartProps) => {
   if (cartCount === 0) return null;
   const bg = swapped ? '#5e2c1e' : '#d9bd9c';

@@ -37,7 +37,7 @@ const FloatingCart = ({
   hasDiscountMilestones,
   onOpenCart
 ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: FloatingCartProps) => {
   if (cartCount === 0) return null;
 

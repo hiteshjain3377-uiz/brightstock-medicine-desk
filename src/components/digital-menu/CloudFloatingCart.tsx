@@ -38,8 +38,7 @@ const CloudFloatingCart = ({
   hasDiscountMilestones,
   onOpenCart,
   swapped = false,
-,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: CloudFloatingCartProps) => {
   if (cartCount === 0) return null;
 

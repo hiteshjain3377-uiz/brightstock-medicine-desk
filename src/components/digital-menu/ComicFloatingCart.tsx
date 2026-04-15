@@ -38,8 +38,7 @@ const ComicFloatingCart = ({
   hasDiscountMilestones,
   onOpenCart,
   swapped = false,
-,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: ComicFloatingCartProps) => {
   if (cartCount === 0) return null;
 

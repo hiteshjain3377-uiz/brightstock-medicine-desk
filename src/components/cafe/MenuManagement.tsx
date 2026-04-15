@@ -1320,7 +1320,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                   className="flex-1 h-9 text-sm"
                 />
                 <Input 
-                  placeholder=cs
+                  placeholder={cs}
                   type="number"
                   value={tempModifier.price}
                   onChange={e => setTempModifier({ ...tempModifier, price: e.target.value })}

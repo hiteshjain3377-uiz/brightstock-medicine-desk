@@ -43,8 +43,7 @@ const ComicMenuItemCard = ({
   onAddRecommended,
   index = 0,
   swapped = false,
-,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: ComicMenuItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   const rotation = index % 2 === 0 ? '-0.5deg' : '0.5deg';

@@ -11,7 +11,7 @@ interface FreshMenuItemCardProps {
   currencySymbol?: string;}
 
 const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index = 0, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: FreshMenuItemCardProps) => {
   const bg = swapped ? '#fff6d5' : '#134230';
   const fg = swapped ? '#134230' : '#fff6d5';

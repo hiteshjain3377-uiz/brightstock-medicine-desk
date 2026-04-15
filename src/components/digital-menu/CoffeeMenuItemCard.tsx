@@ -11,7 +11,7 @@ interface CoffeeMenuItemCardProps {
   currencySymbol?: string;}
 
 const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: CoffeeMenuItemCardProps) => {
   const bg = swapped ? '#5e2c1e' : '#d9bd9c';
   const fg = swapped ? '#d9bd9c' : '#5e2c1e';

@@ -11,7 +11,7 @@ interface FreshFloatingCartProps {
 }
 
 const FreshFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: FreshFloatingCartProps) => {
   if (cartCount === 0) return null;
   const bg = swapped ? '#fff6d5' : '#134230';

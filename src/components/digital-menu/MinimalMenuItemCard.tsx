@@ -43,8 +43,7 @@ const MinimalMenuItemCard = ({
   onAddRecommended,
   index = 0,
   swapped = false,
-,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: MinimalMenuItemCardProps) => {
   const bg = swapped ? '#111111' : '#FFFFFF';
   const fg = swapped ? '#FFFFFF' : '#111111';

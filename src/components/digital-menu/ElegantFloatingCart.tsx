@@ -11,7 +11,7 @@ interface ElegantFloatingCartProps {
 }
 
 const ElegantFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent = 0, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: ElegantFloatingCartProps) => {
   if (cartCount === 0) return null;
   const bg = swapped ? '#8B7332' : '#FFFDF7';

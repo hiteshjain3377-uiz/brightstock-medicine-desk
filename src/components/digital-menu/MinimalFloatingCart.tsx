@@ -11,7 +11,7 @@ interface MinimalFloatingCartProps {
 }
 
 const MinimalFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDiscount, totalDiscountAmount, loyaltyDiscountPercent, appliedPromoCode, nextMilestone, hasDiscountMilestones, onOpenCart, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: MinimalFloatingCartProps) => {
   if (cartCount === 0) return null;
   const bg = swapped ? '#111111' : '#FFFFFF';

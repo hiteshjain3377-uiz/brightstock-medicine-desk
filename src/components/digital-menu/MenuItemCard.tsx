@@ -42,7 +42,7 @@ const MenuItemCard = ({
   onAddRecommended,
   index = 0
 ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: MenuItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   

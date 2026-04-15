@@ -159,7 +159,7 @@ const getThemeConfig = (theme: string | null | undefined, swapped: boolean, menu
 };
 
 const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, theme, swapped = false, menuPrimaryColor, menuBgColor, menuTextColor, menuCardColor ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: MenuChatbotProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);

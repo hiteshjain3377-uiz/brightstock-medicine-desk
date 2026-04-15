@@ -43,8 +43,7 @@ const CloudMenuItemCard = ({
   onAddRecommended,
   index = 0,
   swapped = false,
-,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: CloudMenuItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   const bg = swapped ? '#E8F4FD' : '#F5F0E8';

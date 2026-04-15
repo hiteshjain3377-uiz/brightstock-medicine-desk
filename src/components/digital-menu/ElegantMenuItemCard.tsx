@@ -35,7 +35,7 @@ interface ElegantMenuItemCardProps {
   currencySymbol?: string;}
 
 const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
-  currencySymbol = currencySymbol
+  currencySymbol = "₹"
 }: ElegantMenuItemCardProps) => {
   const bg = swapped ? '#8B7332' : '#FFFDF7';
   const cardBg = swapped ? 'rgba(255,253,247,0.1)' : '#FFFFFF';

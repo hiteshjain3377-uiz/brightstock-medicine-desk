@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -134,11 +135,11 @@ const StoreDirectory = () => {
           onClick={() => {
             const storeExportData = filtered.map(s => ({
               "Store Name": s.name, "Store Email": s.email,
-              "Store Contact Number": s.contact_number ?? "", "Store WhatsApp Number": s.whatsapp_number ?? "",
+              "Store Contact Number": maskPhoneNumber(s.contact_number), "Store WhatsApp Number": maskPhoneNumber(s.whatsapp_number),
               "Owner Name": s.owner_name, "Owner Email": s.owner_email ?? "",
-              "Owner Contact Number": s.owner_contact_number ?? "", "Owner WhatsApp Number": s.owner_whatsapp_number ?? "",
+              "Owner Contact Number": maskPhoneNumber(s.owner_contact_number), "Owner WhatsApp Number": maskPhoneNumber(s.owner_whatsapp_number),
               "Second Owner Name": s.second_owner_name ?? "", "Second Owner Email": s.second_owner_email ?? "",
-              "Second Owner Contact": s.second_owner_contact_number ?? "", "Second Owner WhatsApp": s.second_owner_whatsapp_number ?? "",
+              "Second Owner Contact": maskPhoneNumber(s.second_owner_contact_number), "Second Owner WhatsApp": maskPhoneNumber(s.second_owner_whatsapp_number),
               "Status": s.status, "Source": s.source === "registration" ? "Create Store" : "Add Store",
               "Created At": format(new Date(s.created_at), "dd MMM yyyy, hh:mm a"),
             }));

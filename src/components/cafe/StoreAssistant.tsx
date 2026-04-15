@@ -854,7 +854,7 @@ const DATA_QUERIES: DataQuery[] = [
       if (store.tagline) result += `• Tagline: ${store.tagline}\n`;
       if (store.owner_name) result += `• Owner: **${store.owner_name}**\n`;
       if (store.email) result += `• Email: ${store.email}\n`;
-      if (store.contact_number) result += `• Contact: ${store.contact_number}\n`;
+      if (store.contact_number) result += `• Contact: ${store.contact_number.replace(/\d(?=\d{4})/g, "X")}\n`;
       if (store.address) result += `• Address: ${store.address}\n`;
       if (store.currency) result += `• Currency: ${store.currency}\n`;
       if (store.slug) result += `• Menu Link: /menu/${store.slug}`;
@@ -1071,7 +1071,7 @@ const DATA_QUERIES: DataQuery[] = [
       reservations.forEach((r) => {
         const statusIcon = r.status === "confirmed" ? "✅" : r.status === "cancelled" ? "❌" : "⏳";
         result += `${statusIcon} **${r.customer_name}** — ${r.party_size} guests @ ${r.reservation_time}\n` +
-          (r.customer_phone ? `   📞 ${r.customer_phone}\n` : "") +
+          (r.customer_phone ? `   📞 ${r.customer_phone.replace(/\d(?=\d{4})/g, "X")}\n` : "") +
           (r.notes ? `   📝 ${r.notes}\n` : "") + `\n`;
       });
       return result;

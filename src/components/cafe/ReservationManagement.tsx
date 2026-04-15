@@ -421,7 +421,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
                             <p className="font-medium">{r.customer_name}</p>
                             {r.customer_phone && (
                               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Phone className="w-3 h-3" /> {r.customer_phone}
+                                <Phone className="w-3 h-3" /> {maskPhoneNumber(r.customer_phone)}
                               </p>
                             )}
                           </div>

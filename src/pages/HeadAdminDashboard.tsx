@@ -6,6 +6,7 @@ import {
   Phone, Building, Eye, Edit, Filter, Menu, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
   AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow, Image
 } from "lucide-react";
+import { maskPhoneNumber } from "@/lib/phone-mask";
 import { getTicketKpis } from "@/components/superadmin/ticket-kpi";
 import { getQueryKpis } from "@/components/superadmin/query-kpi";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -439,7 +440,7 @@ const HeadAdminDashboard = () => {
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                               <span className="flex items-center gap-1"><User className="w-3 h-3" />{store.owner_name}</span>
                               <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{store.email}</span>
-                              {store.contact_number && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{store.contact_number}</span>}
+                              {store.contact_number && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{maskPhoneNumber(store.contact_number)}</span>}
                             </div>
                             <div className="mt-2 flex items-center gap-2">
                               <code className="text-xs bg-muted px-2 py-1 rounded font-mono">{store.access_code}</code>

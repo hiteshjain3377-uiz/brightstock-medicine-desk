@@ -576,7 +576,7 @@ const CreateStore = () => {
           className="gap-2 text-muted-foreground hover:text-foreground hover:bg-muted"
         >
           <ArrowLeft className="w-4 h-4" />
-          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back to Login"}
+          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back"}
         </Button>
       </header>
 

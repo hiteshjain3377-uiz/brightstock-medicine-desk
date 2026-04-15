@@ -583,7 +583,7 @@ const CreateStore = () => {
                           </SelectContent>
                         </Select>
                       </div>
-                    )
+                    )}
 
                     <div className="space-y-2">
                       <Label htmlFor="storeEmail" className="text-primary-foreground">Store Email ID *</Label>

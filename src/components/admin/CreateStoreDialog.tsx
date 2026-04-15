@@ -374,7 +374,7 @@ export const CreateStoreDialog = ({
                   <Input
                     id="storeContactNumber"
                     type="tel"
-                    placeholder="e.g., +91 9876543210"
+                    placeholder="e.g., +91 XXXXXX3210"
                     value={storeContactNumber}
                     onChange={(e) => setStoreContactNumber(e.target.value)}
                   />
@@ -385,7 +385,7 @@ export const CreateStoreDialog = ({
                   <Input
                     id="storeWhatsappNumber"
                     type="tel"
-                    placeholder="e.g., +91 9876543210"
+                    placeholder="e.g., +91 XXXXXX3210"
                     value={storeWhatsappNumber}
                     onChange={(e) => setStoreWhatsappNumber(e.target.value)}
                   />
@@ -422,7 +422,7 @@ export const CreateStoreDialog = ({
                   <Input
                     id="ownerContactNumber"
                     type="tel"
-                    placeholder="e.g., +91 9876543210"
+                    placeholder="e.g., +91 XXXXXX3210"
                     value={ownerContactNumber}
                     onChange={(e) => setOwnerContactNumber(e.target.value)}
                   />
@@ -433,7 +433,7 @@ export const CreateStoreDialog = ({
                   <Input
                     id="ownerWhatsappNumber"
                     type="tel"
-                    placeholder="e.g., +91 9876543210"
+                    placeholder="e.g., +91 XXXXXX3210"
                     value={ownerWhatsappNumber}
                     onChange={(e) => setOwnerWhatsappNumber(e.target.value)}
                   />
@@ -470,7 +470,7 @@ export const CreateStoreDialog = ({
                   <Input
                     id="secondOwnerContactNumber"
                     type="tel"
-                    placeholder="e.g., +91 9876543210"
+                    placeholder="e.g., +91 XXXXXX3210"
                     value={secondOwnerContactNumber}
                     onChange={(e) => setSecondOwnerContactNumber(e.target.value)}
                   />
@@ -481,7 +481,7 @@ export const CreateStoreDialog = ({
                   <Input
                     id="secondOwnerWhatsappNumber"
                     type="tel"
-                    placeholder="e.g., +91 9876543210"
+                    placeholder="e.g., +91 XXXXXX3210"
                     value={secondOwnerWhatsappNumber}
                     onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)}
                   />

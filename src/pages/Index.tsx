@@ -255,7 +255,7 @@ const Index = () => {
         </main>
 
         <footer className="relative z-10 bg-primary py-8 text-center text-xs md:text-sm">
-          <div className="mx-auto mb-4 flex w-fit items-center justify-center rounded-2xl bg-background/95 px-5 py-3 shadow-sm">
+          <div className="mx-auto mb-4 flex w-fit items-center justify-center rounded-2xl bg-foreground px-5 py-3 shadow-sm ring-1 ring-white/20">
             <img
               src={bisionnLogo}
               alt="Bisionn logo"

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { useCurrency } from "@/hooks/useCurrency";
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -53,6 +54,7 @@ const CHART_COLORS = [
 ];
 
 export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
+  const cs = useCurrency(storeId);
   const [stats, setStats] = useState<DashboardStats>({
     todaySales: 0, yesterdaySales: 0, orderCount: 0,
     dineInOrders: 0, takeawayOrders: 0, deliveryOrders: 0,

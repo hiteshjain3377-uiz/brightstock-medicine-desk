@@ -571,7 +571,7 @@ const CreateStore = () => {
             if (step === "payment") setStep("plan");
             else if (step === "plan") setStep("form");
             else if (step === "email-verify") setStep("form");
-            else navigate("/admin/login");
+            else navigate("/");
           }}
           className="gap-2 text-muted-foreground hover:text-foreground hover:bg-muted"
         >

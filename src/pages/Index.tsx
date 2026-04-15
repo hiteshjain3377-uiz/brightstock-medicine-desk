@@ -255,13 +255,11 @@ const Index = () => {
         </main>
 
         <footer className="relative z-10 bg-primary py-8 text-center text-xs md:text-sm">
-          <div className="mx-auto mb-4 flex w-fit items-center justify-center rounded-2xl bg-foreground px-5 py-3 shadow-sm ring-1 ring-white/20">
-            <img
-              src={bisionnLogo}
-              alt="Bisionn logo"
-              className="h-12 w-auto object-contain md:h-14"
-            />
-          </div>
+          <img
+            src={bisionnLogo}
+            alt="Bisionn logo"
+            className="mx-auto mb-4 h-10 w-auto object-contain md:h-12"
+          />
           <p className="mb-1 text-white/80">© 2025 MENUfy. All rights reserved.</p>
           <a
             href="http://bleuaiofficial.in/"

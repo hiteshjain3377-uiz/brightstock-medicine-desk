@@ -799,7 +799,7 @@ const CreateStore = () => {
                                 Starter — {plan.duration} Months
                                 {plan.duration === 3 && <span className="text-green-400 ml-1">(Free Trial)</span>}
                               </span>
-                              <p className="text-xs text-primary-foreground/50">{plan.duration === 3 ? "Free" : `₹${plan.perMonth}/mo`}</p>
+                              <p className="text-xs text-primary-foreground/50">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
                             </div>
                           </div>
                           <div className="text-right">
@@ -807,7 +807,7 @@ const CreateStore = () => {
                               <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Free</Badge>
                             ) : (
                               <>
-                                <span className="text-sm font-bold text-primary-foreground">₹{plan.price}</span>
+                                <span className="text-sm font-bold text-primary-foreground">{cs}{adjustPrice(plan.price)}</span>
                                 {plan.savingsPercent && (
                                   <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
                                 )}
@@ -840,11 +840,11 @@ const CreateStore = () => {
                             </div>
                             <div>
                               <span className="text-sm font-semibold text-primary-foreground">Pro — {plan.duration} Months</span>
-                              <p className="text-xs text-primary-foreground/50">₹{plan.perMonth}/mo • All features</p>
+                              <p className="text-xs text-primary-foreground/50">{cs}{adjustPrice(plan.perMonth)}/mo • All features</p>
                             </div>
                           </div>
                           <div className="text-right">
-                            <span className="text-sm font-bold text-primary-foreground">₹{plan.price}</span>
+                            <span className="text-sm font-bold text-primary-foreground">{cs}{adjustPrice(plan.price)}</span>
                             {plan.savingsPercent && (
                               <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
                             )}
@@ -937,7 +937,7 @@ const CreateStore = () => {
                       <div className="flex items-center gap-2">
                         <Check className="w-4 h-4 text-green-400" />
                         <span className="text-sm font-mono font-bold text-green-400">{promoCode}</span>
-                        <span className="text-xs text-green-400">(-₹{promoDiscount})</span>
+                        <span className="text-xs text-green-400">(-{cs}{promoDiscount})</span>
                       </div>
                       <Button variant="ghost" size="sm" className="text-xs text-primary-foreground/60 hover:text-primary-foreground" onClick={handleRemovePromo}>Remove</Button>
                     </div>
@@ -964,23 +964,23 @@ const CreateStore = () => {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between text-primary-foreground/70">
                       <span>Store Registration Fee</span>
-                      <span>₹{registrationFee}</span>
+                      <span>{cs}{adjustedRegistrationFee}</span>
                     </div>
                     {selectedPlan && (
                       <div className="flex justify-between text-primary-foreground/70">
                         <span>{isFreeTrial ? "Starter Plan (3 months — Free Trial)" : `${selectedPlan.name} Plan (${selectedPlan.duration} months)`}</span>
-                        <span>{isFreeTrial ? <span className="text-green-400">Free</span> : `₹${selectedPlan.price}`}</span>
+                        <span>{isFreeTrial ? <span className="text-green-400">Free</span> : `${cs}${planPrice}`}</span>
                       </div>
                     )}
                     {promoDiscount > 0 && (
                       <div className="flex justify-between text-green-400 font-medium">
                         <span>Promo Discount</span>
-                        <span>-₹{promoDiscount}</span>
+                        <span>-{cs}{promoDiscount}</span>
                       </div>
                     )}
                     <div className="pt-2 border-t border-primary-foreground/10 flex justify-between font-bold text-base text-primary-foreground">
                       <span>Total</span>
-                      <span className="text-green-400">₹{totalAmount}</span>
+                      <span className="text-green-400">{cs}{totalAmount}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -1029,7 +1029,7 @@ const CreateStore = () => {
                     ) : (
                       <>
                         <IndianRupee className="w-4 h-4 mr-1" />
-                        Pay ₹{totalAmount}
+                        Pay {cs}{totalAmount}
                       </>
                     )}
                   </Button>

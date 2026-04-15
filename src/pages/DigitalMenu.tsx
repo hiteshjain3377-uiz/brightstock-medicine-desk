@@ -959,6 +959,7 @@ const DigitalMenu = () => {
                     
                     return isComic ? (
                       <ComicMenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -971,6 +972,7 @@ const DigitalMenu = () => {
                       />
                     ) : isMinimal ? (
                       <MinimalMenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -983,6 +985,7 @@ const DigitalMenu = () => {
                       />
                     ) : isElegant ? (
                       <ElegantMenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -995,6 +998,7 @@ const DigitalMenu = () => {
                       />
                     ) : isCoffee ? (
                       <CoffeeMenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -1007,6 +1011,7 @@ const DigitalMenu = () => {
                       />
                     ) : isFresh ? (
                       <FreshMenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -1019,6 +1024,7 @@ const DigitalMenu = () => {
                       />
                     ) : isCloud ? (
                       <CloudMenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -1031,6 +1037,7 @@ const DigitalMenu = () => {
                       />
                     ) : (
                       <MenuItemCard
+                        currencySymbol={cs}
                         key={item.id}
                         item={item}
                         modifiers={itemMods}
@@ -1279,6 +1286,7 @@ const DigitalMenu = () => {
       {/* Floating Cart */}
       {isComic ? (
         <ComicFloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -1293,6 +1301,7 @@ const DigitalMenu = () => {
         />
       ) : isMinimal ? (
         <MinimalFloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -1307,6 +1316,7 @@ const DigitalMenu = () => {
         />
       ) : isElegant ? (
         <ElegantFloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -1321,6 +1331,7 @@ const DigitalMenu = () => {
         />
       ) : isCoffee ? (
         <CoffeeFloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -1335,6 +1346,7 @@ const DigitalMenu = () => {
         />
       ) : isFresh ? (
         <FreshFloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -1349,6 +1361,7 @@ const DigitalMenu = () => {
         />
       ) : isCloud ? (
         <CloudFloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -1363,6 +1376,7 @@ const DigitalMenu = () => {
         />
       ) : (
         <FloatingCart
+                        currencySymbol={cs}
           cartCount={getCartCount()}
           cartTotal={getCartTotal()}
           discountedTotal={getDiscountedTotal()}
@@ -2029,6 +2043,7 @@ const DigitalMenu = () => {
 
       {/* Menu Chatbot */}
       <MenuChatbot
+                        currencySymbol={cs}
         menuItems={menuItems}
         categories={categories}
         cart={cart}

@@ -139,17 +139,12 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
             </CardTitle>
             <div className="flex items-center gap-2">
               {subscription && (
-                <>
-                  <Badge variant="secondary">
-                    {currentTier === "pro" ? "🟣 Pro" : "🟢 Starter"}
-                  </Badge>
-                  <Badge 
-                    variant={progressInfo.isExpired ? "destructive" : progressInfo.isExpiringSoon ? "secondary" : "default"}
-                    className={progressInfo.isExpiringSoon && !progressInfo.isExpired ? "bg-yellow-500/20 text-yellow-600 border-yellow-500/30" : ""}
-                  >
-                    {progressInfo.isExpired ? "Expired" : progressInfo.isExpiringSoon ? "Expiring Soon" : "Active"}
-                  </Badge>
-                </>
+                <Badge 
+                  variant={progressInfo.isExpired ? "destructive" : progressInfo.isExpiringSoon ? "secondary" : "default"}
+                  className={progressInfo.isExpiringSoon && !progressInfo.isExpired ? "bg-yellow-500/20 text-yellow-600 border-yellow-500/30" : ""}
+                >
+                  {progressInfo.isExpired ? "Expired" : progressInfo.isExpiringSoon ? "Expiring Soon" : "Active"}
+                </Badge>
               )}
             </div>
           </div>

@@ -32,6 +32,7 @@ import { usePwaInstall } from "@/hooks/usePwaInstall";
 
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
+import { useCurrency } from "@/hooks/useCurrency";
 
 interface CafeSettingsProps {
   storeId: string;
@@ -196,6 +197,8 @@ const SharedLinkBlock = ({ icon, label, passwordField, password, onChange, linkP
 
 export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, onCustomerSettingChange, onCashCountersSettingChange }: CafeSettingsProps) => {
   const navigate = useNavigate();
+  const cs = useCurrency(storeId);
+
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();

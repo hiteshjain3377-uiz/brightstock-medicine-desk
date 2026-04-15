@@ -58,7 +58,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     `🧾 *Bill from ${storeName}*\n\n` +
     `Hi ${customerName} 💛,\n\n` +
     `Order: #${orderNumber}\n` +
-    `Total: ₹${orderTotal.toFixed(2)}\n` +
+    `Total: ${currencySymbol}${orderTotal.toFixed(2)}\n` +
     (paymentMethod ? `Payment: ${paymentMethod.toUpperCase()}\n` : "") +
     `\n📄 View your bill here:\n${billUrl}\n\n` +
     `✨ Thank you for visiting ${storeName}!\n` +

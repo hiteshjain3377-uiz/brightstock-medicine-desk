@@ -1360,7 +1360,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="packing">Takeaway Packing Charge (₹)</Label>
+              <Label htmlFor="packing">Takeaway Packing Charge ({cs})</Label>
               <Input
                 id="packing"
                 type="number"

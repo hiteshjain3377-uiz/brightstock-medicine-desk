@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import bisionnAssistantIcon from "@/assets/bisionn-assistant-icon.png";
 import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -1309,6 +1310,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
         <div className="flex items-center gap-3">
+          <img src={bisionnAssistantIcon} alt="Bisionn" className="w-9 h-9 object-contain" />
           <div>
             <h2 className="text-lg font-semibold text-foreground">BISIONN ASSISTANT</h2>
             <p className="text-xs text-muted-foreground">Your guide to managing your store</p>

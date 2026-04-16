@@ -18,6 +18,7 @@ import { addMonths } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
+import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 
 interface StoreData {
   id: string;
@@ -33,6 +34,8 @@ const SubscriptionPage = () => {
   const isUpgrade = searchParams.get("upgrade") === "true";
   const { toast } = useToast();
   const { starterPlans, proPlans } = useDbPlans();
+  const [storeId, setStoreId] = useState<string | null>(null);
+  const { currencySymbol: cs, adjustPrice } = useStoreCurrencyPricing(storeId);
   const [store, setStore] = useState<StoreData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFrozen, setIsFrozen] = useState(false);
@@ -64,6 +67,7 @@ const SubscriptionPage = () => {
         if (!data || error) { localStorage.removeItem("currentStore"); navigate("/admin/login"); return; }
 
         setStore(data);
+        setStoreId(data.id);
         setIsFrozen(data.status === "frozen");
 
         const { data: subs } = await supabase
@@ -132,7 +136,7 @@ const SubscriptionPage = () => {
       .insert({
         store_id: store.id,
         plan_type: selectedPlan.id,
-        amount: selectedPlan.price,
+        amount: adjustPrice(selectedPlan.price),
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
         payment_status: "pending",
@@ -259,10 +263,10 @@ const SubscriptionPage = () => {
                     <div>
                       <p className="text-lg font-bold text-foreground">Starter</p>
                       <div className="mt-2 text-sm text-muted-foreground">
-                        <span className="font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                        <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                        <span className="font-semibold text-foreground">{cs}{adjustPrice(starterPlan?.price ?? 999).toLocaleString()}</span>
+                        <span className="block">{cs}{adjustPrice(starterPlan?.perMonth ?? 333).toLocaleString()}/mo</span>
                         {starterPlan?.savings && (
-                          <span className="block font-semibold text-emerald-600">Save ₹{starterPlan.savings.toLocaleString()}</span>
+                          <span className="block font-semibold text-emerald-600">Save {cs}{adjustPrice(starterPlan.savings).toLocaleString()}</span>
                         )}
                       </div>
                     </div>
@@ -298,10 +302,10 @@ const SubscriptionPage = () => {
                       <div>
                         <p className="text-lg font-bold text-foreground">Pro</p>
                         <div className="mt-2 text-sm text-muted-foreground">
-                          <span className="font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                          <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
+                          <span className="font-semibold text-foreground">{cs}{adjustPrice(proPlan?.price ?? 1999).toLocaleString()}</span>
+                          <span className="block">{cs}{adjustPrice(proPlan?.perMonth ?? 666).toLocaleString()}/mo</span>
                           {proPlan?.savings && (
-                            <span className="block font-semibold text-primary">Save ₹{proPlan.savings.toLocaleString()}</span>
+                            <span className="block font-semibold text-primary">Save {cs}{adjustPrice(proPlan.savings).toLocaleString()}</span>
                           )}
                         </div>
                       </div>
@@ -351,10 +355,10 @@ const SubscriptionPage = () => {
                             <span className="text-xl font-bold text-foreground">Starter</span>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            <span className="font-semibold">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                            <span> • ₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                            <span className="font-semibold">{cs}{adjustPrice(starterPlan?.price ?? 999).toLocaleString()}</span>
+                            <span> • {cs}{adjustPrice(starterPlan?.perMonth ?? 333).toLocaleString()}/mo</span>
                             {starterPlan?.savings && (
-                              <span className="ml-2 font-semibold text-emerald-600">Save ₹{starterPlan.savings.toLocaleString()}</span>
+                              <span className="ml-2 font-semibold text-emerald-600">Save {cs}{adjustPrice(starterPlan.savings).toLocaleString()}</span>
                             )}
                           </div>
                           <Button
@@ -377,10 +381,10 @@ const SubscriptionPage = () => {
                             </Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            <span className="font-semibold">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                            <span> • ₹{proPlan?.perMonth ?? "666"}/mo</span>
+                            <span className="font-semibold">{cs}{adjustPrice(proPlan?.price ?? 1999).toLocaleString()}</span>
+                            <span> • {cs}{adjustPrice(proPlan?.perMonth ?? 666).toLocaleString()}/mo</span>
                             {proPlan?.savings && (
-                              <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
+                              <span className="ml-2 text-primary font-semibold">Save {cs}{adjustPrice(proPlan.savings).toLocaleString()}</span>
                             )}
                           </div>
                           <Button
@@ -443,8 +447,8 @@ const SubscriptionPage = () => {
                     <p className="text-sm text-muted-foreground">{selectedPlan.duration} months</p>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">₹{selectedPlan.price.toLocaleString()}</div>
-                    <div className="text-xs text-muted-foreground">₹{selectedPlan.perMonth}/month</div>
+                    <div className="text-2xl font-bold text-primary">{cs}{adjustPrice(selectedPlan.price).toLocaleString()}</div>
+                    <div className="text-xs text-muted-foreground">{cs}{adjustPrice(selectedPlan.perMonth).toLocaleString()}/month</div>
                   </div>
                 </div>
               </div>
@@ -453,7 +457,7 @@ const SubscriptionPage = () => {
                 <div className="p-4 border border-border rounded-lg">
                   <h4 className="font-medium mb-2">Pay via UPI</h4>
                   <p className="text-sm text-muted-foreground mb-3">
-                    Send ₹{selectedPlan.price.toLocaleString()} to the UPI ID below and enter the transaction ID
+                    Send {cs}{adjustPrice(selectedPlan.price).toLocaleString()} to the UPI ID below and enter the transaction ID
                   </p>
                   <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-center font-mono text-lg mb-4">
                     menufy@upi

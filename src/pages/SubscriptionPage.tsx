@@ -136,7 +136,7 @@ const SubscriptionPage = () => {
       .insert({
         store_id: store.id,
         plan_type: selectedPlan.id,
-        amount: selectedPlan.price,
+        amount: adjustPrice(selectedPlan.price),
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
         payment_status: "pending",

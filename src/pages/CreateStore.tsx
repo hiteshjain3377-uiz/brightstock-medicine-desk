@@ -552,7 +552,7 @@ const CreateStore = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fff1f1] dark:bg-background">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-background">
       <img
         src={menufyLogo}
         alt=""
@@ -582,7 +582,7 @@ const CreateStore = () => {
 
       {/* Main content */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-6 py-8">
-        <div className="w-full max-w-lg animate-fade-in">
+        <div className="w-full max-w-lg animate-fade-in bg-[#fff1f1] dark:bg-card rounded-2xl p-8">
           <canvas ref={canvasRef} className="hidden" />
 
           {step === "form" && (

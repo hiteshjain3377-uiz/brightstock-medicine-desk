@@ -26,7 +26,10 @@ const SubscriptionCheckout = () => {
   const paramStoreId = searchParams.get("storeId");
   const currentEndDate = searchParams.get("endDate");
 
-  const [resolvedStoreId, setResolvedStoreId] = useState<string | null>(paramStoreId);
+  const [resolvedStoreId, setResolvedStoreId] = useState<string | null>(paramStoreId || (() => {
+    try { const s = localStorage.getItem("currentStore"); return s ? JSON.parse(s).id : null; } catch { return null; }
+  })());
+  const { currencySymbol: cs, adjustPrice } = useStoreCurrencyPricing(resolvedStoreId);
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
   const [selectedTier, setSelectedTier] = useState<PlanTier>("starter");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");

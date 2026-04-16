@@ -552,7 +552,7 @@ const CreateStore = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-background">
+    <div className="min-h-screen flex flex-col bg-[#fff1f1] dark:bg-background">
       <img
         src={menufyLogo}
         alt=""

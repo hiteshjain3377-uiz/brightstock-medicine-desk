@@ -14,6 +14,7 @@ import {
   type PlanTier,
 } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
+import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 
 const SubscriptionCheckout = () => {
   const navigate = useNavigate();

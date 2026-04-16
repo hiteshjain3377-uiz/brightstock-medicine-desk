@@ -18,6 +18,7 @@ import { addMonths } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
+import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 
 interface StoreData {
   id: string;

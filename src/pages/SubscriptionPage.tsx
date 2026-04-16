@@ -34,6 +34,8 @@ const SubscriptionPage = () => {
   const isUpgrade = searchParams.get("upgrade") === "true";
   const { toast } = useToast();
   const { starterPlans, proPlans } = useDbPlans();
+  const [storeId, setStoreId] = useState<string | null>(null);
+  const { currencySymbol: cs, adjustPrice } = useStoreCurrencyPricing(storeId);
   const [store, setStore] = useState<StoreData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFrozen, setIsFrozen] = useState(false);

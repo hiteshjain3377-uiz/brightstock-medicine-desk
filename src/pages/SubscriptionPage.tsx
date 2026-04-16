@@ -239,7 +239,7 @@ const SubscriptionPage = () => {
                     className={`relative px-6 py-3 rounded-full text-sm font-semibold transition-all duration-200 ${
                       selectedDuration === d
                         ? "bg-primary text-primary-foreground shadow-md"
-                        : "bg-secondary text-muted-foreground hover:bg-muted border border-border"
+                        : "bg-white dark:bg-secondary text-muted-foreground hover:bg-muted border border-border"
                     }`}
                   >
                     {d} Months
@@ -339,13 +339,13 @@ const SubscriptionPage = () => {
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
                   <thead>
                     <tr>
-                      <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-white dark:bg-card">
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
                           <p className="text-xs text-muted-foreground mt-1 font-normal">Compare plans:</p>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-white dark:bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Starter</span>
@@ -400,10 +400,10 @@ const SubscriptionPage = () => {
                       const isLast = i === allFeatures.length - 1;
                       return (
                         <tr key={f.name}>
-                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-white dark:bg-card`}>
                             {f.name}
                           </td>
-                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-white dark:bg-card`}>
                             {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
                           <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
@@ -436,7 +436,7 @@ const SubscriptionPage = () => {
           
           {selectedPlan && (
             <div className="space-y-6">
-              <div className="p-4 bg-secondary rounded-lg">
+              <div className="p-4 bg-white dark:bg-secondary rounded-lg border border-border">
                 <div className="flex justify-between items-center">
                   <div>
                     <h4 className="font-semibold">{selectedPlan.name} Plan</h4>

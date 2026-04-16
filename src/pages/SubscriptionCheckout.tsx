@@ -99,7 +99,10 @@ const SubscriptionCheckout = () => {
     return { startDate, endDate };
   };
 
-  const finalPrice = Math.max(0, (selectedPlan?.price || 0) - promoDiscount);
+  const adjustedPlanPrice = adjustPrice(selectedPlan?.price || 0);
+  const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
+  const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
+  const finalPrice = Math.max(0, adjustedPlanPrice - promoDiscount);
 
   const handleApplyPromo = async () => {
     if (!promoCode.trim()) return;

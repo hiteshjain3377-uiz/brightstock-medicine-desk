@@ -67,6 +67,7 @@ const SubscriptionPage = () => {
         if (!data || error) { localStorage.removeItem("currentStore"); navigate("/admin/login"); return; }
 
         setStore(data);
+        setStoreId(data.id);
         setIsFrozen(data.status === "frozen");
 
         const { data: subs } = await supabase

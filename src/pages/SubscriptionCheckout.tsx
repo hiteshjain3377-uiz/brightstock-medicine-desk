@@ -148,7 +148,7 @@ const SubscriptionCheckout = () => {
     let discount = 0;
     const orderTotal = selectedPlan?.price || 0;
     if (promo.min_order_value && orderTotal < promo.min_order_value) {
-      toast({ title: "Minimum not met", description: `Minimum order value is ₹${promo.min_order_value}`, variant: "destructive" });
+      toast({ title: "Minimum not met", description: `Minimum order value is ${cs}${promo.min_order_value}`, variant: "destructive" });
       setIsApplyingPromo(false);
       return;
     }
@@ -162,7 +162,7 @@ const SubscriptionCheckout = () => {
 
     setPromoDiscount(Math.min(discount, orderTotal));
     setPromoApplied(true);
-    toast({ title: "Promo code applied!", description: `You saved ₹${Math.min(discount, orderTotal)}` });
+    toast({ title: "Promo code applied!", description: `You saved ${cs}${Math.min(discount, orderTotal)}` });
     setIsApplyingPromo(false);
   };
 
@@ -267,7 +267,7 @@ const SubscriptionCheckout = () => {
                         {selectedPlan.name} Plan
                       </h3>
                       <p className="text-xs text-muted-foreground">
-                        {selectedDuration} months • ₹{selectedPlan.perMonth}/mo
+                        {selectedDuration} months • {cs}{adjustedPerMonth.toLocaleString()}/mo
                       </p>
                     </div>
                   </div>
@@ -341,7 +341,7 @@ const SubscriptionCheckout = () => {
                       <div className="flex items-center gap-2">
                         <Check className="w-4 h-4 text-green-600" />
                         <span className="text-sm font-mono font-bold text-green-600">{promoCode}</span>
-                        <span className="text-xs text-green-600">(-₹{promoDiscount})</span>
+                        <span className="text-xs text-green-600">(-{cs}{promoDiscount})</span>
                       </div>
                       <Button variant="ghost" size="sm" className="text-xs" onClick={handleRemovePromo}>Remove</Button>
                     </div>
@@ -369,23 +369,23 @@ const SubscriptionCheckout = () => {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between text-muted-foreground">
                       <span>{selectedPlan.name} ({selectedPlan.duration} mo)</span>
-                      <span>₹{selectedPlan.price.toLocaleString()}</span>
+                      <span>{cs}{adjustedPlanPrice.toLocaleString()}</span>
                     </div>
                     {selectedPlan.savings && (
                       <div className="flex justify-between text-green-600 font-medium">
                         <span>Savings</span>
-                        <span>-₹{selectedPlan.savings.toLocaleString()}</span>
+                        <span>-{cs}{adjustedSavings?.toLocaleString()}</span>
                       </div>
                     )}
                     {promoDiscount > 0 && (
                       <div className="flex justify-between text-green-600 font-medium">
                         <span>Promo Discount</span>
-                        <span>-₹{promoDiscount.toLocaleString()}</span>
+                        <span>-{cs}{promoDiscount.toLocaleString()}</span>
                       </div>
                     )}
                     <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
                       <span>Total</span>
-                      <span className="text-primary">₹{finalPrice.toLocaleString()}</span>
+                      <span className="text-primary">{cs}{finalPrice.toLocaleString()}</span>
                     </div>
                   </div>
 
@@ -437,7 +437,7 @@ const SubscriptionCheckout = () => {
                     className="w-full h-11 text-base rounded-xl"
                     onClick={handlePayNow}
                   >
-                    Pay ₹{finalPrice.toLocaleString()}
+                    Pay {cs}{finalPrice.toLocaleString()}
                   </Button>
 
                   <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">

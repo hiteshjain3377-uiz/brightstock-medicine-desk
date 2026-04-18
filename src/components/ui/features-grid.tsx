@@ -37,7 +37,7 @@ export const FeaturesGrid = () => {
     <section className="pt-8 md:pt-12 pb-4 md:pb-6">
       <div className="mx-auto px-2 sm:px-4 md:px-6 lg:px-10">
         <div className="mb-12 text-center">
-          <span className="inline-flex items-center rounded-full border border-border bg-muted px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-foreground shadow-sm mb-6">
+          <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-6">
             Features
           </span>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">

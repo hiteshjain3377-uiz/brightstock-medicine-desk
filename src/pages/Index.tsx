@@ -49,9 +49,9 @@ const Index = () => {
           <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
               <div className="text-center mb-4">
-                <Badge variant="outline" className="mb-4 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full">
+                <span className="inline-flex items-center rounded-full border border-border bg-background px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-foreground shadow-sm mb-4">
                   Pricing
-                </Badge>
+                </span>
                 <h2 className="text-3xl md:text-5xl font-extrabold mb-3 text-foreground leading-tight">
                   Flexible Plans Built For Growth
                 </h2>

@@ -1,5 +1,6 @@
 import bisionnLogo from "@/assets/bisionn-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
+import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
@@ -39,9 +40,15 @@ const Index = () => {
 
           <section className="w-full md:-mx-4 lg:mx-0">
             <img
+              src={whyChooseUsMobileImage}
+              alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
+              className="w-full h-auto md:hidden"
+              loading="lazy"
+            />
+            <img
               src={whyChooseUsImage}
               alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
-              className="w-full h-auto"
+              className="w-full h-auto hidden md:block"
               loading="lazy"
             />
           </section>

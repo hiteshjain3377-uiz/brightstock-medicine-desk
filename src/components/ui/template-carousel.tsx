@@ -23,7 +23,7 @@ export const TemplateCarousel = () => {
   return (
     <section className="py-8 md:py-12 overflow-hidden">
       <div className="mx-auto px-2 sm:px-4 md:px-6 lg:px-10 mb-12 text-center">
-        <span className="inline-flex items-center rounded-full border border-border/80 bg-background px-5 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-foreground shadow-[0_4px_10px_-2px_rgba(0,0,0,0.15)] mb-6">
+        <span className="inline-flex items-center rounded-full border border-border bg-background px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-foreground shadow-sm mb-6">
           Templates
         </span>
         <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">

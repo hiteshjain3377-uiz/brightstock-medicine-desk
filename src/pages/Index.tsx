@@ -49,7 +49,7 @@ const Index = () => {
           <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
               <div className="text-center mb-4">
-                <span className="inline-flex items-center rounded-full border border-border bg-muted px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-foreground shadow-sm mb-4">
+                <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-4">
                   Pricing
                 </span>
                 <h2 className="text-3xl md:text-5xl font-extrabold mb-3 text-foreground leading-tight">

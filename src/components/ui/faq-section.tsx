@@ -45,7 +45,7 @@ export const FAQSection = () => {
       <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-10 items-start lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <div className="self-start">
-            <span className="inline-flex items-center rounded-full border border-border bg-muted px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-foreground shadow-sm mb-5">
+            <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-5">
               FAQs
             </span>
             <h2 className="text-3xl font-extrabold leading-tight text-foreground md:text-4xl lg:text-5xl">

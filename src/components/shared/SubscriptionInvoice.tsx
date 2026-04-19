@@ -344,47 +344,47 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               </div>
             </div>
 
-            {/* BOTTOM / RED-TINTED — sticks to bottom of A4 */}
-            <div className="px-[18mm] py-[14mm] mt-auto" style={{ backgroundColor: FOOTER_BG }}>
+            {/* BOTTOM / RED-TINTED */}
+            <div className="px-[18mm] py-[14mm]" style={{ backgroundColor: FOOTER_BG }}>
               <div
                 className="grid grid-cols-3 gap-6 pb-5"
                 style={{ borderBottom: "1px solid rgba(233,78,60,0.18)" }}
               >
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Bill To</p>
-                  <p className="text-[13px] font-semibold text-neutral-800">{storeName}</p>
-                  {storeEmail && <p className="text-[11px] text-neutral-500 mt-0.5">{storeEmail}</p>}
+                  <p className="text-[12px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Bill To</p>
+                  <p className="text-[15px] font-semibold text-neutral-800">{storeName}</p>
+                  {storeEmail && <p className="text-[13px] text-neutral-500 mt-0.5">{storeEmail}</p>}
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Payment</p>
-                  <p className="text-[15px] font-bold text-neutral-800 uppercase">
+                  <p className="text-[12px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Payment</p>
+                  <p className="text-[17px] font-bold text-neutral-800 uppercase">
                     {subscription.upi_transaction_id ? "UPI" : "Online"}
                   </p>
                   {subscription.upi_transaction_id && (
-                    <p className="text-[10px] text-neutral-500 font-mono mt-0.5">
+                    <p className="text-[11px] text-neutral-500 font-mono mt-0.5">
                       {subscription.upi_transaction_id}
                     </p>
                   )}
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
-                  <p className="text-[24px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
+                  <p className="text-[12px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
+                  <p className="text-[28px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
                     {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 text-[11px] text-neutral-500">
+              <div className="flex items-center justify-between pt-4 text-[13px] text-neutral-500">
                 <div className="flex items-center gap-2">
-                  <span style={{ color: ACCENT }}>♥</span>
+                  <span style={{ color: ACCENT, fontSize: 16 }}>♥</span>
                   <span className="font-semibold text-neutral-800">Thank you!</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
-                    <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                    <p className="text-neutral-400 text-[11px] tracking-wider">Restaurant Management Platform</p>
                   </div>
-                  <img src={bisionnLogo} alt="Bisionn" className="h-6" />
+                  <img src={bisionnLogo} alt="Bisionn" className="h-7" />
                 </div>
               </div>
             </div>

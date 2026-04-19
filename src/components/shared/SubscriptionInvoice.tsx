@@ -73,13 +73,13 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
       <!-- TOP / WHITE -->
       <div style="padding:40px 44px 32px;">
         <!-- Header -->
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:34px;display:block;" onerror="this.style.display='none'" />
-            <span style="font-size:20px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;">Invoice</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;">
+          <div>
+            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:64px;display:block;" onerror="this.style.display='none'" />
           </div>
           <div style="text-align:right;">
-            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">Invoice No</p>
+            <p style="font-size:28px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 8px;line-height:1;">Invoice</p>
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 4px;">Invoice No</p>
             <p style="font-size:13px;font-weight:600;color:#111827;margin:0;">${invoiceNumber}</p>
             <p style="font-size:11px;color:#6b7280;margin:6px 0 0;">Date: <span style="color:#111827;font-weight:600;">${dateStr}</span></p>
           </div>

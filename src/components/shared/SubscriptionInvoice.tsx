@@ -176,12 +176,13 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         <head>
           <title>Invoice ${invoiceNumber}</title>
           <style>
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-            body { margin:0; padding:24px; background:#f3f2ed; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; box-sizing: border-box; }
+            html, body { margin:0; padding:0; background:#f3f2ed; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { padding:24px; }
             @media print {
-              body { padding:0; background:#ffffff; }
+              html, body { padding:0 !important; margin:0 !important; background:#ffffff; width: 210mm; }
               @page { size: A4; margin: 0; }
-              div[style*="210mm"] { box-shadow:none !important; }
+              div[style*="210mm"] { box-shadow:none !important; margin:0 !important; }
             }
           </style>
         </head>

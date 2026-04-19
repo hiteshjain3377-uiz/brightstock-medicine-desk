@@ -176,10 +176,11 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         <head>
           <title>Invoice ${invoiceNumber}</title>
           <style>
-            body { margin:0; padding:32px 16px; background:#f3f2ed; }
+            body { margin:0; padding:24px; background:#f3f2ed; }
             @media print {
               body { padding:0; background:#ffffff; }
-              @page { margin: 12mm; }
+              @page { size: A4; margin: 0; }
+              div[style*="210mm"] { box-shadow:none !important; }
             }
           </style>
         </head>

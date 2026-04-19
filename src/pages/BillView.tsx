@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Separator } from "@/components/ui/separator";
-import { CheckCircle } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
-import { useCurrency } from "@/hooks/useCurrency";
 
 interface BillRecord {
   id: string;
+  store_id: string;
   store_name: string;
   store_address: string | null;
   store_phone: string | null;
@@ -46,14 +44,16 @@ const BillView = () => {
       if (error || !data) {
         setNotFound(true);
       } else {
-        // Parse items safely
         const parsed = {
           ...data,
-          items: Array.isArray(data.items) ? data.items as BillRecord['items'] : null,
+          items: Array.isArray(data.items) ? (data.items as BillRecord["items"]) : null,
         };
         setBill(parsed as BillRecord);
-        // Fetch store currency
-        const { data: storeData } = await supabase.from("stores").select("currency_symbol").eq("id", parsed.store_id).maybeSingle();
+        const { data: storeData } = await supabase
+          .from("stores")
+          .select("currency_symbol")
+          .eq("id", parsed.store_id)
+          .maybeSingle();
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
       }
       setLoading(false);
@@ -64,150 +64,184 @@ const BillView = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground text-sm">Loading bill...</div>
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f0]">
+        <div className="animate-pulse text-neutral-500 text-sm tracking-wide">Loading invoice…</div>
       </div>
     );
   }
 
   if (notFound || !bill) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f0]">
         <div className="text-center space-y-2">
-          <p className="text-lg font-semibold text-foreground">Bill not found</p>
-          <p className="text-sm text-muted-foreground">This bill link may be invalid or expired.</p>
+          <p className="text-lg font-semibold text-neutral-800">Invoice not found</p>
+          <p className="text-sm text-neutral-500">This invoice link may be invalid or expired.</p>
         </div>
       </div>
     );
   }
 
   const date = new Date(bill.created_at);
-  const dateStr = date.toLocaleDateString("en-IN");
-  const timeStr = date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  const dateStr = date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
+  const accent = "#e94e3c"; // warm red accent like the reference
+
+  const subtotalNum = bill.subtotal != null ? Number(bill.subtotal) : null;
+  const gstNum = bill.gst_amount != null ? Number(bill.gst_amount) : 0;
+  const packNum = bill.packing_charge != null ? Number(bill.packing_charge) : 0;
+  const discNum = bill.discount_amount != null ? Number(bill.discount_amount) : 0;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-start justify-center py-8 px-4">
-      <div className="w-full max-w-sm bg-white shadow-lg rounded-2xl overflow-hidden">
-        {/* Header */}
-        <div className="bg-green-600 text-white px-6 py-5 text-center space-y-1">
-          <div className="flex justify-center mb-2">
-            {bill.logo_url ? (
-              <img src={bill.logo_url} alt="Store logo" className="w-14 h-14 rounded-full object-cover border-2 border-white/30" />
-            ) : (
-              <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-2xl font-bold">
-                {bill.store_name.charAt(0)}
-              </div>
-            )}
-          </div>
-          <h1 className="text-xl font-bold tracking-wide">{bill.store_name}</h1>
-          {bill.store_address && (
-            <p className="text-xs text-white/80">{bill.store_address}</p>
-          )}
-          {bill.store_phone && (
-            <p className="text-xs text-white/80">📞 {bill.store_phone}</p>
-          )}
-        </div>
-
-        {/* Tax Invoice Badge */}
-        <div className="bg-green-50 border-b border-green-100 px-6 py-2 text-center">
-          <span className="text-xs font-semibold text-green-700 tracking-widest uppercase">Tax Invoice</span>
-        </div>
-
-        {/* Order Info */}
-        <div className="px-6 py-4 space-y-2 border-b border-dashed border-gray-200">
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Order No.</span>
-            <span className="font-semibold text-gray-800">#{bill.order_number}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Date</span>
-            <span className="text-gray-700">{dateStr} {timeStr}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Customer</span>
-            <span className="font-medium text-gray-800">{bill.customer_name}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-500">Phone</span>
-            <span className="text-gray-700">+91 {maskPhoneNumber(bill.customer_phone)}</span>
-          </div>
-        </div>
-
-        {/* Items */}
-        {bill.items && bill.items.length > 0 && (
-          <div className="px-6 py-4 border-b border-dashed border-gray-200">
-            <div className="flex justify-between text-xs font-semibold text-gray-400 uppercase mb-2">
-              <span>Item</span>
-              <div className="flex gap-6">
-                <span>Qty</span>
-                <span>Amt</span>
-              </div>
-            </div>
-            <div className="space-y-2">
-              {bill.items.map((item, idx) => (
-                <div key={idx} className="flex justify-between text-sm">
-                  <span className="text-gray-700 flex-1 pr-2">
-                    {item.name}{item.variant ? ` (${item.variant})` : ""}
-                  </span>
-                  <div className="flex gap-6 shrink-0">
-                    <span className="text-gray-500 w-4 text-center">{item.quantity}</span>
-                    <span className="text-gray-800 font-medium w-16 text-right">{currencySymbol}{item.totalPrice.toFixed(0)}</span>
-                  </div>
+    <div className="min-h-screen bg-[#f0efe9] py-10 px-4 flex justify-center">
+      <div className="w-full max-w-[640px] bg-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.25)] rounded-sm overflow-hidden font-sans">
+        {/* TOP / WHITE SECTION */}
+        <div className="px-10 pt-10 pb-8">
+          {/* Header: logo + INVOICE */}
+          <div className="flex items-start justify-between mb-12">
+            <div className="flex items-center gap-3">
+              {bill.logo_url ? (
+                <img src={bill.logo_url} alt="logo" className="w-10 h-10 object-contain" />
+              ) : (
+                <div
+                  className="w-10 h-10 rounded-sm flex items-center justify-center text-white font-bold text-sm"
+                  style={{ backgroundColor: accent }}
+                >
+                  {bill.store_name.charAt(0)}
                 </div>
-              ))}
+              )}
+              <span className="text-[22px] font-bold tracking-[0.15em] text-neutral-800 uppercase">
+                Invoice
+              </span>
             </div>
           </div>
-        )}
 
-        {/* Totals */}
-        <div className="px-6 py-4 space-y-1.5 border-b border-dashed border-gray-200">
-          {bill.subtotal !== null && bill.subtotal !== undefined && (
-            <div className="flex justify-between text-sm text-gray-600">
-              <span>Subtotal</span>
-              <span>{currencySymbol}{Number(bill.subtotal).toFixed(2)}</span>
+          {/* Client + meta */}
+          <div className="grid grid-cols-2 gap-8 mb-12">
+            <div>
+              <p className="text-[15px] font-bold text-neutral-800 mb-3">{bill.customer_name}</p>
+              <div className="space-y-1.5 text-[11px] text-neutral-500 tracking-wide">
+                <div>
+                  <span className="uppercase">Date Issued: </span>
+                  <span className="font-semibold text-neutral-700">{dateStr}</span>
+                </div>
+                <div>
+                  <span className="uppercase">Invoice No: </span>
+                  <span className="font-semibold text-neutral-700">{bill.order_number}</span>
+                </div>
+                <div>
+                  <span className="uppercase">Phone: </span>
+                  <span className="font-semibold text-neutral-700">+91 {maskPhoneNumber(bill.customer_phone)}</span>
+                </div>
+              </div>
             </div>
-          )}
-          {bill.gst_amount && Number(bill.gst_amount) > 0 && (
-            <div className="flex justify-between text-sm text-gray-600">
-              <span>GST</span>
-              <span>{currencySymbol}{Number(bill.gst_amount).toFixed(2)}</span>
-            </div>
-          )}
-          {bill.packing_charge && Number(bill.packing_charge) > 0 && (
-            <div className="flex justify-between text-sm text-gray-600">
-              <span>Packing Charge</span>
-              <span>{currencySymbol}{Number(bill.packing_charge).toFixed(2)}</span>
-            </div>
-          )}
-          {bill.discount_amount && Number(bill.discount_amount) > 0 && (
-            <div className="flex justify-between text-sm text-green-600">
-              <span>Discount</span>
-              <span>-{currencySymbol}{Number(bill.discount_amount).toFixed(2)}</span>
-            </div>
-          )}
-        </div>
 
-        {/* Grand Total */}
-        <div className="px-6 py-4 bg-gray-50">
-          <div className="flex justify-between items-center">
-            <span className="text-base font-bold text-gray-800">TOTAL</span>
-            <span className="text-xl font-bold text-green-600">{currencySymbol}{Number(bill.order_total).toFixed(2)}</span>
+            <div className="text-right">
+              <p className="text-[11px] uppercase tracking-wide text-neutral-400 mb-2">From</p>
+              <p className="text-[13px] font-semibold text-neutral-800">{bill.store_name}</p>
+              {bill.store_address && (
+                <p className="text-[11px] text-neutral-500 mt-1 leading-relaxed">{bill.store_address}</p>
+              )}
+              {bill.store_phone && (
+                <p className="text-[11px] text-neutral-500 mt-1">{bill.store_phone}</p>
+              )}
+            </div>
           </div>
-          {bill.payment_method && (
-            <div className="flex items-center gap-1.5 mt-2">
-              <CheckCircle className="h-3.5 w-3.5 text-green-500" />
-              <span className="text-xs text-gray-500">Paid via {bill.payment_method.toUpperCase()}</span>
+
+          {/* Items table */}
+          <div>
+            {/* table header */}
+            <div className="grid grid-cols-12 text-[10px] uppercase tracking-[0.18em] text-neutral-400 pb-3 border-b border-neutral-200">
+              <div className="col-span-6">Description</div>
+              <div className="col-span-2 text-right">Rate</div>
+              <div className="col-span-2 text-right">Qty</div>
+              <div className="col-span-2 text-right">Subtotal</div>
             </div>
-          )}
+
+            {/* rows */}
+            <div className="divide-y divide-neutral-100">
+              {bill.items?.map((item, idx) => {
+                const rate = item.quantity > 0 ? item.totalPrice / item.quantity : item.totalPrice;
+                return (
+                  <div key={idx} className="grid grid-cols-12 py-4 text-[13px] items-center">
+                    <div className="col-span-6 text-neutral-800 font-medium">
+                      {item.name}
+                      {item.variant && (
+                        <span className="text-neutral-400 font-normal"> ({item.variant})</span>
+                      )}
+                    </div>
+                    <div className="col-span-2 text-right text-neutral-600">
+                      {currencySymbol}{rate.toFixed(2)}
+                    </div>
+                    <div className="col-span-2 text-right text-neutral-600">{item.quantity}</div>
+                    <div className="col-span-2 text-right font-semibold" style={{ color: accent }}>
+                      {currencySymbol}{item.totalPrice.toFixed(2)}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* sub-totals lines */}
+            <div className="mt-6 space-y-1.5 text-[12px] text-neutral-600 max-w-[240px] ml-auto">
+              {subtotalNum !== null && (
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span>{currencySymbol}{subtotalNum.toFixed(2)}</span>
+                </div>
+              )}
+              {gstNum > 0 && (
+                <div className="flex justify-between">
+                  <span>Tax / GST</span>
+                  <span>{currencySymbol}{gstNum.toFixed(2)}</span>
+                </div>
+              )}
+              {packNum > 0 && (
+                <div className="flex justify-between">
+                  <span>Packing</span>
+                  <span>{currencySymbol}{packNum.toFixed(2)}</span>
+                </div>
+              )}
+              {discNum > 0 && (
+                <div className="flex justify-between" style={{ color: accent }}>
+                  <span>Discount</span>
+                  <span>-{currencySymbol}{discNum.toFixed(2)}</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Thank You */}
-        <div className="px-6 py-5 text-center space-y-1 border-t border-dashed border-gray-200">
-          <p className="text-base font-bold text-gray-800">Thank you so much! 🙏</p>
-          <p className="text-xs text-gray-500">We loved serving you today.</p>
-          <p className="text-xs text-gray-500">Hope to see you again soon! 🌟</p>
-          <p className="text-xs text-gray-400 mt-3">~ {bill.store_name}</p>
-          <p className="text-xs text-gray-300 mt-1">Powered by MENUfy</p>
+        {/* BOTTOM / GREY SECTION */}
+        <div className="bg-[#e9e8e2] px-10 py-8">
+          <div className="grid grid-cols-3 gap-6 pb-6 border-b border-neutral-300/70">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Bill To</p>
+              <p className="text-[12px] text-neutral-700 font-medium">{bill.customer_name}</p>
+              <p className="text-[11px] text-neutral-500">+91 {maskPhoneNumber(bill.customer_phone)}</p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Payment</p>
+              <p className="text-[16px] font-semibold text-neutral-800">
+                {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Total Due</p>
+              <p className="text-[22px] font-bold" style={{ color: accent }}>
+                {currencySymbol}{Number(bill.order_total).toFixed(2)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-5 text-[11px] text-neutral-500">
+            <div className="flex items-center gap-2">
+              <span style={{ color: accent }}>♥</span>
+              <span className="font-medium text-neutral-700">Thank you!</span>
+            </div>
+            <div className="text-right">
+              <p className="text-neutral-600 font-medium">{bill.store_name}</p>
+              <p className="text-neutral-400 text-[10px] tracking-wider">Powered by MENUfy</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

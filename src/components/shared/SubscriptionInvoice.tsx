@@ -253,13 +253,17 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </DialogTitle>
         </DialogHeader>
 
-        {/* On-screen preview — A4 sheet, same design as print/email */}
-        <div className="px-6 pb-6 bg-[#f3f2ed] flex justify-center">
-          <div
-            ref={printRef}
-            className="bg-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] font-sans flex flex-col"
-            style={{ width: "210mm", minHeight: "297mm" }}
-          >
+        {/* On-screen preview — A4 sheet scaled down to fit dialog */}
+        <div className="px-4 pb-4 bg-[#f3f2ed] overflow-auto" style={{ maxHeight: "calc(95vh - 70px)" }}>
+          <div className="flex justify-center" style={{ height: `calc((297mm) * 0.62)` }}>
+            <div
+              style={{ transform: "scale(0.62)", transformOrigin: "top center" }}
+            >
+              <div
+                ref={printRef}
+                className="bg-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] font-sans flex flex-col"
+                style={{ width: "210mm", minHeight: "297mm" }}
+              >
             {/* TOP / WHITE */}
             <div className="px-[18mm] pt-[18mm] pb-[12mm] flex-1">
               <div className="flex items-center justify-between mb-10">

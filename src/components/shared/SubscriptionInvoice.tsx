@@ -370,9 +370,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   <span style={{ color: ACCENT }}>♥</span>
                   <span className="font-semibold text-neutral-800">Thank you!</span>
                 </div>
-                <div className="text-right">
-                  <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
-                  <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
+                    <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                  </div>
+                  <img src={bisionnLogo} alt="Bisionn" className="h-6" />
                 </div>
               </div>
             </div>

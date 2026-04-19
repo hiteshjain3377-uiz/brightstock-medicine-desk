@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
+import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -154,9 +155,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <span style="color:${ACCENT};font-size:14px;">♥</span>
             <span style="font-weight:600;color:#1f2937;">Thank you!</span>
           </div>
-          <div style="text-align:right;">
-            <p style="margin:0;color:#374151;font-weight:600;">MENUfy by Bisionn</p>
-            <p style="margin:2px 0 0;color:#9ca3af;font-size:10px;letter-spacing:0.06em;">Restaurant Management Platform</p>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="text-align:right;">
+              <p style="margin:0;color:#374151;font-weight:600;">MENUfy by Bisionn</p>
+              <p style="margin:2px 0 0;color:#9ca3af;font-size:10px;letter-spacing:0.06em;">Restaurant Management Platform</p>
+            </div>
+            <img src="${window.location.origin}/bisionn-logo.png" alt="Bisionn" style="height:26px;display:block;" onerror="this.style.display='none'" />
           </div>
         </div>
       </div>
@@ -366,9 +370,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   <span style={{ color: ACCENT }}>♥</span>
                   <span className="font-semibold text-neutral-800">Thank you!</span>
                 </div>
-                <div className="text-right">
-                  <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
-                  <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
+                    <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                  </div>
+                  <img src={bisionnLogo} alt="Bisionn" className="h-6" />
                 </div>
               </div>
             </div>

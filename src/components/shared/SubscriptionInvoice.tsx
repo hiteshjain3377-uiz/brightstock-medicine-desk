@@ -234,7 +234,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card border-border max-w-3xl max-h-[95vh] overflow-y-auto p-0">
+      <DialogContent className="bg-card border-border max-w-[900px] w-[95vw] max-h-[95vh] overflow-hidden p-0">
         <DialogHeader className="px-6 pt-5 pb-3">
           <DialogTitle className="flex items-center justify-between">
             <span>Subscription Invoice</span>

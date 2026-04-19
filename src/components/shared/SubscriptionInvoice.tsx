@@ -176,7 +176,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         <head>
           <title>Invoice ${invoiceNumber}</title>
           <style>
-            body { margin:0; padding:24px; background:#f3f2ed; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+            body { margin:0; padding:24px; background:#f3f2ed; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             @media print {
               body { padding:0; background:#ffffff; }
               @page { size: A4; margin: 0; }

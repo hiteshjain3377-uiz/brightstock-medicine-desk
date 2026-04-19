@@ -271,10 +271,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   <img src={menufyLogo} alt="MENUfy" className="h-16" />
                 </div>
                 <div className="text-right">
-                  <p className="text-[28px] font-extrabold tracking-[0.18em] uppercase text-neutral-800 leading-none mb-2">Invoice</p>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-1">Invoice No</p>
-                  <p className="text-[13px] font-semibold text-neutral-900">{invoiceNumber}</p>
-                  <p className="text-[11px] text-neutral-500 mt-1.5">
+                  <p className="text-[32px] font-extrabold tracking-[0.18em] uppercase text-neutral-800 leading-none mb-2">Invoice</p>
+                  <p className="text-[12px] uppercase tracking-[0.18em] text-neutral-400 mb-1">Invoice No</p>
+                  <p className="text-[15px] font-semibold text-neutral-900">{invoiceNumber}</p>
+                  <p className="text-[13px] text-neutral-500 mt-1.5">
                     Date: <span className="text-neutral-900 font-semibold">{dateStr}</span>
                   </p>
                 </div>
@@ -282,8 +282,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
 
               <div className="flex justify-between gap-8 mb-10">
                 <div>
-                  <p className="text-[14px] font-bold text-neutral-900 mb-2.5">{storeName}</p>
-                  <div className="space-y-1 text-[11px] text-neutral-500 tracking-wide">
+                  <p className="text-[16px] font-bold text-neutral-900 mb-2.5">{storeName}</p>
+                  <div className="space-y-1 text-[13px] text-neutral-500 tracking-wide">
                     <div>
                       <span className="uppercase">Plan Tier: </span>
                       <span className="font-semibold text-neutral-700">{tierLabel}</span>
@@ -295,30 +295,30 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">From</p>
-                  <p className="text-[13px] font-bold text-neutral-900">MENUfy by Bisionn</p>
-                  <p className="text-[11px] text-neutral-500 mt-1">Restaurant Management Platform</p>
-                  <p className="text-[11px] text-neutral-500">support@bisionn.com</p>
+                  <p className="text-[12px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">From</p>
+                  <p className="text-[15px] font-bold text-neutral-900">MENUfy by Bisionn</p>
+                  <p className="text-[13px] text-neutral-500 mt-1">Restaurant Management Platform</p>
+                  <p className="text-[13px] text-neutral-500">support@bisionn.com</p>
                 </div>
               </div>
 
               <div>
-                <div className="grid grid-cols-12 text-[10px] uppercase tracking-[0.18em] text-neutral-400 pb-3 border-b border-neutral-200">
+                <div className="grid grid-cols-12 text-[12px] uppercase tracking-[0.18em] text-neutral-400 pb-3 border-b border-neutral-200">
                   <div className="col-span-6">Description</div>
                   <div className="col-span-3">Period</div>
                   <div className="col-span-1 text-right">Qty</div>
                   <div className="col-span-2 text-right">Amount</div>
                 </div>
-                <div className="grid grid-cols-12 py-4 text-[13px] items-center border-b border-neutral-100">
+                <div className="grid grid-cols-12 py-4 text-[15px] items-center border-b border-neutral-100">
                   <div className="col-span-6 font-semibold text-neutral-900">
                     {planLabel}
                     {monthlyRate > 0 && (
-                      <div className="text-[11px] text-neutral-400 font-normal mt-0.5">
+                      <div className="text-[13px] text-neutral-400 font-normal mt-0.5">
                         ₹{monthlyRate.toLocaleString("en-IN")}/month
                       </div>
                     )}
                   </div>
-                  <div className="col-span-3 text-[12px] text-neutral-500">
+                  <div className="col-span-3 text-[14px] text-neutral-500">
                     {startStr}
                     {endStr && <div>to {endStr}</div>}
                   </div>
@@ -331,7 +331,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 </div>
 
                 {!isFreeTrial && (
-                  <div className="mt-6 ml-auto max-w-[260px] space-y-1.5 text-[12px] text-neutral-600">
+                  <div className="mt-6 ml-auto max-w-[280px] space-y-1.5 text-[14px] text-neutral-600">
                     <div className="flex justify-between">
                       <span>Subtotal</span>
                       <span>₹{subscription.amount.toLocaleString("en-IN")}</span>
@@ -352,38 +352,38 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 style={{ borderBottom: "1px solid rgba(233,78,60,0.18)" }}
               >
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Bill To</p>
-                  <p className="text-[13px] font-semibold text-neutral-800">{storeName}</p>
-                  {storeEmail && <p className="text-[11px] text-neutral-500 mt-0.5">{storeEmail}</p>}
+                  <p className="text-[12px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Bill To</p>
+                  <p className="text-[15px] font-semibold text-neutral-800">{storeName}</p>
+                  {storeEmail && <p className="text-[13px] text-neutral-500 mt-0.5">{storeEmail}</p>}
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Payment</p>
-                  <p className="text-[15px] font-bold text-neutral-800 uppercase">
+                  <p className="text-[12px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Payment</p>
+                  <p className="text-[17px] font-bold text-neutral-800 uppercase">
                     {subscription.upi_transaction_id ? "UPI" : "Online"}
                   </p>
                   {subscription.upi_transaction_id && (
-                    <p className="text-[10px] text-neutral-500 font-mono mt-0.5">
+                    <p className="text-[12px] text-neutral-500 font-mono mt-0.5">
                       {subscription.upi_transaction_id}
                     </p>
                   )}
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
-                  <p className="text-[24px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
+                  <p className="text-[12px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
+                  <p className="text-[28px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
                     {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 text-[11px] text-neutral-500">
+              <div className="flex items-center justify-between pt-4 text-[13px] text-neutral-500">
                 <div className="flex items-center gap-2">
                   <span style={{ color: ACCENT }}>♥</span>
                   <span className="font-semibold text-neutral-800">Thank you!</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
-                    <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                    <p className="text-neutral-700 font-semibold text-[13px]">MENUfy by Bisionn</p>
+                    <p className="text-neutral-400 text-[12px] tracking-wider">Restaurant Management Platform</p>
                   </div>
                   <img src={bisionnLogo} alt="Bisionn" className="h-6" />
                 </div>

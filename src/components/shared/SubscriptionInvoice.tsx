@@ -234,7 +234,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card border-border max-w-2xl max-h-[90vh] overflow-y-auto p-0">
+      <DialogContent className="bg-card border-border max-w-3xl max-h-[95vh] overflow-y-auto p-0">
         <DialogHeader className="px-6 pt-5 pb-3">
           <DialogTitle className="flex items-center justify-between">
             <span>Subscription Invoice</span>
@@ -253,11 +253,15 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </DialogTitle>
         </DialogHeader>
 
-        {/* On-screen preview — uses the SAME design as print/email */}
-        <div className="px-6 pb-6 bg-[#f3f2ed]">
-          <div ref={printRef} className="bg-white rounded-md overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] font-sans">
+        {/* On-screen preview — A4 sheet, same design as print/email */}
+        <div className="px-6 pb-6 bg-[#f3f2ed] flex justify-center">
+          <div
+            ref={printRef}
+            className="bg-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] font-sans flex flex-col"
+            style={{ width: "210mm", minHeight: "297mm" }}
+          >
             {/* TOP / WHITE */}
-            <div className="px-10 pt-10 pb-8">
+            <div className="px-[18mm] pt-[18mm] pb-[12mm] flex-1">
               <div className="flex items-center justify-between mb-10">
                 <div>
                   <img src={menufyLogo} alt="MENUfy" className="h-16" />

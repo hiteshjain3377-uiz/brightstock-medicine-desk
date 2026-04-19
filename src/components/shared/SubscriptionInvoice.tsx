@@ -390,6 +390,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               </div>
             </div>
           </div>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

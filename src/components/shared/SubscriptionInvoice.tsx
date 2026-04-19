@@ -67,18 +67,18 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
   const endStr = subscription.end_date ? format(new Date(subscription.end_date), "dd MMM yyyy") : "";
   const statusLabel = isFreeTrial ? "Free Trial" : isPaid ? "Paid" : subscription.payment_status;
 
-  // Build a single, themed HTML string used for BOTH print + email so they always match.
+  // Build a single, themed HTML string used for BOTH print + email so they always match. A4 sized.
   const buildInvoiceHtml = () => `
-    <div style="max-width:680px;margin:0 auto;background:#ffffff;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,0.18);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1f2937;">
+    <div style="width:210mm;min-height:297mm;margin:0 auto;background:#ffffff;box-shadow:0 20px 60px -20px rgba(0,0,0,0.18);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1f2937;display:flex;flex-direction:column;box-sizing:border-box;">
       <!-- TOP / WHITE -->
-      <div style="padding:40px 44px 32px;">
+      <div style="padding:18mm 18mm 12mm;flex:1;">
         <!-- Header -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14mm;">
           <div>
-            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:64px;display:block;" onerror="this.style.display='none'" />
+            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:72px;display:block;" onerror="this.style.display='none'" />
           </div>
           <div style="text-align:right;">
-            <p style="font-size:28px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 8px;line-height:1;">Invoice</p>
+            <p style="font-size:32px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 10px;line-height:1;">Invoice</p>
             <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 4px;">Invoice No</p>
             <p style="font-size:13px;font-weight:600;color:#111827;margin:0;">${invoiceNumber}</p>
             <p style="font-size:11px;color:#6b7280;margin:6px 0 0;">Date: <span style="color:#111827;font-weight:600;">${dateStr}</span></p>
@@ -86,9 +86,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         </div>
 
         <!-- Bill To / From -->
-        <div style="display:flex;justify-content:space-between;gap:32px;margin-bottom:40px;">
+        <div style="display:flex;justify-content:space-between;gap:32px;margin-bottom:14mm;">
           <div>
-            <p style="font-size:14px;font-weight:700;color:#111827;margin:0 0 10px;">${storeName}</p>
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">Bill To</p>
+            <p style="font-size:15px;font-weight:700;color:#111827;margin:0 0 8px;">${storeName}</p>
             <div style="font-size:11px;color:#6b7280;letter-spacing:0.04em;line-height:1.7;">
               <div><span style="text-transform:uppercase;">Plan Tier: </span><span style="font-weight:600;color:#374151;">${tierLabel}</span></div>
               <div><span style="text-transform:uppercase;">Status: </span><span style="font-weight:700;color:${ACCENT};">${statusLabel}</span></div>
@@ -118,7 +119,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </div>
 
           <!-- Sub-totals -->
-          <div style="margin-top:24px;margin-left:auto;max-width:260px;font-size:12px;color:#4b5563;">
+          <div style="margin-top:24px;margin-left:auto;max-width:280px;font-size:12px;color:#4b5563;">
             ${!isFreeTrial ? `
               <div style="display:flex;justify-content:space-between;padding:4px 0;">
                 <span>Subtotal</span><span>₹${subscription.amount.toLocaleString("en-IN")}</span>
@@ -131,8 +132,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         </div>
       </div>
 
-      <!-- BOTTOM / RED-TINTED -->
-      <div style="background:${FOOTER_BG};padding:28px 44px;">
+      <!-- BOTTOM / RED-TINTED (sticks to bottom of A4) -->
+      <div style="background:${FOOTER_BG};padding:14mm 18mm;margin-top:auto;">
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding-bottom:22px;border-bottom:1px solid rgba(233,78,60,0.18);">
           <div>
             <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Bill To</p>
@@ -146,7 +147,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </div>
           <div style="text-align:right;">
             <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Total Due</p>
-            <p style="font-size:24px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</p>
+            <p style="font-size:26px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</p>
           </div>
         </div>
 
@@ -160,7 +161,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               <p style="margin:0;color:#374151;font-weight:600;">MENUfy by Bisionn</p>
               <p style="margin:2px 0 0;color:#9ca3af;font-size:10px;letter-spacing:0.06em;">Restaurant Management Platform</p>
             </div>
-            <img src="${window.location.origin}/bisionn-logo.png" alt="Bisionn" style="height:26px;display:block;" onerror="this.style.display='none'" />
+            <img src="${window.location.origin}/bisionn-logo.png" alt="Bisionn" style="height:30px;display:block;" onerror="this.style.display='none'" />
           </div>
         </div>
       </div>

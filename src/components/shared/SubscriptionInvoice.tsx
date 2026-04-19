@@ -73,13 +73,13 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
       <!-- TOP / WHITE -->
       <div style="padding:40px 44px 32px;">
         <!-- Header -->
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:34px;display:block;" onerror="this.style.display='none'" />
-            <span style="font-size:20px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;">Invoice</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;">
+          <div>
+            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:64px;display:block;" onerror="this.style.display='none'" />
           </div>
           <div style="text-align:right;">
-            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">Invoice No</p>
+            <p style="font-size:28px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 8px;line-height:1;">Invoice</p>
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 4px;">Invoice No</p>
             <p style="font-size:13px;font-weight:600;color:#111827;margin:0;">${invoiceNumber}</p>
             <p style="font-size:11px;color:#6b7280;margin:6px 0 0;">Date: <span style="color:#111827;font-weight:600;">${dateStr}</span></p>
           </div>
@@ -256,13 +256,13 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           <div ref={printRef} className="bg-white rounded-md overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] font-sans">
             {/* TOP / WHITE */}
             <div className="px-10 pt-10 pb-8">
-              <div className="flex items-start justify-between mb-10">
-                <div className="flex items-center gap-3">
-                  <img src={menufyLogo} alt="MENUfy" className="h-9" />
-                  <span className="text-[20px] font-extrabold tracking-[0.18em] uppercase text-neutral-800">Invoice</span>
+              <div className="flex items-center justify-between mb-10">
+                <div>
+                  <img src={menufyLogo} alt="MENUfy" className="h-16" />
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">Invoice No</p>
+                  <p className="text-[28px] font-extrabold tracking-[0.18em] uppercase text-neutral-800 leading-none mb-2">Invoice</p>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-1">Invoice No</p>
                   <p className="text-[13px] font-semibold text-neutral-900">{invoiceNumber}</p>
                   <p className="text-[11px] text-neutral-500 mt-1.5">
                     Date: <span className="text-neutral-900 font-semibold">{dateStr}</span>

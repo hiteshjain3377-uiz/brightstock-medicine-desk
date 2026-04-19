@@ -347,7 +347,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             </div>
 
             {/* BOTTOM / RED-TINTED — sticks to bottom of A4 */}
-            <div className="px-[18mm] py-[14mm] mt-auto" style={{ backgroundColor: FOOTER_BG }}>
+            <div className="py-[14mm] mt-auto px-[18mm]" style={{ backgroundColor: FOOTER_BG, marginLeft: "-0mm", marginRight: "-0mm" }}>
               <div
                 className="grid grid-cols-3 gap-6 pb-5"
                 style={{ borderBottom: "1px solid rgba(233,78,60,0.18)" }}

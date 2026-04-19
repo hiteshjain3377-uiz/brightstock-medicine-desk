@@ -3,7 +3,6 @@ import menufyLogo from "@/assets/menufy-logo.png";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Printer, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -27,6 +26,9 @@ interface SubscriptionInvoiceProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const ACCENT = "#e94e3c";
+const FOOTER_BG = "#fef2f2";
+
 const getPlanLabel = (planType: string) => {
   if (planType.startsWith("pro_")) return `Pro — ${planType.replace("pro_", "")} Months`;
   if (planType.startsWith("starter_")) return `Starter — ${planType.replace("starter_", "")} Months`;
@@ -46,54 +48,6 @@ const getDurationMonths = (planType: string): number => {
   return match ? parseInt(match[1]) : 0;
 };
 
-const printStyles = `
-  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 0; color: #1a1a1a; margin: 0; background: #fff; }
-  .invoice-wrapper { max-width: 680px; margin: 0 auto; padding: 40px; }
-  .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
-  .brand-logo { height: 36px; margin-bottom: 10px; }
-  .company-info { font-size: 11px; color: #6b7280; line-height: 1.6; }
-  .invoice-title-block { text-align: right; }
-  .invoice-title { font-size: 22px; font-weight: 700; color: #111827; letter-spacing: -0.5px; }
-  .invoice-number { font-size: 13px; color: #6b7280; margin-top: 4px; }
-  .invoice-number strong { color: #111827; font-weight: 600; }
-  .invoice-date { font-size: 12px; color: #6b7280; margin-top: 2px; }
-  .top-divider { border: none; border-top: 2px solid #111827; margin: 0 0 24px 0; }
-  .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 28px; }
-  .info-block {}
-  .info-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 4px; }
-  .info-value { font-size: 13px; font-weight: 500; color: #111827; line-height: 1.4; }
-  .status-badge { display: inline-block; padding: 3px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
-  .status-paid { background: #dcfce7; color: #15803d; }
-  .status-pending { background: #fef9c3; color: #a16207; }
-  .status-free { background: #e0e7ff; color: #4338ca; }
-  .section-divider { border: none; border-top: 1px solid #e5e7eb; margin: 0 0 20px 0; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 0; }
-  thead th { text-align: left; font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
-  thead th.amount-col { text-align: right; }
-  tbody td { padding: 14px 0; font-size: 13px; color: #374151; border-bottom: 1px solid #f3f4f6; }
-  tbody td.amount-col { text-align: right; font-weight: 600; color: #111827; }
-  .item-desc { font-weight: 500; color: #111827; }
-  .item-sub { font-size: 11px; color: #9ca3af; margin-top: 2px; }
-  .totals-section { margin-top: 4px; border-top: 2px solid #111827; }
-  .total-row { display: flex; justify-content: space-between; padding: 14px 0; }
-  .total-label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
-  .total-value { font-size: 13px; font-weight: 500; color: #374151; }
-  .grand-total { border-top: 1px solid #e5e7eb; padding-top: 12px; }
-  .grand-total .total-label { font-size: 14px; font-weight: 700; color: #111827; text-transform: none; }
-  .grand-total .total-value { font-size: 18px; font-weight: 800; color: #111827; }
-  .txn-section { margin-top: 24px; padding: 14px 16px; background: #f9fafb; border-radius: 8px; border: 1px solid #f3f4f6; }
-  .txn-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 3px; }
-  .txn-value { font-size: 13px; font-weight: 500; color: #111827; font-family: monospace; }
-  .payment-method { margin-top: 8px; }
-  .notes-section { margin-top: 28px; padding: 16px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0; }
-  .notes-title { font-size: 11px; font-weight: 600; color: #15803d; margin-bottom: 6px; }
-  .notes-text { font-size: 11px; color: #166534; line-height: 1.5; }
-  .footer-section { margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; }
-  .footer-text { font-size: 10px; color: #9ca3af; line-height: 1.6; }
-  .footer-brand { font-size: 11px; color: #6b7280; font-weight: 600; margin-top: 8px; }
-  @media print { body { padding: 0; } .invoice-wrapper { padding: 20px; } }
-`;
-
 const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
@@ -107,30 +61,137 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
   const tierLabel = getTierLabel(subscription.plan_type);
   const durationMonths = getDurationMonths(subscription.plan_type);
   const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subscription.amount / durationMonths) : 0;
+  const dateStr = format(new Date(subscription.created_at), "dd MMM yyyy");
+  const startStr = format(new Date(subscription.start_date), "dd MMM yyyy");
+  const endStr = subscription.end_date ? format(new Date(subscription.end_date), "dd MMM yyyy") : "";
+  const statusLabel = isFreeTrial ? "Free Trial" : isPaid ? "Paid" : subscription.payment_status;
+
+  // Build a single, themed HTML string used for BOTH print + email so they always match.
+  const buildInvoiceHtml = () => `
+    <div style="max-width:680px;margin:0 auto;background:#ffffff;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px -20px rgba(0,0,0,0.18);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1f2937;">
+      <!-- TOP / WHITE -->
+      <div style="padding:40px 44px 32px;">
+        <!-- Header -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:34px;display:block;" onerror="this.style.display='none'" />
+            <span style="font-size:20px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;">Invoice</span>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">Invoice No</p>
+            <p style="font-size:13px;font-weight:600;color:#111827;margin:0;">${invoiceNumber}</p>
+            <p style="font-size:11px;color:#6b7280;margin:6px 0 0;">Date: <span style="color:#111827;font-weight:600;">${dateStr}</span></p>
+          </div>
+        </div>
+
+        <!-- Bill To / From -->
+        <div style="display:flex;justify-content:space-between;gap:32px;margin-bottom:40px;">
+          <div>
+            <p style="font-size:14px;font-weight:700;color:#111827;margin:0 0 10px;">${storeName}</p>
+            <div style="font-size:11px;color:#6b7280;letter-spacing:0.04em;line-height:1.7;">
+              <div><span style="text-transform:uppercase;">Plan Tier: </span><span style="font-weight:600;color:#374151;">${tierLabel}</span></div>
+              <div><span style="text-transform:uppercase;">Status: </span><span style="font-weight:700;color:${ACCENT};">${statusLabel}</span></div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">From</p>
+            <p style="font-size:13px;font-weight:700;color:#111827;margin:0;">MENUfy by Bisionn</p>
+            <p style="font-size:11px;color:#6b7280;margin:4px 0 0;">Restaurant Management Platform</p>
+            <p style="font-size:11px;color:#6b7280;margin:2px 0 0;">support@bisionn.com</p>
+          </div>
+        </div>
+
+        <!-- Items table -->
+        <div>
+          <div style="display:grid;grid-template-columns:6fr 3fr 1.5fr 1.5fr;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;padding-bottom:12px;border-bottom:1px solid #e5e7eb;">
+            <div>Description</div>
+            <div style="text-align:left;">Period</div>
+            <div style="text-align:right;">Qty</div>
+            <div style="text-align:right;">Amount</div>
+          </div>
+          <div style="display:grid;grid-template-columns:6fr 3fr 1.5fr 1.5fr;padding:18px 0;border-bottom:1px solid #f3f4f6;font-size:13px;align-items:center;">
+            <div style="color:#111827;font-weight:600;">${planLabel}${monthlyRate > 0 ? `<div style="font-size:11px;color:#9ca3af;font-weight:400;margin-top:2px;">₹${monthlyRate.toLocaleString("en-IN")}/month</div>` : ""}</div>
+            <div style="color:#6b7280;font-size:12px;">${startStr}${endStr ? `<div>to ${endStr}</div>` : ""}</div>
+            <div style="text-align:right;color:#6b7280;">${durationMonths > 0 ? `${durationMonths} mo` : "—"}</div>
+            <div style="text-align:right;font-weight:700;color:${ACCENT};">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</div>
+          </div>
+
+          <!-- Sub-totals -->
+          <div style="margin-top:24px;margin-left:auto;max-width:260px;font-size:12px;color:#4b5563;">
+            ${!isFreeTrial ? `
+              <div style="display:flex;justify-content:space-between;padding:4px 0;">
+                <span>Subtotal</span><span>₹${subscription.amount.toLocaleString("en-IN")}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;">
+                <span>Tax (Inclusive)</span><span>₹0</span>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM / RED-TINTED -->
+      <div style="background:${FOOTER_BG};padding:28px 44px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding-bottom:22px;border-bottom:1px solid rgba(233,78,60,0.18);">
+          <div>
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Bill To</p>
+            <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${storeName}</p>
+            ${storeEmail ? `<p style="font-size:11px;color:#6b7280;margin:2px 0 0;">${storeEmail}</p>` : ""}
+          </div>
+          <div>
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Payment</p>
+            <p style="font-size:15px;font-weight:700;color:#1f2937;margin:0;text-transform:uppercase;">${subscription.upi_transaction_id ? "UPI" : "Online"}</p>
+            ${subscription.upi_transaction_id ? `<p style="font-size:10px;color:#6b7280;margin:2px 0 0;font-family:monospace;">${subscription.upi_transaction_id}</p>` : ""}
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Total Due</p>
+            <p style="font-size:24px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</p>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:18px;font-size:11px;color:#6b7280;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:${ACCENT};font-size:14px;">♥</span>
+            <span style="font-weight:600;color:#1f2937;">Thank you!</span>
+          </div>
+          <div style="text-align:right;">
+            <p style="margin:0;color:#374151;font-weight:600;">MENUfy by Bisionn</p>
+            <p style="margin:2px 0 0;color:#9ca3af;font-size:10px;letter-spacing:0.06em;">Restaurant Management Platform</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
 
   const handlePrint = () => {
-    const content = printRef.current;
-    if (!content) return;
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
     printWindow.document.write(`
       <html>
         <head>
           <title>Invoice ${invoiceNumber}</title>
-          <style>${printStyles}</style>
+          <style>
+            body { margin:0; padding:32px 16px; background:#f3f2ed; }
+            @media print {
+              body { padding:0; background:#ffffff; }
+              @page { margin: 12mm; }
+            }
+          </style>
         </head>
         <body>
-          <div class="invoice-wrapper">${content.innerHTML}</div>
+          ${buildInvoiceHtml()}
           <script>
             var imgs = document.images;
-            if (imgs.length > 0) {
-              var loaded = 0;
+            function go(){ window.print(); window.onafterprint = function(){ window.close(); }; }
+            if (imgs.length === 0) { setTimeout(go, 150); }
+            else {
+              var loaded = 0, done = false;
               for (var i = 0; i < imgs.length; i++) {
-                if (imgs[i].complete) { loaded++; } 
-                else { imgs[i].onload = imgs[i].onerror = function() { loaded++; if (loaded >= imgs.length) { window.print(); window.close(); } }; }
+                if (imgs[i].complete) loaded++;
+                else imgs[i].onload = imgs[i].onerror = function(){ loaded++; if (loaded >= imgs.length && !done){ done=true; setTimeout(go,150);} };
               }
-              if (loaded >= imgs.length) { window.print(); window.close(); }
-            } else { window.print(); window.close(); }
+              if (loaded >= imgs.length && !done) { done = true; setTimeout(go, 150); }
+            }
           </script>
         </body>
       </html>
@@ -143,101 +204,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
       toast.error("No admin email found for this store");
       return;
     }
-    const content = printRef.current;
-    if (!content) return;
-
     setSendingEmail(true);
     try {
-      const formatDate = (d: string) => format(new Date(d), "dd MMM yyyy");
-      const invoiceHtml = `
-        <div style="margin-bottom:28px; display:flex; justify-content:space-between; align-items:flex-start;">
-          <div>
-            <p style="font-weight:600; color:#374151; font-size:11px; margin:0;">MENUfy by Bisionn</p>
-            <p style="font-size:11px; color:#6b7280; margin:2px 0;">Restaurant Management Platform</p>
-            <p style="font-size:11px; color:#6b7280; margin:0;">support@bisionn.com</p>
-          </div>
-          <div style="text-align:right;">
-            <p style="font-size:22px; font-weight:700; color:#111827; letter-spacing:-0.5px; margin:0;">INVOICE</p>
-            <p style="font-size:13px; color:#6b7280; margin:4px 0 0;">No. <strong style="color:#111827;">${invoiceNumber}</strong></p>
-            <p style="font-size:12px; color:#6b7280; margin:2px 0 0;">Date: ${format(new Date(subscription.created_at), "dd MMM yyyy")}</p>
-          </div>
-        </div>
-        <hr style="border:none; border-top:2px solid #111827; margin:0 0 24px 0;">
-        <div style="display:flex; gap:20px; margin-bottom:28px;">
-          <div style="flex:1;">
-            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 4px;">Bill To</p>
-            <p style="font-size:13px; font-weight:500; color:#111827; margin:0;">${storeName}</p>
-          </div>
-          <div style="flex:1;">
-            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 4px;">Plan Tier</p>
-            <p style="font-size:13px; font-weight:500; color:#111827; margin:0;">${tierLabel}</p>
-          </div>
-          <div style="flex:1;">
-            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 4px;">Status</p>
-            <span style="display:inline-block; padding:3px 14px; border-radius:20px; font-size:11px; font-weight:700; ${isFreeTrial ? 'background:#e0e7ff; color:#4338ca;' : isPaid ? 'background:#dcfce7; color:#15803d;' : 'background:#fef9c3; color:#a16207;'}">${isFreeTrial ? "Free Trial" : isPaid ? "Paid" : subscription.payment_status}</span>
-          </div>
-        </div>
-        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px 0;">
-        <table style="width:100%; border-collapse:collapse;">
-          <thead>
-            <tr style="border-bottom:1px solid #e5e7eb;">
-              <th style="text-align:left; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Description</th>
-              <th style="text-align:left; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Period</th>
-              <th style="text-align:center; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Qty</th>
-              <th style="text-align:right; font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; padding:10px 0;">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style="border-bottom:1px solid #f3f4f6;">
-              <td style="padding:14px 0; font-size:13px; color:#111827; font-weight:500;">${planLabel}${monthlyRate > 0 ? `<br/><span style="font-size:11px; color:#9ca3af;">₹${monthlyRate.toLocaleString("en-IN")}/month</span>` : ""}</td>
-              <td style="padding:14px 0; font-size:12px; color:#6b7280;">${formatDate(subscription.start_date)}${subscription.end_date ? `<br/>to ${formatDate(subscription.end_date)}` : ""}</td>
-              <td style="padding:14px 0; font-size:13px; color:#6b7280; text-align:center;">${durationMonths > 0 ? `${durationMonths} mo` : "—"}</td>
-              <td style="padding:14px 0; font-size:13px; font-weight:600; color:#111827; text-align:right;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div style="margin-top:4px; border-top:2px solid #111827;">
-          ${!isFreeTrial ? `
-            <div style="display:flex; justify-content:space-between; padding:10px 0;">
-              <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Subtotal</span>
-              <span style="font-size:13px; font-weight:500; color:#374151;">₹${subscription.amount.toLocaleString("en-IN")}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:10px 0;">
-              <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Tax (Inclusive)</span>
-              <span style="font-size:13px; font-weight:500; color:#374151;">₹0</span>
-            </div>
-          ` : ""}
-          <div style="display:flex; justify-content:space-between; padding:14px 0; border-top:1px solid #e5e7eb;">
-            <span style="font-size:14px; font-weight:700; color:#111827;">Grand Total</span>
-            <span style="font-size:18px; font-weight:800; color:#111827;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</span>
-          </div>
-        </div>
-        ${subscription.upi_transaction_id ? `
-          <div style="margin-top:24px; padding:14px 16px; background:#f9fafb; border-radius:8px; border:1px solid #f3f4f6;">
-            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin:0 0 6px;">Payment Details</p>
-            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-              <span style="color:#6b7280;">Transaction ID</span>
-              <span style="font-family:monospace; font-weight:500; color:#111827;">${subscription.upi_transaction_id}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:12px;">
-              <span style="color:#6b7280;">Payment Method</span>
-              <span style="font-weight:500; color:#111827;">UPI</span>
-            </div>
-          </div>
-        ` : ""}
-        ${isPaid ? `
-          <div style="margin-top:28px; padding:16px; background:#f0fdf4; border-radius:8px; border:1px solid #bbf7d0;">
-            <p style="font-size:11px; font-weight:600; color:#15803d; margin:0 0 6px;">Thank You!</p>
-            <p style="font-size:11px; color:#166534; line-height:1.5; margin:0;">Your subscription is active. Enjoy all the features of MENUfy ${tierLabel} plan. For any queries, reach out to us at support@bisionn.com.</p>
-          </div>
-        ` : ""}
-        <div style="margin-top:32px; padding-top:20px; border-top:1px solid #e5e7eb; text-align:center;">
-          <p style="font-size:10px; color:#9ca3af; line-height:1.6; margin:0;">This is a computer-generated invoice by MENUfy by Bisionn and does not require a signature.</p>
-          <p style="font-size:11px; color:#6b7280; font-weight:600; margin:8px 0 0;">MENUfy by Bisionn — Restaurant Management Platform</p>
-        </div>
-      `;
-
-      const { data, error } = await supabase.functions.invoke("send-notification-email", {
+      const invoiceHtml = buildInvoiceHtml();
+      const { error } = await supabase.functions.invoke("send-notification-email", {
         body: {
           to: storeEmail,
           subject: `Subscription Invoice ${invoiceNumber} — MENUfy by Bisionn`,
@@ -246,7 +216,6 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           invoiceHtml,
         },
       });
-
       if (error) throw error;
       toast.success(`E-Bill sent to ${storeEmail}`);
     } catch (err: any) {
@@ -259,8 +228,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card border-border max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="bg-card border-border max-w-2xl max-h-[90vh] overflow-y-auto p-0">
+        <DialogHeader className="px-6 pt-5 pb-3">
           <DialogTitle className="flex items-center justify-between">
             <span>Subscription Invoice</span>
             <div className="flex items-center gap-1.5">
@@ -278,148 +247,131 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </DialogTitle>
         </DialogHeader>
 
-        <div ref={printRef}>
-          {/* Header */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px" }}>
-            <div>
-              <img src={menufyLogo} alt="MENUfy by Bisionn" style={{ height: "36px", marginBottom: "10px" }} />
-              <div className="text-[11px] text-muted-foreground leading-relaxed">
-                <p className="font-medium">MENUfy by Bisionn</p>
-                <p>Restaurant Management Platform</p>
-                <p>support@bisionn.com</p>
+        {/* On-screen preview — uses the SAME design as print/email */}
+        <div className="px-6 pb-6 bg-[#f3f2ed]">
+          <div ref={printRef} className="bg-white rounded-md overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] font-sans">
+            {/* TOP / WHITE */}
+            <div className="px-10 pt-10 pb-8">
+              <div className="flex items-start justify-between mb-10">
+                <div className="flex items-center gap-3">
+                  <img src={menufyLogo} alt="MENUfy" className="h-9" />
+                  <span className="text-[20px] font-extrabold tracking-[0.18em] uppercase text-neutral-800">Invoice</span>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">Invoice No</p>
+                  <p className="text-[13px] font-semibold text-neutral-900">{invoiceNumber}</p>
+                  <p className="text-[11px] text-neutral-500 mt-1.5">
+                    Date: <span className="text-neutral-900 font-semibold">{dateStr}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-8 mb-10">
+                <div>
+                  <p className="text-[14px] font-bold text-neutral-900 mb-2.5">{storeName}</p>
+                  <div className="space-y-1 text-[11px] text-neutral-500 tracking-wide">
+                    <div>
+                      <span className="uppercase">Plan Tier: </span>
+                      <span className="font-semibold text-neutral-700">{tierLabel}</span>
+                    </div>
+                    <div>
+                      <span className="uppercase">Status: </span>
+                      <span className="font-bold" style={{ color: ACCENT }}>{statusLabel}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">From</p>
+                  <p className="text-[13px] font-bold text-neutral-900">MENUfy by Bisionn</p>
+                  <p className="text-[11px] text-neutral-500 mt-1">Restaurant Management Platform</p>
+                  <p className="text-[11px] text-neutral-500">support@bisionn.com</p>
+                </div>
+              </div>
+
+              <div>
+                <div className="grid grid-cols-12 text-[10px] uppercase tracking-[0.18em] text-neutral-400 pb-3 border-b border-neutral-200">
+                  <div className="col-span-6">Description</div>
+                  <div className="col-span-3">Period</div>
+                  <div className="col-span-1 text-right">Qty</div>
+                  <div className="col-span-2 text-right">Amount</div>
+                </div>
+                <div className="grid grid-cols-12 py-4 text-[13px] items-center border-b border-neutral-100">
+                  <div className="col-span-6 font-semibold text-neutral-900">
+                    {planLabel}
+                    {monthlyRate > 0 && (
+                      <div className="text-[11px] text-neutral-400 font-normal mt-0.5">
+                        ₹{monthlyRate.toLocaleString("en-IN")}/month
+                      </div>
+                    )}
+                  </div>
+                  <div className="col-span-3 text-[12px] text-neutral-500">
+                    {startStr}
+                    {endStr && <div>to {endStr}</div>}
+                  </div>
+                  <div className="col-span-1 text-right text-neutral-500">
+                    {durationMonths > 0 ? `${durationMonths} mo` : "—"}
+                  </div>
+                  <div className="col-span-2 text-right font-bold" style={{ color: ACCENT }}>
+                    {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                  </div>
+                </div>
+
+                {!isFreeTrial && (
+                  <div className="mt-6 ml-auto max-w-[260px] space-y-1.5 text-[12px] text-neutral-600">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span>₹{subscription.amount.toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Tax (Inclusive)</span>
+                      <span>₹0</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-xl font-bold text-foreground tracking-tight">INVOICE</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                No. <span className="font-semibold text-foreground">{invoiceNumber}</span>
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Date: {format(new Date(subscription.created_at), "dd MMM yyyy")}
-              </p>
-            </div>
-          </div>
 
-          {/* Top thick divider */}
-          <div className="h-0.5 bg-foreground mb-5" />
-
-          {/* Info Grid */}
-          <div className="grid grid-cols-3 gap-4 mb-5">
-            <div>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-1">Bill To</p>
-              <p className="text-sm font-medium text-foreground">{storeName}</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-1">Plan Tier</p>
-              <p className="text-sm font-medium text-foreground">{tierLabel}</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-1">Status</p>
-              <span className={`inline-block px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${
-                isFreeTrial ? "bg-indigo-500/15 text-indigo-600" :
-                isPaid ? "bg-green-500/15 text-green-600" : "bg-yellow-500/15 text-yellow-600"
-              }`}>
-                {isFreeTrial ? "Free Trial" : isPaid ? "Paid" : subscription.payment_status}
-              </span>
-            </div>
-          </div>
-
-          <Separator className="mb-5" />
-
-          {/* Line Items Table */}
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Description</th>
-                <th className="text-left text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Period</th>
-                <th className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Qty</th>
-                <th className="text-right text-[10px] text-muted-foreground uppercase tracking-widest font-semibold py-2.5">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-border/50">
-                <td className="py-3">
-                  <p className="font-medium text-foreground">{planLabel}</p>
-                  {monthlyRate > 0 && (
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      ₹{monthlyRate.toLocaleString("en-IN")}/month
+            {/* BOTTOM / RED-TINTED */}
+            <div className="px-10 py-7" style={{ backgroundColor: FOOTER_BG }}>
+              <div
+                className="grid grid-cols-3 gap-6 pb-5"
+                style={{ borderBottom: "1px solid rgba(233,78,60,0.18)" }}
+              >
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Bill To</p>
+                  <p className="text-[13px] font-semibold text-neutral-800">{storeName}</p>
+                  {storeEmail && <p className="text-[11px] text-neutral-500 mt-0.5">{storeEmail}</p>}
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Payment</p>
+                  <p className="text-[15px] font-bold text-neutral-800 uppercase">
+                    {subscription.upi_transaction_id ? "UPI" : "Online"}
+                  </p>
+                  {subscription.upi_transaction_id && (
+                    <p className="text-[10px] text-neutral-500 font-mono mt-0.5">
+                      {subscription.upi_transaction_id}
                     </p>
                   )}
-                </td>
-                <td className="py-3 text-muted-foreground text-xs">
-                  <p>{format(new Date(subscription.start_date), "dd MMM yyyy")}</p>
-                  {subscription.end_date && (
-                    <p>to {format(new Date(subscription.end_date), "dd MMM yyyy")}</p>
-                  )}
-                </td>
-                <td className="py-3 text-center text-muted-foreground">
-                  {durationMonths > 0 ? `${durationMonths} mo` : "—"}
-                </td>
-                <td className="py-3 text-right font-semibold text-foreground">
-                  {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          {/* Totals */}
-          <div className="mt-1 border-t-2 border-foreground/20">
-            {!isFreeTrial && (
-              <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
-                <span className="text-[11px] uppercase tracking-wide">Subtotal</span>
-                <span className="font-medium text-foreground">₹{subscription.amount.toLocaleString("en-IN")}</span>
-              </div>
-            )}
-            {!isFreeTrial && (
-              <div className="flex justify-between py-2.5 text-sm text-muted-foreground">
-                <span className="text-[11px] uppercase tracking-wide">Tax (Inclusive)</span>
-                <span className="font-medium text-foreground">₹0</span>
-              </div>
-            )}
-            <div className="flex justify-between py-3 border-t border-border">
-              <span className="text-sm font-bold text-foreground">Grand Total</span>
-              <span className="text-lg font-extrabold text-foreground">
-                {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
-              </span>
-            </div>
-          </div>
-
-          {/* Transaction Details */}
-          {(subscription.upi_transaction_id || isPaid) && (
-            <div className="mt-5 p-3.5 bg-muted/50 rounded-lg border border-border/50">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold mb-2">Payment Details</p>
-              {subscription.upi_transaction_id && (
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-muted-foreground">Transaction ID</span>
-                  <span className="font-mono font-medium text-foreground">{subscription.upi_transaction_id}</span>
                 </div>
-              )}
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Payment Method</span>
-                <span className="font-medium text-foreground">{subscription.upi_transaction_id ? "UPI" : "Online"}</span>
+                <div className="text-right">
+                  <p className="text-[10px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
+                  <p className="text-[24px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
+                    {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 text-[11px] text-neutral-500">
+                <div className="flex items-center gap-2">
+                  <span style={{ color: ACCENT }}>♥</span>
+                  <span className="font-semibold text-neutral-800">Thank you!</span>
+                </div>
+                <div className="text-right">
+                  <p className="text-neutral-700 font-semibold">MENUfy by Bisionn</p>
+                  <p className="text-neutral-400 text-[10px] tracking-wider">Restaurant Management Platform</p>
+                </div>
               </div>
             </div>
-          )}
-
-          {/* Thank you note */}
-          {isPaid && (
-            <div className="mt-5 p-3.5 bg-green-500/5 rounded-lg border border-green-500/15">
-              <p className="text-[11px] font-semibold text-green-700 dark:text-green-400 mb-1">Thank You!</p>
-              <p className="text-[11px] text-green-600 dark:text-green-500 leading-relaxed">
-                Your subscription is active. Enjoy all the features of MENUfy {tierLabel} plan. 
-                For any queries, reach out to us at support@bisionn.com.
-              </p>
-            </div>
-          )}
-
-          {/* Footer */}
-          <div className="mt-7 pt-4 border-t border-border text-center">
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
-              This is a computer-generated invoice by MENUfy by Bisionn and does not require a signature.
-            </p>
-            <p className="text-[11px] text-muted-foreground font-semibold mt-2">
-              MENUfy by Bisionn — Restaurant Management Platform
-            </p>
           </div>
         </div>
       </DialogContent>

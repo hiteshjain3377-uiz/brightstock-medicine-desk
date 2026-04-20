@@ -261,7 +261,7 @@ const Index = () => {
           <ContactQueryFooterSection />
         </main>
 
-        <footer className="relative z-10 bg-primary py-8 text-center text-xs md:text-sm -mt-px">
+        <footer className="relative z-10 bg-primary pt-2 pb-6 text-center text-xs md:text-sm -mt-px">
           <img
             src={bisionnLogo}
             alt="Bisionn logo"

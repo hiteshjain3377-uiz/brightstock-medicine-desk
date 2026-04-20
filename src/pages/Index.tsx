@@ -1,4 +1,4 @@
-import bisionnLogo from "@/assets/bisionn-logo.png";
+import bisionnLogo from "@/assets/bisionn-footer-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
 import { useState } from "react";

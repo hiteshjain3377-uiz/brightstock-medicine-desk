@@ -265,7 +265,7 @@ const Index = () => {
           <img
             src={bisionnLogo}
             alt="Bisionn logo"
-            className="mx-auto mb-4 h-16 w-auto object-contain md:h-20"
+            className="mx-auto mb-4 h-24 w-auto object-contain md:h-32"
           />
           <p className="mb-1 text-white/80">© 2025 MENUfy. All rights reserved.</p>
           <a

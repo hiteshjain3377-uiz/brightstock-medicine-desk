@@ -264,9 +264,15 @@ const CreateStore = () => {
     setIsVerifyingOtp(false);
   };
 
-  const handleProceedToEmailVerify = () => {
+  const handleProceedToEmailVerify = async () => {
     if (!validateForm()) return;
-    setStep("plan");
+    if (emailVerified) {
+      setStep("plan");
+      return;
+    }
+    setStep("email-verify");
+    setEmailOtp("");
+    await handleSendOtp();
   };
 
   const handleProceedToPayment = () => {

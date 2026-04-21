@@ -444,6 +444,8 @@ const CreateStore = () => {
           second_owner_contact_number: secondOwnerContactNumber.trim() || null,
           second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
           status: "active",
+          email_verified: emailVerified,
+          email_verified_at: emailVerified ? new Date().toISOString() : null,
           ...((() => {
             const sc = supportedCountries.find((c: any) => c.id === selectedCountryId);
             return sc ? {

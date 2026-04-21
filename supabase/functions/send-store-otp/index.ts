@@ -128,8 +128,8 @@ menufy.bisionn.in`;
       queue_name: "transactional_emails",
       payload: {
         to: email,
-        from: "MENUfy <noreply@menufy.bisionn.in>",
-        sender_domain: "menufy.bisionn.in",
+        from: "MENUfy <noreply@notify.menufy.bisionn.in>",
+        sender_domain: "notify.menufy.bisionn.in",
         subject,
         html,
         text,

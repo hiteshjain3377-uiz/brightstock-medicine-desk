@@ -122,12 +122,59 @@ If you did not request this, please ignore this email.
 — The MENUfy Team
 menufy.bisionn.in`;
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const generateToken = () => {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes)
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+    };
+
+    const { data: existingToken, error: tokenLookupError } = await supabase
+      .from("email_unsubscribe_tokens")
+      .select("token, used_at")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+
+    if (tokenLookupError) {
+      console.error("Error looking up unsubscribe token:", tokenLookupError);
+      throw new Error("Failed to prepare verification email");
+    }
+
+    let unsubscribeToken = existingToken?.used_at ? null : existingToken?.token ?? null;
+
+    if (!unsubscribeToken) {
+      const candidateToken = generateToken();
+      const { error: tokenInsertError } = await supabase
+        .from("email_unsubscribe_tokens")
+        .upsert({ email: normalizedEmail, token: candidateToken }, { onConflict: "email" });
+
+      if (tokenInsertError) {
+        console.error("Error storing unsubscribe token:", tokenInsertError);
+        throw new Error("Failed to prepare verification email");
+      }
+
+      const { data: storedToken, error: tokenReadError } = await supabase
+        .from("email_unsubscribe_tokens")
+        .select("token")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+
+      if (tokenReadError || !storedToken?.token) {
+        console.error("Error confirming unsubscribe token:", tokenReadError);
+        throw new Error("Failed to prepare verification email");
+      }
+
+      unsubscribeToken = storedToken.token;
+    }
+
     // Enqueue email via Lovable's managed email queue
     const messageId = crypto.randomUUID();
     const { error: enqueueError } = await supabase.rpc("enqueue_email", {
       queue_name: "transactional_emails",
       payload: {
-        to: email,
+        to: normalizedEmail,
         from: "MENUfy <noreply@notify.menufy.bisionn.in>",
         sender_domain: "notify.menufy.bisionn.in",
         subject,
@@ -136,6 +183,7 @@ menufy.bisionn.in`;
         purpose: "transactional",
         label: "store_admin_otp",
         idempotency_key: `store-otp-${email}-${otpCode}`,
+        unsubscribe_token: unsubscribeToken,
         message_id: messageId,
         queued_at: new Date().toISOString(),
       },

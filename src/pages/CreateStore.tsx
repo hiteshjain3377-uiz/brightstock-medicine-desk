@@ -436,6 +436,20 @@ const CreateStore = () => {
 
       void syncStoreById("head-admin", newStore.id);
 
+      // Send branded welcome email to the store owner (non-blocking)
+      void supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "welcome",
+          recipientEmail: storeEmail.trim().toLowerCase(),
+          idempotencyKey: `welcome-${newStore.id}`,
+          templateData: {
+            name: ownerName.trim(),
+            storeName: storeName.trim(),
+            loginUrl: `${window.location.origin}/admin/login`,
+          },
+        },
+      }).catch((err) => console.error("Welcome email enqueue failed:", err));
+
       await supabase.from("store_registration_requests").insert({
         store_name: storeName.trim(),
         owner_name: ownerName.trim(),

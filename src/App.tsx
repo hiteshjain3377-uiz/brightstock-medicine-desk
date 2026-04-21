@@ -24,6 +24,7 @@ import CustomerReservation from "./pages/CustomerReservation";
 import HeadAdminLogin from "./pages/HeadAdminLogin";
 import HeadAdminDashboard from "./pages/HeadAdminDashboard";
 import NotFound from "./pages/NotFound";
+import Unsubscribe from "./pages/Unsubscribe";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 
 const queryClient = new QueryClient();
@@ -56,6 +57,7 @@ const App = () => (
             <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />
             <Route path="/head-admin/login" element={<HeadAdminLogin />} />
             <Route path="/head-admin/dashboard" element={<HeadAdminDashboard />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

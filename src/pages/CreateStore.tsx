@@ -788,53 +788,73 @@ const CreateStore = () => {
                 </div>
                 <h1 className="text-2xl font-bold text-foreground">Verify Your Email</h1>
                 <p className="text-muted-foreground text-sm mt-2">
-                  We've sent a 6-digit verification code to
+                  We sent a 6-digit code to{" "}
+                  <span className="text-foreground font-semibold">{getMaskedEmail(storeEmail)}</span>.
+                  Enter it below to continue.
                 </p>
-                <p className="text-foreground font-semibold mt-1">{storeEmail}</p>
               </div>
 
               <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-6 space-y-6">
+                <CardContent className="p-6 space-y-5">
                   <div className="flex justify-center">
                     <InputOTP
                       maxLength={6}
                       value={emailOtp}
-                      onChange={setEmailOtp}
+                      onChange={(v) => {
+                        setEmailOtp(v);
+                        if (otpErrorMessage) setOtpErrorMessage(null);
+                      }}
+                      disabled={otpLockedOut}
                     >
-                      <InputOTPGroup>
-                        <InputOTPSlot index={0} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={1} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={2} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={3} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={4} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={5} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                      <InputOTPGroup className="gap-2">
+                        <InputOTPSlot index={0} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={1} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={2} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={3} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={4} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={5} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
 
-                  <Button
-                    className="w-full h-11 text-base rounded-xl"
-                    onClick={handleVerifyOtp}
-                    disabled={isVerifyingOtp || emailOtp.length !== 6}
-                  >
-                    {isVerifyingOtp ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Verifying...
-                      </>
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4 mr-2" />
-                        Verify & Continue
-                      </>
-                    )}
-                  </Button>
+                  {otpErrorMessage && (
+                    <div className="text-center">
+                      <p className="text-destructive text-sm font-medium">{otpErrorMessage}</p>
+                      {!otpLockedOut && otpAttemptsRemaining < 3 && otpAttemptsRemaining > 0 && (
+                        <p className="text-muted-foreground text-xs mt-1">
+                          {otpAttemptsRemaining} attempt{otpAttemptsRemaining === 1 ? "" : "s"} remaining
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {!otpLockedOut && (
+                    <Button
+                      className="w-full h-11 text-base rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                      onClick={handleVerifyOtp}
+                      disabled={isVerifyingOtp || emailOtp.length !== 6}
+                    >
+                      {isVerifyingOtp ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Verifying...
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-4 h-4 mr-2" />
+                          Verify & Continue
+                        </>
+                      )}
+                    </Button>
+                  )}
 
                   <div className="text-center">
                     <p className="text-muted-foreground text-sm">
                       Didn't receive the code?{" "}
                       {otpResendTimer > 0 ? (
-                        <span className="text-muted-foreground">Resend in {otpResendTimer}s</span>
+                        <span className="text-muted-foreground/60 cursor-not-allowed">
+                          Resend in {otpResendTimer}s
+                        </span>
                       ) : (
                         <button
                           onClick={handleSendOtp}
@@ -845,6 +865,16 @@ const CreateStore = () => {
                         </button>
                       )}
                     </p>
+                  </div>
+
+                  <div className="text-center pt-2 border-t border-border/40">
+                    <button
+                      onClick={handleChangeEmail}
+                      className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      Change Email
+                    </button>
                   </div>
                 </CardContent>
               </Card>

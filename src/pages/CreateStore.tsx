@@ -69,6 +69,9 @@ const CreateStore = () => {
   const [emailVerified, setEmailVerified] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpResendTimer, setOtpResendTimer] = useState(0);
+  const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
+  const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
+  const [otpLockedOut, setOtpLockedOut] = useState(false);
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");

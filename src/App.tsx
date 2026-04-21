@@ -57,6 +57,7 @@ const App = () => (
             <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />
             <Route path="/head-admin/login" element={<HeadAdminLogin />} />
             <Route path="/head-admin/dashboard" element={<HeadAdminDashboard />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -123,18 +123,30 @@ If you did not request this, please ignore this email.
 menufy.bisionn.in`;
 
     // Enqueue email via Lovable's managed email queue
+    const messageId = crypto.randomUUID();
     const { error: enqueueError } = await supabase.rpc("enqueue_email", {
       queue_name: "transactional_emails",
       payload: {
-        from: "MENUfy <noreply@menufy.bisionn.in>",
-        to: [email],
+        to: email,
+        from: "MENUfy <noreply@notify.menufy.bisionn.in>",
+        sender_domain: "notify.menufy.bisionn.in",
         subject,
         html,
         text,
         purpose: "transactional",
+        label: "store_admin_otp",
         idempotency_key: `store-otp-${email}-${otpCode}`,
-        template_name: "store_admin_otp",
+        message_id: messageId,
+        queued_at: new Date().toISOString(),
       },
+    });
+
+    // Log as pending for dashboard tracking
+    await supabase.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: "store_admin_otp",
+      recipient_email: email,
+      status: "pending",
     });
 
     if (enqueueError) {

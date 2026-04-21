@@ -24,6 +24,7 @@ import CustomerReservation from "./pages/CustomerReservation";
 import HeadAdminLogin from "./pages/HeadAdminLogin";
 import HeadAdminDashboard from "./pages/HeadAdminDashboard";
 import NotFound from "./pages/NotFound";
+import Unsubscribe from "./pages/Unsubscribe";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 
 const queryClient = new QueryClient();

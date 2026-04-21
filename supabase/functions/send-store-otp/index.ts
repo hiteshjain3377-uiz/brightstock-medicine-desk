@@ -9,7 +9,13 @@ const corsHeaders = {
 interface OTPRequest {
   email: string;
   storeId: string;
+  ownerName?: string;
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
+  );
 
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
@@ -17,7 +23,7 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, storeId }: OTPRequest = await req.json();
+    const { email, storeId, ownerName }: OTPRequest = await req.json();
 
     console.log("Generating store OTP for email:", email, "storeId:", storeId);
 
@@ -44,30 +50,83 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Failed to store OTP");
     }
 
-    const subject = "Your MENUfy verification code";
-    const html = `
-      <div style="font-family: 'Segoe UI', system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; background-color: #001635; color: #fff; border-radius: 16px;">
-        <div style="text-align: center; margin-bottom: 32px;">
-          <h1 style="color: #fff; margin: 0 0 8px; font-size: 24px;">MENUfy by Bisionn</h1>
-          <p style="color: rgba(255,255,255,0.5); font-size: 13px; margin: 0;">Email Verification</p>
-        </div>
-        <p style="color: rgba(255,255,255,0.7); font-size: 15px; margin-bottom: 20px; text-align: center;">Your verification code is:</p>
-        <div style="background-color: rgba(255,255,255,0.08); padding: 24px; border-radius: 12px; text-align: center; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.1);">
-          <span style="font-size: 36px; font-weight: bold; letter-spacing: 10px; color: #fff;">${otpCode}</span>
-        </div>
-        <p style="color: rgba(255,255,255,0.4); font-size: 13px; text-align: center;">This code expires in 10 minutes. Do not share this code with anyone.</p>
-        <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
-          <p style="color: rgba(255,255,255,0.3); font-size: 11px;">MENUfy by Bisionn — Restaurant Management Platform</p>
-        </div>
-      </div>
-    `;
-    const text = `Your MENUfy verification code is: ${otpCode}\n\nThis code expires in 10 minutes. Do not share this code with anyone.`;
+    const greetingName = ownerName?.trim() ? escapeHtml(ownerName.trim()) : "there";
+
+    const subject = "Verify your email — MENUfy Store Registration";
+    const html = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(subject)}</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#ffffff;font-family:'Inter',Arial,sans-serif;color:#1a1a1a;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;padding:40px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #eeeeee;border-radius:12px;overflow:hidden;">
+            <tr>
+              <td style="padding:32px 40px 8px 40px;">
+                <p style="margin:0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#bf2235;font-weight:700;">MENUfy by Bisionn</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 40px 0 40px;">
+                <h1 style="margin:0;font-size:22px;font-weight:700;color:#1a1a1a;">Hi ${greetingName},</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 40px 0 40px;">
+                <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;color:#3a3a3a;">Welcome to <strong>MENUfy by Bisionn</strong>!</p>
+                <p style="margin:0;font-size:15px;line-height:1.6;color:#3a3a3a;">To complete your store registration, please verify your email address using the code below:</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:28px 40px;">
+                <div style="display:inline-block;padding:20px 32px;background:#fdf2f4;border:2px dashed #bf2235;border-radius:12px;">
+                  <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#bf2235;font-family:'Inter','Helvetica Neue',Arial,sans-serif;">${otpCode}</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 40px;">
+                <p style="margin:0 0 8px 0;font-size:14px;line-height:1.6;color:#555555;">This code expires in <strong>10 minutes</strong>.</p>
+                <p style="margin:0;font-size:14px;line-height:1.6;color:#555555;">If you did not request this, please ignore this email.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px 40px 32px 40px;">
+                <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The MENUfy Team</p>
+                <p style="margin:0;font-size:13px;color:#888888;">menufy.bisionn.in</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+    const text = `Hi ${ownerName?.trim() || "there"},
+
+Welcome to MENUfy by Bisionn!
+
+To complete your store registration, please verify your email address using the code below:
+
+${otpCode}
+
+This code expires in 10 minutes.
+
+If you did not request this, please ignore this email.
+
+— The MENUfy Team
+menufy.bisionn.in`;
 
     // Enqueue email via Lovable's managed email queue
     const { error: enqueueError } = await supabase.rpc("enqueue_email", {
-      p_queue: "transactional_emails",
-      p_payload: {
-        from: "MENUfy by Bisionn <noreply@notify.menufy.bisionn.in>",
+      queue_name: "transactional_emails",
+      payload: {
+        from: "MENUfy <noreply@menufy.bisionn.in>",
         to: [email],
         subject,
         html,

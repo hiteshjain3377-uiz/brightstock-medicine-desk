@@ -1410,6 +1410,7 @@ export type Database = {
       }
       store_admin_otp: {
         Row: {
+          attempts: number
           created_at: string
           email: string
           expires_at: string
@@ -1419,6 +1420,7 @@ export type Database = {
           verified: boolean
         }
         Insert: {
+          attempts?: number
           created_at?: string
           email: string
           expires_at?: string
@@ -1428,6 +1430,7 @@ export type Database = {
           verified?: boolean
         }
         Update: {
+          attempts?: number
           created_at?: string
           email?: string
           expires_at?: string
@@ -1686,6 +1689,8 @@ export type Database = {
           currency_symbol: string | null
           default_bill_format: string | null
           email: string
+          email_verified: boolean
+          email_verified_at: string | null
           geo_fence_radius: number | null
           google_location_url: string | null
           google_review_url: string | null
@@ -1753,6 +1758,8 @@ export type Database = {
           currency_symbol?: string | null
           default_bill_format?: string | null
           email: string
+          email_verified?: boolean
+          email_verified_at?: string | null
           geo_fence_radius?: number | null
           google_location_url?: string | null
           google_review_url?: string | null
@@ -1820,6 +1827,8 @@ export type Database = {
           currency_symbol?: string | null
           default_bill_format?: string | null
           email?: string
+          email_verified?: boolean
+          email_verified_at?: string | null
           geo_fence_radius?: number | null
           google_location_url?: string | null
           google_review_url?: string | null

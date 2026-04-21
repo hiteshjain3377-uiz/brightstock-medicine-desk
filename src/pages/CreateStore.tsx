@@ -69,6 +69,9 @@ const CreateStore = () => {
   const [emailVerified, setEmailVerified] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpResendTimer, setOtpResendTimer] = useState(0);
+  const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
+  const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
+  const [otpLockedOut, setOtpLockedOut] = useState(false);
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");
@@ -227,12 +230,20 @@ const CreateStore = () => {
     }
     setIsSendingOtp(true);
     try {
-      const { data, error } = await supabase.functions.invoke("send-store-otp", {
-        body: { email: storeEmail.trim().toLowerCase(), storeId: "new-store" },
+      const { error } = await supabase.functions.invoke("send-store-otp", {
+        body: {
+          email: storeEmail.trim().toLowerCase(),
+          storeId: "new-store",
+          ownerName: ownerName.trim(),
+        },
       });
       if (error) throw error;
       setOtpSent(true);
       setOtpResendTimer(60);
+      setOtpAttemptsRemaining(3);
+      setOtpErrorMessage(null);
+      setOtpLockedOut(false);
+      setEmailOtp("");
       toast({ title: "Verification code sent!", description: `Check your email at ${storeEmail}` });
     } catch (error) {
       toast({ title: "Failed to send OTP", description: "Please try again.", variant: "destructive" });
@@ -242,10 +253,11 @@ const CreateStore = () => {
 
   const handleVerifyOtp = async () => {
     if (emailOtp.length !== 6) {
-      toast({ title: "Please enter the 6-digit code", variant: "destructive" });
+      setOtpErrorMessage("Please enter all 6 digits.");
       return;
     }
     setIsVerifyingOtp(true);
+    setOtpErrorMessage(null);
     try {
       const { data, error } = await supabase.functions.invoke("verify-store-otp", {
         body: { email: storeEmail.trim().toLowerCase(), otp: emailOtp },
@@ -253,13 +265,30 @@ const CreateStore = () => {
       if (error) throw error;
       if (data?.success) {
         setEmailVerified(true);
+        setOtpErrorMessage(null);
         toast({ title: "Email verified!", description: "Your email has been verified successfully." });
         setStep("plan");
       } else {
-        toast({ title: "Invalid or expired code", description: "Please try again.", variant: "destructive" });
+        const reason = data?.reason as string | undefined;
+        const remaining = typeof data?.attemptsRemaining === "number" ? data.attemptsRemaining : null;
+        if (reason === "expired") {
+          setOtpErrorMessage("Code expired. Please request a new code.");
+          setOtpLockedOut(true);
+        } else if (reason === "too_many_attempts") {
+          setOtpErrorMessage("Too many attempts. Please request a new code.");
+          setOtpLockedOut(true);
+          setOtpAttemptsRemaining(0);
+        } else if (reason === "not_found") {
+          setOtpErrorMessage("No active code. Please request a new code.");
+          setOtpLockedOut(true);
+        } else {
+          setOtpErrorMessage("Incorrect code. Please try again.");
+          if (remaining !== null) setOtpAttemptsRemaining(remaining);
+        }
+        setEmailOtp("");
       }
     } catch (error) {
-      toast({ title: "Verification failed", description: "Please try again.", variant: "destructive" });
+      setOtpErrorMessage("Verification failed. Please try again.");
     }
     setIsVerifyingOtp(false);
   };
@@ -272,7 +301,30 @@ const CreateStore = () => {
     }
     setStep("email-verify");
     setEmailOtp("");
+    setOtpErrorMessage(null);
+    setOtpLockedOut(false);
+    setOtpAttemptsRemaining(3);
     await handleSendOtp();
+  };
+
+  const handleChangeEmail = () => {
+    setStep("form");
+    setEmailOtp("");
+    setOtpErrorMessage(null);
+    setOtpLockedOut(false);
+    setOtpSent(false);
+    setOtpResendTimer(0);
+  };
+
+  // Mask email like "ra***@gmail.com"
+  const getMaskedEmail = (email: string) => {
+    const trimmed = email.trim();
+    const at = trimmed.indexOf("@");
+    if (at < 1) return trimmed;
+    const local = trimmed.slice(0, at);
+    const domain = trimmed.slice(at);
+    const visible = local.slice(0, Math.min(2, local.length));
+    return `${visible}${"*".repeat(Math.max(3, local.length - visible.length))}${domain}`;
   };
 
   const handleProceedToPayment = () => {
@@ -392,6 +444,8 @@ const CreateStore = () => {
           second_owner_contact_number: secondOwnerContactNumber.trim() || null,
           second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
           status: "active",
+          email_verified: emailVerified,
+          email_verified_at: emailVerified ? new Date().toISOString() : null,
           ...((() => {
             const sc = supportedCountries.find((c: any) => c.id === selectedCountryId);
             return sc ? {
@@ -734,53 +788,73 @@ const CreateStore = () => {
                 </div>
                 <h1 className="text-2xl font-bold text-foreground">Verify Your Email</h1>
                 <p className="text-muted-foreground text-sm mt-2">
-                  We've sent a 6-digit verification code to
+                  We sent a 6-digit code to{" "}
+                  <span className="text-foreground font-semibold">{getMaskedEmail(storeEmail)}</span>.
+                  Enter it below to continue.
                 </p>
-                <p className="text-foreground font-semibold mt-1">{storeEmail}</p>
               </div>
 
               <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-6 space-y-6">
+                <CardContent className="p-6 space-y-5">
                   <div className="flex justify-center">
                     <InputOTP
                       maxLength={6}
                       value={emailOtp}
-                      onChange={setEmailOtp}
+                      onChange={(v) => {
+                        setEmailOtp(v);
+                        if (otpErrorMessage) setOtpErrorMessage(null);
+                      }}
+                      disabled={otpLockedOut}
                     >
-                      <InputOTPGroup>
-                        <InputOTPSlot index={0} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={1} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={2} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={3} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={4} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
-                        <InputOTPSlot index={5} className="bg-muted border-border text-foreground text-lg w-12 h-12" />
+                      <InputOTPGroup className="gap-2">
+                        <InputOTPSlot index={0} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={1} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={2} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={3} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={4} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
+                        <InputOTPSlot index={5} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
 
-                  <Button
-                    className="w-full h-11 text-base rounded-xl"
-                    onClick={handleVerifyOtp}
-                    disabled={isVerifyingOtp || emailOtp.length !== 6}
-                  >
-                    {isVerifyingOtp ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Verifying...
-                      </>
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4 mr-2" />
-                        Verify & Continue
-                      </>
-                    )}
-                  </Button>
+                  {otpErrorMessage && (
+                    <div className="text-center">
+                      <p className="text-destructive text-sm font-medium">{otpErrorMessage}</p>
+                      {!otpLockedOut && otpAttemptsRemaining < 3 && otpAttemptsRemaining > 0 && (
+                        <p className="text-muted-foreground text-xs mt-1">
+                          {otpAttemptsRemaining} attempt{otpAttemptsRemaining === 1 ? "" : "s"} remaining
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {!otpLockedOut && (
+                    <Button
+                      className="w-full h-11 text-base rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                      onClick={handleVerifyOtp}
+                      disabled={isVerifyingOtp || emailOtp.length !== 6}
+                    >
+                      {isVerifyingOtp ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Verifying...
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-4 h-4 mr-2" />
+                          Verify & Continue
+                        </>
+                      )}
+                    </Button>
+                  )}
 
                   <div className="text-center">
                     <p className="text-muted-foreground text-sm">
                       Didn't receive the code?{" "}
                       {otpResendTimer > 0 ? (
-                        <span className="text-muted-foreground">Resend in {otpResendTimer}s</span>
+                        <span className="text-muted-foreground/60 cursor-not-allowed">
+                          Resend in {otpResendTimer}s
+                        </span>
                       ) : (
                         <button
                           onClick={handleSendOtp}
@@ -791,6 +865,16 @@ const CreateStore = () => {
                         </button>
                       )}
                     </p>
+                  </div>
+
+                  <div className="text-center pt-2 border-t border-border/40">
+                    <button
+                      onClick={handleChangeEmail}
+                      className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      Change Email
+                    </button>
                   </div>
                 </CardContent>
               </Card>

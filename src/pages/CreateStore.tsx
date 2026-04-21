@@ -230,12 +230,20 @@ const CreateStore = () => {
     }
     setIsSendingOtp(true);
     try {
-      const { data, error } = await supabase.functions.invoke("send-store-otp", {
-        body: { email: storeEmail.trim().toLowerCase(), storeId: "new-store" },
+      const { error } = await supabase.functions.invoke("send-store-otp", {
+        body: {
+          email: storeEmail.trim().toLowerCase(),
+          storeId: "new-store",
+          ownerName: ownerName.trim(),
+        },
       });
       if (error) throw error;
       setOtpSent(true);
       setOtpResendTimer(60);
+      setOtpAttemptsRemaining(3);
+      setOtpErrorMessage(null);
+      setOtpLockedOut(false);
+      setEmailOtp("");
       toast({ title: "Verification code sent!", description: `Check your email at ${storeEmail}` });
     } catch (error) {
       toast({ title: "Failed to send OTP", description: "Please try again.", variant: "destructive" });
@@ -245,10 +253,11 @@ const CreateStore = () => {
 
   const handleVerifyOtp = async () => {
     if (emailOtp.length !== 6) {
-      toast({ title: "Please enter the 6-digit code", variant: "destructive" });
+      setOtpErrorMessage("Please enter all 6 digits.");
       return;
     }
     setIsVerifyingOtp(true);
+    setOtpErrorMessage(null);
     try {
       const { data, error } = await supabase.functions.invoke("verify-store-otp", {
         body: { email: storeEmail.trim().toLowerCase(), otp: emailOtp },
@@ -256,13 +265,30 @@ const CreateStore = () => {
       if (error) throw error;
       if (data?.success) {
         setEmailVerified(true);
+        setOtpErrorMessage(null);
         toast({ title: "Email verified!", description: "Your email has been verified successfully." });
         setStep("plan");
       } else {
-        toast({ title: "Invalid or expired code", description: "Please try again.", variant: "destructive" });
+        const reason = data?.reason as string | undefined;
+        const remaining = typeof data?.attemptsRemaining === "number" ? data.attemptsRemaining : null;
+        if (reason === "expired") {
+          setOtpErrorMessage("Code expired. Please request a new code.");
+          setOtpLockedOut(true);
+        } else if (reason === "too_many_attempts") {
+          setOtpErrorMessage("Too many attempts. Please request a new code.");
+          setOtpLockedOut(true);
+          setOtpAttemptsRemaining(0);
+        } else if (reason === "not_found") {
+          setOtpErrorMessage("No active code. Please request a new code.");
+          setOtpLockedOut(true);
+        } else {
+          setOtpErrorMessage("Incorrect code. Please try again.");
+          if (remaining !== null) setOtpAttemptsRemaining(remaining);
+        }
+        setEmailOtp("");
       }
     } catch (error) {
-      toast({ title: "Verification failed", description: "Please try again.", variant: "destructive" });
+      setOtpErrorMessage("Verification failed. Please try again.");
     }
     setIsVerifyingOtp(false);
   };
@@ -275,7 +301,30 @@ const CreateStore = () => {
     }
     setStep("email-verify");
     setEmailOtp("");
+    setOtpErrorMessage(null);
+    setOtpLockedOut(false);
+    setOtpAttemptsRemaining(3);
     await handleSendOtp();
+  };
+
+  const handleChangeEmail = () => {
+    setStep("form");
+    setEmailOtp("");
+    setOtpErrorMessage(null);
+    setOtpLockedOut(false);
+    setOtpSent(false);
+    setOtpResendTimer(0);
+  };
+
+  // Mask email like "ra***@gmail.com"
+  const getMaskedEmail = (email: string) => {
+    const trimmed = email.trim();
+    const at = trimmed.indexOf("@");
+    if (at < 1) return trimmed;
+    const local = trimmed.slice(0, at);
+    const domain = trimmed.slice(at);
+    const visible = local.slice(0, Math.min(2, local.length));
+    return `${visible}${"*".repeat(Math.max(3, local.length - visible.length))}${domain}`;
   };
 
   const handleProceedToPayment = () => {

@@ -24,7 +24,7 @@ const LOGO_URL =
 const BISIONN_LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 
-const ACCENT = '#e94e3c'
+const ACCENT = '#c12534'
 const FOOTER_BG = '#fef2f2'
 
 interface SubscriptionConfirmationProps {
@@ -349,7 +349,7 @@ const text = {
   margin: '0 0 20px',
 }
 const summaryBox = {
-  backgroundColor: 'hsl(0, 75%, 97%)',
+  backgroundColor: FOOTER_BG,
   borderRadius: '12px',
   padding: '20px 24px',
   margin: '20px 0',
@@ -359,7 +359,7 @@ const summaryLabel = {
   fontSize: '11px',
   fontWeight: '700' as const,
   letterSpacing: '1.5px',
-  color: '#9b6b66',
+  color: ACCENT,
   margin: '0 0 4px',
 }
 const summaryValue = {
@@ -473,7 +473,7 @@ const invoiceFooterLabel = {
   fontSize: '10px',
   fontWeight: '700' as const,
   letterSpacing: '1.5px',
-  color: '#9b6b66',
+  color: ACCENT,
   margin: '0 0 4px',
 }
 const invoiceFooterValue = {

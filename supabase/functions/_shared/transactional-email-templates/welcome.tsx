@@ -125,7 +125,7 @@ const celebrateLabel = {
   fontSize: '12px',
   fontWeight: '700' as const,
   letterSpacing: '3px',
-  color: 'hsl(354, 68%, 45%)',
+  color: '#c12534',
   margin: '0',
 }
 const h1 = {
@@ -142,7 +142,7 @@ const text = {
   margin: '0 0 20px',
 }
 const featureBox = {
-  backgroundColor: 'hsl(0, 75%, 97%)',
+  backgroundColor: '#fef2f2',
   borderRadius: '12px',
   padding: '20px 24px',
   margin: '24px 0',
@@ -160,7 +160,7 @@ const featureItem = {
   margin: '0',
 }
 const button = {
-  backgroundColor: 'hsl(354, 68%, 45%)',
+  backgroundColor: '#c12534',
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: '600' as const,

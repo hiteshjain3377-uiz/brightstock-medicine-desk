@@ -24,9 +24,10 @@ const LOGO_URL =
 const BISIONN_LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 
-const ACCENT = '#e94e3c'
-const WARNING = '#e94e3c'
-const URGENT = '#b91c1c'
+const ACCENT = '#c12534'
+const WARNING = '#c12534'
+const URGENT = '#c12534'
+const SOFT_BG = '#fef2f2'
 
 interface SubscriptionExpiryProps {
   ownerName?: string
@@ -362,8 +363,8 @@ const linkStyle = {
   textDecoration: 'underline',
 }
 const warningBox = {
-  backgroundColor: '#fef2f2',
-  border: '1px solid #fecaca',
+  backgroundColor: SOFT_BG,
+  border: `1px solid ${ACCENT}`,
   borderRadius: '10px',
   padding: '16px 18px',
   margin: '20px 0',
@@ -371,12 +372,12 @@ const warningBox = {
 const warningTitle = {
   fontSize: '14px',
   fontWeight: 700 as const,
-  color: '#991b1b',
+  color: ACCENT,
   margin: '0 0 8px',
 }
 const warningItem = {
   fontSize: '13px',
-  color: '#7f1d1d',
+  color: ACCENT,
   margin: '4px 0',
   lineHeight: 1.5,
 }

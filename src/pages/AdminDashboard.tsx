@@ -440,7 +440,7 @@ const AdminDashboard = () => {
 
         {/* Main Content - with left margin for fixed sidebar */}
         <main className={cn(
-          "min-h-screen pt-14 lg:pt-0 transition-all duration-300",
+          "min-h-screen pt-20 lg:pt-0 transition-all duration-300",
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className="p-6">

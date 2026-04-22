@@ -1,17 +1,18 @@
 /// <reference types="npm:@types/react@18.3.1" />
 
 import * as React from 'npm:react@18.3.1'
-import { Img, Link, Section, Text } from 'npm:@react-email/components@0.0.22'
+import { Hr, Img, Link, Section, Text } from 'npm:@react-email/components@0.0.22'
 
 const FOOTER_LOGO_URL =
-  'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-email-footer.png'
+  'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 
 export const BrandFooter = () => (
   <Section style={footerSection}>
+    <Hr style={divider} />
     <Img
       src={FOOTER_LOGO_URL}
       alt="Bisionn"
-      width="160"
+      width="120"
       style={footerLogo}
     />
     <Text style={copyText}>© 2025 MENUfy. All rights reserved.</Text>
@@ -23,10 +24,13 @@ export const BrandFooter = () => (
 
 const footerSection = {
   marginTop: '40px',
-  padding: '32px 24px 24px',
-  backgroundColor: '#C62828',
-  borderRadius: '20px',
+  padding: '24px 16px 8px',
+  backgroundColor: '#ffffff',
   textAlign: 'center' as const,
+}
+const divider = {
+  borderColor: '#e5e7eb',
+  margin: '0 0 24px',
 }
 const footerLogo = {
   display: 'block',
@@ -35,14 +39,14 @@ const footerLogo = {
 }
 const copyText = {
   margin: '0 0 6px',
-  fontSize: '13px',
-  color: 'rgba(255,255,255,0.85)',
+  fontSize: '12px',
+  color: 'hsl(215, 16%, 47%)',
   textAlign: 'center' as const,
 }
 const poweredBy = {
-  fontSize: '13px',
+  fontSize: '12px',
   fontWeight: '700' as const,
-  color: '#ffffff',
+  color: 'hsl(215, 28%, 17%)',
   textDecoration: 'none',
   letterSpacing: '2px',
 }

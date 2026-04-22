@@ -28,20 +28,26 @@ interface WelcomeEmailProps {
 const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Welcome to {SITE_NAME} — your store is ready!</Preview>
+    <Preview>🎉 Congratulations! {storeName || 'Your store'} is now live on {SITE_NAME}</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={brandBar}>
           <Img src={LOGO_URL} alt="MENUfy" width="160" style={logo} />
         </Section>
 
+        <Section style={celebrateBadge}>
+          <Text style={celebrateEmoji}>🎉</Text>
+          <Text style={celebrateLabel}>CONGRATULATIONS</Text>
+        </Section>
+
         <Heading style={h1}>
-          {name ? `Welcome aboard, ${name}!` : 'Welcome aboard!'}
+          {name ? `${name}, your store is live!` : 'Your store is live!'}
         </Heading>
 
         <Text style={text}>
-          Thank you for joining <strong>{SITE_NAME}</strong>
-          {storeName ? ` with ${storeName}` : ''}. Your store is now live and ready
+          We're thrilled to have you on board! Your store
+          {storeName ? <> <strong>{storeName}</strong></> : ''} has been
+          successfully created on <strong>{SITE_NAME}</strong> and is now ready
           to accept orders, manage menus, and grow your business.
         </Text>
 
@@ -61,11 +67,11 @@ const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
 
         <Text style={text}>
           Need help getting started? Just reply to this email — our team is here
-          for you.
+          to support you every step of the way.
         </Text>
 
         <Text style={footer}>
-          Cheers,<br />
+          Cheers to your success,<br />
           The {SITE_NAME} Team
         </Text>
 
@@ -89,9 +95,9 @@ export const template = {
   component: WelcomeEmail,
   subject: (data: Record<string, any>) =>
     data?.storeName
-      ? `Welcome to MENUfy — ${data.storeName} is ready!`
-      : 'Welcome to MENUfy — your store is ready!',
-  displayName: 'Store Welcome Email',
+      ? `🎉 Congratulations! ${data.storeName} is live on MENUfy`
+      : '🎉 Congratulations! Your store is live on MENUfy',
+  displayName: 'Store Created – Congratulations Email',
   previewData: {
     name: 'Rahul',
     storeName: 'Spice Garden Cafe',
@@ -104,8 +110,24 @@ const main = {
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif',
 }
 const container = { padding: '32px 28px', maxWidth: '560px' }
-const brandBar = { textAlign: 'center' as const, marginBottom: '32px' }
+const brandBar = { textAlign: 'center' as const, marginBottom: '24px' }
 const logo = { height: 'auto', display: 'inline-block' }
+const celebrateBadge = {
+  textAlign: 'center' as const,
+  margin: '0 0 16px',
+}
+const celebrateEmoji = {
+  fontSize: '44px',
+  margin: '0 0 4px',
+  lineHeight: '1',
+}
+const celebrateLabel = {
+  fontSize: '12px',
+  fontWeight: '700' as const,
+  letterSpacing: '3px',
+  color: 'hsl(354, 68%, 45%)',
+  margin: '0',
+}
 const h1 = {
   fontSize: '26px',
   fontWeight: '700' as const,

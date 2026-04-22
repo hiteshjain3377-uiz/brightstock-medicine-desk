@@ -17,6 +17,11 @@ const escapeHtml = (s: string) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
   );
 
+// Rate limit configuration
+const MIN_SECONDS_BETWEEN_SENDS = 30; // Cooldown between consecutive sends
+const MAX_SENDS_PER_WINDOW = 5; // Max sends per window
+const WINDOW_MINUTES = 60; // Rolling window for max sends
+
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -24,26 +29,78 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const { email, storeId, ownerName }: OTPRequest = await req.json();
+    const normalizedEmailLookup = (email || "").trim().toLowerCase();
 
-    console.log("Generating store OTP for email:", email, "storeId:", storeId);
-
-    // Generate 6-digit OTP
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    console.log("Generating store OTP for email:", normalizedEmailLookup, "storeId:", storeId);
 
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // ---- Rate limiting ----
+    const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
+    const { data: recentOtps, error: recentError } = await supabase
+      .from("store_admin_otp")
+      .select("created_at")
+      .eq("email", normalizedEmailLookup)
+      .gte("created_at", windowStart)
+      .order("created_at", { ascending: false });
+
+    if (recentError) {
+      console.error("Error checking rate limit:", recentError);
+    }
+
+    const sendsInWindow = recentOtps?.length ?? 0;
+    const lastSentAt = recentOtps?.[0]?.created_at ? new Date(recentOtps[0].created_at).getTime() : 0;
+    const secondsSinceLast = lastSentAt ? Math.floor((Date.now() - lastSentAt) / 1000) : Infinity;
+
+    if (secondsSinceLast < MIN_SECONDS_BETWEEN_SENDS) {
+      const retryAfter = MIN_SECONDS_BETWEEN_SENDS - secondsSinceLast;
+      return new Response(
+        JSON.stringify({
+          success: false,
+          reason: "cooldown",
+          retryAfterSeconds: retryAfter,
+          error: `Please wait ${retryAfter}s before requesting another code.`,
+        }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    if (sendsInWindow >= MAX_SENDS_PER_WINDOW) {
+      const oldest = recentOtps![recentOtps!.length - 1].created_at;
+      const retryAfter = Math.max(
+        60,
+        Math.floor((new Date(oldest).getTime() + WINDOW_MINUTES * 60 * 1000 - Date.now()) / 1000)
+      );
+      return new Response(
+        JSON.stringify({
+          success: false,
+          reason: "rate_limited",
+          retryAfterSeconds: retryAfter,
+          error: `Too many code requests. Try again in ${Math.ceil(retryAfter / 60)} minute(s).`,
+        }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Generate 6-digit OTP
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+
     // Delete any existing OTP for this email
-    await supabase.from("store_admin_otp").delete().eq("email", email);
+    await supabase.from("store_admin_otp").delete().eq("email", normalizedEmailLookup);
 
     // Store OTP in database
-    const { error: insertError } = await supabase.from("store_admin_otp").insert({
-      email,
-      otp_code: otpCode,
-      store_id: storeId === "new-store" ? null : storeId,
-    });
+    const { data: insertedOtp, error: insertError } = await supabase
+      .from("store_admin_otp")
+      .insert({
+        email: normalizedEmailLookup,
+        otp_code: otpCode,
+        store_id: storeId === "new-store" ? null : storeId,
+      })
+      .select("expires_at")
+      .single();
 
     if (insertError) {
       console.error("Error storing OTP:", insertError);
@@ -222,10 +279,17 @@ menufy.bisionn.in`;
 
     console.log("Store OTP queued successfully for", email);
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        expiresAt: insertedOtp?.expires_at ?? null,
+        sendsRemaining: Math.max(0, MAX_SENDS_PER_WINDOW - (sendsInWindow + 1)),
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
   } catch (error: any) {
     console.error("Error in send-store-otp function:", error);
     return new Response(JSON.stringify({ error: error.message }), {

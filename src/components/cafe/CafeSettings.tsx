@@ -222,6 +222,37 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [otpResendCooldown, setOtpResendCooldown] = useState(0);
+  const [otpExpirySeconds, setOtpExpirySeconds] = useState(0);
+  const [otpExpired, setOtpExpired] = useState(false);
+  const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
+  const [otpErrorMsg, setOtpErrorMsg] = useState<string | null>(null);
+  const [otpLockedOut, setOtpLockedOut] = useState(false);
+
+  // Resend cooldown countdown
+  useEffect(() => {
+    if (otpResendCooldown <= 0) return;
+    const id = setInterval(() => setOtpResendCooldown((t) => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(id);
+  }, [otpResendCooldown]);
+
+  // OTP expiry countdown
+  useEffect(() => {
+    if (otpExpirySeconds <= 0) return;
+    const id = setInterval(() => {
+      setOtpExpirySeconds((t) => {
+        if (t <= 1) {
+          setOtpExpired(true);
+          setOtpErrorMsg("Code expired. Please request a new code.");
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [otpExpirySeconds]);
+
+  const formatMmSs = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
   // Face change states
   const [faceChangeStep, setFaceChangeStep] = useState<"idle" | "verify_old" | "capture_new" | "saving">("idle");
@@ -612,7 +643,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       const normalizedEmail = email.toLowerCase();
       setStoreAdminEmail(normalizedEmail);
 
-      const { error: otpError } = await supabase.functions.invoke("send-store-otp", {
+      const { data: sendData, error: otpError } = await supabase.functions.invoke("send-store-otp", {
         body: {
           email: normalizedEmail,
           storeId: storeId,
@@ -620,7 +651,28 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         },
       });
 
+      const payload: any = sendData ?? (otpError as any)?.context?.body ?? null;
+      if (payload?.reason === "cooldown" || payload?.reason === "rate_limited") {
+        const retry = Number(payload.retryAfterSeconds) || 30;
+        setOtpResendCooldown(retry);
+        toast({
+          title: "Please slow down",
+          description: payload.error || `Try again in ${retry}s.`,
+          variant: "destructive",
+        });
+        setIsSendingOtp(false);
+        return;
+      }
+
       if (otpError) throw otpError;
+
+      const expAt = payload?.expiresAt ? new Date(payload.expiresAt).getTime() : Date.now() + 10 * 60 * 1000;
+      setOtpExpirySeconds(Math.max(1, Math.floor((expAt - Date.now()) / 1000)));
+      setOtpExpired(false);
+      setOtpAttemptsRemaining(3);
+      setOtpErrorMsg(null);
+      setOtpLockedOut(false);
+      setOtpResendCooldown(60);
 
       setOtpCode("");
       setOtpVerified(false);
@@ -644,15 +696,43 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const handleResendOtp = async () => {
     if (!storeAdminEmail) return;
+    if (otpResendCooldown > 0) {
+      toast({
+        title: "Please wait",
+        description: `You can request a new code in ${otpResendCooldown}s.`,
+      });
+      return;
+    }
     setIsSendingOtp(true);
     try {
-      const { error } = await supabase.functions.invoke("send-store-otp", {
+      const { data, error } = await supabase.functions.invoke("send-store-otp", {
         body: {
           email: storeAdminEmail,
           storeId: storeId,
         },
       });
+
+      const payload: any = data ?? (error as any)?.context?.body ?? null;
+      if (payload?.reason === "cooldown" || payload?.reason === "rate_limited") {
+        const retry = Number(payload.retryAfterSeconds) || 30;
+        setOtpResendCooldown(retry);
+        toast({
+          title: "Please slow down",
+          description: payload.error || `Try again in ${retry}s.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
       if (error) throw error;
+
+      const expAt = payload?.expiresAt ? new Date(payload.expiresAt).getTime() : Date.now() + 10 * 60 * 1000;
+      setOtpExpirySeconds(Math.max(1, Math.floor((expAt - Date.now()) / 1000)));
+      setOtpExpired(false);
+      setOtpAttemptsRemaining(3);
+      setOtpErrorMsg(null);
+      setOtpLockedOut(false);
+      setOtpResendCooldown(60);
       setOtpCode("");
       toast({
         title: "Code Resent",
@@ -671,16 +751,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   };
 
   const handleVerifyOtp = async () => {
+    if (otpExpired) {
+      setOtpErrorMsg("Code expired. Please request a new code.");
+      return;
+    }
     if (otpCode.length !== 6) {
-      toast({
-        title: "Invalid Code",
-        description: "Please enter the 6-digit code sent to your email.",
-        variant: "destructive",
-      });
+      setOtpErrorMsg("Please enter all 6 digits.");
       return;
     }
 
     setIsVerifyingOtp(true);
+    setOtpErrorMsg(null);
     try {
       const { data, error } = await supabase.functions.invoke("verify-store-otp", {
         body: {
@@ -689,16 +770,34 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         },
       });
 
-      if (error || !data?.success) {
-        toast({
-          title: "Verification Failed",
-          description: data?.error || "Incorrect or expired code. Please try again.",
-          variant: "destructive",
-        });
+      if (error) throw error;
+
+      if (!data?.success) {
+        const reason = data?.reason as string | undefined;
+        const remaining = typeof data?.attemptsRemaining === "number" ? data.attemptsRemaining : null;
+        if (reason === "expired") {
+          setOtpErrorMsg("Code expired. Please request a new code.");
+          setOtpExpired(true);
+          setOtpExpirySeconds(0);
+          setOtpLockedOut(true);
+        } else if (reason === "too_many_attempts") {
+          setOtpErrorMsg("Too many attempts. Please request a new code.");
+          setOtpLockedOut(true);
+          setOtpAttemptsRemaining(0);
+        } else if (reason === "not_found") {
+          setOtpErrorMsg("No active code. Please request a new code.");
+          setOtpLockedOut(true);
+        } else {
+          setOtpErrorMsg("Incorrect code. Please try again.");
+          if (remaining !== null) setOtpAttemptsRemaining(remaining);
+        }
+        setOtpCode("");
         return;
       }
 
       setOtpVerified(true);
+      setOtpExpirySeconds(0);
+      setOtpErrorMsg(null);
       setPasswordChangeStep("password_form");
       toast({
         title: "Email Verified",
@@ -706,11 +805,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       });
     } catch (error) {
       console.error("Verify OTP error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to verify code. Please try again.",
-        variant: "destructive",
-      });
+      setOtpErrorMsg("Failed to verify code. Please try again.");
     } finally {
       setIsVerifyingOtp(false);
     }
@@ -791,6 +886,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     setOtpVerified(false);
     setNewPassword("");
     setConfirmPassword("");
+    setOtpExpirySeconds(0);
+    setOtpExpired(false);
+    setOtpResendCooldown(0);
+    setOtpAttemptsRemaining(3);
+    setOtpErrorMsg(null);
+    setOtpLockedOut(false);
   };
 
   // Face change functions
@@ -1421,31 +1522,73 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     maxLength={6}
                     placeholder="Enter 6-digit code"
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    onChange={(e) => {
+                      setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      if (otpErrorMsg) setOtpErrorMsg(null);
+                    }}
+                    disabled={otpLockedOut || otpExpired}
                     className="text-center text-lg tracking-[0.5em] font-mono"
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Code expires in 10 minutes. Didn't receive it?{" "}
-                    <button
-                      type="button"
-                      onClick={handleResendOtp}
-                      disabled={isSendingOtp}
-                      className="text-primary hover:underline disabled:opacity-50"
-                    >
-                      Resend code
-                    </button>
-                  </p>
+
+                  {/* Expiry countdown */}
+                  <div className="flex items-center justify-between text-xs">
+                    {otpExpired ? (
+                      <span className="text-destructive font-medium">Code expired</span>
+                    ) : otpExpirySeconds > 0 ? (
+                      <span className="text-muted-foreground">
+                        Code expires in{" "}
+                        <span className={`font-semibold tabular-nums ${otpExpirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
+                          {formatMmSs(otpExpirySeconds)}
+                        </span>
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span>
+                      {otpResendCooldown > 0 ? (
+                        <span className="text-muted-foreground">Resend in {otpResendCooldown}s</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleResendOtp}
+                          disabled={isSendingOtp}
+                          className="text-primary hover:underline disabled:opacity-50"
+                        >
+                          {isSendingOtp ? "Sending..." : "Resend code"}
+                        </button>
+                      )}
+                    </span>
+                  </div>
+
+                  {otpErrorMsg && (
+                    <div className="pt-1">
+                      <p className="text-destructive text-xs font-medium">{otpErrorMsg}</p>
+                      {!otpLockedOut && !otpExpired && otpAttemptsRemaining < 3 && otpAttemptsRemaining > 0 && (
+                        <p className="text-muted-foreground text-xs mt-0.5">
+                          {otpAttemptsRemaining} attempt{otpAttemptsRemaining === 1 ? "" : "s"} remaining
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={cancelPasswordChange}>
                     Cancel
                   </Button>
-                  <Button onClick={handleVerifyOtp} disabled={isVerifyingOtp || otpCode.length !== 6}>
+                  <Button
+                    onClick={handleVerifyOtp}
+                    disabled={isVerifyingOtp || otpCode.length !== 6 || otpExpired || otpLockedOut}
+                  >
                     {isVerifyingOtp ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                         Verifying...
+                      </>
+                    ) : otpExpired ? (
+                      <>
+                        <Shield className="w-4 h-4 mr-2" />
+                        Code Expired
                       </>
                     ) : (
                       <>

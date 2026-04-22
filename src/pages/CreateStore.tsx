@@ -73,6 +73,8 @@ const CreateStore = () => {
   const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
   const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [otpLockedOut, setOtpLockedOut] = useState(false);
+  const [otpExpirySeconds, setOtpExpirySeconds] = useState(0);
+  const [otpExpired, setOtpExpired] = useState(false);
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");
@@ -212,12 +214,34 @@ const CreateStore = () => {
     return true;
   };
 
-  // OTP resend timer
+  // OTP resend cooldown timer
   useEffect(() => {
     if (otpResendTimer <= 0) return;
-    const interval = setInterval(() => setOtpResendTimer((t) => t - 1), 1000);
+    const interval = setInterval(() => setOtpResendTimer((t) => Math.max(0, t - 1)), 1000);
     return () => clearInterval(interval);
   }, [otpResendTimer]);
+
+  // OTP expiry countdown
+  useEffect(() => {
+    if (otpExpirySeconds <= 0) return;
+    const interval = setInterval(() => {
+      setOtpExpirySeconds((t) => {
+        if (t <= 1) {
+          setOtpExpired(true);
+          setOtpErrorMessage("Code expired. Please request a new code.");
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [otpExpirySeconds]);
+
+  const formatMmSs = (totalSeconds: number) => {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
 
   const handleSendOtp = async () => {
     if (!storeEmail.trim()) {
@@ -231,16 +255,40 @@ const CreateStore = () => {
     }
     setIsSendingOtp(true);
     try {
-      const { error } = await supabase.functions.invoke("send-store-otp", {
+      const { data, error } = await supabase.functions.invoke("send-store-otp", {
         body: {
           email: storeEmail.trim().toLowerCase(),
           storeId: "new-store",
           ownerName: ownerName.trim(),
         },
       });
+
+      // Friendly rate-limit handling (Edge Function returns 429 in `data` shape via FunctionsHttpError)
+      const payload: any = data ?? (error as any)?.context?.body ?? null;
+      const reason = payload?.reason as string | undefined;
+
+      if (reason === "cooldown" || reason === "rate_limited") {
+        const retryAfter = Number(payload?.retryAfterSeconds) || 30;
+        setOtpResendTimer(retryAfter);
+        const friendly =
+          reason === "cooldown"
+            ? `Please wait ${retryAfter}s before requesting another code.`
+            : `Too many requests. Try again in ${Math.ceil(retryAfter / 60)} minute(s).`;
+        toast({ title: "Slow down", description: friendly, variant: "destructive" });
+        setIsSendingOtp(false);
+        return;
+      }
+
       if (error) throw error;
+
+      // Compute expiry (server returns expiresAt; default to 10 min)
+      const expiresAt = payload?.expiresAt ? new Date(payload.expiresAt).getTime() : Date.now() + 10 * 60 * 1000;
+      const expirySecs = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
+
       setOtpSent(true);
       setOtpResendTimer(60);
+      setOtpExpirySeconds(expirySecs);
+      setOtpExpired(false);
       setOtpAttemptsRemaining(3);
       setOtpErrorMessage(null);
       setOtpLockedOut(false);
@@ -253,6 +301,10 @@ const CreateStore = () => {
   };
 
   const handleVerifyOtp = async () => {
+    if (otpExpired) {
+      setOtpErrorMessage("Code expired. Please request a new code.");
+      return;
+    }
     if (emailOtp.length !== 6) {
       setOtpErrorMessage("Please enter all 6 digits.");
       return;
@@ -267,6 +319,7 @@ const CreateStore = () => {
       if (data?.success) {
         setEmailVerified(true);
         setOtpErrorMessage(null);
+        setOtpExpirySeconds(0);
         toast({ title: "Email verified!", description: "Your email has been verified successfully." });
         setStep("plan");
       } else {
@@ -275,6 +328,8 @@ const CreateStore = () => {
         if (reason === "expired") {
           setOtpErrorMessage("Code expired. Please request a new code.");
           setOtpLockedOut(true);
+          setOtpExpired(true);
+          setOtpExpirySeconds(0);
         } else if (reason === "too_many_attempts") {
           setOtpErrorMessage("Too many attempts. Please request a new code.");
           setOtpLockedOut(true);
@@ -305,6 +360,8 @@ const CreateStore = () => {
     setOtpErrorMessage(null);
     setOtpLockedOut(false);
     setOtpAttemptsRemaining(3);
+    setOtpExpired(false);
+    setOtpExpirySeconds(0);
     await handleSendOtp();
   };
 
@@ -315,6 +372,8 @@ const CreateStore = () => {
     setOtpLockedOut(false);
     setOtpSent(false);
     setOtpResendTimer(0);
+    setOtpExpirySeconds(0);
+    setOtpExpired(false);
   };
 
   // Mask email like "ra***@gmail.com"
@@ -827,7 +886,7 @@ const CreateStore = () => {
                         setEmailOtp(v);
                         if (otpErrorMessage) setOtpErrorMessage(null);
                       }}
-                      disabled={otpLockedOut}
+                      disabled={otpLockedOut || otpExpired}
                     >
                       <InputOTPGroup className="gap-2">
                         <InputOTPSlot index={0} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
@@ -839,6 +898,24 @@ const CreateStore = () => {
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
+
+                  {/* Expiry countdown */}
+                  {otpSent && !otpLockedOut && (
+                    <div className="text-center">
+                      {otpExpired ? (
+                        <p className="text-destructive text-xs font-medium">
+                          Code expired. Please request a new code.
+                        </p>
+                      ) : otpExpirySeconds > 0 ? (
+                        <p className="text-muted-foreground text-xs">
+                          Code expires in{" "}
+                          <span className={`font-semibold tabular-nums ${otpExpirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
+                            {formatMmSs(otpExpirySeconds)}
+                          </span>
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
 
                   {otpErrorMessage && (
                     <div className="text-center">
@@ -855,12 +932,17 @@ const CreateStore = () => {
                     <Button
                       className="w-full h-11 text-base rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                       onClick={handleVerifyOtp}
-                      disabled={isVerifyingOtp || emailOtp.length !== 6}
+                      disabled={isVerifyingOtp || emailOtp.length !== 6 || otpExpired}
                     >
                       {isVerifyingOtp ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                           Verifying...
+                        </>
+                      ) : otpExpired ? (
+                        <>
+                          <AlertTriangle className="w-4 h-4 mr-2" />
+                          Code Expired
                         </>
                       ) : (
                         <>

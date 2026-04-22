@@ -64,17 +64,9 @@ const CreateStore = () => {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isRegisteringFace, setIsRegisteringFace] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [emailOtp, setEmailOtp] = useState("");
-  const [isSendingOtp, setIsSendingOtp] = useState(false);
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const [emailVerified, setEmailVerified] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpResendTimer, setOtpResendTimer] = useState(0);
-  const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
-  const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
-  const [otpLockedOut, setOtpLockedOut] = useState(false);
-  const [otpExpirySeconds, setOtpExpirySeconds] = useState(0);
-  const [otpExpired, setOtpExpired] = useState(false);
+  // Centralized OTP state machine (countdown, cooldown, attempts, lockout, 429 handling)
+  const otp = useEmailOtp();
+  const emailVerified = otp.status === "verified";
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");

@@ -95,9 +95,22 @@ const handler = async (req: Request): Promise<Response> => {
               </td>
             </tr>
             <tr>
-              <td style="padding:32px 40px 32px 40px;">
+              <td style="padding:32px 40px 16px 40px;">
                 <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The MENUfy Team</p>
                 <p style="margin:0;font-size:13px;color:#888888;">menufy.bisionn.in</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 24px 24px 24px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#C62828;border-radius:20px;">
+                  <tr>
+                    <td align="center" style="padding:32px 24px 24px 24px;">
+                      <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-email-footer.png" alt="Bisionn" width="160" style="display:block;margin:0 auto 12px;height:auto;" />
+                      <p style="margin:0 0 6px 0;font-size:13px;color:rgba(255,255,255,0.85);text-align:center;">© 2025 MENUfy. All rights reserved.</p>
+                      <a href="http://bleuaiofficial.in/" style="font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU</a>
+                    </td>
+                  </tr>
+                </table>
               </td>
             </tr>
           </table>

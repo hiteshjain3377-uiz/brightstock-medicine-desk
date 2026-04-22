@@ -68,6 +68,17 @@ const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
           Cheers,<br />
           The {SITE_NAME} Team
         </Text>
+
+        <Section style={brandFooter}>
+          <Img
+            src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-email-footer.png"
+            alt="Bisionn"
+            width="160"
+            style={brandFooterLogo}
+          />
+          <Text style={brandFooterCopy}>© 2025 MENUfy. All rights reserved.</Text>
+          <a href="http://bleuaiofficial.in/" style={brandFooterLink}>POWERED BY BLEU</a>
+        </Section>
       </Container>
     </Body>
   </Html>

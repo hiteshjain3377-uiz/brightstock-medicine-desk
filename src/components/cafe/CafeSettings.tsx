@@ -643,7 +643,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       const normalizedEmail = email.toLowerCase();
       setStoreAdminEmail(normalizedEmail);
 
-      const { error: otpError } = await supabase.functions.invoke("send-store-otp", {
+      const { data: sendData, error: otpError } = await supabase.functions.invoke("send-store-otp", {
         body: {
           email: normalizedEmail,
           storeId: storeId,
@@ -651,7 +651,28 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         },
       });
 
+      const payload: any = sendData ?? (otpError as any)?.context?.body ?? null;
+      if (payload?.reason === "cooldown" || payload?.reason === "rate_limited") {
+        const retry = Number(payload.retryAfterSeconds) || 30;
+        setOtpResendCooldown(retry);
+        toast({
+          title: "Please slow down",
+          description: payload.error || `Try again in ${retry}s.`,
+          variant: "destructive",
+        });
+        setIsSendingOtp(false);
+        return;
+      }
+
       if (otpError) throw otpError;
+
+      const expAt = payload?.expiresAt ? new Date(payload.expiresAt).getTime() : Date.now() + 10 * 60 * 1000;
+      setOtpExpirySeconds(Math.max(1, Math.floor((expAt - Date.now()) / 1000)));
+      setOtpExpired(false);
+      setOtpAttemptsRemaining(3);
+      setOtpErrorMsg(null);
+      setOtpLockedOut(false);
+      setOtpResendCooldown(60);
 
       setOtpCode("");
       setOtpVerified(false);
@@ -675,15 +696,43 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const handleResendOtp = async () => {
     if (!storeAdminEmail) return;
+    if (otpResendCooldown > 0) {
+      toast({
+        title: "Please wait",
+        description: `You can request a new code in ${otpResendCooldown}s.`,
+      });
+      return;
+    }
     setIsSendingOtp(true);
     try {
-      const { error } = await supabase.functions.invoke("send-store-otp", {
+      const { data, error } = await supabase.functions.invoke("send-store-otp", {
         body: {
           email: storeAdminEmail,
           storeId: storeId,
         },
       });
+
+      const payload: any = data ?? (error as any)?.context?.body ?? null;
+      if (payload?.reason === "cooldown" || payload?.reason === "rate_limited") {
+        const retry = Number(payload.retryAfterSeconds) || 30;
+        setOtpResendCooldown(retry);
+        toast({
+          title: "Please slow down",
+          description: payload.error || `Try again in ${retry}s.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
       if (error) throw error;
+
+      const expAt = payload?.expiresAt ? new Date(payload.expiresAt).getTime() : Date.now() + 10 * 60 * 1000;
+      setOtpExpirySeconds(Math.max(1, Math.floor((expAt - Date.now()) / 1000)));
+      setOtpExpired(false);
+      setOtpAttemptsRemaining(3);
+      setOtpErrorMsg(null);
+      setOtpLockedOut(false);
+      setOtpResendCooldown(60);
       setOtpCode("");
       toast({
         title: "Code Resent",
@@ -702,16 +751,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   };
 
   const handleVerifyOtp = async () => {
+    if (otpExpired) {
+      setOtpErrorMsg("Code expired. Please request a new code.");
+      return;
+    }
     if (otpCode.length !== 6) {
-      toast({
-        title: "Invalid Code",
-        description: "Please enter the 6-digit code sent to your email.",
-        variant: "destructive",
-      });
+      setOtpErrorMsg("Please enter all 6 digits.");
       return;
     }
 
     setIsVerifyingOtp(true);
+    setOtpErrorMsg(null);
     try {
       const { data, error } = await supabase.functions.invoke("verify-store-otp", {
         body: {
@@ -720,16 +770,34 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         },
       });
 
-      if (error || !data?.success) {
-        toast({
-          title: "Verification Failed",
-          description: data?.error || "Incorrect or expired code. Please try again.",
-          variant: "destructive",
-        });
+      if (error) throw error;
+
+      if (!data?.success) {
+        const reason = data?.reason as string | undefined;
+        const remaining = typeof data?.attemptsRemaining === "number" ? data.attemptsRemaining : null;
+        if (reason === "expired") {
+          setOtpErrorMsg("Code expired. Please request a new code.");
+          setOtpExpired(true);
+          setOtpExpirySeconds(0);
+          setOtpLockedOut(true);
+        } else if (reason === "too_many_attempts") {
+          setOtpErrorMsg("Too many attempts. Please request a new code.");
+          setOtpLockedOut(true);
+          setOtpAttemptsRemaining(0);
+        } else if (reason === "not_found") {
+          setOtpErrorMsg("No active code. Please request a new code.");
+          setOtpLockedOut(true);
+        } else {
+          setOtpErrorMsg("Incorrect code. Please try again.");
+          if (remaining !== null) setOtpAttemptsRemaining(remaining);
+        }
+        setOtpCode("");
         return;
       }
 
       setOtpVerified(true);
+      setOtpExpirySeconds(0);
+      setOtpErrorMsg(null);
       setPasswordChangeStep("password_form");
       toast({
         title: "Email Verified",
@@ -737,11 +805,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       });
     } catch (error) {
       console.error("Verify OTP error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to verify code. Please try again.",
-        variant: "destructive",
-      });
+      setOtpErrorMsg("Failed to verify code. Please try again.");
     } finally {
       setIsVerifyingOtp(false);
     }

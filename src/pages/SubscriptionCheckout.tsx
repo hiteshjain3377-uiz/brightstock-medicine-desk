@@ -15,6 +15,7 @@ import {
 } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
+import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 
 const SubscriptionCheckout = () => {
   const navigate = useNavigate();
@@ -172,29 +173,26 @@ const SubscriptionCheckout = () => {
     setPromoApplied(false);
   };
 
-  const sendSubscriptionEmail = async () => {
-    if (!storeEmail || !selectedPlan) return;
+  const sendSubscriptionEmail = () => {
+    if (!storeEmail || !selectedPlan || !resolvedStoreId) return;
     const dates = getSubscriptionDates();
-    try {
-      await supabase.functions.invoke("send-notification-email", {
-        body: {
-          to: storeEmail,
-          subject: `✅ Subscription Confirmed — ${selectedPlan.name} Plan — MENUfy`,
-          employeeName: storeName || "Store Owner",
-          type: "subscription_confirmation",
-          details: {
-            storeName,
-            planName: `${selectedPlan.name} Plan`,
-            planDuration: `${selectedPlan.duration} Months`,
-            startDate: format(dates.startDate, "dd MMM yyyy"),
-            endDate: format(dates.endDate, "dd MMM yyyy"),
-            amount: finalPrice.toLocaleString(),
-          },
-        },
-      });
-    } catch (error) {
-      console.error("Failed to send subscription confirmation email:", error);
-    }
+    // Stable, deterministic id so retries are idempotent.
+    const subscriptionId = `${resolvedStoreId.slice(0, 8)}-${selectedPlan.id}-${dates.startDate.getTime()}`;
+    sendSubscriptionConfirmationEmail({
+      subscriptionId,
+      recipientEmail: storeEmail,
+      ownerName: storeName || "Store Owner",
+      storeName,
+      planLabel: buildPlanLabel(selectedPlan.id, selectedPlan.name),
+      tierLabel: getPlanTierLabel(selectedPlan.id),
+      durationMonths: selectedPlan.duration,
+      startDate: dates.startDate,
+      endDate: dates.endDate,
+      amount: finalPrice,
+      currencySymbol: cs,
+      paymentMethod: paymentMethod === "upi" ? "UPI" : paymentMethod === "card" ? "Card" : "Net Banking",
+      loginUrl: `${window.location.origin}/admin/login`,
+    });
   };
 
   const handlePayNow = () => {

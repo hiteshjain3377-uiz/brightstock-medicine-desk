@@ -17,6 +17,7 @@ import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 import { checkFaceUniqueness } from "@/lib/face-verification";
+import { useEmailOtp } from "@/hooks/useEmailOtp";
 
 const DEFAULT_REGISTRATION_FEE = 789;
 
@@ -756,12 +757,9 @@ const CreateStore = () => {
                   <div className="flex justify-center">
                     <InputOTP
                       maxLength={6}
-                      value={emailOtp}
-                      onChange={(v) => {
-                        setEmailOtp(v);
-                        if (otpErrorMessage) setOtpErrorMessage(null);
-                      }}
-                      disabled={otpLockedOut || otpExpired}
+                      value={otp.code}
+                      onChange={(v) => otp.setCode(v)}
+                      disabled={otp.lockedOut || otp.expired}
                     >
                       <InputOTPGroup className="gap-2">
                         <InputOTPSlot index={0} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
@@ -775,46 +773,67 @@ const CreateStore = () => {
                   </div>
 
                   {/* Expiry countdown */}
-                  {otpSent && !otpLockedOut && (
+                  {otp.status === "sent" && !otp.lockedOut && (
                     <div className="text-center">
-                      {otpExpired ? (
+                      {otp.expired ? (
                         <p className="text-destructive text-xs font-medium">
                           Code expired. Please request a new code.
                         </p>
-                      ) : otpExpirySeconds > 0 ? (
+                      ) : otp.expirySeconds > 0 ? (
                         <p className="text-muted-foreground text-xs">
                           Code expires in{" "}
-                          <span className={`font-semibold tabular-nums ${otpExpirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
-                            {formatMmSs(otpExpirySeconds)}
+                          <span className={`font-semibold tabular-nums ${otp.expirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
+                            {otp.formatMmSs(otp.expirySeconds)}
                           </span>
                         </p>
                       ) : null}
                     </div>
                   )}
 
-                  {otpErrorMessage && (
+                  {otp.errorMessage && (
                     <div className="text-center">
-                      <p className="text-destructive text-sm font-medium">{otpErrorMessage}</p>
-                      {!otpLockedOut && otpAttemptsRemaining < 3 && otpAttemptsRemaining > 0 && (
+                      <p className="text-destructive text-sm font-medium">{otp.errorMessage}</p>
+                      {!otp.needsNewCode && otp.attemptsRemaining < 3 && otp.attemptsRemaining > 0 && (
                         <p className="text-muted-foreground text-xs mt-1">
-                          {otpAttemptsRemaining} attempt{otpAttemptsRemaining === 1 ? "" : "s"} remaining
+                          {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
                         </p>
                       )}
                     </div>
                   )}
 
-                  {!otpLockedOut && (
+                  {otp.needsNewCode ? (
+                    <Button
+                      className="w-full h-11 text-base rounded-xl"
+                      variant="outline"
+                      onClick={handleSendOtp}
+                      disabled={otp.isSending || otp.resendCooldown > 0}
+                    >
+                      {otp.isSending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Sending...
+                        </>
+                      ) : otp.resendCooldown > 0 ? (
+                        <>Request a new code in {otp.resendCooldown}s</>
+                      ) : (
+                        <>
+                          <RefreshCw className="w-4 h-4 mr-2" />
+                          Request a new code
+                        </>
+                      )}
+                    </Button>
+                  ) : (
                     <Button
                       className="w-full h-11 text-base rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                       onClick={handleVerifyOtp}
-                      disabled={isVerifyingOtp || emailOtp.length !== 6 || otpExpired}
+                      disabled={otp.verifyDisabled}
                     >
-                      {isVerifyingOtp ? (
+                      {otp.isVerifying ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                           Verifying...
                         </>
-                      ) : otpExpired ? (
+                      ) : otp.expired ? (
                         <>
                           <AlertTriangle className="w-4 h-4 mr-2" />
                           Code Expired
@@ -831,17 +850,17 @@ const CreateStore = () => {
                   <div className="text-center">
                     <p className="text-muted-foreground text-sm">
                       Didn't receive the code?{" "}
-                      {otpResendTimer > 0 ? (
+                      {otp.resendCooldown > 0 ? (
                         <span className="text-muted-foreground/60 cursor-not-allowed">
-                          Resend in {otpResendTimer}s
+                          Resend in {otp.resendCooldown}s
                         </span>
                       ) : (
                         <button
                           onClick={handleSendOtp}
-                          disabled={isSendingOtp}
+                          disabled={otp.isSending}
                           className="text-primary hover:underline font-medium"
                         >
-                          {isSendingOtp ? "Sending..." : "Resend Code"}
+                          {otp.isSending ? "Sending..." : "Resend Code"}
                         </button>
                       )}
                     </p>

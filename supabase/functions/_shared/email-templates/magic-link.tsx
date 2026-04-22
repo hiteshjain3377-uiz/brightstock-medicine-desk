@@ -74,7 +74,7 @@ const text = {
   margin: '0 0 20px',
 }
 const button = {
-  backgroundColor: 'hsl(354, 68%, 45%)',
+  backgroundColor: '#c12534',
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: '600' as const,

@@ -68,7 +68,7 @@ const codeStyle = {
   fontFamily: 'Courier, monospace',
   fontSize: '28px',
   fontWeight: '700' as const,
-  color: 'hsl(354, 68%, 45%)',
+  color: '#c12534',
   letterSpacing: '4px',
   margin: '0 0 30px',
 }

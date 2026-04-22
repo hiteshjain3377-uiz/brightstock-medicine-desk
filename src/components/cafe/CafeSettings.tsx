@@ -770,8 +770,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       setNewPassword("");
       setConfirmPassword("");
+      setOtpCode("");
+      setOtpVerified(false);
       setPasswordChangeStep("idle");
-      setFaceVerified(false);
     } catch (error) {
       console.error("Password change error:", error);
       toast({
@@ -785,10 +786,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   };
 
   const cancelPasswordChange = () => {
-    stopCamera();
     setPasswordChangeStep("idle");
-    setFaceVerified(false);
-    setPasswordFaceSamples([]);
+    setOtpCode("");
+    setOtpVerified(false);
     setNewPassword("");
     setConfirmPassword("");
   };
@@ -1002,7 +1002,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       stopFaceCamera();
       setFaceChangeStep("idle");
       setOldFaceVerified(false);
-      setHasStoredFace(true);
+      
       setNewFaceSamples([]);
     } catch (error) {
       console.error("Face save error:", error);

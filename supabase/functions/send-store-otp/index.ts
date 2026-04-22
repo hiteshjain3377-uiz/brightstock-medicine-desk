@@ -92,11 +92,15 @@ const handler = async (req: Request): Promise<Response> => {
     await supabase.from("store_admin_otp").delete().eq("email", normalizedEmailLookup);
 
     // Store OTP in database
-    const { error: insertError } = await supabase.from("store_admin_otp").insert({
-      email,
-      otp_code: otpCode,
-      store_id: storeId === "new-store" ? null : storeId,
-    });
+    const { data: insertedOtp, error: insertError } = await supabase
+      .from("store_admin_otp")
+      .insert({
+        email: normalizedEmailLookup,
+        otp_code: otpCode,
+        store_id: storeId === "new-store" ? null : storeId,
+      })
+      .select("expires_at")
+      .single();
 
     if (insertError) {
       console.error("Error storing OTP:", insertError);

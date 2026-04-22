@@ -1214,7 +1214,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         </Card>
 
         {/* UPI Payment */}
-        <Card className="md:col-span-2">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="w-5 h-5" />
@@ -1223,7 +1223,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             <CardDescription>UPI details for bill QR code</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-6">
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="upi_id">UPI ID</Label>

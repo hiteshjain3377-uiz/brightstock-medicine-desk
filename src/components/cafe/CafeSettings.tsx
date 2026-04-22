@@ -1362,47 +1362,23 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     className="text-center text-lg tracking-[0.5em] font-mono"
                   />
 
-                  {/* Expiry countdown + resend cooldown */}
-                  <div className="flex items-center justify-between text-xs">
-                    {otp.expired ? (
-                      <span className="text-destructive font-medium">Code expired</span>
-                    ) : otp.expirySeconds > 0 ? (
-                      <span className="text-muted-foreground">
-                        Code expires in{" "}
-                        <span className={`font-semibold tabular-nums ${otp.expirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
-                          {otp.formatMmSs(otp.expirySeconds)}
-                        </span>
-                      </span>
+                  {/* Resend cooldown row */}
+                  <div className="flex items-center justify-end text-xs">
+                    {otp.resendCooldown > 0 ? (
+                      <span className="text-muted-foreground">Resend in {otp.resendCooldown}s</span>
                     ) : (
-                      <span />
+                      <button
+                        type="button"
+                        onClick={handleResendOtp}
+                        disabled={otp.isSending || otp.lockedOut}
+                        className="text-primary hover:underline disabled:opacity-50"
+                      >
+                        {otp.isSending ? "Sending..." : "Resend code"}
+                      </button>
                     )}
-                    <span>
-                      {otp.resendCooldown > 0 ? (
-                        <span className="text-muted-foreground">Resend in {otp.resendCooldown}s</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleResendOtp}
-                          disabled={otp.isSending}
-                          className="text-primary hover:underline disabled:opacity-50"
-                        >
-                          {otp.isSending ? "Sending..." : "Resend code"}
-                        </button>
-                      )}
-                    </span>
                   </div>
 
-                  {!otp.expired && (
-                    <div className="pt-1">
-                      <p
-                        className={`text-xs font-medium tabular-nums ${
-                          otp.attemptsRemaining <= 1 ? "text-destructive" : "text-muted-foreground"
-                        }`}
-                      >
-                        {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
-                      </p>
-                    </div>
-                  )}
+                  <OtpStatusIndicator otp={otp} variant="inline" />
 
                   {otp.errorMessage && (
                     <div className="pt-1">

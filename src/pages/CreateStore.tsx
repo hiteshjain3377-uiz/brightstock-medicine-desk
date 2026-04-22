@@ -206,35 +206,6 @@ const CreateStore = () => {
     return true;
   };
 
-  // OTP resend cooldown timer
-  useEffect(() => {
-    if (otpResendTimer <= 0) return;
-    const interval = setInterval(() => setOtpResendTimer((t) => Math.max(0, t - 1)), 1000);
-    return () => clearInterval(interval);
-  }, [otpResendTimer]);
-
-  // OTP expiry countdown
-  useEffect(() => {
-    if (otpExpirySeconds <= 0) return;
-    const interval = setInterval(() => {
-      setOtpExpirySeconds((t) => {
-        if (t <= 1) {
-          setOtpExpired(true);
-          setOtpErrorMessage("Code expired. Please request a new code.");
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [otpExpirySeconds]);
-
-  const formatMmSs = (totalSeconds: number) => {
-    const m = Math.floor(totalSeconds / 60);
-    const s = totalSeconds % 60;
-    return `${m}:${s.toString().padStart(2, "0")}`;
-  };
-
   const handleSendOtp = async () => {
     if (!storeEmail.trim()) {
       toast({ title: "Email is required", variant: "destructive" });
@@ -245,100 +216,24 @@ const CreateStore = () => {
       toast({ title: "Please enter a valid email address", variant: "destructive" });
       return;
     }
-    setIsSendingOtp(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("send-store-otp", {
-        body: {
-          email: storeEmail.trim().toLowerCase(),
-          storeId: "new-store",
-          ownerName: ownerName.trim(),
-        },
-      });
 
-      // Friendly rate-limit handling (Edge Function returns 429 in `data` shape via FunctionsHttpError)
-      const payload: any = data ?? (error as any)?.context?.body ?? null;
-      const reason = payload?.reason as string | undefined;
+    const ok = await otp.sendOtp({
+      email: storeEmail.trim().toLowerCase(),
+      storeId: "new-store",
+      ownerName: ownerName.trim(),
+    });
 
-      if (reason === "cooldown" || reason === "rate_limited") {
-        const retryAfter = Number(payload?.retryAfterSeconds) || 30;
-        setOtpResendTimer(retryAfter);
-        const friendly =
-          reason === "cooldown"
-            ? `Please wait ${retryAfter}s before requesting another code.`
-            : `Too many requests. Try again in ${Math.ceil(retryAfter / 60)} minute(s).`;
-        toast({ title: "Slow down", description: friendly, variant: "destructive" });
-        setIsSendingOtp(false);
-        return;
-      }
-
-      if (error) throw error;
-
-      // Compute expiry (server returns expiresAt; default to 10 min)
-      const expiresAt = payload?.expiresAt ? new Date(payload.expiresAt).getTime() : Date.now() + 10 * 60 * 1000;
-      const expirySecs = Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
-
-      setOtpSent(true);
-      setOtpResendTimer(60);
-      setOtpExpirySeconds(expirySecs);
-      setOtpExpired(false);
-      setOtpAttemptsRemaining(3);
-      setOtpErrorMessage(null);
-      setOtpLockedOut(false);
-      setEmailOtp("");
+    if (ok) {
       toast({ title: "Verification code sent!", description: `Check your email at ${storeEmail}` });
-    } catch (error) {
-      toast({ title: "Failed to send OTP", description: "Please try again.", variant: "destructive" });
     }
-    setIsSendingOtp(false);
   };
 
   const handleVerifyOtp = async () => {
-    if (otpExpired) {
-      setOtpErrorMessage("Code expired. Please request a new code.");
-      return;
+    const result = await otp.verifyOtp();
+    if (result.success) {
+      toast({ title: "Email verified!", description: "Your email has been verified successfully." });
+      setStep("plan");
     }
-    if (emailOtp.length !== 6) {
-      setOtpErrorMessage("Please enter all 6 digits.");
-      return;
-    }
-    setIsVerifyingOtp(true);
-    setOtpErrorMessage(null);
-    try {
-      const { data, error } = await supabase.functions.invoke("verify-store-otp", {
-        body: { email: storeEmail.trim().toLowerCase(), otp: emailOtp },
-      });
-      if (error) throw error;
-      if (data?.success) {
-        setEmailVerified(true);
-        setOtpErrorMessage(null);
-        setOtpExpirySeconds(0);
-        toast({ title: "Email verified!", description: "Your email has been verified successfully." });
-        setStep("plan");
-      } else {
-        const reason = data?.reason as string | undefined;
-        const remaining = typeof data?.attemptsRemaining === "number" ? data.attemptsRemaining : null;
-        if (reason === "expired") {
-          setOtpErrorMessage("Code expired. Please request a new code.");
-          setOtpLockedOut(true);
-          setOtpExpired(true);
-          setOtpExpirySeconds(0);
-        } else if (reason === "too_many_attempts") {
-          setOtpErrorMessage("Too many attempts. Please request a new code.");
-          setOtpLockedOut(true);
-          setOtpAttemptsRemaining(0);
-        } else if (reason === "not_found") {
-          setOtpErrorMessage("No active code. Please request a new code.");
-          setOtpLockedOut(true);
-        } else {
-          setOtpErrorMessage("Incorrect code. Please try again.");
-          if (remaining !== null) setOtpAttemptsRemaining(remaining);
-        }
-        setEmailOtp("");
-      }
-    } catch (error) {
-      setOtpErrorMessage("Verification failed. Please try again.");
-    }
-    setIsVerifyingOtp(false);
   };
 
   const handleProceedToEmailVerify = async () => {
@@ -348,24 +243,12 @@ const CreateStore = () => {
       return;
     }
     setStep("email-verify");
-    setEmailOtp("");
-    setOtpErrorMessage(null);
-    setOtpLockedOut(false);
-    setOtpAttemptsRemaining(3);
-    setOtpExpired(false);
-    setOtpExpirySeconds(0);
     await handleSendOtp();
   };
 
   const handleChangeEmail = () => {
     setStep("form");
-    setEmailOtp("");
-    setOtpErrorMessage(null);
-    setOtpLockedOut(false);
-    setOtpSent(false);
-    setOtpResendTimer(0);
-    setOtpExpirySeconds(0);
-    setOtpExpired(false);
+    otp.reset();
   };
 
   // Mask email like "ra***@gmail.com"

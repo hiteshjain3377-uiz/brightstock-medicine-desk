@@ -1281,62 +1281,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Currency Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Coins className="w-5 h-5" />
-              Currency
-            </CardTitle>
-            <CardDescription>Select your store's currency for prices and bills</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Currency</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between font-normal">
-                    {settings.currency ? (
-                      <span className="flex items-center gap-2">
-                        <span className="font-mono w-6 text-center">{getCurrencySymbol(settings.currency)}</span>
-                        <span>{settings.currency} — {getCurrencyByCode(settings.currency)?.country}</span>
-                      </span>
-                    ) : (
-                      "Select currency..."
-                    )}
-                    <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-[320px] p-0" align="start">
-                  <Command>
-                    <CommandInput placeholder="Search country or currency..." />
-                    <CommandList>
-                      <CommandEmpty>No currency found.</CommandEmpty>
-                      <CommandGroup className="max-h-60 overflow-auto">
-                        {CURRENCIES.map((c) => (
-                          <CommandItem
-                            key={c.code}
-                            value={`${c.code} ${c.country} ${c.name}`}
-                            onSelect={() => handleChange("currency", c.code)}
-                          >
-                            <CheckCircle2 className={cn("mr-2 h-4 w-4", settings.currency === c.code ? "opacity-100 text-primary" : "opacity-0")} />
-                            <span className="font-mono w-6 text-center mr-2">{c.symbol}</span>
-                            <span>{c.code} — {c.country}</span>
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-              <p className="text-xs text-muted-foreground">
-                Currently: <span className="font-semibold">{getCurrencySymbol(settings.currency)} ({settings.currency})</span> — This will apply across all prices, bills, and reports for this store only.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
 
-        {/* Tax & Charges */}
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

@@ -70,10 +70,11 @@ const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
         </Text>
 
         <Section style={brandFooter}>
+          <hr style={brandFooterDivider} />
           <Img
-            src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-email-footer.png"
+            src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png"
             alt="Bisionn"
-            width="160"
+            width="120"
             style={brandFooterLogo}
           />
           <Text style={brandFooterCopy}>© 2025 MENUfy. All rights reserved.</Text>
@@ -154,22 +155,26 @@ const footer = {
 }
 const brandFooter = {
   marginTop: '40px',
-  padding: '32px 24px 24px',
-  backgroundColor: '#C62828',
-  borderRadius: '20px',
+  padding: '24px 16px 8px',
+  backgroundColor: '#ffffff',
   textAlign: 'center' as const,
+}
+const brandFooterDivider = {
+  border: 'none',
+  borderTop: '1px solid #e5e7eb',
+  margin: '0 0 24px',
 }
 const brandFooterLogo = { display: 'block', margin: '0 auto 12px', height: 'auto' }
 const brandFooterCopy = {
   margin: '0 0 6px',
-  fontSize: '13px',
-  color: 'rgba(255,255,255,0.85)',
+  fontSize: '12px',
+  color: 'hsl(215, 16%, 47%)',
   textAlign: 'center' as const,
 }
 const brandFooterLink = {
-  fontSize: '13px',
+  fontSize: '12px',
   fontWeight: 700,
-  color: '#ffffff',
+  color: 'hsl(215, 28%, 17%)',
   textDecoration: 'none',
   letterSpacing: '2px',
 }

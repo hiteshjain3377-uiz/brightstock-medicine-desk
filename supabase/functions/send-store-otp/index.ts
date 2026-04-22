@@ -101,13 +101,18 @@ const handler = async (req: Request): Promise<Response> => {
               </td>
             </tr>
             <tr>
-              <td style="padding:0 24px 24px 24px;">
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#C62828;border-radius:20px;">
+              <td style="padding:8px 40px 32px 40px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;">
                   <tr>
-                    <td align="center" style="padding:32px 24px 24px 24px;">
-                      <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-email-footer.png" alt="Bisionn" width="160" style="display:block;margin:0 auto 12px;height:auto;" />
-                      <p style="margin:0 0 6px 0;font-size:13px;color:rgba(255,255,255,0.85);text-align:center;">© 2025 MENUfy. All rights reserved.</p>
-                      <a href="http://bleuaiofficial.in/" style="font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU</a>
+                    <td style="padding:0 0 24px 0;">
+                      <hr style="border:none;border-top:1px solid #e5e7eb;margin:0;" />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
+                      <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 MENUfy. All rights reserved.</p>
+                      <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU</a>
                     </td>
                   </tr>
                 </table>

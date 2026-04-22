@@ -1384,62 +1384,73 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <div className="space-y-1">
                   <Label className="font-medium">Admin Password</Label>
                   <p className="text-sm text-muted-foreground">
-                    Change your admin password. Face verification is required for security.
+                    Change your admin password. A verification code will be sent to your registered email.
                   </p>
                 </div>
-                <Button onClick={handleStartPasswordChange}>
-                  <KeyRound className="w-4 h-4 mr-2" />
-                  Change Password
+                <Button onClick={handleStartPasswordChange} disabled={isSendingOtp}>
+                  {isSendingOtp ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-4 h-4 mr-2" />
+                      Change Password
+                    </>
+                  )}
                 </Button>
               </div>
             )}
 
-            {passwordChangeStep === "face_scan" && (
-              <div className="space-y-4 p-4 border rounded-lg">
-                <p className="text-sm text-muted-foreground">
-                  {isFirstTimeRegistration 
-                    ? `Register ${REQUIRED_FACE_SAMPLES} face angles for secure password changes. ${getFaceSamplePrompt(passwordFaceSamples.length)}`
-                    : "Verify your identity with face scan to change password."}
-                </p>
-                {isFirstTimeRegistration && (
-                  <p className="text-xs text-muted-foreground text-center">
-                    Sample {Math.min(passwordFaceSamples.length + 1, REQUIRED_FACE_SAMPLES)} of {REQUIRED_FACE_SAMPLES}
+            {passwordChangeStep === "otp_sent" && (
+              <div className="space-y-4 p-4 border rounded-lg max-w-md">
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    A 6-digit verification code has been sent to:
                   </p>
-                )}
-                
-                <div className="relative aspect-video bg-black rounded-lg overflow-hidden max-w-md mx-auto">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="w-full h-full object-cover"
-                  />
-                  <canvas ref={canvasRef} className="hidden" />
-                  
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-48 h-56 border-2 border-dashed border-primary/50 rounded-full" />
-                  </div>
+                  <p className="text-sm font-medium">{storeAdminEmail}</p>
                 </div>
 
-                <div className="flex gap-2 justify-center">
+                <div className="space-y-2">
+                  <Label htmlFor="otp-code">Verification Code</Label>
+                  <Input
+                    id="otp-code"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit code"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="text-center text-lg tracking-[0.5em] font-mono"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Code expires in 10 minutes. Didn't receive it?{" "}
+                    <button
+                      type="button"
+                      onClick={handleResendOtp}
+                      disabled={isSendingOtp}
+                      className="text-primary hover:underline disabled:opacity-50"
+                    >
+                      Resend code
+                    </button>
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
                   <Button variant="outline" onClick={cancelPasswordChange}>
                     Cancel
                   </Button>
-                  <Button onClick={captureAndVerifyFace} disabled={isVerifyingFace}>
-                    {isVerifyingFace ? (
+                  <Button onClick={handleVerifyOtp} disabled={isVerifyingOtp || otpCode.length !== 6}>
+                    {isVerifyingOtp ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        {isFirstTimeRegistration ? "Registering..." : "Verifying..."}
+                        Verifying...
                       </>
                     ) : (
                       <>
-                        <Camera className="w-4 h-4 mr-2" />
-                        {isFirstTimeRegistration
-                          ? passwordFaceSamples.length + 1 === REQUIRED_FACE_SAMPLES
-                            ? "Capture & Save Face"
-                            : "Capture Next Angle"
-                          : "Verify Face"}
+                        <Shield className="w-4 h-4 mr-2" />
+                        Verify Code
                       </>
                     )}
                   </Button>
@@ -1447,11 +1458,11 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               </div>
             )}
 
-            {passwordChangeStep === "password_form" && faceVerified && (
+            {passwordChangeStep === "password_form" && otpVerified && (
               <div className="space-y-4 p-4 border rounded-lg">
                 <div className="flex items-center gap-2 text-primary bg-primary/10 p-3 rounded-lg">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span className="text-sm font-medium">Face verified successfully</span>
+                  <span className="text-sm font-medium">Email verified successfully</span>
                 </div>
 
                 <div className="grid gap-4 max-w-md">

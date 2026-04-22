@@ -29,6 +29,7 @@ import { syncStoreById } from "@/lib/superadmin-sync";
 import { REQUIRED_FACE_SAMPLES, getFaceSamplePrompt, serializeFaceRegistration, verifyFaceMatch, checkFaceUniqueness } from "@/lib/face-verification";
 import { formatMaskedPhone } from "@/lib/phone-mask";
 import { usePwaInstall } from "@/hooks/usePwaInstall";
+import { useEmailOtp } from "@/hooks/useEmailOtp";
 
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";

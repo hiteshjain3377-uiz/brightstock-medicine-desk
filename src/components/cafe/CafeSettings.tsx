@@ -1522,31 +1522,73 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     maxLength={6}
                     placeholder="Enter 6-digit code"
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    onChange={(e) => {
+                      setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      if (otpErrorMsg) setOtpErrorMsg(null);
+                    }}
+                    disabled={otpLockedOut || otpExpired}
                     className="text-center text-lg tracking-[0.5em] font-mono"
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Code expires in 10 minutes. Didn't receive it?{" "}
-                    <button
-                      type="button"
-                      onClick={handleResendOtp}
-                      disabled={isSendingOtp}
-                      className="text-primary hover:underline disabled:opacity-50"
-                    >
-                      Resend code
-                    </button>
-                  </p>
+
+                  {/* Expiry countdown */}
+                  <div className="flex items-center justify-between text-xs">
+                    {otpExpired ? (
+                      <span className="text-destructive font-medium">Code expired</span>
+                    ) : otpExpirySeconds > 0 ? (
+                      <span className="text-muted-foreground">
+                        Code expires in{" "}
+                        <span className={`font-semibold tabular-nums ${otpExpirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
+                          {formatMmSs(otpExpirySeconds)}
+                        </span>
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span>
+                      {otpResendCooldown > 0 ? (
+                        <span className="text-muted-foreground">Resend in {otpResendCooldown}s</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleResendOtp}
+                          disabled={isSendingOtp}
+                          className="text-primary hover:underline disabled:opacity-50"
+                        >
+                          {isSendingOtp ? "Sending..." : "Resend code"}
+                        </button>
+                      )}
+                    </span>
+                  </div>
+
+                  {otpErrorMsg && (
+                    <div className="pt-1">
+                      <p className="text-destructive text-xs font-medium">{otpErrorMsg}</p>
+                      {!otpLockedOut && !otpExpired && otpAttemptsRemaining < 3 && otpAttemptsRemaining > 0 && (
+                        <p className="text-muted-foreground text-xs mt-0.5">
+                          {otpAttemptsRemaining} attempt{otpAttemptsRemaining === 1 ? "" : "s"} remaining
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={cancelPasswordChange}>
                     Cancel
                   </Button>
-                  <Button onClick={handleVerifyOtp} disabled={isVerifyingOtp || otpCode.length !== 6}>
+                  <Button
+                    onClick={handleVerifyOtp}
+                    disabled={isVerifyingOtp || otpCode.length !== 6 || otpExpired || otpLockedOut}
+                  >
                     {isVerifyingOtp ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                         Verifying...
+                      </>
+                    ) : otpExpired ? (
+                      <>
+                        <Shield className="w-4 h-4 mr-2" />
+                        Code Expired
                       </>
                     ) : (
                       <>

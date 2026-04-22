@@ -25,8 +25,8 @@ const BISIONN_LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 
 const ACCENT = '#e94e3c'
-const WARNING = '#f59e0b'
-const URGENT = '#dc2626'
+const WARNING = '#e94e3c'
+const URGENT = '#b91c1c'
 
 interface SubscriptionExpiryProps {
   ownerName?: string
@@ -51,7 +51,7 @@ const SubscriptionExpiryEmail = ({
   resubscribeUrl = `${SITE_URL}/subscription`,
   loginUrl = `${SITE_URL}/admin-login`,
 }: SubscriptionExpiryProps) => {
-  const accentColor = isExpired ? URGENT : daysLeft <= 1 ? URGENT : daysLeft <= 3 ? WARNING : ACCENT
+  const accentColor = isExpired || daysLeft <= 1 ? URGENT : ACCENT
 
   const headline = isExpired
     ? 'Your Subscription Has Expired'
@@ -362,8 +362,8 @@ const linkStyle = {
   textDecoration: 'underline',
 }
 const warningBox = {
-  backgroundColor: '#fffbeb',
-  border: '1px solid #fde68a',
+  backgroundColor: '#fef2f2',
+  border: '1px solid #fecaca',
   borderRadius: '10px',
   padding: '16px 18px',
   margin: '20px 0',
@@ -371,12 +371,12 @@ const warningBox = {
 const warningTitle = {
   fontSize: '14px',
   fontWeight: 700 as const,
-  color: '#92400e',
+  color: '#991b1b',
   margin: '0 0 8px',
 }
 const warningItem = {
   fontSize: '13px',
-  color: '#78350f',
+  color: '#7f1d1d',
   margin: '4px 0',
   lineHeight: 1.5,
 }

@@ -152,3 +152,24 @@ const footer = {
   margin: '32px 0 0',
   lineHeight: '1.6',
 }
+const brandFooter = {
+  marginTop: '40px',
+  padding: '32px 24px 24px',
+  backgroundColor: '#C62828',
+  borderRadius: '20px',
+  textAlign: 'center' as const,
+}
+const brandFooterLogo = { display: 'block', margin: '0 auto 12px', height: 'auto' }
+const brandFooterCopy = {
+  margin: '0 0 6px',
+  fontSize: '13px',
+  color: 'rgba(255,255,255,0.85)',
+  textAlign: 'center' as const,
+}
+const brandFooterLink = {
+  fontSize: '13px',
+  fontWeight: 700,
+  color: '#ffffff',
+  textDecoration: 'none',
+  letterSpacing: '2px',
+}

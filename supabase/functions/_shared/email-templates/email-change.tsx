@@ -61,6 +61,7 @@ export const EmailChangeEmail = ({
           If you didn't request this change, please secure your account
           immediately.
         </Text>
+        <BrandFooter />
       </Container>
     </Body>
   </Html>

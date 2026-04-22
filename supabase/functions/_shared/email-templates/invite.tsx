@@ -53,6 +53,7 @@ export const InviteEmail = ({
           If you weren't expecting this invitation, you can safely ignore this
           email.
         </Text>
+        <BrandFooter />
       </Container>
     </Body>
   </Html>

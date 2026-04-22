@@ -772,36 +772,7 @@ const CreateStore = () => {
                     </InputOTP>
                   </div>
 
-                  {/* Expiry countdown + attempts */}
-                  {otp.status === "sent" && (
-                    <div className="text-center space-y-1">
-                      {otp.expired ? (
-                        <p className="text-destructive text-xs font-medium">
-                          Code expired. Please request a new code.
-                        </p>
-                      ) : otp.expirySeconds > 0 && !otp.lockedOut ? (
-                        <p className="text-muted-foreground text-xs">
-                          Code expires in{" "}
-                          <span className={`font-semibold tabular-nums ${otp.expirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
-                            {otp.formatMmSs(otp.expirySeconds)}
-                          </span>
-                        </p>
-                      ) : null}
-                      {!otp.expired && (
-                        <p
-                          className={`text-xs font-medium tabular-nums ${
-                            otp.attemptsRemaining === 0
-                              ? "text-destructive"
-                              : otp.attemptsRemaining === 1
-                                ? "text-destructive"
-                                : "text-muted-foreground"
-                          }`}
-                        >
-                          {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
-                        </p>
-                      )}
-                    </div>
-                  )}
+                  <OtpStatusIndicator otp={otp} variant="stacked" />
 
                   {otp.errorMessage && (
                     <div className="text-center">

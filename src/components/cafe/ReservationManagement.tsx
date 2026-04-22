@@ -289,16 +289,16 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
           <h2 className="text-2xl font-bold">Reservations</h2>
           <p className="text-muted-foreground text-sm">Manage table reservations and bookings</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {storeSlug && (
-            <Button variant="outline" onClick={copyReservationLink} className="gap-2">
-              <Link2 className="w-4 h-4" />
-              Copy Reservation Link
+            <Button variant="outline" onClick={copyReservationLink} className="gap-2 flex-1 sm:flex-none min-w-0">
+              <Link2 className="w-4 h-4 shrink-0" />
+              <span className="truncate">Copy Reservation Link</span>
             </Button>
           )}
-          <Button onClick={openCreateDialog} className="gap-2">
-            <Plus className="w-4 h-4" />
-            New Reservation
+          <Button onClick={openCreateDialog} className="gap-2 flex-1 sm:flex-none min-w-0">
+            <Plus className="w-4 h-4 shrink-0" />
+            <span className="truncate">New Reservation</span>
           </Button>
         </div>
       </div>
@@ -357,9 +357,9 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
       <div className="flex flex-col sm:flex-row gap-3">
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="gap-2 justify-start">
-              <CalendarIcon className="w-4 h-4" />
-              {format(filterDate, "PPP")}
+            <Button variant="outline" className="gap-2 justify-start w-full sm:w-auto">
+              <CalendarIcon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{format(filterDate, "PPP")}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="start">
@@ -372,7 +372,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
           </PopoverContent>
         </Popover>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger className="w-full sm:w-[160px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>

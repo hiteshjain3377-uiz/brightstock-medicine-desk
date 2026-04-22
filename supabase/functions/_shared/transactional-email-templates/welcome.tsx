@@ -8,6 +8,7 @@ import {
   Head,
   Heading,
   Html,
+  Img,
   Preview,
   Section,
   Text,
@@ -16,6 +17,7 @@ import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'MENUfy by Bisionn'
 const SITE_URL = 'https://menufy.bisionn.in'
+const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
 
 interface WelcomeEmailProps {
   name?: string
@@ -30,7 +32,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
     <Body style={main}>
       <Container style={container}>
         <Section style={brandBar}>
-          <Text style={brand}>MENU<span style={brandAccent}>fy</span></Text>
+          <Img src={LOGO_URL} alt="MENUfy" width="160" style={logo} />
         </Section>
 
         <Heading style={h1}>
@@ -91,14 +93,7 @@ const main = {
 }
 const container = { padding: '32px 28px', maxWidth: '560px' }
 const brandBar = { textAlign: 'center' as const, marginBottom: '32px' }
-const brand = {
-  fontSize: '28px',
-  fontWeight: '800' as const,
-  color: 'hsl(215, 28%, 17%)',
-  margin: '0',
-  letterSpacing: '-0.5px',
-}
-const brandAccent = { color: 'hsl(354, 68%, 45%)' }
+const logo = { height: 'auto', display: 'inline-block' }
 const h1 = {
   fontSize: '26px',
   fontWeight: '700' as const,

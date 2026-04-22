@@ -210,21 +210,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showSwiggyKey, setShowSwiggyKey] = useState(false);
   const [showOtherKey, setShowOtherKey] = useState(false);
   
-  // Password change states
-  const [passwordChangeStep, setPasswordChangeStep] = useState<"idle" | "face_scan" | "password_form">("idle");
-  const [isVerifyingFace, setIsVerifyingFace] = useState(false);
-  const [faceVerified, setFaceVerified] = useState(false);
-  const [hasStoredFace, setHasStoredFace] = useState(false);
-  const [isFirstTimeRegistration, setIsFirstTimeRegistration] = useState(false);
-  const [passwordFaceSamples, setPasswordFaceSamples] = useState<string[]>([]);
+  // Password change states (email OTP based)
+  const [passwordChangeStep, setPasswordChangeStep] = useState<"idle" | "otp_sent" | "password_form">("idle");
+  const [otpCode, setOtpCode] = useState("");
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [storeAdminEmail, setStoreAdminEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
   // Face change states
   const [faceChangeStep, setFaceChangeStep] = useState<"idle" | "verify_old" | "capture_new" | "saving">("idle");
@@ -581,185 +578,141 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     }
   };
 
-  // Password change functions
+  // Password change functions (Email OTP based)
   const startCamera = useCallback(async () => {
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Camera API not supported");
-      }
-
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 },
-      });
-
-      streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => undefined);
-      }
-    } catch (error) {
-      console.error("Camera start error:", error);
-      toast({
-        title: "Camera Error",
-        description: "Could not access camera. Please allow camera permissions.",
-        variant: "destructive",
-      });
-    }
-  }, [toast]);
-
-  const stopCamera = useCallback(() => {
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
+    // No-op: camera is no longer used for password change
   }, []);
 
-  useEffect(() => {
-    if (passwordChangeStep !== "face_scan") {
-      return;
-    }
-
-    let cancelled = false;
-
-    const initializeCamera = async () => {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      if (!cancelled) {
-        await startCamera();
-      }
-    };
-
-    void initializeCamera();
-
-    return () => {
-      cancelled = true;
-      stopCamera();
-    };
-  }, [passwordChangeStep, startCamera, stopCamera]);
+  const stopCamera = useCallback(() => {
+    // No-op: camera is no longer used for password change
+  }, []);
 
   const handleStartPasswordChange = async () => {
-    const { data } = await supabase
-      .from("stores")
-      .select("admin_face_data")
-      .eq("id", storeId)
-      .maybeSingle();
-
-    setHasStoredFace(!!data?.admin_face_data);
-    setIsFirstTimeRegistration(!data?.admin_face_data);
-    setPasswordFaceSamples([]);
-    setPasswordChangeStep("face_scan");
-  };
-
-  const captureAndVerifyFace = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
-
-    setIsVerifyingFace(true);
-
-    const canvas = canvasRef.current;
-    const video = videoRef.current;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0);
-    const capturedImage = canvas.toDataURL("image/jpeg", 0.8);
-
+    setIsSendingOtp(true);
     try {
-      const { data: storeData } = await supabase
+      const { data: storeData, error: fetchError } = await supabase
         .from("stores")
-        .select("admin_face_data, name")
+        .select("email, owner_name")
         .eq("id", storeId)
         .maybeSingle();
 
-      if (!storeData?.admin_face_data) {
-        const nextSamples = [...passwordFaceSamples, capturedImage];
+      if (fetchError) throw fetchError;
 
-        if (nextSamples.length < REQUIRED_FACE_SAMPLES) {
-          setPasswordFaceSamples(nextSamples);
-          toast({
-            title: `Sample ${nextSamples.length} saved`,
-            description: `${getFaceSamplePrompt(nextSamples.length)} Capture the next angle.`,
-          });
-          return;
-        }
-
-        // Check face uniqueness before saving
-        const uniquenessResult = await checkFaceUniqueness({
-          newFaceImages: nextSamples,
-          excludeStoreId: storeId,
-        });
-
-        if (!uniquenessResult.unique) {
-          toast({
-            title: "Face Already Registered",
-            description: `This face is already registered to "${uniquenessResult.conflictStoreName}". Each store must have a unique admin face.`,
-            variant: "destructive",
-          });
-          setPasswordFaceSamples([]);
-          setIsVerifyingFace(false);
-          return;
-        }
-
-        const { error } = await supabase
-          .from("stores")
-          .update({ admin_face_data: serializeFaceRegistration(nextSamples) })
-          .eq("id", storeId);
-
-        if (error) throw error;
-
-        void syncStoreById("head-admin", storeId);
-        setHasStoredFace(true);
-        setPasswordFaceSamples([]);
-
+      const email = storeData?.email?.trim();
+      if (!email) {
         toast({
-          title: "Face Registered",
-          description: "Your face samples have been registered for this specific store.",
+          title: "No Email Found",
+          description: "This store does not have a registered email address. Please contact support.",
+          variant: "destructive",
         });
-        setFaceVerified(true);
-        setPasswordChangeStep("password_form");
-        stopCamera();
+        setIsSendingOtp(false);
         return;
       }
 
-      const data = await verifyFaceMatch({
-        capturedImage,
-        storedFaceData: storeData.admin_face_data,
+      const normalizedEmail = email.toLowerCase();
+      setStoreAdminEmail(normalizedEmail);
+
+      const { error: otpError } = await supabase.functions.invoke("send-store-otp", {
+        body: {
+          email: normalizedEmail,
+          storeId: storeId,
+          ownerName: storeData?.owner_name ?? undefined,
+        },
       });
 
-      if (data.verified) {
-        setFaceVerified(true);
-        setPasswordChangeStep("password_form");
-        stopCamera();
-        toast({
-          title: "Face Verified",
-          description: "You can now change your password.",
-        });
-      } else {
-        toast({
-          title: "Verification Failed",
-          description: data.message || "Face not recognized. Please try again.",
-          variant: "destructive",
-        });
-      }
+      if (otpError) throw otpError;
+
+      setOtpCode("");
+      setOtpVerified(false);
+      setPasswordChangeStep("otp_sent");
+
+      toast({
+        title: "Verification Code Sent",
+        description: `A 6-digit code has been sent to ${normalizedEmail}.`,
+      });
     } catch (error) {
-      console.error("Face verification error:", error);
+      console.error("Send OTP error:", error);
       toast({
         title: "Error",
-        description: "Face verification failed. Please try again.",
+        description: "Failed to send verification code. Please try again.",
         variant: "destructive",
       });
     } finally {
-      setIsVerifyingFace(false);
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!storeAdminEmail) return;
+    setIsSendingOtp(true);
+    try {
+      const { error } = await supabase.functions.invoke("send-store-otp", {
+        body: {
+          email: storeAdminEmail,
+          storeId: storeId,
+        },
+      });
+      if (error) throw error;
+      setOtpCode("");
+      toast({
+        title: "Code Resent",
+        description: `A new code has been sent to ${storeAdminEmail}.`,
+      });
+    } catch (error) {
+      console.error("Resend OTP error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to resend code. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otpCode.length !== 6) {
+      toast({
+        title: "Invalid Code",
+        description: "Please enter the 6-digit code sent to your email.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsVerifyingOtp(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-store-otp", {
+        body: {
+          email: storeAdminEmail,
+          otp: otpCode.trim(),
+        },
+      });
+
+      if (error || !data?.success) {
+        toast({
+          title: "Verification Failed",
+          description: data?.error || "Incorrect or expired code. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setOtpVerified(true);
+      setPasswordChangeStep("password_form");
+      toast({
+        title: "Email Verified",
+        description: "You can now set a new password.",
+      });
+    } catch (error) {
+      console.error("Verify OTP error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to verify code. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsVerifyingOtp(false);
     }
   };
 
@@ -817,8 +770,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       setNewPassword("");
       setConfirmPassword("");
+      setOtpCode("");
+      setOtpVerified(false);
       setPasswordChangeStep("idle");
-      setFaceVerified(false);
     } catch (error) {
       console.error("Password change error:", error);
       toast({
@@ -832,10 +786,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   };
 
   const cancelPasswordChange = () => {
-    stopCamera();
     setPasswordChangeStep("idle");
-    setFaceVerified(false);
-    setPasswordFaceSamples([]);
+    setOtpCode("");
+    setOtpVerified(false);
     setNewPassword("");
     setConfirmPassword("");
   };
@@ -1049,7 +1002,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       stopFaceCamera();
       setFaceChangeStep("idle");
       setOldFaceVerified(false);
-      setHasStoredFace(true);
+      
       setNewFaceSamples([]);
     } catch (error) {
       console.error("Face save error:", error);
@@ -1423,7 +1376,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <KeyRound className="w-5 h-5" />
               Change Password
             </CardTitle>
-            <CardDescription>Update your admin password with face verification</CardDescription>
+            <CardDescription>Update your admin password using an email verification code</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {passwordChangeStep === "idle" && (
@@ -1431,62 +1384,73 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <div className="space-y-1">
                   <Label className="font-medium">Admin Password</Label>
                   <p className="text-sm text-muted-foreground">
-                    Change your admin password. Face verification is required for security.
+                    Change your admin password. A verification code will be sent to your registered email.
                   </p>
                 </div>
-                <Button onClick={handleStartPasswordChange}>
-                  <KeyRound className="w-4 h-4 mr-2" />
-                  Change Password
+                <Button onClick={handleStartPasswordChange} disabled={isSendingOtp}>
+                  {isSendingOtp ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-4 h-4 mr-2" />
+                      Change Password
+                    </>
+                  )}
                 </Button>
               </div>
             )}
 
-            {passwordChangeStep === "face_scan" && (
-              <div className="space-y-4 p-4 border rounded-lg">
-                <p className="text-sm text-muted-foreground">
-                  {isFirstTimeRegistration 
-                    ? `Register ${REQUIRED_FACE_SAMPLES} face angles for secure password changes. ${getFaceSamplePrompt(passwordFaceSamples.length)}`
-                    : "Verify your identity with face scan to change password."}
-                </p>
-                {isFirstTimeRegistration && (
-                  <p className="text-xs text-muted-foreground text-center">
-                    Sample {Math.min(passwordFaceSamples.length + 1, REQUIRED_FACE_SAMPLES)} of {REQUIRED_FACE_SAMPLES}
+            {passwordChangeStep === "otp_sent" && (
+              <div className="space-y-4 p-4 border rounded-lg max-w-md">
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    A 6-digit verification code has been sent to:
                   </p>
-                )}
-                
-                <div className="relative aspect-video bg-black rounded-lg overflow-hidden max-w-md mx-auto">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="w-full h-full object-cover"
-                  />
-                  <canvas ref={canvasRef} className="hidden" />
-                  
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-48 h-56 border-2 border-dashed border-primary/50 rounded-full" />
-                  </div>
+                  <p className="text-sm font-medium">{storeAdminEmail}</p>
                 </div>
 
-                <div className="flex gap-2 justify-center">
+                <div className="space-y-2">
+                  <Label htmlFor="otp-code">Verification Code</Label>
+                  <Input
+                    id="otp-code"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit code"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="text-center text-lg tracking-[0.5em] font-mono"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Code expires in 10 minutes. Didn't receive it?{" "}
+                    <button
+                      type="button"
+                      onClick={handleResendOtp}
+                      disabled={isSendingOtp}
+                      className="text-primary hover:underline disabled:opacity-50"
+                    >
+                      Resend code
+                    </button>
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
                   <Button variant="outline" onClick={cancelPasswordChange}>
                     Cancel
                   </Button>
-                  <Button onClick={captureAndVerifyFace} disabled={isVerifyingFace}>
-                    {isVerifyingFace ? (
+                  <Button onClick={handleVerifyOtp} disabled={isVerifyingOtp || otpCode.length !== 6}>
+                    {isVerifyingOtp ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        {isFirstTimeRegistration ? "Registering..." : "Verifying..."}
+                        Verifying...
                       </>
                     ) : (
                       <>
-                        <Camera className="w-4 h-4 mr-2" />
-                        {isFirstTimeRegistration
-                          ? passwordFaceSamples.length + 1 === REQUIRED_FACE_SAMPLES
-                            ? "Capture & Save Face"
-                            : "Capture Next Angle"
-                          : "Verify Face"}
+                        <Shield className="w-4 h-4 mr-2" />
+                        Verify Code
                       </>
                     )}
                   </Button>
@@ -1494,11 +1458,11 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               </div>
             )}
 
-            {passwordChangeStep === "password_form" && faceVerified && (
+            {passwordChangeStep === "password_form" && otpVerified && (
               <div className="space-y-4 p-4 border rounded-lg">
                 <div className="flex items-center gap-2 text-primary bg-primary/10 p-3 rounded-lg">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span className="text-sm font-medium">Face verified successfully</span>
+                  <span className="text-sm font-medium">Email verified successfully</span>
                 </div>
 
                 <div className="grid gap-4 max-w-md">

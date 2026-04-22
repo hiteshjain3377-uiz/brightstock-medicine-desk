@@ -190,7 +190,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-muted-foreground" />
-                        +91 {maskPhoneNumber(customer.phone)}
+                        +91 {customer.phone}
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>

@@ -15,6 +15,7 @@ import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
+import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 
 const DEFAULT_REGISTRATION_FEE = 789;
@@ -477,15 +478,37 @@ const CreateStore = () => {
         const endDate = new Date(startDate);
         endDate.setMonth(endDate.getMonth() + selectedPlan.duration);
 
-        await supabase.from("store_subscriptions").insert({
-          store_id: newStore.id,
-          plan_type: selectedPlan.id,
-          start_date: startDate.toISOString(),
-          end_date: endDate.toISOString(),
-          amount: isFreeTrial ? 0 : planPrice,
-          payment_status: "completed",
-          upi_transaction_id: null,
-        });
+        const { data: newSub } = await supabase
+          .from("store_subscriptions")
+          .insert({
+            store_id: newStore.id,
+            plan_type: selectedPlan.id,
+            start_date: startDate.toISOString(),
+            end_date: endDate.toISOString(),
+            amount: isFreeTrial ? 0 : planPrice,
+            payment_status: "completed",
+            upi_transaction_id: null,
+          })
+          .select("id")
+          .single();
+
+        // Send subscription confirmation + e-bill (non-blocking)
+        if (newSub?.id) {
+          sendSubscriptionConfirmationEmail({
+            subscriptionId: newSub.id,
+            recipientEmail: storeEmail.trim().toLowerCase(),
+            ownerName: ownerName.trim(),
+            storeName: storeName.trim(),
+            planLabel: buildPlanLabel(selectedPlan.id, selectedPlan.name),
+            tierLabel: getPlanTierLabel(selectedPlan.id),
+            durationMonths: selectedPlan.duration,
+            startDate,
+            endDate,
+            amount: isFreeTrial ? 0 : planPrice,
+            paymentMethod: isFreeTrial ? "Free Trial" : "Online",
+            loginUrl: `${window.location.origin}/admin/login`,
+          });
+        }
       }
 
       void syncStoreById("head-admin", newStore.id);

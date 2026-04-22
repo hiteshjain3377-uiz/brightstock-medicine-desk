@@ -197,8 +197,8 @@ const SubscriptionCheckout = () => {
 
   const handlePayNow = () => {
     if (!selectedPlan || !resolvedStoreId) return;
-    // Send subscription confirmation email (fire and forget)
-    void sendSubscriptionEmail();
+    // Send subscription confirmation email + e-bill (fire and forget)
+    sendSubscriptionEmail();
     toast({
       title: "Payment gateway coming soon",
       description: "Razorpay integration will be added shortly.",

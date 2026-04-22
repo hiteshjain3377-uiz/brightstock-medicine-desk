@@ -66,8 +66,8 @@ const handler = async (req: Request): Promise<Response> => {
         <td align="center">
           <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #eeeeee;border-radius:12px;overflow:hidden;">
             <tr>
-              <td style="padding:32px 40px 8px 40px;">
-                <p style="margin:0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#bf2235;font-weight:700;">MENUfy by Bisionn</p>
+              <td align="center" style="padding:32px 40px 8px 40px;">
+                <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png" alt="MENUfy" width="160" style="display:block;height:auto;margin:0 auto;" />
               </td>
             </tr>
             <tr>

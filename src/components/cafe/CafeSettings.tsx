@@ -578,185 +578,141 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     }
   };
 
-  // Password change functions
+  // Password change functions (Email OTP based)
   const startCamera = useCallback(async () => {
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("Camera API not supported");
-      }
-
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 },
-      });
-
-      streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => undefined);
-      }
-    } catch (error) {
-      console.error("Camera start error:", error);
-      toast({
-        title: "Camera Error",
-        description: "Could not access camera. Please allow camera permissions.",
-        variant: "destructive",
-      });
-    }
-  }, [toast]);
-
-  const stopCamera = useCallback(() => {
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
+    // No-op: camera is no longer used for password change
   }, []);
 
-  useEffect(() => {
-    if (passwordChangeStep !== "face_scan") {
-      return;
-    }
-
-    let cancelled = false;
-
-    const initializeCamera = async () => {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      if (!cancelled) {
-        await startCamera();
-      }
-    };
-
-    void initializeCamera();
-
-    return () => {
-      cancelled = true;
-      stopCamera();
-    };
-  }, [passwordChangeStep, startCamera, stopCamera]);
+  const stopCamera = useCallback(() => {
+    // No-op: camera is no longer used for password change
+  }, []);
 
   const handleStartPasswordChange = async () => {
-    const { data } = await supabase
-      .from("stores")
-      .select("admin_face_data")
-      .eq("id", storeId)
-      .maybeSingle();
-
-    setHasStoredFace(!!data?.admin_face_data);
-    setIsFirstTimeRegistration(!data?.admin_face_data);
-    setPasswordFaceSamples([]);
-    setPasswordChangeStep("face_scan");
-  };
-
-  const captureAndVerifyFace = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
-
-    setIsVerifyingFace(true);
-
-    const canvas = canvasRef.current;
-    const video = videoRef.current;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0);
-    const capturedImage = canvas.toDataURL("image/jpeg", 0.8);
-
+    setIsSendingOtp(true);
     try {
-      const { data: storeData } = await supabase
+      const { data: storeData, error: fetchError } = await supabase
         .from("stores")
-        .select("admin_face_data, name")
+        .select("email, owner_name")
         .eq("id", storeId)
         .maybeSingle();
 
-      if (!storeData?.admin_face_data) {
-        const nextSamples = [...passwordFaceSamples, capturedImage];
+      if (fetchError) throw fetchError;
 
-        if (nextSamples.length < REQUIRED_FACE_SAMPLES) {
-          setPasswordFaceSamples(nextSamples);
-          toast({
-            title: `Sample ${nextSamples.length} saved`,
-            description: `${getFaceSamplePrompt(nextSamples.length)} Capture the next angle.`,
-          });
-          return;
-        }
-
-        // Check face uniqueness before saving
-        const uniquenessResult = await checkFaceUniqueness({
-          newFaceImages: nextSamples,
-          excludeStoreId: storeId,
-        });
-
-        if (!uniquenessResult.unique) {
-          toast({
-            title: "Face Already Registered",
-            description: `This face is already registered to "${uniquenessResult.conflictStoreName}". Each store must have a unique admin face.`,
-            variant: "destructive",
-          });
-          setPasswordFaceSamples([]);
-          setIsVerifyingFace(false);
-          return;
-        }
-
-        const { error } = await supabase
-          .from("stores")
-          .update({ admin_face_data: serializeFaceRegistration(nextSamples) })
-          .eq("id", storeId);
-
-        if (error) throw error;
-
-        void syncStoreById("head-admin", storeId);
-        setHasStoredFace(true);
-        setPasswordFaceSamples([]);
-
+      const email = storeData?.email?.trim();
+      if (!email) {
         toast({
-          title: "Face Registered",
-          description: "Your face samples have been registered for this specific store.",
+          title: "No Email Found",
+          description: "This store does not have a registered email address. Please contact support.",
+          variant: "destructive",
         });
-        setFaceVerified(true);
-        setPasswordChangeStep("password_form");
-        stopCamera();
+        setIsSendingOtp(false);
         return;
       }
 
-      const data = await verifyFaceMatch({
-        capturedImage,
-        storedFaceData: storeData.admin_face_data,
+      const normalizedEmail = email.toLowerCase();
+      setStoreAdminEmail(normalizedEmail);
+
+      const { error: otpError } = await supabase.functions.invoke("send-store-otp", {
+        body: {
+          email: normalizedEmail,
+          storeId: storeId,
+          ownerName: storeData?.owner_name ?? undefined,
+        },
       });
 
-      if (data.verified) {
-        setFaceVerified(true);
-        setPasswordChangeStep("password_form");
-        stopCamera();
-        toast({
-          title: "Face Verified",
-          description: "You can now change your password.",
-        });
-      } else {
-        toast({
-          title: "Verification Failed",
-          description: data.message || "Face not recognized. Please try again.",
-          variant: "destructive",
-        });
-      }
+      if (otpError) throw otpError;
+
+      setOtpCode("");
+      setOtpVerified(false);
+      setPasswordChangeStep("otp_sent");
+
+      toast({
+        title: "Verification Code Sent",
+        description: `A 6-digit code has been sent to ${normalizedEmail}.`,
+      });
     } catch (error) {
-      console.error("Face verification error:", error);
+      console.error("Send OTP error:", error);
       toast({
         title: "Error",
-        description: "Face verification failed. Please try again.",
+        description: "Failed to send verification code. Please try again.",
         variant: "destructive",
       });
     } finally {
-      setIsVerifyingFace(false);
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!storeAdminEmail) return;
+    setIsSendingOtp(true);
+    try {
+      const { error } = await supabase.functions.invoke("send-store-otp", {
+        body: {
+          email: storeAdminEmail,
+          storeId: storeId,
+        },
+      });
+      if (error) throw error;
+      setOtpCode("");
+      toast({
+        title: "Code Resent",
+        description: `A new code has been sent to ${storeAdminEmail}.`,
+      });
+    } catch (error) {
+      console.error("Resend OTP error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to resend code. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otpCode.length !== 6) {
+      toast({
+        title: "Invalid Code",
+        description: "Please enter the 6-digit code sent to your email.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsVerifyingOtp(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("verify-store-otp", {
+        body: {
+          email: storeAdminEmail,
+          otp: otpCode.trim(),
+        },
+      });
+
+      if (error || !data?.success) {
+        toast({
+          title: "Verification Failed",
+          description: data?.error || "Incorrect or expired code. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setOtpVerified(true);
+      setPasswordChangeStep("password_form");
+      toast({
+        title: "Email Verified",
+        description: "You can now set a new password.",
+      });
+    } catch (error) {
+      console.error("Verify OTP error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to verify code. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsVerifyingOtp(false);
     }
   };
 

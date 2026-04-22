@@ -886,6 +886,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     setOtpVerified(false);
     setNewPassword("");
     setConfirmPassword("");
+    setOtpExpirySeconds(0);
+    setOtpExpired(false);
+    setOtpResendCooldown(0);
+    setOtpAttemptsRemaining(3);
+    setOtpErrorMsg(null);
+    setOtpLockedOut(false);
   };
 
   // Face change functions

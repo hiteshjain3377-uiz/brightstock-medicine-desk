@@ -73,6 +73,8 @@ const CreateStore = () => {
   const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
   const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [otpLockedOut, setOtpLockedOut] = useState(false);
+  const [otpExpirySeconds, setOtpExpirySeconds] = useState(0);
+  const [otpExpired, setOtpExpired] = useState(false);
 
   const [createdAccessCode, setCreatedAccessCode] = useState("");
   const [createdPassword, setCreatedPassword] = useState("");

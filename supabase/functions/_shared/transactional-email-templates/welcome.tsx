@@ -70,10 +70,11 @@ const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
         </Text>
 
         <Section style={brandFooter}>
+          <hr style={brandFooterDivider} />
           <Img
-            src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-email-footer.png"
+            src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png"
             alt="Bisionn"
-            width="160"
+            width="120"
             style={brandFooterLogo}
           />
           <Text style={brandFooterCopy}>© 2025 MENUfy. All rights reserved.</Text>

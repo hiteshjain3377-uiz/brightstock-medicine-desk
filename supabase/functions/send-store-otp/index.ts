@@ -279,10 +279,17 @@ menufy.bisionn.in`;
 
     console.log("Store OTP queued successfully for", email);
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...corsHeaders },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        expiresAt: insertedOtp?.expires_at ?? null,
+        sendsRemaining: Math.max(0, MAX_SENDS_PER_WINDOW - (sendsInWindow + 1)),
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
   } catch (error: any) {
     console.error("Error in send-store-otp function:", error);
     return new Response(JSON.stringify({ error: error.message }), {

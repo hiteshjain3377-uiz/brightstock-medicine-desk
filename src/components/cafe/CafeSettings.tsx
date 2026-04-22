@@ -1392,14 +1392,21 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     </span>
                   </div>
 
+                  {!otp.expired && (
+                    <div className="pt-1">
+                      <p
+                        className={`text-xs font-medium tabular-nums ${
+                          otp.attemptsRemaining <= 1 ? "text-destructive" : "text-muted-foreground"
+                        }`}
+                      >
+                        {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
+                      </p>
+                    </div>
+                  )}
+
                   {otp.errorMessage && (
                     <div className="pt-1">
                       <p className="text-destructive text-xs font-medium">{otp.errorMessage}</p>
-                      {!otp.needsNewCode && otp.attemptsRemaining < 3 && otp.attemptsRemaining > 0 && (
-                        <p className="text-muted-foreground text-xs mt-0.5">
-                          {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
-                        </p>
-                      )}
                     </div>
                   )}
                 </div>
@@ -1439,6 +1446,11 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                         <>
                           <Shield className="w-4 h-4 mr-2" />
                           Code Expired
+                        </>
+                      ) : otp.attemptsRemaining === 0 ? (
+                        <>
+                          <Shield className="w-4 h-4 mr-2" />
+                          No attempts left
                         </>
                       ) : (
                         <>

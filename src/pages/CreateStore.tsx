@@ -772,14 +772,14 @@ const CreateStore = () => {
                     </InputOTP>
                   </div>
 
-                  {/* Expiry countdown */}
-                  {otp.status === "sent" && !otp.lockedOut && (
-                    <div className="text-center">
+                  {/* Expiry countdown + attempts */}
+                  {otp.status === "sent" && (
+                    <div className="text-center space-y-1">
                       {otp.expired ? (
                         <p className="text-destructive text-xs font-medium">
                           Code expired. Please request a new code.
                         </p>
-                      ) : otp.expirySeconds > 0 ? (
+                      ) : otp.expirySeconds > 0 && !otp.lockedOut ? (
                         <p className="text-muted-foreground text-xs">
                           Code expires in{" "}
                           <span className={`font-semibold tabular-nums ${otp.expirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
@@ -787,17 +787,25 @@ const CreateStore = () => {
                           </span>
                         </p>
                       ) : null}
+                      {!otp.expired && (
+                        <p
+                          className={`text-xs font-medium tabular-nums ${
+                            otp.attemptsRemaining === 0
+                              ? "text-destructive"
+                              : otp.attemptsRemaining === 1
+                                ? "text-destructive"
+                                : "text-muted-foreground"
+                          }`}
+                        >
+                          {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
+                        </p>
+                      )}
                     </div>
                   )}
 
                   {otp.errorMessage && (
                     <div className="text-center">
                       <p className="text-destructive text-sm font-medium">{otp.errorMessage}</p>
-                      {!otp.needsNewCode && otp.attemptsRemaining < 3 && otp.attemptsRemaining > 0 && (
-                        <p className="text-muted-foreground text-xs mt-1">
-                          {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
-                        </p>
-                      )}
                     </div>
                   )}
 
@@ -837,6 +845,11 @@ const CreateStore = () => {
                         <>
                           <AlertTriangle className="w-4 h-4 mr-2" />
                           Code Expired
+                        </>
+                      ) : otp.attemptsRemaining === 0 ? (
+                        <>
+                          <AlertTriangle className="w-4 h-4 mr-2" />
+                          No attempts left
                         </>
                       ) : (
                         <>

@@ -210,21 +210,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showSwiggyKey, setShowSwiggyKey] = useState(false);
   const [showOtherKey, setShowOtherKey] = useState(false);
   
-  // Password change states
-  const [passwordChangeStep, setPasswordChangeStep] = useState<"idle" | "face_scan" | "password_form">("idle");
-  const [isVerifyingFace, setIsVerifyingFace] = useState(false);
-  const [faceVerified, setFaceVerified] = useState(false);
-  const [hasStoredFace, setHasStoredFace] = useState(false);
-  const [isFirstTimeRegistration, setIsFirstTimeRegistration] = useState(false);
-  const [passwordFaceSamples, setPasswordFaceSamples] = useState<string[]>([]);
+  // Password change states (email OTP based)
+  const [passwordChangeStep, setPasswordChangeStep] = useState<"idle" | "otp_sent" | "password_form">("idle");
+  const [otpCode, setOtpCode] = useState("");
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [storeAdminEmail, setStoreAdminEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
   // Face change states
   const [faceChangeStep, setFaceChangeStep] = useState<"idle" | "verify_old" | "capture_new" | "saving">("idle");

@@ -1323,8 +1323,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     Change your admin password. A verification code will be sent to your registered email.
                   </p>
                 </div>
-                <Button onClick={handleStartPasswordChange} disabled={isSendingOtp}>
-                  {isSendingOtp ? (
+                <Button onClick={handleStartPasswordChange} disabled={otp.isSending}>
+                  {otp.isSending ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                       Sending...
@@ -1356,82 +1356,98 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     inputMode="numeric"
                     maxLength={6}
                     placeholder="Enter 6-digit code"
-                    value={otpCode}
-                    onChange={(e) => {
-                      setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                      if (otpErrorMsg) setOtpErrorMsg(null);
-                    }}
-                    disabled={otpLockedOut || otpExpired}
+                    value={otp.code}
+                    onChange={(e) => otp.setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    disabled={otp.lockedOut || otp.expired}
                     className="text-center text-lg tracking-[0.5em] font-mono"
                   />
 
-                  {/* Expiry countdown */}
+                  {/* Expiry countdown + resend cooldown */}
                   <div className="flex items-center justify-between text-xs">
-                    {otpExpired ? (
+                    {otp.expired ? (
                       <span className="text-destructive font-medium">Code expired</span>
-                    ) : otpExpirySeconds > 0 ? (
+                    ) : otp.expirySeconds > 0 ? (
                       <span className="text-muted-foreground">
                         Code expires in{" "}
-                        <span className={`font-semibold tabular-nums ${otpExpirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
-                          {formatMmSs(otpExpirySeconds)}
+                        <span className={`font-semibold tabular-nums ${otp.expirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
+                          {otp.formatMmSs(otp.expirySeconds)}
                         </span>
                       </span>
                     ) : (
                       <span />
                     )}
                     <span>
-                      {otpResendCooldown > 0 ? (
-                        <span className="text-muted-foreground">Resend in {otpResendCooldown}s</span>
+                      {otp.resendCooldown > 0 ? (
+                        <span className="text-muted-foreground">Resend in {otp.resendCooldown}s</span>
                       ) : (
                         <button
                           type="button"
                           onClick={handleResendOtp}
-                          disabled={isSendingOtp}
+                          disabled={otp.isSending}
                           className="text-primary hover:underline disabled:opacity-50"
                         >
-                          {isSendingOtp ? "Sending..." : "Resend code"}
+                          {otp.isSending ? "Sending..." : "Resend code"}
                         </button>
                       )}
                     </span>
                   </div>
 
-                  {otpErrorMsg && (
+                  {otp.errorMessage && (
                     <div className="pt-1">
-                      <p className="text-destructive text-xs font-medium">{otpErrorMsg}</p>
-                      {!otpLockedOut && !otpExpired && otpAttemptsRemaining < 3 && otpAttemptsRemaining > 0 && (
+                      <p className="text-destructive text-xs font-medium">{otp.errorMessage}</p>
+                      {!otp.needsNewCode && otp.attemptsRemaining < 3 && otp.attemptsRemaining > 0 && (
                         <p className="text-muted-foreground text-xs mt-0.5">
-                          {otpAttemptsRemaining} attempt{otpAttemptsRemaining === 1 ? "" : "s"} remaining
+                          {otp.attemptsRemaining} attempt{otp.attemptsRemaining === 1 ? "" : "s"} remaining
                         </p>
                       )}
                     </div>
                   )}
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   <Button variant="outline" onClick={cancelPasswordChange}>
                     Cancel
                   </Button>
-                  <Button
-                    onClick={handleVerifyOtp}
-                    disabled={isVerifyingOtp || otpCode.length !== 6 || otpExpired || otpLockedOut}
-                  >
-                    {isVerifyingOtp ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Verifying...
-                      </>
-                    ) : otpExpired ? (
-                      <>
-                        <Shield className="w-4 h-4 mr-2" />
-                        Code Expired
-                      </>
-                    ) : (
-                      <>
-                        <Shield className="w-4 h-4 mr-2" />
-                        Verify Code
-                      </>
-                    )}
-                  </Button>
+                  {otp.needsNewCode ? (
+                    <Button
+                      variant="secondary"
+                      onClick={handleResendOtp}
+                      disabled={otp.isSending || otp.resendCooldown > 0}
+                    >
+                      {otp.isSending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Sending...
+                        </>
+                      ) : otp.resendCooldown > 0 ? (
+                        <>Request a new code in {otp.resendCooldown}s</>
+                      ) : (
+                        <>
+                          <RefreshCcw className="w-4 h-4 mr-2" />
+                          Request a new code
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <Button onClick={handleVerifyOtp} disabled={otp.verifyDisabled}>
+                      {otp.isVerifying ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Verifying...
+                        </>
+                      ) : otp.expired ? (
+                        <>
+                          <Shield className="w-4 h-4 mr-2" />
+                          Code Expired
+                        </>
+                      ) : (
+                        <>
+                          <Shield className="w-4 h-4 mr-2" />
+                          Verify Code
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
               </div>
             )}

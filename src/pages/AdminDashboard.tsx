@@ -398,9 +398,9 @@ const AdminDashboard = () => {
         />
 
         {/* Mobile Header */}
-        <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-card border-b border-border flex items-center justify-between px-4 z-50">
+        <div className="lg:hidden fixed top-0 left-0 right-0 h-20 bg-card border-b border-border flex items-center justify-between px-4 z-50">
           <div className="flex items-center gap-3">
-            <img src={menufyLogo} alt="MENUfy" className="h-6" />
+            <img src={menufyLogo} alt="MENUfy" className="h-12" />
           </div>
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>

@@ -1376,7 +1376,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <KeyRound className="w-5 h-5" />
               Change Password
             </CardTitle>
-            <CardDescription>Update your admin password with face verification</CardDescription>
+            <CardDescription>Update your admin password using an email verification code</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {passwordChangeStep === "idle" && (

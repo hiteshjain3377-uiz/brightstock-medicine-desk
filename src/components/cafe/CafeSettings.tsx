@@ -222,6 +222,37 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [otpResendCooldown, setOtpResendCooldown] = useState(0);
+  const [otpExpirySeconds, setOtpExpirySeconds] = useState(0);
+  const [otpExpired, setOtpExpired] = useState(false);
+  const [otpAttemptsRemaining, setOtpAttemptsRemaining] = useState(3);
+  const [otpErrorMsg, setOtpErrorMsg] = useState<string | null>(null);
+  const [otpLockedOut, setOtpLockedOut] = useState(false);
+
+  // Resend cooldown countdown
+  useEffect(() => {
+    if (otpResendCooldown <= 0) return;
+    const id = setInterval(() => setOtpResendCooldown((t) => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(id);
+  }, [otpResendCooldown]);
+
+  // OTP expiry countdown
+  useEffect(() => {
+    if (otpExpirySeconds <= 0) return;
+    const id = setInterval(() => {
+      setOtpExpirySeconds((t) => {
+        if (t <= 1) {
+          setOtpExpired(true);
+          setOtpErrorMsg("Code expired. Please request a new code.");
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [otpExpirySeconds]);
+
+  const formatMmSs = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
   // Face change states
   const [faceChangeStep, setFaceChangeStep] = useState<"idle" | "verify_old" | "capture_new" | "saving">("idle");

@@ -886,7 +886,7 @@ const CreateStore = () => {
                         setEmailOtp(v);
                         if (otpErrorMessage) setOtpErrorMessage(null);
                       }}
-                      disabled={otpLockedOut}
+                      disabled={otpLockedOut || otpExpired}
                     >
                       <InputOTPGroup className="gap-2">
                         <InputOTPSlot index={0} className="bg-background border-border text-foreground text-xl font-semibold w-12 h-14 rounded-lg first:rounded-l-lg last:rounded-r-lg border" />
@@ -898,6 +898,24 @@ const CreateStore = () => {
                       </InputOTPGroup>
                     </InputOTP>
                   </div>
+
+                  {/* Expiry countdown */}
+                  {otpSent && !otpLockedOut && (
+                    <div className="text-center">
+                      {otpExpired ? (
+                        <p className="text-destructive text-xs font-medium">
+                          Code expired. Please request a new code.
+                        </p>
+                      ) : otpExpirySeconds > 0 ? (
+                        <p className="text-muted-foreground text-xs">
+                          Code expires in{" "}
+                          <span className={`font-semibold tabular-nums ${otpExpirySeconds <= 60 ? "text-destructive" : "text-foreground"}`}>
+                            {formatMmSs(otpExpirySeconds)}
+                          </span>
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
 
                   {otpErrorMessage && (
                     <div className="text-center">
@@ -914,12 +932,17 @@ const CreateStore = () => {
                     <Button
                       className="w-full h-11 text-base rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                       onClick={handleVerifyOtp}
-                      disabled={isVerifyingOtp || emailOtp.length !== 6}
+                      disabled={isVerifyingOtp || emailOtp.length !== 6 || otpExpired}
                     >
                       {isVerifyingOtp ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                           Verifying...
+                        </>
+                      ) : otpExpired ? (
+                        <>
+                          <AlertTriangle className="w-4 h-4 mr-2" />
+                          Code Expired
                         </>
                       ) : (
                         <>

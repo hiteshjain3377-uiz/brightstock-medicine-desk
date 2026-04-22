@@ -41,6 +41,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { format, addMonths, differenceInDays } from "date-fns";
 import { syncStoreById, syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
+import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 
 interface StoreSubscription {
   id: string;
@@ -206,6 +207,20 @@ const SubscriptionManagement = () => {
 
     if (newSubscription?.id) {
       void syncSubscriptionAndTransactionById("head-admin", newSubscription.id);
+      sendSubscriptionConfirmationEmail({
+        subscriptionId: newSubscription.id,
+        recipientEmail: selectedStore.email,
+        ownerName: selectedStore.owner_name,
+        storeName: selectedStore.name,
+        planLabel: buildPlanLabel(plan.id, plan.name),
+        tierLabel: getPlanTierLabel(plan.id),
+        durationMonths: plan.duration,
+        startDate,
+        endDate,
+        amount: plan.price,
+        paymentMethod: "Admin Assigned",
+        loginUrl: `${window.location.origin}/admin/login`,
+      });
     }
     void syncStoreById("head-admin", selectedStore.id);
 

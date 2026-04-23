@@ -259,6 +259,15 @@ const StampCardAnimation = ({
         ) {
           return prev;
         }
+        // If reward was just earned (we showed >= required) and DB reset to 0,
+        // keep the celebration state visible until the dialog closes.
+        if (
+          prev &&
+          prev.newStamps >= stampsRequired &&
+          liveStamps === 0
+        ) {
+          return prev;
+        }
         return {
           stampsRequired,
           previousStamps: prev?.newStamps ?? liveStamps,

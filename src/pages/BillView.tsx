@@ -132,6 +132,10 @@ const BillView = () => {
 
   const fmt = (n: number) => `${currencySymbol}${n.toFixed(2)}`;
 
+  const GREEN = "#16a34a";
+  const GREEN_DARK = "#15803d";
+  const GREEN_SOFT = "#dcfce7";
+
   return (
     <>
       <style>{`
@@ -143,136 +147,158 @@ const BillView = () => {
             box-shadow: none !important;
             max-width: 80mm !important;
             width: 80mm !important;
-            padding: 4mm !important;
+            border-radius: 0 !important;
             page-break-inside: avoid;
           }
           .no-print { display: none !important; }
         }
       `}</style>
-      <div className="bill-page min-h-screen bg-neutral-200 py-6 px-2 sm:px-3 flex justify-center items-start">
-        <div className="w-full max-w-[360px] flex flex-col items-center">
+      <div className="bill-page min-h-screen bg-[#f1f5f3] py-8 px-3 flex justify-center items-start">
+        <div className="w-full max-w-[400px] flex flex-col items-center">
           <button
             onClick={() => window.print()}
-            className="no-print mb-3 text-[11px] font-medium px-4 py-1.5 rounded-full bg-black text-white hover:bg-neutral-800 transition"
+            className="no-print mb-4 text-[12px] font-semibold px-5 py-2 rounded-full text-white transition shadow-md hover:opacity-90"
+            style={{ background: GREEN }}
           >
             Print receipt
           </button>
-      <div
-        className="bill-receipt w-full max-w-[340px] bg-white text-black px-4 sm:px-5 py-5 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] text-center"
-        style={{
-          fontFamily: "'Courier New', ui-monospace, monospace",
-          fontSize: "12px",
-          lineHeight: 1.5,
-          wordBreak: "break-word",
-        }}
-      >
-        {/* Logo */}
-        {bill.logo_url && (
-          <div className="flex justify-center mb-2">
-            <img src={bill.logo_url} alt="logo" className="w-14 h-14 object-contain" />
-          </div>
-        )}
 
-        {/* Store name */}
-        <div className="font-bold text-[15px] tracking-wider uppercase">{bill.store_name}</div>
-        {storeTagline && (
-          <div className="text-[10px] uppercase tracking-wider mt-0.5">{storeTagline}</div>
-        )}
-        {bill.store_address && (
-          <div className="text-[10px] mt-1 leading-tight px-1">{bill.store_address}</div>
-        )}
-        {bill.store_phone && <div className="text-[10px]">Ph: {bill.store_phone}</div>}
-
-        <Divider />
-
-        {/* Bill meta - centered */}
-        <div className="space-y-0.5 text-[11px]">
-          <div>
-            <span className="font-semibold">Bill #</span> {bill.order_number}
-          </div>
-          <div>
-            {dateStr} · {timeStr}
-          </div>
-          <div className="uppercase">DINE IN</div>
-          <div>
-            <span className="font-semibold">Customer:</span> {bill.customer_name}
-          </div>
-        </div>
-
-        <Divider />
-
-        {/* Items - centered stacked */}
-        <div className="space-y-2">
-          {bill.items?.map((item, idx) => (
-            <div key={idx} className="leading-tight">
-              <div className="font-semibold uppercase tracking-wide text-[12px]">
-                {item.name}
-              </div>
-              {item.variant && (
-                <div className="text-[10px] text-neutral-600">({item.variant})</div>
+          <div
+            className="bill-receipt w-full bg-white text-neutral-800 rounded-2xl overflow-hidden shadow-[0_20px_60px_-20px_rgba(22,163,74,0.35)]"
+            style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif", wordBreak: "break-word" }}
+          >
+            {/* Green header */}
+            <div className="px-6 pt-6 pb-5 text-center text-white" style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}>
+              {bill.logo_url && (
+                <div className="flex justify-center mb-3">
+                  <div className="w-16 h-16 rounded-full bg-white p-1.5 shadow-lg">
+                    <img src={bill.logo_url} alt="logo" className="w-full h-full object-contain rounded-full" />
+                  </div>
+                </div>
               )}
-              <div className="text-[11px]">
-                {item.quantity} × {fmt(Number(item.totalPrice) / item.quantity)}{" "}
-                <span className="font-semibold">= {fmt(Number(item.totalPrice))}</span>
+              <div className="font-bold text-[18px] tracking-wide">{bill.store_name}</div>
+              {storeTagline && (
+                <div className="text-[11px] uppercase tracking-[0.2em] mt-1 opacity-90">{storeTagline}</div>
+              )}
+              {bill.store_address && (
+                <div className="text-[11px] mt-2 opacity-90 leading-snug">{bill.store_address}</div>
+              )}
+              {bill.store_phone && <div className="text-[11px] mt-0.5 opacity-90">📞 {bill.store_phone}</div>}
+
+              <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full bg-white/20 backdrop-blur">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                Payment Successful
               </div>
             </div>
-          ))}
-        </div>
 
-        <Divider />
+            {/* Body */}
+            <div className="px-6 py-5 text-center">
+              {/* Bill meta - 2x2 mini grid */}
+              <div className="grid grid-cols-2 gap-3 text-left mb-5">
+                <div>
+                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Bill #</div>
+                  <div className="text-[12px] font-semibold text-neutral-800 truncate">{bill.order_number}</div>
+                </div>
+                <div>
+                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Type</div>
+                  <div className="text-[12px] font-semibold text-neutral-800">DINE IN</div>
+                </div>
+                <div>
+                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Date</div>
+                  <div className="text-[12px] font-semibold text-neutral-800">{dateStr}</div>
+                  <div className="text-[10px] text-neutral-500">{timeStr}</div>
+                </div>
+                <div>
+                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Customer</div>
+                  <div className="text-[12px] font-semibold text-neutral-800 truncate">{bill.customer_name}</div>
+                </div>
+              </div>
 
-        {/* Totals - centered key/value rows */}
-        <div className="space-y-0.5 text-[11px]">
-          {subtotalNum !== null && (
-            <div>
-              <span>Subtotal: </span>
-              <span className="font-semibold">{fmt(subtotalNum)}</span>
+              {/* Items */}
+              <div className="rounded-xl border border-neutral-100 bg-neutral-50/60 p-3 text-left">
+                <div className="text-[10px] uppercase tracking-[0.18em] font-semibold mb-2 text-center" style={{ color: GREEN_DARK }}>
+                  Order Summary
+                </div>
+                <div className="space-y-2.5">
+                  {bill.items?.map((item, idx) => (
+                    <div key={idx} className="flex items-start justify-between gap-3 text-[12px]">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <span
+                          className="shrink-0 mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold"
+                          style={{ background: GREEN_SOFT, color: GREEN_DARK }}
+                        >
+                          {item.quantity}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-medium text-neutral-800 leading-tight">{item.name}</div>
+                          {item.variant && (
+                            <div className="text-[10px] text-neutral-500">{item.variant}</div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(Number(item.totalPrice))}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Totals */}
+              <div className="mt-4 space-y-1.5 text-[12px]">
+                {subtotalNum !== null && (
+                  <div className="flex justify-between text-neutral-600">
+                    <span>Subtotal</span>
+                    <span>{fmt(subtotalNum)}</span>
+                  </div>
+                )}
+                {gstNum > 0 && (
+                  <div className="flex justify-between text-neutral-600">
+                    <span>GST</span>
+                    <span>{fmt(gstNum)}</span>
+                  </div>
+                )}
+                {packNum > 0 && (
+                  <div className="flex justify-between text-neutral-600">
+                    <span>Packing</span>
+                    <span>{fmt(packNum)}</span>
+                  </div>
+                )}
+                {discNum > 0 && (
+                  <div className="flex justify-between" style={{ color: GREEN_DARK }}>
+                    <span>Discount</span>
+                    <span>-{fmt(discNum)}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Grand Total */}
+              <div
+                className="mt-4 rounded-xl px-4 py-3 flex items-center justify-between text-white"
+                style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
+              >
+                <span className="text-[12px] font-medium uppercase tracking-wider">Total Paid</span>
+                <span className="text-[18px] font-bold">{fmt(Number(bill.order_total))}</span>
+              </div>
+
+              {/* Payment method */}
+              <div className="mt-3 text-[11px] text-neutral-500">
+                Paid by{" "}
+                <span className="font-semibold text-neutral-800">
+                  {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
+                </span>
+              </div>
+
+              {/* Footer */}
+              <div className="mt-5 pt-4 border-t border-dashed border-neutral-200">
+                <div className="font-semibold text-[13px]" style={{ color: GREEN_DARK }}>
+                  Thank you for your visit! 🌿
+                </div>
+                <div className="text-[11px] text-neutral-500 mt-0.5">We hope to see you again soon</div>
+                <div className="text-[9px] text-neutral-400 mt-3 tracking-[0.2em] uppercase">
+                  Powered by MENUfy
+                </div>
+              </div>
             </div>
-          )}
-          {gstNum > 0 && (
-            <div>
-              <span>GST: </span>
-              <span className="font-semibold">{fmt(gstNum)}</span>
-            </div>
-          )}
-          {packNum > 0 && (
-            <div>
-              <span>Packing: </span>
-              <span className="font-semibold">{fmt(packNum)}</span>
-            </div>
-          )}
-          {discNum > 0 && (
-            <div>
-              <span>Discount: </span>
-              <span className="font-semibold">-{fmt(discNum)}</span>
-            </div>
-          )}
-        </div>
-
-        <Divider />
-
-        {/* Grand Total */}
-        <div className="font-bold text-[15px] tracking-wide">
-          TOTAL {fmt(Number(bill.order_total))}
-        </div>
-
-        <Divider />
-
-        {/* Payment */}
-        <div className="font-semibold text-[11px]">
-          Paid by {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
-        </div>
-
-        <Divider char="=" />
-
-        {/* Footer */}
-        <div className="space-y-0.5">
-          <div className="font-semibold text-[12px]">Thank you for your visit!</div>
-          <div className="italic text-[10px]">Please come again</div>
-        </div>
-
-        <div className="text-[9px] text-neutral-500 mt-3 tracking-wider">Powered by MENUfy</div>
-      </div>
+          </div>
         </div>
       </div>
     </>

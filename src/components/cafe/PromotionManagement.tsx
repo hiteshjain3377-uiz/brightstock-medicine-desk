@@ -624,7 +624,10 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         </CardContent>
       </Card>
 
-      {/* Loyalty Discounts Section - Only visible when Customer Details is enabled */}
+      {/* Loyalty Stamp Card Settings */}
+      <LoyaltyStampSettingsCard storeId={storeId} />
+
+
       {customerDetailsEnabled && whatsappBillEnabled ? (
         <Card>
           <CardHeader>

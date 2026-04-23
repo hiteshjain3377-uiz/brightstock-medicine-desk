@@ -225,10 +225,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         },
       });
       if (error) throw error;
-      toast.success(`E-Bill sent to ${storeEmail}`);
+      toast.success(`E-Invoice sent to ${storeEmail}`);
     } catch (err: any) {
       console.error("Failed to send invoice email:", err);
-      toast.error("Failed to send e-bill email");
+      toast.error("Failed to send e-invoice email");
     } finally {
       setSendingEmail(false);
     }

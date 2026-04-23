@@ -27,6 +27,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
+import {
+  fetchStampSettings,
+  fetchCustomerStamp,
+  awardStamp,
+  redeemStampCard,
+  computeStampReward,
+  type StampSettings,
+  type CustomerStamp,
+} from "@/lib/loyalty-stamps";
 
 interface Category {
   id: string;

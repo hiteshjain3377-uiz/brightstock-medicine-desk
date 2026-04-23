@@ -173,20 +173,13 @@ const LoyaltyCard = () => {
     >
       <main className="w-full max-w-md mx-auto space-y-4">
         <header className="text-center space-y-2">
-          {data.storeLogo ? (
+          {data.storeLogo && (
             <img
               src={data.storeLogo}
               alt={`${data.storeName} logo`}
               className="w-16 h-16 rounded-full mx-auto object-cover shadow-md"
               style={{ border: `2px solid ${p.primary}66` }}
             />
-          ) : (
-            <div
-              className="w-16 h-16 rounded-full mx-auto flex items-center justify-center"
-              style={{ backgroundColor: p.surfaceAlt, color: p.primary }}
-            >
-              <Sparkles className="w-8 h-8" />
-            </div>
           )}
           <h1
             className="text-2xl font-bold"
@@ -344,21 +337,17 @@ const LoyaltyCard = () => {
               )}
             </div>
 
-            {data.storeSlug && (
+            {data.storeSlug && ready && (
               <a
                 href={`/menu/${data.storeSlug}`}
                 className="block w-full text-center py-3 px-4 font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99]"
                 style={buttonStyle}
               >
-                {ready ? "Claim Your Reward" : "Order & Earn Stamps"}
+                Claim Your Reward
               </a>
             )}
           </div>
         </div>
-
-        <p className="text-center text-xs" style={{ color: p.fgMuted }}>
-          Powered by <span className="font-semibold" style={{ color: p.fg }}>MENUfy</span> · Loyalty made simple
-        </p>
       </main>
     </div>
   );

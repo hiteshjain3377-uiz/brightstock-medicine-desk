@@ -258,7 +258,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["subscription", "plan", "renew", "subscription plan", "expire", "frozen", "subscription status", "active plan", "what plan", "which plan", "plan feature", "feature", "pro plan", "starter plan", "growth plan", "pro feature", "starter feature", "growth feature"],
-    answer: `**Subscription & Plans:**\n\nYour store requires an active subscription to operate. MENUfy offers three tiers:\n\n**🟢 Starter Plan — Core POS features:**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register & Cash Counter (1 Counter)\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo & Occasion Menus, Item Variants & Modifiers\n• Priority Support\n\n**Pricing:** ₹999/3mo • ₹1,799/6mo • ₹3,349/12mo\n\n**🟡 Growth Plan — Everything in Starter PLUS:**\n• Menu Scheduling (Open/Close Times)\n• Table Management & Reservations System\n• Expense Tracking & Categories\n• Calculate Expenditure Reports\n• Easy GST Calculation & Summary\n• P&L Report Export\n• Vendor & Receipt Management\n\n**Pricing:** ₹1,299/3mo • ₹2,299/6mo • ₹3,999/12mo\n\n**🟣 Pro Plan — Everything in Growth PLUS:**\n• E-Invoice & WhatsApp Bill Sharing\n• Kitchen Display (KDS)\n• CRM + Loyalty Programs\n• Multiple Cash Counters & Counter Analytics\n• Multiple Digital Menu Themes\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights\n\n**Pricing:** ₹1,999/3mo • ₹3,499/6mo • ₹5,549/12mo\n\n**Check Subscription Status:**\n• Your current plan and expiry are shown on the dashboard\n• If your subscription expires, your store will be **frozen**\n\n**Renew Subscription:**\n1. Go to the subscription page\n2. Choose a plan and duration\n3. Make payment via UPI\n4. Enter the UPI Transaction ID\n5. Subscription activates after verification\n\n💡 **We recommend the Pro 12-month plan** — best value with all features unlocked and maximum savings!\n\n💡 Renew before expiry to avoid any service interruption!`
+    answer: `**Subscription & Plans:**\n\nYour store requires an active subscription to operate. MENUfy offers three tiers:\n\n**🟢 Starter Plan — Core POS features:**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register & Cash Counter (1 Counter)\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo & Occasion Menus, Item Variants & Modifiers\n• Priority Support\n\n**Pricing:** ₹999/3mo • ₹1,799/6mo • ₹3,349/12mo\n\n**🟡 Growth Plan — Everything in Starter PLUS:**\n• Menu Scheduling (Open/Close Times)\n• Table Management & Reservations System\n• Easy GST Calculation & Summary\n\n**Pricing:** ₹1,299/3mo • ₹2,299/6mo • ₹3,999/12mo\n\n**🟣 Pro Plan — Everything in Growth PLUS:**\n• E-Invoice & WhatsApp Bill Sharing\n• Kitchen Display (KDS)\n• CRM + Loyalty Programs\n• Multiple Cash Counters & Counter Analytics\n• Multiple Digital Menu Themes\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights\n\n**Pricing:** ₹1,999/3mo • ₹3,499/6mo • ₹5,549/12mo\n\n**Check Subscription Status:**\n• Your current plan and expiry are shown on the dashboard\n• If your subscription expires, your store will be **frozen**\n\n**Renew Subscription:**\n1. Go to the subscription page\n2. Choose a plan and duration\n3. Make payment via UPI\n4. Enter the UPI Transaction ID\n5. Subscription activates after verification\n\n💡 **We recommend the Pro 12-month plan** — best value with all features unlocked and maximum savings!\n\n💡 Renew before expiry to avoid any service interruption!`
   },
   {
     keywords: ["upi", "upi setup", "upi id", "upi qr", "payment setup", "upi payment", "payment qr"],
@@ -306,7 +306,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["not working", "error", "bug", "problem", "issue", "broken", "cant access", "not loading"],
-    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital menu not showing?**\n• Verify menu items are marked as "Available"\n• Check operating hours in Settings → Digital Menu\n• Ensure menu access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Kitchen, Customers, Accounting, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
+    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital menu not showing?**\n• Verify menu items are marked as "Available"\n• Check operating hours in Settings → Digital Menu\n• Ensure menu access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Kitchen, Customers, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
   },
   {
     keywords: ["menu access", "access control", "menu access control", "digital menu access", "geo fence", "geofence", "location access", "menu password", "restrict menu", "menu access type"],
@@ -350,7 +350,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["export", "download report", "excel", "pdf", "export data"],
-    answer: `**Exporting Reports:**\n\n1. Go to **Analytics** tab\n2. Select a date range using the date picker\n3. Click the **"Export"** button at the top right\n4. Choose format: PDF or Excel\n5. Reports download with the selected date range\n6. Share with your accountant or use for tax filing\n\n💡 Export monthly reports for accounting and tax purposes.`
+    answer: `**Exporting Reports:**\n\n1. Go to **Analytics** tab\n2. Select a date range using the date picker\n3. Click the **"Export"** button at the top right\n4. Choose format: PDF or Excel\n5. Reports download with the selected date range\n6. Use for business records or tax filing\n\n💡 Export monthly reports for your records and tax purposes.`
   },
   {
     keywords: ["bestseller", "best seller", "popular item", "mark bestseller", "top item"],
@@ -371,18 +371,6 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   {
     keywords: ["support", "ticket", "raise ticket", "help ticket", "contact support", "report issue"],
     answer: `**Raising Support Tickets:**\n\n1. Go to **Help & Guide** tab\n2. Click **"Raise a Ticket"**\n3. Enter a subject describing your issue\n4. Write a detailed description\n5. Set priority: Low, Medium, or High\n6. Optionally attach a screenshot\n7. Click **Submit**\n\nYour ticket will be reviewed by the support team. You'll receive updates via email and can view replies in the ticket thread.\n\n💡 Include screenshots for faster resolution!`
-  },
-  {
-    keywords: ["daybook", "day book", "daily transactions", "daily summary"],
-    answer: `**Day Book:**\n\n1. Enable **Accounting** in **Settings → Modules**\n2. Go to **Accounting** tab → **Day Book** sub-tab\n3. See all daily transactions: income and expenses\n4. Filter by date to view specific day's entries\n5. Each entry shows: type, description, amount, payment method\n6. Running balance is calculated automatically\n\n💡 Review the day book daily to ensure all transactions are recorded.`
-  },
-  {
-    keywords: ["profit loss", "p&l", "profit and loss", "pnl", "net profit"],
-    answer: `**Profit & Loss Report:**\n\n1. Go to **Accounting** tab → **P&L** sub-tab\n2. Select a date range for the report\n3. View total revenue from all sales\n4. View total expenses categorized by type\n5. Net profit/loss is calculated automatically\n6. Compare across months to track business growth\n\n💡 Review P&L monthly to understand your business health.`
-  },
-  {
-    keywords: ["gst return", "gst filing", "tax return", "gst report", "input tax credit"],
-    answer: `**GST Return Report:**\n\n1. Go to **Accounting** tab → **GST Return** sub-tab\n2. Select the filing period (monthly/quarterly)\n3. View total GST collected from sales\n4. View total GST paid on expenses (Input Tax Credit)\n5. Net GST payable is calculated automatically\n6. Export the report for filing on the GST portal\n\n💡 Ensure all expenses with GST bills are marked for accurate Input Tax Credit.`
   },
   {
     keywords: ["operating hours", "open time", "close time", "business hours", "menu timing"],

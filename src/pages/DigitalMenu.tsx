@@ -221,6 +221,41 @@ const DigitalMenu = () => {
 
   const cs = store?.currency_symbol || "₹";
 
+  // Auto-add the FREE reward item to the cart on the qualifying order, and remove it
+  // automatically if the customer becomes ineligible (cleared phone, less than required, etc.)
+  useEffect(() => {
+    const shouldHaveFreeItem =
+      !!stampReward &&
+      stampReward.earnsRewardThisOrder &&
+      stampReward.rewardType === "free_item" &&
+      !!stampReward.rewardItem;
+
+    setCart((prev) => {
+      const hasReward = prev.some((c) => c.isStampReward);
+
+      if (shouldHaveFreeItem && !hasReward) {
+        const item = stampReward!.rewardItem!;
+        const cartItemId = `stamp-reward-${item.id}`;
+        const rewardCartItem: CartItem = {
+          ...item,
+          quantity: 1,
+          selectedModifiers: [],
+          specialInstructions: "🎁 Stamp reward (FREE)",
+          cartItemId,
+          isStampReward: true,
+        };
+        toast.success(`🎁 Free ${cleanName(item.name)} added to your cart!`);
+        return [...prev, rewardCartItem];
+      }
+
+      if (!shouldHaveFreeItem && hasReward) {
+        return prev.filter((c) => !c.isStampReward);
+      }
+
+      return prev;
+    });
+  }, [stampReward]);
+
   useEffect(() => {
     if (slug) {
       fetchStoreBySlug();

@@ -259,6 +259,15 @@ const StampCardAnimation = ({
         ) {
           return prev;
         }
+        // If reward was just earned (we showed >= required) and DB reset to 0,
+        // keep the celebration state visible until the dialog closes.
+        if (
+          prev &&
+          prev.newStamps >= stampsRequired &&
+          liveStamps === 0
+        ) {
+          return prev;
+        }
         return {
           stampsRequired,
           previousStamps: prev?.newStamps ?? liveStamps,
@@ -429,8 +438,9 @@ const StampCardAnimation = ({
 
   if (loading || !state) return null;
 
-  // One extra slot at the end shows the surprise reward icon
-  const totalSlots = state.stampsRequired + 1;
+  // Total slots = stamps required. The LAST slot is both the final stamp
+  // AND the reward icon (e.g., 10th stamp on a 10-stamp card shows the gift).
+  const totalSlots = state.stampsRequired;
   const slots = Array.from({ length: totalSlots });
   const landingSet = new Set(landingIndexes);
   const isEmpty = state.newStamps === 0 && state.previousStamps === 0;
@@ -496,9 +506,9 @@ const StampCardAnimation = ({
       <div className={`grid ${gridCols} gap-2 mb-3`}>
         {slots.map((_, i) => {
           const isRewardSlot = i === totalSlots - 1;
-          const filled = !isRewardSlot && i < animatedCount;
-          const isLanding = !isRewardSlot && landingSet.has(i);
-          const rewardUnlocked = isRewardSlot && state.rewardEarned;
+          const filled = i < animatedCount;
+          const isLanding = landingSet.has(i);
+          const rewardUnlocked = isRewardSlot && (filled || state.rewardEarned);
 
           return (
             <div
@@ -513,7 +523,8 @@ const StampCardAnimation = ({
                 }`,
               }}
             >
-              {filled && !isLanding && (
+              {/* Filled stamp (non-reward slots, or reward slot once earned) */}
+              {filled && !isLanding && !isRewardSlot && (
                 <div
                   className="w-full h-full rounded-full flex items-center justify-center animate-scale-in"
                   style={{
@@ -527,6 +538,7 @@ const StampCardAnimation = ({
                   />
                 </div>
               )}
+              {/* Stamp drop animation */}
               {isLanding && (
                 <div
                   className="absolute inset-0 rounded-full flex items-center justify-center"
@@ -536,17 +548,19 @@ const StampCardAnimation = ({
                     animation: "stamp-drop 0.7s cubic-bezier(0.5, 1.6, 0.4, 1) forwards",
                   }}
                 >
-                  <Stamp
-                    className="h-3.5 w-3.5"
-                    style={{ color: palette.accent }}
-                  />
+                  {isRewardSlot ? (
+                    <Gift className="h-4 w-4" style={{ color: palette.accent }} />
+                  ) : (
+                    <Stamp className="h-3.5 w-3.5" style={{ color: palette.accent }} />
+                  )}
                   <Sparkles
                     className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
                     style={{ color: palette.accent }}
                   />
                 </div>
               )}
-              {isRewardSlot && (
+              {/* Reward slot: gift icon (locked if not yet, unlocked when filled) */}
+              {isRewardSlot && !isLanding && (
                 <div
                   className={`absolute inset-0 rounded-full flex items-center justify-center ${
                     rewardUnlocked ? "animate-scale-in" : ""

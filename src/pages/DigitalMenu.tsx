@@ -204,6 +204,20 @@ const DigitalMenu = () => {
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
   const [checkingLoyalty, setCheckingLoyalty] = useState(false);
 
+  // Stamp reward auto-apply state
+  interface StampRewardInfo {
+    stampsRequired: number;
+    rewardType: "flat" | "percentage" | "free_item";
+    rewardValue: number;
+    rewardMaxDiscount: number | null;
+    rewardLabel: string;
+    rewardItemId: string | null;
+    rewardItem: MenuItem | null; // resolved free item
+    currentStamps: number; // before this order
+    earnsRewardThisOrder: boolean; // current.stamps + 1 >= required
+  }
+  const [stampReward, setStampReward] = useState<StampRewardInfo | null>(null);
+
   const cs = store?.currency_symbol || "₹";
 
   useEffect(() => {
@@ -372,6 +386,80 @@ const DigitalMenu = () => {
     }
   };
 
+  const checkStampReward = async (phone: string) => {
+    if (!store || phone.length !== 10) {
+      setStampReward(null);
+      return;
+    }
+    try {
+      const { data: settings } = await supabase
+        .from("stamp_settings")
+        .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
+        .eq("store_id", store.id)
+        .maybeSingle();
+
+      if (!settings || !settings.is_enabled) {
+        setStampReward(null);
+        return;
+      }
+
+      const { data: existing } = await supabase
+        .from("customer_stamps")
+        .select("stamps")
+        .eq("store_id", store.id)
+        .eq("customer_phone", phone)
+        .maybeSingle();
+
+      const currentStamps = existing?.stamps ?? 0;
+      const stampsRequired = settings.stamps_required ?? 10;
+      const earnsRewardThisOrder = currentStamps + 1 >= stampsRequired;
+      const rewardType = (settings.reward_type as "flat" | "percentage" | "free_item") || "flat";
+      const rewardValue = Number(settings.reward_value || 0);
+
+      let rewardItem: MenuItem | null = null;
+      if (rewardType === "free_item" && settings.reward_item_id) {
+        rewardItem = menuItems.find((m) => m.id === settings.reward_item_id) || null;
+        if (!rewardItem) {
+          const { data: itemData } = await supabase
+            .from("menu_items")
+            .select("*")
+            .eq("id", settings.reward_item_id)
+            .maybeSingle();
+          if (itemData) rewardItem = itemData as MenuItem;
+        }
+      }
+
+      const rewardLabel =
+        settings.reward_label ||
+        (rewardType === "percentage"
+          ? `${rewardValue}% OFF`
+          : rewardType === "flat"
+          ? `Flat ${cs}${rewardValue} OFF`
+          : rewardItem
+          ? `Free ${rewardItem.name}`
+          : "Free Reward");
+
+      setStampReward({
+        stampsRequired,
+        rewardType,
+        rewardValue,
+        rewardMaxDiscount: settings.reward_max_discount ?? null,
+        rewardLabel,
+        rewardItemId: settings.reward_item_id ?? null,
+        rewardItem,
+        currentStamps,
+        earnsRewardThisOrder,
+      });
+
+      if (earnsRewardThisOrder) {
+        toast.success(`🎁 Stamp reward unlocked: ${rewardLabel}`);
+      }
+    } catch (err) {
+      console.error("Stamp reward check error:", err);
+      setStampReward(null);
+    }
+  };
+
   const getItemModifiers = (itemId: string) => {
     return modifiers.filter(m => m.menu_item_id === itemId);
   };
@@ -499,7 +587,8 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    return afterLoyalty;
+    const afterStamp = afterLoyalty - getStampRewardDiscountAmount();
+    return Math.max(0, afterStamp);
   };
 
   const getMilestoneDiscountAmount = () => {
@@ -526,8 +615,27 @@ const DigitalMenu = () => {
     return afterPromo * loyaltyDiscountPercent / 100;
   };
 
+  const getStampRewardDiscountAmount = () => {
+    if (!stampReward || !stampReward.earnsRewardThisOrder) return 0;
+    if (stampReward.rewardType === "free_item") return 0;
+    const total = getCartTotal();
+    const milestoneDiscount = getCurrentDiscount();
+    const promoDiscount = appliedPromoCode?.discount_value || 0;
+    const afterMilestone = total - (total * milestoneDiscount / 100);
+    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
+    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
+    if (stampReward.rewardType === "flat") {
+      return Math.min(stampReward.rewardValue, afterLoyalty);
+    }
+    let amt = afterLoyalty * stampReward.rewardValue / 100;
+    if (stampReward.rewardMaxDiscount && amt > stampReward.rewardMaxDiscount) {
+      amt = stampReward.rewardMaxDiscount;
+    }
+    return amt;
+  };
+
   const getTotalDiscountAmount = () => {
-    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount();
+    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getStampRewardDiscountAmount();
   };
 
   const applyPromoCode = async () => {
@@ -1796,9 +1904,11 @@ const DigitalMenu = () => {
                         setMenuCustomerPhone(val);
                         if (val.length === 10) {
                           checkLoyaltyDiscount(val);
+                          checkStampReward(val);
                         } else {
                           setLoyaltyDiscountPercent(0);
                           setLoyaltyVisitCount(0);
+                          setStampReward(null);
                         }
                       }}
                       maxLength={10}

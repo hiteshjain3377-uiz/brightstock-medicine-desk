@@ -155,13 +155,15 @@ const OrderConfirmation = ({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent
-        className="sm:max-w-sm max-h-[90vh] overflow-y-auto"
+        className="!fixed !inset-0 !left-0 !top-0 !translate-x-0 !translate-y-0 !w-screen !h-[100dvh] !max-w-none !rounded-none !border-0 !p-0 overflow-hidden flex flex-col gap-0"
         style={dialogStyle}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>Order Confirmation</DialogTitle>
         </DialogHeader>
 
+        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="mx-auto w-full max-w-md">
         {!showGame ? (
           <div className="flex flex-col items-center gap-4 py-4">
             {/* Green tick animation */}
@@ -339,6 +341,8 @@ const OrderConfirmation = ({
             </Button>
           </div>
         )}
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

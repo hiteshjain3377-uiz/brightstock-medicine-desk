@@ -65,7 +65,7 @@ const LoyaltyCardShowcase = () => {
                 rotateY,
                 transformStyle: "preserve-3d",
               }}
-              className="relative aspect-[5/3] w-full bg-destructive/5 rounded-xl shadow-[0_1px_3px_hsl(var(--foreground)/0.05),0_20px_40px_hsl(var(--foreground)/0.08)] overflow-hidden border border-destructive/10 p-6 md:p-12 flex flex-col"
+              className="relative aspect-[5/3] w-full bg-destructive/5 rounded-xl shadow-[0_1px_3px_hsl(var(--foreground)/0.05),0_20px_40px_hsl(var(--foreground)/0.08)] overflow-hidden border border-destructive/10 p-6 sm:p-12 flex flex-col"
             >
               {/* Header */}
               <div className="flex justify-between items-start mb-6 sm:mb-10">

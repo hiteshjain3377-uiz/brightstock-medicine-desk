@@ -224,6 +224,49 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const otp = useEmailOtp();
   const otpVerified = otp.status === "verified";
 
+  // Loyalty stamps module toggle (synced with stamp_settings table)
+  const [loyaltyStampsEnabled, setLoyaltyStampsEnabled] = useState(false);
+  const [loyaltyStampsSaving, setLoyaltyStampsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!storeId) return;
+    fetchStampSettings(storeId).then((s) => {
+      setLoyaltyStampsEnabled(!!s?.is_enabled);
+    });
+  }, [storeId]);
+
+  const handleToggleLoyaltyStamps = async (checked: boolean) => {
+    if (!isPro && checked) {
+      showProFeatureDialog("Loyalty Stamps");
+      return;
+    }
+    setLoyaltyStampsSaving(true);
+    try {
+      const existing = await fetchStampSettings(storeId);
+      await upsertStampSettings({
+        store_id: storeId,
+        is_enabled: checked,
+        stamps_required: existing?.stamps_required ?? 10,
+        reward_type: existing?.reward_type ?? "flat",
+        reward_value: existing?.reward_value ?? 100,
+        reward_max_discount: existing?.reward_max_discount ?? null,
+        reward_item_id: existing?.reward_item_id ?? null,
+        reward_label: existing?.reward_label ?? null,
+      });
+      setLoyaltyStampsEnabled(checked);
+      toast({
+        title: checked ? "Loyalty Stamps enabled" : "Loyalty Stamps disabled",
+        description: checked
+          ? "Customers will now earn 1 stamp per paid order."
+          : "Stamp earning is paused. Existing balances are preserved.",
+      });
+    } catch (e: any) {
+      toast({ title: "Failed to update", description: e?.message, variant: "destructive" });
+    } finally {
+      setLoyaltyStampsSaving(false);
+    }
+  };
+
   // Face change states
   const [faceChangeStep, setFaceChangeStep] = useState<"idle" | "verify_old" | "capture_new" | "saving">("idle");
   const [isVerifyingOldFace, setIsVerifyingOldFace] = useState(false);

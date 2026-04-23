@@ -774,7 +774,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
             </div>
           </div>
         </CardHeader>
-        {stampEnabled && (
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -908,7 +907,6 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
             )}
           </Button>
         </CardContent>
-        )}
       </Card>
 
       {/* Loyalty Discounts Section - Only visible when Customer Details is enabled */}

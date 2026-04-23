@@ -37,10 +37,41 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [storeName, setStoreName] = useState<string>("");
+  const [stampsRequired, setStampsRequired] = useState<number>(10);
+  const [rewardLabel, setRewardLabel] = useState<string>("");
 
   useEffect(() => {
     fetchCustomers();
+    fetchStoreMeta();
   }, [storeId]);
+
+  const fetchStoreMeta = async () => {
+    try {
+      const [storeRes, settingsRes] = await Promise.all([
+        supabase.from("stores").select("name").eq("id", storeId).maybeSingle(),
+        supabase
+          .from("stamp_settings")
+          .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount")
+          .eq("store_id", storeId)
+          .maybeSingle(),
+      ]);
+      if (storeRes.data?.name) setStoreName(storeRes.data.name);
+      if (settingsRes.data) {
+        setStampsRequired(Number(settingsRes.data.stamps_required) || 10);
+        const s: any = settingsRes.data;
+        let label = s.reward_label || "";
+        if (!label) {
+          if (s.reward_type === "percentage") label = `${s.reward_value}% off`;
+          else if (s.reward_type === "flat") label = `flat discount`;
+          else if (s.reward_type === "free_item") label = `a free item`;
+        }
+        setRewardLabel(label);
+      }
+    } catch (e) {
+      console.error("Error fetching store meta:", e);
+    }
+  };
 
   const fetchCustomers = async () => {
     setLoading(true);

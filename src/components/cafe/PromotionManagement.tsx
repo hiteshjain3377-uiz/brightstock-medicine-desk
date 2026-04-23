@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCurrency } from "@/hooks/useCurrency";
+import { LoyaltyStampSettingsCard } from "./LoyaltyStampSettingsCard";
 
 interface DiscountMilestone {
   id: string;

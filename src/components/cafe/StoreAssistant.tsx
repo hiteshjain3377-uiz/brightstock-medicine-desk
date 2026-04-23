@@ -490,7 +490,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["csv", "export csv", "download csv", "export transaction", "download transaction"],
-    answer: `**Exporting Transactions to CSV:**\n\n1. Go to **Transactions** tab\n2. Apply any filters (date, status, search)\n3. Click the **"Export CSV"** button at the top\n4. A CSV file downloads with all filtered transactions\n\n**CSV Includes:**\n• Store Name & Email\n• Plan Type & Duration\n• Amount\n• Payment Status\n• UPI Transaction ID\n• Transaction Date\n\n💡 Export monthly for accounting records and tax filing!`
+    answer: `**Exporting Transactions to CSV:**\n\n1. Go to **Transactions** tab\n2. Apply any filters (date, status, search)\n3. Click the **"Export CSV"** button at the top\n4. A CSV file downloads with all filtered transactions\n\n**CSV Includes:**\n• Store Name & Email\n• Plan Type & Duration\n• Amount\n• Payment Status\n• UPI Transaction ID\n• Transaction Date\n\n💡 Export monthly for your records and tax filing!`
   },
   {
     keywords: ["new store registration", "store registration", "registration request", "pending store", "approve store"],
@@ -522,7 +522,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["hello", "hi", "hey", "help", "what can you do", "start", "guide"],
-    answer: `👋 **Welcome to BISIONN ASSISTANT!**\n\nI can help you with:\n\n• 📋 **Menu** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• ⭐ **Stamp Card** – Digital loyalty stamps & rewards\n• 🏷️ **Food Aggregators** – Zomato, Swiggy & online platforms\n• 📱 **QR Menu** – Digital menu setup & customization\n• 🎨 **Hero Banners** – Promotional banners on digital menu\n• 🔒 **Menu Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Kitchen Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 📒 **Accounting** – Day book, P&L & GST returns\n• 💸 **Expenses** – Track business expenses & vendor bills\n• 🏪 **Multi-Store** – Link & switch between stores (access code + password)\n• 🔐 **Change Password & Security** – Admin password & access code\n• 🖨️ **KOT & Receipts** – Print kitchen tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control menu visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n• 🧩 **My Softwares** – Add, remove, configure & switch between linked software products\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
+    answer: `👋 **Welcome to BISIONN ASSISTANT!**\n\nI can help you with:\n\n• 📋 **Menu** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• ⭐ **Stamp Card** – Digital loyalty stamps & rewards\n• 🏷️ **Food Aggregators** – Zomato, Swiggy & online platforms\n• 📱 **QR Menu** – Digital menu setup & customization\n• 🎨 **Hero Banners** – Promotional banners on digital menu\n• 🔒 **Menu Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Kitchen Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 🏪 **Multi-Store** – Link & switch between stores (access code + password)\n• 🔐 **Change Password & Security** – Admin password & access code\n• 🖨️ **KOT & Receipts** – Print kitchen tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control menu visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n• 🧩 **My Softwares** – Add, remove, configure & switch between linked software products\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
   },
   {
     keywords: ["download", "install", "app", "pwa", "desktop app", "mobile app", "windows app", "mac app", "android app", "ios app", "iphone app", "install app", "download app", "add to home", "home screen"],
@@ -750,37 +750,6 @@ const DATA_QUERIES: DataQuery[] = [
         const catItems = items.filter((i) => i.category_id === cat.id);
         result += `• ${cat.name} — ${catItems.length} items\n`;
       }
-
-      return result;
-    },
-  },
-  {
-    keywords: ["today expense", "expense today", "today's expense", "expense summary"],
-    fetch: async (storeId: string, cs: string) => {
-      const today = new Date().toISOString().split("T")[0];
-      const { data: expenses, error } = await supabase
-        .from("expenses")
-        .select("amount, category, description, payment_method")
-        .eq("store_id", storeId)
-        .eq("expense_date", today);
-
-      if (error || !expenses) return "❌ Could not fetch expense data. Please try again.";
-      if (expenses.length === 0) return "📭 **No expenses recorded today.**";
-
-      const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
-      const byCategory: Record<string, number> = {};
-      for (const e of expenses) {
-        byCategory[e.category] = (byCategory[e.category] || 0) + Number(e.amount);
-      }
-
-      let result = `💸 **Today's Expenses**\n\n` +
-        `• Total: **${cs}${total.toLocaleString("en-IN")}**\n` +
-        `• Entries: **${expenses.length}**\n\n` +
-        `**By Category:**\n`;
-
-      Object.entries(byCategory).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
-        result += `• ${cat}: ${cs}${amt.toLocaleString("en-IN")}\n`;
-      });
 
       return result;
     },

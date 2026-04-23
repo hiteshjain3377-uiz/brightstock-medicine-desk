@@ -1995,6 +1995,38 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         </Card>
 
 
+        {/* Stamp Card Reward */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Coins className="w-5 h-5" />
+              Stamp Card Reward
+            </CardTitle>
+            <CardDescription>Reward repeat customers with stamps redeemable for a flat discount, % off, or a free menu item</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Enable Stamp Card Reward</Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the Stamp Card Reward configuration becomes active. Manage stamps required and reward type from the Promotions page.
+                </p>
+              </div>
+              <Switch
+                checked={stampModuleEnabled}
+                disabled={stampModuleSaving}
+                onCheckedChange={handleStampModuleToggle}
+              />
+            </div>
+            {stampModuleEnabled && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Stamp Card Reward is active. Configure stamps required and reward type in the Promotions page.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Customer Billing & WhatsApp */}
         <Card className="md:col-span-2">
           <CardHeader>

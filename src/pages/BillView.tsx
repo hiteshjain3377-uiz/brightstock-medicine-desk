@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import bisionnLogoDark from "@/assets/bisionn-logo.png";
+import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 
 interface BillRecord {
   id: string;
@@ -297,6 +299,24 @@ const BillView = () => {
                   Thank you for your visit! 🌿
                 </div>
                 <div className="text-[11px] text-neutral-500 mt-0.5">We hope to see you again soon</div>
+                <a
+                  href="http://bleuaiofficial.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.25em] uppercase text-neutral-600 hover:text-neutral-900 transition-colors"
+                >
+                  <span>Powered by</span>
+                  <img
+                    src={bisionnLogoDark}
+                    alt="BLEU"
+                    className="h-3 w-auto object-contain block dark:hidden"
+                  />
+                  <img
+                    src={bisionnLogoLight}
+                    alt="BLEU"
+                    className="h-3 w-auto object-contain hidden dark:block"
+                  />
+                </a>
               </div>
             </div>
           </div>

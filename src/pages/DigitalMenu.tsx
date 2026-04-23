@@ -2099,6 +2099,34 @@ const DigitalMenu = () => {
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
+              {stampReward?.earnsRewardThisOrder && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
+                  style={
+                    isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: '#2d6a2d', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: '#4ade80' }
+                    : isCloud ? { color: '#4A9B4A', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: '#4ade80' }
+                    : {}
+                  }
+                >
+                  <span>
+                    🎁 Stamp Reward
+                    {stampReward.rewardType === 'percentage'
+                      ? ` (${stampReward.rewardValue}% OFF)`
+                      : stampReward.rewardType === 'flat'
+                      ? ` (Flat ${cs}${stampReward.rewardValue} OFF)`
+                      : stampReward.rewardItem
+                      ? ` (Free ${cleanName(stampReward.rewardItem.name)})`
+                      : ' (Free Item)'}
+                  </span>
+                  <span>
+                    {stampReward.rewardType === 'free_item'
+                      ? 'FREE'
+                      : `-${cs}${getStampRewardDiscountAmount().toFixed(0)}`}
+                  </span>
+                </div>
+              )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
                 style={
                   isElegant ? { borderTop: '1px solid rgba(212, 175, 55, 0.2)' }

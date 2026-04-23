@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { maskPhoneNumber } from "@/lib/phone-mask";
 
 interface BillRecord {
   id: string;
@@ -23,6 +22,12 @@ interface BillRecord {
   created_at: string;
 }
 
+const Dashed = () => (
+  <div className="text-center overflow-hidden whitespace-nowrap leading-none my-1.5 text-black">
+    {"-".repeat(48)}
+  </div>
+);
+
 const BillView = () => {
   const { storeSlug, orderNumber } = useParams<{ storeSlug: string; orderNumber: string }>();
   const [searchParams] = useSearchParams();
@@ -31,17 +36,14 @@ const BillView = () => {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState("₹");
+  const [storeTagline, setStoreTagline] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchBill = async () => {
       if (!storeSlug || !orderNumber) return;
-
-      // Decode in case the WhatsApp link encoded the slug/order number
       const slugParam = decodeURIComponent(storeSlug);
       const orderParam = decodeURIComponent(orderNumber);
 
-      // 1) If a token is present, look it up directly by id prefix — this is
-      //    the most reliable path and immune to slug/order encoding edge cases.
       let data: any[] | null = null;
       if (token) {
         const { data: byToken } = await supabase
@@ -52,7 +54,6 @@ const BillView = () => {
         if (byToken && byToken.length > 0) data = byToken;
       }
 
-      // 2) Fall back to slug + order_number lookup.
       if (!data) {
         const { data: bySlug } = await supabase
           .from("bill_records")
@@ -87,10 +88,11 @@ const BillView = () => {
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
           .from("stores")
-          .select("currency_symbol")
+          .select("currency_symbol, tagline")
           .eq("id", parsed.store_id)
           .maybeSingle();
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
+        if (storeData?.tagline) setStoreTagline(storeData.tagline);
       }
       setLoading(false);
     };
@@ -100,26 +102,26 @@ const BillView = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f0]">
-        <div className="animate-pulse text-neutral-500 text-sm tracking-wide">Loading invoice…</div>
+      <div className="min-h-screen flex items-center justify-center bg-neutral-100">
+        <div className="animate-pulse text-neutral-500 text-sm">Loading receipt…</div>
       </div>
     );
   }
 
   if (notFound || !bill) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f0]">
+      <div className="min-h-screen flex items-center justify-center bg-neutral-100">
         <div className="text-center space-y-2">
-          <p className="text-lg font-semibold text-neutral-800">Invoice not found</p>
-          <p className="text-sm text-neutral-500">This invoice link may be invalid or expired.</p>
+          <p className="text-lg font-semibold text-neutral-800">Receipt not found</p>
+          <p className="text-sm text-neutral-500">This receipt link may be invalid or expired.</p>
         </div>
       </div>
     );
   }
 
   const date = new Date(bill.created_at);
-  const dateStr = date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
-  const accent = "#e94e3c"; // warm red accent like the reference
+  const dateStr = date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  const timeStr = date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }).toLowerCase();
 
   const subtotalNum = bill.subtotal != null ? Number(bill.subtotal) : null;
   const gstNum = bill.gst_amount != null ? Number(bill.gst_amount) : 0;
@@ -127,157 +129,136 @@ const BillView = () => {
   const discNum = bill.discount_amount != null ? Number(bill.discount_amount) : 0;
 
   return (
-    <div className="min-h-screen bg-[#f0efe9] py-10 px-4 flex justify-center">
-      <div className="w-full max-w-[640px] bg-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.25)] rounded-sm overflow-hidden font-sans">
-        {/* TOP / WHITE SECTION */}
-        <div className="px-10 pt-10 pb-8">
-          {/* Header: logo + INVOICE */}
-          <div className="flex items-start justify-between mb-12">
-            <div className="flex items-center gap-3">
-              {bill.logo_url ? (
-                <img src={bill.logo_url} alt="logo" className="w-10 h-10 object-contain" />
-              ) : (
-                <div
-                  className="w-10 h-10 rounded-sm flex items-center justify-center text-white font-bold text-sm"
-                  style={{ backgroundColor: accent }}
-                >
-                  {bill.store_name.charAt(0)}
-                </div>
-              )}
-              <span className="text-[22px] font-bold tracking-[0.15em] text-neutral-800 uppercase">
-                Invoice
-              </span>
-            </div>
+    <div className="min-h-screen bg-neutral-200 py-8 px-3 flex justify-center">
+      <div
+        className="w-full max-w-[360px] bg-white text-black px-6 py-6 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)]"
+        style={{
+          fontFamily: "'Courier New', ui-monospace, monospace",
+          fontSize: "12px",
+          lineHeight: 1.45,
+        }}
+      >
+        {/* Logo */}
+        {bill.logo_url && (
+          <div className="flex justify-center mb-2">
+            <img src={bill.logo_url} alt="logo" className="w-14 h-14 object-contain" />
           </div>
+        )}
 
-          {/* Client + meta */}
-          <div className="grid grid-cols-2 gap-8 mb-12">
-            <div>
-              <p className="text-[15px] font-bold text-neutral-800 mb-3">{bill.customer_name}</p>
-              <div className="space-y-1.5 text-[11px] text-neutral-500 tracking-wide">
-                <div>
-                  <span className="uppercase">Date Issued: </span>
-                  <span className="font-semibold text-neutral-700">{dateStr}</span>
-                </div>
-                <div>
-                  <span className="uppercase">Invoice No: </span>
-                  <span className="font-semibold text-neutral-700">{bill.order_number}</span>
-                </div>
-                <div>
-                  <span className="uppercase">Phone: </span>
-                  <span className="font-semibold text-neutral-700">+91 {maskPhoneNumber(bill.customer_phone)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="text-right">
-              <p className="text-[11px] uppercase tracking-wide text-neutral-400 mb-2">From</p>
-              <p className="text-[13px] font-semibold text-neutral-800">{bill.store_name}</p>
-              {bill.store_address && (
-                <p className="text-[11px] text-neutral-500 mt-1 leading-relaxed">{bill.store_address}</p>
-              )}
-              {bill.store_phone && (
-                <p className="text-[11px] text-neutral-500 mt-1">{bill.store_phone}</p>
-              )}
-            </div>
+        {/* Store name */}
+        <div className="text-center font-bold text-[16px] tracking-wider uppercase">
+          {bill.store_name}
+        </div>
+        {storeTagline && (
+          <div className="text-center text-[10px] uppercase tracking-wider mt-0.5">
+            {storeTagline}
           </div>
+        )}
+        {bill.store_address && (
+          <div className="text-center text-[10px] mt-1 leading-tight">{bill.store_address}</div>
+        )}
+        {bill.store_phone && (
+          <div className="text-center text-[10px]">Ph: {bill.store_phone}</div>
+        )}
 
-          {/* Items table */}
-          <div>
-            {/* table header */}
-            <div className="grid grid-cols-12 text-[10px] uppercase tracking-[0.18em] text-neutral-400 pb-3 border-b border-neutral-200">
-              <div className="col-span-6">Description</div>
-              <div className="col-span-2 text-right">Rate</div>
-              <div className="col-span-2 text-right">Qty</div>
-              <div className="col-span-2 text-right">Subtotal</div>
-            </div>
+        <Dashed />
 
-            {/* rows */}
-            <div className="divide-y divide-neutral-100">
-              {bill.items?.map((item, idx) => {
-                const rate = item.quantity > 0 ? item.totalPrice / item.quantity : item.totalPrice;
-                return (
-                  <div key={idx} className="grid grid-cols-12 py-4 text-[13px] items-center">
-                    <div className="col-span-6 text-neutral-800 font-medium">
-                      {item.name}
-                      {item.variant && (
-                        <span className="text-neutral-400 font-normal"> ({item.variant})</span>
-                      )}
-                    </div>
-                    <div className="col-span-2 text-right text-neutral-600">
-                      {currencySymbol}{rate.toFixed(2)}
-                    </div>
-                    <div className="col-span-2 text-right text-neutral-600">{item.quantity}</div>
-                    <div className="col-span-2 text-right font-semibold" style={{ color: accent }}>
-                      {currencySymbol}{item.totalPrice.toFixed(2)}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* sub-totals lines */}
-            <div className="mt-6 space-y-1.5 text-[12px] text-neutral-600 max-w-[240px] ml-auto">
-              {subtotalNum !== null && (
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span>{currencySymbol}{subtotalNum.toFixed(2)}</span>
-                </div>
-              )}
-              {gstNum > 0 && (
-                <div className="flex justify-between">
-                  <span>Tax / GST</span>
-                  <span>{currencySymbol}{gstNum.toFixed(2)}</span>
-                </div>
-              )}
-              {packNum > 0 && (
-                <div className="flex justify-between">
-                  <span>Packing</span>
-                  <span>{currencySymbol}{packNum.toFixed(2)}</span>
-                </div>
-              )}
-              {discNum > 0 && (
-                <div className="flex justify-between" style={{ color: accent }}>
-                  <span>Discount</span>
-                  <span>-{currencySymbol}{discNum.toFixed(2)}</span>
-                </div>
-              )}
-            </div>
+        {/* Bill meta */}
+        <div className="space-y-0.5">
+          <div className="flex">
+            <span className="w-20 shrink-0">Bill#:</span>
+            <span className="font-semibold">{bill.order_number}</span>
+          </div>
+          <div className="flex">
+            <span className="w-20 shrink-0">Date:</span>
+            <span>{dateStr} {timeStr}</span>
+          </div>
+          <div className="flex">
+            <span className="w-20 shrink-0">Type:</span>
+            <span className="uppercase">DINE IN</span>
+          </div>
+          <div className="flex">
+            <span className="w-20 shrink-0">Customer:</span>
+            <span>{bill.customer_name}</span>
           </div>
         </div>
 
-        {/* BOTTOM / GREY SECTION */}
-        <div className="bg-[#e9e8e2] px-10 py-8">
-          <div className="grid grid-cols-3 gap-6 pb-6 border-b border-neutral-300/70">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Bill To</p>
-              <p className="text-[12px] text-neutral-700 font-medium">{bill.customer_name}</p>
-              <p className="text-[11px] text-neutral-500">+91 {maskPhoneNumber(bill.customer_phone)}</p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Payment</p>
-              <p className="text-[16px] font-semibold text-neutral-800">
-                {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 mb-2">Total Due</p>
-              <p className="text-[22px] font-bold" style={{ color: accent }}>
-                {currencySymbol}{Number(bill.order_total).toFixed(2)}
-              </p>
-            </div>
-          </div>
+        <Dashed />
 
-          <div className="flex items-center justify-between pt-5 text-[11px] text-neutral-500">
-            <div className="flex items-center gap-2">
-              <span style={{ color: accent }}>♥</span>
-              <span className="font-medium text-neutral-700">Thank you!</span>
+        {/* Items header */}
+        <div className="grid grid-cols-[1fr_36px_70px] font-bold uppercase text-[11px]">
+          <span>Item</span>
+          <span className="text-center">Qty</span>
+          <span className="text-right">Amt</span>
+        </div>
+
+        <Dashed />
+
+        {/* Items */}
+        <div className="space-y-1">
+          {bill.items?.map((item, idx) => (
+            <div key={idx} className="grid grid-cols-[1fr_36px_70px]">
+              <span className="pr-1">
+                {item.name}
+                {item.variant && <span className="text-neutral-600"> ({item.variant})</span>}
+              </span>
+              <span className="text-center">{item.quantity}</span>
+              <span className="text-right">{currencySymbol}{Number(item.totalPrice).toFixed(0)}</span>
             </div>
-            <div className="text-right">
-              <p className="text-neutral-600 font-medium">{bill.store_name}</p>
-              <p className="text-neutral-400 text-[10px] tracking-wider">Powered by MENUfy</p>
+          ))}
+        </div>
+
+        <Dashed />
+
+        {/* Totals */}
+        <div className="space-y-0.5">
+          {subtotalNum !== null && (
+            <div className="flex justify-between">
+              <span>Subtotal:</span>
+              <span>{currencySymbol}{subtotalNum.toFixed(2)}</span>
             </div>
+          )}
+          {gstNum > 0 && (
+            <div className="flex justify-between">
+              <span>GST:</span>
+              <span>{currencySymbol}{gstNum.toFixed(2)}</span>
+            </div>
+          )}
+          {packNum > 0 && (
+            <div className="flex justify-between">
+              <span>Packing:</span>
+              <span>{currencySymbol}{packNum.toFixed(2)}</span>
+            </div>
+          )}
+          {discNum > 0 && (
+            <div className="flex justify-between">
+              <span>Discount:</span>
+              <span>-{currencySymbol}{discNum.toFixed(2)}</span>
+            </div>
+          )}
+          <div className="flex justify-between font-bold text-[14px] pt-0.5">
+            <span>TOTAL:</span>
+            <span>{currencySymbol}{Number(bill.order_total).toFixed(2)}</span>
           </div>
+        </div>
+
+        <Dashed />
+
+        {/* Payment */}
+        <div className="text-center font-semibold">
+          Paid by: {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
+        </div>
+
+        <Dashed />
+
+        {/* Footer */}
+        <div className="text-center mt-2 space-y-0.5">
+          <div className="font-semibold">Thank you for your visit!</div>
+          <div className="italic text-[11px]">Please come again</div>
+        </div>
+
+        <div className="text-center text-[9px] text-neutral-500 mt-3 tracking-wider">
+          Powered by MENUfy
         </div>
       </div>
     </div>

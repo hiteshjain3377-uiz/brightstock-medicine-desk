@@ -204,6 +204,20 @@ const DigitalMenu = () => {
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
   const [checkingLoyalty, setCheckingLoyalty] = useState(false);
 
+  // Stamp reward auto-apply state
+  interface StampRewardInfo {
+    stampsRequired: number;
+    rewardType: "flat" | "percentage" | "free_item";
+    rewardValue: number;
+    rewardMaxDiscount: number | null;
+    rewardLabel: string;
+    rewardItemId: string | null;
+    rewardItem: MenuItem | null; // resolved free item
+    currentStamps: number; // before this order
+    earnsRewardThisOrder: boolean; // current.stamps + 1 >= required
+  }
+  const [stampReward, setStampReward] = useState<StampRewardInfo | null>(null);
+
   const cs = store?.currency_symbol || "₹";
 
   useEffect(() => {

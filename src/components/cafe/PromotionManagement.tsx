@@ -98,8 +98,44 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   }, [storeId]);
 
   const fetchData = async () => {
-    await Promise.all([fetchMilestones(), fetchPromoCodes(), fetchLoyaltyDiscounts(), fetchStoreSettings()]);
+    await Promise.all([
+      fetchMilestones(),
+      fetchPromoCodes(),
+      fetchLoyaltyDiscounts(),
+      fetchStoreSettings(),
+      fetchStampSettings(),
+      fetchMenuItemsForReward(),
+    ]);
     setLoading(false);
+  };
+
+  const fetchStampSettings = async () => {
+    const { data } = await supabase
+      .from("stamp_settings")
+      .select("*")
+      .eq("store_id", storeId)
+      .maybeSingle();
+
+    if (data) {
+      setStampSettingsId(data.id);
+      setStampEnabled(!!data.is_enabled);
+      setStampsRequired(String(data.stamps_required ?? 10));
+      setRewardType((data.reward_type as RewardType) || "flat");
+      setRewardValue(data.reward_value != null ? String(data.reward_value) : "");
+      setRewardMaxDiscount(data.reward_max_discount != null ? String(data.reward_max_discount) : "");
+      setRewardItemId(data.reward_item_id || "");
+      setRewardLabel(data.reward_label || "");
+    }
+  };
+
+  const fetchMenuItemsForReward = async () => {
+    const { data } = await supabase
+      .from("menu_items")
+      .select("id, name")
+      .eq("store_id", storeId)
+      .eq("is_available", true)
+      .order("name", { ascending: true });
+    setMenuItemsForReward(data || []);
   };
 
   const fetchStoreSettings = async () => {

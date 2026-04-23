@@ -205,12 +205,88 @@ const StampCardAnimation = ({
     run();
   }, [storeId, customerPhone, customerName]);
 
-  // Realtime: keep the stamp card in sync if the row changes elsewhere
+  // Realtime + polling fallback: keep the stamp card in sync if the row changes elsewhere
+  const channelRef = useRef<RealtimeChannel | null>(null);
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const realtimeConnectedRef = useRef(false);
+
   useEffect(() => {
     if (!storeId || !customerPhone) return;
 
+    let cancelled = false;
+
+    const syncFromDb = async () => {
+      if (cancelled) return;
+      const [{ data: settings }, { data: latest }] = await Promise.all([
+        supabase
+          .from("stamp_settings")
+          .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
+          .eq("store_id", storeId)
+          .maybeSingle(),
+        supabase
+          .from("customer_stamps")
+          .select("stamps")
+          .eq("store_id", storeId)
+          .eq("customer_phone", customerPhone)
+          .maybeSingle(),
+      ]);
+
+      if (cancelled || !settings || !settings.is_enabled) return;
+
+      const stampsRequired = settings.stamps_required ?? 10;
+      const liveStamps = latest?.stamps ?? 0;
+      const rewardLabel =
+        settings.reward_label ||
+        (settings.reward_type === "percentage"
+          ? `${settings.reward_value}% OFF`
+          : settings.reward_type === "flat"
+          ? `Flat ${settings.reward_value} OFF`
+          : "Free Reward");
+
+      setState((prev) => {
+        // Skip update if nothing changed to avoid re-renders / animation loops
+        if (
+          prev &&
+          prev.newStamps === liveStamps &&
+          prev.stampsRequired === stampsRequired &&
+          prev.rewardLabel === rewardLabel
+        ) {
+          return prev;
+        }
+        return {
+          stampsRequired,
+          previousStamps: prev?.newStamps ?? liveStamps,
+          newStamps: liveStamps,
+          rewardLabel,
+          rewardEarned: liveStamps === 0 && (prev?.newStamps ?? 0) >= stampsRequired,
+        };
+      });
+      setAnimatedCount(liveStamps);
+    };
+
+    const startPolling = () => {
+      if (pollingRef.current) return;
+      pollingRef.current = setInterval(() => {
+        if (!realtimeConnectedRef.current) syncFromDb();
+      }, 5000);
+    };
+
+    const stopPolling = () => {
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
+        pollingRef.current = null;
+      }
+    };
+
+    // Cleanup any prior subscription before creating a new one (prevents double-subscribe)
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current);
+      channelRef.current = null;
+    }
+    realtimeConnectedRef.current = false;
+
     const channel = supabase
-      .channel(`stamp-card-${storeId}-${customerPhone}`)
+      .channel(`stamp-card-${storeId}-${customerPhone}-${Date.now()}`)
       .on(
         "postgres_changes",
         {
@@ -221,48 +297,41 @@ const StampCardAnimation = ({
         },
         async (payload) => {
           const row: any = payload.new ?? payload.old;
-          if (!row || row.customer_phone !== customerPhone) return;
-
-          const [{ data: settings }, { data: latest }] = await Promise.all([
-            supabase
-              .from("stamp_settings")
-              .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
-              .eq("store_id", storeId)
-              .maybeSingle(),
-            supabase
-              .from("customer_stamps")
-              .select("stamps")
-              .eq("store_id", storeId)
-              .eq("customer_phone", customerPhone)
-              .maybeSingle(),
-          ]);
-
-          if (!settings || !settings.is_enabled) return;
-
-          const stampsRequired = settings.stamps_required ?? 10;
-          const liveStamps = latest?.stamps ?? 0;
-          const rewardLabel =
-            settings.reward_label ||
-            (settings.reward_type === "percentage"
-              ? `${settings.reward_value}% OFF`
-              : settings.reward_type === "flat"
-              ? `Flat ${settings.reward_value} OFF`
-              : "Free Reward");
-
-          setState((prev) => ({
-            stampsRequired,
-            previousStamps: prev?.newStamps ?? liveStamps,
-            newStamps: liveStamps,
-            rewardLabel,
-            rewardEarned: liveStamps === 0 && (prev?.newStamps ?? 0) >= stampsRequired,
-          }));
-          setAnimatedCount(liveStamps);
+          // Scope: only react to this customer for the current store
+          if (!row || row.store_id !== storeId || row.customer_phone !== customerPhone) return;
+          await syncFromDb();
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          realtimeConnectedRef.current = true;
+          stopPolling();
+        } else if (
+          status === "CHANNEL_ERROR" ||
+          status === "TIMED_OUT" ||
+          status === "CLOSED"
+        ) {
+          realtimeConnectedRef.current = false;
+          startPolling();
+        }
+      });
+
+    channelRef.current = channel;
+
+    // Safety net: if realtime never connects within 4s, start polling anyway
+    const fallbackTimer = setTimeout(() => {
+      if (!realtimeConnectedRef.current) startPolling();
+    }, 4000);
 
     return () => {
-      supabase.removeChannel(channel);
+      cancelled = true;
+      clearTimeout(fallbackTimer);
+      stopPolling();
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current);
+        channelRef.current = null;
+      }
+      realtimeConnectedRef.current = false;
     };
   }, [storeId, customerPhone]);
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 
@@ -25,6 +25,8 @@ interface BillRecord {
 
 const BillView = () => {
   const { storeSlug, orderNumber } = useParams<{ storeSlug: string; orderNumber: string }>();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("t") || "";
   const [bill, setBill] = useState<BillRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -34,19 +36,38 @@ const BillView = () => {
     const fetchBill = async () => {
       if (!storeSlug || !orderNumber) return;
 
+      // Decode in case the WhatsApp link encoded the slug/order number
+      const slugParam = decodeURIComponent(storeSlug);
+      const orderParam = decodeURIComponent(orderNumber);
+
+      // Fetch matching records (slug + order_number is typically unique, but we
+      // fetch a small set so a short token can disambiguate if present).
       const { data, error } = await supabase
         .from("bill_records")
         .select("*")
-        .eq("store_slug", storeSlug)
-        .eq("order_number", orderNumber)
-        .maybeSingle();
+        .eq("store_slug", slugParam)
+        .eq("order_number", orderParam)
+        .order("created_at", { ascending: false })
+        .limit(5);
 
-      if (error || !data) {
+      let match: BillRecord | null = null;
+      if (!error && data && data.length > 0) {
+        if (token) {
+          const norm = token.toLowerCase();
+          match =
+            (data.find((d: any) => String(d.id).replace(/-/g, "").slice(0, 8).toLowerCase() === norm) as BillRecord | undefined) ||
+            (data[0] as BillRecord);
+        } else {
+          match = data[0] as BillRecord;
+        }
+      }
+
+      if (!match) {
         setNotFound(true);
       } else {
         const parsed = {
-          ...data,
-          items: Array.isArray(data.items) ? (data.items as BillRecord["items"]) : null,
+          ...match,
+          items: Array.isArray((match as any).items) ? ((match as any).items as BillRecord["items"]) : null,
         };
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
@@ -60,7 +81,7 @@ const BillView = () => {
     };
 
     fetchBill();
-  }, [storeSlug, orderNumber]);
+  }, [storeSlug, orderNumber, token]);
 
   if (loading) {
     return (

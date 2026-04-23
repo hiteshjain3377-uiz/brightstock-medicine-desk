@@ -1991,8 +1991,38 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
+        {/* Loyalty Stamps Module */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5" />
+              Loyalty Stamps
+            </CardTitle>
+            <CardDescription>Reward repeat customers — every paid order automatically earns a stamp</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Enable Loyalty Stamps</Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, customers earn 1 stamp per paid order at the POS. Once their card is full, they can redeem it for a discount or free item. Configure rewards in the Loyalty Stamps tab.
+                </p>
+              </div>
+              <Switch
+                checked={loyaltyStampsEnabled}
+                disabled={loyaltyStampsSaving}
+                onCheckedChange={handleToggleLoyaltyStamps}
+              />
+            </div>
+            {loyaltyStampsEnabled && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Loyalty Stamps is active. Open the Loyalty Stamps tab to set the reward and view customer cards.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        {/* Customer Billing & WhatsApp */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

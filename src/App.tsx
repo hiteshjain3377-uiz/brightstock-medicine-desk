@@ -13,6 +13,7 @@ import SubscriptionCheckout from "./pages/SubscriptionCheckout";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import CreateStore from "./pages/CreateStore";
 import LoyaltyBenefits from "./pages/LoyaltyBenefits";
+import LoyaltyCard from "./pages/LoyaltyCard";
 import EmployeeCashCounter from "./pages/EmployeeCashCounter";
 import SharedMenuManagement from "./pages/SharedMenuManagement";
 import SharedInventoryManagement from "./pages/SharedInventoryManagement";

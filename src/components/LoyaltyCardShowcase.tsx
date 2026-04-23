@@ -68,17 +68,17 @@ const LoyaltyCardShowcase = () => {
               className="relative aspect-[5/3] w-full bg-destructive/5 rounded-xl shadow-[0_1px_3px_hsl(var(--foreground)/0.05),0_20px_40px_hsl(var(--foreground)/0.08)] overflow-hidden border border-destructive/10 p-6 md:p-12 flex flex-col"
             >
               {/* Header */}
-              <div className="flex justify-between items-start mb-6 md:mb-10">
+              <div className="flex justify-between items-start mb-6 sm:mb-10">
                 <div className="space-y-2">
                   <img
                     src={menufyLogo}
                     alt="MENUfy logo"
-                    className="h-8 md:h-12 w-auto object-contain"
+                    className="h-8 sm:h-12 w-auto object-contain"
                   />
                   <div className="h-[3px] w-6 bg-destructive" />
                 </div>
                 <div className="text-right pt-2">
-                  <span className="font-[900] text-[10px] md:text-[14px] uppercase tracking-[0.3em] text-foreground">
+                  <span className="font-[900] text-[10px] sm:text-[14px] uppercase tracking-[0.3em] text-foreground">
                     Loyalty Card
                   </span>
                 </div>

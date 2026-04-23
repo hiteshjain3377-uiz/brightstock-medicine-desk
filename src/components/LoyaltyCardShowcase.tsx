@@ -86,11 +86,11 @@ const LoyaltyCardShowcase = () => {
 
               {/* Stamps Grid */}
               <div className="flex-1 flex items-center justify-center">
-                <div className="grid grid-cols-5 gap-4 md:gap-8">
+                <div className="grid grid-cols-5 gap-4 sm:gap-8">
                   {stamps.map((isStamped, i) => (
                     <div key={i} className="relative">
                       <div
-                        className={`w-8 h-8 md:w-16 md:h-16 rounded-full border-[1.5px] transition-all duration-300 flex items-center justify-center
+                        className={`w-8 h-8 sm:w-16 sm:h-16 rounded-full border-[1.5px] transition-all duration-300 flex items-center justify-center
                           ${
                             isStamped
                               ? "bg-destructive border-destructive"
@@ -120,7 +120,7 @@ const LoyaltyCardShowcase = () => {
                         )}
                       </div>
 
-                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[6px] md:text-[8px] font-bold text-foreground/20 uppercase tracking-widest">
+                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[6px] sm:text-[8px] font-bold text-foreground/20 uppercase tracking-widest">
                         {String(i + 1).padStart(2, "0")}
                       </div>
                     </div>

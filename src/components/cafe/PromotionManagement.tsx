@@ -70,6 +70,19 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [newLoyaltyDiscount, setNewLoyaltyDiscount] = useState("");
   const [savingLoyalty, setSavingLoyalty] = useState(false);
 
+  // Stamp Card Reward state
+  type RewardType = "flat" | "percentage" | "free_item";
+  const [stampSettingsId, setStampSettingsId] = useState<string | null>(null);
+  const [stampEnabled, setStampEnabled] = useState(false);
+  const [stampsRequired, setStampsRequired] = useState("10");
+  const [rewardType, setRewardType] = useState<RewardType>("flat");
+  const [rewardValue, setRewardValue] = useState("");
+  const [rewardMaxDiscount, setRewardMaxDiscount] = useState("");
+  const [rewardItemId, setRewardItemId] = useState<string>("");
+  const [rewardLabel, setRewardLabel] = useState("");
+  const [menuItemsForReward, setMenuItemsForReward] = useState<{ id: string; name: string }[]>([]);
+  const [savingStamp, setSavingStamp] = useState(false);
+
   // New promo code form state
   const [newCode, setNewCode] = useState("");
   const [newCodeDescription, setNewCodeDescription] = useState("");

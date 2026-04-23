@@ -171,8 +171,12 @@ const BillView = () => {
             <div className="px-6 pt-6 pb-5 text-center text-white" style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}>
               {bill.logo_url && (
                 <div className="flex justify-center mb-3">
-                  <div className="w-16 h-16 rounded-full bg-white p-1.5 shadow-lg">
-                    <img src={bill.logo_url} alt="logo" className="w-full h-full object-contain rounded-full" />
+                  <div className="w-20 h-20 rounded-full bg-white shadow-lg flex items-center justify-center overflow-hidden">
+                    <img
+                      src={bill.logo_url}
+                      alt="logo"
+                      className="max-w-[85%] max-h-[85%] object-contain"
+                    />
                   </div>
                 </div>
               )}

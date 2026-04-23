@@ -103,6 +103,7 @@ interface CartItem extends MenuItem {
   selectedModifiers: SelectedModifier[];
   specialInstructions: string;
   cartItemId: string;
+  isStampReward?: boolean;
 }
 
 interface Store {
@@ -219,6 +220,41 @@ const DigitalMenu = () => {
   const [stampReward, setStampReward] = useState<StampRewardInfo | null>(null);
 
   const cs = store?.currency_symbol || "₹";
+
+  // Auto-add the FREE reward item to the cart on the qualifying order, and remove it
+  // automatically if the customer becomes ineligible (cleared phone, less than required, etc.)
+  useEffect(() => {
+    const shouldHaveFreeItem =
+      !!stampReward &&
+      stampReward.earnsRewardThisOrder &&
+      stampReward.rewardType === "free_item" &&
+      !!stampReward.rewardItem;
+
+    setCart((prev) => {
+      const hasReward = prev.some((c) => c.isStampReward);
+
+      if (shouldHaveFreeItem && !hasReward) {
+        const item = stampReward!.rewardItem!;
+        const cartItemId = `stamp-reward-${item.id}`;
+        const rewardCartItem: CartItem = {
+          ...item,
+          quantity: 1,
+          selectedModifiers: [],
+          specialInstructions: "🎁 Stamp reward (FREE)",
+          cartItemId,
+          isStampReward: true,
+        };
+        toast.success(`🎁 Free ${cleanName(item.name)} added to your cart!`);
+        return [...prev, rewardCartItem];
+      }
+
+      if (!shouldHaveFreeItem && hasReward) {
+        return prev.filter((c) => !c.isStampReward);
+      }
+
+      return prev;
+    });
+  }, [stampReward]);
 
   useEffect(() => {
     if (slug) {
@@ -412,7 +448,9 @@ const DigitalMenu = () => {
 
       const currentStamps = existing?.stamps ?? 0;
       const stampsRequired = settings.stamps_required ?? 10;
-      const earnsRewardThisOrder = currentStamps + 1 >= stampsRequired;
+      // Reward triggers ONLY on the exact required order (e.g., the 10th order on a 10-stamp card).
+      // Not on the 9th, and not after redemption (when stamps reset to 0 and start over).
+      const earnsRewardThisOrder = currentStamps + 1 === stampsRequired;
       const rewardType = (settings.reward_type as "flat" | "percentage" | "free_item") || "flat";
       const rewardValue = Number(settings.reward_value || 0);
 
@@ -436,7 +474,7 @@ const DigitalMenu = () => {
           : rewardType === "flat"
           ? `Flat ${cs}${rewardValue} OFF`
           : rewardItem
-          ? `Free ${rewardItem.name}`
+          ? `Free ${cleanName(rewardItem.name)}`
           : "Free Reward");
 
       setStampReward({
@@ -526,7 +564,12 @@ const DigitalMenu = () => {
 
   const updateQuantity = (cartItemId: string, delta: number) => {
     const item = cart.find(i => i.cartItemId === cartItemId);
-    if (item && item.quantity + delta <= 0) {
+    if (!item) return;
+    if (item.isStampReward) {
+      toast.info("🎁 Stamp reward item is fixed and free");
+      return;
+    }
+    if (item.quantity + delta <= 0) {
       setItemToDelete(item);
       return;
     }
@@ -545,6 +588,7 @@ const DigitalMenu = () => {
   };
 
   const getItemTotal = (item: CartItem) => {
+    if (item.isStampReward) return 0;
     const modifiersTotal = item.selectedModifiers.reduce((sum, m) => sum + m.price, 0);
     return (item.price + modifiersTotal) * item.quantity;
   };
@@ -709,7 +753,8 @@ const DigitalMenu = () => {
       toast.error("Please select your table");
       return;
     }
-    if (cart.length === 0) {
+    const paidItems = cart.filter((c) => !c.isStampReward);
+    if (paidItems.length === 0) {
       toast.error("Your cart is empty");
       return;
     }
@@ -773,11 +818,13 @@ const DigitalMenu = () => {
       const orderItems = cart.map((item) => ({
         order_id: order.id,
         menu_item_id: item.id,
-        item_name: cleanName(item.name),
+        item_name: item.isStampReward
+          ? `🎁 ${cleanName(item.name)} (Stamp Reward)`
+          : cleanName(item.name),
         quantity: item.quantity,
-        unit_price: item.price,
+        unit_price: item.isStampReward ? 0 : item.price,
         total_price: getItemTotal(item),
-        modifiers: item.selectedModifiers.length > 0 
+        modifiers: item.selectedModifiers.length > 0
           ? item.selectedModifiers.map(m => ({ name: m.name, price: m.price }))
           : null,
         special_instructions: item.specialInstructions || null
@@ -1605,7 +1652,7 @@ const DigitalMenu = () => {
                     <span className="text-xs font-semibold w-14 text-right"
                       style={isComic ? { fontFamily: "'Bangers', cursive", color: '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#8B7332' } : isCoffee ? { color: '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                     >
-                      {cs}{getItemTotal(item)}
+                      {item.isStampReward ? '🎁 FREE' : `${cs}${getItemTotal(item)}`}
                     </span>
                   </div>
                 </div>
@@ -2050,6 +2097,34 @@ const DigitalMenu = () => {
                 >
                   <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
+                </div>
+              )}
+              {stampReward?.earnsRewardThisOrder && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
+                  style={
+                    isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: '#2d6a2d', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: '#4ade80' }
+                    : isCloud ? { color: '#4A9B4A', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: '#4ade80' }
+                    : {}
+                  }
+                >
+                  <span>
+                    🎁 Stamp Reward
+                    {stampReward.rewardType === 'percentage'
+                      ? ` (${stampReward.rewardValue}% OFF)`
+                      : stampReward.rewardType === 'flat'
+                      ? ` (Flat ${cs}${stampReward.rewardValue} OFF)`
+                      : stampReward.rewardItem
+                      ? ` (Free ${cleanName(stampReward.rewardItem.name)})`
+                      : ' (Free Item)'}
+                  </span>
+                  <span>
+                    {stampReward.rewardType === 'free_item'
+                      ? 'FREE'
+                      : `-${cs}${getStampRewardDiscountAmount().toFixed(0)}`}
+                  </span>
                 </div>
               )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}

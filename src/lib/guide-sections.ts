@@ -590,43 +590,6 @@ export const guideSections: GuideSection[] = [
     ]
   },
   {
-    id: "expenses",
-    title: "Expense Management",
-    icon: Wallet,
-    description: "Track all business expenses and vendor bills.",
-    subGuides: [
-      {
-        tab: "Add Expense",
-        steps: [
-          "Enable 'Accounting' in Settings first.",
-          "Go to the Expenses tab from the sidebar.",
-          "Click 'Add Expense' button.",
-          "Select a category: Rent, Utilities, Supplies, Salary, Maintenance, etc.",
-          "Enter description and amount.",
-          "Select the expense date and payment method.",
-          "If you have a GST bill, toggle 'Has GST Bill' and enter the GST rate.",
-          "Optionally enter vendor name and upload receipt image.",
-          "Click 'Save' to record the expense."
-        ]
-      },
-      {
-        tab: "View & Filter",
-        steps: [
-          "View all expenses in a searchable, sortable list.",
-          "Filter by category, date range, or payment method.",
-          "See monthly expense totals at the top.",
-          "Click on any expense to view details or edit.",
-          "Delete expenses that were entered by mistake."
-        ]
-      }
-    ],
-    tips: [
-      "Record expenses the same day they occur for accuracy.",
-      "Always upload receipt photos as proof for tax purposes.",
-      "Categorize properly — it directly affects your P&L report."
-    ]
-  },
-  {
     id: "promotions",
     title: "Promotions & Offers",
     icon: Gift,

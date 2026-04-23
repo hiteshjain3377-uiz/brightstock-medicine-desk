@@ -753,7 +753,8 @@ const DigitalMenu = () => {
       toast.error("Please select your table");
       return;
     }
-    if (cart.length === 0) {
+    const paidItems = cart.filter((c) => !c.isStampReward);
+    if (paidItems.length === 0) {
       toast.error("Your cart is empty");
       return;
     }
@@ -817,11 +818,13 @@ const DigitalMenu = () => {
       const orderItems = cart.map((item) => ({
         order_id: order.id,
         menu_item_id: item.id,
-        item_name: cleanName(item.name),
+        item_name: item.isStampReward
+          ? `🎁 ${cleanName(item.name)} (Stamp Reward)`
+          : cleanName(item.name),
         quantity: item.quantity,
-        unit_price: item.price,
+        unit_price: item.isStampReward ? 0 : item.price,
         total_price: getItemTotal(item),
-        modifiers: item.selectedModifiers.length > 0 
+        modifiers: item.selectedModifiers.length > 0
           ? item.selectedModifiers.map(m => ({ name: m.name, price: m.price }))
           : null,
         special_instructions: item.specialInstructions || null

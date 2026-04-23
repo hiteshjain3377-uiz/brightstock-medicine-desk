@@ -379,15 +379,15 @@ const LoyaltyCard = () => {
               href="http://bleuaiofficial.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 text-[10px] font-semibold tracking-[0.25em] uppercase opacity-70 hover:opacity-100 transition-opacity"
+              className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity"
               style={{ color: p.fgMuted }}
             >
-              <span>Powered by</span>
               <img
                 src={isColorDark(p.bg) ? bisionnLogoLight : bisionnLogoDark}
-                alt="BLEU"
-                className="h-3.5 w-auto object-contain"
+                alt="BISIONN"
+                className="h-5 w-auto object-contain"
               />
+              <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
             </a>
           </div>
         </div>

@@ -1228,9 +1228,18 @@ const DATA_QUERIES: DataQuery[] = [
   },
 ];
 
+// Normalize query: lowercase, strip punctuation, collapse whitespace
+// This makes "Multi-Store Management" match keyword "multi store"
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[-_/&,.!?'"():;]+/g, " ") // strip common punctuation incl. hyphens
+    .replace(/\s+/g, " ")
+    .trim();
+
 // Determine if query is a data query or a knowledge query
 async function findAnswer(query: string, storeId: string, cs: string = "₹"): Promise<string> {
-  const q = query.toLowerCase().trim();
+  const q = normalize(query);
 
   // If the query is a "how to" / guidance question, check knowledge base FIRST
   const isGuidanceIntent = /^(how|what is|explain|guide|help me|tell me how|steps to|way to|can i|how do i|how to)/.test(q);
@@ -1241,7 +1250,8 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     for (let i = 0; i < KNOWLEDGE_BASE.length; i++) {
       let score = 0;
       for (const kw of KNOWLEDGE_BASE[i].keywords) {
-        if (q.includes(kw.toLowerCase())) score += kw.split(" ").length;
+        const nk = normalize(kw);
+        if (q.includes(nk)) score += nk.split(" ").length;
       }
       if (score > bestScore) { bestScore = score; bestIdx = i; }
     }
@@ -1254,7 +1264,8 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     for (let i = 0; i < DATA_QUERIES.length; i++) {
       let score = 0;
       for (const kw of DATA_QUERIES[i].keywords) {
-        if (q.includes(kw.toLowerCase())) score += kw.split(" ").length + 1;
+        const nk = normalize(kw);
+        if (q.includes(nk)) score += nk.split(" ").length + 1;
       }
       if (score > bestDataScore) { bestDataScore = score; bestDataIdx = i; }
     }

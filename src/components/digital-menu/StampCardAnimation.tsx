@@ -132,7 +132,6 @@ const StampCardAnimation = ({
         return;
       }
       try {
-        // Fetch stamp settings
         const { data: settings } = await supabase
           .from("stamp_settings")
           .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
@@ -153,7 +152,6 @@ const StampCardAnimation = ({
             ? `Flat ${settings.reward_value} OFF`
             : "Free Reward");
 
-        // Fetch existing stamps row
         const { data: existing } = await supabase
           .from("customer_stamps")
           .select("id, stamps, total_earned")
@@ -169,12 +167,11 @@ const StampCardAnimation = ({
           rewardEarned = true;
         }
 
-        // Persist new stamp (cap visually at stampsRequired for display; store actual)
         if (existing?.id) {
           await supabase
             .from("customer_stamps")
             .update({
-              stamps: rewardEarned ? 0 : next, // reset on reward earned
+              stamps: rewardEarned ? 0 : next,
               customer_name: customerName || null,
               total_earned: (existing.total_earned ?? 0) + 1,
               last_stamp_at: new Date().toISOString(),
@@ -194,7 +191,7 @@ const StampCardAnimation = ({
         setState({
           stampsRequired,
           previousStamps: previous,
-          newStamps: next, // for animation, show landing of `next`-th stamp
+          newStamps: next,
           rewardLabel,
           rewardEarned,
         });
@@ -206,6 +203,67 @@ const StampCardAnimation = ({
     };
     run();
   }, [storeId, customerPhone, customerName]);
+
+  // Realtime: keep the stamp card in sync if the row changes elsewhere
+  useEffect(() => {
+    if (!storeId || !customerPhone) return;
+
+    const channel = supabase
+      .channel(`stamp-card-${storeId}-${customerPhone}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "customer_stamps",
+          filter: `store_id=eq.${storeId}`,
+        },
+        async (payload) => {
+          const row: any = payload.new ?? payload.old;
+          if (!row || row.customer_phone !== customerPhone) return;
+
+          const [{ data: settings }, { data: latest }] = await Promise.all([
+            supabase
+              .from("stamp_settings")
+              .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
+              .eq("store_id", storeId)
+              .maybeSingle(),
+            supabase
+              .from("customer_stamps")
+              .select("stamps")
+              .eq("store_id", storeId)
+              .eq("customer_phone", customerPhone)
+              .maybeSingle(),
+          ]);
+
+          if (!settings || !settings.is_enabled) return;
+
+          const stampsRequired = settings.stamps_required ?? 10;
+          const liveStamps = latest?.stamps ?? 0;
+          const rewardLabel =
+            settings.reward_label ||
+            (settings.reward_type === "percentage"
+              ? `${settings.reward_value}% OFF`
+              : settings.reward_type === "flat"
+              ? `Flat ${settings.reward_value} OFF`
+              : "Free Reward");
+
+          setState((prev) => ({
+            stampsRequired,
+            previousStamps: prev?.newStamps ?? liveStamps,
+            newStamps: liveStamps,
+            rewardLabel,
+            rewardEarned: liveStamps === 0 && (prev?.newStamps ?? 0) >= stampsRequired,
+          }));
+          setAnimatedCount(liveStamps);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId, customerPhone]);
 
   // Animate: show previous stamps first, then drop the new one in
   useEffect(() => {

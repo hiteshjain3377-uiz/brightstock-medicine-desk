@@ -861,6 +861,36 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
 
+            {/* Loyalty Stamp Card */}
+            {stampSettings?.is_enabled && customerStamp && (
+              <div className="rounded-lg p-3 border border-primary/20 bg-primary/5 space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 font-medium text-primary">
+                    <Award className="w-4 h-4" />
+                    <span>Stamp Card: {customerStamp.stamps} / {stampSettings.stamps_required}</span>
+                  </div>
+                  {canRedeemStamp && (
+                    <Badge className="bg-primary">Reward Ready!</Badge>
+                  )}
+                </div>
+                {canRedeemStamp && (
+                  <label className="flex items-center gap-2 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={redeemStamp}
+                      onChange={(e) => setRedeemStamp(e.target.checked)}
+                      className="accent-primary"
+                    />
+                    <span>Redeem reward on this order ({stampSettings.reward_label || (
+                      stampSettings.reward_type === "flat" ? `${cs}${stampSettings.reward_value} off` :
+                      stampSettings.reward_type === "percentage" ? `${stampSettings.reward_value}% off` :
+                      `Free item`
+                    )})</span>
+                  </label>
+                )}
+              </div>
+            )}
+
             {/* Promo Code Input */}
             {promoCodes.length > 0 && !appliedPromo && (
               <div className="flex gap-2">

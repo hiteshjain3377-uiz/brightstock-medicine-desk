@@ -46,7 +46,11 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/~oauth/],
+        clientsClaim: true,
+        skipWaiting: true,
+        // Always go to the network for the public bill page so newly-issued
+        // invoice links are never blocked by a stale cached app shell.
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/bill\//],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {

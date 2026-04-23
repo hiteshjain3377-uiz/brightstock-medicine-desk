@@ -33,7 +33,14 @@ const resetPreviewPwaState = async () => {
 if (shouldDisablePwa) {
   void resetPreviewPwaState();
 } else {
-  registerSW({ immediate: true });
+  registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      // A new build is available — activate it and reload so users always
+      // see the latest BillView code (fixes stale "Invoice not found").
+      window.location.reload();
+    },
+  });
 }
 
 // Initialize offline sync

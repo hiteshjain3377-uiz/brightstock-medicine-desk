@@ -40,18 +40,32 @@ const BillView = () => {
       const slugParam = decodeURIComponent(storeSlug);
       const orderParam = decodeURIComponent(orderNumber);
 
-      // Fetch matching records (slug + order_number is typically unique, but we
-      // fetch a small set so a short token can disambiguate if present).
-      const { data, error } = await supabase
-        .from("bill_records")
-        .select("*")
-        .eq("store_slug", slugParam)
-        .eq("order_number", orderParam)
-        .order("created_at", { ascending: false })
-        .limit(5);
+      // 1) If a token is present, look it up directly by id prefix — this is
+      //    the most reliable path and immune to slug/order encoding edge cases.
+      let data: any[] | null = null;
+      if (token) {
+        const { data: byToken } = await supabase
+          .from("bill_records")
+          .select("*")
+          .ilike("id", `${token}%`)
+          .limit(1);
+        if (byToken && byToken.length > 0) data = byToken;
+      }
+
+      // 2) Fall back to slug + order_number lookup.
+      if (!data) {
+        const { data: bySlug } = await supabase
+          .from("bill_records")
+          .select("*")
+          .eq("store_slug", slugParam)
+          .eq("order_number", orderParam)
+          .order("created_at", { ascending: false })
+          .limit(5);
+        data = bySlug ?? null;
+      }
 
       let match: BillRecord | null = null;
-      if (!error && data && data.length > 0) {
+      if (data && data.length > 0) {
         if (token) {
           const norm = token.toLowerCase();
           const found = (data as any[]).find(

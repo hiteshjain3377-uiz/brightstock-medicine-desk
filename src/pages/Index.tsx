@@ -54,6 +54,8 @@ const Index = () => {
             />
           </section>
 
+          <LoyaltyCardShowcase />
+
           <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
               <div className="text-center mb-4">

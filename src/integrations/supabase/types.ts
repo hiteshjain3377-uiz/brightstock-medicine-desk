@@ -1450,6 +1450,45 @@ export type Database = {
         }
         Relationships: []
       }
+      stamp_reminder_logs: {
+        Row: {
+          channel: string
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          id: string
+          message_preview: string | null
+          sent_at: string
+          stamps_at_send: number | null
+          stamps_required: number | null
+          store_id: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          id?: string
+          message_preview?: string | null
+          sent_at?: string
+          stamps_at_send?: number | null
+          stamps_required?: number | null
+          store_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          id?: string
+          message_preview?: string | null
+          sent_at?: string
+          stamps_at_send?: number | null
+          stamps_required?: number | null
+          store_id?: string
+        }
+        Relationships: []
+      }
       stamp_settings: {
         Row: {
           created_at: string

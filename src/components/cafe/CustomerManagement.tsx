@@ -338,6 +338,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer Name</TableHead>
+                  <TableHead>Customer ID</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
                   <TableHead className="text-center">Stamps</TableHead>

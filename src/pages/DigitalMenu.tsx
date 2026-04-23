@@ -1652,7 +1652,7 @@ const DigitalMenu = () => {
                     <span className="text-xs font-semibold w-14 text-right"
                       style={isComic ? { fontFamily: "'Bangers', cursive", color: '#000' } : isMinimal ? { color: isSwapped ? '#FFFFFF' : '#111111' } : isElegant ? { fontFamily: "'Playfair Display', Georgia, serif", color: '#8B7332' } : isCoffee ? { color: '#703424' } : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" } : { color: isSwapped ? '#111111' : '#FFFFFF' }}
                     >
-                      {cs}{getItemTotal(item)}
+                      {item.isStampReward ? '🎁 FREE' : `${cs}${getItemTotal(item)}`}
                     </span>
                   </div>
                 </div>

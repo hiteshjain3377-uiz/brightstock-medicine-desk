@@ -413,7 +413,9 @@ const DigitalMenu = () => {
 
       const currentStamps = existing?.stamps ?? 0;
       const stampsRequired = settings.stamps_required ?? 10;
-      const earnsRewardThisOrder = currentStamps + 1 >= stampsRequired;
+      // Reward triggers ONLY on the exact required order (e.g., the 10th order on a 10-stamp card).
+      // Not on the 9th, and not after redemption (when stamps reset to 0 and start over).
+      const earnsRewardThisOrder = currentStamps + 1 === stampsRequired;
       const rewardType = (settings.reward_type as "flat" | "percentage" | "free_item") || "flat";
       const rewardValue = Number(settings.reward_value || 0);
 
@@ -437,7 +439,7 @@ const DigitalMenu = () => {
           : rewardType === "flat"
           ? `Flat ${cs}${rewardValue} OFF`
           : rewardItem
-          ? `Free ${rewardItem.name}`
+          ? `Free ${cleanName(rewardItem.name)}`
           : "Free Reward");
 
       setStampReward({
@@ -546,6 +548,7 @@ const DigitalMenu = () => {
   };
 
   const getItemTotal = (item: CartItem) => {
+    if (item.isStampReward) return 0;
     const modifiersTotal = item.selectedModifiers.reduce((sum, m) => sum + m.price, 0);
     return (item.price + modifiersTotal) * item.quantity;
   };

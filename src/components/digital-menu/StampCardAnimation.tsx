@@ -272,6 +272,7 @@ const StampCardAnimation = ({
 
     const startPolling = () => {
       if (pollingRef.current) return;
+      lastModeSwitchAtRef.current = Date.now();
       pollingRef.current = setInterval(() => {
         if (!realtimeConnectedRef.current) syncFromDb();
       }, 5000);
@@ -281,7 +282,36 @@ const StampCardAnimation = ({
       if (pollingRef.current) {
         clearInterval(pollingRef.current);
         pollingRef.current = null;
+        lastModeSwitchAtRef.current = Date.now();
       }
+      if (pendingPollingTimerRef.current) {
+        clearTimeout(pendingPollingTimerRef.current);
+        pendingPollingTimerRef.current = null;
+      }
+    };
+
+    // Schedule polling with debounce so a brief disconnect/reconnect doesn't flip modes
+    const schedulePolling = () => {
+      if (pollingRef.current || pendingPollingTimerRef.current) return;
+
+      // Track recent disconnects (within last 30s)
+      const now = Date.now();
+      recentDisconnectsRef.current = recentDisconnectsRef.current.filter(
+        (t) => now - t < 30_000
+      );
+      recentDisconnectsRef.current.push(now);
+
+      // If we just switched modes very recently, wait longer to dampen flapping
+      const sinceLastSwitch = now - lastModeSwitchAtRef.current;
+      const flapping = recentDisconnectsRef.current.length >= 3;
+      const delay = flapping
+        ? Math.max(POLL_DEBOUNCE_MS, MIN_MODE_SWITCH_INTERVAL_MS - sinceLastSwitch)
+        : POLL_DEBOUNCE_MS;
+
+      pendingPollingTimerRef.current = setTimeout(() => {
+        pendingPollingTimerRef.current = null;
+        if (!realtimeConnectedRef.current) startPolling();
+      }, Math.max(delay, 0));
     };
 
     // Cleanup any prior subscription before creating a new one (prevents double-subscribe)
@@ -318,7 +348,7 @@ const StampCardAnimation = ({
           status === "CLOSED"
         ) {
           realtimeConnectedRef.current = false;
-          startPolling();
+          schedulePolling();
         }
       });
 

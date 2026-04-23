@@ -386,6 +386,80 @@ const DigitalMenu = () => {
     }
   };
 
+  const checkStampReward = async (phone: string) => {
+    if (!store || phone.length !== 10) {
+      setStampReward(null);
+      return;
+    }
+    try {
+      const { data: settings } = await supabase
+        .from("stamp_settings")
+        .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
+        .eq("store_id", store.id)
+        .maybeSingle();
+
+      if (!settings || !settings.is_enabled) {
+        setStampReward(null);
+        return;
+      }
+
+      const { data: existing } = await supabase
+        .from("customer_stamps")
+        .select("stamps")
+        .eq("store_id", store.id)
+        .eq("customer_phone", phone)
+        .maybeSingle();
+
+      const currentStamps = existing?.stamps ?? 0;
+      const stampsRequired = settings.stamps_required ?? 10;
+      const earnsRewardThisOrder = currentStamps + 1 >= stampsRequired;
+      const rewardType = (settings.reward_type as "flat" | "percentage" | "free_item") || "flat";
+      const rewardValue = Number(settings.reward_value || 0);
+
+      let rewardItem: MenuItem | null = null;
+      if (rewardType === "free_item" && settings.reward_item_id) {
+        rewardItem = menuItems.find((m) => m.id === settings.reward_item_id) || null;
+        if (!rewardItem) {
+          const { data: itemData } = await supabase
+            .from("menu_items")
+            .select("*")
+            .eq("id", settings.reward_item_id)
+            .maybeSingle();
+          if (itemData) rewardItem = itemData as MenuItem;
+        }
+      }
+
+      const rewardLabel =
+        settings.reward_label ||
+        (rewardType === "percentage"
+          ? `${rewardValue}% OFF`
+          : rewardType === "flat"
+          ? `Flat ${cs}${rewardValue} OFF`
+          : rewardItem
+          ? `Free ${rewardItem.name}`
+          : "Free Reward");
+
+      setStampReward({
+        stampsRequired,
+        rewardType,
+        rewardValue,
+        rewardMaxDiscount: settings.reward_max_discount ?? null,
+        rewardLabel,
+        rewardItemId: settings.reward_item_id ?? null,
+        rewardItem,
+        currentStamps,
+        earnsRewardThisOrder,
+      });
+
+      if (earnsRewardThisOrder) {
+        toast.success(`🎁 Stamp reward unlocked: ${rewardLabel}`);
+      }
+    } catch (err) {
+      console.error("Stamp reward check error:", err);
+      setStampReward(null);
+    }
+  };
+
   const getItemModifiers = (itemId: string) => {
     return modifiers.filter(m => m.menu_item_id === itemId);
   };

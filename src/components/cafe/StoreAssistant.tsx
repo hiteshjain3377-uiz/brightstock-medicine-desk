@@ -193,10 +193,6 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
     answer: `**Managing Tables:**\n\n1. Go to the **Tables** tab\n2. Click **"Add Table"** to create tables with numbers, capacity, and sections\n3. Track live status: Available, Occupied, Reserved\n4. Create reservations with customer name, date, time, and party size\n5. View table analytics for occupancy insights\n\n💡 Tip: Assign sections (e.g., Indoor, Outdoor, Terrace) to organize your layout.`
   },
   {
-    keywords: ["expense", "expenses", "spending", "cost", "vendor"],
-    answer: `**Tracking Expenses:**\n\n1. First, enable **Accounting** in **Settings → Modules**\n2. Go to the **Expenses** tab\n3. Click **"Add Expense"**\n4. Enter amount, category, vendor, description, and date\n5. Mark if it has a GST bill and set the GST rate\n6. Optionally upload a receipt\n7. Click **Save**\n\nCategories include: Rent, Salaries, Ingredients, Utilities, Equipment, Marketing, and more.`
-  },
-  {
     keywords: ["order", "orders", "pending", "status", "order management"],
     answer: `**Managing Orders:**\n\n1. Go to the **Orders** tab\n2. View all orders sorted by date with status filters\n3. Order statuses: **Pending → Preparing → Ready → Completed**\n4. Click on an order to update its status or view details\n5. You can also cancel orders if needed\n\n💡 Tip: Enable notifications to get alerts for new orders!`
   },
@@ -214,7 +210,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["setting", "settings", "configure", "setup", "store info"],
-    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, Accounting, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff to access Menu, Orders, Kitchen, Inventory, and Accounting\n\n💡 Always click **Save Settings** after making changes!`
+    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff to access Menu, Orders, Kitchen, and Inventory\n\n💡 Always click **Save Settings** after making changes!`
   },
   {
     keywords: ["theme", "digital menu theme", "menu design", "menu look", "appearance"],
@@ -230,7 +226,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["shared link", "share", "staff access", "password link", "external link"],
-    answer: `**Shared Links for Staff:**\n\n1. Go to **Settings → Shared Links** tab\n2. Set a password for each link you want to share:\n   - 📋 Menu Management\n   - 📦 Orders\n   - 👨‍🍳 Kitchen Display\n   - 📊 Inventory\n   - 📒 Accounting\n3. Share the generated link + password with your staff\n4. They get limited access without needing admin credentials\n\n💡 Change passwords anytime to revoke access.`
+    answer: `**Shared Links for Staff:**\n\n1. Go to **Settings → Shared Links** tab\n2. Set a password for each link you want to share:\n   - 📋 Menu Management\n   - 📦 Orders\n   - 👨‍🍳 Kitchen Display\n   - 📊 Inventory\n3. Share the generated link + password with your staff\n4. They get limited access without needing admin credentials\n\n💡 Change passwords anytime to revoke access.`
   },
   {
     keywords: ["cash counter", "counter", "multiple counter", "cashier"],
@@ -270,7 +266,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["gst", "tax", "gst setup", "tax setup", "tax rate", "gst percentage"],
-    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n• GST reports are available in **Accounting → GST Return**\n\n💡 Different items can have individual tax rates set in Menu → Edit Item.`
+    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n\n💡 Different items can have individual tax rates set in Menu → Edit Item.`
   },
   {
     keywords: ["currency", "change currency", "currency setting", "dollar", "rupee"],

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { Stamp, Sparkles } from "lucide-react";
+import { Stamp, Sparkles, Gift } from "lucide-react";
 
 interface StampCardAnimationProps {
   storeId?: string;
@@ -209,6 +209,12 @@ const StampCardAnimation = ({
   const channelRef = useRef<RealtimeChannel | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const realtimeConnectedRef = useRef(false);
+  // Hysteresis: prevent rapid flapping between realtime and polling
+  const lastModeSwitchAtRef = useRef<number>(0);
+  const pendingPollingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recentDisconnectsRef = useRef<number[]>([]);
+  const MIN_MODE_SWITCH_INTERVAL_MS = 8000;
+  const POLL_DEBOUNCE_MS = 2000;
 
   useEffect(() => {
     if (!storeId || !customerPhone) return;
@@ -266,6 +272,7 @@ const StampCardAnimation = ({
 
     const startPolling = () => {
       if (pollingRef.current) return;
+      lastModeSwitchAtRef.current = Date.now();
       pollingRef.current = setInterval(() => {
         if (!realtimeConnectedRef.current) syncFromDb();
       }, 5000);
@@ -275,7 +282,36 @@ const StampCardAnimation = ({
       if (pollingRef.current) {
         clearInterval(pollingRef.current);
         pollingRef.current = null;
+        lastModeSwitchAtRef.current = Date.now();
       }
+      if (pendingPollingTimerRef.current) {
+        clearTimeout(pendingPollingTimerRef.current);
+        pendingPollingTimerRef.current = null;
+      }
+    };
+
+    // Schedule polling with debounce so a brief disconnect/reconnect doesn't flip modes
+    const schedulePolling = () => {
+      if (pollingRef.current || pendingPollingTimerRef.current) return;
+
+      // Track recent disconnects (within last 30s)
+      const now = Date.now();
+      recentDisconnectsRef.current = recentDisconnectsRef.current.filter(
+        (t) => now - t < 30_000
+      );
+      recentDisconnectsRef.current.push(now);
+
+      // If we just switched modes very recently, wait longer to dampen flapping
+      const sinceLastSwitch = now - lastModeSwitchAtRef.current;
+      const flapping = recentDisconnectsRef.current.length >= 3;
+      const delay = flapping
+        ? Math.max(POLL_DEBOUNCE_MS, MIN_MODE_SWITCH_INTERVAL_MS - sinceLastSwitch)
+        : POLL_DEBOUNCE_MS;
+
+      pendingPollingTimerRef.current = setTimeout(() => {
+        pendingPollingTimerRef.current = null;
+        if (!realtimeConnectedRef.current) startPolling();
+      }, Math.max(delay, 0));
     };
 
     // Cleanup any prior subscription before creating a new one (prevents double-subscribe)
@@ -312,7 +348,7 @@ const StampCardAnimation = ({
           status === "CLOSED"
         ) {
           realtimeConnectedRef.current = false;
-          startPolling();
+          schedulePolling();
         }
       });
 
@@ -354,8 +390,15 @@ const StampCardAnimation = ({
 
   if (loading || !state) return null;
 
-  const slots = Array.from({ length: state.stampsRequired });
+  // One extra slot at the end shows the surprise reward icon
+  const totalSlots = state.stampsRequired + 1;
+  const slots = Array.from({ length: totalSlots });
   const landingIndex = state.newStamps - 1;
+  const isEmpty = state.newStamps === 0 && state.previousStamps === 0;
+
+  // Choose grid columns based on total slots so the layout stays balanced
+  const gridCols =
+    totalSlots <= 6 ? "grid-cols-3" : totalSlots <= 8 ? "grid-cols-4" : "grid-cols-5";
 
   return (
     <div
@@ -411,17 +454,24 @@ const StampCardAnimation = ({
       </div>
 
       {/* Stamps grid */}
-      <div className="grid grid-cols-5 gap-2 mb-3">
+      <div className={`grid ${gridCols} gap-2 mb-3`}>
         {slots.map((_, i) => {
-          const filled = i < animatedCount;
-          const isLanding = showLanding && i === landingIndex;
+          const isRewardSlot = i === totalSlots - 1;
+          const filled = !isRewardSlot && i < animatedCount;
+          const isLanding = !isRewardSlot && showLanding && i === landingIndex;
+          const rewardUnlocked = isRewardSlot && state.rewardEarned;
+
           return (
             <div
               key={i}
               className="relative aspect-square rounded-full flex items-center justify-center overflow-visible"
               style={{
-                backgroundColor: palette.slotBg,
-                border: `1.5px dashed ${palette.slotBorder}`,
+                backgroundColor: isRewardSlot
+                  ? `${palette.accent}15`
+                  : palette.slotBg,
+                border: `1.5px ${isRewardSlot ? "solid" : "dashed"} ${
+                  isRewardSlot ? palette.accent : palette.slotBorder
+                }`,
               }}
             >
               {filled && !isLanding && (
@@ -457,11 +507,34 @@ const StampCardAnimation = ({
                   />
                 </div>
               )}
+              {isRewardSlot && (
+                <div
+                  className={`absolute inset-0 rounded-full flex items-center justify-center ${
+                    rewardUnlocked ? "animate-scale-in" : ""
+                  }`}
+                  style={{
+                    backgroundColor: rewardUnlocked
+                      ? `${palette.accent}30`
+                      : "transparent",
+                  }}
+                >
+                  <Gift
+                    className={`h-4 w-4 ${rewardUnlocked ? "" : "opacity-60"}`}
+                    style={{ color: palette.accent }}
+                  />
+                  {rewardUnlocked && (
+                    <Sparkles
+                      className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
+                      style={{ color: palette.accent }}
+                    />
+                  )}
+                </div>
+              )}
               <span
                 className="absolute -bottom-3 text-[8px] opacity-40"
                 style={{ fontFamily: palette.bodyFont }}
               >
-                {i + 1}
+                {isRewardSlot ? "🎁" : i + 1}
               </span>
             </div>
           );
@@ -477,6 +550,25 @@ const StampCardAnimation = ({
           >
             🎉 Reward Unlocked: {state.rewardLabel}
           </p>
+        ) : isEmpty ? (
+          <div className="space-y-1">
+            <p
+              className="text-sm font-semibold"
+              style={{ fontFamily: palette.font, color: palette.text }}
+            >
+              No stamps yet
+            </p>
+            <p
+              className="text-xs opacity-70"
+              style={{ fontFamily: palette.bodyFont, color: palette.text }}
+            >
+              Start collecting — earn{" "}
+              <span style={{ color: palette.accent, fontWeight: 600 }}>
+                {state.rewardLabel}
+              </span>{" "}
+              after {state.stampsRequired} stamps
+            </p>
+          </div>
         ) : (
           <p
             className="text-xs"

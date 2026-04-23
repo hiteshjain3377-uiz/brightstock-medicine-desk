@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
   HelpCircle, ChevronRight, ChevronLeft, Check,
-  FolderPlus, Plus, ListPlus, Settings2, QrCode
+  FolderPlus, Plus, ListPlus, Settings2, QrCode, PlayCircle, BookOpen
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 const steps = [
   {

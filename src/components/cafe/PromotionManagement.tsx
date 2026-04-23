@@ -908,6 +908,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
             )}
           </Button>
         </CardContent>
+        )}
       </Card>
 
       {/* Loyalty Discounts Section - Only visible when Customer Details is enabled */}

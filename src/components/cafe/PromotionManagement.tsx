@@ -758,20 +758,14 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       {/* Stamp Card Reward Section */}
       <Card>
         <CardHeader>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Stamp className="w-5 h-5" />
-                Stamp Card Reward
-              </CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">
-                Reward customers after they collect a set number of stamps. Choose how the reward is delivered.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-sm text-muted-foreground">{stampEnabled ? "Active" : "Off"}</span>
-              <Switch checked={stampEnabled} onCheckedChange={setStampEnabled} />
-            </div>
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Stamp className="w-5 h-5" />
+              Stamp Card Reward
+            </CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              Reward customers after they collect a set number of stamps. Choose how the reward is delivered.
+            </p>
           </div>
         </CardHeader>
         {stampEnabled && (

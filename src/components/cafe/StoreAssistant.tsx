@@ -159,6 +159,8 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "checkout": ["What payment methods are available?", "What is the registration fee?"],
   "create store": ["What is the registration fee?", "How does store checkout work?"],
   "789": ["How to change registration fee?", "How does store checkout work?"],
+  "hero banner": ["How to upload a banner?", "How to customize my menu theme?"],
+  "banner": ["How to upload a hero banner?", "How to customize my menu theme?"],
 };
 
 function getFollowUps(query: string): string[] {

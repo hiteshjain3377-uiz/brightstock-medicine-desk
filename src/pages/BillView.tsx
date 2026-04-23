@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import bisionnLogoDark from "@/assets/bisionn-logo.png";
+import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 
 interface BillRecord {
   id: string;

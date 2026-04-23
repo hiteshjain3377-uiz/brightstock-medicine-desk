@@ -166,15 +166,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
 
+  // Loyalty stamp card state
+  const [stampSettings, setStampSettings] = useState<StampSettings | null>(null);
+  const [customerStamp, setCustomerStamp] = useState<CustomerStamp | null>(null);
+  const [redeemStamp, setRedeemStamp] = useState(false);
+  const [freeItemPrice, setFreeItemPrice] = useState(0);
+
   useEffect(() => {
     fetchData();
     fetchPastCustomers();
     fetchCounters();
+    void loadStampSettings();
   }, [storeId]);
 
   useEffect(() => {
     if (counterName) setSelectedCounter(counterName);
   }, [counterName]);
+
+  const loadStampSettings = async () => {
+    const s = await fetchStampSettings(storeId);
+    setStampSettings(s);
+    if (s?.reward_type === "free_item" && s.reward_item_id) {
+      const { data } = await supabase
+        .from("menu_items")
+        .select("price")
+        .eq("id", s.reward_item_id)
+        .maybeSingle();
+      setFreeItemPrice(Number(data?.price || 0));
+    }
+  };
 
   const fetchCounters = async () => {
     const today = new Date().toISOString().split("T")[0];

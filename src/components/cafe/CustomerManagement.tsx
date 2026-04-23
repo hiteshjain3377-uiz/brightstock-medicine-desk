@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -22,6 +22,7 @@ interface Customer {
   phone: string;
   total_orders: number;
   total_spent: number;
+  stamps: number;
 }
 
 interface CustomerManagementProps {
@@ -43,19 +44,31 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      // Aggregate customer data from orders
-      const { data, error } = await supabase
-        .from("orders")
-        .select("customer_name, customer_phone, total_amount, payment_status")
-        .eq("store_id", storeId)
-        .not("customer_phone", "is", null)
-        .neq("customer_phone", "");
+      // Aggregate customer data from orders + stamps in parallel
+      const [ordersRes, stampsRes] = await Promise.all([
+        supabase
+          .from("orders")
+          .select("customer_name, customer_phone, total_amount, payment_status")
+          .eq("store_id", storeId)
+          .not("customer_phone", "is", null)
+          .neq("customer_phone", ""),
+        supabase
+          .from("customer_stamps")
+          .select("customer_phone, stamps")
+          .eq("store_id", storeId),
+      ]);
 
-      if (error) throw error;
+      if (ordersRes.error) throw ordersRes.error;
+      if (stampsRes.error) throw stampsRes.error;
+
+      const stampsMap = new Map<string, number>();
+      (stampsRes.data || []).forEach((s) => {
+        if (s.customer_phone) stampsMap.set(s.customer_phone, Number(s.stamps) || 0);
+      });
 
       // Group by phone number
       const customerMap = new Map<string, Customer>();
-      (data || []).forEach((order) => {
+      (ordersRes.data || []).forEach((order) => {
         if (!order.customer_phone) return;
         const phone = order.customer_phone;
         const existing = customerMap.get(phone);
@@ -70,8 +83,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             phone,
             total_orders: 1,
             total_spent: order.payment_status === "paid" ? Number(order.total_amount) : 0,
+            stamps: stampsMap.get(phone) || 0,
           });
         }
+      });
+
+      // Apply latest stamps for existing entries (in case stamp customer wasn't first added)
+      customerMap.forEach((c, phone) => {
+        c.stamps = stampsMap.get(phone) || 0;
       });
 
       const sorted = Array.from(customerMap.values()).sort((a, b) => b.total_spent - a.total_spent);
@@ -179,6 +198,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
+                  <TableHead className="text-center">Stamps</TableHead>
                   <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead className="text-center">Status</TableHead>
                 </TableRow>
@@ -194,6 +214,12 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    <TableCell className="text-center">
+                      <div className="inline-flex items-center gap-1">
+                        <Stamp className="w-3 h-3 text-primary" />
+                        <span className="font-medium">{customer.stamps}</span>
+                      </div>
+                    </TableCell>
                     <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>
                     <TableCell className="text-center">
                       {customer.total_orders > 1 ? (

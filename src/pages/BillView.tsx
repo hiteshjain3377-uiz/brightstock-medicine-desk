@@ -133,13 +133,37 @@ const BillView = () => {
   const fmt = (n: number) => `${currencySymbol}${n.toFixed(2)}`;
 
   return (
-    <div className="min-h-screen bg-neutral-200 py-6 px-3 flex justify-center items-start">
+    <>
+      <style>{`
+        @media print {
+          @page { size: 80mm auto; margin: 0; }
+          html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+          .bill-page { background: #fff !important; padding: 0 !important; min-height: 0 !important; }
+          .bill-receipt {
+            box-shadow: none !important;
+            max-width: 80mm !important;
+            width: 80mm !important;
+            padding: 4mm !important;
+            page-break-inside: avoid;
+          }
+          .no-print { display: none !important; }
+        }
+      `}</style>
+      <div className="bill-page min-h-screen bg-neutral-200 py-6 px-2 sm:px-3 flex justify-center items-start">
+        <div className="w-full max-w-[360px] flex flex-col items-center">
+          <button
+            onClick={() => window.print()}
+            className="no-print mb-3 text-[11px] font-medium px-4 py-1.5 rounded-full bg-black text-white hover:bg-neutral-800 transition"
+          >
+            Print receipt
+          </button>
       <div
-        className="w-full max-w-[320px] bg-white text-black px-5 py-5 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] text-center"
+        className="bill-receipt w-full max-w-[340px] bg-white text-black px-4 sm:px-5 py-5 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] text-center"
         style={{
           fontFamily: "'Courier New', ui-monospace, monospace",
           fontSize: "12px",
           lineHeight: 1.5,
+          wordBreak: "break-word",
         }}
       >
         {/* Logo */}

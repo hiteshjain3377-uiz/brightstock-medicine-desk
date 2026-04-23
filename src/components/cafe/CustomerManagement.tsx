@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -24,7 +24,22 @@ interface Customer {
   total_orders: number;
   total_spent: number;
   stamps: number;
+  last_reminded_at?: string | null;
+  last_reminder_channel?: string | null;
+  reminder_count?: number;
 }
+
+const formatRelative = (iso: string) => {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `${d}d ago`;
+  return new Date(iso).toLocaleDateString();
+};
 
 interface CustomerManagementProps {
   storeId: string;
@@ -76,8 +91,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      // Aggregate customer data from orders + stamps in parallel
-      const [ordersRes, stampsRes] = await Promise.all([
+      // Aggregate customer data from orders + stamps + reminder logs in parallel
+      const [ordersRes, stampsRes, remindersRes] = await Promise.all([
         supabase
           .from("orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -88,6 +103,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .from("customer_stamps")
           .select("customer_phone, stamps")
           .eq("store_id", storeId),
+        (supabase as any)
+          .from("stamp_reminder_logs")
+          .select("customer_phone, channel, sent_at")
+          .eq("store_id", storeId)
+          .order("sent_at", { ascending: false }),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
@@ -96,6 +116,18 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       const stampsMap = new Map<string, number>();
       (stampsRes.data || []).forEach((s) => {
         if (s.customer_phone) stampsMap.set(s.customer_phone, Number(s.stamps) || 0);
+      });
+
+      // Build reminder map: latest sent_at + count per phone
+      const reminderMap = new Map<string, { last: string; channel: string; count: number }>();
+      (remindersRes.data || []).forEach((r: any) => {
+        if (!r.customer_phone) return;
+        const existing = reminderMap.get(r.customer_phone);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          reminderMap.set(r.customer_phone, { last: r.sent_at, channel: r.channel || "whatsapp", count: 1 });
+        }
       });
 
       // Group by phone number
@@ -120,9 +152,15 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         }
       });
 
-      // Apply latest stamps for existing entries (in case stamp customer wasn't first added)
+      // Apply latest stamps + reminder info for existing entries
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
+        const r = reminderMap.get(phone);
+        if (r) {
+          c.last_reminded_at = r.last;
+          c.last_reminder_channel = r.channel;
+          c.reminder_count = r.count;
+        }
       });
 
       const sorted = Array.from(customerMap.values()).sort((a, b) => b.total_spent - a.total_spent);
@@ -140,7 +178,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       c.phone.includes(searchQuery)
   );
 
-  const sendStampReminder = (c: Customer) => {
+  const sendStampReminder = async (c: Customer) => {
     const phone = c.phone.replace(/[^0-9]/g, "");
     if (!phone) {
       toast({ title: "No phone number", description: "Cannot send reminder.", variant: "destructive" });
@@ -170,6 +208,37 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         `You're at *${c.stamps}/${stampsRequired} stamps* at *${brand}*! 🌟\n` +
         `Just *${remaining} more ${remaining === 1 ? "stamp" : "stamps"}* to go${rewardText}.\n\n` +
         `⏳ Hurry up — visit us soon and complete your card! 🚀`;
+    }
+
+    // Log the reminder before opening WhatsApp
+    try {
+      const { error: logError } = await (supabase as any).from("stamp_reminder_logs").insert({
+        store_id: storeId,
+        customer_phone: c.phone,
+        customer_name: c.name,
+        channel: "whatsapp",
+        stamps_at_send: c.stamps,
+        stamps_required: stampsRequired,
+        message_preview: message.slice(0, 200),
+      });
+      if (logError) console.error("Failed to log reminder:", logError);
+
+      // Optimistically update local state
+      const nowIso = new Date().toISOString();
+      setCustomers((prev) =>
+        prev.map((cust) =>
+          cust.phone === c.phone
+            ? {
+                ...cust,
+                last_reminded_at: nowIso,
+                last_reminder_channel: "whatsapp",
+                reminder_count: (cust.reminder_count || 0) + 1,
+              }
+            : cust
+        )
+      );
+    } catch (e) {
+      console.error("Reminder log error:", e);
     }
 
     window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
@@ -269,6 +338,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-center">Stamps</TableHead>
                   <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-center">Last Reminded</TableHead>
                   <TableHead className="text-center">Reminder</TableHead>
                 </TableRow>
               </TableHeader>
@@ -298,15 +368,41 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       )}
                     </TableCell>
                     <TableCell className="text-center">
+                      {customer.last_reminded_at ? (
+                        <div
+                          className="inline-flex flex-col items-center gap-0.5"
+                          title={`Sent ${new Date(customer.last_reminded_at).toLocaleString()} via ${customer.last_reminder_channel || "whatsapp"}`}
+                        >
+                          <div className="inline-flex items-center gap-1 text-xs text-foreground">
+                            <Clock className="w-3 h-3 text-muted-foreground" />
+                            {formatRelative(customer.last_reminded_at)}
+                          </div>
+                          {customer.reminder_count && customer.reminder_count > 1 ? (
+                            <span className="text-[10px] text-muted-foreground">
+                              {customer.reminder_count}× sent
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center">
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant={customer.last_reminded_at ? "ghost" : "outline"}
                         className="h-8 gap-1.5"
                         onClick={() => sendStampReminder(customer)}
-                        title="Send WhatsApp stamp reminder"
+                        title={
+                          customer.last_reminded_at
+                            ? `Last reminded ${formatRelative(customer.last_reminded_at)} — send again`
+                            : "Send WhatsApp stamp reminder"
+                        }
                       >
                         <MessageCircle className="w-3.5 h-3.5 text-primary" />
-                        <span className="hidden sm:inline">Remind</span>
+                        <span className="hidden sm:inline">
+                          {customer.last_reminded_at ? "Remind again" : "Remind"}
+                        </span>
                       </Button>
                     </TableCell>
                   </TableRow>

@@ -429,8 +429,9 @@ const StampCardAnimation = ({
 
   if (loading || !state) return null;
 
-  // One extra slot at the end shows the surprise reward icon
-  const totalSlots = state.stampsRequired + 1;
+  // Total slots = stamps required. The LAST slot is both the final stamp
+  // AND the reward icon (e.g., 10th stamp on a 10-stamp card shows the gift).
+  const totalSlots = state.stampsRequired;
   const slots = Array.from({ length: totalSlots });
   const landingSet = new Set(landingIndexes);
   const isEmpty = state.newStamps === 0 && state.previousStamps === 0;

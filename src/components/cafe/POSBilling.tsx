@@ -27,6 +27,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
+import {
+  fetchStampSettings,
+  fetchCustomerStamp,
+  awardStamp,
+  redeemStampCard,
+  computeStampReward,
+  type StampSettings,
+  type CustomerStamp,
+} from "@/lib/loyalty-stamps";
 
 interface Category {
   id: string;
@@ -157,15 +166,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
 
+  // Loyalty stamp card state
+  const [stampSettings, setStampSettings] = useState<StampSettings | null>(null);
+  const [customerStamp, setCustomerStamp] = useState<CustomerStamp | null>(null);
+  const [redeemStamp, setRedeemStamp] = useState(false);
+  const [freeItemPrice, setFreeItemPrice] = useState(0);
+
   useEffect(() => {
     fetchData();
     fetchPastCustomers();
     fetchCounters();
+    void loadStampSettings();
   }, [storeId]);
 
   useEffect(() => {
     if (counterName) setSelectedCounter(counterName);
   }, [counterName]);
+
+  const loadStampSettings = async () => {
+    const s = await fetchStampSettings(storeId);
+    setStampSettings(s);
+    if (s?.reward_type === "free_item" && s.reward_item_id) {
+      const { data } = await supabase
+        .from("menu_items")
+        .select("price")
+        .eq("id", s.reward_item_id)
+        .maybeSingle();
+      setFreeItemPrice(Number(data?.price || 0));
+    }
+  };
 
   const fetchCounters = async () => {
     const today = new Date().toISOString().split("T")[0];
@@ -271,10 +300,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Check loyalty discount when full phone entered
     if (clean.length === 10) {
       checkLoyaltyDiscount(clean);
+      void loadCustomerStamp(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
+      setCustomerStamp(null);
+      setRedeemStamp(false);
     }
+  };
+
+  const loadCustomerStamp = async (phone: string) => {
+    if (!stampSettings?.is_enabled) return;
+    const c = await fetchCustomerStamp(storeId, phone);
+    setCustomerStamp(c);
+    setRedeemStamp(false);
   };
 
   const checkLoyaltyDiscount = async (phone: string) => {
@@ -307,6 +346,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCustomerName(c.name);
     setCustomerPhone(c.phone);
     checkLoyaltyDiscount(c.phone);
+    void loadCustomerStamp(c.phone);
     setShowSuggestions(false);
   };
 
@@ -400,7 +440,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
   };
 
-  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount();
+  // Loyalty stamp redemption
+  const canRedeemStamp = !!(
+    stampSettings &&
+    stampSettings.is_enabled &&
+    customerStamp &&
+    customerStamp.stamps >= stampSettings.stamps_required
+  );
+
+  const getStampRewardAmount = () => {
+    if (!redeemStamp || !canRedeemStamp || !stampSettings) return 0;
+    const baseAfterOthers =
+      getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getPromoDiscountAmount();
+    if (baseAfterOthers <= 0) return 0;
+    const { discount } = computeStampReward(stampSettings, baseAfterOthers, freeItemPrice);
+    return discount;
+  };
+
+  const getTotalDiscount = () =>
+    getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount() + getStampRewardAmount();
   
   const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
 
@@ -534,6 +592,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       orderNumber,
       tableNumber: tableInfo?.table_number,
     });
+
+    // Loyalty stamps: redeem if checked, then award one stamp
+    try {
+      if (customerPhone && stampSettings?.is_enabled) {
+        if (redeemStamp && canRedeemStamp) {
+          await redeemStampCard(storeId, customerPhone);
+        }
+        await awardStamp(storeId, customerPhone, customerName || null);
+      }
+    } catch (e) {
+      console.error("Stamp update failed", e);
+    }
 
     toast({ 
       title: "Order placed successfully!", 
@@ -803,6 +873,36 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
 
+            {/* Loyalty Stamp Card */}
+            {stampSettings?.is_enabled && customerStamp && (
+              <div className="rounded-lg p-3 border border-primary/20 bg-primary/5 space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 font-medium text-primary">
+                    <Award className="w-4 h-4" />
+                    <span>Stamp Card: {customerStamp.stamps} / {stampSettings.stamps_required}</span>
+                  </div>
+                  {canRedeemStamp && (
+                    <Badge className="bg-primary">Reward Ready!</Badge>
+                  )}
+                </div>
+                {canRedeemStamp && (
+                  <label className="flex items-center gap-2 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={redeemStamp}
+                      onChange={(e) => setRedeemStamp(e.target.checked)}
+                      className="accent-primary"
+                    />
+                    <span>Redeem reward on this order ({stampSettings.reward_label || (
+                      stampSettings.reward_type === "flat" ? `${cs}${stampSettings.reward_value} off` :
+                      stampSettings.reward_type === "percentage" ? `${stampSettings.reward_value}% off` :
+                      `Free item`
+                    )})</span>
+                  </label>
+                )}
+              </div>
+            )}
+
             {/* Promo Code Input */}
             {promoCodes.length > 0 && !appliedPromo && (
               <div className="flex gap-2">
@@ -861,6 +961,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <div className="flex justify-between text-green-600">
                   <span>Promo Discount ({appliedPromo?.discount_value}%)</span>
                   <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getStampRewardAmount() > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Stamp Reward</span>
+                  <span>-{cs}{getStampRewardAmount().toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-lg pt-2 border-t">
@@ -990,6 +1096,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Promo ({appliedPromo?.code})</span>
                   <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getStampRewardAmount() > 0 && (
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>Stamp Reward</span>
+                  <span>-{cs}{getStampRewardAmount().toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold pt-2 border-t">

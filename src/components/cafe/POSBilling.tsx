@@ -440,7 +440,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
   };
 
-  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount();
+  // Loyalty stamp redemption
+  const canRedeemStamp = !!(
+    stampSettings &&
+    stampSettings.is_enabled &&
+    customerStamp &&
+    customerStamp.stamps >= stampSettings.stamps_required
+  );
+
+  const getStampRewardAmount = () => {
+    if (!redeemStamp || !canRedeemStamp || !stampSettings) return 0;
+    const baseAfterOthers =
+      getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getPromoDiscountAmount();
+    if (baseAfterOthers <= 0) return 0;
+    const { discount } = computeStampReward(stampSettings, baseAfterOthers, freeItemPrice);
+    return discount;
+  };
+
+  const getTotalDiscount = () =>
+    getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount() + getStampRewardAmount();
   
   const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
 

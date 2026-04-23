@@ -963,6 +963,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
+              {getStampRewardAmount() > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Stamp Reward</span>
+                  <span>-{cs}{getStampRewardAmount().toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between font-bold text-lg pt-2 border-t">
                 <span>Total</span>
                 <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
@@ -1090,6 +1096,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Promo ({appliedPromo?.code})</span>
                   <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
+                </div>
+              )}
+              {getStampRewardAmount() > 0 && (
+                <div className="flex justify-between text-sm text-green-600">
+                  <span>Stamp Reward</span>
+                  <span>-{cs}{getStampRewardAmount().toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold pt-2 border-t">

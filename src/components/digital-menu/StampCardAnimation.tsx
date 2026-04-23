@@ -432,7 +432,7 @@ const StampCardAnimation = ({
   // One extra slot at the end shows the surprise reward icon
   const totalSlots = state.stampsRequired + 1;
   const slots = Array.from({ length: totalSlots });
-  const landingIndex = state.newStamps - 1;
+  const landingSet = new Set(landingIndexes);
   const isEmpty = state.newStamps === 0 && state.previousStamps === 0;
 
   // Choose grid columns based on total slots so the layout stays balanced

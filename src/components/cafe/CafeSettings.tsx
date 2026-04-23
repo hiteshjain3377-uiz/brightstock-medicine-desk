@@ -280,9 +280,56 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
 
+  // Stamp Card Reward module toggle (stored in stamp_settings.is_enabled)
+  const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
+  const [stampModuleSaving, setStampModuleSaving] = useState(false);
+
   useEffect(() => {
     fetchSettings();
+    fetchStampModule();
   }, [storeId]);
+
+  const fetchStampModule = async () => {
+    const { data } = await supabase
+      .from("stamp_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setStampModuleEnabled(!!data?.is_enabled);
+  };
+
+  const handleStampModuleToggle = async (checked: boolean) => {
+    setStampModuleSaving(true);
+    const previous = stampModuleEnabled;
+    setStampModuleEnabled(checked);
+    try {
+      const { data: existing } = await supabase
+        .from("stamp_settings")
+        .select("id")
+        .eq("store_id", storeId)
+        .maybeSingle();
+
+      if (existing?.id) {
+        const { error } = await supabase
+          .from("stamp_settings")
+          .update({ is_enabled: checked })
+          .eq("id", existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("stamp_settings")
+          .insert({ store_id: storeId, is_enabled: checked });
+        if (error) throw error;
+      }
+      toast({ title: checked ? "Stamp Card Reward enabled" : "Stamp Card Reward disabled" });
+    } catch (err) {
+      console.error(err);
+      setStampModuleEnabled(previous);
+      toast({ title: "Failed to update Stamp Card Reward", variant: "destructive" });
+    } finally {
+      setStampModuleSaving(false);
+    }
+  };
 
   const fetchSettings = async () => {
     try {

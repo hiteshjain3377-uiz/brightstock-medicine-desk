@@ -13,6 +13,7 @@ import SubscriptionCheckout from "./pages/SubscriptionCheckout";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import CreateStore from "./pages/CreateStore";
 import LoyaltyBenefits from "./pages/LoyaltyBenefits";
+import LoyaltyCard from "./pages/LoyaltyCard";
 import EmployeeCashCounter from "./pages/EmployeeCashCounter";
 import SharedMenuManagement from "./pages/SharedMenuManagement";
 import SharedInventoryManagement from "./pages/SharedInventoryManagement";
@@ -47,6 +48,8 @@ const App = () => (
             <Route path="/subscription/checkout" element={<SubscriptionCheckout />} />
             <Route path="/create-store" element={<CreateStore />} />
             <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
+            <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
+            <Route path="/loyality-card/:customerId" element={<LoyaltyCard />} />
             <Route path="/shared/menu/:storeId" element={<SharedMenuManagement />} />
             <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
             <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />

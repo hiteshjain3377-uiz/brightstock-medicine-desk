@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
+import { buildLoyaltyCardUrl } from "@/lib/customer-id";
 
 interface Customer {
   name: string;
@@ -188,6 +189,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     const remaining = Math.max(stampsRequired - c.stamps, 0);
     const brand = storeName || "us";
     const rewardText = rewardLabel ? ` and unlock *${rewardLabel}* 🎁` : "";
+    const cardUrl = buildLoyaltyCardUrl(storeId, c.phone);
 
     let message = "";
     if (c.stamps <= 0) {
@@ -195,18 +197,21 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         `Hey ${c.name} 👋,\n\n` +
         `It's been a while! 💛 Visit *${brand}* and start earning stamps on your next order.\n` +
         `Collect *${stampsRequired} stamps*${rewardText}.\n\n` +
+        `🎫 Your personal loyalty card:\n${cardUrl}\n\n` +
         `⏳ Hurry up — your reward is waiting! ✨`;
     } else if (remaining === 0) {
       message =
         `Hey ${c.name} 🎉,\n\n` +
         `You've earned *${c.stamps}/${stampsRequired} stamps* at *${brand}*!\n` +
         `Your reward${rewardText ? ` (${rewardLabel})` : ""} is ready to claim 🎁\n\n` +
+        `🎫 View your loyalty card:\n${cardUrl}\n\n` +
         `⏳ Hurry up and visit us before it expires! ✨`;
     } else {
       message =
         `Hey ${c.name} 👋,\n\n` +
         `You're at *${c.stamps}/${stampsRequired} stamps* at *${brand}*! 🌟\n` +
         `Just *${remaining} more ${remaining === 1 ? "stamp" : "stamps"}* to go${rewardText}.\n\n` +
+        `🎫 Track your stamps live:\n${cardUrl}\n\n` +
         `⏳ Hurry up — visit us soon and complete your card! 🚀`;
     }
 

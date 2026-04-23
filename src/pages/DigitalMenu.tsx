@@ -2065,10 +2065,14 @@ const DigitalMenu = () => {
         whatsappBillEnabled={store.whatsapp_bill_enabled}
         customerPhone={menuCustomerPhone}
         customerName={menuCustomerName}
+        storeId={store.id}
         storeName={store.name}
         storeSlug={store.slug}
         orderNumber={lastOrderNumber}
         orderTotal={lastOrderTotal}
+        menuTheme={store.menu_theme}
+        menuColorsSwapped={isSwapped}
+        menuPrimaryColor={store.menu_primary_color}
       />
 
       {/* Delete Item Confirmation */}

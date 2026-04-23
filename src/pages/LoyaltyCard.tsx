@@ -199,12 +199,16 @@ const LoyaltyCard = () => {
       <main className="w-full max-w-md mx-auto space-y-4">
         <header className="text-center space-y-2">
           {data.storeLogo && (
-            <img
-              src={data.storeLogo}
-              alt={`${data.storeName} logo`}
-              className="w-16 h-16 rounded-full mx-auto object-cover shadow-md"
+            <div
+              className="mx-auto w-20 h-20 rounded-full bg-white shadow-md flex items-center justify-center overflow-hidden"
               style={{ border: `2px solid ${p.primary}66` }}
-            />
+            >
+              <img
+                src={data.storeLogo}
+                alt={`${data.storeName} logo`}
+                className="max-w-[85%] max-h-[85%] object-contain"
+              />
+            </div>
           )}
           <h1
             className="text-2xl font-bold"

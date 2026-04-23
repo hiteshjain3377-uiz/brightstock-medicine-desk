@@ -4,6 +4,31 @@ import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
 import { Stamp, Sparkles, Gift, Loader2, AlertCircle } from "lucide-react";
+import bisionnLogoDark from "@/assets/bisionn-logo.png";
+import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+
+// Detect if a hex/rgb color is dark (returns true for dark backgrounds)
+const isColorDark = (color: string): boolean => {
+  if (!color) return false;
+  let r = 255, g = 255, b = 255;
+  const hex = color.trim();
+  if (hex.startsWith("#")) {
+    const h = hex.slice(1);
+    const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.padEnd(6, "0").slice(0, 6);
+    r = parseInt(full.slice(0, 2), 16);
+    g = parseInt(full.slice(2, 4), 16);
+    b = parseInt(full.slice(4, 6), 16);
+  } else {
+    const m = hex.match(/\d+(\.\d+)?/g);
+    if (m && m.length >= 3) {
+      r = parseFloat(m[0]);
+      g = parseFloat(m[1]);
+      b = parseFloat(m[2]);
+    }
+  }
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.5;
+};
 
 interface LoyaltyData {
   storeName: string;

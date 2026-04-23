@@ -209,6 +209,12 @@ const StampCardAnimation = ({
   const channelRef = useRef<RealtimeChannel | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const realtimeConnectedRef = useRef(false);
+  // Hysteresis: prevent rapid flapping between realtime and polling
+  const lastModeSwitchAtRef = useRef<number>(0);
+  const pendingPollingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recentDisconnectsRef = useRef<number[]>([]);
+  const MIN_MODE_SWITCH_INTERVAL_MS = 8000;
+  const POLL_DEBOUNCE_MS = 2000;
 
   useEffect(() => {
     if (!storeId || !customerPhone) return;

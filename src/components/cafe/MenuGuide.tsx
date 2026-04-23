@@ -73,100 +73,143 @@ export const MenuGuide = () => {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="p-6 pb-0">
+          <DialogHeader className="p-6 pb-2">
             <DialogTitle className="text-lg">Menu Setup Guide</DialogTitle>
           </DialogHeader>
 
-          {/* Progress bar */}
-          <div className="px-6 pt-2">
-            <div className="flex gap-1.5">
-              {steps.map((_, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "h-1.5 rounded-full flex-1 transition-all duration-300",
-                    i <= currentStep ? "bg-primary" : "bg-muted"
-                  )}
-                />
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Step {currentStep + 1} of {steps.length}
-            </p>
-          </div>
-
-          {/* Step content */}
-          <div className="px-6 py-4 space-y-4 animate-fade-in" key={currentStep}>
-            <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center", step.color)}>
-              <Icon className="w-7 h-7" />
+          <Tabs defaultValue="video" className="w-full">
+            <div className="px-6">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="video" className="gap-2">
+                  <PlayCircle className="w-4 h-4" />
+                  Watch (20s)
+                </TabsTrigger>
+                <TabsTrigger value="steps" className="gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  Step-by-step
+                </TabsTrigger>
+              </TabsList>
             </div>
 
-            <div>
-              <h3 className="font-semibold text-base">{step.title}</h3>
-              <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                {step.description.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-                  part.startsWith("**") && part.endsWith("**") ? (
-                    <strong key={i} className="text-foreground">{part.slice(2, -2)}</strong>
-                  ) : (
-                    <span key={i}>{part}</span>
-                  )
+            {/* VIDEO TAB */}
+            <TabsContent value="video" className="m-0">
+              <div className="px-6 py-4 space-y-3">
+                <div className="rounded-lg border border-border overflow-hidden bg-black aspect-video">
+                  <video
+                    src="/guide/menu-walkthrough.mp4"
+                    controls
+                    autoPlay
+                    muted
+                    playsInline
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground text-center">
+                  A 20-second visual walkthrough of all 5 steps. Switch to <span className="font-medium text-foreground">Step-by-step</span> for details.
+                </p>
+              </div>
+              <div className="flex items-center justify-end p-6 pt-2 border-t border-border">
+                <Button size="sm" onClick={() => setOpen(false)} className="gap-1">
+                  <Check className="w-4 h-4" />
+                  Got it!
+                </Button>
+              </div>
+            </TabsContent>
+
+            {/* STEPS TAB */}
+            <TabsContent value="steps" className="m-0">
+              {/* Progress bar */}
+              <div className="px-6 pt-3">
+                <div className="flex gap-1.5">
+                  {steps.map((_, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "h-1.5 rounded-full flex-1 transition-all duration-300",
+                        i <= currentStep ? "bg-primary" : "bg-muted"
+                      )}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Step {currentStep + 1} of {steps.length}
+                </p>
+              </div>
+
+              {/* Step content */}
+              <div className="px-6 py-4 space-y-4 animate-fade-in" key={currentStep}>
+                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center", step.color)}>
+                  <Icon className="w-7 h-7" />
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-base">{step.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                    {step.description.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+                      part.startsWith("**") && part.endsWith("**") ? (
+                        <strong key={i} className="text-foreground">{part.slice(2, -2)}</strong>
+                      ) : (
+                        <span key={i}>{part}</span>
+                      )
+                    )}
+                  </p>
+                </div>
+
+                {/* Screenshot */}
+                <div className="rounded-lg border border-border overflow-hidden bg-muted/20">
+                  <img
+                    src={step.image}
+                    alt={step.title}
+                    className="w-full h-auto"
+                    loading="lazy"
+                    width={1024}
+                    height={640}
+                  />
+                </div>
+
+                <Card className="bg-muted/50 border-dashed p-3">
+                  <p className="text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">💡 Tip:</span>{" "}
+                    {step.tip}
+                  </p>
+                </Card>
+              </div>
+
+              {/* Navigation */}
+              <div className="flex items-center justify-between p-6 pt-2 border-t border-border">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
+                  disabled={currentStep === 0}
+                  className="gap-1"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Back
+                </Button>
+
+                {currentStep < steps.length - 1 ? (
+                  <Button
+                    size="sm"
+                    onClick={() => setCurrentStep(currentStep + 1)}
+                    className="gap-1"
+                  >
+                    Next
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={() => setOpen(false)}
+                    className="gap-1"
+                  >
+                    <Check className="w-4 h-4" />
+                    Got it!
+                  </Button>
                 )}
-              </p>
-            </div>
-
-            {/* Screenshot */}
-            <div className="rounded-lg border border-border overflow-hidden bg-muted/20">
-              <img
-                src={step.image}
-                alt={step.title}
-                className="w-full h-auto"
-                loading="lazy"
-                width={1024}
-                height={640}
-              />
-            </div>
-
-            <Card className="bg-muted/50 border-dashed p-3">
-              <p className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">💡 Tip:</span>{" "}
-                {step.tip}
-              </p>
-            </Card>
-          </div>
-
-          {/* Navigation */}
-          <div className="flex items-center justify-between p-6 pt-2 border-t border-border">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-              disabled={currentStep === 0}
-              className="gap-1"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Back
-            </Button>
-
-            {currentStep < steps.length - 1 ? (
-              <Button
-                size="sm"
-                onClick={() => setCurrentStep(currentStep + 1)}
-                className="gap-1"
-              >
-                Next
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => setOpen(false)}
-                className="gap-1"
-              >
-                <Check className="w-4 h-4" />
-                Got it!
-              </Button>
-            )}
-          </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </>

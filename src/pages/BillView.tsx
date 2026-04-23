@@ -157,13 +157,6 @@ const BillView = () => {
       `}</style>
       <div className="bill-page min-h-screen bg-[#f1f5f3] py-8 px-3 flex justify-center items-start">
         <div className="w-full max-w-[400px] flex flex-col items-center">
-          <button
-            onClick={() => window.print()}
-            className="no-print mb-4 text-[12px] font-semibold px-5 py-2 rounded-full text-white transition shadow-md hover:opacity-90"
-            style={{ background: GREEN }}
-          >
-            Print receipt
-          </button>
 
           <div
             className="bill-receipt w-full bg-white text-neutral-800 rounded-2xl overflow-hidden shadow-[0_20px_60px_-20px_rgba(22,163,74,0.35)]"

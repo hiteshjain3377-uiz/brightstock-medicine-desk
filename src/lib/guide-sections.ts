@@ -6,6 +6,8 @@ import {
   Bot, Blocks, Download, Bike, Stamp
 } from "lucide-react";
 
+// Note: Wallet icon import retained above only if still used; safe to keep — unused imports are harmless.
+
 export interface SubGuide {
   tab: string;
   steps: string[];
@@ -304,7 +306,7 @@ export const guideSections: GuideSection[] = [
           "Click 'Add Item' to create a new stock entry.",
           "Enter item name (e.g., Tomatoes, Cooking Oil, Napkins).",
           "Set the current quantity and unit (kg, liters, pieces, etc.).",
-          "Enter cost per unit for expense tracking.",
+          "Enter cost per unit to track ingredient costs.",
           "Set a 'Low Stock Alert' threshold.",
           "Click 'Save' to add to inventory."
         ]
@@ -510,7 +512,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "All completed orders are auto-recorded in the register.",
           "Cash, UPI, and Card sales are tracked separately.",
-          "Record petty cash expenses using 'Cash Out' button.",
+          "Record petty cash withdrawals using 'Cash Out' button.",
           "Record any extra cash-in (e.g., change from vendor).",
           "View running totals anytime during the day."
         ]
@@ -533,7 +535,7 @@ export const guideSections: GuideSection[] = [
           "View past register records by date.",
           "Each record shows opening, closing, sales breakdown, and variance.",
           "Track trends in cash handling over time.",
-          "Export history for accounting purposes."
+          "Export history for record-keeping purposes."
         ]
       }
     ],

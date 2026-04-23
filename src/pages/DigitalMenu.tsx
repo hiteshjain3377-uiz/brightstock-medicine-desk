@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -219,6 +219,11 @@ const DigitalMenu = () => {
   }
   const [stampReward, setStampReward] = useState<StampRewardInfo | null>(null);
 
+  // Guards against duplicate reward application from rapid realtime/polling resyncs
+  // and against double-submission of the same order.
+  const rewardToastShownRef = useRef(false);
+  const submittingOrderRef = useRef<string | null>(null);
+
   const cs = store?.currency_symbol || "₹";
 
   // Auto-add the FREE reward item to the cart on the qualifying order, and remove it
@@ -231,11 +236,20 @@ const DigitalMenu = () => {
       !!stampReward.rewardItem;
 
     setCart((prev) => {
-      const hasReward = prev.some((c) => c.isStampReward);
+      // Always dedupe reward items first — guards against rapid realtime/polling
+      // events that could otherwise add the reward more than once.
+      const rewardItems = prev.filter((c) => c.isStampReward);
+      const deduped =
+        rewardItems.length > 1
+          ? [...prev.filter((c) => !c.isStampReward), rewardItems[0]]
+          : prev;
+      const hasReward = deduped.some((c) => c.isStampReward);
 
       if (shouldHaveFreeItem && !hasReward) {
         const item = stampReward!.rewardItem!;
         const cartItemId = `stamp-reward-${item.id}`;
+        // Extra safety: never add if a row with this exact cartItemId already exists.
+        if (deduped.some((c) => c.cartItemId === cartItemId)) return deduped;
         const rewardCartItem: CartItem = {
           ...item,
           quantity: 1,
@@ -244,15 +258,19 @@ const DigitalMenu = () => {
           cartItemId,
           isStampReward: true,
         };
-        toast.success(`🎁 Free ${cleanName(item.name)} added to your cart!`);
-        return [...prev, rewardCartItem];
+        if (!rewardToastShownRef.current) {
+          toast.success(`🎁 Free ${cleanName(item.name)} added to your cart!`);
+          rewardToastShownRef.current = true;
+        }
+        return [...deduped, rewardCartItem];
       }
 
       if (!shouldHaveFreeItem && hasReward) {
-        return prev.filter((c) => !c.isStampReward);
+        rewardToastShownRef.current = false;
+        return deduped.filter((c) => !c.isStampReward);
       }
 
-      return prev;
+      return deduped;
     });
   }, [stampReward]);
 
@@ -759,6 +777,11 @@ const DigitalMenu = () => {
       return;
     }
 
+    // Re-entry guard: if a submit is already in flight, ignore further calls.
+    if (submittingOrderRef.current) {
+      return;
+    }
+
     // Validate customer details if required
     if (store?.require_customer_details) {
       if (!menuCustomerName.trim()) {
@@ -780,8 +803,9 @@ const DigitalMenu = () => {
     }
 
     setIsSubmitting(true);
+    const orderNumber = `DM${Date.now().toString().slice(-8)}`;
+    submittingOrderRef.current = orderNumber;
     try {
-      const orderNumber = `DM${Date.now().toString().slice(-8)}`;
       const subtotal = getCartTotal();
       const discountAmount = getTotalDiscountAmount();
       const totalAmount = getDiscountedTotal();
@@ -815,7 +839,17 @@ const DigitalMenu = () => {
 
       // Table stays available - no auto-occupy
 
-      const orderItems = cart.map((item) => ({
+      // Dedupe cart by cartItemId before insert — final safeguard so the same
+      // stamp-reward line (or any duplicate row) can never be persisted twice
+      // for the same order, even if state was briefly out of sync.
+      const seenCartIds = new Set<string>();
+      const dedupedCart = cart.filter((c) => {
+        if (seenCartIds.has(c.cartItemId)) return false;
+        seenCartIds.add(c.cartItemId);
+        return true;
+      });
+
+      const orderItems = dedupedCart.map((item) => ({
         order_id: order.id,
         menu_item_id: item.id,
         item_name: item.isStampReward
@@ -844,6 +878,7 @@ const DigitalMenu = () => {
       toast.error("Failed to place order. Please try again.");
     } finally {
       setIsSubmitting(false);
+      submittingOrderRef.current = null;
     }
   };
 

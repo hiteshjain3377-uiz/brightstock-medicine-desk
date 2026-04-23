@@ -273,7 +273,9 @@ const BillView = () => {
 
         <div className="text-[9px] text-neutral-500 mt-3 tracking-wider">Powered by MENUfy</div>
       </div>
-    </div>
+        </div>
+      </div>
+    </>
   );
 };
 

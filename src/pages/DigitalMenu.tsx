@@ -635,7 +635,7 @@ const DigitalMenu = () => {
   };
 
   const getTotalDiscountAmount = () => {
-    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount();
+    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getStampRewardDiscountAmount();
   };
 
   const applyPromoCode = async () => {
@@ -1904,9 +1904,11 @@ const DigitalMenu = () => {
                         setMenuCustomerPhone(val);
                         if (val.length === 10) {
                           checkLoyaltyDiscount(val);
+                          checkStampReward(val);
                         } else {
                           setLoyaltyDiscountPercent(0);
                           setLoyaltyVisitCount(0);
+                          setStampReward(null);
                         }
                       }}
                       maxLength={10}

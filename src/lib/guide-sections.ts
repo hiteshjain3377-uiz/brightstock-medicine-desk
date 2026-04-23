@@ -728,7 +728,6 @@ export const guideSections: GuideSection[] = [
           "Toggle 'Kitchen Display' to enable/disable kitchen view.",
           "Toggle 'Customer Details' to require customer info on orders.",
           "Toggle 'Cash Counters' for multi-counter billing.",
-          "Toggle 'Accounting' for expense and financial tracking.",
           "Each toggle adds/removes the corresponding tab from sidebar."
         ]
       },
@@ -741,7 +740,6 @@ export const guideSections: GuideSection[] = [
           "Menu Link: Share for menu editing access.",
           "Inventory Link: Share for stock management access.",
           "Reservation Link: Share for booking management.",
-          "Accounting Link: Share with your accountant.",
           "Each link has its own password — change anytime."
         ]
       },

@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCurrency } from "@/hooks/useCurrency";
+import { LoyaltyStampSettingsCard } from "./LoyaltyStampSettingsCard";
 
 interface DiscountMilestone {
   id: string;
@@ -623,7 +624,10 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         </CardContent>
       </Card>
 
-      {/* Loyalty Discounts Section - Only visible when Customer Details is enabled */}
+      {/* Loyalty Stamp Card Settings */}
+      <LoyaltyStampSettingsCard storeId={storeId} />
+
+
       {customerDetailsEnabled && whatsappBillEnabled ? (
         <Card>
           <CardHeader>

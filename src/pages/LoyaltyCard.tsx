@@ -337,21 +337,17 @@ const LoyaltyCard = () => {
               )}
             </div>
 
-            {data.storeSlug && (
+            {data.storeSlug && ready && (
               <a
                 href={`/menu/${data.storeSlug}`}
                 className="block w-full text-center py-3 px-4 font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99]"
                 style={buttonStyle}
               >
-                {ready ? "Claim Your Reward" : "Order & Earn Stamps"}
+                Claim Your Reward
               </a>
             )}
           </div>
         </div>
-
-        <p className="text-center text-xs" style={{ color: p.fgMuted }}>
-          Powered by <span className="font-semibold" style={{ color: p.fg }}>MENUfy</span> · Loyalty made simple
-        </p>
       </main>
     </div>
   );

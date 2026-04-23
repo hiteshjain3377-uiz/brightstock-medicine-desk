@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { Stamp, Sparkles } from "lucide-react";
+import { Stamp, Sparkles, Gift } from "lucide-react";
 
 interface StampCardAnimationProps {
   storeId?: string;

@@ -593,6 +593,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       tableNumber: tableInfo?.table_number,
     });
 
+    // Loyalty stamps: redeem if checked, then award one stamp
+    try {
+      if (customerPhone && stampSettings?.is_enabled) {
+        if (redeemStamp && canRedeemStamp) {
+          await redeemStampCard(storeId, customerPhone);
+        }
+        await awardStamp(storeId, customerPhone, customerName || null);
+      }
+    } catch (e) {
+      console.error("Stamp update failed", e);
+    }
+
     toast({ 
       title: "Order placed successfully!", 
       description: `Order #${orderNumber} - ${cs}${getTotal().toFixed(2)}` 

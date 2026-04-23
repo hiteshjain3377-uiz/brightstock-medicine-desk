@@ -21,6 +21,7 @@ import SharedOrderManagement from "./pages/SharedOrderManagement";
 import SharedKitchenDisplay from "./pages/SharedKitchenDisplay";
 
 import SharedReservationManagement from "./pages/SharedReservationManagement";
+import SharedCustomerManagement from "./pages/SharedCustomerManagement";
 import CustomerReservation from "./pages/CustomerReservation";
 import HeadAdminLogin from "./pages/HeadAdminLogin";
 import HeadAdminDashboard from "./pages/HeadAdminDashboard";
@@ -56,6 +57,7 @@ const App = () => (
             <Route path="/shared/kitchen/:storeId" element={<SharedKitchenDisplay />} />
             
             <Route path="/shared/reservations/:storeId" element={<SharedReservationManagement />} />
+            <Route path="/shared/customers/:storeId" element={<SharedCustomerManagement />} />
             <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />
             <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />
             <Route path="/head-admin/login" element={<HeadAdminLogin />} />

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -77,6 +77,7 @@ interface StoreSettings {
   orders_link_password: string;
   kitchen_link_password: string;
   reservation_link_password: string;
+  customer_link_password: string;
   menu_primary_color: string;
   menu_bg_color: string;
   menu_logo_url: string;
@@ -266,6 +267,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     orders_link_password: "",
     kitchen_link_password: "",
     reservation_link_password: "",
+    customer_link_password: "",
     menu_primary_color: "#c12534",
     menu_bg_color: "#001635",
     menu_logo_url: "",
@@ -335,7 +337,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -375,6 +377,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           orders_link_password: (data as any).orders_link_password || "",
           kitchen_link_password: (data as any).kitchen_link_password || "",
           reservation_link_password: (data as any).reservation_link_password || "",
+          customer_link_password: (data as any).customer_link_password || "",
           menu_primary_color: (data as any).menu_primary_color || "#c12534",
           menu_bg_color: (data as any).menu_bg_color || "#001635",
           menu_logo_url: (data as any).menu_logo_url || "",
@@ -464,6 +467,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           orders_link_password: settings.orders_link_password || null,
           kitchen_link_password: settings.kitchen_link_password || null,
           reservation_link_password: settings.reservation_link_password || null,
+          customer_link_password: settings.customer_link_password || null,
           menu_primary_color: settings.menu_primary_color || null,
           menu_bg_color: settings.menu_bg_color || null,
           menu_logo_url: settings.menu_logo_url || null,
@@ -2117,7 +2121,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <Link2 className="w-5 h-5" />
               Shared External Links
             </CardTitle>
-            <CardDescription>Share password-protected links for Menu, Inventory, Orders, and Kitchen Display with your staff</CardDescription>
+            <CardDescription>Share password-protected links for Menu, Inventory, Orders, Kitchen Display, Reservations, and Customers with your staff</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <SharedLinkBlock
@@ -2186,6 +2190,16 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 toast={toast}
               />
             </div>
+
+            <SharedLinkBlock
+              icon={<Users className="w-4 h-4 text-primary" />}
+              label="Customer Management Link"
+              passwordField="customer_link_password"
+              password={settings.customer_link_password}
+              onChange={handleChange}
+              linkPath={`/shared/customers/${storeId}`}
+              toast={toast}
+            />
           </CardContent>
         </Card>
       </div>

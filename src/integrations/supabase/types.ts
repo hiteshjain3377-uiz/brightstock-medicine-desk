@@ -1810,6 +1810,7 @@ export type Database = {
           currency: string | null
           currency_code: string | null
           currency_symbol: string | null
+          customer_link_password: string | null
           default_bill_format: string | null
           email: string
           email_verified: boolean
@@ -1879,6 +1880,7 @@ export type Database = {
           currency?: string | null
           currency_code?: string | null
           currency_symbol?: string | null
+          customer_link_password?: string | null
           default_bill_format?: string | null
           email: string
           email_verified?: boolean
@@ -1948,6 +1950,7 @@ export type Database = {
           currency?: string | null
           currency_code?: string | null
           currency_symbol?: string | null
+          customer_link_password?: string | null
           default_bill_format?: string | null
           email?: string
           email_verified?: boolean

@@ -65,20 +65,20 @@ const LoyaltyCardShowcase = () => {
                 rotateY,
                 transformStyle: "preserve-3d",
               }}
-              className="relative aspect-[5/3] w-full bg-destructive/5 rounded-xl shadow-[0_1px_3px_hsl(var(--foreground)/0.05),0_20px_40px_hsl(var(--foreground)/0.08)] overflow-hidden border border-destructive/10 p-6 md:p-12 flex flex-col"
+              className="relative aspect-[5/3] w-full bg-destructive/5 rounded-xl shadow-[0_1px_3px_hsl(var(--foreground)/0.05),0_20px_40px_hsl(var(--foreground)/0.08)] overflow-hidden border border-destructive/10 p-6 sm:p-12 flex flex-col"
             >
               {/* Header */}
-              <div className="flex justify-between items-start mb-6 md:mb-10">
+              <div className="flex justify-between items-start mb-6 sm:mb-10">
                 <div className="space-y-2">
                   <img
                     src={menufyLogo}
                     alt="MENUfy logo"
-                    className="h-8 md:h-12 w-auto object-contain"
+                    className="h-8 sm:h-12 w-auto object-contain"
                   />
                   <div className="h-[3px] w-6 bg-destructive" />
                 </div>
                 <div className="text-right pt-2">
-                  <span className="font-[900] text-[10px] md:text-[14px] uppercase tracking-[0.3em] text-foreground">
+                  <span className="font-[900] text-[10px] sm:text-[14px] uppercase tracking-[0.3em] text-foreground">
                     Loyalty Card
                   </span>
                 </div>
@@ -86,11 +86,11 @@ const LoyaltyCardShowcase = () => {
 
               {/* Stamps Grid */}
               <div className="flex-1 flex items-center justify-center">
-                <div className="grid grid-cols-5 gap-4 md:gap-8">
+                <div className="grid grid-cols-5 gap-4 sm:gap-8">
                   {stamps.map((isStamped, i) => (
                     <div key={i} className="relative">
                       <div
-                        className={`w-8 h-8 md:w-16 md:h-16 rounded-full border-[1.5px] transition-all duration-300 flex items-center justify-center
+                        className={`w-8 h-8 sm:w-16 sm:h-16 rounded-full border-[1.5px] transition-all duration-300 flex items-center justify-center
                           ${
                             isStamped
                               ? "bg-destructive border-destructive"
@@ -120,7 +120,7 @@ const LoyaltyCardShowcase = () => {
                         )}
                       </div>
 
-                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[6px] md:text-[8px] font-bold text-foreground/20 uppercase tracking-widest">
+                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[6px] sm:text-[8px] font-bold text-foreground/20 uppercase tracking-widest">
                         {String(i + 1).padStart(2, "0")}
                       </div>
                     </div>
@@ -129,30 +129,30 @@ const LoyaltyCardShowcase = () => {
               </div>
 
               {/* Footer */}
-              <div className="mt-8 md:mt-auto flex justify-between items-end pt-4 border-t border-foreground/[0.03]">
+              <div className="mt-8 sm:mt-auto flex justify-between items-end pt-4 border-t border-foreground/[0.03]">
                 <div className="flex items-center">
                   <img
                     src={bisionnLogo}
                     alt="BISIONN"
-                    className="h-4 md:h-6 object-contain"
+                    className="h-4 sm:h-6 object-contain"
                   />
                 </div>
 
                 <div className="flex items-baseline gap-4">
                   <div className="flex flex-col items-end">
-                    <span className="text-[6px] md:text-[8px] font-bold text-foreground/30 uppercase tracking-[0.2em] mb-1">
+                    <span className="text-[6px] sm:text-[8px] font-bold text-foreground/30 uppercase tracking-[0.2em] mb-1">
                       Pass No.
                     </span>
-                    <span className="text-[8px] md:text-[10px] font-black text-foreground/40 tabular-nums">
+                    <span className="text-[8px] sm:text-[10px] font-black text-foreground/40 tabular-nums">
                       #0924-88
                     </span>
                   </div>
                   <div className="h-6 w-[1px] bg-foreground/10" />
                   <div className="flex flex-col items-end">
-                    <span className="text-[6px] md:text-[8px] font-bold text-destructive uppercase tracking-[0.2em] mb-1">
+                    <span className="text-[6px] sm:text-[8px] font-bold text-destructive uppercase tracking-[0.2em] mb-1">
                       Offer
                     </span>
-                    <span className="text-[8px] md:text-[10px] font-black text-foreground/60 uppercase leading-none">
+                    <span className="text-[8px] sm:text-[10px] font-black text-foreground/60 uppercase leading-none">
                       9 + 1 Free
                     </span>
                   </div>

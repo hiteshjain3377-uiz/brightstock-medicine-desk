@@ -54,11 +54,12 @@ const BillView = () => {
       if (!error && data && data.length > 0) {
         if (token) {
           const norm = token.toLowerCase();
-          match =
-            (data.find((d: any) => String(d.id).replace(/-/g, "").slice(0, 8).toLowerCase() === norm) as BillRecord | undefined) ||
-            (data[0] as BillRecord);
+          const found = (data as any[]).find(
+            (d) => String(d.id).replace(/-/g, "").slice(0, 8).toLowerCase() === norm
+          );
+          match = ((found ?? data[0]) as unknown) as BillRecord;
         } else {
-          match = data[0] as BillRecord;
+          match = (data[0] as unknown) as BillRecord;
         }
       }
 

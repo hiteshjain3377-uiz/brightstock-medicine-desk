@@ -289,7 +289,7 @@ const BillView = () => {
               {/* Footer */}
               <div className="mt-5 pt-4 border-t border-dashed border-neutral-200">
                 <div className="font-semibold text-[13px]" style={{ color: GREEN_DARK }}>
-                  Thank you for your visit! 🌿
+                  Thank you for your visit!
                 </div>
                 <div className="text-[11px] text-neutral-500 mt-0.5">We hope to see you again soon</div>
                 <a

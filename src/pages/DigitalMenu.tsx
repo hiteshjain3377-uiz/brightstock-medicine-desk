@@ -587,7 +587,8 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    return afterLoyalty;
+    const afterStamp = afterLoyalty - getStampRewardDiscountAmount();
+    return Math.max(0, afterStamp);
   };
 
   const getMilestoneDiscountAmount = () => {
@@ -612,6 +613,25 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     return afterPromo * loyaltyDiscountPercent / 100;
+  };
+
+  const getStampRewardDiscountAmount = () => {
+    if (!stampReward || !stampReward.earnsRewardThisOrder) return 0;
+    if (stampReward.rewardType === "free_item") return 0;
+    const total = getCartTotal();
+    const milestoneDiscount = getCurrentDiscount();
+    const promoDiscount = appliedPromoCode?.discount_value || 0;
+    const afterMilestone = total - (total * milestoneDiscount / 100);
+    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
+    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
+    if (stampReward.rewardType === "flat") {
+      return Math.min(stampReward.rewardValue, afterLoyalty);
+    }
+    let amt = afterLoyalty * stampReward.rewardValue / 100;
+    if (stampReward.rewardMaxDiscount && amt > stampReward.rewardMaxDiscount) {
+      amt = stampReward.rewardMaxDiscount;
+    }
+    return amt;
   };
 
   const getTotalDiscountAmount = () => {

@@ -210,7 +210,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["setting", "settings", "configure", "setup", "store info"],
-    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff to access Menu, Orders, Kitchen, and Inventory\n\n💡 Always click **Save Settings** after making changes!`
+    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff: Menu, Orders, Kitchen, Inventory, Reservations, and Customer Management\n\n💡 Always click **Save Settings** after making changes!`
   },
   {
     keywords: ["theme", "digital menu theme", "menu design", "menu look", "appearance"],

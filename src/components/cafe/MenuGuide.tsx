@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { 
-  HelpCircle, X, ChevronRight, ChevronLeft, 
-  FolderPlus, Plus, Pencil, Eye, Check, 
-  UtensilsCrossed, ListPlus, Settings2, QrCode
+import {
+  HelpCircle, ChevronRight, ChevronLeft, Check,
+  FolderPlus, Plus, ListPlus, Settings2, QrCode
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,38 +11,43 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 const steps = [
   {
     title: "Step 1: Create a Category",
-    description: "Start by creating a category (e.g., \"Starters\", \"Beverages\", \"Main Course\"). Click the \"Add Category\" button at the top of the page.",
+    description: "Start by creating a category like **\"Starters\"**, **\"Beverages\"**, or **\"Main Course\"**. Click the **\"+ Add Category\"** button at the top of the Menu page.",
     icon: FolderPlus,
-    tip: "Categories help organize your menu. Customers will browse items by category.",
+    tip: "Categories help organize your menu. Customers will browse items by category on the digital menu.",
     color: "bg-blue-500/10 text-blue-600",
+    image: "/guide/menu-step-1.png",
   },
   {
     title: "Step 2: Add a Menu Item",
-    description: "Click the \"+\" button next to a category, or use the \"Add Item\" button. Fill in the item name, price, and description.",
+    description: "Click the **\"+\"** button next to a category, or use the **\"Add Item\"** button at the top. Fill in the **item name**, **price**, and **description** in the dialog.",
     icon: Plus,
     tip: "You can mark items as Vegetarian or Bestseller to highlight them on your digital menu.",
     color: "bg-green-500/10 text-green-600",
+    image: "/guide/menu-step-2.png",
   },
   {
     title: "Step 3: Add Variants & Add-ons",
-    description: "After creating an item, click \"Edit\" → scroll to Variants/Add-ons section. Add size options (Small, Medium, Large) or extras (Extra Cheese, etc.).",
+    description: "After creating an item, click **\"Edit\"** → scroll to the **Variants/Add-ons** section. Add size options (Small, Medium, Large) or extras (Extra Cheese, etc.).",
     icon: ListPlus,
-    tip: "Variants change the base price. Add-ons are optional extras customers can choose.",
+    tip: "Variants change the base price. Add-ons are optional extras customers can choose at checkout.",
     color: "bg-purple-500/10 text-purple-600",
+    image: "/guide/menu-step-3.png",
   },
   {
     title: "Step 4: Manage Availability",
-    description: "Use the toggle switch next to each item to mark it as available or unavailable. Out-of-stock items will be hidden from the digital menu.",
+    description: "Use the **toggle switch** next to each item to mark it as available or unavailable. Out-of-stock items will be hidden from the digital menu automatically.",
     icon: Settings2,
-    tip: "You can also set stock quantities for automatic tracking.",
+    tip: "You can also set stock quantities in the Inventory tab for automatic stock tracking.",
     color: "bg-orange-500/10 text-orange-600",
+    image: "/guide/menu-step-4.png",
   },
   {
     title: "Step 5: Preview on Digital Menu",
-    description: "Go to the \"QR Menu\" tab in the sidebar to see your live digital menu. Share the QR code with customers!",
+    description: "Go to the **\"QR Menu\"** tab in the sidebar to see your live digital menu. **Share the QR code** with customers so they can browse and order!",
     icon: QrCode,
     tip: "Customize your menu theme and colors in Settings → Menu Appearance.",
     color: "bg-pink-500/10 text-pink-600",
+    image: "/guide/menu-step-5.png",
   },
 ];
 
@@ -67,7 +71,7 @@ export const MenuGuide = () => {
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg p-0 overflow-hidden">
+        <DialogContent className="sm:max-w-lg p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
           <DialogHeader className="p-6 pb-0">
             <DialogTitle className="text-lg">Menu Setup Guide</DialogTitle>
           </DialogHeader>
@@ -99,8 +103,26 @@ export const MenuGuide = () => {
             <div>
               <h3 className="font-semibold text-base">{step.title}</h3>
               <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                {step.description}
+                {step.description.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+                  part.startsWith("**") && part.endsWith("**") ? (
+                    <strong key={i} className="text-foreground">{part.slice(2, -2)}</strong>
+                  ) : (
+                    <span key={i}>{part}</span>
+                  )
+                )}
               </p>
+            </div>
+
+            {/* Screenshot */}
+            <div className="rounded-lg border border-border overflow-hidden bg-muted/20">
+              <img
+                src={step.image}
+                alt={step.title}
+                className="w-full h-auto"
+                loading="lazy"
+                width={1024}
+                height={640}
+              />
             </div>
 
             <Card className="bg-muted/50 border-dashed p-3">

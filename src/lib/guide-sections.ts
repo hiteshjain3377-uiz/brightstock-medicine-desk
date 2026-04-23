@@ -740,7 +740,8 @@ export const guideSections: GuideSection[] = [
           "Menu Link: Share for menu editing access.",
           "Inventory Link: Share for stock management access.",
           "Reservation Link: Share for booking management.",
-          "Each link has its own password — change anytime."
+          "Customer Link: Share with CRM/loyalty staff to view & manage customers, phones, order history, loyalty points, and VIP tags.",
+          "Each link has its own password — change anytime to instantly revoke access."
         ]
       },
       {

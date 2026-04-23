@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
-import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink } from "lucide-react";
+import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Stamp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {

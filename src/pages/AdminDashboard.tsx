@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Award
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
@@ -27,7 +27,6 @@ import { KitchenDisplay } from "@/components/cafe/KitchenDisplay";
 import { TablesTab } from "@/components/cafe/TablesTab";
 import { ReservationManagement } from "@/components/cafe/ReservationManagement";
 import { CustomerManagement } from "@/components/cafe/CustomerManagement";
-import { LoyaltyStamps } from "@/components/cafe/LoyaltyStamps";
 import { InventoryManagement } from "@/components/cafe/InventoryManagement";
 import { StoreSwitcher } from "@/components/cafe/StoreSwitcher";
 import { StoreAssistant } from "@/components/cafe/StoreAssistant";
@@ -73,7 +72,6 @@ const AdminDashboard = () => {
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     { id: "promotions", label: "Promotions", icon: Gift },
-    { id: "loyaltystamps", label: "Loyalty Stamps", icon: Award },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
@@ -260,8 +258,6 @@ const AdminDashboard = () => {
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register", "history"]} isPro={isPro} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
-      case "loyaltystamps":
-        return <LoyaltyStamps storeId={storeData.id} />;
       case "qrcodes":
         return <QRCodeManager storeId={storeData.id} />;
       case "softwares":

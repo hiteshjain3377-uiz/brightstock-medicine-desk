@@ -382,48 +382,6 @@ export type Database = {
           },
         ]
       }
-      customer_stamps: {
-        Row: {
-          created_at: string
-          customer_name: string | null
-          customer_phone: string
-          id: string
-          last_redeemed_at: string | null
-          last_stamp_at: string | null
-          stamps: number
-          store_id: string
-          total_earned: number
-          total_redeemed: number
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          customer_name?: string | null
-          customer_phone: string
-          id?: string
-          last_redeemed_at?: string | null
-          last_stamp_at?: string | null
-          stamps?: number
-          store_id: string
-          total_earned?: number
-          total_redeemed?: number
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          customer_name?: string | null
-          customer_phone?: string
-          id?: string
-          last_redeemed_at?: string | null
-          last_stamp_at?: string | null
-          stamps?: number
-          store_id?: string
-          total_earned?: number
-          total_redeemed?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
       customers: {
         Row: {
           address: string | null
@@ -1447,48 +1405,6 @@ export type Database = {
           used_count?: number | null
           valid_from?: string | null
           valid_until?: string | null
-        }
-        Relationships: []
-      }
-      stamp_settings: {
-        Row: {
-          created_at: string
-          id: string
-          is_enabled: boolean
-          reward_item_id: string | null
-          reward_label: string | null
-          reward_max_discount: number | null
-          reward_type: string
-          reward_value: number
-          stamps_required: number
-          store_id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          is_enabled?: boolean
-          reward_item_id?: string | null
-          reward_label?: string | null
-          reward_max_discount?: number | null
-          reward_type?: string
-          reward_value?: number
-          stamps_required?: number
-          store_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          is_enabled?: boolean
-          reward_item_id?: string | null
-          reward_label?: string | null
-          reward_max_discount?: number | null
-          reward_type?: string
-          reward_value?: number
-          stamps_required?: number
-          store_id?: string
-          updated_at?: string
         }
         Relationships: []
       }

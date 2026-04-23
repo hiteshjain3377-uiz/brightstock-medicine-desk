@@ -11,8 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Award } from "lucide-react";
-import { fetchStampSettings, upsertStampSettings } from "@/lib/loyalty-stamps";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -223,49 +222,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const otp = useEmailOtp();
   const otpVerified = otp.status === "verified";
-
-  // Loyalty stamps module toggle (synced with stamp_settings table)
-  const [loyaltyStampsEnabled, setLoyaltyStampsEnabled] = useState(false);
-  const [loyaltyStampsSaving, setLoyaltyStampsSaving] = useState(false);
-
-  useEffect(() => {
-    if (!storeId) return;
-    fetchStampSettings(storeId).then((s) => {
-      setLoyaltyStampsEnabled(!!s?.is_enabled);
-    });
-  }, [storeId]);
-
-  const handleToggleLoyaltyStamps = async (checked: boolean) => {
-    if (!isPro && checked) {
-      showProFeatureDialog("Loyalty Stamps");
-      return;
-    }
-    setLoyaltyStampsSaving(true);
-    try {
-      const existing = await fetchStampSettings(storeId);
-      await upsertStampSettings({
-        store_id: storeId,
-        is_enabled: checked,
-        stamps_required: existing?.stamps_required ?? 10,
-        reward_type: existing?.reward_type ?? "flat",
-        reward_value: existing?.reward_value ?? 100,
-        reward_max_discount: existing?.reward_max_discount ?? null,
-        reward_item_id: existing?.reward_item_id ?? null,
-        reward_label: existing?.reward_label ?? null,
-      });
-      setLoyaltyStampsEnabled(checked);
-      toast({
-        title: checked ? "Loyalty Stamps enabled" : "Loyalty Stamps disabled",
-        description: checked
-          ? "Customers will now earn 1 stamp per paid order."
-          : "Stamp earning is paused. Existing balances are preserved.",
-      });
-    } catch (e: any) {
-      toast({ title: "Failed to update", description: e?.message, variant: "destructive" });
-    } finally {
-      setLoyaltyStampsSaving(false);
-    }
-  };
 
   // Face change states
   const [faceChangeStep, setFaceChangeStep] = useState<"idle" | "verify_old" | "capture_new" | "saving">("idle");
@@ -1991,38 +1947,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Loyalty Stamps Module */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Award className="w-5 h-5" />
-              Loyalty Stamps
-            </CardTitle>
-            <CardDescription>Reward repeat customers — every paid order automatically earns a stamp</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium">Enable Loyalty Stamps</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, customers earn 1 stamp per paid order at the POS. Once their card is full, they can redeem it for a discount or free item. Configure rewards in the Loyalty Stamps tab.
-                </p>
-              </div>
-              <Switch
-                checked={loyaltyStampsEnabled}
-                disabled={loyaltyStampsSaving}
-                onCheckedChange={handleToggleLoyaltyStamps}
-              />
-            </div>
-            {loyaltyStampsEnabled && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Loyalty Stamps is active. Open the Loyalty Stamps tab to set the reward and view customer cards.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
+        {/* Customer Billing & WhatsApp */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

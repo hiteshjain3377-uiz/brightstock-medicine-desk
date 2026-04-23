@@ -1250,7 +1250,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "MENUfy offers two subscription tiers: Starter and Pro.",
           "Starter includes all core POS features needed to run your store.",
-          "Pro includes everything in Starter PLUS advanced features like Tables, KDS, CRM, Accounting, and more.",
+          "Pro includes everything in Starter PLUS advanced features like Tables, KDS, CRM, and more.",
           "Each tier is available in 3-month, 6-month, and 12-month durations.",
           "Longer durations offer better per-month pricing and savings.",
           "We recommend the Pro 12-month plan for the best value and full feature access."
@@ -1286,14 +1286,11 @@ export const guideSections: GuideSection[] = [
           "Reservations System — Let customers book tables in advance.",
           "Kitchen Display (KDS) — Real-time order display for kitchen staff.",
           "CRM + Loyalty Programs — Customer profiles, VIP tagging, and loyalty points.",
-          "Expense Tracking & Categories — Log all business expenses with receipts.",
-          
           "Multiple Cash Counters — Run multiple billing points simultaneously.",
           "Counter Analytics — Performance tracking per counter.",
           "Multiple Digital Menu Themes — 6 beautiful themes to choose from.",
           "Menu Geo-Fencing & WiFi Lock — Restrict menu access by location or password.",
-          "Advanced Customer Insights — Spending patterns and order history.",
-          "Vendor & Receipt Management — Track vendor bills and upload receipts."
+          "Advanced Customer Insights — Spending patterns and order history."
         ]
       },
       {

@@ -564,7 +564,12 @@ const DigitalMenu = () => {
 
   const updateQuantity = (cartItemId: string, delta: number) => {
     const item = cart.find(i => i.cartItemId === cartItemId);
-    if (item && item.quantity + delta <= 0) {
+    if (!item) return;
+    if (item.isStampReward) {
+      toast.info("🎁 Stamp reward item is fixed and free");
+      return;
+    }
+    if (item.quantity + delta <= 0) {
       setItemToDelete(item);
       return;
     }

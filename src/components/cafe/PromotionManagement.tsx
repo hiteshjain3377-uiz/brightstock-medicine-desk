@@ -755,6 +755,160 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         </CardContent>
       </Card>
 
+      {/* Stamp Card Reward Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Stamp className="w-5 h-5" />
+                Stamp Card Reward
+              </CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                Reward customers after they collect a set number of stamps. Choose how the reward is delivered.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-sm text-muted-foreground">{stampEnabled ? "Active" : "Off"}</span>
+              <Switch checked={stampEnabled} onCheckedChange={setStampEnabled} />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-sm font-medium mb-1 block">Stamps required</Label>
+              <Input
+                type="number"
+                min={1}
+                placeholder="e.g., 10"
+                value={stampsRequired}
+                onChange={(e) => setStampsRequired(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="text-sm font-medium mb-1 block">Reward label (optional)</Label>
+              <Input
+                placeholder="e.g., Loyalty Reward"
+                value={rewardLabel}
+                onChange={(e) => setRewardLabel(e.target.value)}
+                maxLength={60}
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-sm font-medium mb-2 block">Reward type</Label>
+            <RadioGroup
+              value={rewardType}
+              onValueChange={(v) => setRewardType(v as RewardType)}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+            >
+              <label
+                htmlFor="reward-flat"
+                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${rewardType === "flat" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}
+              >
+                <RadioGroupItem value="flat" id="reward-flat" className="mt-1" />
+                <div>
+                  <div className="font-medium text-sm">Flat {cs} off</div>
+                  <div className="text-xs text-muted-foreground">Fixed amount discount</div>
+                </div>
+              </label>
+              <label
+                htmlFor="reward-percentage"
+                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${rewardType === "percentage" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}
+              >
+                <RadioGroupItem value="percentage" id="reward-percentage" className="mt-1" />
+                <div>
+                  <div className="font-medium text-sm">% off</div>
+                  <div className="text-xs text-muted-foreground">Optional max cap</div>
+                </div>
+              </label>
+              <label
+                htmlFor="reward-free-item"
+                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${rewardType === "free_item" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}
+              >
+                <RadioGroupItem value="free_item" id="reward-free-item" className="mt-1" />
+                <div>
+                  <div className="font-medium text-sm">Free menu item</div>
+                  <div className="text-xs text-muted-foreground">Pick from your menu</div>
+                </div>
+              </label>
+            </RadioGroup>
+          </div>
+
+          {rewardType === "flat" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <Label className="text-sm font-medium mb-1 block">Discount amount ({cs})</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="e.g., 100"
+                  value={rewardValue}
+                  onChange={(e) => setRewardValue(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+
+          {rewardType === "percentage" && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <Label className="text-sm font-medium mb-1 block">Discount %</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={100}
+                  placeholder="e.g., 20"
+                  value={rewardValue}
+                  onChange={(e) => setRewardValue(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label className="text-sm font-medium mb-1 block">Max cap ({cs}) — optional</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  placeholder="e.g., 200"
+                  value={rewardMaxDiscount}
+                  onChange={(e) => setRewardMaxDiscount(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+
+          {rewardType === "free_item" && (
+            <div>
+              <Label className="text-sm font-medium mb-1 block">Free menu item</Label>
+              <Select value={rewardItemId} onValueChange={setRewardItemId}>
+                <SelectTrigger>
+                  <SelectValue placeholder={menuItemsForReward.length === 0 ? "No menu items available" : "Select an item"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {menuItemsForReward.map((mi) => (
+                    <SelectItem key={mi.id} value={mi.id}>
+                      {mi.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <Button onClick={saveStampSettings} disabled={savingStamp} className="w-full">
+            {savingStamp ? (
+              <span className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Saving...
+              </span>
+            ) : (
+              "Save Stamp Card Reward"
+            )}
+          </Button>
+        </CardContent>
+      </Card>
+
       {/* Loyalty Discounts Section - Only visible when Customer Details is enabled */}
       {customerDetailsEnabled && whatsappBillEnabled ? (
         <Card>

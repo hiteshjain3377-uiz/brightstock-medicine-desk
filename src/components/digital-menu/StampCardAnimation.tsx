@@ -497,9 +497,9 @@ const StampCardAnimation = ({
       <div className={`grid ${gridCols} gap-2 mb-3`}>
         {slots.map((_, i) => {
           const isRewardSlot = i === totalSlots - 1;
-          const filled = !isRewardSlot && i < animatedCount;
-          const isLanding = !isRewardSlot && landingSet.has(i);
-          const rewardUnlocked = isRewardSlot && state.rewardEarned;
+          const filled = i < animatedCount;
+          const isLanding = landingSet.has(i);
+          const rewardUnlocked = isRewardSlot && (filled || state.rewardEarned);
 
           return (
             <div
@@ -514,7 +514,8 @@ const StampCardAnimation = ({
                 }`,
               }}
             >
-              {filled && !isLanding && (
+              {/* Filled stamp (non-reward slots, or reward slot once earned) */}
+              {filled && !isLanding && !isRewardSlot && (
                 <div
                   className="w-full h-full rounded-full flex items-center justify-center animate-scale-in"
                   style={{
@@ -528,6 +529,7 @@ const StampCardAnimation = ({
                   />
                 </div>
               )}
+              {/* Stamp drop animation */}
               {isLanding && (
                 <div
                   className="absolute inset-0 rounded-full flex items-center justify-center"
@@ -537,17 +539,19 @@ const StampCardAnimation = ({
                     animation: "stamp-drop 0.7s cubic-bezier(0.5, 1.6, 0.4, 1) forwards",
                   }}
                 >
-                  <Stamp
-                    className="h-3.5 w-3.5"
-                    style={{ color: palette.accent }}
-                  />
+                  {isRewardSlot ? (
+                    <Gift className="h-4 w-4" style={{ color: palette.accent }} />
+                  ) : (
+                    <Stamp className="h-3.5 w-3.5" style={{ color: palette.accent }} />
+                  )}
                   <Sparkles
                     className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
                     style={{ color: palette.accent }}
                   />
                 </div>
               )}
-              {isRewardSlot && (
+              {/* Reward slot: gift icon (locked if not yet, unlocked when filled) */}
+              {isRewardSlot && !isLanding && (
                 <div
                   className={`absolute inset-0 rounded-full flex items-center justify-center ${
                     rewardUnlocked ? "animate-scale-in" : ""

@@ -20,7 +20,7 @@ interface BillData {
   currencySymbol?: string;
 }
 
-const APP_URL = "https://trymenu.lovable.app";
+const APP_URL = typeof window !== "undefined" ? window.location.origin : "";
 
 export async function generateBillPdfAndSendWhatsApp(data: BillData) {
   const {

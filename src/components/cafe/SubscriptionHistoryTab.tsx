@@ -94,7 +94,7 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
     isPaid(sub.payment_status) ? (
       <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setInvoiceSub(sub)}>
         <FileText className="w-3.5 h-3.5" />
-        E-Bill
+        E-Invoice
       </Button>
     ) : null;
 

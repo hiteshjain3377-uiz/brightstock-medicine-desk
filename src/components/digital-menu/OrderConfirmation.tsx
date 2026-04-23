@@ -341,6 +341,8 @@ const OrderConfirmation = ({
             </Button>
           </div>
         )}
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

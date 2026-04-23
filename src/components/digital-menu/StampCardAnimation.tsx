@@ -371,20 +371,59 @@ const StampCardAnimation = ({
     };
   }, [storeId, customerPhone]);
 
-  // Animate: show previous stamps first, then drop the new one in
+  // Animate: show previous stamps first, then drop newly earned stamps in sequence
+  const [landingIndexes, setLandingIndexes] = useState<number[]>([]);
+
   useEffect(() => {
     if (!state) return;
-    setAnimatedCount(state.previousStamps);
-    const t1 = setTimeout(() => {
-      setShowLanding(true);
-    }, 400);
-    const t2 = setTimeout(() => {
-      setAnimatedCount(state.newStamps);
-      setShowLanding(false);
-    }, 1200);
+
+    const start = Math.max(0, state.previousStamps);
+    const end = Math.max(start, state.newStamps);
+    const newlyEarned = end - start;
+
+    // Reset visible count to "before" state
+    setAnimatedCount(start);
+    setLandingIndexes([]);
+    setShowLanding(false);
+
+    if (newlyEarned <= 0) return;
+
+    const STAGGER_MS = 350; // delay between each new stamp drop
+    const INITIAL_DELAY_MS = 350;
+    const DROP_DURATION_MS = 700;
+
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    for (let step = 0; step < newlyEarned; step++) {
+      const slotIndex = start + step;
+      const startAt = INITIAL_DELAY_MS + step * STAGGER_MS;
+
+      // Show landing animation on this specific slot
+      timers.push(
+        setTimeout(() => {
+          setShowLanding(true);
+          setLandingIndexes((prev) => [...prev, slotIndex]);
+        }, startAt)
+      );
+
+      // After this drop completes, mark slot as filled and remove from landing set
+      timers.push(
+        setTimeout(() => {
+          setAnimatedCount(slotIndex + 1);
+          setLandingIndexes((prev) => prev.filter((i) => i !== slotIndex));
+        }, startAt + DROP_DURATION_MS)
+      );
+    }
+
+    // Final cleanup: ensure landing flag is off after the last drop finishes
+    timers.push(
+      setTimeout(() => {
+        setShowLanding(false);
+      }, INITIAL_DELAY_MS + (newlyEarned - 1) * STAGGER_MS + DROP_DURATION_MS + 50)
+    );
+
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      timers.forEach(clearTimeout);
     };
   }, [state]);
 
@@ -393,7 +432,7 @@ const StampCardAnimation = ({
   // One extra slot at the end shows the surprise reward icon
   const totalSlots = state.stampsRequired + 1;
   const slots = Array.from({ length: totalSlots });
-  const landingIndex = state.newStamps - 1;
+  const landingSet = new Set(landingIndexes);
   const isEmpty = state.newStamps === 0 && state.previousStamps === 0;
 
   // Choose grid columns based on total slots so the layout stays balanced
@@ -458,7 +497,7 @@ const StampCardAnimation = ({
         {slots.map((_, i) => {
           const isRewardSlot = i === totalSlots - 1;
           const filled = !isRewardSlot && i < animatedCount;
-          const isLanding = !isRewardSlot && showLanding && i === landingIndex;
+          const isLanding = !isRewardSlot && landingSet.has(i);
           const rewardUnlocked = isRewardSlot && state.rewardEarned;
 
           return (

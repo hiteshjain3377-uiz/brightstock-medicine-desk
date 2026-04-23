@@ -17,6 +17,7 @@ import { format, subDays } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
+import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -346,28 +347,27 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .from("orders")
       .select("subtotal, tax_amount, discount_amount")
       .eq("id", order.id)
-      .single();
+      .maybeSingle();
 
-    await supabase.from("bill_records").insert({
-      store_id: storeId, store_slug: storeInfo.slug,
-      order_number: order.order_number, store_name: storeInfo.name,
-      store_address: storeInfo.address || null, store_phone: storeInfo.contact_number || null,
-      logo_url: storeInfo.logo_url || null, customer_name: order.customer_name || "Customer",
-      customer_phone: order.customer_phone, order_total: order.total_amount,
-      subtotal: fullOrder?.subtotal ?? null, gst_amount: fullOrder?.tax_amount ?? null,
-      packing_charge: null, discount_amount: fullOrder?.discount_amount ?? null,
-      payment_method: paymentMethod || null,
-      items: items.length > 0 ? JSON.parse(JSON.stringify(items)) : null,
+    await generateBillPdfAndSendWhatsApp({
+      storeId: storeId || undefined,
+      storeName: storeInfo.name,
+      storeSlug: storeInfo.slug,
+      customerName: order.customer_name || "Customer",
+      customerPhone: order.customer_phone,
+      orderNumber: order.order_number,
+      orderTotal: order.total_amount,
+      paymentMethod,
+      items,
+      logoUrl: storeInfo.logo_url || null,
+      storeAddress: storeInfo.address || null,
+      storePhone: storeInfo.contact_number || null,
+      gstAmount: fullOrder?.tax_amount ?? null,
+      packingCharge: null,
+      discountAmount: fullOrder?.discount_amount ?? null,
+      subtotal: fullOrder?.subtotal ?? null,
+      currencySymbol: cs,
     });
-
-    const APP_URL = "https://trymenu.lovable.app";
-    const billUrl = `${APP_URL}/bill/${storeInfo.slug}/${order.order_number}`;
-    const phone = order.customer_phone.replace(/[^0-9]/g, "");
-    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
-    const message =
-      `🧾 *Bill from ${storeInfo.name}*\n\nHi ${order.customer_name || "Customer"} 💛,\n\nOrder: #${order.order_number}\nTotal: ${cs}${order.total_amount.toFixed(2)}\nPayment: ${paymentMethod.toUpperCase()}\n\n📄 View your bill here:\n${billUrl}\n\n✨ Thank you for visiting ${storeInfo.name}!\nWe loved having you. Hope to see you again soon! 🌟🙏`;
-
-    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
     
     setPaidOrders(prev => {
       const next = new Map(prev);

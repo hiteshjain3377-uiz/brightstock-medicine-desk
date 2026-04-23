@@ -293,9 +293,6 @@ const BillView = () => {
                   Thank you for your visit! 🌿
                 </div>
                 <div className="text-[11px] text-neutral-500 mt-0.5">We hope to see you again soon</div>
-                <div className="text-[9px] text-neutral-400 mt-3 tracking-[0.2em] uppercase">
-                  Powered by MENUfy
-                </div>
               </div>
             </div>
           </div>

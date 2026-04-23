@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
-import { buildLoyaltyCardUrl } from "@/lib/customer-id";
+import { buildLoyaltyCardUrl, encodeCustomerId } from "@/lib/customer-id";
 
 interface Customer {
   name: string;
@@ -338,6 +338,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer Name</TableHead>
+                  <TableHead>Customer ID</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
                   <TableHead className="text-center">Stamps</TableHead>
@@ -351,6 +352,39 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 {filtered.map((customer) => (
                   <TableRow key={customer.phone}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell>
+                      {(() => {
+                        const cid = encodeCustomerId(storeId, customer.phone);
+                        const cardUrl = buildLoyaltyCardUrl(storeId, customer.phone);
+                        const short = `${cid.slice(0, 6)}…${cid.slice(-4)}`;
+                        return (
+                          <div className="inline-flex items-center gap-1.5">
+                            <IdCard className="w-3 h-3 text-primary" />
+                            <a
+                              href={`/loyalty-card/${cid}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-xs text-primary hover:underline"
+                              title={cid}
+                            >
+                              {short}
+                            </a>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              title="Copy loyalty card link"
+                              onClick={() => {
+                                navigator.clipboard.writeText(cardUrl);
+                                toast({ title: "Copied", description: "Loyalty card link copied" });
+                              }}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        );
+                      })()}
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-muted-foreground" />

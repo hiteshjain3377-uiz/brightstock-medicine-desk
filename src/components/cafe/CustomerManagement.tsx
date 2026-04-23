@@ -297,6 +297,18 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Badge variant="secondary">New</Badge>
                       )}
                     </TableCell>
+                    <TableCell className="text-center">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-600 dark:text-emerald-400"
+                        onClick={() => sendStampReminder(customer)}
+                        title="Send WhatsApp stamp reminder"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Remind</span>
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

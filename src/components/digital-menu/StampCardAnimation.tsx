@@ -1,0 +1,388 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Stamp, Sparkles } from "lucide-react";
+
+interface StampCardAnimationProps {
+  storeId?: string;
+  storeName?: string;
+  customerName?: string;
+  customerPhone?: string;
+  theme?: string;
+  swapped?: boolean;
+  menuPrimaryColor?: string | null;
+}
+
+interface StampState {
+  stampsRequired: number;
+  previousStamps: number; // before this order
+  newStamps: number;      // after this order
+  rewardLabel: string | null;
+  rewardEarned: boolean;
+}
+
+const themePalette = (theme?: string, swapped?: boolean, primary?: string | null) => {
+  switch (theme) {
+    case "comic":
+      return {
+        cardBg: swapped ? "#FFFBF0" : "#FFFDE7",
+        border: "#000000",
+        text: "#000000",
+        accent: "#E63946",
+        slotBg: "rgba(0,0,0,0.05)",
+        slotBorder: "#000000",
+        font: "'Bangers', cursive",
+        bodyFont: "'Comic Sans MS', cursive",
+        shadow: "4px 4px 0 #000",
+      };
+    case "minimal":
+      return {
+        cardBg: swapped ? "#1A1A1A" : "#FFFFFF",
+        border: swapped ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)",
+        text: swapped ? "#FFFFFF" : "#111111",
+        accent: swapped ? "#FFFFFF" : "#111111",
+        slotBg: swapped ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+        slotBorder: swapped ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)",
+        font: "'Inter', sans-serif",
+        bodyFont: "'Inter', sans-serif",
+        shadow: "none",
+      };
+    case "elegant":
+      return {
+        cardBg: swapped ? "#8B7332" : "#FFFDF7",
+        border: "rgba(212, 175, 55, 0.4)",
+        text: swapped ? "#FFFDF7" : "#5C4A1F",
+        accent: "#D4AF37",
+        slotBg: swapped ? "rgba(255,253,247,0.08)" : "rgba(212, 175, 55, 0.08)",
+        slotBorder: "rgba(212, 175, 55, 0.4)",
+        font: "'Playfair Display', Georgia, serif",
+        bodyFont: "'Cormorant Garamond', Georgia, serif",
+        shadow: "0 8px 24px rgba(212, 175, 55, 0.15)",
+      };
+    case "coffee":
+      return {
+        cardBg: swapped ? "#5e2c1e" : "#ddc4a6",
+        border: "rgba(112, 52, 36, 0.35)",
+        text: swapped ? "#d9bd9c" : "#703424",
+        accent: "#703424",
+        slotBg: swapped ? "rgba(217,189,156,0.08)" : "rgba(112, 52, 36, 0.08)",
+        slotBorder: "rgba(112, 52, 36, 0.35)",
+        font: "'Playfair Display', Georgia, serif",
+        bodyFont: "'Playfair Display', Georgia, serif",
+        shadow: "0 8px 24px rgba(112, 52, 36, 0.18)",
+      };
+    case "fresh":
+      return {
+        cardBg: swapped ? "#fff6d5" : "#134230",
+        border: swapped ? "rgba(19,66,48,0.25)" : "rgba(255,246,213,0.25)",
+        text: swapped ? "#134230" : "#fff6d5",
+        accent: swapped ? "#134230" : "#fff6d5",
+        slotBg: swapped ? "rgba(19,66,48,0.06)" : "rgba(255,246,213,0.06)",
+        slotBorder: swapped ? "rgba(19,66,48,0.25)" : "rgba(255,246,213,0.25)",
+        font: "'Inter', sans-serif",
+        bodyFont: "'Inter', sans-serif",
+        shadow: "0 8px 24px rgba(0,0,0,0.12)",
+      };
+    case "cloud":
+      return {
+        cardBg: swapped ? "#E8F4FD" : "#F5F0E8",
+        border: "rgba(124,185,232,0.35)",
+        text: "#5A4E3C",
+        accent: "#7CB9E8",
+        slotBg: "rgba(124,185,232,0.08)",
+        slotBorder: "rgba(124,185,232,0.35)",
+        font: "'Quicksand', sans-serif",
+        bodyFont: "'Quicksand', sans-serif",
+        shadow: "0 8px 24px rgba(124,185,232,0.2)",
+      };
+    default:
+      return {
+        cardBg: swapped ? "#FFFFFF" : "#001635",
+        border: swapped ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.12)",
+        text: swapped ? "#001635" : "#FFFFFF",
+        accent: primary || (swapped ? "#001635" : "#FFFFFF"),
+        slotBg: swapped ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.06)",
+        slotBorder: swapped ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.18)",
+        font: "'Inter', sans-serif",
+        bodyFont: "'Inter', sans-serif",
+        shadow: "0 8px 24px rgba(0,0,0,0.18)",
+      };
+  }
+};
+
+const StampCardAnimation = ({
+  storeId,
+  storeName,
+  customerName,
+  customerPhone,
+  theme,
+  swapped,
+  menuPrimaryColor,
+}: StampCardAnimationProps) => {
+  const [state, setState] = useState<StampState | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [animatedCount, setAnimatedCount] = useState(0);
+  const [showLanding, setShowLanding] = useState(false);
+
+  const palette = themePalette(theme, swapped, menuPrimaryColor);
+
+  useEffect(() => {
+    const run = async () => {
+      if (!storeId || !customerPhone) {
+        setLoading(false);
+        return;
+      }
+      try {
+        // Fetch stamp settings
+        const { data: settings } = await supabase
+          .from("stamp_settings")
+          .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
+          .eq("store_id", storeId)
+          .maybeSingle();
+
+        if (!settings || !settings.is_enabled) {
+          setLoading(false);
+          return;
+        }
+
+        const stampsRequired = settings.stamps_required ?? 10;
+        const rewardLabel =
+          settings.reward_label ||
+          (settings.reward_type === "percentage"
+            ? `${settings.reward_value}% OFF`
+            : settings.reward_type === "flat"
+            ? `Flat ${settings.reward_value} OFF`
+            : "Free Reward");
+
+        // Fetch existing stamps row
+        const { data: existing } = await supabase
+          .from("customer_stamps")
+          .select("id, stamps, total_earned")
+          .eq("store_id", storeId)
+          .eq("customer_phone", customerPhone)
+          .maybeSingle();
+
+        const previous = existing?.stamps ?? 0;
+        let next = previous + 1;
+        let rewardEarned = false;
+
+        if (next >= stampsRequired) {
+          rewardEarned = true;
+        }
+
+        // Persist new stamp (cap visually at stampsRequired for display; store actual)
+        if (existing?.id) {
+          await supabase
+            .from("customer_stamps")
+            .update({
+              stamps: rewardEarned ? 0 : next, // reset on reward earned
+              customer_name: customerName || null,
+              total_earned: (existing.total_earned ?? 0) + 1,
+              last_stamp_at: new Date().toISOString(),
+            })
+            .eq("id", existing.id);
+        } else {
+          await supabase.from("customer_stamps").insert({
+            store_id: storeId,
+            customer_phone: customerPhone,
+            customer_name: customerName || null,
+            stamps: rewardEarned ? 0 : next,
+            total_earned: 1,
+            last_stamp_at: new Date().toISOString(),
+          });
+        }
+
+        setState({
+          stampsRequired,
+          previousStamps: previous,
+          newStamps: next, // for animation, show landing of `next`-th stamp
+          rewardLabel,
+          rewardEarned,
+        });
+      } catch (e) {
+        console.error("Stamp card error:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    run();
+  }, [storeId, customerPhone, customerName]);
+
+  // Animate: show previous stamps first, then drop the new one in
+  useEffect(() => {
+    if (!state) return;
+    setAnimatedCount(state.previousStamps);
+    const t1 = setTimeout(() => {
+      setShowLanding(true);
+    }, 400);
+    const t2 = setTimeout(() => {
+      setAnimatedCount(state.newStamps);
+      setShowLanding(false);
+    }, 1200);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [state]);
+
+  if (loading || !state) return null;
+
+  const slots = Array.from({ length: state.stampsRequired });
+  const landingIndex = state.newStamps - 1;
+
+  return (
+    <div
+      className="w-full rounded-2xl p-4 animate-fade-in"
+      style={{
+        backgroundColor: palette.cardBg,
+        border: `2px solid ${palette.border}`,
+        boxShadow: palette.shadow,
+        color: palette.text,
+      }}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <p
+            className="text-[10px] uppercase tracking-widest opacity-70"
+            style={{ fontFamily: palette.bodyFont }}
+          >
+            Loyalty Card
+          </p>
+          <h4
+            className="text-base font-bold leading-tight"
+            style={{ fontFamily: palette.font, color: palette.text }}
+          >
+            {storeName || "Stamp Card"}
+          </h4>
+        </div>
+        <div
+          className="p-2 rounded-full"
+          style={{ backgroundColor: `${palette.accent}20` }}
+        >
+          <Stamp className="h-4 w-4" style={{ color: palette.accent }} />
+        </div>
+      </div>
+
+      {/* Customer info */}
+      <div
+        className="flex items-center justify-between mb-3 pb-2 border-b"
+        style={{ borderColor: palette.border }}
+      >
+        <p
+          className="text-xs font-medium truncate"
+          style={{ fontFamily: palette.bodyFont, color: palette.text }}
+        >
+          {customerName || "Guest"}
+        </p>
+        <p
+          className="text-xs opacity-70"
+          style={{ fontFamily: palette.bodyFont }}
+        >
+          {customerPhone}
+        </p>
+      </div>
+
+      {/* Stamps grid */}
+      <div className="grid grid-cols-5 gap-2 mb-3">
+        {slots.map((_, i) => {
+          const filled = i < animatedCount;
+          const isLanding = showLanding && i === landingIndex;
+          return (
+            <div
+              key={i}
+              className="relative aspect-square rounded-full flex items-center justify-center overflow-visible"
+              style={{
+                backgroundColor: palette.slotBg,
+                border: `1.5px dashed ${palette.slotBorder}`,
+              }}
+            >
+              {filled && !isLanding && (
+                <div
+                  className="w-full h-full rounded-full flex items-center justify-center animate-scale-in"
+                  style={{
+                    backgroundColor: `${palette.accent}25`,
+                    border: `1.5px solid ${palette.accent}`,
+                  }}
+                >
+                  <Stamp
+                    className="h-3.5 w-3.5"
+                    style={{ color: palette.accent }}
+                  />
+                </div>
+              )}
+              {isLanding && (
+                <div
+                  className="absolute inset-0 rounded-full flex items-center justify-center"
+                  style={{
+                    backgroundColor: `${palette.accent}25`,
+                    border: `1.5px solid ${palette.accent}`,
+                    animation: "stamp-drop 0.7s cubic-bezier(0.5, 1.6, 0.4, 1) forwards",
+                  }}
+                >
+                  <Stamp
+                    className="h-3.5 w-3.5"
+                    style={{ color: palette.accent }}
+                  />
+                  <Sparkles
+                    className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
+                    style={{ color: palette.accent }}
+                  />
+                </div>
+              )}
+              <span
+                className="absolute -bottom-3 text-[8px] opacity-40"
+                style={{ fontFamily: palette.bodyFont }}
+              >
+                {i + 1}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer status */}
+      <div className="text-center mt-4">
+        {state.rewardEarned ? (
+          <p
+            className="text-sm font-bold"
+            style={{ fontFamily: palette.font, color: palette.accent }}
+          >
+            🎉 Reward Unlocked: {state.rewardLabel}
+          </p>
+        ) : (
+          <p
+            className="text-xs"
+            style={{ fontFamily: palette.bodyFont, color: palette.text }}
+          >
+            <span className="font-bold">
+              {state.stampsRequired - state.newStamps}
+            </span>{" "}
+            more to unlock{" "}
+            <span style={{ color: palette.accent, fontWeight: 600 }}>
+              {state.rewardLabel}
+            </span>
+          </p>
+        )}
+      </div>
+
+      <style>{`
+        @keyframes stamp-drop {
+          0% {
+            transform: scale(3) translateY(-40px) rotate(-15deg);
+            opacity: 0;
+          }
+          60% {
+            transform: scale(1.3) translateY(0) rotate(5deg);
+            opacity: 1;
+          }
+          100% {
+            transform: scale(1) translateY(0) rotate(0deg);
+            opacity: 1;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default StampCardAnimation;

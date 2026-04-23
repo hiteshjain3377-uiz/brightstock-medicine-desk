@@ -28,6 +28,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
+import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 
 interface Order {
   id: string;
@@ -336,42 +337,25 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       totalPrice: item.total_price,
     })) || [];
 
-    // Insert bill record so the bill link works
-    await supabase.from("bill_records").insert({
-      store_id: storeId,
-      store_slug: storeSettings.slug,
-      order_number: order.order_number,
-      store_name: storeSettings.name,
-      store_address: storeSettings.address || null,
-      store_phone: storeSettings.contact_number || null,
-      logo_url: storeSettings.logo_url || null,
-      customer_name: order.customer_name || "Customer",
-      customer_phone: order.customer_phone,
-      order_total: order.total_amount,
+    await generateBillPdfAndSendWhatsApp({
+      storeId: storeId || undefined,
+      storeName: storeSettings.name,
+      storeSlug: storeSettings.slug,
+      customerName: order.customer_name || "Customer",
+      customerPhone: order.customer_phone,
+      orderNumber: order.order_number,
+      orderTotal: order.total_amount,
+      paymentMethod: order.payment_method || undefined,
+      items,
+      logoUrl: storeSettings.logo_url || null,
+      storeAddress: storeSettings.address || null,
+      storePhone: storeSettings.contact_number || null,
+      gstAmount: order.tax_amount ?? null,
+      packingCharge: null,
+      discountAmount: order.discount_amount ?? null,
       subtotal: order.subtotal ?? null,
-      gst_amount: order.tax_amount ?? null,
-      packing_charge: null,
-      discount_amount: order.discount_amount ?? null,
-      payment_method: order.payment_method || null,
-      items: items.length > 0 ? JSON.parse(JSON.stringify(items)) : null,
+      currencySymbol: cs,
     });
-
-    const APP_URL = "https://trymenu.lovable.app";
-    const billUrl = `${APP_URL}/bill/${storeSettings.slug}/${order.order_number}`;
-    const phone = order.customer_phone.replace(/[^0-9]/g, "");
-    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
-    const customerName = order.customer_name || "Customer";
-    const message =
-      `🧾 *Bill from ${storeSettings.name}*\n\n` +
-      `Hi ${customerName} 💛,\n\n` +
-      `Order: #${order.order_number}\n` +
-      `Total: ${cs}${order.total_amount.toFixed(2)}\n` +
-      (order.payment_method ? `Payment: ${order.payment_method.toUpperCase()}\n` : "") +
-      `\n📄 View your bill here:\n${billUrl}\n\n` +
-      `✨ Thank you for visiting ${storeSettings.name}!\n` +
-      `We loved having you. Hope to see you again soon! 🌟🙏`;
-
-    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
   };
 
   // Accepted statuses include all processing states

@@ -122,7 +122,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
     isPaid(sub.payment_status) ? (
       <Button variant="ghost" size="sm" className="h-6 gap-1 text-[10px] px-1.5" onClick={() => setInvoiceSub(sub)}>
         <FileText className="w-3 h-3" />
-        E-Bill
+        E-Invoice
       </Button>
     ) : null;
 

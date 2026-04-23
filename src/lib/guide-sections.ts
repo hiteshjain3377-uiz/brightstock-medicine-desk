@@ -6,6 +6,8 @@ import {
   Bot, Blocks, Download, Bike, Stamp
 } from "lucide-react";
 
+
+
 export interface SubGuide {
   tab: string;
   steps: string[];
@@ -304,7 +306,7 @@ export const guideSections: GuideSection[] = [
           "Click 'Add Item' to create a new stock entry.",
           "Enter item name (e.g., Tomatoes, Cooking Oil, Napkins).",
           "Set the current quantity and unit (kg, liters, pieces, etc.).",
-          "Enter cost per unit for expense tracking.",
+          "Enter cost per unit to track ingredient costs.",
           "Set a 'Low Stock Alert' threshold.",
           "Click 'Save' to add to inventory."
         ]
@@ -510,7 +512,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "All completed orders are auto-recorded in the register.",
           "Cash, UPI, and Card sales are tracked separately.",
-          "Record petty cash expenses using 'Cash Out' button.",
+          "Record petty cash withdrawals using 'Cash Out' button.",
           "Record any extra cash-in (e.g., change from vendor).",
           "View running totals anytime during the day."
         ]
@@ -533,7 +535,7 @@ export const guideSections: GuideSection[] = [
           "View past register records by date.",
           "Each record shows opening, closing, sales breakdown, and variance.",
           "Track trends in cash handling over time.",
-          "Export history for accounting purposes."
+          "Export history for record-keeping purposes."
         ]
       }
     ],
@@ -585,43 +587,6 @@ export const guideSections: GuideSection[] = [
       "Use unique passwords for each counter for security.",
       "Review counter-wise sales daily to identify top performers.",
       "Starter plan allows 1 counter. Upgrade to Pro for unlimited counters."
-    ]
-  },
-  {
-    id: "expenses",
-    title: "Expense Management",
-    icon: Wallet,
-    description: "Track all business expenses and vendor bills.",
-    subGuides: [
-      {
-        tab: "Add Expense",
-        steps: [
-          "Enable 'Accounting' in Settings first.",
-          "Go to the Expenses tab from the sidebar.",
-          "Click 'Add Expense' button.",
-          "Select a category: Rent, Utilities, Supplies, Salary, Maintenance, etc.",
-          "Enter description and amount.",
-          "Select the expense date and payment method.",
-          "If you have a GST bill, toggle 'Has GST Bill' and enter the GST rate.",
-          "Optionally enter vendor name and upload receipt image.",
-          "Click 'Save' to record the expense."
-        ]
-      },
-      {
-        tab: "View & Filter",
-        steps: [
-          "View all expenses in a searchable, sortable list.",
-          "Filter by category, date range, or payment method.",
-          "See monthly expense totals at the top.",
-          "Click on any expense to view details or edit.",
-          "Delete expenses that were entered by mistake."
-        ]
-      }
-    ],
-    tips: [
-      "Record expenses the same day they occur for accuracy.",
-      "Always upload receipt photos as proof for tax purposes.",
-      "Categorize properly — it directly affects your P&L report."
     ]
   },
   {
@@ -763,7 +728,6 @@ export const guideSections: GuideSection[] = [
           "Toggle 'Kitchen Display' to enable/disable kitchen view.",
           "Toggle 'Customer Details' to require customer info on orders.",
           "Toggle 'Cash Counters' for multi-counter billing.",
-          "Toggle 'Accounting' for expense and financial tracking.",
           "Each toggle adds/removes the corresponding tab from sidebar."
         ]
       },
@@ -776,7 +740,6 @@ export const guideSections: GuideSection[] = [
           "Menu Link: Share for menu editing access.",
           "Inventory Link: Share for stock management access.",
           "Reservation Link: Share for booking management.",
-          "Accounting Link: Share with your accountant.",
           "Each link has its own password — change anytime."
         ]
       },
@@ -1273,7 +1236,7 @@ export const guideSections: GuideSection[] = [
     ],
     tips: [
       "Encourage customers to use digital bills to save paper.",
-      "Bill links are great for expense claims and corporate billing."
+      "Bill links are great for sharing with customers and corporate billing."
     ]
   },
   {
@@ -1287,7 +1250,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "MENUfy offers two subscription tiers: Starter and Pro.",
           "Starter includes all core POS features needed to run your store.",
-          "Pro includes everything in Starter PLUS advanced features like Tables, KDS, CRM, Accounting, and more.",
+          "Pro includes everything in Starter PLUS advanced features like Tables, KDS, CRM, and more.",
           "Each tier is available in 3-month, 6-month, and 12-month durations.",
           "Longer durations offer better per-month pricing and savings.",
           "We recommend the Pro 12-month plan for the best value and full feature access."
@@ -1323,14 +1286,11 @@ export const guideSections: GuideSection[] = [
           "Reservations System — Let customers book tables in advance.",
           "Kitchen Display (KDS) — Real-time order display for kitchen staff.",
           "CRM + Loyalty Programs — Customer profiles, VIP tagging, and loyalty points.",
-          "Expense Tracking & Categories — Log all business expenses with receipts.",
-          
           "Multiple Cash Counters — Run multiple billing points simultaneously.",
           "Counter Analytics — Performance tracking per counter.",
           "Multiple Digital Menu Themes — 6 beautiful themes to choose from.",
           "Menu Geo-Fencing & WiFi Lock — Restrict menu access by location or password.",
-          "Advanced Customer Insights — Spending patterns and order history.",
-          "Vendor & Receipt Management — Track vendor bills and upload receipts."
+          "Advanced Customer Insights — Spending patterns and order history."
         ]
       },
       {

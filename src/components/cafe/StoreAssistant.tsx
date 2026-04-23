@@ -24,7 +24,6 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "kitchen": ["How to share kitchen link with staff?", "Show pending orders"],
   "promo": ["How to set loyalty discounts?", "How to create a combo?", "Show active promos"],
   "table": ["Show table status", "How to create a reservation?"],
-  "expense": ["Show today's expenses", "How to set up accounting?"],
   "order": ["Show pending orders", "Show me today's orders", "How to use POS?", "Show recent orders"],
   "pos": ["How to apply discounts?", "How to set packing charges?"],
   "analytics": ["Show me today's orders", "What are my top selling items?", "Show peak hours"],
@@ -33,9 +32,8 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "theme": ["How to swap colors?", "How to set up QR menu?"],
   "customer": ["Show customer summary", "How to set loyalty discounts?"],
   "inventory": ["Show me my menu summary", "Show low stock alerts"],
-  "shared link": ["How to enable Kitchen Display?", "How to set up accounting?"],
+  "shared link": ["How to enable Kitchen Display?", "How to set up shared links?"],
   "cash counter": ["Show cash register today", "How to use POS?"],
-  "accounting": ["Show today's expenses", "How to set up GST?"],
   "whatsapp": ["How to set up UPI?", "How to configure settings?"],
   "multi store": ["How to switch stores?", "How to link another store?", "How to unlink a store?"],
   "link store": ["How to switch stores?", "How to unlink a store?"],
@@ -50,7 +48,7 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "change password": ["How to change access code?", "How to recover password?", "How to set up shared links?"],
   "subscription": ["What is my current plan?", "How to set up UPI for payment?"],
   "upi": ["How to set up GST?", "How to configure packing charges?"],
-  "gst": ["How to set up UPI?", "Show today's expenses"],
+  "gst": ["How to set up UPI?", "How to configure settings?"],
   "currency": ["How to set up GST?", "How to configure settings?"],
   "logo": ["How to customize my menu theme?", "How to configure settings?"],
   "packing charge": ["How to use POS?", "How to set up UPI?"],
@@ -66,9 +64,8 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "customer summary": ["Show me today's orders", "How to set loyalty discounts?"],
   "table status": ["How to manage tables?", "Show today's reservations"],
   "menu summary": ["How do I add a menu item?", "What are my top selling items?", "Show low stock alerts"],
-  "today expense": ["Show cash register today", "Show me today's orders"],
   "pending order": ["Show me today's orders", "How to use POS?"],
-  "cash summary": ["Show me today's orders", "Show today's expenses"],
+  "cash summary": ["Show me today's orders", "Show cash register today"],
   "hello": ["Show me today's orders", "How do I add a menu item?", "How to set up QR menu?"],
   "help": ["Show me today's orders", "How do I add a menu item?", "How to set up QR menu?"],
   "week": ["Show this month's revenue", "Show peak hours", "What are my top selling items?"],
@@ -99,11 +96,9 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "bestseller": ["Show top selling items", "How to add a menu item?"],
   "prep time": ["How to use Kitchen Display?", "How to add a menu item?"],
   "cost price": ["Show analytics", "How to add a menu item?"],
-  "profit": ["Show analytics", "How to track expenses?"],
+  "profit": ["Show analytics", "What are my top selling items?"],
   "support": ["How to configure settings?", "Show store info"],
   "ticket": ["How to configure settings?", "Show store info"],
-  "daybook": ["Show today's expenses", "How to use accounting?"],
-  "gst return": ["Show today's expenses", "How to track expenses?"],
   "operating hours": ["How to set up menu access control?", "How to configure settings?"],
   "loyalty": ["How to set discount milestones?", "Show customer summary"],
   "slug": ["How to set up QR menu?", "How to customize my theme?"],
@@ -198,10 +193,6 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
     answer: `**Managing Tables:**\n\n1. Go to the **Tables** tab\n2. Click **"Add Table"** to create tables with numbers, capacity, and sections\n3. Track live status: Available, Occupied, Reserved\n4. Create reservations with customer name, date, time, and party size\n5. View table analytics for occupancy insights\n\n💡 Tip: Assign sections (e.g., Indoor, Outdoor, Terrace) to organize your layout.`
   },
   {
-    keywords: ["expense", "expenses", "spending", "cost", "vendor"],
-    answer: `**Tracking Expenses:**\n\n1. First, enable **Accounting** in **Settings → Modules**\n2. Go to the **Expenses** tab\n3. Click **"Add Expense"**\n4. Enter amount, category, vendor, description, and date\n5. Mark if it has a GST bill and set the GST rate\n6. Optionally upload a receipt\n7. Click **Save**\n\nCategories include: Rent, Salaries, Ingredients, Utilities, Equipment, Marketing, and more.`
-  },
-  {
     keywords: ["order", "orders", "pending", "status", "order management"],
     answer: `**Managing Orders:**\n\n1. Go to the **Orders** tab\n2. View all orders sorted by date with status filters\n3. Order statuses: **Pending → Preparing → Ready → Completed**\n4. Click on an order to update its status or view details\n5. You can also cancel orders if needed\n\n💡 Tip: Enable notifications to get alerts for new orders!`
   },
@@ -219,7 +210,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["setting", "settings", "configure", "setup", "store info"],
-    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, Accounting, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff to access Menu, Orders, Kitchen, Inventory, and Accounting\n\n💡 Always click **Save Settings** after making changes!`
+    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff to access Menu, Orders, Kitchen, and Inventory\n\n💡 Always click **Save Settings** after making changes!`
   },
   {
     keywords: ["theme", "digital menu theme", "menu design", "menu look", "appearance"],
@@ -235,7 +226,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["shared link", "share", "staff access", "password link", "external link"],
-    answer: `**Shared Links for Staff:**\n\n1. Go to **Settings → Shared Links** tab\n2. Set a password for each link you want to share:\n   - 📋 Menu Management\n   - 📦 Orders\n   - 👨‍🍳 Kitchen Display\n   - 📊 Inventory\n   - 📒 Accounting\n3. Share the generated link + password with your staff\n4. They get limited access without needing admin credentials\n\n💡 Change passwords anytime to revoke access.`
+    answer: `**Shared Links for Staff:**\n\n1. Go to **Settings → Shared Links** tab\n2. Set a password for each link you want to share:\n   - 📋 Menu Management\n   - 📦 Orders\n   - 👨‍🍳 Kitchen Display\n   - 📊 Inventory\n3. Share the generated link + password with your staff\n4. They get limited access without needing admin credentials\n\n💡 Change passwords anytime to revoke access.`
   },
   {
     keywords: ["cash counter", "counter", "multiple counter", "cashier"],
@@ -267,7 +258,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["subscription", "plan", "renew", "subscription plan", "expire", "frozen", "subscription status", "active plan", "what plan", "which plan", "plan feature", "feature", "pro plan", "starter plan", "growth plan", "pro feature", "starter feature", "growth feature"],
-    answer: `**Subscription & Plans:**\n\nYour store requires an active subscription to operate. MENUfy offers three tiers:\n\n**🟢 Starter Plan — Core POS features:**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register & Cash Counter (1 Counter)\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo & Occasion Menus, Item Variants & Modifiers\n• Priority Support\n\n**Pricing:** ₹999/3mo • ₹1,799/6mo • ₹3,349/12mo\n\n**🟡 Growth Plan — Everything in Starter PLUS:**\n• Menu Scheduling (Open/Close Times)\n• Table Management & Reservations System\n• Expense Tracking & Categories\n• Calculate Expenditure Reports\n• Easy GST Calculation & Summary\n• P&L Report Export\n• Vendor & Receipt Management\n\n**Pricing:** ₹1,299/3mo • ₹2,299/6mo • ₹3,999/12mo\n\n**🟣 Pro Plan — Everything in Growth PLUS:**\n• E-Invoice & WhatsApp Bill Sharing\n• Kitchen Display (KDS)\n• CRM + Loyalty Programs\n• Multiple Cash Counters & Counter Analytics\n• Multiple Digital Menu Themes\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights\n\n**Pricing:** ₹1,999/3mo • ₹3,499/6mo • ₹5,549/12mo\n\n**Check Subscription Status:**\n• Your current plan and expiry are shown on the dashboard\n• If your subscription expires, your store will be **frozen**\n\n**Renew Subscription:**\n1. Go to the subscription page\n2. Choose a plan and duration\n3. Make payment via UPI\n4. Enter the UPI Transaction ID\n5. Subscription activates after verification\n\n💡 **We recommend the Pro 12-month plan** — best value with all features unlocked and maximum savings!\n\n💡 Renew before expiry to avoid any service interruption!`
+    answer: `**Subscription & Plans:**\n\nYour store requires an active subscription to operate. MENUfy offers three tiers:\n\n**🟢 Starter Plan — Core POS features:**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register & Cash Counter (1 Counter)\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo & Occasion Menus, Item Variants & Modifiers\n• Priority Support\n\n**Pricing:** ₹999/3mo • ₹1,799/6mo • ₹3,349/12mo\n\n**🟡 Growth Plan — Everything in Starter PLUS:**\n• Menu Scheduling (Open/Close Times)\n• Table Management & Reservations System\n• Easy GST Calculation & Summary\n\n**Pricing:** ₹1,299/3mo • ₹2,299/6mo • ₹3,999/12mo\n\n**🟣 Pro Plan — Everything in Growth PLUS:**\n• E-Invoice & WhatsApp Bill Sharing\n• Kitchen Display (KDS)\n• CRM + Loyalty Programs\n• Multiple Cash Counters & Counter Analytics\n• Multiple Digital Menu Themes\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights\n\n**Pricing:** ₹1,999/3mo • ₹3,499/6mo • ₹5,549/12mo\n\n**Check Subscription Status:**\n• Your current plan and expiry are shown on the dashboard\n• If your subscription expires, your store will be **frozen**\n\n**Renew Subscription:**\n1. Go to the subscription page\n2. Choose a plan and duration\n3. Make payment via UPI\n4. Enter the UPI Transaction ID\n5. Subscription activates after verification\n\n💡 **We recommend the Pro 12-month plan** — best value with all features unlocked and maximum savings!\n\n💡 Renew before expiry to avoid any service interruption!`
   },
   {
     keywords: ["upi", "upi setup", "upi id", "upi qr", "payment setup", "upi payment", "payment qr"],
@@ -275,7 +266,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["gst", "tax", "gst setup", "tax setup", "tax rate", "gst percentage"],
-    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n• GST reports are available in **Accounting → GST Return**\n\n💡 Different items can have individual tax rates set in Menu → Edit Item.`
+    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n\n💡 Different items can have individual tax rates set in Menu → Edit Item.`
   },
   {
     keywords: ["currency", "change currency", "currency setting", "dollar", "rupee"],
@@ -315,7 +306,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["not working", "error", "bug", "problem", "issue", "broken", "cant access", "not loading"],
-    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital menu not showing?**\n• Verify menu items are marked as "Available"\n• Check operating hours in Settings → Digital Menu\n• Ensure menu access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Kitchen, Customers, Accounting, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
+    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital menu not showing?**\n• Verify menu items are marked as "Available"\n• Check operating hours in Settings → Digital Menu\n• Ensure menu access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Kitchen, Customers, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
   },
   {
     keywords: ["menu access", "access control", "menu access control", "digital menu access", "geo fence", "geofence", "location access", "menu password", "restrict menu", "menu access type"],
@@ -359,7 +350,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["export", "download report", "excel", "pdf", "export data"],
-    answer: `**Exporting Reports:**\n\n1. Go to **Analytics** tab\n2. Select a date range using the date picker\n3. Click the **"Export"** button at the top right\n4. Choose format: PDF or Excel\n5. Reports download with the selected date range\n6. Share with your accountant or use for tax filing\n\n💡 Export monthly reports for accounting and tax purposes.`
+    answer: `**Exporting Reports:**\n\n1. Go to **Analytics** tab\n2. Select a date range using the date picker\n3. Click the **"Export"** button at the top right\n4. Choose format: PDF or Excel\n5. Reports download with the selected date range\n6. Use for business records or tax filing\n\n💡 Export monthly reports for your records and tax purposes.`
   },
   {
     keywords: ["bestseller", "best seller", "popular item", "mark bestseller", "top item"],
@@ -380,18 +371,6 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   {
     keywords: ["support", "ticket", "raise ticket", "help ticket", "contact support", "report issue"],
     answer: `**Raising Support Tickets:**\n\n1. Go to **Help & Guide** tab\n2. Click **"Raise a Ticket"**\n3. Enter a subject describing your issue\n4. Write a detailed description\n5. Set priority: Low, Medium, or High\n6. Optionally attach a screenshot\n7. Click **Submit**\n\nYour ticket will be reviewed by the support team. You'll receive updates via email and can view replies in the ticket thread.\n\n💡 Include screenshots for faster resolution!`
-  },
-  {
-    keywords: ["daybook", "day book", "daily transactions", "daily summary"],
-    answer: `**Day Book:**\n\n1. Enable **Accounting** in **Settings → Modules**\n2. Go to **Accounting** tab → **Day Book** sub-tab\n3. See all daily transactions: income and expenses\n4. Filter by date to view specific day's entries\n5. Each entry shows: type, description, amount, payment method\n6. Running balance is calculated automatically\n\n💡 Review the day book daily to ensure all transactions are recorded.`
-  },
-  {
-    keywords: ["profit loss", "p&l", "profit and loss", "pnl", "net profit"],
-    answer: `**Profit & Loss Report:**\n\n1. Go to **Accounting** tab → **P&L** sub-tab\n2. Select a date range for the report\n3. View total revenue from all sales\n4. View total expenses categorized by type\n5. Net profit/loss is calculated automatically\n6. Compare across months to track business growth\n\n💡 Review P&L monthly to understand your business health.`
-  },
-  {
-    keywords: ["gst return", "gst filing", "tax return", "gst report", "input tax credit"],
-    answer: `**GST Return Report:**\n\n1. Go to **Accounting** tab → **GST Return** sub-tab\n2. Select the filing period (monthly/quarterly)\n3. View total GST collected from sales\n4. View total GST paid on expenses (Input Tax Credit)\n5. Net GST payable is calculated automatically\n6. Export the report for filing on the GST portal\n\n💡 Ensure all expenses with GST bills are marked for accurate Input Tax Credit.`
   },
   {
     keywords: ["operating hours", "open time", "close time", "business hours", "menu timing"],
@@ -511,7 +490,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["csv", "export csv", "download csv", "export transaction", "download transaction"],
-    answer: `**Exporting Transactions to CSV:**\n\n1. Go to **Transactions** tab\n2. Apply any filters (date, status, search)\n3. Click the **"Export CSV"** button at the top\n4. A CSV file downloads with all filtered transactions\n\n**CSV Includes:**\n• Store Name & Email\n• Plan Type & Duration\n• Amount\n• Payment Status\n• UPI Transaction ID\n• Transaction Date\n\n💡 Export monthly for accounting records and tax filing!`
+    answer: `**Exporting Transactions to CSV:**\n\n1. Go to **Transactions** tab\n2. Apply any filters (date, status, search)\n3. Click the **"Export CSV"** button at the top\n4. A CSV file downloads with all filtered transactions\n\n**CSV Includes:**\n• Store Name & Email\n• Plan Type & Duration\n• Amount\n• Payment Status\n• UPI Transaction ID\n• Transaction Date\n\n💡 Export monthly for your records and tax filing!`
   },
   {
     keywords: ["new store registration", "store registration", "registration request", "pending store", "approve store"],
@@ -543,7 +522,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["hello", "hi", "hey", "help", "what can you do", "start", "guide"],
-    answer: `👋 **Welcome to BISIONN ASSISTANT!**\n\nI can help you with:\n\n• 📋 **Menu** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• ⭐ **Stamp Card** – Digital loyalty stamps & rewards\n• 🏷️ **Food Aggregators** – Zomato, Swiggy & online platforms\n• 📱 **QR Menu** – Digital menu setup & customization\n• 🎨 **Hero Banners** – Promotional banners on digital menu\n• 🔒 **Menu Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Kitchen Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 📒 **Accounting** – Day book, P&L & GST returns\n• 💸 **Expenses** – Track business expenses & vendor bills\n• 🏪 **Multi-Store** – Link & switch between stores (access code + password)\n• 🔐 **Change Password & Security** – Admin password & access code\n• 🖨️ **KOT & Receipts** – Print kitchen tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control menu visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n• 🧩 **My Softwares** – Add, remove, configure & switch between linked software products\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
+    answer: `👋 **Welcome to BISIONN ASSISTANT!**\n\nI can help you with:\n\n• 📋 **Menu** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• ⭐ **Stamp Card** – Digital loyalty stamps & rewards\n• 🏷️ **Food Aggregators** – Zomato, Swiggy & online platforms\n• 📱 **QR Menu** – Digital menu setup & customization\n• 🎨 **Hero Banners** – Promotional banners on digital menu\n• 🔒 **Menu Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Kitchen Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 🏪 **Multi-Store** – Link & switch between stores (access code + password)\n• 🔐 **Change Password & Security** – Admin password & access code\n• 🖨️ **KOT & Receipts** – Print kitchen tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control menu visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n• 🧩 **My Softwares** – Add, remove, configure & switch between linked software products\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
   },
   {
     keywords: ["download", "install", "app", "pwa", "desktop app", "mobile app", "windows app", "mac app", "android app", "ios app", "iphone app", "install app", "download app", "add to home", "home screen"],
@@ -771,37 +750,6 @@ const DATA_QUERIES: DataQuery[] = [
         const catItems = items.filter((i) => i.category_id === cat.id);
         result += `• ${cat.name} — ${catItems.length} items\n`;
       }
-
-      return result;
-    },
-  },
-  {
-    keywords: ["today expense", "expense today", "today's expense", "expense summary"],
-    fetch: async (storeId: string, cs: string) => {
-      const today = new Date().toISOString().split("T")[0];
-      const { data: expenses, error } = await supabase
-        .from("expenses")
-        .select("amount, category, description, payment_method")
-        .eq("store_id", storeId)
-        .eq("expense_date", today);
-
-      if (error || !expenses) return "❌ Could not fetch expense data. Please try again.";
-      if (expenses.length === 0) return "📭 **No expenses recorded today.**";
-
-      const total = expenses.reduce((s, e) => s + Number(e.amount), 0);
-      const byCategory: Record<string, number> = {};
-      for (const e of expenses) {
-        byCategory[e.category] = (byCategory[e.category] || 0) + Number(e.amount);
-      }
-
-      let result = `💸 **Today's Expenses**\n\n` +
-        `• Total: **${cs}${total.toLocaleString("en-IN")}**\n` +
-        `• Entries: **${expenses.length}**\n\n` +
-        `**By Category:**\n`;
-
-      Object.entries(byCategory).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
-        result += `• ${cat}: ${cs}${amt.toLocaleString("en-IN")}\n`;
-      });
 
       return result;
     },
@@ -1294,7 +1242,7 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     if (bestIdx >= 0) return KNOWLEDGE_BASE[bestIdx].answer;
   }
 
-  return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Menu, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Kitchen Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• Food Aggregators (Zomato, Swiggy)\n• QR Code & Digital Menu Setup\n• Menu Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• KOT & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Expense Tracking\n• Accounting (Day Book, P&L, GST Return)\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Menu summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Today's expenses" — expense tracking\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
+  return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Menu, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Kitchen Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• Food Aggregators (Zomato, Swiggy)\n• QR Code & Digital Menu Setup\n• Menu Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• KOT & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Menu summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
 }
 
 const SUGGESTIONS = [

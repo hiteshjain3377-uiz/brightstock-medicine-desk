@@ -303,19 +303,19 @@ const BillView = () => {
                   href="http://bleuaiofficial.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.25em] uppercase text-neutral-600 hover:text-neutral-900 transition-colors"
+                  className="mt-4 inline-flex flex-col items-center gap-1.5 text-neutral-600 hover:text-neutral-900 transition-colors"
                 >
-                  <span>Powered by</span>
                   <img
                     src={bisionnLogoDark}
-                    alt="BLEU"
-                    className="h-3 w-auto object-contain block dark:hidden"
+                    alt="BISIONN"
+                    className="h-5 w-auto object-contain block dark:hidden"
                   />
                   <img
                     src={bisionnLogoLight}
-                    alt="BLEU"
-                    className="h-3 w-auto object-contain hidden dark:block"
+                    alt="BISIONN"
+                    className="h-5 w-auto object-contain hidden dark:block"
                   />
+                  <span className="text-[9px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
                 </a>
               </div>
             </div>

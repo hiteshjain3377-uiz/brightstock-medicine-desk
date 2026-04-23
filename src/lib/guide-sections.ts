@@ -1,9 +1,9 @@
 import { 
   LayoutDashboard, ShoppingCart, UtensilsCrossed, ClipboardList, 
   ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
-  CalendarDays, BookOpen, BarChart3, Monitor, Store, ScanFace, KeyRound,
+  CalendarDays, BookOpen, BarChart3, Monitor, Store, KeyRound,
   Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
-  Bot, Blocks, Download
+  Bot, Blocks, Download, Bike, Stamp
 } from "lucide-react";
 
 export interface SubGuide {
@@ -802,91 +802,148 @@ export const guideSections: GuideSection[] = [
     id: "multistore",
     title: "Multi-Store Management",
     icon: Store,
-    description: "Link and manage multiple store locations from one account.",
+    description: "Link and switch between multiple stores from one dashboard using access code + password.",
     subGuides: [
       {
-        tab: "Link Stores",
+        tab: "Link a Store",
         steps: [
-          "Go to the Multi-Store tab from the sidebar.",
-          "Click 'Link Store' button.",
-          "Enter the store ID or slug of the store you want to link.",
-          "The linked store must already exist in the system.",
-          "Once linked, you can switch between stores instantly.",
-          "Both stores share a two-way link — either can switch to the other."
+          "Go to Settings → General and find the 'Multi-Store Management' section.",
+          "Click 'Link Another Store'.",
+          "Enter the target store's Access Code (e.g. STR123).",
+          "Enter the target store's Admin Password.",
+          "Click 'Link Store' — the system verifies the credentials before linking.",
+          "Wrong code or password will be rejected with an error.",
+          "Once verified, the store appears in your linked stores list instantly.",
+          "There is no limit — you can link as many stores as you need."
         ]
       },
       {
         tab: "Switch Stores",
         steps: [
-          "Look for the store switcher dropdown in the sidebar.",
-          "Click on it to see all your linked stores.",
-          "Select a store to switch to — you'll need the access code.",
-          "Enter the access code of the target store.",
-          "You're now managing the selected store.",
-          "All tabs (Orders, Menu, etc.) now show data for the switched store."
+          "Open Settings → General → Multi-Store Management.",
+          "Find the store you want to switch to in the linked list.",
+          "Click the 'Switch' button next to it.",
+          "Confirm the switch in the dialog.",
+          "The dashboard reloads instantly with the new store's data.",
+          "All tabs (Orders, Menu, POS, Analytics) now show the switched store.",
+          "Switch back the same way at any time."
         ]
       },
       {
-        tab: "Manage Links",
+        tab: "Unlink Stores",
         steps: [
-          "View all linked stores in the Multi-Store tab.",
-          "See store name and linked date for each connection.",
-          "Remove a link by clicking the 'Unlink' button if needed.",
-          "Unlinking does not delete any store data — it only removes the shortcut.",
-          "You can re-link the same store anytime."
+          "Open the linked stores list in Settings → General.",
+          "Click the trash icon next to the store you want to remove.",
+          "Confirm the unlink action.",
+          "The store is removed from your list — no data is deleted.",
+          "Re-link anytime by entering its access code and password again."
         ]
       }
     ],
     tips: [
-      "Use multi-store to manage branches, franchises, or partner outlets.",
-      "Each store keeps its own menu, orders, and settings — they are independent.",
-      "The store switcher only appears when you have linked stores."
+      "Linking only requires Access Code + Password — no face scan or OTP.",
+      "Use it to manage branches, franchises, or partner outlets from one login.",
+      "Each linked store keeps its own menu, orders, customers, and settings.",
+      "Switching is instant — one click reloads the dashboard for the new store.",
+      "Keep store passwords confidential to prevent unauthorized linking."
     ]
   },
   {
-    id: "change-face",
-    title: "Change Admin Face",
-    icon: ScanFace,
-    description: "Update your face recognition data for secure admin login.",
+    id: "food-aggregators",
+    title: "Food Aggregators",
+    icon: Bike,
+    description: "Manage online food delivery platforms (Zomato, Swiggy, etc.) connected to your store.",
     subGuides: [
       {
-        tab: "Setup Face ID",
+        tab: "Add an Aggregator",
         steps: [
-          "Go to Settings tab from the sidebar.",
-          "Scroll to the 'Security' or 'Admin Face' section.",
-          "Click 'Update Face Data' or 'Register Face'.",
-          "Allow camera access when prompted by your browser.",
-          "Position your face in the center of the camera frame.",
-          "Hold steady — the system captures your facial data.",
-          "Click 'Save' to store the new face data.",
-          "Your face is now registered for admin login."
+          "Go to Settings → General and find the 'Food Aggregators' card.",
+          "Click 'Add Aggregator' to open the form.",
+          "Enter the platform name (e.g. Zomato, Swiggy, Uber Eats, DoorDash).",
+          "Toggle it Active so it appears in POS and Order Management.",
+          "Click Save — the aggregator is now available across your store."
         ]
       },
       {
-        tab: "Use Face Login",
+        tab: "Use in POS & Orders",
         steps: [
-          "On the admin login page, look for the 'Face Login' option.",
-          "Click the face scan button to activate the camera.",
-          "Position your face in the frame — it matches against stored data.",
-          "If matched, you're logged in automatically without a password.",
-          "If face doesn't match, you can still login with access code and password."
+          "Open the POS tab and start a new order.",
+          "Choose 'Online Order' and pick the aggregator from the list.",
+          "Complete the bill — the order is tagged with the platform name.",
+          "In Order Management, filter by platform to see Zomato/Swiggy orders only.",
+          "Analytics breaks down revenue per aggregator automatically."
         ]
       },
       {
-        tab: "Troubleshooting",
+        tab: "Enable / Disable",
         steps: [
-          "Make sure your camera is working and browser has permission.",
-          "Use good lighting — avoid backlighting or very dark environments.",
-          "Remove sunglasses or anything that covers your face.",
-          "If recognition fails repeatedly, re-register your face in Settings.",
-          "Face login works best with a front-facing camera at eye level."
+          "Toggle the Active switch on any aggregator to hide it temporarily.",
+          "Disabled aggregators won't appear in the POS dropdown.",
+          "Click the trash icon to remove an aggregator permanently.",
+          "Removing an aggregator does not delete past orders tagged with it."
         ]
       }
     ],
     tips: [
-      "Re-register your face if you significantly change your appearance.",
-      "Face login is optional — you can always use password as backup.",
-      "For shared devices, each admin should register their own face."
+      "Add every platform you receive orders from — it improves analytics accuracy.",
+      "Use consistent names (e.g. always 'Zomato' instead of 'zomato' or 'ZOMATO').",
+      "Disable seasonal platforms instead of deleting to keep your reporting history."
+    ]
+  },
+  {
+    id: "stamp-card",
+    title: "Stamp Card (Loyalty)",
+    icon: Stamp,
+    description: "Reward repeat customers with a digital stamp card — every visit earns a stamp, complete the card to claim a reward.",
+    subGuides: [
+      {
+        tab: "Set Up Stamp Card",
+        steps: [
+          "Go to Settings → Modules and enable 'Stamp Card'.",
+          "Open the Stamp Card settings card.",
+          "Set 'Stamps Required' (e.g. 10 stamps = 1 reward).",
+          "Choose Reward Type: Flat discount, Percentage, or Free Item.",
+          "Enter the reward value (e.g. ₹100 off, 20%, or pick a menu item).",
+          "Optionally set a max discount cap for percentage rewards.",
+          "Add a reward label (e.g. 'Free Coffee' or '₹100 Off').",
+          "Toggle 'Enabled' and save."
+        ]
+      },
+      {
+        tab: "Earning Stamps",
+        steps: [
+          "Customer phone number is captured at billing in POS.",
+          "Each completed order automatically adds 1 stamp to that phone number.",
+          "Customers can check their stamp count via the e-loyalty card link.",
+          "The link format is: menufy.bisionn.in/loyalty-card/{customer-id}.",
+          "Share the link via WhatsApp bill or print it on receipts."
+        ]
+      },
+      {
+        tab: "Redeeming Rewards",
+        steps: [
+          "When a customer reaches the required stamps, they see 'Reward Ready'.",
+          "At billing, apply the stamp reward — discount or free item is auto-applied.",
+          "After redemption, the stamp counter resets to zero.",
+          "Total earned and total redeemed are tracked per customer.",
+          "View customer stamp history in the Customers tab."
+        ]
+      },
+      {
+        tab: "Send Reminders",
+        steps: [
+          "Use the Stamp Reminder feature to nudge customers near completion.",
+          "Send WhatsApp reminders showing 'X more visits to your reward!'.",
+          "Each reminder is logged with timestamp and stamp count at send.",
+          "Avoid over-messaging — the system tracks the last reminder sent."
+        ]
+      }
+    ],
+    tips: [
+      "Keep the reward valuable but achievable (e.g. 7-10 stamps works best).",
+      "Promote the loyalty card on receipts and the digital menu.",
+      "Free item rewards drive higher repeat visits than flat discounts.",
+      "Review the Customers tab monthly to see your most loyal stamp earners."
     ]
   },
   {

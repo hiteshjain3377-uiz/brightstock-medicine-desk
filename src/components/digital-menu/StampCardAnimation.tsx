@@ -497,7 +497,7 @@ const StampCardAnimation = ({
         {slots.map((_, i) => {
           const isRewardSlot = i === totalSlots - 1;
           const filled = !isRewardSlot && i < animatedCount;
-          const isLanding = !isRewardSlot && showLanding && i === landingIndex;
+          const isLanding = !isRewardSlot && landingSet.has(i);
           const rewardUnlocked = isRewardSlot && state.rewardEarned;
 
           return (

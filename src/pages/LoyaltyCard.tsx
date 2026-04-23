@@ -374,20 +374,22 @@ const LoyaltyCard = () => {
           </div>
 
           {/* Powered by BLEU footer */}
-          <a
-            href="http://bleuaiofficial.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 mb-2 inline-flex items-center justify-center gap-1.5 self-center text-[10px] font-semibold tracking-[0.25em] uppercase opacity-70 hover:opacity-100 transition-opacity"
-            style={{ color: p.fgMuted }}
-          >
-            <span>Powered by</span>
-            <img
-              src={isColorDark(p.bg) ? bisionnLogoLight : bisionnLogoDark}
-              alt="BLEU"
-              className="h-3.5 w-auto object-contain"
-            />
-          </a>
+          <div className="mt-6 mb-2 flex justify-center">
+            <a
+              href="http://bleuaiofficial.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 text-[10px] font-semibold tracking-[0.25em] uppercase opacity-70 hover:opacity-100 transition-opacity"
+              style={{ color: p.fgMuted }}
+            >
+              <span>Powered by</span>
+              <img
+                src={isColorDark(p.bg) ? bisionnLogoLight : bisionnLogoDark}
+                alt="BLEU"
+                className="h-3.5 w-auto object-contain"
+              />
+            </a>
+          </div>
         </div>
       </main>
     </div>

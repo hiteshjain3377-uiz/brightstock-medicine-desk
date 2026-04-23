@@ -103,6 +103,7 @@ interface CartItem extends MenuItem {
   selectedModifiers: SelectedModifier[];
   specialInstructions: string;
   cartItemId: string;
+  isStampReward?: boolean;
 }
 
 interface Store {

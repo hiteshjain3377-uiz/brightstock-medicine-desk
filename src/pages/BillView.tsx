@@ -22,9 +22,9 @@ interface BillRecord {
   created_at: string;
 }
 
-const Dashed = () => (
-  <div className="text-center overflow-hidden whitespace-nowrap leading-none my-1.5 text-black">
-    {"-".repeat(48)}
+const Divider = ({ char = "-" }: { char?: string }) => (
+  <div className="text-center leading-none my-2 select-none" style={{ letterSpacing: "1px" }}>
+    {char.repeat(32)}
   </div>
 );
 
@@ -121,21 +121,25 @@ const BillView = () => {
 
   const date = new Date(bill.created_at);
   const dateStr = date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-  const timeStr = date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }).toLowerCase();
+  const timeStr = date
+    .toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
+    .toLowerCase();
 
   const subtotalNum = bill.subtotal != null ? Number(bill.subtotal) : null;
   const gstNum = bill.gst_amount != null ? Number(bill.gst_amount) : 0;
   const packNum = bill.packing_charge != null ? Number(bill.packing_charge) : 0;
   const discNum = bill.discount_amount != null ? Number(bill.discount_amount) : 0;
 
+  const fmt = (n: number) => `${currencySymbol}${n.toFixed(2)}`;
+
   return (
-    <div className="min-h-screen bg-neutral-200 py-8 px-3 flex justify-center">
+    <div className="min-h-screen bg-neutral-200 py-6 px-3 flex justify-center items-start">
       <div
-        className="w-full max-w-[360px] bg-white text-black px-6 py-6 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)]"
+        className="w-full max-w-[320px] bg-white text-black px-5 py-5 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.3)] text-center"
         style={{
           fontFamily: "'Courier New', ui-monospace, monospace",
           fontSize: "12px",
-          lineHeight: 1.45,
+          lineHeight: 1.5,
         }}
       >
         {/* Logo */}
@@ -146,120 +150,104 @@ const BillView = () => {
         )}
 
         {/* Store name */}
-        <div className="text-center font-bold text-[16px] tracking-wider uppercase">
-          {bill.store_name}
-        </div>
+        <div className="font-bold text-[15px] tracking-wider uppercase">{bill.store_name}</div>
         {storeTagline && (
-          <div className="text-center text-[10px] uppercase tracking-wider mt-0.5">
-            {storeTagline}
-          </div>
+          <div className="text-[10px] uppercase tracking-wider mt-0.5">{storeTagline}</div>
         )}
         {bill.store_address && (
-          <div className="text-center text-[10px] mt-1 leading-tight">{bill.store_address}</div>
+          <div className="text-[10px] mt-1 leading-tight px-1">{bill.store_address}</div>
         )}
-        {bill.store_phone && (
-          <div className="text-center text-[10px]">Ph: {bill.store_phone}</div>
-        )}
+        {bill.store_phone && <div className="text-[10px]">Ph: {bill.store_phone}</div>}
 
-        <Dashed />
+        <Divider />
 
-        {/* Bill meta */}
-        <div className="space-y-0.5">
-          <div className="flex">
-            <span className="w-20 shrink-0">Bill#:</span>
-            <span className="font-semibold">{bill.order_number}</span>
+        {/* Bill meta - centered */}
+        <div className="space-y-0.5 text-[11px]">
+          <div>
+            <span className="font-semibold">Bill #</span> {bill.order_number}
           </div>
-          <div className="flex">
-            <span className="w-20 shrink-0">Date:</span>
-            <span>{dateStr} {timeStr}</span>
+          <div>
+            {dateStr} · {timeStr}
           </div>
-          <div className="flex">
-            <span className="w-20 shrink-0">Type:</span>
-            <span className="uppercase">DINE IN</span>
-          </div>
-          <div className="flex">
-            <span className="w-20 shrink-0">Customer:</span>
-            <span>{bill.customer_name}</span>
+          <div className="uppercase">DINE IN</div>
+          <div>
+            <span className="font-semibold">Customer:</span> {bill.customer_name}
           </div>
         </div>
 
-        <Dashed />
+        <Divider />
 
-        {/* Items header */}
-        <div className="grid grid-cols-[1fr_36px_70px] font-bold uppercase text-[11px]">
-          <span>Item</span>
-          <span className="text-center">Qty</span>
-          <span className="text-right">Amt</span>
-        </div>
-
-        <Dashed />
-
-        {/* Items */}
-        <div className="space-y-1">
+        {/* Items - centered stacked */}
+        <div className="space-y-2">
           {bill.items?.map((item, idx) => (
-            <div key={idx} className="grid grid-cols-[1fr_36px_70px]">
-              <span className="pr-1">
+            <div key={idx} className="leading-tight">
+              <div className="font-semibold uppercase tracking-wide text-[12px]">
                 {item.name}
-                {item.variant && <span className="text-neutral-600"> ({item.variant})</span>}
-              </span>
-              <span className="text-center">{item.quantity}</span>
-              <span className="text-right">{currencySymbol}{Number(item.totalPrice).toFixed(0)}</span>
+              </div>
+              {item.variant && (
+                <div className="text-[10px] text-neutral-600">({item.variant})</div>
+              )}
+              <div className="text-[11px]">
+                {item.quantity} × {fmt(Number(item.totalPrice) / item.quantity)}{" "}
+                <span className="font-semibold">= {fmt(Number(item.totalPrice))}</span>
+              </div>
             </div>
           ))}
         </div>
 
-        <Dashed />
+        <Divider />
 
-        {/* Totals */}
-        <div className="space-y-0.5">
+        {/* Totals - centered key/value rows */}
+        <div className="space-y-0.5 text-[11px]">
           {subtotalNum !== null && (
-            <div className="flex justify-between">
-              <span>Subtotal:</span>
-              <span>{currencySymbol}{subtotalNum.toFixed(2)}</span>
+            <div>
+              <span>Subtotal: </span>
+              <span className="font-semibold">{fmt(subtotalNum)}</span>
             </div>
           )}
           {gstNum > 0 && (
-            <div className="flex justify-between">
-              <span>GST:</span>
-              <span>{currencySymbol}{gstNum.toFixed(2)}</span>
+            <div>
+              <span>GST: </span>
+              <span className="font-semibold">{fmt(gstNum)}</span>
             </div>
           )}
           {packNum > 0 && (
-            <div className="flex justify-between">
-              <span>Packing:</span>
-              <span>{currencySymbol}{packNum.toFixed(2)}</span>
+            <div>
+              <span>Packing: </span>
+              <span className="font-semibold">{fmt(packNum)}</span>
             </div>
           )}
           {discNum > 0 && (
-            <div className="flex justify-between">
-              <span>Discount:</span>
-              <span>-{currencySymbol}{discNum.toFixed(2)}</span>
+            <div>
+              <span>Discount: </span>
+              <span className="font-semibold">-{fmt(discNum)}</span>
             </div>
           )}
-          <div className="flex justify-between font-bold text-[14px] pt-0.5">
-            <span>TOTAL:</span>
-            <span>{currencySymbol}{Number(bill.order_total).toFixed(2)}</span>
-          </div>
         </div>
 
-        <Dashed />
+        <Divider />
+
+        {/* Grand Total */}
+        <div className="font-bold text-[15px] tracking-wide">
+          TOTAL {fmt(Number(bill.order_total))}
+        </div>
+
+        <Divider />
 
         {/* Payment */}
-        <div className="text-center font-semibold">
-          Paid by: {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
+        <div className="font-semibold text-[11px]">
+          Paid by {bill.payment_method ? bill.payment_method.toUpperCase() : "—"}
         </div>
 
-        <Dashed />
+        <Divider char="=" />
 
         {/* Footer */}
-        <div className="text-center mt-2 space-y-0.5">
-          <div className="font-semibold">Thank you for your visit!</div>
-          <div className="italic text-[11px]">Please come again</div>
+        <div className="space-y-0.5">
+          <div className="font-semibold text-[12px]">Thank you for your visit!</div>
+          <div className="italic text-[10px]">Please come again</div>
         </div>
 
-        <div className="text-center text-[9px] text-neutral-500 mt-3 tracking-wider">
-          Powered by MENUfy
-        </div>
+        <div className="text-[9px] text-neutral-500 mt-3 tracking-wider">Powered by MENUfy</div>
       </div>
     </div>
   );

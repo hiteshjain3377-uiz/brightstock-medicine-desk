@@ -439,6 +439,86 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     }
   };
 
+  const saveStampSettings = async () => {
+    const stamps = parseInt(stampsRequired);
+    if (isNaN(stamps) || stamps <= 0) {
+      toast.error("Please enter a valid number of stamps required");
+      return;
+    }
+
+    let value = 0;
+    let maxDiscount: number | null = null;
+    let itemId: string | null = null;
+    const label: string | null = rewardLabel.trim() || null;
+
+    if (rewardType === "flat") {
+      value = parseFloat(rewardValue);
+      if (isNaN(value) || value <= 0) {
+        toast.error(`Enter a valid ${cs} amount for the flat discount`);
+        return;
+      }
+    } else if (rewardType === "percentage") {
+      value = parseFloat(rewardValue);
+      if (isNaN(value) || value <= 0 || value > 100) {
+        toast.error("Enter a valid percentage (1-100)");
+        return;
+      }
+      if (rewardMaxDiscount.trim() !== "") {
+        const cap = parseFloat(rewardMaxDiscount);
+        if (isNaN(cap) || cap <= 0) {
+          toast.error("Max discount cap must be a positive number");
+          return;
+        }
+        maxDiscount = cap;
+      }
+    } else if (rewardType === "free_item") {
+      if (!rewardItemId) {
+        toast.error("Please select a free menu item to reward");
+        return;
+      }
+      itemId = rewardItemId;
+      value = 0;
+    }
+
+    setSavingStamp(true);
+    try {
+      const payload = {
+        store_id: storeId,
+        is_enabled: stampEnabled,
+        stamps_required: stamps,
+        reward_type: rewardType,
+        reward_value: value,
+        reward_max_discount: maxDiscount,
+        reward_item_id: itemId,
+        reward_label: label,
+      };
+
+      let error;
+      if (stampSettingsId) {
+        ({ error } = await supabase
+          .from("stamp_settings")
+          .update(payload)
+          .eq("id", stampSettingsId));
+      } else {
+        const res = await supabase
+          .from("stamp_settings")
+          .insert(payload)
+          .select("id")
+          .single();
+        error = res.error;
+        if (res.data?.id) setStampSettingsId(res.data.id);
+      }
+
+      if (error) throw error;
+      toast.success("Stamp card reward saved!");
+    } catch (err) {
+      console.error("Error saving stamp settings:", err);
+      toast.error("Failed to save stamp card reward");
+    } finally {
+      setSavingStamp(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">

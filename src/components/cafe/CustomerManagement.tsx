@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
-import { buildLoyaltyCardUrl } from "@/lib/customer-id";
+import { buildLoyaltyCardUrl, encodeCustomerId } from "@/lib/customer-id";
 
 interface Customer {
   name: string;

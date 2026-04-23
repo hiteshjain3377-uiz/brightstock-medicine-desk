@@ -300,10 +300,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Check loyalty discount when full phone entered
     if (clean.length === 10) {
       checkLoyaltyDiscount(clean);
+      void loadCustomerStamp(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
+      setCustomerStamp(null);
+      setRedeemStamp(false);
     }
+  };
+
+  const loadCustomerStamp = async (phone: string) => {
+    if (!stampSettings?.is_enabled) return;
+    const c = await fetchCustomerStamp(storeId, phone);
+    setCustomerStamp(c);
+    setRedeemStamp(false);
   };
 
   const checkLoyaltyDiscount = async (phone: string) => {
@@ -336,6 +346,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCustomerName(c.name);
     setCustomerPhone(c.phone);
     checkLoyaltyDiscount(c.phone);
+    void loadCustomerStamp(c.phone);
     setShowSuggestions(false);
   };
 

@@ -30,28 +30,40 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     currencySymbol = "₹"
   } = data;
 
-  // Save bill record to database
-  await supabase.from("bill_records").insert({
-    store_id: storeId || storeSlug,
-    store_slug: storeSlug,
-    order_number: orderNumber,
-    store_name: storeName,
-    store_address: storeAddress || null,
-    store_phone: storePhone || null,
-    logo_url: logoUrl || null,
-    customer_name: customerName,
-    customer_phone: customerPhone,
-    order_total: orderTotal,
-    subtotal: subtotal ?? null,
-    gst_amount: gstAmount ?? null,
-    packing_charge: packingCharge ?? null,
-    discount_amount: discountAmount ?? null,
-    payment_method: paymentMethod || null,
-    items: items ? JSON.parse(JSON.stringify(items)) : null,
-  });
+  // Save bill record to database and get the inserted id
+  const { data: inserted } = await supabase
+    .from("bill_records")
+    .insert({
+      store_id: storeId || storeSlug,
+      store_slug: storeSlug,
+      order_number: orderNumber,
+      store_name: storeName,
+      store_address: storeAddress || null,
+      store_phone: storePhone || null,
+      logo_url: logoUrl || null,
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      order_total: orderTotal,
+      subtotal: subtotal ?? null,
+      gst_amount: gstAmount ?? null,
+      packing_charge: packingCharge ?? null,
+      discount_amount: discountAmount ?? null,
+      payment_method: paymentMethod || null,
+      items: items ? JSON.parse(JSON.stringify(items)) : null,
+    })
+    .select("id")
+    .maybeSingle();
 
-  // Build the public bill URL
-  const billUrl = `${APP_URL}/bill/${storeSlug}/${orderNumber}`;
+  // Short token from the bill record id (first 8 chars of UUID) for exact match
+  const shortToken = inserted?.id ? String(inserted.id).replace(/-/g, "").slice(0, 8) : "";
+
+  // Always use the current origin so the link works on whichever domain staff is logged into
+  const origin = typeof window !== "undefined" ? window.location.origin : APP_URL;
+  const encodedSlug = encodeURIComponent(storeSlug);
+  const encodedOrder = encodeURIComponent(orderNumber);
+  const billUrl = shortToken
+    ? `${origin}/bill/${encodedSlug}/${encodedOrder}?t=${shortToken}`
+    : `${origin}/bill/${encodedSlug}/${encodedOrder}`;
 
   const phone = customerPhone.replace(/[^0-9]/g, "");
   const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;

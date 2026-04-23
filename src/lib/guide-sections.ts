@@ -6,7 +6,7 @@ import {
   Bot, Blocks, Download, Bike, Stamp
 } from "lucide-react";
 
-// Note: Wallet icon import retained above only if still used; safe to keep — unused imports are harmless.
+
 
 export interface SubGuide {
   tab: string;
@@ -1236,7 +1236,7 @@ export const guideSections: GuideSection[] = [
     ],
     tips: [
       "Encourage customers to use digital bills to save paper.",
-      "Bill links are great for expense claims and corporate billing."
+      "Bill links are great for sharing with customers and corporate billing."
     ]
   },
   {

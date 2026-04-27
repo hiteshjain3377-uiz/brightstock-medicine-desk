@@ -22,15 +22,22 @@ const shouldDisablePwa = isPreviewHost || isInIframe || isPublicCustomerRoute;
 
 const resetPreviewPwaState = async () => {
   const registrations = await navigator.serviceWorker?.getRegistrations();
+  const hadRegistrations = (registrations?.length ?? 0) > 0;
   await Promise.all((registrations ?? []).map((registration) => registration.unregister()));
 
+  let hadCaches = false;
   if ("caches" in window) {
     const cacheKeys = await window.caches.keys();
+    hadCaches = cacheKeys.length > 0;
     await Promise.all(cacheKeys.map((cacheKey) => window.caches.delete(cacheKey)));
   }
 
-  const previewResetKey = "__menufy_preview_pwa_reset__";
-  if (!window.sessionStorage.getItem(previewResetKey)) {
+  // Only reload once per context, and only if we actually purged something
+  // (avoids reload loops on fresh visits to public routes).
+  const previewResetKey = isPublicCustomerRoute
+    ? "__menufy_public_pwa_reset__"
+    : "__menufy_preview_pwa_reset__";
+  if ((hadRegistrations || hadCaches) && !window.sessionStorage.getItem(previewResetKey)) {
     window.sessionStorage.setItem(previewResetKey, "done");
     window.location.reload();
   }

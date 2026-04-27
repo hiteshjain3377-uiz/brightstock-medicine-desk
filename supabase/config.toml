@@ -13,3 +13,7 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.handle-email-suppression]
     verify_jwt = false
+  [functions.razorpay-create-order]
+    verify_jwt = false
+  [functions.razorpay-verify-payment]
+    verify_jwt = false

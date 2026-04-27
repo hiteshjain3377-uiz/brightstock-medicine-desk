@@ -195,15 +195,139 @@ const SubscriptionCheckout = () => {
     });
   };
 
-  const handlePayNow = () => {
-    if (!selectedPlan || !resolvedStoreId) return;
-    // Send subscription confirmation email + e-bill (fire and forget)
-    sendSubscriptionEmail();
-    toast({
-      title: "Payment gateway coming soon",
-      description: "Razorpay integration will be added shortly.",
+  const loadRazorpayScript = (): Promise<boolean> =>
+    new Promise((resolve) => {
+      if ((window as any).Razorpay) return resolve(true);
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
     });
+
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handlePayNow = async () => {
+    if (!selectedPlan || !resolvedStoreId) return;
+    if (finalPrice <= 0) {
+      toast({ title: "Invalid amount", description: "Order total must be greater than zero.", variant: "destructive" });
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const ok = await loadRazorpayScript();
+      if (!ok) {
+        toast({ title: "Network error", description: "Could not load Razorpay. Check your connection.", variant: "destructive" });
+        setIsProcessing(false);
+        return;
+      }
+
+      // 1. Create order on server
+      const { data: orderData, error: orderError } = await supabase.functions.invoke(
+        "razorpay-create-order",
+        {
+          body: {
+            amount: finalPrice,
+            currency: "INR",
+            planId: selectedPlan.id,
+            storeId: resolvedStoreId,
+            notes: { storeName, planName: selectedPlan.name, duration: selectedPlan.duration },
+          },
+        },
+      );
+
+      if (orderError || !orderData?.orderId) {
+        toast({ title: "Could not start payment", description: orderError?.message || "Please try again.", variant: "destructive" });
+        setIsProcessing(false);
+        return;
+      }
+
+      const { startDate } = getSubscriptionDates();
+
+      // 2. Open Razorpay Checkout
+      const rzp = new (window as any).Razorpay({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: storeName || "MENUfy Subscription",
+        description: `${selectedPlan.name} Plan • ${selectedPlan.duration} months`,
+        order_id: orderData.orderId,
+        prefill: {
+          name: storeName,
+          email: storeEmail,
+        },
+        theme: { color: "#7c3aed" },
+        method: paymentMethod === "upi"
+          ? { upi: true, card: false, netbanking: false, wallet: false }
+          : paymentMethod === "card"
+          ? { card: true, upi: false, netbanking: false, wallet: false }
+          : { netbanking: true, card: false, upi: false, wallet: false },
+        modal: {
+          ondismiss: () => {
+            setIsProcessing(false);
+            toast({ title: "Payment cancelled", description: "You closed the payment window." });
+          },
+        },
+        handler: async (response: any) => {
+          // 3. Verify on server and activate subscription
+          const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+            "razorpay-verify-payment",
+            {
+              body: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                storeId: resolvedStoreId,
+                planId: selectedPlan.id,
+                amount: finalPrice,
+                durationMonths: selectedPlan.duration,
+                startDateIso: startDate.toISOString(),
+              },
+            },
+          );
+
+          if (verifyError || !verifyData?.verified) {
+            toast({
+              title: "Payment verification failed",
+              description: verifyError?.message || "Please contact support with your payment ID: " + response.razorpay_payment_id,
+              variant: "destructive",
+            });
+            setIsProcessing(false);
+            return;
+          }
+
+          // Send confirmation email (fire and forget)
+          sendSubscriptionEmail();
+
+          toast({
+            title: "Payment successful 🎉",
+            description: `${selectedPlan.name} plan activated for ${selectedPlan.duration} months.`,
+          });
+
+          setIsProcessing(false);
+          setTimeout(() => navigate("/admin/dashboard"), 1500);
+        },
+      });
+
+      rzp.on("payment.failed", (resp: any) => {
+        console.error("Razorpay payment failed:", resp?.error);
+        toast({
+          title: "Payment failed",
+          description: resp?.error?.description || "Please try again.",
+          variant: "destructive",
+        });
+        setIsProcessing(false);
+      });
+
+      rzp.open();
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: "Unexpected error", description: err?.message || "Please try again.", variant: "destructive" });
+      setIsProcessing(false);
+    }
   };
+
 
   if (!selectedPlan) return null;
 
@@ -434,8 +558,9 @@ const SubscriptionCheckout = () => {
                   <Button
                     className="w-full h-11 text-base rounded-xl"
                     onClick={handlePayNow}
+                    disabled={isProcessing}
                   >
-                    Pay {cs}{finalPrice.toLocaleString()}
+                    {isProcessing ? "Processing…" : `Pay ${cs}${finalPrice.toLocaleString()}`}
                   </Button>
 
                   <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">

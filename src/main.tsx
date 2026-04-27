@@ -12,7 +12,13 @@ const isPreviewHost =
   window.location.hostname.includes("id-preview--") ||
   window.location.hostname.includes("lovableproject.com");
 
-const shouldDisablePwa = isPreviewHost || isInIframe;
+// Public customer routes (bill links, digital menu, loyalty card, reservation)
+// must NEVER be served by a stale service worker — older SW builds may have
+// cached an outdated index.html that breaks fresh invoice/loyalty links.
+const PUBLIC_ROUTES_RE = /^\/(bill|menu|loyalty|reserve)\//;
+const isPublicCustomerRoute = PUBLIC_ROUTES_RE.test(window.location.pathname);
+
+const shouldDisablePwa = isPreviewHost || isInIframe || isPublicCustomerRoute;
 
 const resetPreviewPwaState = async () => {
   const registrations = await navigator.serviceWorker?.getRegistrations();

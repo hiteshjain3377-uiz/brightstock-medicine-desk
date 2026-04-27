@@ -12,19 +12,32 @@ const isPreviewHost =
   window.location.hostname.includes("id-preview--") ||
   window.location.hostname.includes("lovableproject.com");
 
-const shouldDisablePwa = isPreviewHost || isInIframe;
+// Public customer routes (bill links, digital menu, loyalty card, reservation)
+// must NEVER be served by a stale service worker — older SW builds may have
+// cached an outdated index.html that breaks fresh invoice/loyalty links.
+const PUBLIC_ROUTES_RE = /^\/(bill|menu|loyalty|reserve)\//;
+const isPublicCustomerRoute = PUBLIC_ROUTES_RE.test(window.location.pathname);
+
+const shouldDisablePwa = isPreviewHost || isInIframe || isPublicCustomerRoute;
 
 const resetPreviewPwaState = async () => {
   const registrations = await navigator.serviceWorker?.getRegistrations();
+  const hadRegistrations = (registrations?.length ?? 0) > 0;
   await Promise.all((registrations ?? []).map((registration) => registration.unregister()));
 
+  let hadCaches = false;
   if ("caches" in window) {
     const cacheKeys = await window.caches.keys();
+    hadCaches = cacheKeys.length > 0;
     await Promise.all(cacheKeys.map((cacheKey) => window.caches.delete(cacheKey)));
   }
 
-  const previewResetKey = "__menufy_preview_pwa_reset__";
-  if (!window.sessionStorage.getItem(previewResetKey)) {
+  // Only reload once per context, and only if we actually purged something
+  // (avoids reload loops on fresh visits to public routes).
+  const previewResetKey = isPublicCustomerRoute
+    ? "__menufy_public_pwa_reset__"
+    : "__menufy_preview_pwa_reset__";
+  if ((hadRegistrations || hadCaches) && !window.sessionStorage.getItem(previewResetKey)) {
     window.sessionStorage.setItem(previewResetKey, "done");
     window.location.reload();
   }

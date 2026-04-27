@@ -41,13 +41,15 @@ const SubscriptionCheckout = () => {
   const [promoApplied, setPromoApplied] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
 
+  const initializedFromUrl = useRef(false);
   useEffect(() => {
-    if (planId) {
-      const plan = getPlanById(planId);
-      if (plan) {
-        setSelectedTier(plan.tier);
-        setSelectedDuration(plan.duration as 3 | 6 | 12);
-      }
+    if (initializedFromUrl.current) return;
+    if (!planId) return;
+    const plan = getPlanById(planId);
+    if (plan) {
+      setSelectedTier(plan.tier);
+      setSelectedDuration(plan.duration as 3 | 6 | 12);
+      initializedFromUrl.current = true;
     }
   }, [planId, getPlanById]);
 

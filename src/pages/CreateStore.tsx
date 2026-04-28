@@ -778,7 +778,7 @@ const CreateStore = () => {
                         onClick={() => navigate("/admin/login")}
                         className="text-primary hover:underline font-medium"
                       >
-                        Sign in
+                        Access in
                       </button>
                     </div>
                   </CardContent>

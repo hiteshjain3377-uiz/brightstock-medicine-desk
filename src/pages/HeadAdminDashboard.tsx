@@ -55,8 +55,10 @@ interface StoreData {
   access_code: string;
   status: string;
   created_at: string;
+  updated_at?: string;
   contact_number?: string;
   whatsapp_number?: string;
+  business_whatsapp_number?: string;
   owner_email?: string;
   owner_contact_number?: string;
   owner_whatsapp_number?: string;
@@ -64,8 +66,29 @@ interface StoreData {
   second_owner_email?: string;
   second_owner_contact_number?: string;
   second_owner_whatsapp_number?: string;
+  slug?: string;
+  tagline?: string;
+  address?: string;
+  google_location_url?: string;
+  google_review_url?: string;
+  country_name?: string;
+  country_code?: string;
+  currency?: string;
+  currency_code?: string;
+  currency_symbol?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  geo_fence_radius?: number | null;
+  gst_percentage?: number | null;
+  takeaway_packing_charge?: number | null;
+  upi_id?: string;
+  upi_name?: string;
+  email_verified?: boolean;
+  email_verified_at?: string | null;
+  created_via?: string;
   latestSubscriptionEndDate?: string | null;
   lastSubscriptionActivityAt?: string | null;
+  [key: string]: any;
 }
 
 type TabType = "stores" | "analytics" | "subscriptions" | "transactions" | "plans" | "promocodes" | "directory" | "tickets" | "queries" | "softwares" | "banners" | "settings";
@@ -490,23 +513,91 @@ const HeadAdminDashboard = () => {
 
       {/* View Profile Dialog */}
       <Dialog open={!!viewProfileStore} onOpenChange={() => setViewProfileStore(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle>{viewProfileStore?.name}</DialogTitle>
-            <DialogDescription>Store profile details</DialogDescription>
+            <DialogDescription>Complete store profile details</DialogDescription>
           </DialogHeader>
-          {viewProfileStore && (
-            <div className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <div><span className="text-muted-foreground">Owner:</span> {viewProfileStore.owner_name}</div>
-                <div><span className="text-muted-foreground">Email:</span> {viewProfileStore.email}</div>
-                <div><span className="text-muted-foreground">Contact:</span> {viewProfileStore.contact_number || "—"}</div>
-                <div><span className="text-muted-foreground">WhatsApp:</span> {viewProfileStore.whatsapp_number || "—"}</div>
-                <div><span className="text-muted-foreground">Access Code:</span> <code className="bg-muted px-1 rounded">{viewProfileStore.access_code}</code></div>
-                <div><span className="text-muted-foreground">Status:</span> {viewProfileStore.status}</div>
+          {viewProfileStore && (() => {
+            const s = viewProfileStore;
+            const fmt = (v: any) => (v === null || v === undefined || v === "" ? "—" : String(v));
+            const fmtDate = (v: any) => (v ? new Date(v).toLocaleString() : "—");
+            const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold text-foreground border-b pb-1">{title}</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">{children}</div>
               </div>
-            </div>
-          )}
+            );
+            const Field = ({ label, value, mono }: { label: string; value: any; mono?: boolean }) => (
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">{label}</span>
+                <span className={cn("break-words", mono && "font-mono text-xs bg-muted px-1.5 py-0.5 rounded w-fit max-w-full")}>{fmt(value)}</span>
+              </div>
+            );
+            return (
+              <ScrollArea className="flex-1 pr-4">
+                <div className="space-y-5 pb-2">
+                  <Section title="Store Information">
+                    <Field label="Store Name" value={s.name} />
+                    <Field label="Slug" value={s.slug} mono />
+                    <Field label="Tagline" value={s.tagline} />
+                    <Field label="Status" value={s.status} />
+                    <Field label="Access Code" value={s.access_code} mono />
+                    <Field label="Created Via" value={s.created_via} />
+                    <Field label="Created At" value={fmtDate(s.created_at)} />
+                    <Field label="Last Updated" value={fmtDate(s.updated_at)} />
+                  </Section>
+
+                  <Section title="Store Contact">
+                    <Field label="Store Email" value={s.email} />
+                    <Field label="Email Verified" value={s.email_verified ? `Yes (${fmtDate(s.email_verified_at)})` : "No"} />
+                    <Field label="Contact Number" value={s.contact_number} />
+                    <Field label="WhatsApp Number" value={s.whatsapp_number} />
+                    <Field label="Business WhatsApp" value={s.business_whatsapp_number} />
+                  </Section>
+
+                  <Section title="Primary Owner">
+                    <Field label="Name" value={s.owner_name} />
+                    <Field label="Email" value={s.owner_email} />
+                    <Field label="Contact Number" value={s.owner_contact_number} />
+                    <Field label="WhatsApp Number" value={s.owner_whatsapp_number} />
+                  </Section>
+
+                  <Section title="Secondary Owner">
+                    <Field label="Name" value={s.second_owner_name} />
+                    <Field label="Email" value={s.second_owner_email} />
+                    <Field label="Contact Number" value={s.second_owner_contact_number} />
+                    <Field label="WhatsApp Number" value={s.second_owner_whatsapp_number} />
+                  </Section>
+
+                  <Section title="Location">
+                    <Field label="Address" value={s.address} />
+                    <Field label="Country" value={s.country_name} />
+                    <Field label="Country Code" value={s.country_code} />
+                    <Field label="Latitude" value={s.latitude} />
+                    <Field label="Longitude" value={s.longitude} />
+                    <Field label="Geo-fence Radius (m)" value={s.geo_fence_radius} />
+                    <Field label="Google Location URL" value={s.google_location_url} />
+                    <Field label="Google Review URL" value={s.google_review_url} />
+                  </Section>
+
+                  <Section title="Billing & Currency">
+                    <Field label="Currency" value={s.currency_code || s.currency} />
+                    <Field label="Currency Symbol" value={s.currency_symbol} />
+                    <Field label="GST Percentage" value={s.gst_percentage != null ? `${s.gst_percentage}%` : "—"} />
+                    <Field label="Takeaway Packing Charge" value={s.takeaway_packing_charge} />
+                    <Field label="UPI ID" value={s.upi_id} />
+                    <Field label="UPI Name" value={s.upi_name} />
+                  </Section>
+
+                  <Section title="Subscription">
+                    <Field label="Latest Subscription End" value={fmtDate(s.latestSubscriptionEndDate)} />
+                    <Field label="Last Subscription Activity" value={fmtDate(s.lastSubscriptionActivityAt)} />
+                  </Section>
+                </div>
+              </ScrollArea>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 

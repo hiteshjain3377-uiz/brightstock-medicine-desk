@@ -84,6 +84,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    // If the caller will create the store + subscription itself, just confirm verification.
+    if (skipSubscriptionInsert) {
+      return new Response(
+        JSON.stringify({ verified: true, paymentId: razorpay_payment_id }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     // Activate subscription using service role
     const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 

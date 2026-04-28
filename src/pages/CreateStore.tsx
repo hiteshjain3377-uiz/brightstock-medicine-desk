@@ -469,65 +469,6 @@ const CreateStore = () => {
     }
   };
 
-  const handleRegisterFace = async () => {
-    if (!capturedImage || !createdStoreId) return;
-
-    setIsRegisteringFace(true);
-
-    try {
-      // Check face uniqueness before saving
-      const uniquenessResult = await checkFaceUniqueness({
-        newFaceImages: [capturedImage],
-        excludeStoreId: createdStoreId,
-      });
-
-      if (!uniquenessResult.unique) {
-        toast({
-          title: "Face Already Registered",
-          description: `This face is already registered to "${uniquenessResult.conflictStoreName}". Each store must have a unique admin face.`,
-          variant: "destructive",
-        });
-        setIsRegisteringFace(false);
-        return;
-      }
-
-      const { error } = await supabase
-        .from("stores")
-        .update({ admin_face_data: capturedImage })
-        .eq("id", createdStoreId);
-
-      if (error) throw error;
-
-      void syncStoreById("head-admin", createdStoreId);
-
-      toast({
-        title: "Face Registered!",
-        description: "Your face has been registered for account recovery.",
-      });
-
-      setStep("success");
-    } catch (error) {
-      console.error("Face registration error:", error);
-      toast({
-        title: "Registration Failed",
-        description: "Failed to register face. You can do this later in settings.",
-        variant: "destructive",
-      });
-      setStep("success");
-    }
-
-    setIsRegisteringFace(false);
-    stopCamera();
-  };
-
-  const skipFaceRegistration = () => {
-    toast({
-      title: "Face Registration Skipped",
-      description: "You can register your face later in settings.",
-    });
-    setStep("success");
-  };
-
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: `${label} copied to clipboard!` });

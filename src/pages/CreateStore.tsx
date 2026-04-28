@@ -19,6 +19,7 @@ import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } f
 
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
+import BrandFooter from "@/components/BrandFooter";
 
 const DEFAULT_REGISTRATION_FEE = 789;
 
@@ -1324,6 +1325,7 @@ const CreateStore = () => {
           </div>
         )}
       </main>
+      <BrandFooter />
     </div>
   );
 };

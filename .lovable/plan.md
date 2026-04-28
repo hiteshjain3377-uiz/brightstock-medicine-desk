@@ -1,84 +1,108 @@
-## Goal
-When a store is created or its details are updated on the MENUfy spoke (this project), **all** store fields — primary owner, secondary owner, business WhatsApp, store WhatsApp, tagline, location, billing/GST/UPI, currency/country, etc. — must flow to the bisionn Hub's `stores` table so the Head Admin "View Profile" dialog shows live, complete data.
+# Redesign `/create-store` — Serious SaaS Two-Column Layout
 
-## Current state (verified)
+## Problem
+The current `CreateStore` page (form step) shows everything stacked in a narrow `max-w-2xl` pink card (`bg-[#fff1f1]`), even on desktop. All inputs are full-width and stacked vertically — wasting horizontal space and looking like a mobile form on a 1586px viewport. It does not match the polished two-column SaaS look of the Subscription Checkout page (reference image 5).
 
-**Spoke (this project) — `src/lib/superadmin-sync.ts`**
-- `STORE_SYNC_FIELDS` only selects 11 columns: `id, name, slug, status, owner_name, email, address, contact_number, access_code, created_at, updated_at`.
-- `syncStoreById()` is already wired into every place that creates/updates a store (CreateStoreDialog, CreateStore page, YourDetailsTab, CafeSettings, SubscriptionGate, HeadAdminDashboard, SubscriptionManagement) — so once the payload is widened, every existing trigger automatically benefits. No new call sites needed.
+## Target look (from reference image 5 — `/checkout/subscription`)
+- Clean white background — no pink card wrap
+- Centered page title + subtitle at the top
+- Two-column desktop grid:
+  - **Left (wider, ~2/3):** the form, organized into clean white cards per section, with fields laid out in 2 columns inside each card
+  - **Right (narrower, ~1/3, sticky):** a summary panel (logo, what you get, trust badges, and the primary CTA "Continue to Email Verification")
+- Mobile: collapses to single column, summary card moves below the form
+- Subtle borders, neutral typography, no decorative pink fills
 
-**Hub (bisionn / MENUfy project) — `supabase/functions/product-sync/index.ts`**
-- The endpoints `sync-store-directory`, `sync-stores`, `sync-tickets`, etc. only **update counters** on `connected_products`. They do NOT upsert into `stores`.
-- The single-record endpoint the spoke calls (`/stores`) does not exist yet on the Hub at all — it falls through to "Unknown action".
-- The Hub's `public.stores` table already has every column we need (owner_*, second_owner_*, whatsapp_number, business_whatsapp_number, tagline, address, gst_percentage, upi_id, upi_name, menu_theme, etc.). **No Hub schema migration is required.**
+## Scope
+Only the `step === "form"` block of `src/pages/CreateStore.tsx` is redesigned. The other steps (`email-verify`, `plan`, `payment`, `face-capture`, `success`) are not touched in this pass — they already have their own layouts.
 
-So the fix is: (1) widen the spoke payload, (2) add a real upsert handler on the Hub.
+The outer wrapper (`<main>` and the pink rounded card around `step === "form"`) is also adjusted so the form step can use the full page width while the other steps keep their existing centered card.
 
----
+## Layout
 
-## Plan
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│  ← Back                                                              │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│                        Create Your Store                             │
+│           Register your business on MENUfy in a few steps            │
+│                                                                      │
+│  ┌─────────────────────────────────────┐  ┌────────────────────────┐│
+│  │ Store Information                   │  │  [logo]  MENUfy        ││
+│  │  Store Name *      Country *        │  │  by Bisionn            ││
+│  │  [_________]       [▼ India ]       │  │                        ││
+│  │  Store Email *     Store Contact    │  │  WHAT YOU GET          ││
+│  │  [_________]       [_________]      │  │  ✓ POS Billing         ││
+│  │  Store WhatsApp                     │  │  ✓ Order Management    ││
+│  │  [_________]                        │  │  ✓ Digital QR Menu     ││
+│  └─────────────────────────────────────┘  │  ✓ 3-Month Free Trial  ││
+│                                            │  ✓ Multi-Store, GST   ││
+│  ┌─────────────────────────────────────┐  │                        ││
+│  │ Owner Information                   │  │  ───────────────       ││
+│  │  Owner Name *      Owner Email      │  │  🔒 Secure signup      ││
+│  │  [_________]       [_________]      │  │  ✉  Email-verified     ││
+│  │  Owner Contact     Owner WhatsApp   │  │                        ││
+│  │  [_________]       [_________]      │  │  [ Continue → ]        ││
+│  └─────────────────────────────────────┘  │                        ││
+│                                            │  Already have a store? ││
+│  ┌─────────────────────────────────────┐  │  Sign in               ││
+│  │ Second Owner (Optional)             │  └────────────────────────┘│
+│  │  Name              Email            │      (sticky on desktop)   │
+│  │  Contact           WhatsApp         │                            │
+│  └─────────────────────────────────────┘                            │
+└──────────────────────────────────────────────────────────────────────┘
+```
 
-### Step 1 — Spoke: widen `STORE_SYNC_FIELDS`
-File: `src/lib/superadmin-sync.ts`
+## Implementation details
 
-Replace the 11-field constant with the full set so both `pushStore()` and `pushStoreDirectoryEntry()` POST the complete row. Fields to add:
+### Wrapper change
+In `src/pages/CreateStore.tsx` around line 617-618, split the wrapper so the form step gets a wider container:
 
-- Owner contacts: `owner_email`, `owner_contact_number`, `owner_whatsapp_number`
-- Secondary owner: `second_owner_name`, `second_owner_email`, `second_owner_contact_number`, `second_owner_whatsapp_number`
-- Store contact: `whatsapp_number`, `business_whatsapp_number`
-- Branding/profile: `tagline`, `logo_url`, `google_location_url`, `google_review_url`
-- Location: `latitude`, `longitude`, `geo_fence_radius`
-- Billing: `gst_percentage`, `takeaway_packing_charge`, `upi_id`, `upi_name`
-- Currency/country: `currency`, `currency_code`, `currency_symbol`, `country_code`, `country_name`
-- Menu/access: `menu_theme`, `menu_access_type`, `menu_access_radius`, `menu_open_time`, `menu_close_time`
-- Misc: `email_verified`, `email_verified_at`
+```tsx
+<main className="relative z-10 flex-1 px-6 py-8 overflow-y-auto">
+  {step === "form" ? (
+    <div className="w-full max-w-6xl mx-auto animate-fade-in">
+      {/* new two-column layout */}
+    </div>
+  ) : (
+    <div className="w-full max-w-2xl mx-auto animate-fade-in bg-[#fff1f1] dark:bg-card rounded-2xl p-8">
+      {/* existing email-verify / plan / payment / face-capture / success content unchanged */}
+    </div>
+  )}
+</main>
+```
 
-No other spoke files change — every existing call site of `syncStoreById()` will now push the full record.
+### Form step (new structure)
+Replace lines 621–737 (the entire `step === "form"` block) with:
 
-### Step 2 — Hub: add real `stores` upsert handler
-Project: **MENUfy** → `supabase/functions/product-sync/index.ts`
+1. **Centered header** — `Create Your Store` title + subtitle, no pink card.
+2. **Grid wrapper:** `grid grid-cols-1 lg:grid-cols-3 gap-6`
+3. **Left column (`lg:col-span-2 space-y-5`)** — three white `Card` blocks (Store Information, Owner Information, Second Owner Optional). Each card body uses `grid grid-cols-1 md:grid-cols-2 gap-4` so fields sit two-up on desktop. Section headings inside each card (small, semibold, with a subtle bottom border).
+4. **Right column** — sticky summary `Card` (`lg:sticky lg:top-24`), containing:
+   - MENUfy logo + tagline
+   - "What you get" list — pull 6 highlights from `INCLUDED_FEATURES` so the panel doesn't get too tall
+   - Trust row: `🔒 Secure signup` · `✉ Email verification` · `🎉 3-Month Free Trial`
+   - Primary CTA button "Continue to Email Verification" wired to existing `handleProceedToEmailVerify`
+   - Secondary "Already have a store? Sign in" link to `/admin/login`
 
-Add two new action branches before the final 404:
+### Styling rules
+- Replace `bg-[#fff1f1]` form container with neutral `bg-background` page + white/`bg-card` section cards with `border border-border` and `rounded-xl`.
+- Inputs keep current `Input` component but drop the explicit `bg-white dark:bg-muted` overrides (let theme handle it) so they look consistent inside white cards.
+- Use existing typography tokens; no font changes.
+- Mobile: the `lg:` prefixed classes degrade naturally — single column, summary appears under the form, CTA stays full-width.
 
-**a) `POST /stores`** (single-record from `pushStore`)
-- Read `body.store`.
-- If `body.action === "delete"` → delete by `id`.
-- Else → `upsert` into `public.stores` keyed on `id`, mapping every field from the payload. Use `onConflict: "id"`.
-- Log via `logSync(... "stores", "inbound", 1, "success")`.
+### What does NOT change
+- All form state, validation (`validateForm`), OTP flow, country fetch, and submission logic stay exactly as-is.
+- The four other `step` branches (`email-verify`, `plan`, `payment`, `face-capture`, `success`) remain untouched.
+- No DB / edge function / sync changes.
+- No new dependencies.
 
-**b) `POST /sync-store-directory` (already exists but only counts)** — extend it to actually upsert each entry from `body.directory[]` into `public.stores` (same upsert logic as above), keep the counter update.
+## Files touched
+- `src/pages/CreateStore.tsx` — only the `<main>` wrapper and the `step === "form"` block.
 
-Also make `sync-stores` (bulk) actually upsert each entry from `body.stores[]`.
-
-The handler must defensively `pick` only known columns so unknown extras don't break the upsert; use a `STORE_COLUMN_ALLOWLIST` array matching Step 1's field list.
-
-### Step 3 — Verify Head Admin dashboard already reads new fields
-File: `src/pages/HeadAdminDashboard.tsx` — the "View Profile" dialog was updated last turn to render all sections (Primary Owner, Secondary Owner, Store Contact, Billing, Location, etc.). It already reads from `store.*` fields, so once the upsert succeeds, the dialog will display them. No further UI change needed.
-
-### Step 4 — Backfill existing stores (one-time)
-After deployment, trigger a one-time backfill from the spoke so existing stores get pushed with the wide payload:
-- Run a small admin-only "Resync all stores" action OR have me run a one-shot script that calls `syncStoreById()` for every store in `public.stores` on the spoke. I'll include this as a button in `HeadAdminDashboard` (or run as an exec script) — your choice.
-
----
-
-## Files to change
-
-**This project (MENUfy spoke)**
-- `src/lib/superadmin-sync.ts` — expand `STORE_SYNC_FIELDS`.
-
-**MENUfy Hub project (bisionn)**
-- `supabase/functions/product-sync/index.ts` — add `/stores` upsert handler, expand `/sync-store-directory` and `/sync-stores` to actually upsert.
-
-No database migrations on either side. No changes to existing call sites.
-
----
-
-## How to verify after deploy
-1. Open a store → Settings → Your Details → change `business_whatsapp_number` and `second_owner_email` → Save.
-2. Open Head Admin dashboard → three-dots → View Profile on that store → both new values appear.
-3. Check `product_sync_logs` on Hub for a fresh `stores / inbound / 1 / success` row.
-
-## Question for you (Step 4)
-Do you want the one-time backfill done as:
-- (A) A "Resync all stores" button in the Head Admin dashboard (you click it once), OR
-- (B) I run a script in this session that loops through all stores and pushes them now?
+## Acceptance
+- On desktop (≥1024px), `/create-store` shows a wide two-column layout: form sections left (fields 2-up), sticky summary right.
+- No pink rounded card around the form on the form step.
+- Mobile view (<1024px) remains usable: single column, summary card stacks below.
+- Subsequent steps (email verify, plan, payment, etc.) look identical to before.
+- All existing functionality (validation, OTP send, navigation to plan step) works unchanged.

@@ -739,6 +739,10 @@ const CreateStore = () => {
               <div className="lg:col-span-1">
                 <Card className="border border-border lg:sticky lg:top-6">
                   <CardContent className="p-6 space-y-5">
+                    <div className="flex justify-center pb-2">
+                      <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 w-auto" />
+                    </div>
+
                     <div className="space-y-3">
                       <div className="text-xs font-semibold text-muted-foreground tracking-wider uppercase">What you get</div>
                       <ul className="space-y-2">

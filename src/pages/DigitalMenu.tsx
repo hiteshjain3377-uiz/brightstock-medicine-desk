@@ -795,8 +795,24 @@ const DigitalMenu = () => {
       }
     }
 
-    // Find the table by table_number to get its ID
-    const selectedTable = availableTables.find(t => t.table_number === customerTableNumber);
+    // Find the table by table_number to get its ID. If the local cache hasn't
+    // hydrated yet (race on first click after a slow load), fall back to a
+    // direct DB lookup so the first attempt no longer fails.
+    let selectedTable = availableTables.find(t => t.table_number === customerTableNumber);
+    if (!selectedTable && store?.id) {
+      const { data: tableRow } = await supabase
+        .from("cafe_tables")
+        .select("id, table_number, capacity, section, status")
+        .eq("store_id", store.id)
+        .eq("table_number", customerTableNumber)
+        .maybeSingle();
+      if (tableRow) {
+        selectedTable = tableRow as any;
+        setAvailableTables((prev) =>
+          prev.some((t) => t.id === tableRow.id) ? prev : [...prev, tableRow as any]
+        );
+      }
+    }
     if (!selectedTable) {
       toast.error("Invalid table selection");
       return;
@@ -816,24 +832,37 @@ const DigitalMenu = () => {
         loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null
       ].filter(Boolean).join(', ');
 
-      const { data: order, error: orderError } = await supabase
-        .from("orders")
-        .insert({
-          store_id: store!.id,
-          order_number: orderNumber,
-          table_id: selectedTable.id,
-          order_type: "dine_in",
-          subtotal,
-          discount_amount: discountAmount,
-          total_amount: totalAmount,
-          status: "pending",
-          payment_status: "pending",
-          customer_name: menuCustomerName || null,
-          customer_phone: menuCustomerPhone || null,
-          special_instructions: `Digital Menu Order - Table ${customerTableNumber}${discountNotes ? ` | ${discountNotes}` : ''}`,
-        })
-        .select()
-        .single();
+      // Insert with one automatic retry to absorb transient network/cold-start
+      // failures that previously made the first attempt fail.
+      const insertOrder = async () => {
+        return await supabase
+          .from("orders")
+          .insert({
+            store_id: store!.id,
+            order_number: orderNumber,
+            table_id: selectedTable!.id,
+            order_type: "dine_in",
+            subtotal,
+            discount_amount: discountAmount,
+            total_amount: totalAmount,
+            status: "pending",
+            payment_status: "pending",
+            customer_name: menuCustomerName || null,
+            customer_phone: menuCustomerPhone || null,
+            special_instructions: `Digital Menu Order - Table ${customerTableNumber}${discountNotes ? ` | ${discountNotes}` : ''}`,
+          })
+          .select()
+          .single();
+      };
+
+      let { data: order, error: orderError } = await insertOrder();
+      if (orderError) {
+        // Retry once after a short delay for transient errors
+        await new Promise((r) => setTimeout(r, 600));
+        const retry = await insertOrder();
+        order = retry.data;
+        orderError = retry.error;
+      }
 
       if (orderError) throw orderError;
 

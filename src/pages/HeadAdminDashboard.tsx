@@ -513,7 +513,7 @@ const HeadAdminDashboard = () => {
 
       {/* View Profile Dialog */}
       <Dialog open={!!viewProfileStore} onOpenChange={() => setViewProfileStore(null)}>
-        <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
+        <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
           <DialogHeader>
             <DialogTitle>{viewProfileStore?.name}</DialogTitle>
             <DialogDescription>Complete store profile details</DialogDescription>
@@ -535,7 +535,7 @@ const HeadAdminDashboard = () => {
               </div>
             );
             return (
-              <ScrollArea className="flex-1 pr-4">
+              <div className="flex-1 min-h-0 overflow-y-auto pr-4 -mr-2">
                 <div className="space-y-5 pb-2">
                   <Section title="Store Information">
                     <Field label="Store Name" value={s.name} />
@@ -595,7 +595,7 @@ const HeadAdminDashboard = () => {
                     <Field label="Last Subscription Activity" value={fmtDate(s.lastSubscriptionActivityAt)} />
                   </Section>
                 </div>
-              </ScrollArea>
+              </div>
             );
           })()}
         </DialogContent>

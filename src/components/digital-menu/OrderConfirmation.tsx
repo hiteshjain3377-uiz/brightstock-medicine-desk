@@ -37,6 +37,7 @@ const OrderConfirmation = ({
   customerName,
   storeId,
   storeName,
+  orderNumber,
   menuTheme,
   menuColorsSwapped,
   menuPrimaryColor,

@@ -1207,16 +1207,35 @@ const CreateStore = () => {
                         </p>
                       </div>
 
+                      {paymentError && !isProcessingPayment && (
+                        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3">
+                          <div className="flex items-start gap-2">
+                            <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+                            <div className="space-y-0.5">
+                              <p className="text-xs font-semibold text-destructive">Payment didn't go through</p>
+                              <p className="text-[11px] text-muted-foreground leading-snug">{paymentError}</p>
+                              <p className="text-[11px] text-muted-foreground/80">Your store details are saved — just retry below.</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       <Button
                         className="w-full"
                         size="lg"
                         onClick={handleConfirmPayment}
                         disabled={isProcessingPayment}
+                        variant={paymentError ? "destructive" : "default"}
                       >
                         {isProcessingPayment ? (
                           <>
                             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Creating Store...
+                            Processing...
+                          </>
+                        ) : paymentError ? (
+                          <>
+                            <RefreshCw className="w-4 h-4 mr-2" />
+                            Try payment again — {cs}{totalAmount}
                           </>
                         ) : (
                           <>

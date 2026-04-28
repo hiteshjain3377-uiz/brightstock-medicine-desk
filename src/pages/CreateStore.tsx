@@ -478,7 +478,14 @@ const CreateStore = () => {
 
   const handleConfirmPayment = async () => {
     if (isProcessingPayment) return;
+    setPaymentError(null);
     setIsProcessingPayment(true);
+
+    const failPayment = (title: string, description: string) => {
+      toast({ title, description, variant: "destructive" });
+      setPaymentError(description);
+      setIsProcessingPayment(false);
+    };
 
     // Free trial / zero total — no Razorpay needed
     if (isFreeTrial || totalAmount <= 0) {
@@ -489,12 +496,10 @@ const CreateStore = () => {
     try {
       const scriptOk = await loadRazorpayScript();
       if (!scriptOk) {
-        toast({
-          title: "Payment unavailable",
-          description: "Could not load the payment gateway. Please check your connection and try again.",
-          variant: "destructive",
-        });
-        setIsProcessingPayment(false);
+        failPayment(
+          "Payment unavailable",
+          "Could not load the payment gateway. Please check your connection and try again.",
+        );
         return;
       }
 
@@ -516,12 +521,10 @@ const CreateStore = () => {
 
       if (orderError || !orderData?.orderId) {
         console.error("Razorpay order error:", orderError, orderData);
-        toast({
-          title: "Payment setup failed",
-          description: (orderData as any)?.error || orderError?.message || "Could not initialize payment. Please try again.",
-          variant: "destructive",
-        });
-        setIsProcessingPayment(false);
+        failPayment(
+          "Payment setup failed",
+          (orderData as any)?.error || orderError?.message || "Could not initialize payment. Please try again.",
+        );
         return;
       }
 
@@ -547,12 +550,10 @@ const CreateStore = () => {
         method: methodConfig[paymentMethod] || {},
         modal: {
           ondismiss: () => {
-            setIsProcessingPayment(false);
-            toast({
-              title: "Payment cancelled",
-              description: "Your store has not been created. Complete payment to proceed.",
-              variant: "destructive",
-            });
+            failPayment(
+              "Payment cancelled",
+              "Your store has not been created. Tap “Try payment again” to retry — your details are saved.",
+            );
           },
         },
         handler: async (response: any) => {
@@ -576,50 +577,43 @@ const CreateStore = () => {
 
             if (verifyError || !verifyData?.verified) {
               console.error("Verification failed:", verifyError, verifyData);
-              toast({
-                title: "Payment verification failed",
-                description: "We couldn't verify your payment. If money was deducted, contact support.",
-                variant: "destructive",
-              });
-              setIsProcessingPayment(false);
+              failPayment(
+                "Payment verification failed",
+                "We couldn't verify your payment. If money was deducted, contact support — otherwise tap “Try payment again”.",
+              );
               return;
             }
 
+            setPaymentError(null);
             await createStoreAfterPayment({
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
             });
           } catch (err) {
             console.error("Post-payment error:", err);
-            toast({
-              title: "Something went wrong",
-              description: err instanceof Error ? err.message : "Please contact support.",
-              variant: "destructive",
-            });
-            setIsProcessingPayment(false);
+            failPayment(
+              "Something went wrong",
+              err instanceof Error ? err.message : "Please try again or contact support.",
+            );
           }
         },
       });
 
       rzp.on("payment.failed", (resp: any) => {
         console.error("Razorpay payment failed:", resp?.error);
-        toast({
-          title: "Payment failed",
-          description: resp?.error?.description || "Payment could not be completed.",
-          variant: "destructive",
-        });
-        setIsProcessingPayment(false);
+        failPayment(
+          "Payment failed",
+          resp?.error?.description || "Payment could not be completed. Please try again.",
+        );
       });
 
       rzp.open();
     } catch (err) {
       console.error("handleConfirmPayment error:", err);
-      toast({
-        title: "Payment error",
-        description: err instanceof Error ? err.message : "Unable to start payment.",
-        variant: "destructive",
-      });
-      setIsProcessingPayment(false);
+      failPayment(
+        "Payment error",
+        err instanceof Error ? err.message : "Unable to start payment.",
+      );
     }
   };
 

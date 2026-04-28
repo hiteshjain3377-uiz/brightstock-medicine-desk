@@ -48,10 +48,11 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         clientsClaim: true,
         skipWaiting: true,
-        // Always go to the network for the public bill page so newly-issued
-        // invoice links are never blocked by a stale cached app shell.
-        navigateFallbackDenylist: [/^\/~oauth/, /^\/bill\//],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // Never let the service worker serve a cached app shell for browser
+        // navigations. The host already handles SPA fallback, and network-first
+        // navigations prevent stale mobile builds from showing old 404/badge UI.
+        navigateFallbackDenylist: [/^\/.*$/],
+        globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

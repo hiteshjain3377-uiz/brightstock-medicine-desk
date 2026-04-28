@@ -792,7 +792,7 @@ const CreateStore = () => {
           </div>
         ) : (
           <div className="w-full max-w-2xl mx-auto animate-fade-in bg-[#fff1f1] dark:bg-card rounded-2xl p-8 flex flex-col">
-            {null}
+            <></>
 
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">

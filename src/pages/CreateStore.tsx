@@ -16,7 +16,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
-import { checkFaceUniqueness } from "@/lib/face-verification";
+
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
 

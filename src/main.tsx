@@ -15,7 +15,7 @@ const isPreviewHost =
 // Public customer routes (bill links, digital menu, loyalty card, reservation)
 // must NEVER be served by a stale service worker — older SW builds may have
 // cached an outdated index.html that breaks fresh invoice/loyalty links.
-const PUBLIC_ROUTES_RE = /^\/(bill|menu|loyalty|reserve)\//;
+const PUBLIC_ROUTES_RE = /^\/(bill|menu|loyalty|loyalty-card|loyality-card|reserve)\//;
 const isPublicCustomerRoute = PUBLIC_ROUTES_RE.test(window.location.pathname);
 
 const shouldDisablePwa = isPreviewHost || isInIframe || isPublicCustomerRoute;

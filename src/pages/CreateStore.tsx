@@ -1131,7 +1131,6 @@ const CreateStore = () => {
                       <p className="font-medium">Important Notice</p>
                       <p className="text-yellow-600/80 dark:text-yellow-400/80 mt-1">
                         Please save these credentials securely. If lost, we cannot be held responsible.
-                        You can use face verification to recover your access code if you registered your face.
                       </p>
                     </div>
                   </div>

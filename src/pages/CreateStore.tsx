@@ -621,6 +621,8 @@ const CreateStore = () => {
       setIsProcessingPayment(false);
     }
   };
+
+  const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: `${label} copied to clipboard!` });
   };

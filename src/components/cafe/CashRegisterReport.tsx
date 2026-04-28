@@ -160,6 +160,24 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     fetchStoreCounters();
   }, [selectedDate, storeId, storeHours]);
 
+  // Realtime: refresh pending payments + report whenever any order in this store changes
+  useEffect(() => {
+    if (!storeId) return;
+    const channel = supabase
+      .channel(`cash-register-orders-${storeId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders', filter: `store_id=eq.${storeId}` },
+        () => {
+          fetchPendingOrders();
+          fetchReport();
+        }
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeId, selectedDate, storeHours]);
+
   const fetchExistingCounters = async () => {
     const { data } = await supabase
       .from("cash_register")

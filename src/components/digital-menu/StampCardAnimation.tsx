@@ -8,10 +8,21 @@ interface StampCardAnimationProps {
   storeName?: string;
   customerName?: string;
   customerPhone?: string;
+  /**
+   * Unique order identifier for this confirmation. Used to guarantee that
+   * exactly ONE stamp is credited per order, even if the dialog/component
+   * remounts (React Strict Mode, navigation, refresh, etc.).
+   */
+  orderNumber?: string;
   theme?: string;
   swapped?: boolean;
   menuPrimaryColor?: string | null;
 }
+
+// Module-level guard: dedupes concurrent credit attempts within the same
+// browser session (covers the React Strict Mode double-invoke case where
+// localStorage hasn't been written yet between the two effect runs).
+const inFlightCredits = new Set<string>();
 
 interface StampState {
   stampsRequired: number;

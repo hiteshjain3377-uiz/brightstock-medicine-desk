@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe } from "lucide-react";
@@ -105,6 +105,8 @@ const CreateStore = () => {
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  // Synchronous lock — guards against rapid double-clicks before React flushes state
+  const paymentLockRef = useRef(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
@@ -360,6 +362,7 @@ const CreateStore = () => {
           description: "Unable to create your store. Please try again.",
           variant: "destructive",
         });
+        paymentLockRef.current = false;
         setIsProcessingPayment(false);
         return;
       }
@@ -457,6 +460,7 @@ const CreateStore = () => {
       setCreatedPassword(password);
       setCreatedStoreId(newStore.id);
       setStep("success");
+      paymentLockRef.current = false;
       setIsProcessingPayment(false);
 
       // Send congratulations email
@@ -472,18 +476,22 @@ const CreateStore = () => {
         description: error instanceof Error ? error.message : "Unable to create your store. Please try again.",
         variant: "destructive",
       });
+      paymentLockRef.current = false;
       setIsProcessingPayment(false);
     }
   };
 
   const handleConfirmPayment = async () => {
-    if (isProcessingPayment) return;
+    // Synchronous lock — blocks rapid double-clicks before React re-renders
+    if (paymentLockRef.current || isProcessingPayment) return;
+    paymentLockRef.current = true;
     setPaymentError(null);
     setIsProcessingPayment(true);
 
     const failPayment = (title: string, description: string) => {
       toast({ title, description, variant: "destructive" });
       setPaymentError(description);
+      paymentLockRef.current = false;
       setIsProcessingPayment(false);
     };
 

@@ -1639,6 +1639,11 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       </div>
         </TabsContent>
 
+        {/* Tab: Your Details */}
+        <TabsContent value="your-details">
+          <YourDetailsTab storeId={storeId} />
+        </TabsContent>
+
         {/* Tab 2: Digital Menu */}
         <TabsContent value="digital-menu">
       <div className="grid gap-6 md:grid-cols-2">

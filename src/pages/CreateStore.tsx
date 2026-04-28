@@ -1324,6 +1324,7 @@ const CreateStore = () => {
           </div>
         )}
       </main>
+      <BrandFooter />
     </div>
   );
 };

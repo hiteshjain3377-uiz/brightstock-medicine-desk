@@ -1325,7 +1325,24 @@ const CreateStore = () => {
           </div>
         )}
       </main>
-      <BrandFooter />
+      <footer className="mt-16 bg-white border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 py-8 flex flex-col items-center text-center">
+          <img
+            src={bisionLogo}
+            alt="Bisionn Logo"
+            className="h-8 w-auto object-contain mb-3 opacity-90"
+          />
+          <p className="text-muted-foreground text-sm mb-1">© 2025 MENUfy. All rights reserved.</p>
+          <a
+            href="http://bleuaiofficial.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground/70 hover:text-foreground transition-colors font-semibold text-xs tracking-wider"
+          >
+            POWERED BY BLEU
+          </a>
+        </div>
+      </footer>
     </div>
   );
 };

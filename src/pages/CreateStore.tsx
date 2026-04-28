@@ -460,6 +460,7 @@ const CreateStore = () => {
       setCreatedPassword(password);
       setCreatedStoreId(newStore.id);
       setStep("success");
+      paymentLockRef.current = false;
       setIsProcessingPayment(false);
 
       // Send congratulations email

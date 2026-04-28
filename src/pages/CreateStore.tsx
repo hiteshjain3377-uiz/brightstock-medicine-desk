@@ -105,6 +105,8 @@ const CreateStore = () => {
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "netbanking" | "card">("upi");
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  // Synchronous lock — guards against rapid double-clicks before React flushes state
+  const paymentLockRef = useRef(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);

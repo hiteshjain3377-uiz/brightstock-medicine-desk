@@ -63,7 +63,6 @@ const CreateStore = () => {
   }, []);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   // Centralized OTP state machine (countdown, cooldown, attempts, lockout, 429 handling)
   const otp = useEmailOtp();
   const emailVerified = otp.status === "verified";

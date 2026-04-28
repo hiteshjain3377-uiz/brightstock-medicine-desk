@@ -61,6 +61,27 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
           <Text style={featureItem}>• Track orders and analytics in real time</Text>
         </Section>
 
+        {(accessCode || password) && (
+          <Section style={credentialsBox}>
+            <Text style={credentialsTitle}>🔐 Your Login Credentials</Text>
+            <Text style={credentialsNote}>
+              Please save these securely. You'll need them to sign in to your dashboard.
+            </Text>
+            {accessCode && (
+              <Text style={credentialRow}>
+                <span style={credentialLabel}>Access Code:&nbsp;</span>
+                <span style={credentialValue}>{accessCode}</span>
+              </Text>
+            )}
+            {password && (
+              <Text style={credentialRow}>
+                <span style={credentialLabel}>Password:&nbsp;</span>
+                <span style={credentialValue}>{password}</span>
+              </Text>
+            )}
+          </Section>
+        )}
+
         <Section style={{ textAlign: 'center' as const, margin: '32px 0' }}>
           <Button style={button} href={loginUrl || `${SITE_URL}/admin/login`}>
             Go to Dashboard

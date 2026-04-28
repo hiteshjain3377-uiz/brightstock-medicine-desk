@@ -126,6 +126,7 @@ const StampCardAnimation = ({
   storeName,
   customerName,
   customerPhone,
+  orderNumber,
   theme,
   swapped,
   menuPrimaryColor,
@@ -143,6 +144,13 @@ const StampCardAnimation = ({
         setLoading(false);
         return;
       }
+
+      // Idempotency key — guarantees one stamp per order even if this
+      // component remounts (Strict Mode, dialog reopen, refresh, back-nav).
+      const creditKey = orderNumber
+        ? `stamp-credited:${storeId}:${customerPhone}:${orderNumber}`
+        : null;
+
       try {
         const { data: settings } = await supabase
           .from("stamp_settings")
@@ -164,6 +172,21 @@ const StampCardAnimation = ({
             ? `Flat ${settings.reward_value} OFF`
             : "Free Reward");
 
+        // Check whether THIS order has already been credited. If so,
+        // just display the current state without incrementing.
+        let alreadyCredited = false;
+        if (creditKey) {
+          try {
+            alreadyCredited = localStorage.getItem(creditKey) === "1";
+          } catch {
+            // localStorage unavailable — fall back to in-flight guard only.
+          }
+          if (!alreadyCredited && inFlightCredits.has(creditKey)) {
+            alreadyCredited = true;
+          }
+          if (!alreadyCredited) inFlightCredits.add(creditKey);
+        }
+
         const { data: existing } = await supabase
           .from("customer_stamps")
           .select("id, stamps, total_earned")
@@ -171,13 +194,28 @@ const StampCardAnimation = ({
           .eq("customer_phone", customerPhone)
           .maybeSingle();
 
-        const previous = existing?.stamps ?? 0;
-        let next = previous + 1;
-        let rewardEarned = false;
+        const currentStamps = existing?.stamps ?? 0;
 
-        if (next >= stampsRequired) {
-          rewardEarned = true;
+        if (alreadyCredited) {
+          // Already credited for this order — just show what's stored.
+          // We don't know the previous value, so animate from (current-1)
+          // up to current (or 0 if reward already redeemed).
+          const previous = Math.max(currentStamps - 1, 0);
+          const wasReward = currentStamps === 0 && previous === 0;
+          setState({
+            stampsRequired,
+            previousStamps: previous,
+            newStamps: wasReward ? stampsRequired : currentStamps,
+            rewardLabel,
+            rewardEarned: wasReward,
+          });
+          setLoading(false);
+          return;
         }
+
+        const previous = currentStamps;
+        const next = previous + 1;
+        const rewardEarned = next >= stampsRequired;
 
         if (existing?.id) {
           await supabase
@@ -200,6 +238,15 @@ const StampCardAnimation = ({
           });
         }
 
+        // Mark this order as credited so a remount can never double-stamp.
+        if (creditKey) {
+          try {
+            localStorage.setItem(creditKey, "1");
+          } catch {
+            // ignore — in-flight guard still protects this session
+          }
+        }
+
         setState({
           stampsRequired,
           previousStamps: previous,
@@ -209,12 +256,15 @@ const StampCardAnimation = ({
         });
       } catch (e) {
         console.error("Stamp card error:", e);
+        // On failure, release the in-flight guard so a retry can re-credit.
+        if (creditKey) inFlightCredits.delete(creditKey);
       } finally {
         setLoading(false);
       }
     };
     run();
-  }, [storeId, customerPhone, customerName]);
+  }, [storeId, customerPhone, customerName, orderNumber]);
+
 
   // Realtime + polling fallback: keep the stamp card in sync if the row changes elsewhere
   const channelRef = useRef<RealtimeChannel | null>(null);

@@ -614,127 +614,185 @@ const CreateStore = () => {
       </header>
 
       {/* Main content */}
-      <main className="relative z-10 flex-1 flex items-start justify-center px-6 py-8 overflow-y-auto">
-        <div className="w-full max-w-2xl animate-fade-in bg-[#fff1f1] dark:bg-card rounded-2xl p-8">
-          <canvas ref={canvasRef} className="hidden" />
+      <main className="relative z-10 flex-1 px-6 py-8 overflow-y-auto">
+        <canvas ref={canvasRef} className="hidden" />
 
-          {step === "form" && (
-            <>
-              <div className="text-center mb-8">
-                <img src={menufyLogo} alt="MENUfy by Bisionn" loading="eager" fetchPriority="high" decoding="async" className="h-12 mx-auto mb-4 " />
-                <h1 className="text-3xl font-bold text-foreground mb-2">Create Your Store</h1>
-                <p className="text-muted-foreground">
-                  Register your business on MENUfy. Fill in the details below.
-                </p>
-              </div>
+        {step === "form" ? (
+          <div className="w-full max-w-6xl mx-auto animate-fade-in">
+            {/* Page header */}
+            <div className="text-center mb-8">
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">Create Your Store</h1>
+              <p className="text-muted-foreground mt-2">
+                Register your business on MENUfy in a few simple steps.
+              </p>
+            </div>
 
-              <div className="pr-4">
-                <div className="space-y-6">
-
-                  {/* Store Information */}
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-base border-b border-border pb-2 text-foreground">Store Information</h3>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="storeName" className="text-foreground">Store Name *</Label>
-                      <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* LEFT — form sections */}
+              <div className="lg:col-span-2 space-y-5">
+                {/* Store Information */}
+                <Card className="border border-border">
+                  <CardContent className="p-6 space-y-5">
+                    <div className="flex items-center gap-2 pb-3 border-b border-border">
+                      <Store className="w-4 h-4 text-primary" />
+                      <h3 className="font-semibold text-base text-foreground">Store Information</h3>
                     </div>
-
-                    {/* Country Selector */}
-                    {supportedCountries.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-foreground flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
-                        <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
-                          <SelectTrigger className="bg-white dark:bg-muted border-border text-foreground">
-                            <SelectValue placeholder="Select Country" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {supportedCountries.map((c: any) => (
-                              <SelectItem key={c.id} value={c.id}>
-                                {c.currency_symbol} {c.country_name} ({c.currency_code})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <Label htmlFor="storeName">Store Name *</Label>
+                        <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} />
                       </div>
-                    )}
-
-                    <div className="space-y-2">
-                      <Label htmlFor="storeEmail" className="text-foreground">Store Email ID *</Label>
-                      <Input id="storeEmail" type="email" placeholder="e.g., store@example.com" value={storeEmail} onChange={(e) => setStoreEmail(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
+                      {supportedCountries.length > 0 && (
+                        <div className="space-y-2">
+                          <Label className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
+                          <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select Country" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {supportedCountries.map((c: any) => (
+                                <SelectItem key={c.id} value={c.id}>
+                                  {c.currency_symbol} {c.country_name} ({c.currency_code})
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                      <div className="space-y-2">
+                        <Label htmlFor="storeEmail">Store Email ID *</Label>
+                        <Input id="storeEmail" type="email" placeholder="e.g., store@example.com" value={storeEmail} onChange={(e) => setStoreEmail(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="storeContactNumber">Store Contact Number</Label>
+                        <Input id="storeContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeContactNumber} onChange={(e) => setStoreContactNumber(e.target.value)} />
+                      </div>
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="storeWhatsappNumber">Store WhatsApp Number</Label>
+                        <Input id="storeWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeWhatsappNumber} onChange={(e) => setStoreWhatsappNumber(e.target.value)} />
+                      </div>
                     </div>
+                  </CardContent>
+                </Card>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="storeContactNumber" className="text-foreground">Store Contact Number</Label>
-                      <Input id="storeContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeContactNumber} onChange={(e) => setStoreContactNumber(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
+                {/* Owner Information */}
+                <Card className="border border-border">
+                  <CardContent className="p-6 space-y-5">
+                    <div className="flex items-center gap-2 pb-3 border-b border-border">
+                      <Building2 className="w-4 h-4 text-primary" />
+                      <h3 className="font-semibold text-base text-foreground">Owner Information</h3>
                     </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="storeWhatsappNumber" className="text-foreground">Store WhatsApp Number</Label>
-                      <Input id="storeWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={storeWhatsappNumber} onChange={(e) => setStoreWhatsappNumber(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="ownerName">Owner Name *</Label>
+                        <Input id="ownerName" placeholder="e.g., John Doe" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="ownerEmail">Owner Email ID</Label>
+                        <Input id="ownerEmail" type="email" placeholder="e.g., owner@example.com" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="ownerContactNumber">Owner Contact Number</Label>
+                        <Input id="ownerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerContactNumber} onChange={(e) => setOwnerContactNumber(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="ownerWhatsappNumber">Owner WhatsApp Number</Label>
+                        <Input id="ownerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerWhatsappNumber} onChange={(e) => setOwnerWhatsappNumber(e.target.value)} />
+                      </div>
                     </div>
-                  </div>
+                  </CardContent>
+                </Card>
 
-                  {/* Owner Information */}
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-base border-b border-border pb-2 text-foreground">Owner Information</h3>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="ownerName" className="text-foreground">Owner Name *</Label>
-                      <Input id="ownerName" placeholder="e.g., John Doe" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
+                {/* Second Owner */}
+                <Card className="border border-border">
+                  <CardContent className="p-6 space-y-5">
+                    <div className="flex items-center justify-between pb-3 border-b border-border">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-muted-foreground" />
+                        <h3 className="font-semibold text-base text-foreground">Second Owner</h3>
+                      </div>
+                      <span className="text-xs text-muted-foreground">Optional</span>
                     </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="ownerEmail" className="text-foreground">Owner Email ID</Label>
-                      <Input id="ownerEmail" type="email" placeholder="e.g., owner@example.com" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="secondOwnerName">Second Owner Name</Label>
+                        <Input id="secondOwnerName" placeholder="e.g., Jane Doe" value={secondOwnerName} onChange={(e) => setSecondOwnerName(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="secondOwnerEmail">Second Owner Email ID</Label>
+                        <Input id="secondOwnerEmail" type="email" placeholder="e.g., second@example.com" value={secondOwnerEmail} onChange={(e) => setSecondOwnerEmail(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="secondOwnerContactNumber">Second Owner Contact Number</Label>
+                        <Input id="secondOwnerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerContactNumber} onChange={(e) => setSecondOwnerContactNumber(e.target.value)} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="secondOwnerWhatsappNumber">Second Owner WhatsApp Number</Label>
+                        <Input id="secondOwnerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerWhatsappNumber} onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)} />
+                      </div>
                     </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="ownerContactNumber" className="text-foreground">Owner Contact Number</Label>
-                      <Input id="ownerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerContactNumber} onChange={(e) => setOwnerContactNumber(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="ownerWhatsappNumber" className="text-foreground">Owner WhatsApp Number</Label>
-                      <Input id="ownerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={ownerWhatsappNumber} onChange={(e) => setOwnerWhatsappNumber(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
-                    </div>
-                  </div>
-
-                  {/* Second Owner Information */}
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-base border-b border-border pb-2 text-foreground">Second Owner Information (Optional)</h3>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="secondOwnerName" className="text-foreground">Second Owner Name</Label>
-                      <Input id="secondOwnerName" placeholder="e.g., Jane Doe" value={secondOwnerName} onChange={(e) => setSecondOwnerName(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="secondOwnerEmail" className="text-foreground">Second Owner Email ID</Label>
-                      <Input id="secondOwnerEmail" type="email" placeholder="e.g., second@example.com" value={secondOwnerEmail} onChange={(e) => setSecondOwnerEmail(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="secondOwnerContactNumber" className="text-foreground">Second Owner Contact Number</Label>
-                      <Input id="secondOwnerContactNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerContactNumber} onChange={(e) => setSecondOwnerContactNumber(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="secondOwnerWhatsappNumber" className="text-foreground">Second Owner WhatsApp Number</Label>
-                      <Input id="secondOwnerWhatsappNumber" type="tel" placeholder="e.g., +91 XXXXXX3210" value={secondOwnerWhatsappNumber} onChange={(e) => setSecondOwnerWhatsappNumber(e.target.value)} className="bg-white dark:bg-muted border-border text-foreground placeholder:text-muted-foreground/60" />
-                    </div>
-                  </div>
-
-                  <div className="pt-2 pb-4">
-                    <Button className="w-full" onClick={handleProceedToEmailVerify} disabled={isSubmitting}>
-                      <ArrowLeft className="w-4 h-4 mr-2 rotate-180" />
-                      Proceed to Plan Selection
-                    </Button>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               </div>
-            </>
-          )}
+
+              {/* RIGHT — sticky summary */}
+              <div className="lg:col-span-1">
+                <Card className="border border-border lg:sticky lg:top-6">
+                  <CardContent className="p-6 space-y-5">
+                    <div className="flex items-center gap-3">
+                      <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-10 w-auto" />
+                      <div>
+                        <div className="font-semibold text-foreground leading-tight">MENUfy</div>
+                        <div className="text-xs text-muted-foreground">by Bisionn</div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="text-xs font-semibold text-muted-foreground tracking-wider uppercase">What you get</div>
+                      <ul className="space-y-2">
+                        {INCLUDED_FEATURES.slice(0, 8).map((f) => (
+                          <li key={f} className="flex items-start gap-2 text-sm text-foreground">
+                            <Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="border-t border-border pt-4 space-y-2">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Shield className="w-3.5 h-3.5" /> Secure signup
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Mail className="w-3.5 h-3.5" /> Email verification required
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Sparkles className="w-3.5 h-3.5" /> 3-Month Free Trial included
+                      </div>
+                    </div>
+
+                    <Button className="w-full" size="lg" onClick={handleProceedToEmailVerify} disabled={isSubmitting}>
+                      Continue to Email Verification
+                    </Button>
+
+                    <div className="text-center text-xs text-muted-foreground">
+                      Already have a store?{" "}
+                      <button
+                        type="button"
+                        onClick={() => navigate("/admin/login")}
+                        className="text-primary hover:underline font-medium"
+                      >
+                        Sign in
+                      </button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="w-full max-w-2xl mx-auto animate-fade-in bg-[#fff1f1] dark:bg-card rounded-2xl p-8 flex flex-col">
+            <></>
 
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">
@@ -1264,7 +1322,8 @@ const CreateStore = () => {
               </Button>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </main>
     </div>
   );

@@ -502,8 +502,6 @@ const CreateStore = () => {
 
       {/* Main content */}
       <main className="relative z-10 flex-1 px-6 py-8 overflow-y-auto">
-        <canvas ref={canvasRef} className="hidden" />
-
         {step === "form" ? (
           <div className="w-full max-w-6xl mx-auto animate-fade-in">
             {/* Page header */}

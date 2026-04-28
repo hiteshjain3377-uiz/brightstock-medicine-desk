@@ -476,6 +476,7 @@ const CreateStore = () => {
         description: error instanceof Error ? error.message : "Unable to create your store. Please try again.",
         variant: "destructive",
       });
+      paymentLockRef.current = false;
       setIsProcessingPayment(false);
     }
   };

@@ -595,7 +595,8 @@ const HeadAdminDashboard = () => {
                     <Field label="Last Subscription Activity" value={fmtDate(s.lastSubscriptionActivityAt)} />
                   </Section>
                 </div>
-              </ScrollArea>
+                </div>
+              </div>
             );
           })()}
         </DialogContent>

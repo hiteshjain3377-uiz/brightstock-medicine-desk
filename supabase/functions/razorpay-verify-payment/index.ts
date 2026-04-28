@@ -53,6 +53,7 @@ Deno.serve(async (req) => {
       amount,
       durationMonths,
       startDateIso,
+      skipSubscriptionInsert,
     } = body ?? {};
 
     if (

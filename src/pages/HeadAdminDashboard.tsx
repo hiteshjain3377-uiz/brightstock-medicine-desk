@@ -55,8 +55,10 @@ interface StoreData {
   access_code: string;
   status: string;
   created_at: string;
+  updated_at?: string;
   contact_number?: string;
   whatsapp_number?: string;
+  business_whatsapp_number?: string;
   owner_email?: string;
   owner_contact_number?: string;
   owner_whatsapp_number?: string;
@@ -64,8 +66,29 @@ interface StoreData {
   second_owner_email?: string;
   second_owner_contact_number?: string;
   second_owner_whatsapp_number?: string;
+  slug?: string;
+  tagline?: string;
+  address?: string;
+  google_location_url?: string;
+  google_review_url?: string;
+  country_name?: string;
+  country_code?: string;
+  currency?: string;
+  currency_code?: string;
+  currency_symbol?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  geo_fence_radius?: number | null;
+  gst_percentage?: number | null;
+  takeaway_packing_charge?: number | null;
+  upi_id?: string;
+  upi_name?: string;
+  email_verified?: boolean;
+  email_verified_at?: string | null;
+  created_via?: string;
   latestSubscriptionEndDate?: string | null;
   lastSubscriptionActivityAt?: string | null;
+  [key: string]: any;
 }
 
 type TabType = "stores" | "analytics" | "subscriptions" | "transactions" | "plans" | "promocodes" | "directory" | "tickets" | "queries" | "softwares" | "banners" | "settings";

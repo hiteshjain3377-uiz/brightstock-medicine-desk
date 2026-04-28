@@ -12,9 +12,13 @@ export function getBusinessDayRange(
   menuCloseTime?: string | null
 ): { start: string; end: string } {
   if (!menuOpenTime || !menuCloseTime) {
+    const startDate = new Date(`${date}T00:00:00`);
+    const endDate = new Date(`${date}T00:00:00`);
+    endDate.setHours(23, 59, 59, 999);
+
     return {
-      start: `${date}T00:00:00`,
-      end: `${date}T23:59:59.999`,
+      start: startDate.toISOString(),
+      end: endDate.toISOString(),
     };
   }
 

@@ -136,54 +136,6 @@ const CreateStore = () => {
   const subtotal = adjustedRegistrationFee + planPrice;
   const totalAmount = Math.max(0, subtotal - promoDiscount);
 
-  const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-      setIsCameraActive(false);
-    }
-  }, []);
-
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 }
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        streamRef.current = stream;
-        setIsCameraActive(true);
-      }
-    } catch {
-      toast({
-        title: "Camera Error",
-        description: "Could not access camera. Please allow camera permissions.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const captureImage = () => {
-    if (videoRef.current && canvasRef.current) {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(video, 0, 0);
-        const imageData = canvas.toDataURL("image/jpeg", 0.8);
-        setCapturedImage(imageData);
-        stopCamera();
-      }
-    }
-  };
-
-  const retryCapture = () => {
-    setCapturedImage(null);
-    startCamera();
-  };
-
   const validateForm = () => {
     if (!storeName.trim()) {
       toast({ title: "Store name is required", variant: "destructive" });

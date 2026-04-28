@@ -500,7 +500,7 @@ const CreateStore = () => {
       setCreatedAccessCode(accessCode);
       setCreatedPassword(password);
       setCreatedStoreId(newStore.id);
-      setStep("face-capture");
+      setStep("success");
       setIsProcessingPayment(false);
 
       // Send congratulations email
@@ -508,7 +508,7 @@ const CreateStore = () => {
 
       toast({
         title: "Payment Received & Store Created!",
-        description: "Now please register your face for account recovery.",
+        description: "Your store is ready. Save your credentials below.",
       });
     } catch (error) {
       toast({

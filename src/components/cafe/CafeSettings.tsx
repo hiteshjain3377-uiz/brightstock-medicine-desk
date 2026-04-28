@@ -35,6 +35,8 @@ import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { useCurrency } from "@/hooks/useCurrency";
+import { YourDetailsTab } from "./YourDetailsTab";
+import { IdCard } from "lucide-react";
 
 interface CafeSettingsProps {
   storeId: string;
@@ -1034,10 +1036,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       <Tabs defaultValue="general" className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
-          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-5">
+          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
             <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Settings2 className="w-3.5 h-3.5 hidden sm:inline" />
               General
+            </TabsTrigger>
+            <TabsTrigger value="your-details" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+              <IdCard className="w-3.5 h-3.5 hidden sm:inline" />
+              Your Details
             </TabsTrigger>
             <TabsTrigger value="digital-menu" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Smartphone className="w-3.5 h-3.5 hidden sm:inline" />

@@ -225,3 +225,38 @@ const brandFooterLink = {
   textDecoration: 'none',
   letterSpacing: '2px',
 }
+const credentialsBox = {
+  backgroundColor: '#fffbeb',
+  border: '1px solid #fcd34d',
+  borderRadius: '12px',
+  padding: '20px 24px',
+  margin: '8px 0 24px',
+}
+const credentialsTitle = {
+  fontSize: '15px',
+  fontWeight: '700' as const,
+  color: '#92400e',
+  margin: '0 0 6px',
+}
+const credentialsNote = {
+  fontSize: '13px',
+  color: '#92400e',
+  margin: '0 0 14px',
+  lineHeight: '1.5',
+}
+const credentialRow = {
+  fontSize: '14px',
+  color: 'hsl(215, 28%, 17%)',
+  margin: '6px 0',
+  lineHeight: '1.6',
+}
+const credentialLabel = {
+  fontWeight: '600' as const,
+  color: 'hsl(215, 16%, 47%)',
+}
+const credentialValue = {
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+  fontWeight: '700' as const,
+  color: '#c12534',
+  letterSpacing: '0.5px',
+}

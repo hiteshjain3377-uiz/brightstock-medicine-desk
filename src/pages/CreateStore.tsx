@@ -362,6 +362,7 @@ const CreateStore = () => {
           description: "Unable to create your store. Please try again.",
           variant: "destructive",
         });
+        paymentLockRef.current = false;
         setIsProcessingPayment(false);
         return;
       }

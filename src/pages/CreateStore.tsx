@@ -433,7 +433,7 @@ const CreateStore = () => {
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
         registration_fee: registrationFee,
-        payment_status: "pending",
+        payment_status: isFreeTrial ? "pending" : "completed",
         status: "approved",
         created_store_id: newStore.id,
       });

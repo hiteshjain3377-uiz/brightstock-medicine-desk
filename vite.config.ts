@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       injectRegister: false,
       registerType: "autoUpdate",
+      selfDestroying: true,
       devOptions: { enabled: false },
       includeAssets: ["favicon.ico", "icons/menufy-icon-192.png", "icons/menufy-icon-512.png", "icons/apple-touch-icon.png"],
       manifest: {

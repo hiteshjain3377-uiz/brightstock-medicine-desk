@@ -1322,7 +1322,8 @@ const CreateStore = () => {
               </Button>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </main>
     </div>
   );

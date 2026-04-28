@@ -23,9 +23,11 @@ interface WelcomeEmailProps {
   name?: string
   storeName?: string
   loginUrl?: string
+  accessCode?: string
+  password?: string
 }
 
-const WelcomeEmail = ({ name, storeName, loginUrl }: WelcomeEmailProps) => (
+const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: WelcomeEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>🎉 Congratulations! {storeName || 'Your store'} is now live on {SITE_NAME}</Preview>

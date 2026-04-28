@@ -53,6 +53,7 @@ Deno.serve(async (req) => {
       amount,
       durationMonths,
       startDateIso,
+      skipSubscriptionInsert,
     } = body ?? {};
 
     if (
@@ -80,6 +81,14 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "Invalid signature", verified: false }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    // If the caller will create the store + subscription itself, just confirm verification.
+    if (skipSubscriptionInsert) {
+      return new Response(
+        JSON.stringify({ verified: true, paymentId: razorpay_payment_id }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 

@@ -302,9 +302,18 @@ const CreateStore = () => {
     setAppliedPromoId(null);
   };
 
-  const handleConfirmPayment = async () => {
-    setIsProcessingPayment(true);
+  const loadRazorpayScript = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+      if ((window as any).Razorpay) return resolve(true);
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
 
+  const createStoreAfterPayment = async (paymentInfo: { paymentId: string | null; orderId: string | null } | null) => {
     try {
       const accessCode = await generateStoreAccessCode(storeName);
       const password = accessCode;
@@ -367,9 +376,9 @@ const CreateStore = () => {
             plan_type: selectedPlan.id,
             start_date: startDate.toISOString(),
             end_date: endDate.toISOString(),
-            amount: isFreeTrial ? 0 : planPrice,
-            payment_status: "completed",
-            upi_transaction_id: null,
+            amount: isFreeTrial ? 0 : totalAmount,
+            payment_status: isFreeTrial ? "completed" : "completed",
+            upi_transaction_id: paymentInfo?.paymentId ?? null,
           })
           .select("id")
           .single();
@@ -424,7 +433,7 @@ const CreateStore = () => {
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
         registration_fee: registrationFee,
-        payment_status: "pending",
+        payment_status: isFreeTrial ? "pending" : "completed",
         status: "approved",
         created_store_id: newStore.id,
       });
@@ -460,6 +469,153 @@ const CreateStore = () => {
       toast({
         title: "Store creation failed",
         description: error instanceof Error ? error.message : "Unable to create your store. Please try again.",
+        variant: "destructive",
+      });
+      setIsProcessingPayment(false);
+    }
+  };
+
+  const handleConfirmPayment = async () => {
+    if (isProcessingPayment) return;
+    setIsProcessingPayment(true);
+
+    // Free trial / zero total — no Razorpay needed
+    if (isFreeTrial || totalAmount <= 0) {
+      await createStoreAfterPayment(null);
+      return;
+    }
+
+    try {
+      const scriptOk = await loadRazorpayScript();
+      if (!scriptOk) {
+        toast({
+          title: "Payment unavailable",
+          description: "Could not load the payment gateway. Please check your connection and try again.",
+          variant: "destructive",
+        });
+        setIsProcessingPayment(false);
+        return;
+      }
+
+      // Use a temporary identifier — the real store is created only after verification
+      const tempStoreRef = `pending_${Date.now()}`;
+
+      const { data: orderData, error: orderError } = await supabase.functions.invoke(
+        "razorpay-create-order",
+        {
+          body: {
+            amount: totalAmount,
+            currency: "INR",
+            planId: selectedPlan?.id ?? "unknown",
+            storeId: tempStoreRef,
+            notes: { storeName: storeName.trim(), ownerEmail: storeEmail.trim().toLowerCase() },
+          },
+        },
+      );
+
+      if (orderError || !orderData?.orderId) {
+        console.error("Razorpay order error:", orderError, orderData);
+        toast({
+          title: "Payment setup failed",
+          description: (orderData as any)?.error || orderError?.message || "Could not initialize payment. Please try again.",
+          variant: "destructive",
+        });
+        setIsProcessingPayment(false);
+        return;
+      }
+
+      const methodConfig: Record<string, any> = {
+        upi: { upi: true },
+        netbanking: { netbanking: true },
+        card: { card: true },
+      };
+
+      const rzp = new (window as any).Razorpay({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        order_id: orderData.orderId,
+        name: "MENUfy",
+        description: `${selectedPlan?.name || "Subscription"} — Store Registration`,
+        prefill: {
+          name: ownerName.trim(),
+          email: storeEmail.trim().toLowerCase(),
+          contact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
+        },
+        theme: { color: "#dc2626" },
+        method: methodConfig[paymentMethod] || {},
+        modal: {
+          ondismiss: () => {
+            setIsProcessingPayment(false);
+            toast({
+              title: "Payment cancelled",
+              description: "Your store has not been created. Complete payment to proceed.",
+              variant: "destructive",
+            });
+          },
+        },
+        handler: async (response: any) => {
+          try {
+            const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+              "razorpay-verify-payment",
+              {
+                body: {
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  storeId: tempStoreRef,
+                  planId: selectedPlan?.id ?? "unknown",
+                  amount: totalAmount,
+                  durationMonths: selectedPlan?.duration ?? 1,
+                  startDateIso: new Date().toISOString(),
+                  skipSubscriptionInsert: true,
+                },
+              },
+            );
+
+            if (verifyError || !verifyData?.verified) {
+              console.error("Verification failed:", verifyError, verifyData);
+              toast({
+                title: "Payment verification failed",
+                description: "We couldn't verify your payment. If money was deducted, contact support.",
+                variant: "destructive",
+              });
+              setIsProcessingPayment(false);
+              return;
+            }
+
+            await createStoreAfterPayment({
+              paymentId: response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
+            });
+          } catch (err) {
+            console.error("Post-payment error:", err);
+            toast({
+              title: "Something went wrong",
+              description: err instanceof Error ? err.message : "Please contact support.",
+              variant: "destructive",
+            });
+            setIsProcessingPayment(false);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (resp: any) => {
+        console.error("Razorpay payment failed:", resp?.error);
+        toast({
+          title: "Payment failed",
+          description: resp?.error?.description || "Payment could not be completed.",
+          variant: "destructive",
+        });
+        setIsProcessingPayment(false);
+      });
+
+      rzp.open();
+    } catch (err) {
+      console.error("handleConfirmPayment error:", err);
+      toast({
+        title: "Payment error",
+        description: err instanceof Error ? err.message : "Unable to start payment.",
         variant: "destructive",
       });
       setIsProcessingPayment(false);

@@ -931,156 +931,158 @@ const CreateStore = () => {
           )}
 
           {step === "payment" && (
-            <div className="space-y-5 max-w-lg mx-auto">
-              <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
-              </div>
-              <div className="text-center mb-2">
-                <h1 className="text-2xl font-bold text-foreground">Complete Payment</h1>
-                <p className="text-muted-foreground text-sm mt-1">
+            <div className="w-full">
+              <div className="text-center mb-8">
+                <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">Complete Payment</h1>
+                <p className="text-muted-foreground mt-2">
                   One-time registration fee for <span className="font-semibold text-foreground">{storeName}</span>
                 </p>
               </div>
 
-              {/* Features Included */}
-              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                    {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    {INCLUDED_FEATURES.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-0.5">
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-green-500/20">
-                          <Check className="w-2.5 h-2.5 text-green-400" />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* LEFT — features + promo */}
+                <div className="lg:col-span-2 space-y-5">
+                  {/* Features Included */}
+                  <Card className="border border-border">
+                    <CardContent className="p-6">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+                        {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                        {INCLUDED_FEATURES.map((feature) => (
+                          <div key={feature} className="flex items-center gap-2">
+                            <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                            <span className="text-sm text-foreground">{feature}</span>
+                          </div>
+                        ))}
+                        {selectedPlan?.tier === "pro" && PRO_FEATURES.map((feature) => (
+                          <div key={feature} className="flex items-center gap-2">
+                            <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                            <span className="text-sm text-foreground">{feature}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Promo Code */}
+                  <Card className="border border-border">
+                    <CardContent className="p-6 space-y-3">
+                      <h4 className="font-semibold text-foreground text-sm">Have a Promo Code?</h4>
+                      {promoApplied ? (
+                        <div className="flex items-center justify-between p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                          <div className="flex items-center gap-2">
+                            <Check className="w-4 h-4 text-emerald-600" />
+                            <span className="text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400">{promoCode}</span>
+                            <span className="text-xs text-emerald-600">(-{cs}{promoDiscount})</span>
+                          </div>
+                          <Button variant="ghost" size="sm" className="text-xs" onClick={handleRemovePromo}>Remove</Button>
                         </div>
-                        <span className="text-xs text-foreground/80">{feature}</span>
-                      </div>
-                    ))}
-                    {selectedPlan?.tier === "pro" && PRO_FEATURES.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-0.5">
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/20">
-                          <Check className="w-2.5 h-2.5 text-primary" />
+                      ) : (
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Enter promo code"
+                            value={promoCode}
+                            onChange={e => setPromoCode(e.target.value.toUpperCase())}
+                            className="font-mono"
+                          />
+                          <Button variant="outline" onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode.trim()} className="shrink-0">
+                            {isApplyingPromo ? "..." : "Apply"}
+                          </Button>
                         </div>
-                        <span className="text-xs text-foreground/80">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
 
-              {/* Promo Code */}
-              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-4 space-y-3">
-                  <h4 className="font-bold text-foreground text-sm">Have a Promo Code?</h4>
-                  {promoApplied ? (
-                    <div className="flex items-center justify-between p-2 rounded-lg bg-green-500/10 border border-green-500/30">
-                      <div className="flex items-center gap-2">
-                        <Check className="w-4 h-4 text-green-400" />
-                        <span className="text-sm font-mono font-bold text-green-400">{promoCode}</span>
-                        <span className="text-xs text-green-400">(-{cs}{promoDiscount})</span>
+                {/* RIGHT — sticky order summary + payment */}
+                <div className="lg:col-span-1">
+                  <Card className="border border-border lg:sticky lg:top-6">
+                    <CardContent className="p-6 space-y-5">
+                      <div className="flex justify-center pb-2">
+                        <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 w-auto" />
                       </div>
-                      <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground" onClick={handleRemovePromo}>Remove</Button>
-                    </div>
-                  ) : (
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Enter promo code"
-                        value={promoCode}
-                        onChange={e => setPromoCode(e.target.value.toUpperCase())}
-                        className="bg-muted border-border text-foreground placeholder:text-muted-foreground/60 font-mono"
-                      />
-                      <Button variant="outline" onClick={handleApplyPromo} disabled={isApplyingPromo || !promoCode.trim()} className="border-border text-foreground hover:bg-muted shrink-0">
-                        {isApplyingPromo ? "..." : "Apply"}
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
 
-              {/* Order Summary */}
-              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-4 space-y-3">
-                  <h4 className="font-bold text-foreground text-sm">Order Summary</h4>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Store Registration Fee</span>
-                      <span>{cs}{adjustedRegistrationFee}</span>
-                    </div>
-                    {selectedPlan && (
-                      <div className="flex justify-between text-muted-foreground">
-                        <span>{isFreeTrial ? "Starter Plan (3 months — Free Trial)" : `${selectedPlan.name} Plan (${selectedPlan.duration} months)`}</span>
-                        <span>{isFreeTrial ? <span className="text-green-400">Free</span> : `${cs}${planPrice}`}</span>
+                      <div>
+                        <h4 className="font-semibold text-foreground text-sm mb-3">Order Summary</h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex justify-between text-muted-foreground">
+                            <span>Store Registration Fee</span>
+                            <span>{cs}{adjustedRegistrationFee}</span>
+                          </div>
+                          {selectedPlan && (
+                            <div className="flex justify-between text-muted-foreground">
+                              <span>{isFreeTrial ? "Starter (3 mo — Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>
+                              <span>{isFreeTrial ? <span className="text-emerald-600">Free</span> : `${cs}${planPrice}`}</span>
+                            </div>
+                          )}
+                          {promoDiscount > 0 && (
+                            <div className="flex justify-between text-emerald-600 font-medium">
+                              <span>Promo Discount</span>
+                              <span>-{cs}{promoDiscount}</span>
+                            </div>
+                          )}
+                          <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
+                            <span>Total</span>
+                            <span className="text-primary">{cs}{totalAmount}</span>
+                          </div>
+                        </div>
                       </div>
-                    )}
-                    {promoDiscount > 0 && (
-                      <div className="flex justify-between text-green-400 font-medium">
-                        <span>Promo Discount</span>
-                        <span>-{cs}{promoDiscount}</span>
+
+                      <div className="border-t border-border pt-4">
+                        <h4 className="font-semibold text-foreground text-sm mb-3">Payment Method</h4>
+                        <div className="grid grid-cols-3 gap-2">
+                          {([
+                            { id: "upi" as const, label: "UPI", icon: Smartphone },
+                            { id: "netbanking" as const, label: "Net Banking", icon: Building2 },
+                            { id: "card" as const, label: "Card", icon: CreditCard },
+                          ]).map(({ id, label, icon: Icon }) => (
+                            <button
+                              key={id}
+                              onClick={() => setPaymentMethod(id)}
+                              className={`flex flex-col items-center gap-1 p-3 rounded-xl border-2 text-xs font-semibold transition-all ${
+                                paymentMethod === id
+                                  ? "border-primary bg-primary/10 text-primary"
+                                  : "border-border bg-background text-muted-foreground hover:border-primary/40"
+                              }`}
+                            >
+                              <Icon className="w-5 h-5" />
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground text-center mt-3">
+                          You'll be redirected to complete payment securely
+                        </p>
                       </div>
-                    )}
-                    <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
-                      <span>Total</span>
-                      <span className="text-green-400">{cs}{totalAmount}</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Payment Method */}
-              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-4 space-y-4">
-                  <h4 className="font-bold text-foreground text-sm">Payment Method</h4>
-
-                  <div className="grid grid-cols-3 gap-2">
-                    {([
-                      { id: "upi" as const, label: "UPI", icon: Smartphone },
-                      { id: "netbanking" as const, label: "Net Banking", icon: Building2 },
-                      { id: "card" as const, label: "Card", icon: CreditCard },
-                    ]).map(({ id, label, icon: Icon }) => (
-                      <button
-                        key={id}
-                        onClick={() => setPaymentMethod(id)}
-                        className={`flex flex-col items-center gap-1 p-3 rounded-xl border-2 text-xs font-semibold transition-all ${
-                          paymentMethod === id
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-muted/50 text-muted-foreground hover:border-primary/30"
-                        }`}
+                      <Button
+                        className="w-full"
+                        size="lg"
+                        onClick={handleConfirmPayment}
+                        disabled={isProcessingPayment}
                       >
-                        <Icon className="w-5 h-5" />
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                        {isProcessingPayment ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Creating Store...
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="w-4 h-4 mr-2" />
+                            Pay {cs}{totalAmount}
+                          </>
+                        )}
+                      </Button>
 
-                  <p className="text-xs text-muted-foreground text-center">
-                    You'll be redirected to complete payment securely
-                  </p>
-
-                  <Button
-                    className="w-full h-11 text-base rounded-xl"
-                    onClick={handleConfirmPayment}
-                    disabled={isProcessingPayment}
-                  >
-                    {isProcessingPayment ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Creating Store...
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="w-4 h-4 mr-1" />
-                        Pay {cs}{totalAmount}
-                      </>
-                    )}
-                  </Button>
-
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/60">
-                    <Shield className="w-3.5 h-3.5" />
-                    <span>Secure payment • Instant store activation</span>
-                  </div>
-                </CardContent>
-              </Card>
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/60">
+                        <Shield className="w-3.5 h-3.5" />
+                        <span>Secure payment • Instant store activation</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             </div>
           )}
 

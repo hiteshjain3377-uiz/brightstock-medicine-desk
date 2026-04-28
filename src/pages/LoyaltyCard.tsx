@@ -43,13 +43,20 @@ interface LoyaltyData {
   palette: MenuThemePalette;
 }
 
+const getSafeToken = (value: string) => {
+  const cleanValue = value.replace(/\/+$/, "").trim();
+  try {
+    return decodeURIComponent(cleanValue).trim();
+  } catch {
+    return cleanValue;
+  }
+};
+
 const LoyaltyCard = () => {
   const { customerId } = useParams<{ customerId: string }>();
   const location = useLocation();
-  const pathToken = location.pathname.match(/^\/loyality-card\/(.+)$|^\/loyalty-card\/(.+)$/)?.[1]
-    || location.pathname.match(/^\/loyality-card\/(.+)$|^\/loyalty-card\/(.+)$/)?.[2]
-    || "";
-  const loyaltyToken = decodeURIComponent(customerId || pathToken).trim();
+  const pathToken = location.pathname.match(/^\/(?:loyality-card|loyalty-card)\/(.+)$/)?.[1] || "";
+  const loyaltyToken = getSafeToken(customerId || pathToken);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<LoyaltyData | null>(null);

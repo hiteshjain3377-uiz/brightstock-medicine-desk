@@ -62,9 +62,7 @@ const CreateStore = () => {
     fetchFee();
   }, []);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCameraActive, setIsCameraActive] = useState(false);
-  const [capturedImage, setCapturedImage] = useState<string | null>(null);
-  const [isRegisteringFace, setIsRegisteringFace] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // Centralized OTP state machine (countdown, cooldown, attempts, lockout, 429 handling)
   const otp = useEmailOtp();

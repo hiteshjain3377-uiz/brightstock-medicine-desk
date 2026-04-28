@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
@@ -43,8 +43,20 @@ interface LoyaltyData {
   palette: MenuThemePalette;
 }
 
+const getSafeToken = (value: string) => {
+  const cleanValue = value.replace(/\/+$/, "").trim();
+  try {
+    return decodeURIComponent(cleanValue).trim();
+  } catch {
+    return cleanValue;
+  }
+};
+
 const LoyaltyCard = () => {
   const { customerId } = useParams<{ customerId: string }>();
+  const location = useLocation();
+  const pathToken = location.pathname.match(/^\/(?:loyality-card|loyalty-card)\/(.+)$/)?.[1] || "";
+  const loyaltyToken = getSafeToken(customerId || pathToken);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<LoyaltyData | null>(null);
@@ -55,12 +67,12 @@ const LoyaltyCard = () => {
     if (meta) meta.setAttribute("content", "Track your stamps and unlock rewards.");
 
     const load = async () => {
-      if (!customerId) {
+      if (!loyaltyToken) {
         setError("Invalid loyalty card link.");
         setLoading(false);
         return;
       }
-      const decoded = decodeCustomerId(customerId);
+      const decoded = decodeCustomerId(loyaltyToken);
       if (!decoded) {
         setError("This loyalty card link is invalid or expired.");
         setLoading(false);
@@ -140,7 +152,7 @@ const LoyaltyCard = () => {
       }
     };
     load();
-  }, [customerId]);
+  }, [loyaltyToken]);
 
   if (loading) {
     return (

@@ -1,5 +1,4 @@
 import { createRoot } from "react-dom/client";
-import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
 import "./index.css";
 import { setupAutoSync } from "./lib/offline-sync";
@@ -43,17 +42,10 @@ const resetPreviewPwaState = async () => {
   }
 };
 
-if (shouldDisablePwa) {
+// Disable the PWA service worker permanently. It was serving stale mobile app
+// shells, which caused public customer deep links to render the in-app 404.
+if (shouldDisablePwa || "serviceWorker" in navigator || "caches" in window) {
   void resetPreviewPwaState();
-} else {
-  registerSW({
-    immediate: true,
-    onNeedRefresh() {
-      // A new build is available — activate it and reload so users always
-      // see the latest BillView code (fixes stale "Invoice not found").
-      window.location.reload();
-    },
-  });
 }
 
 // Initialize offline sync

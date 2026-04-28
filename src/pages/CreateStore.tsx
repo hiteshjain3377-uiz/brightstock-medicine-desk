@@ -19,7 +19,7 @@ import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } f
 
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
-import BrandFooter from "@/components/BrandFooter";
+import bisionLogo from "@/assets/bisionn-logo.png";
 
 const DEFAULT_REGISTRATION_FEE = 789;
 

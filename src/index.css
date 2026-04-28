@@ -309,10 +309,15 @@
 /* Published-site safety net: keep Lovable's injected edit badge hidden on every viewport. */
 #lovable-badge,
 .lovable-badge,
+[id*="lovable"],
+[class*="lovable"],
+[data-lovable],
 [data-lovable-badge],
 [data-lovable="badge"],
 [id*="lovable-badge"],
-[class*="lovable-badge"] {
+[class*="lovable-badge"],
+a[href*="lovable.dev"],
+a[href*="lovable.app"] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;

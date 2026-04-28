@@ -1,198 +1,84 @@
+## Goal
+When a store is created or its details are updated on the MENUfy spoke (this project), **all** store fields — primary owner, secondary owner, business WhatsApp, store WhatsApp, tagline, location, billing/GST/UPI, currency/country, etc. — must flow to the bisionn Hub's `stores` table so the Head Admin "View Profile" dialog shows live, complete data.
 
+## Current state (verified)
 
-# Separating the Monolith into Hub (SuperAdmin) and Spoke (MENUfy Software)
+**Spoke (this project) — `src/lib/superadmin-sync.ts`**
+- `STORE_SYNC_FIELDS` only selects 11 columns: `id, name, slug, status, owner_name, email, address, contact_number, access_code, created_at, updated_at`.
+- `syncStoreById()` is already wired into every place that creates/updates a store (CreateStoreDialog, CreateStore page, YourDetailsTab, CafeSettings, SubscriptionGate, HeadAdminDashboard, SubscriptionManagement) — so once the payload is widened, every existing trigger automatically benefits. No new call sites needed.
 
-## Overview
+**Hub (bisionn / MENUfy project) — `supabase/functions/product-sync/index.ts`**
+- The endpoints `sync-store-directory`, `sync-stores`, `sync-tickets`, etc. only **update counters** on `connected_products`. They do NOT upsert into `stores`.
+- The single-record endpoint the spoke calls (`/stores`) does not exist yet on the Hub at all — it falls through to "Unknown action".
+- The Hub's `public.stores` table already has every column we need (owner_*, second_owner_*, whatsapp_number, business_whatsapp_number, tagline, address, gst_percentage, upi_id, upi_name, menu_theme, etc.). **No Hub schema migration is required.**
 
-You will create two remixes of the current project. Each remix will then be pruned to keep only its relevant parts, and each will get its own Lovable Cloud backend.
-
----
-
-## Side A: Hub (SuperAdmin + Hierarchy)
-
-**Purpose**: Your internal management platform — SuperAdmin, Director, Branch, Manager, Executive dashboards.
-
-### Routes to KEEP
-- `/` (landing page — optional, or replace with a Hub-specific landing)
-- `/super-admin/login`, `/super-admin/dashboard`
-- `/director`, `/shared/tickets`, `/shared/tickets/:branchSlug`, `/shared/management`
-
-### Routes to DELETE
-- `/admin/*`, `/menu/:slug`, `/bill/*`, `/create-store`, `/subscription/*`, `/checkout/*`
-- `/head-admin/*`
-- `/cash-counter/*`, `/reserve/*`, `/loyalty-benefits`
-- All `/shared/menu|inventory|orders|kitchen|accounting|reservations/*`
-
-### Database Tables to KEEP
-- `super_admin_settings`, `super_admin_otp`
-- `branches`, `manager_external_accesses`, `branch_executives`
-- `assignment_distribution_state`, `manager_assignment_distribution_state`, `executive_assignment_distribution_state`, `store_assignment_distribution_state`
-- `connected_products`, `product_sync_logs`
-- `synced_stores`, `synced_subscriptions`, `synced_transactions`, `synced_analytics`, `synced_tickets`, `synced_leads`
-- `contact_queries`, `contact_query_comments` (Hub-local leads)
-- `support_tickets`, `ticket_replies` (Hub-local tickets)
-- `stores` (Hub-local stores created by hierarchy)
-- `store_subscriptions`, `subscription_plans`, `registration_promo_codes`
-- `store_registration_requests`
-
-### Database Tables to DELETE
-- `cafe_tables`, `menu_items`, `menu_categories`, `item_variants`, `item_modifiers`
-- `orders`, `order_items`, `combos`, `combo_items`
-- `occasion_menus`, `occasion_menu_items`
-- `customers`, `discount_milestones`, `loyalty_discounts`, `promo_codes`
-- `expenses`, `cash_register`, `store_counters`
-- `bill_records`, `table_reservations`, `linked_stores`
-- `store_admin_otp`
-- `head_admin_settings`
-
-### Edge Functions to KEEP
-- `product-sync` (receives data from Spokes)
-- `send-notification-email` (if used for Hub notifications)
-- `send-store-otp`, `verify-store-otp` (if used for SuperAdmin OTP)
-
-### Edge Functions to DELETE
-- `receive-hierarchy-data` (this is a Spoke-side function)
-- `receive-platform-order`
-
-### Code Directories to KEEP
-- `src/components/superadmin/*`
-- `src/components/admin/CreateStoreDialog.tsx` (used for hierarchy store creation)
-- `src/hooks/useSuperAdminAutoSync.ts` — DELETE this (Hub doesn't auto-sync to itself)
-- `src/lib/hierarchy-sync.ts` — KEEP (Hub pushes to Spokes)
-- `src/lib/superadmin-sync.ts` — DELETE (this is the Spoke-to-Hub push utility)
-
-### Code Directories to DELETE
-- `src/components/cafe/*`, `src/components/counter/*`, `src/components/digital-menu/*`
-- `src/components/head-admin/*`
-- `src/components/shared/SubscriptionInvoice.tsx` — keep if used in Hub subscription views
-- `src/lib/offline-db.ts`, `src/lib/offline-sync.ts`, `src/lib/whatsapp-bill.ts`
-
-### Storage Buckets
-- Keep: `store-logos` (if used for directory)
-- Delete: `bills`, `employee-faces`
+So the fix is: (1) widen the spoke payload, (2) add a real upsert handler on the Hub.
 
 ---
 
-## Side B: Spoke (MENUfy Software + HeadAdmin)
+## Plan
 
-**Purpose**: The actual restaurant software — Admin/Store dashboard, digital menu, POS, kitchen, inventory, HeadAdmin.
+### Step 1 — Spoke: widen `STORE_SYNC_FIELDS`
+File: `src/lib/superadmin-sync.ts`
 
-### Routes to KEEP
-- `/` (landing page)
-- `/admin/login`, `/admin/dashboard`
-- `/head-admin/login`, `/head-admin/dashboard`
-- `/menu/:slug`, `/bill/:storeSlug/:orderNumber`
-- `/create-store`, `/subscription`, `/subscription/checkout`, `/checkout/subscription`
-- `/loyalty-benefits`, `/reserve/:storeSlug`
-- `/cash-counter/:storeId/:counterName`
-- All `/shared/menu|inventory|orders|kitchen|accounting|reservations/*`
+Replace the 11-field constant with the full set so both `pushStore()` and `pushStoreDirectoryEntry()` POST the complete row. Fields to add:
 
-### Routes to DELETE
-- `/super-admin/login`, `/super-admin/dashboard`
-- `/director`, `/shared/tickets*`, `/shared/management`
+- Owner contacts: `owner_email`, `owner_contact_number`, `owner_whatsapp_number`
+- Secondary owner: `second_owner_name`, `second_owner_email`, `second_owner_contact_number`, `second_owner_whatsapp_number`
+- Store contact: `whatsapp_number`, `business_whatsapp_number`
+- Branding/profile: `tagline`, `logo_url`, `google_location_url`, `google_review_url`
+- Location: `latitude`, `longitude`, `geo_fence_radius`
+- Billing: `gst_percentage`, `takeaway_packing_charge`, `upi_id`, `upi_name`
+- Currency/country: `currency`, `currency_code`, `currency_symbol`, `country_code`, `country_name`
+- Menu/access: `menu_theme`, `menu_access_type`, `menu_access_radius`, `menu_open_time`, `menu_close_time`
+- Misc: `email_verified`, `email_verified_at`
 
-### Database Tables to KEEP
-- ALL operational tables: `stores`, `menu_items`, `menu_categories`, `orders`, `order_items`, `cafe_tables`, `customers`, etc.
-- `head_admin_settings`
-- `store_subscriptions`, `subscription_plans`, `registration_promo_codes`
-- `contact_queries`, `contact_query_comments` (local leads)
-- `store_admin_otp`
-- `store_counters`, `cash_register`, `expenses`
-- `bill_records`, `table_reservations`, `linked_stores`
-- `promo_codes`, `discount_milestones`, `loyalty_discounts`
-- `combos`, `combo_items`, `occasion_menus`, `occasion_menu_items`
-- `item_variants`, `item_modifiers`
-- `support_tickets`, `ticket_replies` (local tickets)
+No other spoke files change — every existing call site of `syncStoreById()` will now push the full record.
 
-### Database Tables to DELETE
-- `synced_stores`, `synced_subscriptions`, `synced_transactions`, `synced_analytics`, `synced_tickets`, `synced_leads`
-- `connected_products`, `product_sync_logs`
-- `branches`, `manager_external_accesses`, `branch_executives`
-- `assignment_distribution_state`, `manager_assignment_distribution_state`, `executive_assignment_distribution_state`, `store_assignment_distribution_state`
-- `super_admin_settings`, `super_admin_otp`
+### Step 2 — Hub: add real `stores` upsert handler
+Project: **MENUfy** → `supabase/functions/product-sync/index.ts`
 
-### Edge Functions to KEEP
-- `receive-hierarchy-data` (receives stores/tickets/leads from Hub)
-- `receive-platform-order`
-- `send-notification-email`, `send-store-otp`, `verify-store-otp`
+Add two new action branches before the final 404:
 
-### Edge Functions to DELETE
-- `product-sync` (this is a Hub-side function)
+**a) `POST /stores`** (single-record from `pushStore`)
+- Read `body.store`.
+- If `body.action === "delete"` → delete by `id`.
+- Else → `upsert` into `public.stores` keyed on `id`, mapping every field from the payload. Use `onConflict: "id"`.
+- Log via `logSync(... "stores", "inbound", 1, "success")`.
 
-### Code Directories to KEEP
-- `src/components/cafe/*`, `src/components/counter/*`, `src/components/digital-menu/*`
-- `src/components/head-admin/*`
-- `src/components/shared/*`
-- `src/lib/superadmin-sync.ts` — KEEP (pushes data to Hub)
-- `src/hooks/useSuperAdminAutoSync.ts` — KEEP (auto-sync to Hub)
+**b) `POST /sync-store-directory` (already exists but only counts)** — extend it to actually upsert each entry from `body.directory[]` into `public.stores` (same upsert logic as above), keep the counter update.
 
-### Code Directories to DELETE
-- `src/components/superadmin/*`
-- `src/lib/hierarchy-sync.ts` — DELETE (Hub-side utility)
+Also make `sync-stores` (bulk) actually upsert each entry from `body.stores[]`.
 
-### Storage Buckets
-- Keep all: `store-logos`, `bills`, `employee-faces`
+The handler must defensively `pick` only known columns so unknown extras don't break the upsert; use a `STORE_COLUMN_ALLOWLIST` array matching Step 1's field list.
+
+### Step 3 — Verify Head Admin dashboard already reads new fields
+File: `src/pages/HeadAdminDashboard.tsx` — the "View Profile" dialog was updated last turn to render all sections (Primary Owner, Secondary Owner, Store Contact, Billing, Location, etc.). It already reads from `store.*` fields, so once the upsert succeeds, the dialog will display them. No further UI change needed.
+
+### Step 4 — Backfill existing stores (one-time)
+After deployment, trigger a one-time backfill from the spoke so existing stores get pushed with the wide payload:
+- Run a small admin-only "Resync all stores" action OR have me run a one-shot script that calls `syncStoreById()` for every store in `public.stores` on the spoke. I'll include this as a button in `HeadAdminDashboard` (or run as an exec script) — your choice.
 
 ---
 
-## Critical Cross-Cutting Concerns
+## Files to change
 
-### 1. Federation API Connection
-- The Spoke's HeadAdmin stores the Hub's Supabase URL + API key in `head_admin_settings` (or localStorage via `parent_integration_${storeId}`)
-- The Hub's `connected_products` table stores each Spoke's API key + webhook URL
-- After separation, you must update these connection configs with the NEW Supabase URLs from each project
+**This project (MENUfy spoke)**
+- `src/lib/superadmin-sync.ts` — expand `STORE_SYNC_FIELDS`.
 
-### 2. Shared Tables (exist on BOTH sides independently)
-These tables exist on both sides but with independent data:
-- `stores` — Hub has hierarchy-created stores; Spoke has actual operational stores
-- `contact_queries` / `contact_query_comments` — Hub has Hub-local + synced; Spoke has Spoke-local
-- `support_tickets` / `ticket_replies` — same pattern
-- `store_subscriptions`, `subscription_plans`, `registration_promo_codes`
+**MENUfy Hub project (bisionn)**
+- `supabase/functions/product-sync/index.ts` — add `/stores` upsert handler, expand `/sync-store-directory` and `/sync-stores` to actually upsert.
 
-### 3. Database Functions and Triggers
-- **Hub keeps**: All `distribute_*` workload functions, `trigger_distribute_*`, `generate_bisionn_access_code`, `autofill_*_access_code`, `ensure_bisionn_access_code_format`, rebalance triggers
-- **Spoke keeps**: `generate_store_slug`, `generate_store_access_code`, `autofill_store_access_code`, `deduct_stock_on_order`, `update_updated_at_column`, `validate_contact_query`, `sync_contact_query_comment_preview`
-- **Both keep**: `update_updated_at_column`
-
-### 4. Columns to Clean from Spoke's `stores` Table
-The Spoke's `stores` table has hierarchy columns (`branch_id`, `assigned_manager_access_id`, `created_by_manager_access_id`, `created_by_executive_id`, `created_via`) — these should remain because `receive-hierarchy-data` still writes to them and the auto-sync reads them to exclude `created_via: hierarchy` records.
-
-### 5. Shared UI Components
-- `src/components/ui/*` — keep on both sides (shared design system)
-- `src/components/admin/CreateStoreDialog.tsx` — keep on both (Hub uses for hierarchy creation, Spoke uses for normal creation)
+No database migrations on either side. No changes to existing call sites.
 
 ---
 
-## Step-by-Step Separation Process
+## How to verify after deploy
+1. Open a store → Settings → Your Details → change `business_whatsapp_number` and `second_owner_email` → Save.
+2. Open Head Admin dashboard → three-dots → View Profile on that store → both new values appear.
+3. Check `product_sync_logs` on Hub for a fresh `stores / inbound / 1 / success` row.
 
-### Phase 1: Preparation (before remix)
-1. Document current Hub Supabase URL and Spoke Supabase URL (both will be new after remix)
-2. Export any important data from the current unified database
-
-### Phase 2: Create Two Remixes
-1. Remix the project twice — name one "SuperAdmin Hub" and the other "MENUfy Software"
-
-### Phase 3: Clean Up Hub Project
-Prompt sequence for the Hub remix:
-1. "Remove all restaurant operational pages and components: delete all files in `src/components/cafe/`, `src/components/counter/`, `src/components/digital-menu/`, `src/components/head-admin/`. Remove pages: AdminDashboard, AdminLogin, DigitalMenu, BillView, CreateStore, SubscriptionCheckout, SubscriptionPage, LoyaltyBenefits, EmployeeCashCounter, CustomerReservation, and all SharedMenuManagement/SharedInventoryManagement/SharedOrderManagement/SharedKitchenDisplay/SharedFinancialAccounting/SharedReservationManagement pages. Remove their routes from App.tsx. Delete `src/lib/superadmin-sync.ts`, `src/hooks/useSuperAdminAutoSync.ts`, `src/lib/offline-db.ts`, `src/lib/offline-sync.ts`, `src/lib/whatsapp-bill.ts`."
-2. "Delete the `receive-hierarchy-data` and `receive-platform-order` edge functions from `supabase/functions/`."
-3. "Create a database migration to drop these tables: `cafe_tables`, `menu_categories`, `menu_items`, `item_variants`, `item_modifiers`, `orders`, `order_items`, `combos`, `combo_items`, `occasion_menus`, `occasion_menu_items`, `customers`, `discount_milestones`, `loyalty_discounts`, `promo_codes`, `expenses`, `cash_register`, `store_counters`, `bill_records`, `table_reservations`, `linked_stores`, `store_admin_otp`, `head_admin_settings`, `employee-faces` storage bucket, `bills` storage bucket."
-4. "Remove any broken imports or dead references across the remaining codebase."
-
-### Phase 4: Clean Up Spoke Project
-Prompt sequence for the Spoke remix:
-1. "Remove all SuperAdmin and hierarchy components: delete all files in `src/components/superadmin/`. Remove pages: SuperAdminDashboard, SuperAdminLogin, SharedTicketManagement. Remove their routes from App.tsx (`/super-admin/*`, `/director`, `/shared/tickets*`, `/shared/management`). Delete `src/lib/hierarchy-sync.ts`."
-2. "Delete the `product-sync` edge function from `supabase/functions/`."
-3. "Create a database migration to drop these tables: `synced_stores`, `synced_subscriptions`, `synced_transactions`, `synced_analytics`, `synced_tickets`, `synced_leads`, `connected_products`, `product_sync_logs`, `branches`, `manager_external_accesses`, `branch_executives`, `assignment_distribution_state`, `manager_assignment_distribution_state`, `executive_assignment_distribution_state`, `store_assignment_distribution_state`, `super_admin_settings`, `super_admin_otp`. Also drop all `distribute_*` and `trigger_distribute_*` database functions and `generate_bisionn_access_code`, `autofill_branch_access_code`, `autofill_director_access_code`, `autofill_manager_access_code`, `autofill_executive_access_code`, `ensure_bisionn_access_code_format`, `get_bisionn_branch_code`, `resolve_bisionn_branch_code`, and all `trigger_rebalance_*` functions."
-4. "Remove any broken imports or dead references across the remaining codebase."
-
-### Phase 5: Re-establish Federation
-1. In the Hub project, go to Connected Softwares and create a new product entry for MENUfy with a fresh API key
-2. In the Spoke project's HeadAdmin settings, enter the Hub's NEW Supabase URL + the API key from step 1
-3. Test the connection using the "Test Connection" heartbeat
-4. Run a full sync from HeadAdmin to verify stores/subscriptions/tickets/leads flow correctly
-
-### Phase 6: Verify
-- Hub: SuperAdmin login works, Director portal works, synced data appears
-- Spoke: Admin login works, store dashboard works, digital menu works, HeadAdmin auto-sync pushes to Hub
-
+## Question for you (Step 4)
+Do you want the one-time backfill done as:
+- (A) A "Resync all stores" button in the Head Admin dashboard (you click it once), OR
+- (B) I run a script in this session that loops through all stores and pushes them now?

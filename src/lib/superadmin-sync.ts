@@ -216,9 +216,10 @@ export async function syncStoreById(configStoreId: string, storeId: string) {
       return;
     }
 
+    const storeRow = data as unknown as Record<string, unknown>;
     await Promise.all([
-      pushStore(configStoreId, data as Record<string, unknown>),
-      pushStoreDirectoryEntry(configStoreId, data as Record<string, unknown>),
+      pushStore(configStoreId, storeRow),
+      pushStoreDirectoryEntry(configStoreId, storeRow),
     ]);
   } catch (error) {
     warnSync(`Unexpected store sync error for ${storeId}`, error);

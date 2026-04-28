@@ -418,6 +418,8 @@ const CreateStore = () => {
             name: ownerName.trim(),
             storeName: storeName.trim(),
             loginUrl: `${window.location.origin}/admin/login`,
+            accessCode,
+            password,
           },
         },
       }).catch((err) => console.error("Welcome email enqueue failed:", err));

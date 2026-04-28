@@ -805,131 +805,128 @@ const CreateStore = () => {
           )}
 
           {step === "plan" && (
-            <div className="space-y-5 max-w-lg mx-auto">
-              <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
-              </div>
-              <div className="text-center mb-2">
-                <h1 className="text-2xl font-bold text-foreground">Choose Your Plan</h1>
-                <p className="text-muted-foreground text-sm mt-1">
+            <div className="w-full">
+              <div className="text-center mb-8">
+                <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">Choose Your Plan</h1>
+                <p className="text-muted-foreground mt-2">
                   Select a plan to start with, or continue with just the free trial.
                 </p>
               </div>
-              {/* Plan Selection */}
-              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-4 space-y-4">
 
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* LEFT — plan options */}
+                <div className="lg:col-span-2 space-y-5">
+                  <Card className="border border-border">
+                    <CardContent className="p-6 space-y-5">
+                      {/* Starter Plans */}
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Starter Plans</p>
+                        <div className="grid gap-2">
+                          {starterPlans.map((plan) => (
+                            <button
+                              key={plan.id}
+                              onClick={() => setSelectedPlanId(plan.id)}
+                              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
+                                selectedPlanId === plan.id
+                                  ? "border-emerald-500 bg-emerald-500/10"
+                                  : "border-border bg-background hover:border-emerald-500/40"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
+                                  {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-white" />}
+                                </div>
+                                <div>
+                                  <span className="text-sm font-semibold text-foreground">
+                                    Starter — {plan.duration} Months
+                                    {plan.duration === 3 && <span className="text-emerald-600 ml-1">(Free Trial)</span>}
+                                  </span>
+                                  <p className="text-xs text-muted-foreground">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                {plan.duration === 3 ? (
+                                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">Free</Badge>
+                                ) : (
+                                  <>
+                                    <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
+                                    {plan.savingsPercent && (
+                                      <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
 
-                  {/* Starter Plans */}
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Starter Plans</p>
-                    <div className="grid gap-2">
-                      {starterPlans.map((plan) => (
-                        <button
-                          key={plan.id}
-                          onClick={() => setSelectedPlanId(plan.id)}
-                          className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
-                            selectedPlanId === plan.id
-                              ? "border-emerald-500 bg-emerald-500/10"
-                              : "border-border bg-muted/50 hover:border-border"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
-                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-foreground" />}
-                            </div>
-                            <div>
-                              <span className="text-sm font-semibold text-foreground">
-                                Starter — {plan.duration} Months
-                                {plan.duration === 3 && <span className="text-green-400 ml-1">(Free Trial)</span>}
-                              </span>
-                              <p className="text-xs text-muted-foreground">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            {plan.duration === 3 ? (
-                              <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Free</Badge>
-                            ) : (
-                              <>
+                      {/* Pro Plans */}
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Pro Plans</p>
+                        <div className="grid gap-2">
+                          {proPlans.map((plan) => (
+                            <button
+                              key={plan.id}
+                              onClick={() => setSelectedPlanId(plan.id)}
+                              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
+                                selectedPlanId === plan.id
+                                  ? "border-primary bg-primary/10"
+                                  : "border-border bg-background hover:border-primary/40"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-primary bg-primary" : "border-border"}`}>
+                                  {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                                </div>
+                                <div>
+                                  <span className="text-sm font-semibold text-foreground">Pro — {plan.duration} Months</span>
+                                  <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo • All features</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
                                 <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
                                 {plan.savingsPercent && (
-                                  <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
+                                  <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
                                 )}
-                              </>
-                            )}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-
-                  {/* Pro Plans */}
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Pro Plans</p>
-                    <div className="grid gap-2">
-                      {proPlans.map((plan) => (
-                        <button
-                          key={plan.id}
-                          onClick={() => setSelectedPlanId(plan.id)}
-                          className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
-                            selectedPlanId === plan.id
-                              ? "border-primary bg-primary/10"
-                              : "border-border bg-muted/50 hover:border-border"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-primary bg-primary" : "border-border"}`}>
-                              {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-foreground" />}
-                            </div>
-                            <div>
-                              <span className="text-sm font-semibold text-foreground">Pro — {plan.duration} Months</span>
-                              <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo • All features</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
-                            {plan.savingsPercent && (
-                              <p className="text-xs text-green-400">Save {plan.savingsPercent}%</p>
-                            )}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Features Included */}
-              <Card className="border-border/30 bg-muted/50 backdrop-blur-sm">
-                <CardContent className="p-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                    {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
-                  </h4>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    {INCLUDED_FEATURES.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-0.5">
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-green-500/20">
-                          <Check className="w-2.5 h-2.5 text-green-400" />
+                              </div>
+                            </button>
+                          ))}
                         </div>
-                        <span className="text-xs text-foreground/80">{feature}</span>
                       </div>
-                    ))}
-                    {selectedPlan?.tier === "pro" && PRO_FEATURES.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-0.5">
-                        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 bg-primary/20">
-                          <Check className="w-2.5 h-2.5 text-primary" />
-                        </div>
-                        <span className="text-xs text-foreground/80">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                </div>
 
-              <Button className="w-full h-11 text-base rounded-xl" onClick={handleProceedToCheckout}>
-                Continue to Payment
-              </Button>
+                {/* RIGHT — sticky summary */}
+                <div className="lg:col-span-1">
+                  <Card className="border border-border lg:sticky lg:top-6">
+                    <CardContent className="p-6 space-y-5">
+                      <div className="flex justify-center pb-2">
+                        <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 w-auto" />
+                      </div>
+
+                      <div>
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+                          {selectedPlan?.tier === "pro" ? "All Features Included" : "What's Included"}
+                        </h4>
+                        <div className="grid grid-cols-1 gap-y-2">
+                          {INCLUDED_FEATURES.slice(0, 8).map((feature) => (
+                            <div key={feature} className="flex items-center gap-2">
+                              <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                              <span className="text-sm text-foreground">{feature}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <Button className="w-full" size="lg" onClick={handleProceedToCheckout}>
+                        Continue to Payment
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             </div>
           )}
 

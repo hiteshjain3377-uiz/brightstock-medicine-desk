@@ -1202,66 +1202,6 @@ const CreateStore = () => {
             </div>
           )}
 
-          {step === "face-capture" && (
-            <div className="space-y-4">
-              <div className="text-center mb-4">
-                <h2 className="text-2xl font-bold text-foreground mb-2">Register Your Face</h2>
-                <p className="text-muted-foreground text-sm">
-                  Register your face for account recovery. This helps you retrieve your access code if you forget it.
-                </p>
-              </div>
-
-              <div className="relative aspect-video bg-muted rounded-lg overflow-hidden">
-                {!capturedImage ? (
-                  <>
-                    <video
-                      ref={videoRef}
-                      autoPlay
-                      playsInline
-                      muted
-                      className={`w-full h-full object-cover ${isCameraActive ? "" : "hidden"}`}
-                    />
-                    {!isCameraActive && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <Button onClick={startCamera} variant="outline" className="gap-2">
-                          <Camera className="w-4 h-4" />
-                          Start Camera
-                        </Button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <img src={capturedImage} alt="Captured face" className="w-full h-full object-cover" />
-                )}
-              </div>
-
-              <div className="flex gap-2">
-                {isCameraActive && !capturedImage && (
-                  <Button onClick={captureImage} className="flex-1 gap-2">
-                    <Camera className="w-4 h-4" />
-                    Capture
-                  </Button>
-                )}
-                {capturedImage && (
-                  <>
-                    <Button onClick={retryCapture} variant="outline" className="flex-1 gap-2">
-                      <RefreshCw className="w-4 h-4" />
-                      Retry
-                    </Button>
-                    <Button onClick={handleRegisterFace} className="flex-1 gap-2" disabled={isRegisteringFace}>
-                      {isRegisteringFace ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                      Register Face
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              <Button variant="ghost" onClick={skipFaceRegistration} className="w-full text-muted-foreground">
-                Skip for now
-              </Button>
-            </div>
-          )}
-
           {step === "success" && (
             <div className="space-y-6">
               <div className="text-center">

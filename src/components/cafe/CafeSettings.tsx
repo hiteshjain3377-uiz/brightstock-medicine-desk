@@ -210,6 +210,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("general");
   const [saving, setSaving] = useState(false);
   const [showZomatoKey, setShowZomatoKey] = useState(false);
   const [showSwiggyKey, setShowSwiggyKey] = useState(false);

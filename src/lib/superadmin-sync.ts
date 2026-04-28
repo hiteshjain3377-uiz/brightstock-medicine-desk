@@ -26,7 +26,28 @@ const warnSync = (message: string, error?: unknown) => {
   console.warn(`[SuperAdmin Sync] ${message}`);
 };
 
-const STORE_SYNC_FIELDS = "id, name, slug, status, owner_name, email, address, contact_number, access_code, created_at, updated_at";
+const STORE_SYNC_FIELDS = [
+  // Identity
+  "id", "name", "slug", "status", "access_code", "created_at", "updated_at",
+  // Primary owner
+  "owner_name", "owner_email", "owner_contact_number", "owner_whatsapp_number",
+  // Secondary owner
+  "second_owner_name", "second_owner_email", "second_owner_contact_number", "second_owner_whatsapp_number",
+  // Store contact
+  "email", "contact_number", "whatsapp_number", "business_whatsapp_number",
+  // Branding & profile
+  "tagline", "logo_url", "google_location_url", "google_review_url",
+  // Location
+  "address", "latitude", "longitude", "geo_fence_radius",
+  // Billing
+  "gst_percentage", "takeaway_packing_charge", "upi_id", "upi_name",
+  // Currency / country
+  "currency", "currency_code", "currency_symbol", "country_code", "country_name",
+  // Menu / access config
+  "menu_theme", "menu_access_type", "menu_access_radius", "menu_open_time", "menu_close_time",
+  // Verification flags
+  "email_verified", "email_verified_at",
+].join(", ");
 
 export function getSyncConfig(storeId: string): SyncConfig | null {
   try {

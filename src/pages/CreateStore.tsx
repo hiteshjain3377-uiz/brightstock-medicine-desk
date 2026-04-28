@@ -302,9 +302,18 @@ const CreateStore = () => {
     setAppliedPromoId(null);
   };
 
-  const handleConfirmPayment = async () => {
-    setIsProcessingPayment(true);
+  const loadRazorpayScript = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+      if ((window as any).Razorpay) return resolve(true);
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
 
+  const createStoreAfterPayment = async (paymentInfo: { paymentId: string | null; orderId: string | null } | null) => {
     try {
       const accessCode = await generateStoreAccessCode(storeName);
       const password = accessCode;

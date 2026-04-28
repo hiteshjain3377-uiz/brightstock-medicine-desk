@@ -1034,7 +1034,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
       )}
 
-      <Tabs defaultValue="general" className="w-full">
+      <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
           <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
             <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">

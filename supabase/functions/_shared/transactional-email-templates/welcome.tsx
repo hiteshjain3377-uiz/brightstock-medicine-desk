@@ -125,6 +125,8 @@ export const template = {
     name: 'Rahul',
     storeName: 'Spice Garden Cafe',
     loginUrl: 'https://menufy.bisionn.in/admin/login',
+    accessCode: 'SPI-A1B2C3',
+    password: 'SPI-A1B2C3',
   },
 } satisfies TemplateEntry
 

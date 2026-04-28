@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe } from "lucide-react";
@@ -16,7 +16,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
-import { checkFaceUniqueness } from "@/lib/face-verification";
+
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
 
@@ -43,11 +43,8 @@ const INCLUDED_FEATURES = [
 const CreateStore = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
-  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "face-capture" | "success">("form");
+  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
 
   useEffect(() => {
@@ -62,9 +59,6 @@ const CreateStore = () => {
     fetchFee();
   }, []);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCameraActive, setIsCameraActive] = useState(false);
-  const [capturedImage, setCapturedImage] = useState<string | null>(null);
-  const [isRegisteringFace, setIsRegisteringFace] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // Centralized OTP state machine (countdown, cooldown, attempts, lockout, 429 handling)
   const otp = useEmailOtp();
@@ -138,54 +132,6 @@ const CreateStore = () => {
   const adjustedRegistrationFee = adjustPrice(registrationFee);
   const subtotal = adjustedRegistrationFee + planPrice;
   const totalAmount = Math.max(0, subtotal - promoDiscount);
-
-  const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-      setIsCameraActive(false);
-    }
-  }, []);
-
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 }
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        streamRef.current = stream;
-        setIsCameraActive(true);
-      }
-    } catch {
-      toast({
-        title: "Camera Error",
-        description: "Could not access camera. Please allow camera permissions.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const captureImage = () => {
-    if (videoRef.current && canvasRef.current) {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(video, 0, 0);
-        const imageData = canvas.toDataURL("image/jpeg", 0.8);
-        setCapturedImage(imageData);
-        stopCamera();
-      }
-    }
-  };
-
-  const retryCapture = () => {
-    setCapturedImage(null);
-    startCamera();
-  };
 
   const validateForm = () => {
     if (!storeName.trim()) {
@@ -500,7 +446,7 @@ const CreateStore = () => {
       setCreatedAccessCode(accessCode);
       setCreatedPassword(password);
       setCreatedStoreId(newStore.id);
-      setStep("face-capture");
+      setStep("success");
       setIsProcessingPayment(false);
 
       // Send congratulations email
@@ -508,7 +454,7 @@ const CreateStore = () => {
 
       toast({
         title: "Payment Received & Store Created!",
-        description: "Now please register your face for account recovery.",
+        description: "Your store is ready. Save your credentials below.",
       });
     } catch (error) {
       toast({
@@ -518,65 +464,6 @@ const CreateStore = () => {
       });
       setIsProcessingPayment(false);
     }
-  };
-
-  const handleRegisterFace = async () => {
-    if (!capturedImage || !createdStoreId) return;
-
-    setIsRegisteringFace(true);
-
-    try {
-      // Check face uniqueness before saving
-      const uniquenessResult = await checkFaceUniqueness({
-        newFaceImages: [capturedImage],
-        excludeStoreId: createdStoreId,
-      });
-
-      if (!uniquenessResult.unique) {
-        toast({
-          title: "Face Already Registered",
-          description: `This face is already registered to "${uniquenessResult.conflictStoreName}". Each store must have a unique admin face.`,
-          variant: "destructive",
-        });
-        setIsRegisteringFace(false);
-        return;
-      }
-
-      const { error } = await supabase
-        .from("stores")
-        .update({ admin_face_data: capturedImage })
-        .eq("id", createdStoreId);
-
-      if (error) throw error;
-
-      void syncStoreById("head-admin", createdStoreId);
-
-      toast({
-        title: "Face Registered!",
-        description: "Your face has been registered for account recovery.",
-      });
-
-      setStep("success");
-    } catch (error) {
-      console.error("Face registration error:", error);
-      toast({
-        title: "Registration Failed",
-        description: "Failed to register face. You can do this later in settings.",
-        variant: "destructive",
-      });
-      setStep("success");
-    }
-
-    setIsRegisteringFace(false);
-    stopCamera();
-  };
-
-  const skipFaceRegistration = () => {
-    toast({
-      title: "Face Registration Skipped",
-      description: "You can register your face later in settings.",
-    });
-    setStep("success");
   };
 
   const copyToClipboard = (text: string, label: string) => {
@@ -615,8 +502,6 @@ const CreateStore = () => {
 
       {/* Main content */}
       <main className="relative z-10 flex-1 px-6 py-8 overflow-y-auto">
-        <canvas ref={canvasRef} className="hidden" />
-
         {step === "form" ? (
           <div className="w-full max-w-6xl mx-auto animate-fade-in">
             {/* Page header */}
@@ -1202,66 +1087,6 @@ const CreateStore = () => {
             </div>
           )}
 
-          {step === "face-capture" && (
-            <div className="space-y-4">
-              <div className="text-center mb-4">
-                <h2 className="text-2xl font-bold text-foreground mb-2">Register Your Face</h2>
-                <p className="text-muted-foreground text-sm">
-                  Register your face for account recovery. This helps you retrieve your access code if you forget it.
-                </p>
-              </div>
-
-              <div className="relative aspect-video bg-muted rounded-lg overflow-hidden">
-                {!capturedImage ? (
-                  <>
-                    <video
-                      ref={videoRef}
-                      autoPlay
-                      playsInline
-                      muted
-                      className={`w-full h-full object-cover ${isCameraActive ? "" : "hidden"}`}
-                    />
-                    {!isCameraActive && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <Button onClick={startCamera} variant="outline" className="gap-2">
-                          <Camera className="w-4 h-4" />
-                          Start Camera
-                        </Button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <img src={capturedImage} alt="Captured face" className="w-full h-full object-cover" />
-                )}
-              </div>
-
-              <div className="flex gap-2">
-                {isCameraActive && !capturedImage && (
-                  <Button onClick={captureImage} className="flex-1 gap-2">
-                    <Camera className="w-4 h-4" />
-                    Capture
-                  </Button>
-                )}
-                {capturedImage && (
-                  <>
-                    <Button onClick={retryCapture} variant="outline" className="flex-1 gap-2">
-                      <RefreshCw className="w-4 h-4" />
-                      Retry
-                    </Button>
-                    <Button onClick={handleRegisterFace} className="flex-1 gap-2" disabled={isRegisteringFace}>
-                      {isRegisteringFace ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                      Register Face
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              <Button variant="ghost" onClick={skipFaceRegistration} className="w-full text-muted-foreground">
-                Skip for now
-              </Button>
-            </div>
-          )}
-
           {step === "success" && (
             <div className="space-y-6">
               <div className="text-center">
@@ -1306,7 +1131,6 @@ const CreateStore = () => {
                       <p className="font-medium">Important Notice</p>
                       <p className="text-yellow-600/80 dark:text-yellow-400/80 mt-1">
                         Please save these credentials securely. If lost, we cannot be held responsible.
-                        You can use face verification to recover your access code if you registered your face.
                       </p>
                     </div>
                   </div>

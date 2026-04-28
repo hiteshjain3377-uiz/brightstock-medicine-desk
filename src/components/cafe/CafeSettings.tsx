@@ -210,6 +210,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("general");
   const [saving, setSaving] = useState(false);
   const [showZomatoKey, setShowZomatoKey] = useState(false);
   const [showSwiggyKey, setShowSwiggyKey] = useState(false);
@@ -1034,7 +1035,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
       )}
 
-      <Tabs defaultValue="general" className="w-full">
+      <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
           <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
             <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
@@ -2224,21 +2225,23 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       </Tabs>
 
-      <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={saving} size="lg">
-          {saving ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4 mr-2" />
-              Save Settings
-            </>
-          )}
-        </Button>
-      </div>
+      {activeTab !== "your-details" && (
+        <div className="flex justify-end">
+          <Button onClick={handleSave} disabled={saving} size="lg">
+            {saving ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4 mr-2" />
+                Save Settings
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
 
       {/* Upgrade Plan Dialog */}

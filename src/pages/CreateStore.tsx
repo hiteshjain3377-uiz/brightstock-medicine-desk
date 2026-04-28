@@ -482,13 +482,16 @@ const CreateStore = () => {
   };
 
   const handleConfirmPayment = async () => {
-    if (isProcessingPayment) return;
+    // Synchronous lock — blocks rapid double-clicks before React re-renders
+    if (paymentLockRef.current || isProcessingPayment) return;
+    paymentLockRef.current = true;
     setPaymentError(null);
     setIsProcessingPayment(true);
 
     const failPayment = (title: string, description: string) => {
       toast({ title, description, variant: "destructive" });
       setPaymentError(description);
+      paymentLockRef.current = false;
       setIsProcessingPayment(false);
     };
 

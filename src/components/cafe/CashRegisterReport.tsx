@@ -18,6 +18,7 @@ import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-da
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { fireAddonEvent } from "@/lib/addon-webhooks";
 import {
   AlertDialog,
   AlertDialogAction,

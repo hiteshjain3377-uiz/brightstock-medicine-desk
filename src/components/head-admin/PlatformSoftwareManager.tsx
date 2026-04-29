@@ -169,6 +169,11 @@ const PlatformSoftwareManager = () => {
       icon_name: formIcon,
       default_url: formUrl.trim() || null,
       logo_url: useCustomLogo ? formLogoUrl : null,
+      addon_supabase_url: formAddonUrl.trim() || null,
+      addon_supabase_anon_key: formAddonAnonKey.trim() || null,
+      webhook_endpoint: formWebhook.trim() || null,
+      webhook_enabled: formWebhookEnabled,
+      data_permissions: formPermissions,
     };
 
     if (editing) {

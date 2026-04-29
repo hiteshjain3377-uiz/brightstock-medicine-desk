@@ -256,10 +256,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       newStatus === "rejected" &&
       prevStatus !== "rejected" &&
       order?.customer_phone &&
-      order?.store_id
+      storeId
     ) {
       await revertStampForRejectedOrder({
-        storeId: order.store_id,
+        storeId,
         customerPhone: order.customer_phone,
       });
     }

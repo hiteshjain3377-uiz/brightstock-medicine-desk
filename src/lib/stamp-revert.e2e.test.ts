@@ -23,7 +23,8 @@ const TEST_STORE_ID = "aefe2ddd-9861-40bb-85fa-e1a2dcebe677";
 // vi.hoisted lets us share a real client between the mock factory (which is
 // hoisted above imports) and the test body.
 const { realSupabase } = vi.hoisted(() => {
-  const { createClient: cc } = require("@supabase/supabase-js");
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+  const { createClient: cc } = (require as any)("@supabase/supabase-js");
   return {
     realSupabase: cc(
       "https://lbewsqjhemkaifdfwebu.supabase.co",

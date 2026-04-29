@@ -4,6 +4,7 @@ export type RevertStampStatus =
   | "reverted"
   | "no_row"
   | "already_zero"
+  | "already_reverted_for_order"
   | "invalid_input"
   | "error";
 

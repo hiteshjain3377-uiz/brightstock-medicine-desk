@@ -28,6 +28,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
+import { revertStampForRejectedOrder } from "@/lib/stamp-revert";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 
 interface Order {
@@ -229,6 +230,11 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       updates.completed_at = new Date().toISOString();
     }
 
+    // Capture the previous status BEFORE updating so we can detect a real
+    // pending/accepted -> rejected transition and avoid double-reverting stamps.
+    const order = orders.find(o => o.id === orderId);
+    const prevStatus = order?.status;
+
     const { error } = await supabase
       .from("orders")
       .update(updates)
@@ -240,11 +246,24 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
     
     // Update table status if order is completed and was dine-in
-    const order = orders.find(o => o.id === orderId);
     if (newStatus === "completed" && order?.table_id) {
       await supabase.from("cafe_tables").update({ status: "available" }).eq("id", order.table_id);
     }
-    
+
+    // If this is a fresh rejection (not already rejected), pull back the
+    // loyalty stamp that was awarded to the customer when they placed it.
+    if (
+      newStatus === "rejected" &&
+      prevStatus !== "rejected" &&
+      order?.customer_phone &&
+      storeId
+    ) {
+      await revertStampForRejectedOrder({
+        storeId,
+        customerPhone: order.customer_phone,
+      });
+    }
+
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     if (selectedOrder?.id === orderId) {
       setSelectedOrder({ ...selectedOrder, status: newStatus });

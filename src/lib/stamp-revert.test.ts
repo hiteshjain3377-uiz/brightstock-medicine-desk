@@ -1,38 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-/**
- * Build a chainable mock of the Supabase client with one customer_stamps row.
- * Tracks .update() calls so tests can assert what was written.
- */
-function makeSupabaseMock(initialRow: any | null) {
-  const updateCalls: any[] = [];
-
-  const select = (_cols: string) => ({
-    eq: (_c: string, _v: any) => ({
-      eq: (_c2: string, _v2: any) => ({
-        maybeSingle: async () => ({ data: initialRow, error: null }),
-      }),
-    }),
-  });
-
-  const update = (payload: any) => {
-    updateCalls.push(payload);
-    return {
-      eq: async (_c: string, _v: any) => ({ data: null, error: null }),
-    };
-  };
-
-  const from = (_table: string) => ({ select, update });
-
-  return {
-    client: { from } as any,
-    updateCalls,
-  };
-}
-
 vi.mock("@/integrations/supabase/client", () => {
   return {
-    supabase: { from: () => ({}) }, // overridden per-test below
+    supabase: { rpc: vi.fn() },
   };
 });
 
@@ -43,62 +13,36 @@ import {
 } from "./stamp-revert";
 
 describe("shouldRevertStampOnTransition", () => {
-  const base = {
-    customerPhone: "9999999999",
-    storeId: "store-1",
-  };
+  const base = { customerPhone: "9999999999", storeId: "store-1" };
 
   it("returns true on pending -> rejected", () => {
     expect(
-      shouldRevertStampOnTransition({
-        ...base,
-        prevStatus: "pending",
-        nextStatus: "rejected",
-      })
+      shouldRevertStampOnTransition({ ...base, prevStatus: "pending", nextStatus: "rejected" })
     ).toBe(true);
   });
 
   it("returns true on accepted -> rejected", () => {
     expect(
-      shouldRevertStampOnTransition({
-        ...base,
-        prevStatus: "accepted",
-        nextStatus: "rejected",
-      })
+      shouldRevertStampOnTransition({ ...base, prevStatus: "accepted", nextStatus: "rejected" })
     ).toBe(true);
   });
 
   it("returns false on rejected -> rejected (idempotency guard)", () => {
     expect(
-      shouldRevertStampOnTransition({
-        ...base,
-        prevStatus: "rejected",
-        nextStatus: "rejected",
-      })
+      shouldRevertStampOnTransition({ ...base, prevStatus: "rejected", nextStatus: "rejected" })
     ).toBe(false);
   });
 
   it("returns false when nextStatus is not rejected", () => {
     expect(
-      shouldRevertStampOnTransition({
-        ...base,
-        prevStatus: "pending",
-        nextStatus: "completed",
-      })
-    ).toBe(false);
-    expect(
-      shouldRevertStampOnTransition({
-        ...base,
-        prevStatus: "pending",
-        nextStatus: "accepted",
-      })
+      shouldRevertStampOnTransition({ ...base, prevStatus: "pending", nextStatus: "completed" })
     ).toBe(false);
   });
 
-  it("returns false when customerPhone is missing", () => {
+  it("returns false when customerPhone or storeId is missing", () => {
     expect(
       shouldRevertStampOnTransition({
-        storeId: "store-1",
+        storeId: "s",
         prevStatus: "pending",
         nextStatus: "rejected",
         customerPhone: null,
@@ -106,151 +50,147 @@ describe("shouldRevertStampOnTransition", () => {
     ).toBe(false);
     expect(
       shouldRevertStampOnTransition({
-        storeId: "store-1",
-        prevStatus: "pending",
-        nextStatus: "rejected",
-        customerPhone: "",
-      })
-    ).toBe(false);
-  });
-
-  it("returns false when storeId is missing", () => {
-    expect(
-      shouldRevertStampOnTransition({
-        customerPhone: "1",
-        prevStatus: "pending",
-        nextStatus: "rejected",
         storeId: null,
+        prevStatus: "pending",
+        nextStatus: "rejected",
+        customerPhone: "1",
       })
     ).toBe(false);
   });
 });
 
-describe("revertStampForRejectedOrder", () => {
+describe("revertStampForRejectedOrder (mocked RPC)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("decrements stamps and total_earned by 1 on a fresh rejection", async () => {
-    const m = makeSupabaseMock({ id: "row-1", stamps: 3, total_earned: 3 });
-    (supabaseClient as any).supabase = m.client;
+  it("returns 'reverted' with new counters on a fresh rejection", async () => {
+    (supabaseClient as any).supabase.rpc = vi.fn().mockResolvedValue({
+      data: {
+        status: "reverted",
+        previous_stamps: 3,
+        previous_total_earned: 3,
+        stamps: 2,
+        total_earned: 2,
+      },
+      error: null,
+    });
 
-    await revertStampForRejectedOrder({
+    const result = await revertStampForRejectedOrder({
       storeId: "store-1",
       customerPhone: "9999999999",
     });
 
-    expect(m.updateCalls).toHaveLength(1);
-    expect(m.updateCalls[0]).toEqual({ stamps: 2, total_earned: 2 });
+    expect((supabaseClient as any).supabase.rpc).toHaveBeenCalledWith(
+      "revert_customer_stamp",
+      { _store_id: "store-1", _customer_phone: "9999999999" }
+    );
+    expect(result.status).toBe("reverted");
+    expect(result.stamps).toBe(2);
+    expect(result.total_earned).toBe(2);
   });
 
-  it("floors stamps and total_earned at 0", async () => {
-    const m = makeSupabaseMock({ id: "row-1", stamps: 0, total_earned: 0 });
-    (supabaseClient as any).supabase = m.client;
+  it("returns 'no_row' when no stamp record exists", async () => {
+    (supabaseClient as any).supabase.rpc = vi.fn().mockResolvedValue({
+      data: { status: "no_row" },
+      error: null,
+    });
 
-    await revertStampForRejectedOrder({
+    const result = await revertStampForRejectedOrder({
       storeId: "store-1",
       customerPhone: "9999999999",
     });
 
-    // Nothing to revert -> no update issued.
-    expect(m.updateCalls).toHaveLength(0);
+    expect(result.status).toBe("no_row");
   });
 
-  it("still decrements total_earned when stamps are 0 (after redemption)", async () => {
-    const m = makeSupabaseMock({ id: "row-1", stamps: 0, total_earned: 10 });
-    (supabaseClient as any).supabase = m.client;
+  it("returns 'already_zero' when stamps and total_earned are 0", async () => {
+    (supabaseClient as any).supabase.rpc = vi.fn().mockResolvedValue({
+      data: { status: "already_zero", stamps: 0, total_earned: 0 },
+      error: null,
+    });
 
-    await revertStampForRejectedOrder({
+    const result = await revertStampForRejectedOrder({
       storeId: "store-1",
       customerPhone: "9999999999",
     });
 
-    expect(m.updateCalls).toHaveLength(1);
-    expect(m.updateCalls[0]).toEqual({ stamps: 0, total_earned: 9 });
+    expect(result.status).toBe("already_zero");
   });
 
-  it("no-ops when no stamp row exists for the customer", async () => {
-    const m = makeSupabaseMock(null);
-    (supabaseClient as any).supabase = m.client;
+  it("returns 'invalid_input' without calling RPC when args missing", async () => {
+    const rpc = vi.fn();
+    (supabaseClient as any).supabase.rpc = rpc;
 
-    await revertStampForRejectedOrder({
-      storeId: "store-1",
-      customerPhone: "9999999999",
-    });
-
-    expect(m.updateCalls).toHaveLength(0);
-  });
-
-  it("no-ops when storeId or customerPhone is missing", async () => {
-    const m = makeSupabaseMock({ id: "row-1", stamps: 5, total_earned: 5 });
-    (supabaseClient as any).supabase = m.client;
-
-    await revertStampForRejectedOrder({ storeId: "", customerPhone: "1" });
-    await revertStampForRejectedOrder({
-      storeId: "store-1",
+    const r1 = await revertStampForRejectedOrder({ storeId: "", customerPhone: "1" });
+    const r2 = await revertStampForRejectedOrder({
+      storeId: "s",
       customerPhone: null,
     });
 
-    expect(m.updateCalls).toHaveLength(0);
+    expect(r1.status).toBe("invalid_input");
+    expect(r2.status).toBe("invalid_input");
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("returns 'error' when RPC fails", async () => {
+    (supabaseClient as any).supabase.rpc = vi.fn().mockResolvedValue({
+      data: null,
+      error: { message: "boom" },
+    });
+
+    const result = await revertStampForRejectedOrder({
+      storeId: "store-1",
+      customerPhone: "9999999999",
+    });
+
+    expect(result.status).toBe("error");
   });
 });
 
 /**
- * Integration-style: simulate the exact guarded call site used by
- * BOTH OrderManagement.updateOrderStatus and CounterOrdersTab.handleRejectOrder.
- * If this assertion ever changes, both components must be updated together.
+ * Contract test: simulates the EXACT guarded code path used by both
+ * OrderManagement.updateOrderStatus and CounterOrdersTab.handleRejectOrder.
  */
 describe("reject-order call site contract", () => {
-  it("invokes the helper exactly once per real pending->rejected transition", async () => {
-    const m = makeSupabaseMock({ id: "row-1", stamps: 4, total_earned: 4 });
-    (supabaseClient as any).supabase = m.client;
+  beforeEach(() => vi.clearAllMocks());
 
-    const order = {
-      status: "pending",
-      customer_phone: "9999999999",
-    };
+  it("invokes RPC exactly once per real pending->rejected transition", async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: { status: "reverted", stamps: 3, total_earned: 3 },
+      error: null,
+    });
+    (supabaseClient as any).supabase.rpc = rpc;
+
+    const order = { status: "pending", customer_phone: "9999999999" };
     const storeId = "store-1";
 
-    // Simulate first reject click
-    if (
-      shouldRevertStampOnTransition({
-        prevStatus: order.status,
-        nextStatus: "rejected",
-        customerPhone: order.customer_phone,
-        storeId,
-      })
-    ) {
-      await revertStampForRejectedOrder({
-        storeId,
-        customerPhone: order.customer_phone!,
-      });
-    }
-    order.status = "rejected"; // local state updated by the component
+    const guardedRevert = async () => {
+      if (
+        shouldRevertStampOnTransition({
+          prevStatus: order.status,
+          nextStatus: "rejected",
+          customerPhone: order.customer_phone,
+          storeId,
+        })
+      ) {
+        await revertStampForRejectedOrder({
+          storeId,
+          customerPhone: order.customer_phone!,
+        });
+      }
+    };
 
-    // Simulate the user (or a stale UI) clicking reject AGAIN
-    if (
-      shouldRevertStampOnTransition({
-        prevStatus: order.status,
-        nextStatus: "rejected",
-        customerPhone: order.customer_phone,
-        storeId,
-      })
-    ) {
-      await revertStampForRejectedOrder({
-        storeId,
-        customerPhone: order.customer_phone!,
-      });
-    }
+    await guardedRevert();
+    order.status = "rejected"; // component updates local state
+    await guardedRevert(); // second click — should be a no-op
 
-    // Only the first click should have written to the DB.
-    expect(m.updateCalls).toHaveLength(1);
-    expect(m.updateCalls[0]).toEqual({ stamps: 3, total_earned: 3 });
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 
-  it("does not invoke helper when order has no customer_phone (walk-in)", async () => {
-    const m = makeSupabaseMock({ id: "row-1", stamps: 4, total_earned: 4 });
-    (supabaseClient as any).supabase = m.client;
+  it("does not call RPC for walk-in orders (no customer_phone)", async () => {
+    const rpc = vi.fn();
+    (supabaseClient as any).supabase.rpc = rpc;
 
     const order = { status: "pending", customer_phone: null as string | null };
     const storeId = "store-1";
@@ -269,6 +209,6 @@ describe("reject-order call site contract", () => {
       });
     }
 
-    expect(m.updateCalls).toHaveLength(0);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

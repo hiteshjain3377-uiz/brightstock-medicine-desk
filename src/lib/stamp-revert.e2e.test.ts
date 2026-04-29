@@ -9,7 +9,7 @@
  * Each test creates an isolated synthetic customer phone scoped to the test
  * run and cleans up after itself.
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 
 const SUPABASE_URL = "https://lbewsqjhemkaifdfwebu.supabase.co";
@@ -20,12 +20,20 @@ const SUPABASE_ANON_KEY =
 // access so we can write+read with the anon key.
 const TEST_STORE_ID = "aefe2ddd-9861-40bb-85fa-e1a2dcebe677";
 
+// Mock the project's supabase client to point at a real client. The factory
+// must build the client inline because vi.mock is hoisted above imports.
+vi.mock("@/integrations/supabase/client", () => {
+  const { createClient } = require("@supabase/supabase-js");
+  return {
+    supabase: createClient(
+      "https://lbewsqjhemkaifdfwebu.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiZXdzcWpoZW1rYWlmZGZ3ZWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTM4NjUsImV4cCI6MjA5MDg4OTg2NX0.sHL9FLRgpF6wIvkO30oKsKFgwTwlN1FVtePmz4YsP60"
+    ),
+  };
+});
+
 const realSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Mock the project's supabase client module to point at the real client so
-// the helper we import below uses the same connection.
-import { vi } from "vitest";
-vi.mock("@/integrations/supabase/client", () => ({ supabase: realSupabase }));
 
 import {
   revertStampForRejectedOrder,

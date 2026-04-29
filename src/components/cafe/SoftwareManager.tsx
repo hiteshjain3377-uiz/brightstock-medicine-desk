@@ -12,7 +12,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type } from "lucide-react";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, Copy, KeyRound, Plug } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import HeroBannerCarousel from "@/components/cafe/HeroBannerCarousel";
@@ -26,6 +26,8 @@ interface PlatformSoftware {
   is_active: boolean;
   display_order: number;
   logo_url: string | null;
+  addon_supabase_url: string | null;
+  data_permissions: string[];
 }
 
 interface StoreSoftware {

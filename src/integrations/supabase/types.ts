@@ -1297,7 +1297,10 @@ export type Database = {
       }
       platform_softwares: {
         Row: {
+          addon_supabase_anon_key: string | null
+          addon_supabase_url: string | null
           created_at: string
+          data_permissions: string[]
           default_url: string | null
           description: string | null
           display_order: number
@@ -1307,9 +1310,14 @@ export type Database = {
           logo_url: string | null
           name: string
           updated_at: string
+          webhook_enabled: boolean
+          webhook_endpoint: string | null
         }
         Insert: {
+          addon_supabase_anon_key?: string | null
+          addon_supabase_url?: string | null
           created_at?: string
+          data_permissions?: string[]
           default_url?: string | null
           description?: string | null
           display_order?: number
@@ -1319,9 +1327,14 @@ export type Database = {
           logo_url?: string | null
           name: string
           updated_at?: string
+          webhook_enabled?: boolean
+          webhook_endpoint?: string | null
         }
         Update: {
+          addon_supabase_anon_key?: string | null
+          addon_supabase_url?: string | null
           created_at?: string
+          data_permissions?: string[]
           default_url?: string | null
           description?: string | null
           display_order?: number
@@ -1331,6 +1344,8 @@ export type Database = {
           logo_url?: string | null
           name?: string
           updated_at?: string
+          webhook_enabled?: boolean
+          webhook_endpoint?: string | null
         }
         Relationships: []
       }
@@ -1526,6 +1541,51 @@ export type Database = {
           reward_type?: string
           reward_value?: number
           stamps_required?: number
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      store_addon_connections: {
+        Row: {
+          api_key_hash: string
+          api_key_prefix: string
+          connected_at: string
+          created_at: string
+          data_permissions: string[]
+          id: string
+          last_used_at: string | null
+          revoked_at: string | null
+          software_id: string
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          api_key_hash: string
+          api_key_prefix: string
+          connected_at?: string
+          created_at?: string
+          data_permissions?: string[]
+          id?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          software_id: string
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          api_key_hash?: string
+          api_key_prefix?: string
+          connected_at?: string
+          created_at?: string
+          data_permissions?: string[]
+          id?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          software_id?: string
+          status?: string
           store_id?: string
           updated_at?: string
         }
@@ -2274,6 +2334,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      webhook_logs: {
+        Row: {
+          attempt: number
+          connection_id: string | null
+          created_at: string
+          delivered_at: string | null
+          endpoint: string
+          error: string | null
+          event: string
+          id: string
+          request_payload: Json | null
+          response_body: string | null
+          response_status: number | null
+          software_id: string | null
+          store_id: string | null
+        }
+        Insert: {
+          attempt?: number
+          connection_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          endpoint: string
+          error?: string | null
+          event: string
+          id?: string
+          request_payload?: Json | null
+          response_body?: string | null
+          response_status?: number | null
+          software_id?: string | null
+          store_id?: string | null
+        }
+        Update: {
+          attempt?: number
+          connection_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          endpoint?: string
+          error?: string | null
+          event?: string
+          id?: string
+          request_payload?: Json | null
+          response_body?: string | null
+          response_status?: number | null
+          software_id?: string | null
+          store_id?: string | null
+        }
+        Relationships: []
       }
     }
     Views: {

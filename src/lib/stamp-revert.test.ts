@@ -83,7 +83,7 @@ describe("revertStampForRejectedOrder (mocked RPC)", () => {
 
     expect((supabaseClient as any).supabase.rpc).toHaveBeenCalledWith(
       "revert_customer_stamp",
-      { _store_id: "store-1", _customer_phone: "9999999999" }
+      { _store_id: "store-1", _customer_phone: "9999999999", _order_id: null }
     );
     expect(result.status).toBe("reverted");
     expect(result.stamps).toBe(2);

@@ -446,6 +446,39 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* API Key Reveal Dialog (one-time) */}
+      <Dialog open={!!apiKeyDialog} onOpenChange={(v) => { if (!v) setApiKeyDialog(null); }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="w-5 h-5 text-primary" /> API Key Generated
+            </DialogTitle>
+            <DialogDescription>
+              Copy this key now — it will not be shown again. Paste it into <span className="font-semibold">{apiKeyDialog?.name}</span> to complete the connection.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="rounded-lg border bg-muted p-3 font-mono text-xs break-all">
+              {apiKeyDialog?.key}
+            </div>
+            <Button
+              className="w-full gap-2"
+              onClick={() => {
+                if (apiKeyDialog?.key) {
+                  navigator.clipboard.writeText(apiKeyDialog.key);
+                  toast({ title: "Copied to clipboard" });
+                }
+              }}
+            >
+              <Copy className="w-4 h-4" /> Copy API Key
+            </Button>
+            <p className="text-[11px] text-muted-foreground">
+              Treat this like a password. If lost, disable + re-enable this software to generate a new key.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -25,11 +25,12 @@ interface WebhookLog {
   id: string;
   store_id: string;
   software_id: string;
-  event_type: string;
-  status: string;
-  http_status: number | null;
-  attempts: number;
-  error_message: string | null;
+  event: string;
+  endpoint: string;
+  response_status: number | null;
+  attempt: number;
+  error: string | null;
+  delivered_at: string | null;
   created_at: string;
 }
 

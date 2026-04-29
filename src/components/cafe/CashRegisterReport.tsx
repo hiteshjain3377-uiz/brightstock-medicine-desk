@@ -343,6 +343,20 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     
     toast({ title: `Payment marked as ${paymentMethod.toUpperCase()}` });
     setProcessingPayment(null);
+
+    // Fire add-on webhook (non-blocking)
+    if (storeId && paidOrder) {
+      void fireAddonEvent(storeId, "order.completed", {
+        order_id: orderId,
+        order_number: paidOrder.order_number,
+        total_amount: paidOrder.total_amount,
+        payment_method: paymentMethod,
+        customer_name: paidOrder.customer_name,
+        customer_phone: paidOrder.customer_phone,
+        completed_at: new Date().toISOString(),
+      });
+    }
+
     fetchReport();
     fetchPendingOrders();
   };

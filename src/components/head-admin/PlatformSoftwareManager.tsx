@@ -410,6 +410,60 @@ const PlatformSoftwareManager = () => {
                 </div>
               </div>
             )}
+
+            {/* Integration / Add-on Connection */}
+            <div className="space-y-3 rounded-lg border border-dashed p-3">
+              <div className="flex items-center gap-2">
+                <Plug className="w-4 h-4 text-primary" />
+                <Label className="text-sm font-semibold">Add-on Integration (optional)</Label>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Configure these only for connected add-on softwares with their own backend. Leave blank for simple redirect-only softwares.
+              </p>
+              <div className="space-y-2">
+                <Label className="text-xs">Add-on Supabase URL</Label>
+                <Input
+                  value={formAddonUrl}
+                  onChange={(e) => setFormAddonUrl(e.target.value)}
+                  placeholder="https://xxxx.supabase.co"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Add-on Supabase Anon Key</Label>
+                <Textarea
+                  value={formAddonAnonKey}
+                  onChange={(e) => setFormAddonAnonKey(e.target.value)}
+                  placeholder="eyJhbGciOi..."
+                  className="font-mono text-xs min-h-[60px]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Webhook Endpoint (on add-on side)</Label>
+                <Input
+                  value={formWebhook}
+                  onChange={(e) => setFormWebhook(e.target.value)}
+                  placeholder="https://addon.example.com/webhooks/menufy"
+                />
+                <div className="flex items-center gap-2">
+                  <Switch checked={formWebhookEnabled} onCheckedChange={setFormWebhookEnabled} />
+                  <span className="text-xs text-muted-foreground">Enable webhooks for this software</span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Data Permissions (what add-on can read)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {DATA_PERMISSION_OPTIONS.map((opt) => (
+                    <label key={opt.key} className="flex items-center gap-2 text-xs cursor-pointer">
+                      <Checkbox
+                        checked={formPermissions.includes(opt.key)}
+                        onCheckedChange={() => togglePermission(opt.key)}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>

@@ -120,7 +120,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   };
 
   const handleRejectOrder = async (order: Order) => {
-    const wasAlreadyRejected = order.status === "rejected";
+    const prevStatus = order.status;
 
     const { error } = await supabase
       .from("orders")
@@ -133,11 +133,19 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     }
 
     // Revoke the loyalty stamp awarded when the customer placed the order.
-    if (!wasAlreadyRejected && order.customer_phone) {
-      const { revertStampForRejectedOrder } = await import("@/lib/stamp-revert");
+    const { revertStampForRejectedOrder, shouldRevertStampOnTransition } =
+      await import("@/lib/stamp-revert");
+    if (
+      shouldRevertStampOnTransition({
+        prevStatus,
+        nextStatus: "rejected",
+        customerPhone: order.customer_phone,
+        storeId,
+      })
+    ) {
       await revertStampForRejectedOrder({
         storeId,
-        customerPhone: order.customer_phone,
+        customerPhone: order.customer_phone!,
       });
     }
 

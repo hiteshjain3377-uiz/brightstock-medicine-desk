@@ -28,7 +28,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
-import { revertStampForRejectedOrder } from "@/lib/stamp-revert";
+import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 
 interface Order {
@@ -253,14 +253,16 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     // If this is a fresh rejection (not already rejected), pull back the
     // loyalty stamp that was awarded to the customer when they placed it.
     if (
-      newStatus === "rejected" &&
-      prevStatus !== "rejected" &&
-      order?.customer_phone &&
-      storeId
+      shouldRevertStampOnTransition({
+        prevStatus,
+        nextStatus: newStatus,
+        customerPhone: order?.customer_phone,
+        storeId,
+      })
     ) {
       await revertStampForRejectedOrder({
         storeId,
-        customerPhone: order.customer_phone,
+        customerPhone: order!.customer_phone!,
       });
     }
 

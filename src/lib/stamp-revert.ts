@@ -4,6 +4,7 @@ export type RevertStampStatus =
   | "reverted"
   | "no_row"
   | "already_zero"
+  | "already_reverted_for_order"
   | "invalid_input"
   | "error";
 
@@ -28,8 +29,9 @@ export interface RevertStampResult {
 export async function revertStampForRejectedOrder(opts: {
   storeId: string;
   customerPhone: string | null | undefined;
+  orderId?: string | null;
 }): Promise<RevertStampResult> {
-  const { storeId, customerPhone } = opts;
+  const { storeId, customerPhone, orderId } = opts;
   if (!storeId || !customerPhone) {
     return { status: "invalid_input" };
   }
@@ -40,6 +42,7 @@ export async function revertStampForRejectedOrder(opts: {
       {
         _store_id: storeId,
         _customer_phone: customerPhone,
+        _order_id: orderId ?? null,
       }
     );
 

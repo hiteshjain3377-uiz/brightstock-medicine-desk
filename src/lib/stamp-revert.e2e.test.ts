@@ -292,3 +292,144 @@ describe("E2E: stamp revert via CounterOrdersTab reject path", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Concurrency: parallel rejects of the SAME order must only decrement once.
+// ---------------------------------------------------------------------------
+
+describe("E2E: concurrent rejection of the same order", () => {
+  const concurrentPhones: string[] = [];
+
+  afterAll(async () => {
+    await realSupabase
+      .from("customer_stamps")
+      .delete()
+      .eq("store_id", TEST_STORE_ID)
+      .like("customer_phone", "e2e-cc-%");
+    // Best-effort cleanup of dedup log entries
+    if (concurrentPhones.length) {
+      await realSupabase
+        .from("stamp_revert_log")
+        .delete()
+        .in("customer_phone", concurrentPhones);
+    }
+  });
+
+  it("two parallel rejects of the same order decrement stamps exactly once", async () => {
+    const phone = uniquePhone("cc");
+    concurrentPhones.push(phone);
+    const orderId = crypto.randomUUID();
+
+    await seedStamps(phone, 5, 5);
+    try {
+      // Both calls fire simultaneously with the SAME orderId, both seeing
+      // prevStatus='pending' (the realistic race when the reject button is
+      // double-clicked or two tabs reject the same order at once).
+      const [r1, r2] = await Promise.all([
+        revertStampForRejectedOrder({
+          storeId: TEST_STORE_ID,
+          customerPhone: phone,
+          orderId,
+        }),
+        revertStampForRejectedOrder({
+          storeId: TEST_STORE_ID,
+          customerPhone: phone,
+          orderId,
+        }),
+      ]);
+
+      // Exactly one wins the dedup insert; the other is short-circuited.
+      const statuses = [r1.status, r2.status].sort();
+      expect(statuses).toEqual(
+        ["already_reverted_for_order", "reverted"].sort()
+      );
+
+      // DB shows a single decrement.
+      expect(await readStamps(phone)).toEqual({ stamps: 4, total_earned: 4 });
+
+      // Exactly one log row exists for this order.
+      const { data: logRows, error: logErr } = await realSupabase
+        .from("stamp_revert_log")
+        .select("order_id")
+        .eq("order_id", orderId);
+      expect(logErr).toBeNull();
+      expect(logRows?.length).toBe(1);
+    } finally {
+      await realSupabase
+        .from("stamp_revert_log")
+        .delete()
+        .eq("order_id", orderId);
+      await cleanup(phone);
+    }
+  });
+
+  it("five parallel rejects of the same order still decrement only once", async () => {
+    const phone = uniquePhone("cc");
+    concurrentPhones.push(phone);
+    const orderId = crypto.randomUUID();
+
+    await seedStamps(phone, 10, 10);
+    try {
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          revertStampForRejectedOrder({
+            storeId: TEST_STORE_ID,
+            customerPhone: phone,
+            orderId,
+          })
+        )
+      );
+
+      const reverted = results.filter((r) => r.status === "reverted").length;
+      const skipped = results.filter(
+        (r) => r.status === "already_reverted_for_order"
+      ).length;
+
+      expect(reverted).toBe(1);
+      expect(skipped).toBe(4);
+
+      expect(await readStamps(phone)).toEqual({ stamps: 9, total_earned: 9 });
+    } finally {
+      await realSupabase
+        .from("stamp_revert_log")
+        .delete()
+        .eq("order_id", orderId);
+      await cleanup(phone);
+    }
+  });
+
+  it("parallel rejects for DIFFERENT orders (same customer) each decrement once", async () => {
+    const phone = uniquePhone("cc");
+    concurrentPhones.push(phone);
+    const orderA = crypto.randomUUID();
+    const orderB = crypto.randomUUID();
+
+    await seedStamps(phone, 5, 5);
+    try {
+      const [a, b] = await Promise.all([
+        revertStampForRejectedOrder({
+          storeId: TEST_STORE_ID,
+          customerPhone: phone,
+          orderId: orderA,
+        }),
+        revertStampForRejectedOrder({
+          storeId: TEST_STORE_ID,
+          customerPhone: phone,
+          orderId: orderB,
+        }),
+      ]);
+
+      expect(a.status).toBe("reverted");
+      expect(b.status).toBe("reverted");
+
+      // Two distinct orders → two decrements.
+      expect(await readStamps(phone)).toEqual({ stamps: 3, total_earned: 3 });
+    } finally {
+      await realSupabase
+        .from("stamp_revert_log")
+        .delete()
+        .in("order_id", [orderA, orderB]);
+      await cleanup(phone);
+    }
+  });
+});

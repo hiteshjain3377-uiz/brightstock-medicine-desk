@@ -1504,6 +1504,30 @@ export type Database = {
         }
         Relationships: []
       }
+      stamp_revert_log: {
+        Row: {
+          customer_phone: string
+          id: string
+          order_id: string
+          reverted_at: string
+          store_id: string
+        }
+        Insert: {
+          customer_phone: string
+          id?: string
+          order_id: string
+          reverted_at?: string
+          store_id: string
+        }
+        Update: {
+          customer_phone?: string
+          id?: string
+          order_id?: string
+          reverted_at?: string
+          store_id?: string
+        }
+        Relationships: []
+      }
       stamp_settings: {
         Row: {
           created_at: string
@@ -2417,10 +2441,19 @@ export type Database = {
           read_ct: number
         }[]
       }
-      revert_customer_stamp: {
-        Args: { _customer_phone: string; _store_id: string }
-        Returns: Json
-      }
+      revert_customer_stamp:
+        | {
+            Args: { _customer_phone: string; _store_id: string }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _customer_phone: string
+              _order_id?: string
+              _store_id: string
+            }
+            Returns: Json
+          }
     }
     Enums: {
       [_ in never]: never

@@ -263,6 +263,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       await revertStampForRejectedOrder({
         storeId,
         customerPhone: order!.customer_phone!,
+        orderId,
       });
     }
 

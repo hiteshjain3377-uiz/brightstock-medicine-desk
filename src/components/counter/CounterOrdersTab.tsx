@@ -146,6 +146,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       await revertStampForRejectedOrder({
         storeId,
         customerPhone: order.customer_phone!,
+        orderId: order.id,
       });
     }
 

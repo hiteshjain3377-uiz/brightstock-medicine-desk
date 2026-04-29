@@ -20,20 +20,16 @@ const SUPABASE_ANON_KEY =
 // access so we can write+read with the anon key.
 const TEST_STORE_ID = "aefe2ddd-9861-40bb-85fa-e1a2dcebe677";
 
-// vi.hoisted lets us share a real client between the mock factory (which is
-// hoisted above imports) and the test body.
-const { realSupabase } = vi.hoisted(() => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
-  const { createClient: cc } = (require as any)("@supabase/supabase-js");
+// Mock the project's supabase client by re-importing supabase-js inside the
+// (hoisted) factory and constructing a real client there.
+vi.mock("@/integrations/supabase/client", async () => {
+  const { createClient: cc } = await import("@supabase/supabase-js");
   return {
-    realSupabase: cc(
-      "https://lbewsqjhemkaifdfwebu.supabase.co",
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiZXdzcWpoZW1rYWlmZGZ3ZWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTM4NjUsImV4cCI6MjA5MDg4OTg2NX0.sHL9FLRgpF6wIvkO30oKsKFgwTwlN1FVtePmz4YsP60"
-    ),
+    supabase: cc(SUPABASE_URL, SUPABASE_ANON_KEY),
   };
 });
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: realSupabase }));
+const realSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 
 import {

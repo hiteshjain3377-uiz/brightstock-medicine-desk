@@ -25,7 +25,10 @@ const TEST_STORE_ID = "aefe2ddd-9861-40bb-85fa-e1a2dcebe677";
 vi.mock("@/integrations/supabase/client", async () => {
   const { createClient: cc } = await import("@supabase/supabase-js");
   return {
-    supabase: cc(SUPABASE_URL, SUPABASE_ANON_KEY),
+    supabase: cc(
+      "https://lbewsqjhemkaifdfwebu.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiZXdzcWpoZW1rYWlmZGZ3ZWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTM4NjUsImV4cCI6MjA5MDg4OTg2NX0.sHL9FLRgpF6wIvkO30oKsKFgwTwlN1FVtePmz4YsP60"
+    ),
   };
 });
 

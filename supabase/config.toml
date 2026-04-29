@@ -17,3 +17,11 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.razorpay-verify-payment]
     verify_jwt = false
+  [functions.addon-connect]
+    verify_jwt = false
+  [functions.addon-revoke]
+    verify_jwt = false
+  [functions.menufy-api]
+    verify_jwt = false
+  [functions.menufy-webhook-dispatch]
+    verify_jwt = false

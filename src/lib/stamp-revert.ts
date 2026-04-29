@@ -52,3 +52,22 @@ export async function revertStampForRejectedOrder(opts: {
     console.error("Failed to revert stamp for rejected order:", e);
   }
 }
+
+/**
+ * Pure predicate: should we revoke a stamp for this order status transition?
+ * Used by both OrderManagement and CounterOrdersTab to ensure stamps are only
+ * pulled back when an order moves from a non-rejected state INTO rejected.
+ */
+export function shouldRevertStampOnTransition(opts: {
+  prevStatus: string | null | undefined;
+  nextStatus: string;
+  customerPhone: string | null | undefined;
+  storeId: string | null | undefined;
+}): boolean {
+  return (
+    opts.nextStatus === "rejected" &&
+    opts.prevStatus !== "rejected" &&
+    !!opts.customerPhone &&
+    !!opts.storeId
+  );
+}

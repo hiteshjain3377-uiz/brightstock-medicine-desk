@@ -505,7 +505,12 @@ const HeadAdminDashboard = () => {
           {activeTab === "directory" && <StoreDirectory />}
           {activeTab === "tickets" && <TicketManagement />}
           {activeTab === "queries" && <ContactQueriesPanel />}
-          {activeTab === "softwares" && <PlatformSoftwareManager />}
+          {activeTab === "softwares" && (
+            <div className="space-y-8">
+              <PlatformSoftwareManager />
+              <ConnectionMonitoring />
+            </div>
+          )}
           {activeTab === "banners" && <HeroBannerManager />}
           {activeTab === "settings" && <HeadAdminSettings />}
         </div>

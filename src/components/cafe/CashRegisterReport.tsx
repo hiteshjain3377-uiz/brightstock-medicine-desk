@@ -18,6 +18,7 @@ import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-da
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { fireAddonEvent } from "@/lib/addon-webhooks";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -342,6 +343,20 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     
     toast({ title: `Payment marked as ${paymentMethod.toUpperCase()}` });
     setProcessingPayment(null);
+
+    // Fire add-on webhook (non-blocking)
+    if (storeId && paidOrder) {
+      void fireAddonEvent(storeId, "order.completed", {
+        order_id: orderId,
+        order_number: paidOrder.order_number,
+        total_amount: paidOrder.total_amount,
+        payment_method: paymentMethod,
+        customer_name: paidOrder.customer_name,
+        customer_phone: paidOrder.customer_phone,
+        completed_at: new Date().toISOString(),
+      });
+    }
+
     fetchReport();
     fetchPendingOrders();
   };
@@ -564,6 +579,22 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
 
     toast({ title: `${currentCounter.counter_name} report saved!` });
+
+    if (storeId) {
+      void fireAddonEvent(storeId, "cash_register.closed", {
+        date: selectedDate,
+        counter_name: currentCounter.counter_name,
+        cashier_name: currentCounter.cashier_name || null,
+        opening_balance: currentCounter.opening_balance,
+        cash_sales: cs.cashSales,
+        upi_sales: cs.upiSales,
+        card_sales: cs.cardSales,
+        actual_cash: actualCashNum,
+        difference: diff,
+        closed_at: new Date().toISOString(),
+      });
+    }
+
     fetchExistingCounters();
   };
 

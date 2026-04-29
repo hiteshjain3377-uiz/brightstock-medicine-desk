@@ -25,11 +25,12 @@ interface WebhookLog {
   id: string;
   store_id: string;
   software_id: string;
-  event_type: string;
-  status: string;
-  http_status: number | null;
-  attempts: number;
-  error_message: string | null;
+  event: string;
+  endpoint: string;
+  response_status: number | null;
+  attempt: number;
+  error: string | null;
+  delivered_at: string | null;
   created_at: string;
 }
 
@@ -124,28 +125,31 @@ const ConnectionMonitoring = () => {
         <TabsContent value="logs" className="space-y-2">
           {logs.length === 0 ? (
             <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">No webhook deliveries yet.</CardContent></Card>
-          ) : logs.map((l) => (
-            <Card key={l.id}>
-              <CardContent className="py-3 flex items-center justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium flex items-center gap-2">
-                    <Activity className="w-3.5 h-3.5" /> {l.event_type}
-                    <span className="text-xs text-muted-foreground font-normal">
-                      → {softwareMap[l.software_id] || "?"} / {storeMap[l.store_id] || "?"}
-                    </span>
+          ) : logs.map((l) => {
+            const status = l.delivered_at ? "delivered" : (l.attempt >= 3 ? "failed" : "pending");
+            return (
+              <Card key={l.id}>
+                <CardContent className="py-3 flex items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium flex items-center gap-2">
+                      <Activity className="w-3.5 h-3.5" /> {l.event}
+                      <span className="text-xs text-muted-foreground font-normal">
+                        → {softwareMap[l.software_id] || "?"} / {storeMap[l.store_id] || "?"}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                      {format(new Date(l.created_at), "PPp")} • attempt {l.attempt}
+                      {l.response_status ? ` • HTTP ${l.response_status}` : ""}
+                    </div>
+                    {l.error && (
+                      <div className="text-[11px] text-destructive mt-1 truncate">{l.error}</div>
+                    )}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">
-                    {format(new Date(l.created_at), "PPp")} • {l.attempts} attempt(s)
-                    {l.http_status ? ` • HTTP ${l.http_status}` : ""}
-                  </div>
-                  {l.error_message && (
-                    <div className="text-[11px] text-destructive mt-1 truncate">{l.error_message}</div>
-                  )}
-                </div>
-                <Badge variant={statusColor(l.status) as any}>{l.status}</Badge>
-              </CardContent>
-            </Card>
-          ))}
+                  <Badge variant={statusColor(status) as any}>{status}</Badge>
+                </CardContent>
+              </Card>
+            );
+          })}
         </TabsContent>
       </Tabs>
     </div>

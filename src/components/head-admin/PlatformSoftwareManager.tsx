@@ -8,9 +8,21 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon, Plug } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+
+const DATA_PERMISSION_OPTIONS = [
+  { key: "sales", label: "Sales" },
+  { key: "orders", label: "Orders" },
+  { key: "expenses", label: "Expenses" },
+  { key: "staff", label: "Staff" },
+  { key: "cash_register", label: "Cash Register" },
+  { key: "inventory", label: "Inventory" },
+  { key: "customers", label: "Customers" },
+];
 
 interface PlatformSoftware {
   id: string;
@@ -21,6 +33,11 @@ interface PlatformSoftware {
   is_active: boolean;
   display_order: number;
   logo_url: string | null;
+  addon_supabase_url: string | null;
+  addon_supabase_anon_key: string | null;
+  webhook_endpoint: string | null;
+  webhook_enabled: boolean;
+  data_permissions: string[];
 }
 
 const ICON_OPTIONS = [
@@ -46,6 +63,11 @@ const PlatformSoftwareManager = () => {
   const [formLogoUrl, setFormLogoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [useCustomLogo, setUseCustomLogo] = useState(false);
+  const [formAddonUrl, setFormAddonUrl] = useState("");
+  const [formAddonAnonKey, setFormAddonAnonKey] = useState("");
+  const [formWebhook, setFormWebhook] = useState("");
+  const [formWebhookEnabled, setFormWebhookEnabled] = useState(false);
+  const [formPermissions, setFormPermissions] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { fetchSoftwares(); }, []);
@@ -59,6 +81,14 @@ const PlatformSoftwareManager = () => {
     setLoading(false);
   };
 
+  const resetIntegrationFields = () => {
+    setFormAddonUrl("");
+    setFormAddonAnonKey("");
+    setFormWebhook("");
+    setFormWebhookEnabled(false);
+    setFormPermissions([]);
+  };
+
   const openAdd = () => {
     setEditing(null);
     setFormName("");
@@ -67,6 +97,7 @@ const PlatformSoftwareManager = () => {
     setFormUrl("");
     setFormLogoUrl(null);
     setUseCustomLogo(false);
+    resetIntegrationFields();
     setDialogOpen(true);
   };
 
@@ -78,7 +109,16 @@ const PlatformSoftwareManager = () => {
     setFormUrl(sw.default_url || "");
     setFormLogoUrl(sw.logo_url || null);
     setUseCustomLogo(!!sw.logo_url);
+    setFormAddonUrl(sw.addon_supabase_url || "");
+    setFormAddonAnonKey(sw.addon_supabase_anon_key || "");
+    setFormWebhook(sw.webhook_endpoint || "");
+    setFormWebhookEnabled(!!sw.webhook_enabled);
+    setFormPermissions(Array.isArray(sw.data_permissions) ? sw.data_permissions : []);
     setDialogOpen(true);
+  };
+
+  const togglePermission = (key: string) => {
+    setFormPermissions((prev) => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
   };
 
   const handleUploadLogo = async (file: File) => {
@@ -129,6 +169,11 @@ const PlatformSoftwareManager = () => {
       icon_name: formIcon,
       default_url: formUrl.trim() || null,
       logo_url: useCustomLogo ? formLogoUrl : null,
+      addon_supabase_url: formAddonUrl.trim() || null,
+      addon_supabase_anon_key: formAddonAnonKey.trim() || null,
+      webhook_endpoint: formWebhook.trim() || null,
+      webhook_enabled: formWebhookEnabled,
+      data_permissions: formPermissions,
     };
 
     if (editing) {
@@ -365,6 +410,60 @@ const PlatformSoftwareManager = () => {
                 </div>
               </div>
             )}
+
+            {/* Integration / Add-on Connection */}
+            <div className="space-y-3 rounded-lg border border-dashed p-3">
+              <div className="flex items-center gap-2">
+                <Plug className="w-4 h-4 text-primary" />
+                <Label className="text-sm font-semibold">Add-on Integration (optional)</Label>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Configure these only for connected add-on softwares with their own backend. Leave blank for simple redirect-only softwares.
+              </p>
+              <div className="space-y-2">
+                <Label className="text-xs">Add-on Supabase URL</Label>
+                <Input
+                  value={formAddonUrl}
+                  onChange={(e) => setFormAddonUrl(e.target.value)}
+                  placeholder="https://xxxx.supabase.co"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Add-on Supabase Anon Key</Label>
+                <Textarea
+                  value={formAddonAnonKey}
+                  onChange={(e) => setFormAddonAnonKey(e.target.value)}
+                  placeholder="eyJhbGciOi..."
+                  className="font-mono text-xs min-h-[60px]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Webhook Endpoint (on add-on side)</Label>
+                <Input
+                  value={formWebhook}
+                  onChange={(e) => setFormWebhook(e.target.value)}
+                  placeholder="https://addon.example.com/webhooks/menufy"
+                />
+                <div className="flex items-center gap-2">
+                  <Switch checked={formWebhookEnabled} onCheckedChange={setFormWebhookEnabled} />
+                  <span className="text-xs text-muted-foreground">Enable webhooks for this software</span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs">Data Permissions (what add-on can read)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {DATA_PERMISSION_OPTIONS.map((opt) => (
+                    <label key={opt.key} className="flex items-center gap-2 text-xs cursor-pointer">
+                      <Checkbox
+                        checked={formPermissions.includes(opt.key)}
+                        onCheckedChange={() => togglePermission(opt.key)}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>

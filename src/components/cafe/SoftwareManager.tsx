@@ -74,13 +74,57 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const getPlatformSoftware = (platformId: string) =>
     platformSoftwares.find((ps) => ps.id === platformId);
 
+  const tryConnectAddon = async (platformId: string): Promise<boolean> => {
+    const ps = getPlatformSoftware(platformId);
+    if (!ps?.addon_supabase_url) return true; // simple redirect software, nothing to do
+    setConnecting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("addon-connect", {
+        body: { store_id: storeId, software_id: platformId },
+      });
+      if (error) throw error;
+      if (data?.api_key) {
+        setApiKeyDialog({ name: ps.name, key: data.api_key });
+      }
+      toast({ title: "Connected", description: `${ps.name} is now connected.` });
+      return true;
+    } catch (e: any) {
+      toast({ title: "Connection failed", description: e.message || "Could not connect add-on.", variant: "destructive" });
+      return false;
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const tryRevokeAddon = async (platformId: string) => {
+    const ps = getPlatformSoftware(platformId);
+    if (!ps?.addon_supabase_url) return;
+    try {
+      await supabase.functions.invoke("addon-revoke", {
+        body: { store_id: storeId, software_id: platformId },
+      });
+    } catch (e) {
+      // non-fatal
+      console.warn("revoke failed", e);
+    }
+  };
+
   const toggleSoftware = async (ssId: string, currentActive: boolean) => {
+    const ss = storeSoftwares.find(s => s.id === ssId);
+    if (!ss) return;
+    const turningOn = !currentActive;
+    if (turningOn) {
+      const ok = await tryConnectAddon(ss.platform_software_id);
+      if (!ok) return;
+    } else {
+      await tryRevokeAddon(ss.platform_software_id);
+    }
     const { error } = await supabase
       .from("store_softwares")
-      .update({ is_active: !currentActive } as any)
+      .update({ is_active: turningOn } as any)
       .eq("id", ssId);
     if (!error) {
-      toast({ title: currentActive ? "Software disabled" : "Software enabled" });
+      toast({ title: turningOn ? "Software enabled" : "Software disabled" });
       fetchData();
     }
   };
@@ -90,6 +134,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       .from("store_softwares")
       .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
     if (!error) {
+      await tryConnectAddon(platformId);
       toast({ title: "Software added" });
       fetchData();
     }
@@ -97,6 +142,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
+    const ss = storeSoftwares.find(s => s.id === deleteTarget.id);
+    if (ss) await tryRevokeAddon(ss.platform_software_id);
     const { error } = await supabase
       .from("store_softwares")
       .delete()

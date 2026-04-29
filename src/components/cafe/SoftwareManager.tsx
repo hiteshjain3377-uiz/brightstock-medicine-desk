@@ -54,6 +54,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameInput, setRenameInput] = useState("");
+  const [apiKeyDialog, setApiKeyDialog] = useState<{ name: string; key: string } | null>(null);
+  const [connecting, setConnecting] = useState(false);
 
   useEffect(() => {
     fetchData();

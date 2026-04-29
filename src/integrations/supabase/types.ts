@@ -2417,6 +2417,10 @@ export type Database = {
           read_ct: number
         }[]
       }
+      revert_customer_stamp: {
+        Args: { _customer_phone: string; _store_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

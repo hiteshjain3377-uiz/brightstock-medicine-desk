@@ -23,6 +23,7 @@ import StoreSubscriptionHistory from "@/components/superadmin/StoreSubscriptionH
 import { CreateStoreDialog } from "@/components/admin/CreateStoreDialog";
 import HeadAdminSettings from "@/components/head-admin/HeadAdminSettings";
 import PlatformSoftwareManager from "@/components/head-admin/PlatformSoftwareManager";
+import ConnectionMonitoring from "@/components/head-admin/ConnectionMonitoring";
 import HeroBannerManager from "@/components/head-admin/HeroBannerManager";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -579,6 +579,22 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
 
     toast({ title: `${currentCounter.counter_name} report saved!` });
+
+    if (storeId) {
+      void fireAddonEvent(storeId, "cash_register.closed", {
+        date: selectedDate,
+        counter_name: currentCounter.counter_name,
+        cashier_name: currentCounter.cashier_name || null,
+        opening_balance: currentCounter.opening_balance,
+        cash_sales: cs.cashSales,
+        upi_sales: cs.upiSales,
+        card_sales: cs.cardSales,
+        actual_cash: actualCashNum,
+        difference: diff,
+        closed_at: new Date().toISOString(),
+      });
+    }
+
     fetchExistingCounters();
   };
 

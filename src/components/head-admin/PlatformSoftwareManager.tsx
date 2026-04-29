@@ -8,9 +8,21 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon, Plug } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+
+const DATA_PERMISSION_OPTIONS = [
+  { key: "sales", label: "Sales" },
+  { key: "orders", label: "Orders" },
+  { key: "expenses", label: "Expenses" },
+  { key: "staff", label: "Staff" },
+  { key: "cash_register", label: "Cash Register" },
+  { key: "inventory", label: "Inventory" },
+  { key: "customers", label: "Customers" },
+];
 
 interface PlatformSoftware {
   id: string;
@@ -21,6 +33,11 @@ interface PlatformSoftware {
   is_active: boolean;
   display_order: number;
   logo_url: string | null;
+  addon_supabase_url: string | null;
+  addon_supabase_anon_key: string | null;
+  webhook_endpoint: string | null;
+  webhook_enabled: boolean;
+  data_permissions: string[];
 }
 
 const ICON_OPTIONS = [

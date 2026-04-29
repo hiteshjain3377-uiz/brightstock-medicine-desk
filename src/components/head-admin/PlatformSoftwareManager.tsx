@@ -63,6 +63,11 @@ const PlatformSoftwareManager = () => {
   const [formLogoUrl, setFormLogoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [useCustomLogo, setUseCustomLogo] = useState(false);
+  const [formAddonUrl, setFormAddonUrl] = useState("");
+  const [formAddonAnonKey, setFormAddonAnonKey] = useState("");
+  const [formWebhook, setFormWebhook] = useState("");
+  const [formWebhookEnabled, setFormWebhookEnabled] = useState(false);
+  const [formPermissions, setFormPermissions] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { fetchSoftwares(); }, []);
@@ -76,6 +81,14 @@ const PlatformSoftwareManager = () => {
     setLoading(false);
   };
 
+  const resetIntegrationFields = () => {
+    setFormAddonUrl("");
+    setFormAddonAnonKey("");
+    setFormWebhook("");
+    setFormWebhookEnabled(false);
+    setFormPermissions([]);
+  };
+
   const openAdd = () => {
     setEditing(null);
     setFormName("");
@@ -84,6 +97,7 @@ const PlatformSoftwareManager = () => {
     setFormUrl("");
     setFormLogoUrl(null);
     setUseCustomLogo(false);
+    resetIntegrationFields();
     setDialogOpen(true);
   };
 
@@ -95,7 +109,16 @@ const PlatformSoftwareManager = () => {
     setFormUrl(sw.default_url || "");
     setFormLogoUrl(sw.logo_url || null);
     setUseCustomLogo(!!sw.logo_url);
+    setFormAddonUrl(sw.addon_supabase_url || "");
+    setFormAddonAnonKey(sw.addon_supabase_anon_key || "");
+    setFormWebhook(sw.webhook_endpoint || "");
+    setFormWebhookEnabled(!!sw.webhook_enabled);
+    setFormPermissions(Array.isArray(sw.data_permissions) ? sw.data_permissions : []);
     setDialogOpen(true);
+  };
+
+  const togglePermission = (key: string) => {
+    setFormPermissions((prev) => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
   };
 
   const handleUploadLogo = async (file: File) => {

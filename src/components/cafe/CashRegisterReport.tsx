@@ -760,7 +760,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         {/* Cash Register Tab - Sales Summary */}
         <TabsContent value="register" className="space-y-6">
           {/* Recently Paid - Show WhatsApp button */}
-          {paidOrders.size > 0 && storeInfo?.whatsapp_bill_enabled && (
+          {paidOrders.size > 0 && storeInfo?.whatsapp_bill_enabled && hasWhatsAppAddon && (
             <Card className="border-green-500/30 bg-green-500/5">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">

@@ -12,7 +12,6 @@ import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon, Plug
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Textarea } from "@/components/ui/textarea";
 
 const DATA_PERMISSION_OPTIONS = [
   { key: "sales", label: "Sales" },
@@ -34,7 +33,6 @@ interface PlatformSoftware {
   display_order: number;
   logo_url: string | null;
   addon_supabase_url: string | null;
-  addon_supabase_anon_key: string | null;
   webhook_endpoint: string | null;
   webhook_enabled: boolean;
   data_permissions: string[];

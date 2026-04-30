@@ -510,7 +510,7 @@ const SubscriptionPage = () => {
                                       <button
                                         onClick={(e) => {
                                           e.stopPropagation();
-                                          document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                          window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
                                         }}
                                         className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
                                         style={{ color: ADDON_HIGHLIGHT }}

@@ -475,7 +475,7 @@ const SubscriptionPage = () => {
                           key={`addon-${addon.key}`}
                           className="cursor-pointer hover:opacity-95 transition-opacity"
                           onClick={() => {
-                            document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
                           }}
                         >
                           <td
@@ -510,7 +510,7 @@ const SubscriptionPage = () => {
                                       <button
                                         onClick={(e) => {
                                           e.stopPropagation();
-                                          document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                          window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
                                         }}
                                         className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
                                         style={{ color: ADDON_HIGHLIGHT }}
@@ -537,14 +537,13 @@ const SubscriptionPage = () => {
                 <span>Secure payment • Instant activation after verification</span>
               </div>
 
-              {/* Optional Add-ons */}
-              <div id="addon-purchase-section">
-                <AddonPurchaseSection
-                  storeId={storeId}
-                  currencySymbol={cs}
-                  adjustPrice={adjustPrice}
-                />
-              </div>
+              {/* Headless add-on purchase dialog (triggered from comparison table) */}
+              <AddonPurchaseSection
+                storeId={storeId}
+                currencySymbol={cs}
+                adjustPrice={adjustPrice}
+                headless
+              />
             </>
           )}
         </div>

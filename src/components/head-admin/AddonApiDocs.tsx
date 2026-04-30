@@ -52,8 +52,9 @@ export default function AddonApiDocs() {
           <CardTitle>Add-on Integration API</CardTitle>
         </div>
         <CardDescription>
-          Reference for add-on softwares connecting to MENUfy. Each store generates a unique
-          API key on connect — the add-on receives it once and stores it securely.
+          Reference for add-on softwares connecting to MENUfy. The add-on generates a unique
+          API key per store; the store admin pastes it into MENUfy. MENUfy stores only the
+          SHA-256 hash and verifies it on every request.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

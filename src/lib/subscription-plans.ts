@@ -58,7 +58,6 @@ export const PRO_FEATURES = [
   "Table Management",
   "Reservations System",
   "Kitchen Display (KDS)",
-  "CRM + Loyalty Programs",
   "Cash Counters (Multiple)",
   "Counter Analytics",
   "Multiple Digital Menu Themes",
@@ -67,7 +66,7 @@ export const PRO_FEATURES = [
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)
-export type AddonKey = "whatsapp_bill";
+export type AddonKey = "whatsapp_bill" | "loyalty_card";
 
 export interface AddonDefinition {
   key: AddonKey;
@@ -80,6 +79,11 @@ export const ADDON_CATALOG: AddonDefinition[] = [
     key: "whatsapp_bill",
     name: "WhatsApp Bill Sharing",
     description: "Send digital bills to customers via WhatsApp with one tap.",
+  },
+  {
+    key: "loyalty_card",
+    name: "Loyalty Card",
+    description: "Reward repeat customers with points, tiers, and digital loyalty cards.",
   },
 ];
 

@@ -12,10 +12,21 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, Copy, KeyRound, Plug } from "lucide-react";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, Copy, KeyRound, Plug, Loader2 } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
 import HeroBannerCarousel from "@/components/cafe/HeroBannerCarousel";
+
+const DATA_PERMISSION_OPTIONS = [
+  { key: "sales", label: "Sales" },
+  { key: "orders", label: "Orders" },
+  { key: "expenses", label: "Expenses" },
+  { key: "staff", label: "Staff" },
+  { key: "cash_register", label: "Cash Register" },
+  { key: "inventory", label: "Inventory" },
+  { key: "customers", label: "Customers" },
+];
 
 interface PlatformSoftware {
   id: string;

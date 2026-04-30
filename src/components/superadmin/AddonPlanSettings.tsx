@@ -87,6 +87,7 @@ const AddonPlanSettings = () => {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {ADDON_CATALOG.map((addon) => {
         const addonPlans = plans
           .filter((p) => p.addon_key === addon.key)

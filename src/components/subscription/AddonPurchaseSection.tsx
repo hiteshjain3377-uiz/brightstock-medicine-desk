@@ -41,7 +41,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice }: Prop
   const [selected, setSelected] = useState<AddonPlan | null>(null);
   const [upiTxn, setUpiTxn] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [duration, setDuration] = useState<3 | 6 | 12>(12);
+  const [duration] = useState<12>(12);
 
   useEffect(() => {
     const fetchPlans = async () => {

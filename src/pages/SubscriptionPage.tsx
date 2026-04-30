@@ -469,11 +469,13 @@ const SubscriptionPage = () => {
               </div>
 
               {/* Optional Add-ons */}
-              <AddonPurchaseSection
-                storeId={storeId}
-                currencySymbol={cs}
-                adjustPrice={adjustPrice}
-              />
+              <div id="addon-purchase-section">
+                <AddonPurchaseSection
+                  storeId={storeId}
+                  currencySymbol={cs}
+                  adjustPrice={adjustPrice}
+                />
+              </div>
             </>
           )}
         </div>

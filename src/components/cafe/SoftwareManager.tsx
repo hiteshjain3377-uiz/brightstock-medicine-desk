@@ -86,6 +86,13 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       if (data?.api_key) {
         setApiKeyDialog({ name: ps.name, key: data.api_key });
       }
+      if (data?.registration_mode === "manual") {
+        toast({
+          title: "Connection active — manual setup needed",
+          description: data.warning || "Copy the generated API key into the add-on software so it can pull store data.",
+        });
+        return true;
+      }
       toast({ title: "Connected", description: `${ps.name} is now connected.` });
       return true;
     } catch (e: any) {
@@ -130,6 +137,16 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   };
 
   const addSoftware = async (platformId: string) => {
+    const ok = await tryConnectAddon(platformId);
+    if (!ok) {
+      await supabase
+        .from("store_softwares")
+        .delete()
+        .eq("store_id", storeId)
+        .eq("platform_software_id", platformId);
+      return;
+    }
+
     const { error } = await supabase
       .from("store_softwares")
       .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
@@ -143,7 +160,6 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       return;
     }
     setAddDialogOpen(false);
-    await tryConnectAddon(platformId);
     toast({ title: "Software added" });
     fetchData();
   };

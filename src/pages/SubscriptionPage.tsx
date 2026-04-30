@@ -377,7 +377,7 @@ const SubscriptionPage = () => {
                         >
                           <div className="flex-1 min-w-0">
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
-                              <Puzzle className="w-3.5 h-3.5" /> {addon.name}
+                              {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>

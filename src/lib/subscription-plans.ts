@@ -68,22 +68,13 @@ export const PRO_FEATURES = [
   "Counter Analytics",
   "Counter Pending Payments",
   "Multiple Digital Menu Themes",
-  "Theme Customization & Branding",
-  "Menu Chatbot (AI Assistant)",
   "Menu Geo-Fencing & WiFi Lock",
   "Advanced Customer Insights",
   "Customer Lifetime Value Tracking",
   "Repeat Customer Analytics",
-  "Hero Banner Carousel",
   "Food Aggregator Integration",
   "Manual Platform Order Entry",
   "Bill Format Customization",
-  "Printable Receipt Templates",
-  "Stamp Card / Loyalty Tracking",
-  "Multi-Store Hierarchy View",
-  "Subscription History & Invoices",
-  "Priority Support Ticketing",
-  "Help & Onboarding Guides",
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)

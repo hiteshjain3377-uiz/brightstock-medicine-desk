@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      addon_plans: {
+        Row: {
+          addon_key: string
+          created_at: string
+          description: string | null
+          display_order: number
+          duration_months: number
+          id: string
+          is_active: boolean
+          name: string
+          price: number
+          updated_at: string
+        }
+        Insert: {
+          addon_key: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          duration_months: number
+          id?: string
+          is_active?: boolean
+          name: string
+          price?: number
+          updated_at?: string
+        }
+        Update: {
+          addon_key?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          duration_months?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       bill_records: {
         Row: {
           created_at: string
@@ -1614,6 +1653,56 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      store_addon_subscriptions: {
+        Row: {
+          addon_key: string
+          addon_plan_id: string | null
+          amount: number
+          created_at: string
+          end_date: string | null
+          id: string
+          payment_status: string
+          start_date: string
+          store_id: string
+          updated_at: string
+          upi_transaction_id: string | null
+        }
+        Insert: {
+          addon_key: string
+          addon_plan_id?: string | null
+          amount?: number
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          payment_status?: string
+          start_date?: string
+          store_id: string
+          updated_at?: string
+          upi_transaction_id?: string | null
+        }
+        Update: {
+          addon_key?: string
+          addon_plan_id?: string | null
+          amount?: number
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          payment_status?: string
+          start_date?: string
+          store_id?: string
+          updated_at?: string
+          upi_transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_addon_subscriptions_addon_plan_id_fkey"
+            columns: ["addon_plan_id"]
+            isOneToOne: false
+            referencedRelation: "addon_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       store_admin_otp: {
         Row: {

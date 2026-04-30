@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/dialog";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 
 interface CashRegisterReportProps {
   storeId: string;
@@ -106,6 +107,8 @@ interface CounterData {
 
 export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs = [], isPro = false }: CashRegisterReportProps) => {
   const cs = useCurrency(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();
@@ -757,7 +760,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         {/* Cash Register Tab - Sales Summary */}
         <TabsContent value="register" className="space-y-6">
           {/* Recently Paid - Show WhatsApp button */}
-          {paidOrders.size > 0 && storeInfo?.whatsapp_bill_enabled && (
+          {paidOrders.size > 0 && storeInfo?.whatsapp_bill_enabled && hasWhatsAppAddon && (
             <Card className="border-green-500/30 bg-green-500/5">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">

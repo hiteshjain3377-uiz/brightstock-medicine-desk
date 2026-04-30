@@ -57,8 +57,6 @@ export const PRO_FEATURES = [
   "Menu Scheduling (Open/Close)",
   "Table Management",
   "Reservations System",
-  "E-Invoice Sharing",
-  "WhatsApp Bill Sharing",
   "Kitchen Display (KDS)",
   "CRM + Loyalty Programs",
   "Cash Counters (Multiple)",
@@ -67,6 +65,29 @@ export const PRO_FEATURES = [
   "Menu Geo-Fencing & WiFi Lock",
   "Advanced Customer Insights",
 ];
+
+// Optional add-ons (sold separately from Starter / Pro)
+export type AddonKey = "whatsapp_bill" | "e_invoice";
+
+export interface AddonDefinition {
+  key: AddonKey;
+  name: string;
+  description: string;
+}
+
+export const ADDON_CATALOG: AddonDefinition[] = [
+  {
+    key: "whatsapp_bill",
+    name: "WhatsApp Bill Sharing",
+    description: "Send digital bills to customers via WhatsApp with one tap.",
+  },
+  {
+    key: "e_invoice",
+    name: "E-Invoice Sharing",
+    description: "Send digital tax invoices directly to customers.",
+  },
+];
+
 
 /** Build a SubscriptionPlan from DB row */
 export const buildPlanFromDb = (row: {

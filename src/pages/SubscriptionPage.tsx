@@ -19,6 +19,7 @@ import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/sub
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
+import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
 
 interface StoreData {
   id: string;
@@ -424,6 +425,13 @@ const SubscriptionPage = () => {
                 <Shield className="w-4 h-4" />
                 <span>Secure payment • Instant activation after verification</span>
               </div>
+
+              {/* Optional Add-ons */}
+              <AddonPurchaseSection
+                storeId={storeId}
+                currencySymbol={cs}
+                adjustPrice={adjustPrice}
+              />
             </>
           )}
         </div>

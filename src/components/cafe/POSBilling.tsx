@@ -27,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 
 interface Category {
   id: string;
@@ -115,6 +116,8 @@ interface POSBillingProps {
 
 export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
   const cs = useCurrency(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -1078,7 +1081,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               
               <div className="flex flex-col gap-2">
                 {/* WhatsApp Send Bill Button */}
-                {storeSettings.whatsapp_bill_enabled && customerPhone && (
+                {storeSettings.whatsapp_bill_enabled && hasWhatsAppAddon && customerPhone && (
                   <Button
                     variant="outline"
                     className="w-full border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"

@@ -24,6 +24,7 @@ import ThemePreviewDialog from "./ThemePreviewDialog";
 import { SubscriptionStatus } from "./SubscriptionStatus";
 import BillFormatPreview from "./BillFormatPreview";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
 import SubscriptionHistoryTab from "./SubscriptionHistoryTab";
 import { syncStoreById } from "@/lib/superadmin-sync";
@@ -206,6 +207,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
@@ -2075,16 +2078,24 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Enable WhatsApp Billing</Label>
+                <Label className="font-medium flex items-center gap-2">
+                  Enable WhatsApp Billing
+                  {!hasWhatsAppAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
                 <p className="text-sm text-muted-foreground">
                   Show "Send Bill to WhatsApp" button after order completion. Opens WhatsApp with a pre-filled bill message.
+                  {!hasWhatsAppAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the WhatsApp Bill Sharing add-on.
+                    </span>
+                  )}
                 </p>
               </div>
               <Switch
                 checked={settings.whatsapp_bill_enabled}
                 onCheckedChange={(checked) => {
-                  if (!isPro && checked) {
-                    showProFeatureDialog("WhatsApp Billing");
+                  if (!hasWhatsAppAddon && checked) {
+                    showProFeatureDialog("WhatsApp Bill Sharing Add-on");
                     return;
                   }
                   handleChange("whatsapp_bill_enabled", checked);
@@ -2092,7 +2103,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               />
             </div>
 
-            {settings.whatsapp_bill_enabled && (
+            {settings.whatsapp_bill_enabled && hasWhatsAppAddon && (
               <div className="space-y-2 p-4 bg-muted/50 rounded-lg">
                 <Label htmlFor="business_whatsapp">Business WhatsApp Number</Label>
                 <Input

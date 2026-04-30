@@ -314,11 +314,11 @@ const SubscriptionPage = () => {
                       {ADDON_CATALOG.map((addon) => (
                         <div
                           key={`starter-addon-${addon.key}`}
-                          className="flex items-start justify-between gap-3 -mx-5 px-5 py-3.5 rounded-md"
+                          className="flex items-start justify-between gap-3 -mx-5 px-5 py-2 rounded-md"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}
                         >
-                          <span className="text-base font-bold text-white leading-snug flex items-center gap-2">
-                            {addon.name}
+                          <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2">
+                            <Puzzle className="w-3.5 h-3.5" /> {addon.name}
                             <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
                           </span>
                           <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
@@ -369,11 +369,11 @@ const SubscriptionPage = () => {
                       {ADDON_CATALOG.map((addon) => (
                         <div
                           key={`pro-addon-${addon.key}`}
-                          className="flex items-start justify-between gap-3 -mx-5 px-5 py-3.5 rounded-md"
+                          className="flex items-start justify-between gap-3 -mx-5 px-5 py-2 rounded-md"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}
                         >
-                          <span className="text-base font-bold text-white leading-snug flex items-center gap-2">
-                            {addon.name}
+                          <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2">
+                            <Puzzle className="w-3.5 h-3.5" /> {addon.name}
                             <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
                           </span>
                           <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
@@ -473,12 +473,13 @@ const SubscriptionPage = () => {
                           }}
                         >
                           <td
-                            className={`p-6 pl-6 font-bold text-white text-lg border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                            className={`p-4 pl-5 font-semibold text-white border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
                             style={{ ...rowStyle, ...borderStyle }}
                           >
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2">
+                              <Puzzle className="w-4 h-4 shrink-0" />
                               <span>{addon.name}</span>
-                              <span className="text-[11px] uppercase tracking-wide bg-white/20 text-white px-2.5 py-0.5 rounded-full">
+                              <span className="ml-2 text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
                                 Add-on
                               </span>
                             </div>
@@ -488,21 +489,21 @@ const SubscriptionPage = () => {
                             return (
                               <td
                                 colSpan={2}
-                                className={`p-5 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                                className={`p-3 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
                                 style={{ ...rowStyle, ...borderStyle }}
                               >
                                 {price !== null ? (
-                                  <div className="flex items-center justify-center gap-5">
+                                  <div className="flex items-center justify-center gap-4">
                                     <div className="text-white">
-                                      <span className="text-2xl font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
-                                      <span className="text-xs text-white/80 ml-1">/12mo</span>
+                                      <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
+                                      <span className="text-[11px] text-white/80 ml-1">/12mo</span>
                                     </div>
                                     <button
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
                                       }}
-                                      className="px-4 py-1.5 bg-white text-xs font-semibold rounded-full hover:bg-white/90 transition-colors"
+                                      className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
                                       style={{ color: ADDON_HIGHLIGHT }}
                                     >
                                       Buy Add-on

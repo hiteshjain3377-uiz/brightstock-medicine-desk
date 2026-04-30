@@ -492,36 +492,109 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* API Key Reveal Dialog (one-time) */}
-      <Dialog open={!!apiKeyDialog} onOpenChange={(v) => { if (!v) setApiKeyDialog(null); }}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-primary" /> API Key Generated
-            </DialogTitle>
-            <DialogDescription>
-              Copy this key now — it will not be shown again. Paste it into <span className="font-semibold">{apiKeyDialog?.name}</span> to complete the connection.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="rounded-lg border bg-muted p-3 font-mono text-xs break-all">
-              {apiKeyDialog?.key}
-            </div>
-            <Button
-              className="w-full gap-2"
-              onClick={() => {
-                if (apiKeyDialog?.key) {
-                  navigator.clipboard.writeText(apiKeyDialog.key);
-                  toast({ title: "Copied to clipboard" });
-                }
-              }}
-            >
-              <Copy className="w-4 h-4" /> Copy API Key
-            </Button>
-            <p className="text-[11px] text-muted-foreground">
-              Treat this like a password. If lost, disable + re-enable this software to generate a new key.
-            </p>
-          </div>
+      {/* Connect Add-on Dialog (paste API key generated on the add-on side) */}
+      <Dialog open={!!connectDialog} onOpenChange={(v) => { if (!v && !connecting) setConnectDialog(null); }}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          {(() => {
+            const ps = connectDialog ? getPlatformSoftware(connectDialog.platformId) : null;
+            if (!ps) return null;
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Plug className="w-5 h-5 text-primary" /> Connect {ps.name}
+                  </DialogTitle>
+                  <DialogDescription>
+                    Generate an API key inside <span className="font-semibold">{ps.name}</span> for this store, then paste it below. MENUfy will only store a hashed copy.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Add-on URL</Label>
+                    <div className="flex items-center gap-2">
+                      <Input value={ps.addon_supabase_url || ""} readOnly className="bg-muted text-xs" />
+                      {ps.addon_supabase_url && (
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="h-9 w-9 shrink-0"
+                          onClick={() => window.open(ps.addon_supabase_url!, "_blank")}
+                          title="Open add-on"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">
+                      Open this app, generate an API key for this store, then paste it here.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs flex items-center gap-1.5">
+                      <KeyRound className="w-3.5 h-3.5" /> API Key from {ps.name}
+                    </Label>
+                    <Input
+                      value={connectKey}
+                      onChange={(e) => setConnectKey(e.target.value)}
+                      placeholder="Paste the key here"
+                      className="font-mono text-xs"
+                      autoFocus
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Connection Label (optional)</Label>
+                    <Input
+                      value={connectLabel}
+                      onChange={(e) => setConnectLabel(e.target.value)}
+                      placeholder="e.g. Main Branch — Accountancy"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Data Permissions (what {ps.name} can read)</Label>
+                    <div className="grid grid-cols-2 gap-2 rounded-lg border p-3">
+                      {DATA_PERMISSION_OPTIONS.map((opt) => {
+                        const allowed = (ps.data_permissions || []).includes(opt.key);
+                        const disabled = !allowed;
+                        return (
+                          <label
+                            key={opt.key}
+                            className={cn(
+                              "flex items-center gap-2 text-xs",
+                              disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"
+                            )}
+                          >
+                            <Checkbox
+                              checked={connectPermissions.includes(opt.key)}
+                              disabled={disabled}
+                              onCheckedChange={(v) => {
+                                setConnectPermissions((prev) =>
+                                  v ? Array.from(new Set([...prev, opt.key])) : prev.filter((k) => k !== opt.key)
+                                );
+                              }}
+                            />
+                            <span>{opt.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">
+                      Only options enabled for this software by HeadAdmin can be granted.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button variant="outline" onClick={() => setConnectDialog(null)} disabled={connecting}>Cancel</Button>
+                  <Button onClick={submitConnect} disabled={connecting} className="gap-2">
+                    {connecting && <Loader2 className="w-4 h-4 animate-spin" />}
+                    Save Connection
+                  </Button>
+                </div>
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
     </div>

@@ -1,6 +1,7 @@
 // Generates an API key for a (store, software) pair, hashes it locally,
-// and pushes the raw key into the add-on's Supabase `menufy_connections` table.
-// Also fires a `connection.established` webhook if configured.
+// and tries to push the raw key into the add-on's `menufy_connections` table.
+// If the add-on is not ready to receive automatic registration, MENUfy keeps
+// the connection active and returns the raw key once for manual setup.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders, jsonResponse, generateRawApiKey, sha256Hex } from "../_shared/addon-integration.ts";
@@ -12,7 +13,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { store_id, software_id } = await req.json();
+    const { store_id, software_id, force_regenerate } = await req.json();
     if (!store_id || !software_id) {
       return jsonResponse({ error: "store_id and software_id are required" }, 400);
     }
@@ -54,9 +55,21 @@ Deno.serve(async (req) => {
       .eq("software_id", software_id)
       .eq("status", "active")
       .maybeSingle();
-    if (existing) {
+    if (existing && !force_regenerate) {
       return jsonResponse({ connected: true, integration: true, already_connected: true, connection_id: existing.id });
     }
+
+    // If a previous automatic registration failed, recycle that row instead of
+    // leaving the UI stuck on a suspended connection with an unrecoverable key.
+    const { data: suspended } = await admin
+      .from("store_addon_connections")
+      .select("id")
+      .eq("store_id", store_id)
+      .eq("software_id", software_id)
+      .eq("status", "suspended")
+      .order("connected_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     // Generate + hash key
     const { raw, prefix } = generateRawApiKey(store_id);
@@ -64,18 +77,35 @@ Deno.serve(async (req) => {
 
     const permissions: string[] = software.data_permissions ?? [];
 
-    const { data: conn, error: connErr } = await admin
-      .from("store_addon_connections")
-      .insert({
-        store_id,
-        software_id,
-        api_key_hash: hash,
-        api_key_prefix: prefix,
-        status: "active",
-        data_permissions: permissions,
-      })
-      .select()
-      .single();
+    const recycle = suspended || (force_regenerate ? existing : null);
+    const writeConn = recycle
+      ? admin
+        .from("store_addon_connections")
+        .update({
+          api_key_hash: hash,
+          api_key_prefix: prefix,
+          status: "active",
+          data_permissions: permissions,
+          revoked_at: null,
+          last_used_at: null,
+        })
+        .eq("id", recycle.id)
+        .select()
+        .single()
+      : admin
+        .from("store_addon_connections")
+        .insert({
+          store_id,
+          software_id,
+          api_key_hash: hash,
+          api_key_prefix: prefix,
+          status: "active",
+          data_permissions: permissions,
+        })
+        .select()
+        .single();
+
+    const { data: conn, error: connErr } = await writeConn;
     if (connErr || !conn) return jsonResponse({ error: connErr?.message || "Failed to create connection" }, 500);
 
     // Push raw key into add-on's Supabase
@@ -102,14 +132,16 @@ Deno.serve(async (req) => {
     }
 
     if (!pushOk) {
-      // Roll back: mark connection as suspended so it can be retried
-      await admin.from("store_addon_connections")
-        .update({ status: "suspended" })
-        .eq("id", conn.id);
       return jsonResponse({
-        error: "Failed to register API key with add-on Supabase",
+        connected: true,
+        integration: true,
+        registration_mode: "manual",
+        connection_id: conn.id,
+        api_key: raw,
+        api_key_prefix: prefix,
+        warning: "The connection is active in MENUfy, but the add-on did not accept automatic registration. Copy this API key into the add-on side to enable data pull.",
         details: pushError,
-      }, 502);
+      });
     }
 
     // Fire connection.established webhook (best-effort)
@@ -133,7 +165,9 @@ Deno.serve(async (req) => {
     return jsonResponse({
       connected: true,
       integration: true,
+      registration_mode: "automatic",
       connection_id: conn.id,
+      api_key: raw,
       api_key_prefix: prefix,
     });
   } catch (e) {

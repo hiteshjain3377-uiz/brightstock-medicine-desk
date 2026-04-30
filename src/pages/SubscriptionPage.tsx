@@ -475,7 +475,7 @@ const SubscriptionPage = () => {
                           key={`addon-${addon.key}`}
                           className="cursor-pointer hover:opacity-95 transition-opacity"
                           onClick={() => {
-                            document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
                           }}
                         >
                           <td

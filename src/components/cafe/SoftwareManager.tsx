@@ -412,6 +412,17 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   <div className="flex items-center justify-between border-t border-border/60 pt-4 text-sm">
                     <span className="text-muted-foreground">Enabled</span>
                     <div className="flex items-center gap-1.5">
+                      {!isCurrentApp && ps.addon_supabase_url && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8 rounded-full text-primary"
+                          title="Connect API key"
+                          onClick={() => openConnectDialog(ps.id, ss.id)}
+                        >
+                          <Plug className="h-4 w-4" />
+                        </Button>
+                      )}
                       {!isCurrentApp && (
                         <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full text-destructive hover:text-destructive" onClick={() => setDeleteTarget({ id: ss.id, name: displayName })}>
                           <Trash2 className="h-4 w-4" />

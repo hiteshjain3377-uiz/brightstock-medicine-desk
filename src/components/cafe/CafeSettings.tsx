@@ -206,6 +206,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");

@@ -159,6 +159,7 @@ const AddonPlanSettings = () => {
           </div>
         );
       })}
+      </div>
     </div>
   );
 };

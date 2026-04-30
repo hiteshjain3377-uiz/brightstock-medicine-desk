@@ -1081,7 +1081,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               
               <div className="flex flex-col gap-2">
                 {/* WhatsApp Send Bill Button */}
-                {storeSettings.whatsapp_bill_enabled && customerPhone && (
+                {storeSettings.whatsapp_bill_enabled && hasWhatsAppAddon && customerPhone && (
                   <Button
                     variant="outline"
                     className="w-full border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"

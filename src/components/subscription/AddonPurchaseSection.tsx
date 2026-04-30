@@ -108,6 +108,67 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
 
   if (plans.length === 0) return null;
 
+  if (headless) {
+    return (
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CreditCard className="w-5 h-5" /> Complete Add-on Payment
+            </DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4">
+              <div className="p-4 bg-white dark:bg-secondary rounded-lg border border-border">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h4 className="font-semibold">{selected.name}</h4>
+                    <p className="text-sm text-muted-foreground">{selected.duration_months} months</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-primary">
+                      {cs}{adjustPrice(selected.price).toLocaleString()}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="p-4 border border-border rounded-lg space-y-3">
+                <h4 className="font-medium">Pay via UPI</h4>
+                <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-center font-mono text-lg">
+                  menufy@upi
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="addon-txn-h">UPI Transaction ID *</Label>
+                  <Input
+                    id="addon-txn-h"
+                    placeholder="Enter reference number"
+                    value={upiTxn}
+                    onChange={(e) => setUpiTxn(e.target.value)}
+                  />
+                </div>
+              </div>
+              <Button
+                className="w-full h-12 text-base"
+                onClick={handleSubmit}
+                disabled={submitting || !upiTxn.trim()}
+              >
+                {submitting ? (
+                  <><Clock className="w-4 h-4 animate-spin mr-2" /> Processing...</>
+                ) : (
+                  "Submit Payment"
+                )}
+              </Button>
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                <Shield className="w-4 h-4" />
+                <span>Activates after verification</span>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <section className="mt-12 mb-8">
       <div className="text-center mb-6">

@@ -355,10 +355,13 @@ const PlanSettings = () => {
 
       {/* Tier Tabs */}
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-4">
+        <TabsList className="grid w-full grid-cols-4 mb-4">
           <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
           <TabsTrigger value="starter" className="text-xs gap-1">🟢 Starter</TabsTrigger>
           <TabsTrigger value="pro" className="text-xs gap-1">🟣 Pro</TabsTrigger>
+          <TabsTrigger value="addons" className="text-xs gap-1">
+            <Puzzle className="w-3 h-3" /> Add-ons
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-8">
@@ -368,6 +371,7 @@ const PlanSettings = () => {
           {proPlans.length > 0 && (
             <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
+          <AddonPlanSettings />
         </TabsContent>
 
         <TabsContent value="starter">
@@ -375,6 +379,9 @@ const PlanSettings = () => {
         </TabsContent>
         <TabsContent value="pro">
           <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+        </TabsContent>
+        <TabsContent value="addons">
+          <AddonPlanSettings />
         </TabsContent>
       </Tabs>
 

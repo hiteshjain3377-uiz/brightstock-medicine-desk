@@ -20,6 +20,10 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
+import { ADDON_CATALOG } from "@/lib/subscription-plans";
+import { Puzzle } from "lucide-react";
+
+const ADDON_HIGHLIGHT = "#c12534";
 
 interface StoreData {
   id: string;
@@ -293,6 +297,19 @@ const SubscriptionPage = () => {
                           )}
                         </div>
                       ))}
+                      {ADDON_CATALOG.map((addon) => (
+                        <div
+                          key={`starter-addon-${addon.key}`}
+                          className="flex items-start justify-between gap-3 -mx-5 px-5 py-2 rounded-md"
+                          style={{ backgroundColor: ADDON_HIGHLIGHT }}
+                        >
+                          <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2">
+                            <Puzzle className="w-3.5 h-3.5" /> {addon.name}
+                            <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                          </span>
+                          <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
+                        </div>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>
@@ -333,6 +350,19 @@ const SubscriptionPage = () => {
                           ) : (
                             <X className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-0.5" />
                           )}
+                        </div>
+                      ))}
+                      {ADDON_CATALOG.map((addon) => (
+                        <div
+                          key={`pro-addon-${addon.key}`}
+                          className="flex items-start justify-between gap-3 -mx-5 px-5 py-2 rounded-md"
+                          style={{ backgroundColor: ADDON_HIGHLIGHT }}
+                        >
+                          <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2">
+                            <Puzzle className="w-3.5 h-3.5" /> {addon.name}
+                            <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                          </span>
+                          <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
                         </div>
                       ))}
                     </div>
@@ -402,17 +432,55 @@ const SubscriptionPage = () => {
                   </thead>
                   <tbody>
                     {allFeatures.map((f, i) => {
-                      const isLast = i === allFeatures.length - 1;
                       return (
                         <tr key={f.name}>
-                          <td className={`p-4 pl-5 font-medium text-foreground border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-white dark:bg-card`}>
+                          <td className="p-4 pl-5 font-medium text-foreground border-x border-border bg-white dark:bg-card">
                             {f.name}
                           </td>
-                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-white dark:bg-card`}>
+                          <td className="p-4 text-center border-x border-border bg-white dark:bg-card">
                             {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
-                          <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
+                          <td className="p-4 text-center border-x border-primary/30 bg-primary/5">
                             {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {ADDON_CATALOG.map((addon, i) => {
+                      const isLast = i === ADDON_CATALOG.length - 1;
+                      const rowStyle = { backgroundColor: ADDON_HIGHLIGHT };
+                      const borderStyle = { borderColor: ADDON_HIGHLIGHT };
+                      return (
+                        <tr
+                          key={`addon-${addon.key}`}
+                          className="cursor-pointer hover:opacity-95 transition-opacity"
+                          onClick={() => {
+                            document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                          }}
+                        >
+                          <td
+                            className={`p-4 pl-5 font-semibold text-white border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                            style={{ ...rowStyle, ...borderStyle }}
+                          >
+                            <div className="flex items-center gap-2">
+                              <Puzzle className="w-4 h-4 shrink-0" />
+                              <span>{addon.name}</span>
+                              <span className="ml-2 text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
+                                Add-on
+                              </span>
+                            </div>
+                          </td>
+                          <td
+                            className={`p-4 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                            style={{ ...rowStyle, ...borderStyle }}
+                          >
+                            <Check className="w-5 h-5 text-white mx-auto" />
+                          </td>
+                          <td
+                            className={`p-4 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                            style={{ ...rowStyle, ...borderStyle }}
+                          >
+                            <Check className="w-5 h-5 text-white mx-auto" />
                           </td>
                         </tr>
                       );
@@ -427,11 +495,13 @@ const SubscriptionPage = () => {
               </div>
 
               {/* Optional Add-ons */}
-              <AddonPurchaseSection
-                storeId={storeId}
-                currencySymbol={cs}
-                adjustPrice={adjustPrice}
-              />
+              <div id="addon-purchase-section">
+                <AddonPurchaseSection
+                  storeId={storeId}
+                  currencySymbol={cs}
+                  adjustPrice={adjustPrice}
+                />
+              </div>
             </>
           )}
         </div>

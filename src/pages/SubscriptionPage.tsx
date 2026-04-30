@@ -483,6 +483,9 @@ const SubscriptionPage = () => {
                                 Add-on
                               </span>
                             </div>
+                            <p className="text-xs font-normal text-white/85 mt-1 leading-snug">
+                              {addon.description}
+                            </p>
                           </td>
                           {(() => {
                             const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;

@@ -425,6 +425,13 @@ const SubscriptionPage = () => {
                 <Shield className="w-4 h-4" />
                 <span>Secure payment • Instant activation after verification</span>
               </div>
+
+              {/* Optional Add-ons */}
+              <AddonPurchaseSection
+                storeId={storeId}
+                currencySymbol={cs}
+                adjustPrice={adjustPrice}
+              />
             </>
           )}
         </div>

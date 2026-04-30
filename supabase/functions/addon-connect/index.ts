@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { store_id, software_id } = await req.json();
+    const { store_id, software_id, force_regenerate } = await req.json();
     if (!store_id || !software_id) {
       return jsonResponse({ error: "store_id and software_id are required" }, 400);
     }
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
       .eq("software_id", software_id)
       .eq("status", "active")
       .maybeSingle();
-    if (existing) {
+    if (existing && !force_regenerate) {
       return jsonResponse({ connected: true, integration: true, already_connected: true, connection_id: existing.id });
     }
 
@@ -77,7 +77,8 @@ Deno.serve(async (req) => {
 
     const permissions: string[] = software.data_permissions ?? [];
 
-    const writeConn = suspended
+    const recycle = suspended || (force_regenerate ? existing : null);
+    const writeConn = recycle
       ? admin
         .from("store_addon_connections")
         .update({
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
           revoked_at: null,
           last_used_at: null,
         })
-        .eq("id", suspended.id)
+        .eq("id", recycle.id)
         .select()
         .single()
       : admin

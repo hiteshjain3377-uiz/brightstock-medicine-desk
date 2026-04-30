@@ -67,7 +67,7 @@ export const PRO_FEATURES = [
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)
-export type AddonKey = "whatsapp_bill" | "e_invoice";
+export type AddonKey = "whatsapp_bill";
 
 export interface AddonDefinition {
   key: AddonKey;
@@ -80,11 +80,6 @@ export const ADDON_CATALOG: AddonDefinition[] = [
     key: "whatsapp_bill",
     name: "WhatsApp Bill Sharing",
     description: "Send digital bills to customers via WhatsApp with one tap.",
-  },
-  {
-    key: "e_invoice",
-    name: "E-Invoice Sharing",
-    description: "Send digital tax invoices directly to customers.",
   },
 ];
 

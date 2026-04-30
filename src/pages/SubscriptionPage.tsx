@@ -319,7 +319,7 @@ const SubscriptionPage = () => {
                         >
                           <div className="flex-1 min-w-0">
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
-                              <Puzzle className="w-3.5 h-3.5" /> {addon.name}
+                              {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
@@ -377,7 +377,7 @@ const SubscriptionPage = () => {
                         >
                           <div className="flex-1 min-w-0">
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
-                              <Puzzle className="w-3.5 h-3.5" /> {addon.name}
+                              {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
@@ -483,40 +483,41 @@ const SubscriptionPage = () => {
                             style={{ ...rowStyle, ...borderStyle }}
                           >
                             <div className="flex items-center gap-2">
-                              <Puzzle className="w-4 h-4 shrink-0" />
                               <span>{addon.name}</span>
                               <span className="ml-2 text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
                                 Add-on
                               </span>
                             </div>
-                            <p className="text-xs font-normal text-white/85 mt-1 leading-snug">
-                              {addon.description}
-                            </p>
                           </td>
                           {(() => {
                             const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
                             return (
                               <td
                                 colSpan={2}
-                                className={`p-3 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                                className={`p-3 border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
                                 style={{ ...rowStyle, ...borderStyle }}
                               >
                                 {price !== null ? (
-                                  <div className="flex items-center justify-center gap-4">
-                                    <div className="text-white">
-                                      <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
-                                      <span className="text-[11px] text-white/80 ml-1">/12mo</span>
+                                  <div className="flex items-center justify-between gap-4">
+                                    <p className="text-xs text-white/90 leading-snug flex-1">
+                                      {addon.description}
+                                    </p>
+                                    <div className="flex items-center gap-3 shrink-0">
+                                      <div className="text-white">
+                                        <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
+                                        <span className="text-[11px] text-white/80 ml-1">/12mo</span>
+                                      </div>
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                        }}
+                                        className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
+                                        style={{ color: ADDON_HIGHLIGHT }}
+                                      >
+                                        Buy Add-on
+                                      </button>
                                     </div>
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                                      }}
-                                      className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
-                                      style={{ color: ADDON_HIGHLIGHT }}
-                                    >
-                                      Buy Add-on
-                                    </button>
                                   </div>
                                 ) : (
                                   <span className="text-white/70 text-xs italic">N/A</span>

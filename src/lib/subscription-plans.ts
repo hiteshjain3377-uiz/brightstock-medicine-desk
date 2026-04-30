@@ -57,8 +57,6 @@ export const PRO_FEATURES = [
   "Menu Scheduling (Open/Close)",
   "Table Management",
   "Reservations System",
-  "E-Invoice Sharing",
-  "WhatsApp Bill Sharing",
   "Kitchen Display (KDS)",
   "CRM + Loyalty Programs",
   "Cash Counters (Multiple)",

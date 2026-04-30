@@ -52,8 +52,9 @@ export default function AddonApiDocs() {
           <CardTitle>Add-on Integration API</CardTitle>
         </div>
         <CardDescription>
-          Reference for add-on softwares connecting to MENUfy. Each store generates a unique
-          API key on connect — the add-on receives it once and stores it securely.
+          Reference for add-on softwares connecting to MENUfy. The add-on generates a unique
+          API key per store; the store admin pastes it into MENUfy. MENUfy stores only the
+          SHA-256 hash and verifies it on every request.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -158,7 +159,7 @@ X-MENUfy-Signature: <hex-hmac-sha256>
             <ShieldCheck className="h-4 w-4" /> Security notes
           </div>
           <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
-            <li>API keys are shown once at connect-time and only the SHA-256 hash is stored.</li>
+            <li>API keys are generated on the add-on side, pasted into MENUfy once, and only the SHA-256 hash is stored.</li>
             <li>Per-endpoint access is enforced by the software's <code className="text-xs">data_permissions</code> list.</li>
             <li>Toggling a store's software off immediately revokes the key.</li>
             <li>Verify webhook signatures with HMAC-SHA256 using the same hashed key MENUfy stored.</li>

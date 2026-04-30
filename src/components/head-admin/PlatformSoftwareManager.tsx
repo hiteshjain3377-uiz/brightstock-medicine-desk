@@ -12,7 +12,6 @@ import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon, Plug
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Textarea } from "@/components/ui/textarea";
 
 const DATA_PERMISSION_OPTIONS = [
   { key: "sales", label: "Sales" },
@@ -34,7 +33,6 @@ interface PlatformSoftware {
   display_order: number;
   logo_url: string | null;
   addon_supabase_url: string | null;
-  addon_supabase_anon_key: string | null;
   webhook_endpoint: string | null;
   webhook_enabled: boolean;
   data_permissions: string[];
@@ -64,7 +62,6 @@ const PlatformSoftwareManager = () => {
   const [uploading, setUploading] = useState(false);
   const [useCustomLogo, setUseCustomLogo] = useState(false);
   const [formAddonUrl, setFormAddonUrl] = useState("");
-  const [formAddonAnonKey, setFormAddonAnonKey] = useState("");
   const [formWebhook, setFormWebhook] = useState("");
   const [formWebhookEnabled, setFormWebhookEnabled] = useState(false);
   const [formPermissions, setFormPermissions] = useState<string[]>([]);
@@ -83,7 +80,6 @@ const PlatformSoftwareManager = () => {
 
   const resetIntegrationFields = () => {
     setFormAddonUrl("");
-    setFormAddonAnonKey("");
     setFormWebhook("");
     setFormWebhookEnabled(false);
     setFormPermissions([]);
@@ -110,7 +106,6 @@ const PlatformSoftwareManager = () => {
     setFormLogoUrl(sw.logo_url || null);
     setUseCustomLogo(!!sw.logo_url);
     setFormAddonUrl(sw.addon_supabase_url || "");
-    setFormAddonAnonKey(sw.addon_supabase_anon_key || "");
     setFormWebhook(sw.webhook_endpoint || "");
     setFormWebhookEnabled(!!sw.webhook_enabled);
     setFormPermissions(Array.isArray(sw.data_permissions) ? sw.data_permissions : []);
@@ -170,7 +165,7 @@ const PlatformSoftwareManager = () => {
       default_url: formUrl.trim() || null,
       logo_url: useCustomLogo ? formLogoUrl : null,
       addon_supabase_url: formAddonUrl.trim() || null,
-      addon_supabase_anon_key: formAddonAnonKey.trim() || null,
+      addon_supabase_anon_key: null,
       webhook_endpoint: formWebhook.trim() || null,
       webhook_enabled: formWebhookEnabled,
       data_permissions: formPermissions,
@@ -419,23 +414,18 @@ const PlatformSoftwareManager = () => {
               </div>
               <p className="text-[11px] text-muted-foreground">
                 Configure these only for connected add-on softwares with their own backend. Leave blank for simple redirect-only softwares.
+                Store admins will paste an API key generated inside the add-on to complete each connection.
               </p>
               <div className="space-y-2">
-                <Label className="text-xs">Add-on Supabase URL</Label>
+                <Label className="text-xs">Add-on Base URL</Label>
                 <Input
                   value={formAddonUrl}
                   onChange={(e) => setFormAddonUrl(e.target.value)}
-                  placeholder="https://xxxx.supabase.co"
+                  placeholder="https://accountancy.example.com"
                 />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-xs">Add-on Supabase Anon Key</Label>
-                <Textarea
-                  value={formAddonAnonKey}
-                  onChange={(e) => setFormAddonAnonKey(e.target.value)}
-                  placeholder="eyJhbGciOi..."
-                  className="font-mono text-xs min-h-[60px]"
-                />
+                <p className="text-[10px] text-muted-foreground">
+                  Shown to store admins on the connect screen so they know where to generate the API key.
+                </p>
               </div>
               <div className="space-y-2">
                 <Label className="text-xs">Webhook Endpoint (on add-on side)</Label>

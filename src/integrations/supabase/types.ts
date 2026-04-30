@@ -1614,6 +1614,7 @@ export type Database = {
           api_key_hash: string
           api_key_prefix: string
           connected_at: string
+          connection_label: string | null
           created_at: string
           data_permissions: string[]
           id: string
@@ -1628,6 +1629,7 @@ export type Database = {
           api_key_hash: string
           api_key_prefix: string
           connected_at?: string
+          connection_label?: string | null
           created_at?: string
           data_permissions?: string[]
           id?: string
@@ -1642,6 +1644,7 @@ export type Database = {
           api_key_hash?: string
           api_key_prefix?: string
           connected_at?: string
+          connection_label?: string | null
           created_at?: string
           data_permissions?: string[]
           id?: string

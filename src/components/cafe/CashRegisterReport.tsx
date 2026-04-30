@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/dialog";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 
 interface CashRegisterReportProps {
   storeId: string;

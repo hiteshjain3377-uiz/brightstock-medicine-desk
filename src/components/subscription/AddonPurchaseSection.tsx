@@ -41,7 +41,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice }: Prop
   const [selected, setSelected] = useState<AddonPlan | null>(null);
   const [upiTxn, setUpiTxn] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [duration, setDuration] = useState<3 | 6 | 12>(12);
+  const [duration] = useState<12>(12);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -110,21 +110,11 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice }: Prop
         </p>
       </div>
 
-      {/* Duration selector */}
-      <div className="flex justify-center gap-2 mb-6">
-        {([3, 6, 12] as const).map((d) => (
-          <button
-            key={d}
-            onClick={() => setDuration(d)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
-              duration === d
-                ? "bg-primary text-primary-foreground shadow"
-                : "bg-white dark:bg-secondary text-muted-foreground hover:bg-muted border border-border"
-            }`}
-          >
-            {d} Months
-          </button>
-        ))}
+      {/* Fixed 12-month plan for add-ons */}
+      <div className="flex justify-center mb-6">
+        <span className="px-4 py-2 rounded-full text-xs font-semibold bg-primary text-primary-foreground shadow">
+          12 Months Plan
+        </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

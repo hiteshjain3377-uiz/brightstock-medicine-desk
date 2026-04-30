@@ -159,7 +159,7 @@ X-MENUfy-Signature: <hex-hmac-sha256>
             <ShieldCheck className="h-4 w-4" /> Security notes
           </div>
           <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
-            <li>API keys are shown once at connect-time and only the SHA-256 hash is stored.</li>
+            <li>API keys are generated on the add-on side, pasted into MENUfy once, and only the SHA-256 hash is stored.</li>
             <li>Per-endpoint access is enforced by the software's <code className="text-xs">data_permissions</code> list.</li>
             <li>Toggling a store's software off immediately revokes the key.</li>
             <li>Verify webhook signatures with HMAC-SHA256 using the same hashed key MENUfy stored.</li>

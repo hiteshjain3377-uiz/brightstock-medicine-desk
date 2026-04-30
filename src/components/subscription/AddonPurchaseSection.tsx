@@ -24,6 +24,7 @@ interface AddonPlan {
 
 const ICONS: Record<AddonKey, React.ElementType> = {
   whatsapp_bill: MessageSquare,
+  loyalty_card: Gift,
 };
 
 interface Props {

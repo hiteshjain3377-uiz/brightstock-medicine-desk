@@ -65,7 +65,10 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameInput, setRenameInput] = useState("");
-  const [apiKeyDialog, setApiKeyDialog] = useState<{ name: string; key: string } | null>(null);
+  const [connectDialog, setConnectDialog] = useState<{ platformId: string; ssId?: string } | null>(null);
+  const [connectKey, setConnectKey] = useState("");
+  const [connectLabel, setConnectLabel] = useState("");
+  const [connectPermissions, setConnectPermissions] = useState<string[]>([]);
   const [connecting, setConnecting] = useState(false);
 
   useEffect(() => {

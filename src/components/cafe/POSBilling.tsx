@@ -27,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 
 interface Category {
   id: string;

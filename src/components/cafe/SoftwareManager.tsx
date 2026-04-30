@@ -137,19 +137,11 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   };
 
   const addSoftware = async (platformId: string) => {
-    const ok = await tryConnectAddon(platformId);
-    if (!ok) {
-      await supabase
-        .from("store_softwares")
-        .delete()
-        .eq("store_id", storeId)
-        .eq("platform_software_id", platformId);
-      return;
-    }
-
-    const { error } = await supabase
+    const { data: inserted, error } = await supabase
       .from("store_softwares")
-      .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
+      .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any)
+      .select("id")
+      .single();
     if (error) {
       console.error("addSoftware failed:", error);
       toast({
@@ -157,6 +149,14 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
         description: error.message,
         variant: "destructive",
       });
+      return;
+    }
+    const ok = await tryConnectAddon(platformId);
+    if (!ok) {
+      await supabase
+        .from("store_softwares")
+        .delete()
+        .eq("id", (inserted as any)?.id);
       return;
     }
     setAddDialogOpen(false);

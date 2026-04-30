@@ -484,19 +484,19 @@ const SubscriptionPage = () => {
                               </span>
                             </div>
                           </td>
-                          {[0, 1].map((colIdx) => {
-                            const price = getAddonPrice(addon.key);
+                          {(() => {
+                            const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
                             return (
                               <td
-                                key={colIdx}
+                                colSpan={2}
                                 className={`p-3 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
                                 style={{ ...rowStyle, ...borderStyle }}
                               >
                                 {price !== null ? (
-                                  <div className="flex flex-col items-center gap-1.5">
+                                  <div className="flex items-center justify-center gap-4">
                                     <div className="text-white">
                                       <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
-                                      <span className="text-[11px] text-white/80 ml-1">/{selectedDuration}mo</span>
+                                      <span className="text-[11px] text-white/80 ml-1">/12mo</span>
                                     </div>
                                     <button
                                       onClick={(e) => {
@@ -514,7 +514,7 @@ const SubscriptionPage = () => {
                                 )}
                               </td>
                             );
-                          })}
+                          })()}
                         </tr>
                       );
                     })}

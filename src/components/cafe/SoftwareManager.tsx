@@ -133,11 +133,19 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     const { error } = await supabase
       .from("store_softwares")
       .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any);
-    if (!error) {
-      await tryConnectAddon(platformId);
-      toast({ title: "Software added" });
-      fetchData();
+    if (error) {
+      console.error("addSoftware failed:", error);
+      toast({
+        title: "Could not add software",
+        description: error.message,
+        variant: "destructive",
+      });
+      return;
     }
+    setAddDialogOpen(false);
+    await tryConnectAddon(platformId);
+    toast({ title: "Software added" });
+    fetchData();
   };
 
   const confirmDelete = async () => {

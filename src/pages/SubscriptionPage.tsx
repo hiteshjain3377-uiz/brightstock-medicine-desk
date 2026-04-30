@@ -375,10 +375,13 @@ const SubscriptionPage = () => {
                           className="flex items-start justify-between gap-3 -mx-5 px-5 py-2 rounded-md"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}
                         >
-                          <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2">
-                            <Puzzle className="w-3.5 h-3.5" /> {addon.name}
-                            <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
-                          </span>
+                          <div className="flex-1 min-w-0">
+                            <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
+                              <Puzzle className="w-3.5 h-3.5" /> {addon.name}
+                              <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                            </span>
+                            <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
+                          </div>
                           <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
                         </div>
                       ))}

@@ -101,7 +101,7 @@ const AddonPlanSettings = () => {
             </div>
             <p className="text-xs text-muted-foreground">{addon.description}</p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 max-w-xs">
               {addonPlans.map((plan) => {
                 const getVal = (f: keyof AddonPlan) => edited[plan.id]?.[f] ?? plan[f];
                 const hasChanges = edited[plan.id] && Object.keys(edited[plan.id]).length > 0;
@@ -149,7 +149,7 @@ const AddonPlanSettings = () => {
                 );
               })}
               {addonPlans.length === 0 && (
-                <Card className="md:col-span-3 border-dashed">
+                <Card className="border-dashed">
                   <CardContent className="py-6 text-center text-sm text-muted-foreground">
                     No pricing tiers found for this add-on.
                   </CardContent>

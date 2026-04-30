@@ -101,7 +101,7 @@ const AddonPlanSettings = () => {
             </div>
             <p className="text-xs text-muted-foreground">{addon.description}</p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 max-w-xs">
               {addonPlans.map((plan) => {
                 const getVal = (f: keyof AddonPlan) => edited[plan.id]?.[f] ?? plan[f];
                 const hasChanges = edited[plan.id] && Object.keys(edited[plan.id]).length > 0;

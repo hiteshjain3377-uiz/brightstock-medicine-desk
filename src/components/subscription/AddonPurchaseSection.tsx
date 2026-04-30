@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, Puzzle, Check, MessageSquare, FileText, CreditCard, Clock, Shield } from "lucide-react";
+import { Loader2, Puzzle, Check, MessageSquare, CreditCard, Clock, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";

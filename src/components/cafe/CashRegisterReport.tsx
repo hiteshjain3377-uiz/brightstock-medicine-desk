@@ -107,6 +107,8 @@ interface CounterData {
 
 export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs = [], isPro = false }: CashRegisterReportProps) => {
   const cs = useCurrency(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();

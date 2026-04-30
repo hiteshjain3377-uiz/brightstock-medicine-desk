@@ -31,9 +31,10 @@ interface Props {
   storeId: string | null;
   currencySymbol: string;
   adjustPrice: (n: number) => number;
+  headless?: boolean;
 }
 
-const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice }: Props) => {
+const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headless = false }: Props) => {
   const { toast } = useToast();
   const { hasAddon, isLoading: addonsLoading } = useStoreAddons(storeId);
   const [plans, setPlans] = useState<AddonPlan[]>([]);
@@ -42,6 +43,17 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice }: Prop
   const [upiTxn, setUpiTxn] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [duration] = useState<12>(12);
+
+  // Allow external triggers (e.g. from the comparison table) to open the purchase dialog.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail;
+      const plan = plans.find((p) => p.addon_key === key && p.duration_months === 12);
+      if (plan) setSelected(plan);
+    };
+    window.addEventListener("open-addon-purchase", handler as EventListener);
+    return () => window.removeEventListener("open-addon-purchase", handler as EventListener);
+  }, [plans]);
 
   useEffect(() => {
     const fetchPlans = async () => {

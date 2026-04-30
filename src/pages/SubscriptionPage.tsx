@@ -537,14 +537,13 @@ const SubscriptionPage = () => {
                 <span>Secure payment • Instant activation after verification</span>
               </div>
 
-              {/* Hidden add-on purchase flow (triggered from comparison table) */}
-              <div id="addon-purchase-section" className="sr-only" aria-hidden="true">
-                <AddonPurchaseSection
-                  storeId={storeId}
-                  currencySymbol={cs}
-                  adjustPrice={adjustPrice}
-                />
-              </div>
+              {/* Headless add-on purchase dialog (triggered from comparison table) */}
+              <AddonPurchaseSection
+                storeId={storeId}
+                currencySymbol={cs}
+                adjustPrice={adjustPrice}
+                headless
+              />
             </>
           )}
         </div>

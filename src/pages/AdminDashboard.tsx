@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
@@ -35,6 +35,7 @@ import { OrderNotification } from "@/components/cafe/OrderNotification";
 import { SubscriptionGate } from "@/components/subscription/SubscriptionGate";
 import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
+import { AccountancyTest } from "@/components/cafe/AccountancyTest";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,7 @@ const AdminDashboard = () => {
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
+    { id: "accountancy_test", label: "Accountancy Test", icon: Plug },
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -262,6 +264,8 @@ const AdminDashboard = () => {
         return <QRCodeManager storeId={storeData.id} />;
       case "softwares":
         return <SoftwareManager storeId={storeData.id} />;
+      case "accountancy_test":
+        return <AccountancyTest storeId={storeData.id} />;
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":

@@ -73,8 +73,6 @@ export const PRO_FEATURES = [
   "Customer Lifetime Value Tracking",
   "Repeat Customer Analytics",
   "Food Aggregator Integration",
-  "Manual Platform Order Entry",
-  "Bill Format Customization",
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)

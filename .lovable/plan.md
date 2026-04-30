@@ -1,93 +1,60 @@
-# Reverse API Key Direction: Add-on → MENUfy
-
 ## Goal
-Flip the integration so the **add-on** (e.g., Accountancy) generates the API key per MENUfy store. MENUfy verifies it on each request. The add-on's Supabase URL is pre-filled by HeadAdmin when registering the software. The store admin pastes the add-on-generated API key while connecting on the **My Softwares** tab.
+Add an **Accountancy (Test Add-on)** tab inside the Store Dashboard that simulates the add-on side end-to-end, so you can validate the new reversed connect + data-pull flow inside this single project — before remixing into a separate Accountancy project.
 
-## How It Will Work (End-to-End)
+## How it works (3-step flow inside the tab)
 
 ```text
-HeadAdmin (once per software)        Store Admin (per store connection)         Add-on
-┌──────────────────────────────┐    ┌──────────────────────────────────┐    ┌────────────────────┐
-│ Add Software:                │    │ My Softwares → Connect           │    │ Generate API Key   │
-│  - name, logo                │    │  - URL prefilled (read-only)     │    │  for "Store XYZ"   │
-│  - addon_supabase_url        │───▶│  - paste API key                 │◀───│  → mfy_xxx_yyy     │
-│  - data_permissions          │    │  - select permissions            │    │                    │
-└──────────────────────────────┘    └──────────────────────────────────┘    └────────────────────┘
-                                              │                                       │
-                                              ▼                                       │
-                                     Saves api_key_hash + prefix                      │
-                                     in store_addon_connections                       │
-                                              │                                       │
-                                              ▼                                       │
-                                     Add-on calls /menufy-api/* with Bearer key ──────┘
-                                     MENUfy verifies hash → returns store data
+┌──────────────────────────────┐    ┌──────────────────────────────┐    ┌──────────────────────────────┐
+│ Step 1: Generate API Key     │───▶│ Step 2: Connect in           │───▶│ Step 3: Pull data from       │
+│ (simulates add-on)           │    │ "My Softwares" → Connect     │    │ MENUfy via Bearer key        │
+│ → mfy_live_<store>_<rand>    │    │   paste the key              │    │   /verify, /sales, /orders…  │
+└──────────────────────────────┘    └──────────────────────────────┘    └──────────────────────────────┘
 ```
 
-## Why This Is More Secure
-- MENUfy no longer stores add-on service keys (`addon_supabase_anon_key` removed).
-- MENUfy never writes into the add-on's database — no cross-DB failure surface.
-- Each store gets a unique key from the add-on; revocation is in the add-on's hands.
-- MENUfy still only stores the **SHA-256 hash** of the key. Raw key never persists.
-- Same multi-store model: one Accountancy account → many stores → many distinct keys.
-
----
+The tab is **test-only** and uses the real `menufy-api` edge function — the exact same path the future remixed Accountancy project will use. If it works here, it will work there.
 
 ## Implementation Steps
 
-### 1. Database migration
-- Add column `store_addon_connections.connection_label text` (optional friendly name).
-- Drop dependence on `platform_softwares.addon_supabase_anon_key` (keep column for back-compat but stop using; will hide from UI).
-- No schema break for `api_key_hash`, `api_key_prefix`, `data_permissions`, `status`.
+### 1. New component: `src/components/cafe/AccountancyTest.tsx`
+- **Step 1 card — Generate**:
+  - Button generates a fresh `mfy_live_<store-prefix>_<random>` key client-side (same format as `_shared/addon-integration.ts` `generateRawApiKey`).
+  - Shows the raw key once with a Copy button.
+  - Helper text: "Now go to My Softwares → Connect Accountancy → paste this key."
+- **Step 2 card — Save key for testing**:
+  - Input + Save button. Persists key to `localStorage` under `accountancy_test_key_<storeId>` so it survives reloads.
+  - Note that this is test-only storage; production add-ons will store it in their own DB.
+- **Step 3 card — Test endpoints (Tabs)**:
+  - Tabs for: Verify, Sales, Orders, Expenses, Staff, Cash Register, Inventory, Customers.
+  - Each tab shows the path (e.g. `GET /sales`), a **Run** button, HTTP status badge, latency, and a pretty-printed JSON response panel.
+  - Calls go to `${VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/menufy-api<path>` with `Authorization: Bearer <savedKey>`.
+- All UI uses existing shadcn primitives (Card, Tabs, Input, Button, Badge) — slim minimal style consistent with the rest of the dashboard.
 
-### 2. Edge Functions
-- **`addon-connect` → rewrite**: Accepts `{ store_id, software_id, api_key, permissions[] }` from the **store admin's browser**. Validates key format (`mfy_*` or any non-empty), hashes (SHA-256), stores hash + prefix + permissions, returns connection row. No more cross-DB push.
-- **`addon-revoke`**: keep — marks `status='revoked'`, sets `revoked_at`. Already works.
-- **`menufy-api`**: unchanged — already verifies `Authorization: Bearer <key>` against `api_key_hash`. Works as-is with the new flow.
-- **`menufy-webhook-dispatch`**: unchanged.
-- Remove the cross-Supabase write logic and `menufy_connections` registration entirely from `addon-connect`.
+### 2. Wire the tab into the Store Dashboard
+File: `src/pages/AdminDashboard.tsx`
+- Add `AppWindow`-like icon (use `Plug` from lucide) and a new nav item:
+  ```ts
+  { id: "accountancy_test", label: "Accountancy Test", icon: Plug }
+  ```
+  Inserted right under `softwares` in `allNavItems`.
+- Add a `case "accountancy_test"` in `renderContent()` returning `<AccountancyTest storeId={storeData.id} />`.
+- Import the component.
 
-### 3. HeadAdmin UI — `PlatformSoftwareManager.tsx`
-- "Add/Edit Software" dialog:
-  - Keep: name, logo, description, default URL, data permissions, webhook fields.
-  - Keep: **Add-on Supabase URL** (now labeled "Add-on Base URL — shown to store admins on connect").
-  - **Remove**: Add-on Supabase Anon Key field (no longer needed).
-  - Add helper text: "Store admins will paste an API key generated inside this add-on."
+### 3. No backend changes needed
+- `menufy-api`, `addon-connect`, and the schema already support this exact flow.
+- No migration required.
 
-### 4. Store Admin UI — `SoftwareManager.tsx` (My Softwares tab)
-- "Connect" button on integration-enabled softwares opens a new **Connect Dialog**:
-  - Read-only display: Add-on URL (from `platform_softwares.addon_supabase_url`).
-  - Instructions block: "1) Open <Software Name>. 2) Generate an API key for this store. 3) Paste it below."
-  - Input: API key (masked), with paste helper.
-  - Optional: connection label.
-  - Permissions: shown as checkboxes (defaults from software's `data_permissions`).
-  - Submit → invokes `addon-connect` with `{ store_id, software_id, api_key, permissions }`.
-- After connect: show prefix + status badge (Active / Revoked). "Disconnect" calls `addon-revoke`. "Replace key" reopens dialog.
-- Suspended status path is retired — no automatic registration anymore, so no suspended state.
+## Test script (what you'll do after this ships)
+1. Open Store Dashboard → **Accountancy Test** tab → **Generate New API Key** → Copy.
+2. Go to **My Softwares** tab. Make sure HeadAdmin has registered an "Accountancy" software with the **Add-on Base URL** set to this MENUfy project's URL (`https://<project>.supabase.co`). Click **Connect** on it → paste the key → Save.
+3. Back in **Accountancy Test** tab → paste the same key in Step 2 → **Save**.
+4. Click **Run** on each endpoint tab. Expect HTTP 200 and JSON payloads. `/verify` returns store name + permissions. Permission-gated endpoints return 403 if the permission wasn't granted at connect time — adjust permissions in the Connect dialog and retry.
+5. If all green: confidently remix into a standalone Accountancy project; the API contract is proven.
 
-### 5. AddonApiDocs page (HeadAdmin)
-- Update copy: "Each store connection uses an API key generated by your add-on. MENUfy verifies it on every request."
-- Keep all endpoint, webhook, and security sections as-is.
-- Remove any mention of automatic key push or `menufy_connections` receiver table.
+## Files to change
+- **NEW**: `src/components/cafe/AccountancyTest.tsx`
+- **EDIT**: `src/pages/AdminDashboard.tsx` (add nav item + render case + import)
 
-### 6. Webhook dispatcher
-- Continue firing `connection.established` (now from the new connect flow) and existing event types. No code change needed beyond confirming it still gets the `connection_id` from the new path.
-
-### 7. Cleanup
-- Delete dead helper code referring to anon-key push.
-- Update memory file `addon-integration-architecture` to reflect reversed direction.
-
----
-
-## Files to Change
-- `supabase/functions/addon-connect/index.ts` — rewrite (accept user-supplied key, hash, store).
-- `src/components/head-admin/PlatformSoftwareManager.tsx` — remove anon-key field, relabel URL.
-- `src/components/head-admin/AddonApiDocs.tsx` — update copy.
-- `src/components/cafe/SoftwareManager.tsx` — new Connect Dialog with key paste + permissions.
-- New migration: add `connection_label` column.
-- `mem://features/addon-integration-architecture` — update.
-
-## What Stays The Same
-- `menufy-api` endpoints and Bearer auth.
-- `menufy-webhook-dispatch` and HMAC signing.
-- `store_addon_connections` table shape.
-- All add-on-side data pull patterns (GET `/sales`, `/orders`, etc.).
+## What stays the same
+- Database schema, RLS, and all existing edge functions.
+- `SoftwareManager.tsx` Connect dialog (already implemented in the previous step).
+- The remix process — this just gives you a proven contract first.

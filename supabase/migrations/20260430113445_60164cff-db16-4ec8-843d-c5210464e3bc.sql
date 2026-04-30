@@ -1,0 +1,1 @@
+ALTER TABLE public.store_addon_connections ADD COLUMN IF NOT EXISTS connection_label text;

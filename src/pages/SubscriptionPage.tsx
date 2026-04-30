@@ -484,18 +484,37 @@ const SubscriptionPage = () => {
                               </span>
                             </div>
                           </td>
-                          <td
-                            className={`p-4 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
-                            style={{ ...rowStyle, ...borderStyle }}
-                          >
-                            <Check className="w-5 h-5 text-white mx-auto" />
-                          </td>
-                          <td
-                            className={`p-4 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
-                            style={{ ...rowStyle, ...borderStyle }}
-                          >
-                            <Check className="w-5 h-5 text-white mx-auto" />
-                          </td>
+                          {[0, 1].map((colIdx) => {
+                            const price = getAddonPrice(addon.key);
+                            return (
+                              <td
+                                key={colIdx}
+                                className={`p-3 text-center border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
+                                style={{ ...rowStyle, ...borderStyle }}
+                              >
+                                {price !== null ? (
+                                  <div className="flex flex-col items-center gap-1.5">
+                                    <div className="text-white">
+                                      <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
+                                      <span className="text-[11px] text-white/80 ml-1">/{selectedDuration}mo</span>
+                                    </div>
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        document.getElementById("addon-purchase-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                      }}
+                                      className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
+                                      style={{ color: ADDON_HIGHLIGHT }}
+                                    >
+                                      Buy Add-on
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-white/70 text-xs italic">N/A</span>
+                                )}
+                              </td>
+                            );
+                          })}
                         </tr>
                       );
                     })}

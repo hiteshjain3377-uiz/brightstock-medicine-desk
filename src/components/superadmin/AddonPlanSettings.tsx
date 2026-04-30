@@ -149,7 +149,7 @@ const AddonPlanSettings = () => {
                 );
               })}
               {addonPlans.length === 0 && (
-                <Card className="md:col-span-3 border-dashed">
+                <Card className="border-dashed">
                   <CardContent className="py-6 text-center text-sm text-muted-foreground">
                     No pricing tiers found for this add-on.
                   </CardContent>

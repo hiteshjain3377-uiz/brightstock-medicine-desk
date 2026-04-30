@@ -116,6 +116,8 @@ interface POSBillingProps {
 
 export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
   const cs = useCurrency(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWhatsAppAddon = hasAddon("whatsapp_bill");
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);

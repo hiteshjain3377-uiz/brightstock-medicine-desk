@@ -97,9 +97,9 @@ Deno.serve(async (req) => {
         const fail = requirePerm(ctx, "sales"); if (fail) return fail;
         const { from, to } = getRange(url);
         let q = admin.from("orders")
-          .select("id, total_amount, tax_amount, discount_amount, created_at, status")
+          .select("id, total_amount, tax_amount, discount_amount, created_at, status, payment_status")
           .eq("store_id", ctx.store_id)
-          .eq("payment_status", "paid");
+          .neq("status", "cancelled");
         if (from) q = q.gte("created_at", from);
         if (to) q = q.lte("created_at", to);
         const { data, error } = await q;

@@ -729,7 +729,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       )}
                     </div>
                     <p className="text-[10px] text-muted-foreground">
-                      Open this app, generate an API key for this store, then paste it here.
+                      Open this app, generate an API key for this store, then paste it here. Also enter the three Integration IDs above into {ps.name}'s MENUfy connection settings.
                     </p>
                   </div>
 

@@ -64,7 +64,7 @@ const WhatsAppBillShowcase = () => {
       </div>
 
       <div
-        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-8 md:py-12 min-h-[640px] md:min-h-[760px]"
+        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-0 min-h-[520px] md:min-h-[640px]"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ perspective: "1500px" }}

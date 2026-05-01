@@ -49,7 +49,20 @@ const WhatsAppBillShowcase = () => {
   };
 
   return (
-    <section className="bg-white text-slate-900 selection:bg-emerald-100 flex items-center justify-center p-4 md:p-6 pb-16 md:pb-20">
+    <section className="bg-white text-slate-900 selection:bg-emerald-100 flex flex-col items-center justify-center p-4 md:p-6 pb-16 md:pb-20">
+      {/* Section Header */}
+      <div className="w-full max-w-4xl mx-auto text-center pt-8 md:pt-12 px-4">
+        <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold tracking-widest uppercase">
+          WhatsApp Billing
+        </span>
+        <h2 className="mt-5 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900">
+          Send Bills Instantly on WhatsApp
+        </h2>
+        <p className="mt-4 text-base md:text-lg text-slate-500 max-w-2xl mx-auto">
+          Skip the paper. Share digital bills with customers in one tap — fast, eco-friendly, and always in their pocket.
+        </p>
+      </div>
+
       <div
         className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-8 md:py-12 min-h-[640px] md:min-h-[760px]"
         onMouseMove={handleMouseMove}

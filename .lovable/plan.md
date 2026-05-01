@@ -1,172 +1,118 @@
-# Plan: Add-on-Owned Multi-Software, Multi-Branch Connection Architecture
+# Create `docs/accountancy-test-tab-prompt.md`
 
-You confirmed:
+Single deliverable: write a ready-to-paste prompt for the remixed Accountancy project that rebuilds the **Source Connections** tab (PULL flow, multi-software, multi-branch). Approving this plan writes the file verbatim — no other code changes in this MENUfy project.
 
-- **Add-on (Accountancy) generates the API key** (reverse of today's flow).
-- **Each add-on's HeadAdmin owns its own registry** of supported source softwares.
-- **Do both**: polish MENUfy here AND deliver a ready-to-paste prompt for the Accountancy app project.
+## File contents (will be written exactly as below)
 
----
+````markdown
+# Accountancy "Source Connections" Test Tab — Ready-to-Paste Prompt
 
-## Concept (text diagram)
+Copy everything below the line into your **remixed Accountancy project**. This rebuilds the "Accountancy Test" tab inside the store dashboard so it can connect to MENUfy stores (and any other source software you register later — Salon, Hotel, Medicine…) using the **PULL flow**, where the source software issues the API key and Accountancy stores it per branch.
 
-```text
-ACCOUNTANCY APP (separate Lovable project, owned by you)
-  HeadAdmin
-    └── source_software_registry
-          rows: MENUfy, Salon Pro, Hotel X, Medicine Y …
-          (name, logo, api_base_url, key_install_endpoint, default_permissions)
+After running this prompt, the flow will be:
 
-  Accountancy Store (one purchased subscription = one client)
-    └── Auto-renders one "Connect" card per active registry row
-          └── "Add Branch" button (unlimited per software)
-                └── Per branch:
-                    1. Client types branch label ("Andheri Outlet")
-                    2. Accountancy GENERATES key:  acc_live_<store8>_<rand32>
-                    3. Stores SHA-256 hash + permissions in client_source_connections
-                    4. Shows raw key once + a "How to install" link
-                     5.The whatever addon software in the headadmin dashbaord of the 
-menufy will be added that software will be seen in the menufy admin/sotre branch dashbaord to connect in the my software tab of the menufy store branch  dashbaord
-
-                    6. Client opens MENUfy branch → My softwares → Add sostware →  Accountancy → pastes key like it is pasting now i.e the UX currently → MENUfy calls Accountancy /verify with the key
-                       → Accountancy marks status = active, returns granted permissions
-                    7. From now on, MENUfy pushes data to Accountancy using that key
-```
-
-```text
-KEY OWNERSHIP REVERSAL
-
-Today:  MENUfy issues mfy_live_… → add-on stores it → add-on calls MENUfy.
-New:    Accountancy issues acc_live_… → MENUfy stores it →
-        MENUfy PUSHES events to Accountancy with that key in the header.
-
-Both directions can coexist. The new direction is what enables the add-on
-to be the "command center" that aggregates many softwares.
-```
+1. In Accountancy → store dashboard → **Source Connections** → pick a source software (MENUfy, Salon, …).
+2. Paste that source's **Store ID**, **Software ID**, **Base URL**, the source's **anon (publishable) key**, and the **`mfy_live_…` API key** the source generated for this branch.
+3. Click **Verify & Save** — Accountancy calls the source's `/menufy-api/verify` (proxied through an edge function so secrets never touch the browser); on success the connection is saved.
+4. Click **Pull Now** on any saved branch — Accountancy fetches sales / orders / expenses / cash-register from that branch and shows per-branch and aggregated views.
 
 ---
 
-## Why this scales without a custom integration per software
+## PROMPT START
 
-Every source software (MENUfy, Salon, Hotel…) implements the **same tiny contract**:
+Build the **Source Connections** tab for the store dashboard. It implements the PULL flow against any source software that follows the MENUfy add-on integration contract (`/menufy-api/{verify,sales,orders,expenses,cash-register,inventory,customers,staff}`, `Authorization: Bearer mfy_live_…`, plus required `apikey: <source_anon_key>` header).
 
-1. **Settings → Add-ons → Accountancy/etc.** screen with a "Paste key" field per branch.
-2. On paste, source calls `POST {addon_base_url}/verify` with `Authorization: Bearer <pasted_key>` and a JSON body `{ source_software_slug, source_branch_id, source_branch_name }`.
-3. On 200, source stores the key (hashed) + the permissions array returned, and from then on **pushes** events to `{addon_base_url}/ingest` with the key in the header.
+### 1. Database (use migration tool)
 
-So the source side never needs to know what the add-on does — only "verify, then push". One implementation in MENUfy is reused by every future add-on.
+**`source_software_registry`** — HeadAdmin-curated list of supported source softwares.
+Columns: `id uuid pk`, `name text`, `slug text unique`, `logo_url text`, `default_base_url text`, `default_permissions text[] default '{sales,orders,expenses,cash_register}'`, `is_active boolean default true`, `display_order int default 0`, timestamps.
+RLS: head_admin full CRUD; any authenticated user SELECT where `is_active = true`.
+Seed: `('MENUfy','menufy',null,'sales,orders,expenses,cash_register,inventory,customers,staff', true, 0)`.
 
----
+**`client_source_connections`** — one row per (accountancy_store, source_software, branch).
+Columns: `id`, `accountancy_store_id uuid` → accountancy_stores, `source_software_id uuid` → source_software_registry, `source_software_slug text`, `branch_label text`, `source_store_id text`, `source_software_id_external text`, `base_url text`, `source_anon_key_encrypted text`, `api_key_encrypted text`, `api_key_prefix text` (first 16 chars), `granted_permissions text[] default '{}'`, `status text default 'active'` check (`active|error|revoked`), `last_verified_at`, `last_pulled_at`, `last_error text`, timestamps. Unique (`accountancy_store_id`, `source_software_id`, `source_store_id`).
+RLS: store_admin CRUD only rows in stores they own; head_admin full read.
 
-## What I'll build in MENUfy (this project) — Phase 1
+**`client_source_pulls`** — audit log.
+Columns: `id`, `connection_id` → client_source_connections (cascade), `endpoint text`, `from_date date`, `to_date date`, `http_status int`, `record_count int`, `error text`, `payload jsonb` (truncate >1MB), `created_at`. Same RLS scoping.
 
-### A. Generic outbound integration layer
+Enable realtime on `client_source_connections`.
 
-**Tables (new)** in MENUfy:
+### 2. Edge functions
 
-- `installed_addons` — one row per add-on the store has installed, per branch:
+**`_shared/source-crypto.ts`** — AES-GCM helpers; key = SHA-256 of `SUPABASE_SERVICE_ROLE_KEY` (override with `SOURCE_KEY_ENCRYPTION_SECRET`). Export `encryptSecret`, `decryptSecret`, `corsHeaders`, `jsonResponse`. Never log raw keys.
 
-  | column                 | type                                                    |
-  | ---------------------- | ------------------------------------------------------- |
-  | id                     | uuid                                                    |
-  | store_id               | uuid                                                    |
-  | addon_slug             | text (`accountancy`, `payroll`, …)                      |
-  | addon_name             | text                                                    |
-  | addon_base_url         | text (where to POST /verify and /ingest)                |
-  | api_key_hash           | text (SHA-256 of the key the client pasted)             |
-  | api_key_prefix         | text (first 12 chars for display, e.g. `acc_live_a1b…`) |
-  | granted_permissions    | text (echoed by /verify)                                |
-  | status                 | text (`active`, `error`, `revoked`)                     |
-  | last_pushed_at         | timestamptz                                             |
-  | last_error             | text                                                    |
-  | created_at, updated_at | timestamptz                                             |
+**`verify-source-connection`** (POST, `verify_jwt = true`)
+Body: `{ source_software_slug, source_store_id, source_software_id_external?, base_url, source_anon_key, api_key, accountancy_store_id, branch_label, granted_permissions? }`.
+Steps:
+1. Authenticate caller; confirm they own `accountancy_store_id`.
+2. Validate `base_url` is `https://` and ends with `/menufy-api` (strip trailing slashes).
+3. `GET ${base_url}/verify` with **both** headers `Authorization: Bearer ${api_key}` and `apikey: ${source_anon_key}`.
+4. Non-200 → return `{ ok: false, status, error: <body> }` verbatim.
+5. On 200: encrypt both keys, upsert into `client_source_connections` (unique on store + software + source_store_id), set `status='active'`, `last_verified_at=now()`, `granted_permissions = response.permissions ?? body.granted_permissions ?? []`, `api_key_prefix = api_key.slice(0,16)`.
+6. Return `{ ok: true, connection_id, store_name, permissions }`.
 
-- Unique index on `(store_id, addon_slug, api_key_hash)`.
+**`source-pull`** (POST, `verify_jwt = true`)
+Body: `{ connection_id, endpoint, from_date?, to_date?, query? }`. Allowed endpoints: `verify|sales|orders|expenses|cash-register|inventory|customers|staff`.
+Steps: auth + ownership → load connection → decrypt keys → permission check (map `cash-register`↔`cash_register`) → fetch `${base_url}/${endpoint}` with both headers → insert `client_source_pulls` row (truncate payload) → update `last_pulled_at` (or `status='error'` + `last_error`) → return upstream JSON + `http_status`.
 
-### B. UI: "Add-ons" tab in Store Admin → Settings
+Add both to `supabase/config.toml` with `verify_jwt = true`.
 
-- One section per known add-on slug (MENUfy HeadAdmin curates the list of slugs in `platform_softwares`, reusing the existing table).
-- Per section: list of currently-installed branches + an **"Install / Connect"** dialog:
-  - Field: paste API key.
-  - On submit, MENUfy calls the add-on's `${addon_base_url}/verify` with the key.
-  - On success, saves to `installed_addons`, shows the granted permissions.
-- "Revoke" button → marks `status = 'revoked'` and stops pushing.
+### 3. UI — `src/components/store/SourceConnectionsTab.tsx`
 
-### C. Generic outbound dispatcher (replaces narrow webhook dispatcher)
+Slim minimal styling, token-driven, no serif. Mount inside the existing store dashboard tabs.
 
-Edge function: `addon-push` (or rename existing `menufy-webhook-dispatch`):
+- Header: title "Source Connections", subtitle "Connect MENUfy / Salon / Hotel branches to pull their data into Accountancy.", primary button **+ Connect a branch**.
+- Stat strip: total / active / errored / last pull time.
+- Filter row: software Select (All + every active row in registry) + search by branch_label.
+- Connections table: Software (logo+name), Branch label, Source Store ID (truncate + copy), API key prefix, Status badge, Last verified / last pulled, Actions: **Pull Now** (dropdown: All, Sales, Orders, Expenses, Cash register), **Re-verify**, **Edit**, **Revoke**.
+- Empty state: "No source connections yet — click Connect a branch."
 
-- Triggered by the existing `fireAddonEvent` helper after order/expense/cash-register events.
-- For each `installed_addons` row of the store with matching permission, POST `{addon_base_url}/ingest` with:
-  - Headers: `Authorization: Bearer <raw_key_from_runtime_cache>`, `X-Source-Software: menufy`, `X-Source-Store: <store_id>`, `X-Event: order.completed`.
-  - Body: standardized event envelope.
-- Failures logged into `last_error` and `status='error'` after N retries.
+**Connect dialog fields, in this order:**
+1. Source software — Select from `source_software_registry` (default MENUfy).
+2. Branch label — required text. "Free text — how you'll recognise it in reports."
+3. Source Store ID — required UUID. "Found in MENUfy → My Softwares → Accountancy → key card."
+4. Source Software ID — optional UUID. "Future-proofing for multi-software stores."
+5. Source Base URL — required, default = registry `default_base_url`, placeholder `https://<project-ref>.supabase.co/functions/v1/menufy-api`. Validate scheme + `/menufy-api` suffix.
+6. Source Anon Key — textarea, required. "MENUfy → Project Settings → API → publishable anon key. Safe to share — same key MENUfy ships in its frontend."
+7. API Key (`mfy_live_…`) — textarea, required. "Generated in MENUfy → My Softwares → Accountancy → Generate API Key."
+8. Granted permissions — checkboxes, default = registry `default_permissions`.
 
-> Note: We need the **raw** key to push, but we only stored the hash. So we keep the raw key encrypted at rest using `pgsodium` or store the raw key in `installed_addons.api_key_encrypted` (AES-GCM with a `SUPABASE_SECRET_KEYS`-derived key) and the hash only for fast lookup. I'll use the encrypted-at-rest approach (already supported by `SUPABASE_SECRET_KEYS` in your secrets list).
+Submit calls `supabase.functions.invoke('verify-source-connection', { body })`. On `ok:false` show upstream error verbatim. On success: toast "Connected ✓", close, refetch.
 
-### D. Documentation
+**Pull Now**: `supabase.functions.invoke('source-pull', { body: { connection_id, endpoint, from_date, to_date } })`. Default range last 30 days. Side sheet with bar chart for `sales`, paginated table for the rest, plus `http_status` + record_count.
 
-`docs/addon-integration-contract.md` — the public spec every add-on must implement (`/verify`, `/ingest`, event envelope, permission names). This is what you'll hand to anyone building a future add-on.
+**Aggregate view**: button inside the side sheet that loops over every active connection for the current accountancy store, calls `source-pull` for `sales` (last 30 days), sums `gross_revenue`, `tax_collected`, `net_revenue` per date, renders one combined chart + a table grouped by `branch_label`. Proves the multi-branch / multi-software flow.
 
----
+### 4. Hooks
 
-## What I'll deliver as a ready-to-paste prompt — Phase 2
+- `useSourceConnections(accountancyStoreId)` — Supabase select + realtime subscription on `client_source_connections` filtered by store id.
+- `useSourcePull(connectionId)` — wraps the edge call + caches last result in React Query.
 
-A single Markdown file `docs/accountancy-app-bootstrap-prompt.md` containing the **full first-message prompt** to paste into a fresh Lovable project. It will instruct that project to build:
+### 5. Security checklist
 
-1. **HeadAdmin pages**
-  - Source Software Registry CRUD (name, slug, logo upload, default_permissions).
-2. **Accountancy Store dashboard**
-  - "Sources" tab with one card per registry row.
-  - "Add Branch" dialog: branch label → generate `acc_live_…` key → show once → save hashed.
-  - Per-branch row: status, last_pushed_at, granted_permissions, "Re-key", "Revoke".
-3. **Tables**: `source_software_registry`, `client_source_connections`, `incoming_events` (raw push log).
-4. **Edge functions**:
-  - `verify` — called by source software when client pastes the key. Validates hash, returns permissions.
-  - `ingest` — accepts pushed events, validates key hash + scope, writes to `incoming_events`, then dispatches to per-software normalizers.
-5. **Auth**: Lovable Cloud, role-based (HeadAdmin vs Store Admin), RLS.
-6. **Design**: matches your slim minimal system; no serif.
+- RLS on every new table — store_admin scoped to their accountancy store; head_admin read-all.
+- Both edge functions verify JWT and re-check ownership server-side.
+- Encrypt both `source_anon_key` and `mfy_live_…` at rest; never return them to the client.
+- Never log raw keys — only `api_key_prefix`.
+- Validate `base_url` scheme + suffix to prevent SSRF.
+- Permission gating both client-side and server-side.
 
-The prompt will be self-contained — copy → paste → new app gets built end-to-end.
+### 6. Acceptance test
 
----
+1. MENUfy store dashboard → My Softwares → Accountancy → Generate API Key → copy `mfy_live_…`.
+2. From the same card copy Store ID + Software ID; copy the project anon key from `src/integrations/supabase/client.ts` (`SUPABASE_PUBLISHABLE_KEY`); base URL = `https://<menufy-project-ref>.supabase.co/functions/v1/menufy-api`.
+3. Accountancy → Source Connections → Connect a branch → pick MENUfy → fill all fields → Verify & Save → expect `active` badge + `last_verified_at`.
+4. Pull Now → Sales → expect 200 + daily aggregates.
+5. Add a second MENUfy branch with a different Store ID + key → both appear; **Aggregate** sums them.
+6. Add a Salon entry to `source_software_registry` (slug `salon`, base URL `https://<salon-ref>.supabase.co/functions/v1/menufy-api`) — same form, zero code changes.
 
-## File-level changes for Phase 1 (MENUfy side)
+## PROMPT END
+````
 
+## What this changes in the current MENUfy project
 
-| File                                                                        | Change                                                                                 |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `supabase/migrations/<new>.sql`                                             | Create `installed_addons` table + indexes + RLS                                        |
-| `supabase/functions/addon-install/index.ts`                                 | NEW — accepts pasted key, calls add-on `/verify`, stores row                           |
-| `supabase/functions/addon-push/index.ts`                                    | NEW — generic outbound pusher, uses `installed_addons`                                 |
-| `supabase/functions/menufy-webhook-dispatch/index.ts`                       | Keep for back-compat; new code calls `addon-push`                                      |
-| `src/lib/addon-webhooks.ts`                                                 | Switch to invoke `addon-push`                                                          |
-| `src/components/cafe/SoftwareManager.tsx` (or new `InstalledAddonsTab.tsx`) | UI to install/list/revoke per branch                                                   |
-| `supabase/config.toml`                                                      | Add `[functions.addon-install]` and `[functions.addon-push]` with `verify_jwt = false` |
-| `docs/addon-integration-contract.md`                                        | NEW — public spec                                                                      |
-| `docs/accountancy-app-bootstrap-prompt.md`                                  | NEW — Phase 2 deliverable                                                              |
-| `mem://features/addon-integration-architecture`                             | Update to reflect bidirectional flow                                                   |
+- Adds one file: `docs/accountancy-test-tab-prompt.md`.
+- No code, schema, or edge-function changes here.
 
-
-No changes to `platform_softwares` schema; we'll just add a few rows for known add-on slugs and reuse `addon_supabase_url` as `addon_base_url`.
-
----
-
-## Out of scope for this build
-
-- Building the Accountancy app itself (lives in its own Lovable project — Phase 2 prompt enables that).
-- OAuth-style auto-handshake (you chose paste-and-verify).
-- Hub-Spoke registry sharing (you chose per-add-on registry).
-
----
-
-## After approval I will:
-
-1. Create the migration + tables + RLS.
-2. Build `addon-install` and `addon-push` edge functions.
-3. Add the "Connected Add-ons" UI inside Store Admin → Settings.
-4. Write `docs/addon-integration-contract.md`.
-5. Write `docs/accountancy-app-bootstrap-prompt.md` (your copy-paste starter).
-6. Update memory.
-
-Tell me to proceed and I'll switch to build mode.
+Approve and I'll switch to build mode and write the file exactly as shown above.

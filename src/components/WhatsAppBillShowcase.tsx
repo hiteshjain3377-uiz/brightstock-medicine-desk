@@ -145,7 +145,7 @@ const WhatsAppBillShowcase = () => {
                       <img
                         src={menufyLogo}
                         alt="MENUfy"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain p-0.5"
                       />
                     </div>
                     <div>

@@ -97,11 +97,11 @@ const WhatsAppBillShowcase = () => {
             </div>
           </motion.div>
 
-          {/* iPhone Mockup */}
-          <motion.div
-            className="relative z-10 w-[260px] md:w-[280px] h-[520px] md:h-[540px] bg-gradient-to-br from-[#1c1c1e] via-[#2c2c2e] to-[#1c1c1e] rounded-[45px] md:rounded-[55px] p-[6px] md:p-[8px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.3),inset_0_0_2px_rgba(255,255,255,0.2)] border border-white/5"
-            style={{ transform: "translateZ(80px) translateY(30%)" }}
-          >
+          {/* iPhone Mockup - clipped to show only top 70% */}
+          <div className="relative z-10 w-[260px] md:w-[280px] h-[365px] md:h-[378px] overflow-hidden">
+            <motion.div
+              className="relative w-[260px] md:w-[280px] h-[520px] md:h-[540px] bg-gradient-to-br from-[#1c1c1e] via-[#2c2c2e] to-[#1c1c1e] rounded-[45px] md:rounded-[55px] p-[6px] md:p-[8px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.3),inset_0_0_2px_rgba(255,255,255,0.2)] border border-white/5"
+            >
             <div className="absolute -left-[3px] top-[90px] w-1 h-8 bg-slate-800 rounded-l-md" />
             <div className="absolute -left-[3px] top-[140px] w-1 h-12 bg-slate-800 rounded-l-md" />
             <div className="absolute -right-[3px] top-[130px] w-1 h-16 bg-slate-800 rounded-r-md" />
@@ -179,7 +179,8 @@ const WhatsAppBillShowcase = () => {
                 </div>
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </motion.div>
 
         <div className="absolute bottom-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />

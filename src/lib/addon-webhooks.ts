@@ -22,22 +22,10 @@ export async function fireAddonEvent(
 ): Promise<void> {
   if (!storeId) return;
   try {
-    const { data: connections } = await supabase
-      .from("store_addon_connections")
-      .select("software_id")
-      .eq("store_id", storeId)
-      .eq("status", "active");
-
-    if (!connections || connections.length === 0) return;
-
-    // Fire all in parallel; ignore failures so UI flow is never blocked.
-    await Promise.allSettled(
-      connections.map((c: any) =>
-        supabase.functions.invoke("menufy-webhook-dispatch", {
-          body: { store_id: storeId, software_id: c.software_id, event, data },
-        }),
-      ),
-    );
+    // New generic dispatcher reads installed_addons itself, so we just fire once per store.
+    await supabase.functions.invoke("addon-push", {
+      body: { store_id: storeId, event, data },
+    });
   } catch (e) {
     console.warn("[addon-webhooks] dispatch failed", e);
   }

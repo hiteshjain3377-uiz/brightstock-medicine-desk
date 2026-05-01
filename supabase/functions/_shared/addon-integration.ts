@@ -36,6 +36,57 @@ export async function sha256Hex(input: string): Promise<string> {
     .join("");
 }
 
+// AES-GCM encryption for storing add-on-issued API keys at rest.
+// Uses a 32-byte key derived (SHA-256) from SUPABASE_SERVICE_ROLE_KEY so we
+// don't require a new project secret. Output format: base64(iv||ciphertext).
+async function getAesKey(): Promise<CryptoKey> {
+  const secret =
+    Deno.env.get("ADDON_KEY_ENCRYPTION_SECRET") ||
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+    "";
+  if (!secret) throw new Error("Missing encryption secret");
+  const raw = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)),
+  );
+  return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+}
+
+function bytesToBase64(b: Uint8Array): string {
+  let s = "";
+  for (const x of b) s += String.fromCharCode(x);
+  return btoa(s);
+}
+function base64ToBytes(s: string): Uint8Array {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export async function encryptApiKey(plain: string): Promise<string> {
+  const key = await getAesKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain)),
+  );
+  const combined = new Uint8Array(iv.length + ct.length);
+  combined.set(iv, 0);
+  combined.set(ct, iv.length);
+  return bytesToBase64(combined);
+}
+
+export async function decryptApiKey(payload: string): Promise<string> {
+  const combined = base64ToBytes(payload);
+  const iv = combined.slice(0, 12);
+  const ct = combined.slice(12);
+  const key = await getAesKey();
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return new TextDecoder().decode(pt);
+}
+
 export async function hmacSha256Hex(secret: string, payload: string): Promise<string> {
   const keyData = new TextEncoder().encode(secret);
   const key = await crypto.subtle.importKey(

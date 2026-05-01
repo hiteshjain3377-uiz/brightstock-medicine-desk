@@ -783,6 +783,60 @@ export type Database = {
         }
         Relationships: []
       }
+      installed_addons: {
+        Row: {
+          addon_base_url: string
+          addon_name: string
+          addon_slug: string
+          api_key_encrypted: string
+          api_key_hash: string
+          api_key_prefix: string
+          connection_label: string | null
+          created_at: string
+          granted_permissions: string[]
+          id: string
+          last_error: string | null
+          last_pushed_at: string | null
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          addon_base_url: string
+          addon_name: string
+          addon_slug: string
+          api_key_encrypted: string
+          api_key_hash: string
+          api_key_prefix: string
+          connection_label?: string | null
+          created_at?: string
+          granted_permissions?: string[]
+          id?: string
+          last_error?: string | null
+          last_pushed_at?: string | null
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          addon_base_url?: string
+          addon_name?: string
+          addon_slug?: string
+          api_key_encrypted?: string
+          api_key_hash?: string
+          api_key_prefix?: string
+          connection_label?: string | null
+          created_at?: string
+          granted_permissions?: string[]
+          id?: string
+          last_error?: string | null
+          last_pushed_at?: string | null
+          status?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       item_modifiers: {
         Row: {
           created_at: string

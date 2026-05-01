@@ -143,7 +143,7 @@ const WhatsAppBillShowcase = () => {
 
           {/* Floating Bill Card */}
           <motion.div
-            className="hidden md:block absolute left-1/4 z-0 w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
+            className="absolute left-2 sm:left-6 md:left-[8%] top-1/2 -translate-y-1/2 z-20 w-56 sm:w-64 md:w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
             animate={{
               x: isSending ? 180 : 0,
               y: isSending ? 220 : 0,

@@ -42,12 +42,52 @@ const WhatsAppBillShowcase = () => {
     y.set(0);
   };
 
+  const fireRibbons = () => {
+    const duration = 4 * 1000;
+    const animationEnd = Date.now() + duration;
+    const ribbon = confetti.shapeFromPath({ path: "M0 0 L2 0 L2 20 L0 20 Z" });
+
+    const interval: ReturnType<typeof setInterval> = setInterval(() => {
+      const timeLeft = animationEnd - Date.now();
+      if (timeLeft <= 0) return clearInterval(interval);
+
+      const particleCount = 40;
+
+      confetti({
+        particleCount,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0, y: 0.8 },
+        colors: ["#22c55e", "#16a34a", "#86efac"],
+        shapes: [ribbon],
+        scalar: 3,
+        drift: 0.2,
+        gravity: 0.7,
+        ticks: 300,
+      });
+
+      confetti({
+        particleCount,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1, y: 0.8 },
+        colors: ["#22c55e", "#16a34a", "#86efac"],
+        shapes: [ribbon],
+        scalar: 3,
+        drift: -0.2,
+        gravity: 0.7,
+        ticks: 300,
+      });
+    }, 400);
+  };
+
   const handleShare = () => {
     if (isSending || hasSent) return;
     setIsSending(true);
     setTimeout(() => {
       setIsSending(false);
       setHasSent(true);
+      fireRibbons();
     }, 1500);
   };
 

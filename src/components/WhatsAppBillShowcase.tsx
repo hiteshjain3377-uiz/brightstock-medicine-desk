@@ -143,7 +143,7 @@ const WhatsAppBillShowcase = () => {
 
           {/* Floating Bill Card */}
           <motion.div
-            className="hidden md:block absolute left-1/4 z-0 w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
+            className="absolute left-2 sm:left-6 md:left-[8%] top-1/2 -translate-y-1/2 z-20 w-56 sm:w-64 md:w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
             animate={{
               x: isSending ? 180 : 0,
               y: isSending ? 220 : 0,
@@ -202,7 +202,7 @@ const WhatsAppBillShowcase = () => {
 
           {/* WhatsApp Logo Floating */}
           <motion.div
-            className="hidden md:flex absolute right-1/4 top-1/4 z-10 w-20 h-20 bg-white rounded-2xl shadow-xl items-center justify-center p-4 border border-emerald-50"
+            className="absolute right-2 sm:right-6 md:right-[10%] top-[15%] z-20 flex w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white rounded-2xl shadow-xl items-center justify-center p-3 md:p-4 border border-emerald-50"
             style={{ transform: "rotate(-15deg)" }}
           >
             <MessageCircle

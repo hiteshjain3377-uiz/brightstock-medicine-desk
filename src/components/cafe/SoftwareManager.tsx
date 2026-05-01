@@ -70,6 +70,15 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const [connectLabel, setConnectLabel] = useState("");
   const [connectPermissions, setConnectPermissions] = useState<string[]>([]);
   const [connecting, setConnecting] = useState(false);
+  const [existingConnection, setExistingConnection] = useState<{
+    id: string;
+    api_key_prefix: string;
+    connection_label: string | null;
+    connected_at: string;
+    data_permissions: string[];
+  } | null>(null);
+  const [replaceMode, setReplaceMode] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
 
   useEffect(() => {
     fetchData();

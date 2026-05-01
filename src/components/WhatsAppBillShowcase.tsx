@@ -143,7 +143,7 @@ const WhatsAppBillShowcase = () => {
 
           {/* Floating Bill Card */}
           <motion.div
-            className="absolute left-2 sm:left-6 md:left-[8%] top-1/2 -translate-y-1/2 z-20 w-56 sm:w-64 md:w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
+            className="absolute -left-6 sm:left-2 md:left-[8%] top-1/2 -translate-y-1/2 z-20 w-40 sm:w-56 md:w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.14)] border border-white/40 overflow-hidden"
             animate={{
               x: isSending ? 180 : 0,
               y: isSending ? 220 : 0,
@@ -153,42 +153,42 @@ const WhatsAppBillShowcase = () => {
             }}
             transition={{ duration: 1.2, ease: [0.23, 1, 0.32, 1] }}
           >
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-6">
-                <div className="p-2.5 bg-emerald-50 rounded-xl text-emerald-600 shadow-inner">
-                  <IndianRupee className="w-6 h-6" />
+            <div className="p-3 sm:p-4 md:p-6">
+              <div className="flex justify-between items-start mb-3 md:mb-6">
+                <div className="p-1.5 md:p-2.5 bg-emerald-50 rounded-lg md:rounded-xl text-emerald-600 shadow-inner">
+                  <IndianRupee className="w-4 h-4 md:w-6 md:h-6" />
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] text-slate-400 font-mono tracking-wider mb-1 uppercase font-bold">
+                  <div className="text-[8px] md:text-[10px] text-slate-400 font-mono tracking-wider mb-0.5 md:mb-1 uppercase font-bold">
                     Statement #8211
                   </div>
-                  <div className="text-xl font-bold font-mono tracking-tighter text-slate-800">
+                  <div className="text-sm md:text-xl font-bold font-mono tracking-tighter text-slate-800">
                     ₹1240
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-3 mb-6">
-                <div className="h-1.5 bg-slate-100/80 rounded w-full" />
-                <div className="h-1.5 bg-slate-100/80 rounded w-5/6" />
-                <div className="h-1.5 bg-slate-100/80 rounded w-2/3" />
+              <div className="space-y-1.5 md:space-y-3 mb-3 md:mb-6">
+                <div className="h-1 md:h-1.5 bg-slate-100/80 rounded w-full" />
+                <div className="h-1 md:h-1.5 bg-slate-100/80 rounded w-5/6" />
+                <div className="h-1 md:h-1.5 bg-slate-100/80 rounded w-2/3" />
               </div>
 
-              <div className="flex items-center gap-3 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100/50">
-                <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm">
-                  <Users className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2 md:gap-3 p-2 md:p-4 bg-emerald-50/50 rounded-xl md:rounded-2xl border border-emerald-100/50">
+                <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-white flex items-center justify-center shadow-sm">
+                  <Users className="w-3 h-3 md:w-4 md:h-4 text-emerald-600" />
                 </div>
-                <div className="text-xs">
-                  <div className="font-bold text-emerald-900">
+                <div className="text-[10px] md:text-xs">
+                  <div className="font-bold text-emerald-900 text-[10px] md:text-xs">
                     Premium Circle
                   </div>
-                  <div className="text-emerald-700/60 text-[9px] font-medium font-mono">
+                  <div className="text-emerald-700/60 text-[8px] md:text-[9px] font-medium font-mono">
                     ID: PRIME_IND_01
                   </div>
                 </div>
               </div>
             </div>
-            <div className="bg-slate-900/95 p-4 flex justify-center backdrop-blur-md">
+            <div className="bg-slate-900/95 p-2 md:p-4 flex justify-center backdrop-blur-md">
               <div className="w-full h-1 bg-emerald-400/30 rounded-full overflow-hidden">
                 <motion.div
                   initial={{ x: "-100%" }}

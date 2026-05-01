@@ -216,7 +216,7 @@ const WhatsAppBillShowcase = () => {
         <div className="absolute bottom-0 left-0 right-0 h-40 md:h-56 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />
 
         {/* Action Button */}
-        <div className="absolute bottom-6 md:bottom-10 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-sm px-4">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-sm px-4 mt-[182px] md:mt-[189px]">
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

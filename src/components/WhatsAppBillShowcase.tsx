@@ -227,20 +227,37 @@ const WhatsAppBillShowcase = () => {
           </motion.div>
         </motion.div>
 
-        {/* Congratulations Green Ribbon */}
+        {/* Congratulations Green Ribbon — unfurls from the top */}
         <AnimatePresence>
           {hasSent && (
             <motion.div
-              initial={{ y: -80, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -80, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 22 }}
-              className="absolute top-4 left-1/2 -translate-x-1/2 z-[70] px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-emerald-600 to-emerald-500 text-white font-bold text-sm md:text-base shadow-[0_12px_30px_-8px_rgba(16,185,129,0.6)] border border-emerald-300/40 flex items-center gap-2 whitespace-nowrap"
+              initial={{ y: -120, opacity: 0, rotate: -2 }}
+              animate={{ y: 0, opacity: 1, rotate: 0 }}
+              exit={{ y: -120, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 220, damping: 18 }}
+              className="absolute top-0 left-1/2 -translate-x-1/2 z-[70] flex items-stretch drop-shadow-[0_18px_24px_rgba(16,185,129,0.35)]"
               role="status"
               aria-live="polite"
             >
-              <PartyPopper className="w-4 h-4 md:w-5 md:h-5" />
-              <span>Congratulations! Bill sent on WhatsApp 🎉</span>
+              {/* Left fold (notched tail) */}
+              <div
+                className="w-5 md:w-7 bg-emerald-700"
+                style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 35% 100%, 0 50%)" }}
+              />
+              {/* Main ribbon body */}
+              <div className="relative bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 px-6 md:px-10 py-3 md:py-4 text-white font-extrabold text-sm md:text-lg flex items-center gap-2 border-y-2 border-emerald-300/60 uppercase tracking-wider">
+                {/* Stitch line */}
+                <div className="absolute inset-x-3 top-1 h-px bg-white/40" />
+                <div className="absolute inset-x-3 bottom-1 h-px bg-white/30" />
+                <PartyPopper className="w-4 h-4 md:w-5 md:h-5" />
+                <span className="whitespace-nowrap">Congratulations! Bill Sent</span>
+                <PartyPopper className="w-4 h-4 md:w-5 md:h-5 scale-x-[-1]" />
+              </div>
+              {/* Right fold (notched tail) */}
+              <div
+                className="w-5 md:w-7 bg-emerald-700"
+                style={{ clipPath: "polygon(0 0, 100% 0, 100% 50%, 65% 100%, 0 100%)" }}
+              />
             </motion.div>
           )}
         </AnimatePresence>

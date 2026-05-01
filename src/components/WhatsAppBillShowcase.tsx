@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useSpring,
@@ -11,6 +12,7 @@ import {
   IndianRupee,
   CheckCircle,
   Users,
+  PartyPopper,
 } from "lucide-react";
 import menufyLogo from "@/assets/menufy-icon.png";
 

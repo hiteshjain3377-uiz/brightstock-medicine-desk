@@ -141,11 +141,11 @@ const WhatsAppBillShowcase = () => {
                 {/* WhatsApp UI */}
                 <div className="absolute inset-0 flex flex-col bg-[#0b141a]">
                   <div className="bg-[#128c7e] pt-10 pb-3 px-4 text-white flex items-center gap-3 shadow-md z-30">
-                    <div className="w-9 h-9 bg-white rounded-full flex items-center justify-center overflow-hidden border border-white/20">
+                    <div className="w-9 h-9 rounded-full overflow-hidden border border-white/20 shadow-sm">
                       <img
                         src={menufyLogo}
                         alt="MENUfy"
-                        className="w-full h-full object-contain p-0.5"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                     <div>

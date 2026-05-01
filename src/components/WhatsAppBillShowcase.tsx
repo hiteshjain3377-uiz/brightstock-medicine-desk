@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useSpring,
@@ -11,6 +12,7 @@ import {
   IndianRupee,
   CheckCircle,
   Users,
+  PartyPopper,
 } from "lucide-react";
 import menufyLogo from "@/assets/menufy-icon.png";
 
@@ -224,6 +226,24 @@ const WhatsAppBillShowcase = () => {
             />
           </motion.div>
         </motion.div>
+
+        {/* Congratulations Green Ribbon */}
+        <AnimatePresence>
+          {hasSent && (
+            <motion.div
+              initial={{ y: -80, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -80, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+              className="absolute top-4 left-1/2 -translate-x-1/2 z-[70] px-5 py-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-emerald-600 to-emerald-500 text-white font-bold text-sm md:text-base shadow-[0_12px_30px_-8px_rgba(16,185,129,0.6)] border border-emerald-300/40 flex items-center gap-2 whitespace-nowrap"
+              role="status"
+              aria-live="polite"
+            >
+              <PartyPopper className="w-4 h-4 md:w-5 md:h-5" />
+              <span>Congratulations! Bill sent on WhatsApp 🎉</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* White Fade Overlay at bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-40 md:h-56 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />

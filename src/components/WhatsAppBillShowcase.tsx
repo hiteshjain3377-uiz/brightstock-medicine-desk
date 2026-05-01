@@ -51,7 +51,7 @@ const WhatsAppBillShowcase = () => {
   return (
     <section className="bg-white text-slate-900 selection:bg-emerald-100 flex items-center justify-center p-4 md:p-6">
       <div
-        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-8 md:py-12 min-h-[560px] md:min-h-[640px]"
+        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-8 md:py-12 min-h-[560px] md:min-h-[760px]"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ perspective: "1500px" }}
@@ -64,9 +64,9 @@ const WhatsAppBillShowcase = () => {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-emerald-400/10 rounded-full opacity-60 blur-[80px] md:blur-[120px]" />
 
           {/* iPhone "Peek" Mockup - clipped to ~70% */}
-          <div className="relative z-10 w-[260px] md:w-[280px] h-[365px] md:h-[378px] overflow-hidden">
+          <div className="relative z-10 w-[260px] md:w-[360px] h-[365px] md:h-[490px] overflow-hidden">
             <motion.div
-              className="relative w-[260px] md:w-[280px] h-[520px] md:h-[540px] bg-gradient-to-br from-[#1c1c1e] via-[#2c2c2e] to-[#1c1c1e] rounded-[45px] md:rounded-[55px] p-[6px] md:p-[8px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.3),inset_0_0_2px_rgba(255,255,255,0.2)] border border-white/5"
+              className="relative w-[260px] md:w-[360px] h-[520px] md:h-[700px] bg-gradient-to-br from-[#1c1c1e] via-[#2c2c2e] to-[#1c1c1e] rounded-[45px] md:rounded-[60px] p-[6px] md:p-[10px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.3),inset_0_0_2px_rgba(255,255,255,0.2)] border border-white/5"
             >
               {/* Side Buttons */}
               <div className="absolute -left-[3px] top-[90px] w-1 h-8 bg-slate-800 rounded-l-md" />
@@ -216,7 +216,7 @@ const WhatsAppBillShowcase = () => {
         <div className="absolute bottom-0 left-0 right-0 h-40 md:h-56 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />
 
         {/* Action Button */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-sm px-4 mt-[182px] md:mt-[189px]">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-md px-4 mt-[182px] md:mt-[245px]">
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

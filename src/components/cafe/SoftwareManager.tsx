@@ -623,6 +623,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-2">
+                    {IntegrationIds}
                     <div className="rounded-lg border bg-green-500/5 border-green-500/30 p-3 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-medium text-green-700 dark:text-green-400">
                         <Check className="w-3.5 h-3.5" /> Active connection

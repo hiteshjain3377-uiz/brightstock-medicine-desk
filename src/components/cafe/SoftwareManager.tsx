@@ -97,13 +97,76 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const getPlatformSoftware = (platformId: string) =>
     platformSoftwares.find((ps) => ps.id === platformId);
 
-  const openConnectDialog = (platformId: string, ssId?: string) => {
+  const openConnectDialog = async (platformId: string, ssId?: string) => {
     const ps = getPlatformSoftware(platformId);
     if (!ps) return;
     setConnectKey("");
     setConnectLabel("");
     setConnectPermissions(Array.isArray(ps.data_permissions) ? [...ps.data_permissions] : []);
+    setReplaceMode(false);
+    setExistingConnection(null);
     setConnectDialog({ platformId, ssId });
+
+    // Look up existing active connection (if any) so we can show its state.
+    const { data: existing } = await supabase
+      .from("store_addon_connections")
+      .select("id, api_key_prefix, connection_label, connected_at, data_permissions")
+      .eq("store_id", storeId)
+      .eq("software_id", platformId)
+      .eq("status", "active")
+      .order("connected_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existing) {
+      setExistingConnection({
+        id: (existing as any).id,
+        api_key_prefix: (existing as any).api_key_prefix,
+        connection_label: (existing as any).connection_label ?? null,
+        connected_at: (existing as any).connected_at,
+        data_permissions: Array.isArray((existing as any).data_permissions)
+          ? (existing as any).data_permissions
+          : [],
+      });
+      setConnectLabel((existing as any).connection_label ?? "");
+    }
+  };
+
+  const closeConnectDialog = () => {
+    if (connecting || disconnecting) return;
+    setConnectDialog(null);
+    setExistingConnection(null);
+    setReplaceMode(false);
+    setConnectKey("");
+  };
+
+  const disconnectAddon = async () => {
+    if (!connectDialog || !existingConnection) return;
+    setDisconnecting(true);
+    try {
+      // Best-effort revoke notification to add-on
+      try {
+        await supabase.functions.invoke("addon-revoke", {
+          body: { store_id: storeId, software_id: connectDialog.platformId },
+        });
+      } catch (_) { /* non-blocking */ }
+
+      const { error } = await supabase
+        .from("store_addon_connections")
+        .update({ status: "revoked", revoked_at: new Date().toISOString() } as any)
+        .eq("id", existingConnection.id);
+      if (error) throw error;
+
+      toast({ title: "Disconnected", description: "The add-on can no longer access this store." });
+      setConnectDialog(null);
+      setExistingConnection(null);
+      setReplaceMode(false);
+      fetchData();
+    } catch (e: any) {
+      toast({ title: "Disconnect failed", description: e.message || "Could not disconnect.", variant: "destructive" });
+    } finally {
+      setDisconnecting(false);
+    }
   };
 
   const submitConnect = async () => {

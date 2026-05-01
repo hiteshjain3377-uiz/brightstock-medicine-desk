@@ -12,7 +12,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, KeyRound, Plug, Loader2, ShieldCheck, RefreshCw, Unplug } from "lucide-react";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, KeyRound, Plug, Loader2, ShieldCheck, RefreshCw, Unplug, Copy } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -571,6 +571,43 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
             const ps = connectDialog ? getPlatformSoftware(connectDialog.platformId) : null;
             if (!ps) return null;
 
+            const apiBaseUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/menufy-api`;
+            const copyValue = (label: string, value: string) => {
+              navigator.clipboard.writeText(value).then(
+                () => toast({ title: `${label} copied` }),
+                () => toast({ title: "Copy failed", variant: "destructive" }),
+              );
+            };
+            const IntegrationIds = (
+              <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-[10px] uppercase tracking-wide text-muted-foreground">Integration IDs</Label>
+                  <span className="text-[10px] text-muted-foreground">Paste into your add-on's MENUfy settings</span>
+                </div>
+                {[
+                  { label: "Store ID", value: storeId },
+                  { label: "Software ID", value: ps.id },
+                  { label: "MENUfy API Base URL", value: apiBaseUrl },
+                ].map((row) => (
+                  <div key={row.label} className="space-y-1">
+                    <Label className="text-[10px] text-muted-foreground">{row.label}</Label>
+                    <div className="flex items-center gap-1.5">
+                      <Input value={row.value} readOnly className="font-mono text-[11px] h-8 bg-background" />
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        className="h-8 w-8 shrink-0"
+                        onClick={() => copyValue(row.label, row.value)}
+                        title={`Copy ${row.label}`}
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+
             // Connected mode — existing active connection and not in replace mode
             if (existingConnection && !replaceMode) {
               const masked = `${existingConnection.api_key_prefix}${"•".repeat(20)}`;
@@ -586,6 +623,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-2">
+                    {IntegrationIds}
                     <div className="rounded-lg border bg-green-500/5 border-green-500/30 p-3 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-medium text-green-700 dark:text-green-400">
                         <Check className="w-3.5 h-3.5" /> Active connection
@@ -673,6 +711,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
+                  {IntegrationIds}
                   <div className="space-y-1.5">
                     <Label className="text-xs">Add-on URL</Label>
                     <div className="flex items-center gap-2">
@@ -690,7 +729,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       )}
                     </div>
                     <p className="text-[10px] text-muted-foreground">
-                      Open this app, generate an API key for this store, then paste it here.
+                      Open this app, generate an API key for this store, then paste it here. Also enter the three Integration IDs above into {ps.name}'s MENUfy connection settings.
                     </p>
                   </div>
 

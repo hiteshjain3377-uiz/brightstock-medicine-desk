@@ -51,7 +51,7 @@ const WhatsAppBillShowcase = () => {
   return (
     <section className="bg-white text-slate-900 selection:bg-emerald-100 flex items-center justify-center p-4 md:p-6">
       <div
-        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-8 md:py-12 min-h-[560px] md:min-h-[640px]"
+        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-8 md:py-12 min-h-[560px] md:min-h-[760px]"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ perspective: "1500px" }}

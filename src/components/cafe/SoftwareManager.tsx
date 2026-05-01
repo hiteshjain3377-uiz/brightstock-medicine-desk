@@ -565,19 +565,111 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       </AlertDialog>
 
       {/* Connect Add-on Dialog (paste API key generated on the add-on side) */}
-      <Dialog open={!!connectDialog} onOpenChange={(v) => { if (!v && !connecting) setConnectDialog(null); }}>
+      <Dialog open={!!connectDialog} onOpenChange={(v) => { if (!v) closeConnectDialog(); }}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           {(() => {
             const ps = connectDialog ? getPlatformSoftware(connectDialog.platformId) : null;
             if (!ps) return null;
+
+            // Connected mode — existing active connection and not in replace mode
+            if (existingConnection && !replaceMode) {
+              const masked = `${existingConnection.api_key_prefix}${"•".repeat(20)}`;
+              const connectedDate = new Date(existingConnection.connected_at).toLocaleString();
+              return (
+                <>
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <ShieldCheck className="w-5 h-5 text-green-600" /> {ps.name} is connected
+                    </DialogTitle>
+                    <DialogDescription>
+                      MENUfy stores only a hashed copy of your API key, so the full key cannot be shown again here. You can replace it with a new one or disconnect this software.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-2">
+                    <div className="rounded-lg border bg-green-500/5 border-green-500/30 p-3 space-y-2">
+                      <div className="flex items-center gap-2 text-xs font-medium text-green-700 dark:text-green-400">
+                        <Check className="w-3.5 h-3.5" /> Active connection
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] uppercase tracking-wide text-muted-foreground">Saved API key</Label>
+                        <div className="font-mono text-xs bg-background border rounded px-2 py-1.5 break-all">
+                          {masked}
+                        </div>
+                      </div>
+                      {existingConnection.connection_label && (
+                        <div className="text-xs">
+                          <span className="text-muted-foreground">Label: </span>
+                          <span className="font-medium">{existingConnection.connection_label}</span>
+                        </div>
+                      )}
+                      <div className="text-xs text-muted-foreground">
+                        Connected on {connectedDate}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Granted permissions</Label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {existingConnection.data_permissions.length === 0 && (
+                          <span className="text-xs text-muted-foreground">None</span>
+                        )}
+                        {existingConnection.data_permissions.map((p) => {
+                          const opt = DATA_PERMISSION_OPTIONS.find(o => o.key === p);
+                          return (
+                            <Badge key={p} variant="secondary" className="text-[10px]">
+                              {opt?.label ?? p}
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                    <Button variant="outline" onClick={closeConnectDialog} disabled={disconnecting}>
+                      Close
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={disconnectAddon}
+                      disabled={disconnecting}
+                      className="gap-2 text-destructive hover:text-destructive"
+                    >
+                      {disconnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unplug className="w-4 h-4" />}
+                      Disconnect
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setReplaceMode(true);
+                        setConnectKey("");
+                        setConnectPermissions(
+                          existingConnection.data_permissions.length > 0
+                            ? [...existingConnection.data_permissions]
+                            : Array.isArray(ps.data_permissions) ? [...ps.data_permissions] : []
+                        );
+                      }}
+                      disabled={disconnecting}
+                      className="gap-2"
+                    >
+                      <RefreshCw className="w-4 h-4" /> Replace key
+                    </Button>
+                  </div>
+                </>
+              );
+            }
+
+            // Paste mode — fresh connect OR replacing an existing key
+            const isReplacing = replaceMode && !!existingConnection;
             return (
               <>
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
-                    <Plug className="w-5 h-5 text-primary" /> Connect {ps.name}
+                    {isReplacing ? <RefreshCw className="w-5 h-5 text-primary" /> : <Plug className="w-5 h-5 text-primary" />}
+                    {isReplacing ? `Replace API key for ${ps.name}` : `Connect ${ps.name}`}
                   </DialogTitle>
                   <DialogDescription>
-                    Generate an API key inside <span className="font-semibold">{ps.name}</span> for this store, then paste it below. MENUfy will only store a hashed copy.
+                    {isReplacing
+                      ? `Generate a new API key inside ${ps.name} and paste it below. The previous key will be overwritten and stop working immediately.`
+                      : (<>Generate an API key inside <span className="font-semibold">{ps.name}</span> for this store, then paste it below. MENUfy will only store a hashed copy.</>)}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
@@ -604,7 +696,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
                   <div className="space-y-1.5">
                     <Label className="text-xs flex items-center gap-1.5">
-                      <KeyRound className="w-3.5 h-3.5" /> API Key from {ps.name}
+                      <KeyRound className="w-3.5 h-3.5" /> {isReplacing ? `New API Key from ${ps.name}` : `API Key from ${ps.name}`}
                     </Label>
                     <Input
                       value={connectKey}
@@ -658,10 +750,23 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   </div>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button variant="outline" onClick={() => setConnectDialog(null)} disabled={connecting}>Cancel</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      if (isReplacing) {
+                        setReplaceMode(false);
+                        setConnectKey("");
+                      } else {
+                        closeConnectDialog();
+                      }
+                    }}
+                    disabled={connecting}
+                  >
+                    {isReplacing ? "Back" : "Cancel"}
+                  </Button>
                   <Button onClick={submitConnect} disabled={connecting} className="gap-2">
                     {connecting && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Save Connection
+                    {isReplacing ? "Replace Key" : "Save Connection"}
                   </Button>
                 </div>
               </>

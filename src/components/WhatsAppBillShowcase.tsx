@@ -202,7 +202,7 @@ const WhatsAppBillShowcase = () => {
 
           {/* WhatsApp Logo Floating */}
           <motion.div
-            className="hidden md:flex absolute right-1/4 top-1/4 z-10 w-20 h-20 bg-white rounded-2xl shadow-xl items-center justify-center p-4 border border-emerald-50"
+            className="absolute right-2 sm:right-6 md:right-[10%] top-[15%] z-20 flex w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-white rounded-2xl shadow-xl items-center justify-center p-3 md:p-4 border border-emerald-50"
             style={{ transform: "rotate(-15deg)" }}
           >
             <MessageCircle

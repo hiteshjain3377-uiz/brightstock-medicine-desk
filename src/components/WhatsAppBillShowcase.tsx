@@ -239,8 +239,8 @@ const WhatsAppBillShowcase = () => {
               isSending
                 ? "bg-slate-100 text-slate-400"
                 : hasSent
-                ? "bg-emerald-600 text-white shadow-black/10"
-                : "bg-emerald-600 text-white shadow-black/10"
+                ? "bg-emerald-600 text-white shadow-emerald-200"
+                : "bg-emerald-600 text-white shadow-emerald-200"
             }`}
           >
             {isSending ? (

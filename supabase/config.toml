@@ -25,3 +25,7 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.menufy-webhook-dispatch]
     verify_jwt = false
+  [functions.addon-install]
+    verify_jwt = false
+  [functions.addon-push]
+    verify_jwt = false

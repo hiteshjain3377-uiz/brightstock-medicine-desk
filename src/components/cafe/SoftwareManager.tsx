@@ -711,6 +711,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
+                  {IntegrationIds}
                   <div className="space-y-1.5">
                     <Label className="text-xs">Add-on URL</Label>
                     <div className="flex items-center gap-2">

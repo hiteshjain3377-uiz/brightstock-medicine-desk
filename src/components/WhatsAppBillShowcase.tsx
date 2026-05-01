@@ -179,7 +179,8 @@ const WhatsAppBillShowcase = () => {
                 </div>
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </motion.div>
 
         <div className="absolute bottom-0 left-0 right-0 h-48 md:h-64 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />

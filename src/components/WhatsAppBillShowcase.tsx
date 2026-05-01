@@ -6,6 +6,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import confetti from "canvas-confetti";
 import {
   MessageCircle,
   Send,

@@ -12,7 +12,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, KeyRound, Plug, Loader2, ShieldCheck, RefreshCw, Unplug } from "lucide-react";
+import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Type, KeyRound, Plug, Loader2, ShieldCheck, RefreshCw, Unplug, Copy } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";

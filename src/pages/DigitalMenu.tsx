@@ -1278,7 +1278,7 @@ const DigitalMenu = () => {
       {/* Customization Dialog */}
       <Dialog open={!!customizeItem} onOpenChange={() => setCustomizeItem(null)}>
          <DialogContent
-          className={`max-w-sm sm:max-w-md mx-4 p-0 overflow-hidden ${isComic ? '' : isMinimal ? 'rounded-2xl' : isFresh ? 'rounded-2xl border-0' : isElegant ? 'rounded border-0' : isCoffee ? 'rounded-xl border-0' : isCloud ? 'rounded-2xl border-0' : 'rounded-2xl border-white/10'}`}
+          className={`w-[calc(100%-2rem)] max-w-sm sm:max-w-md p-0 overflow-hidden ${isComic ? '' : isMinimal ? 'rounded-2xl' : isFresh ? 'rounded-2xl border-0' : isElegant ? 'rounded border-0' : isCoffee ? 'rounded-xl border-0' : isCloud ? 'rounded-2xl border-0' : 'rounded-2xl border-white/10'}`}
           style={isComic ? {
             backgroundColor: isSwapped ? '#FFFBF0' : '#FFFDE7',
             border: `3px solid ${comicBorder}`,

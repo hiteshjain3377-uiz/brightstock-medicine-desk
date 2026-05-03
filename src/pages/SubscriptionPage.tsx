@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus } from "lucide-react";
+import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,11 @@ import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 
 const ADDON_HIGHLIGHT = "#c12534";
+
+const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
+  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
+  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
+};
 
 interface StoreData {
   id: string;

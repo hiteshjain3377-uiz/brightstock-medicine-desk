@@ -9,6 +9,7 @@ const STAMP_COUNT = 10;
 const STAMPED_INDEXES = [0, 1, 2];
 
 const LoyaltyCardShowcase = () => {
+  const [showVideo, setShowVideo] = useState(false);
   const stamps = new Array(STAMP_COUNT)
     .fill(false)
     .map((_, i) => STAMPED_INDEXES.includes(i));

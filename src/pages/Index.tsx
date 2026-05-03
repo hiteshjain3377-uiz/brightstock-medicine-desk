@@ -26,6 +26,20 @@ const Index = () => {
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
+  const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("addon_plans" as any)
+        .select("addon_key, duration_months, price")
+        .eq("is_active", true);
+      setAddonPlans((data as any) || []);
+    })();
+  }, []);
+
+  const getAddonPrice = (key: string) =>
+    addonPlans.find((p) => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 
   const starterPlan = starterPlans.find((p) => p.duration === selectedDuration);
   const proPlan = proPlans.find((p) => p.duration === selectedDuration);

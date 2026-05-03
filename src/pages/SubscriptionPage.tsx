@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus } from "lucide-react";
+import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,11 @@ import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 
 const ADDON_HIGHLIGHT = "#c12534";
+
+const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
+  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
+  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
+};
 
 interface StoreData {
   id: string;
@@ -49,6 +54,7 @@ const SubscriptionPage = () => {
   const [upiTransactionId, setUpiTransactionId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentEndDate, setCurrentEndDate] = useState<string | null>(null);
+  const [videoAddon, setVideoAddon] = useState<string | null>(null);
   const [storeActivated, setStoreActivated] = useState(false);
   const [redirectCountdown, setRedirectCountdown] = useState(5);
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
@@ -321,6 +327,16 @@ const SubscriptionPage = () => {
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
                               {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                              {ADDON_VIDEOS[addon.key] && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                  title="Watch demo"
+                                  className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                >
+                                  <Play className="w-3 h-3 text-white fill-white" />
+                                </button>
+                              )}
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
                           </div>
@@ -379,6 +395,16 @@ const SubscriptionPage = () => {
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
                               {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                              {ADDON_VIDEOS[addon.key] && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                  title="Watch demo"
+                                  className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                >
+                                  <Play className="w-3 h-3 text-white fill-white" />
+                                </button>
+                              )}
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
                           </div>
@@ -487,6 +513,16 @@ const SubscriptionPage = () => {
                               <span className="ml-2 text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
                                 Add-on
                               </span>
+                              {ADDON_VIDEOS[addon.key] && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                  title="Watch demo"
+                                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                >
+                                  <Play className="w-3.5 h-3.5 text-white fill-white" />
+                                </button>
+                              )}
                             </div>
                           </td>
                           {(() => {
@@ -611,6 +647,24 @@ const SubscriptionPage = () => {
                 </div>
               </div>
             </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Add-on demo video dialog */}
+      <Dialog open={!!videoAddon} onOpenChange={(o) => !o && setVideoAddon(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{videoAddon ? ADDON_VIDEOS[videoAddon].title : ""}</DialogTitle>
+          </DialogHeader>
+          {videoAddon && (
+            <video
+              src={ADDON_VIDEOS[videoAddon].src}
+              controls
+              autoPlay
+              playsInline
+              className="w-full rounded-lg bg-black"
+            />
           )}
         </DialogContent>
       </Dialog>

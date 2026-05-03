@@ -30,9 +30,9 @@ interface AddonPlanRow {
   is_active: boolean;
 }
 
-const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
-  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
-  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
+const ADDON_VIDEOS: Record<string, { src: string; title: string; poster: string }> = {
+  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo", poster: "/videos/whatsapp-bill-sharing-thumb.png" },
+  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo",          poster: "/videos/loyalty-card-thumb.png" },
 };
 
 const SubscriptionCheckout = () => {
@@ -524,7 +524,7 @@ const SubscriptionCheckout = () => {
                       if (!plan) return null;
                       const owned = hasAddon(addon.key);
                       const checked = selectedAddons.includes(addon.key);
-                      const videoSrc = ADDON_VIDEOS[addon.key]?.src;
+                      const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div
                           key={addon.key}
@@ -536,20 +536,19 @@ const SubscriptionCheckout = () => {
                                 : "border-border bg-card hover:border-primary/40"
                           }`}
                         >
-                          {videoSrc && (
+                          {video && (
                             <button
                               type="button"
                               onClick={() => setVideoAddon(addon.key)}
                               className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted mb-3 group"
                             >
-                              <video
-                                src={videoSrc}
-                                muted
-                                playsInline
-                                preload="metadata"
+                              <img
+                                src={video.poster}
+                                alt={addon.name}
                                 className="w-full h-full object-cover"
+                                loading="lazy"
                               />
-                              <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition">
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition">
                                 <div className="w-9 h-9 rounded-full bg-background/90 flex items-center justify-center shadow">
                                   <Play className="w-4 h-4 text-primary fill-primary ml-0.5" />
                                 </div>

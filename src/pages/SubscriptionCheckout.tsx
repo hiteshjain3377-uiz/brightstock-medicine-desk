@@ -343,6 +343,21 @@ const SubscriptionCheckout = () => {
           // Send confirmation email (fire and forget)
           sendSubscriptionEmail();
 
+          // Activate selected add-ons (12-month) alongside the plan
+          if (selectedAddonPlans.length > 0 && resolvedStoreId) {
+            const addonRows = selectedAddonPlans.map((p) => ({
+              store_id: resolvedStoreId,
+              addon_key: p.addon_key,
+              addon_plan_id: p.id,
+              amount: adjustPrice(p.price),
+              start_date: startDate.toISOString(),
+              end_date: addMonths(startDate, p.duration_months).toISOString(),
+              payment_status: "completed",
+              upi_transaction_id: response.razorpay_payment_id,
+            }));
+            await supabase.from("store_addon_subscriptions" as any).insert(addonRows);
+          }
+
           toast({
             title: "Payment successful 🎉",
             description: `${selectedPlan.name} plan activated for ${selectedPlan.duration} months.`,

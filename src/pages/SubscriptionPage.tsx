@@ -650,6 +650,24 @@ const SubscriptionPage = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Add-on demo video dialog */}
+      <Dialog open={!!videoAddon} onOpenChange={(o) => !o && setVideoAddon(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{videoAddon ? ADDON_VIDEOS[videoAddon].title : ""}</DialogTitle>
+          </DialogHeader>
+          {videoAddon && (
+            <video
+              src={ADDON_VIDEOS[videoAddon].src}
+              controls
+              autoPlay
+              playsInline
+              className="w-full rounded-lg bg-black"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -363,6 +363,23 @@ const Index = () => {
           <ContactQueryFooterSection />
         </main>
 
+        <Dialog open={!!videoAddon} onOpenChange={(o) => !o && setVideoAddon(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{videoAddon ? ADDON_VIDEOS[videoAddon].title : ""}</DialogTitle>
+            </DialogHeader>
+            {videoAddon && (
+              <video
+                src={ADDON_VIDEOS[videoAddon].src}
+                controls
+                autoPlay
+                playsInline
+                className="w-full rounded-lg bg-black"
+              />
+            )}
+          </DialogContent>
+        </Dialog>
+
         <footer className="relative z-10 bg-primary pt-2 pb-6 text-center text-xs md:text-sm -mt-px">
           <img
             src={bisionnLogo}

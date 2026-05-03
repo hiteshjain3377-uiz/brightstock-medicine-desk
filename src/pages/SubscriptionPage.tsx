@@ -492,78 +492,81 @@ const SubscriptionPage = () => {
                         </tr>
                       );
                     })}
-                    {ADDON_CATALOG.map((addon, i) => {
-                      const isLast = i === ADDON_CATALOG.length - 1;
-                      const rowStyle = { backgroundColor: ADDON_HIGHLIGHT };
-                      const borderStyle = { borderColor: ADDON_HIGHLIGHT };
-                      return (
-                        <tr
-                          key={`addon-${addon.key}`}
-                          className="cursor-pointer hover:opacity-95 transition-opacity"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
-                          }}
-                        >
-                          <td
-                            className={`p-4 pl-5 font-semibold text-white border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
-                            style={{ ...rowStyle, ...borderStyle }}
+                    <tr>
+                      <td colSpan={3} className="p-0 pt-3">
+                        <div className="grid grid-cols-[minmax(220px,1fr)_2fr] gap-3">
+                          {/* Left: addon names stacked */}
+                          <div
+                            className="rounded-xl overflow-hidden flex flex-col"
+                            style={{ backgroundColor: ADDON_HIGHLIGHT }}
                           >
-                            <div className="flex items-center gap-2">
-                              <span>{addon.name}</span>
-                              <span className="ml-2 text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
-                                Add-on
-                              </span>
-                              {ADDON_VIDEOS[addon.key] && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
-                                  title="Watch demo"
-                                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
-                                >
-                                  <Play className="w-3.5 h-3.5 text-white fill-white" />
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                          {(() => {
-                            const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
-                            return (
-                              <td
-                                colSpan={2}
-                                className={`p-3 border-x-2 ${isLast ? "border-b-2 rounded-b-xl" : ""}`}
-                                style={{ ...rowStyle, ...borderStyle }}
+                            {ADDON_CATALOG.map((addon, i) => (
+                              <div
+                                key={`addon-name-${addon.key}`}
+                                className={`px-5 py-4 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}
                               >
-                                {price !== null ? (
-                                  <div className="flex items-center justify-between gap-4">
-                                    <p className="text-xs text-white/90 leading-snug flex-1">
-                                      {addon.description}
-                                    </p>
-                                    <div className="flex items-center gap-3 shrink-0">
-                                      <div className="text-white">
-                                        <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
-                                        <span className="text-[11px] text-white/80 ml-1">/12mo</span>
-                                      </div>
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
-                                        }}
-                                        className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
-                                        style={{ color: ADDON_HIGHLIGHT }}
-                                      >
-                                        Buy Add-on
-                                      </button>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <span className="text-white/70 text-xs italic">N/A</span>
+                                <span className="font-semibold text-white">{addon.name}</span>
+                                <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
+                                  Add-on
+                                </span>
+                                {ADDON_VIDEOS[addon.key] && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                    title="Watch demo"
+                                    className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                  >
+                                    <Play className="w-3.5 h-3.5 text-white fill-white" />
+                                  </button>
                                 )}
-                              </td>
-                            );
-                          })()}
-                        </tr>
-                      );
-                    })}
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Right: descriptions + price + buy */}
+                          <div
+                            className="rounded-xl overflow-hidden flex flex-col"
+                            style={{ backgroundColor: ADDON_HIGHLIGHT }}
+                          >
+                            {ADDON_CATALOG.map((addon, i) => {
+                              const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                              return (
+                                <div
+                                  key={`addon-detail-${addon.key}`}
+                                  className={`px-5 py-4 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}
+                                >
+                                  {price !== null ? (
+                                    <>
+                                      <p className="text-xs text-white/90 leading-snug flex-1">
+                                        {addon.description}
+                                      </p>
+                                      <div className="flex items-center gap-3 shrink-0">
+                                        <div className="text-white">
+                                          <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
+                                          <span className="text-[11px] text-white/80 ml-1">/12mo</span>
+                                        </div>
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
+                                          }}
+                                          className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
+                                          style={{ color: ADDON_HIGHLIGHT }}
+                                        >
+                                          Buy Add-on
+                                        </button>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <span className="text-white/70 text-xs italic">N/A</span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>

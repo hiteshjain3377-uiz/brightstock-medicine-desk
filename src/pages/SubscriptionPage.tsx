@@ -417,16 +417,21 @@ const SubscriptionPage = () => {
               </div>
 
               <div className="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
-                <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
+                <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
+                  <colgroup>
+                    <col className="w-[34%]" />
+                    <col className="w-[33%]" />
+                    <col className="w-[33%]" />
+                  </colgroup>
                   <thead>
                     <tr>
-                      <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-white dark:bg-card">
+                      <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
                           <p className="text-xs text-muted-foreground mt-1 font-normal">Compare plans:</p>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-white dark:bg-card">
+                      <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Starter</span>
@@ -449,7 +454,7 @@ const SubscriptionPage = () => {
                           </Button>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[32%] border-2 border-primary rounded-t-xl bg-primary/5">
+                      <th className="text-left p-5 border-2 border-primary rounded-t-xl bg-primary/5">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Pro</span>
@@ -493,9 +498,9 @@ const SubscriptionPage = () => {
                       );
                     })}
                     <tr>
-                      <td className="p-0 pt-2 align-top">
+                      <td className="p-0 pt-2 align-top pr-0">
                         <div
-                          className="rounded-xl overflow-hidden flex flex-col mr-1.5"
+                          className="rounded-xl overflow-hidden flex flex-col"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}
                         >
                           {ADDON_CATALOG.map((addon, i) => (
@@ -521,9 +526,9 @@ const SubscriptionPage = () => {
                           ))}
                         </div>
                       </td>
-                      <td colSpan={2} className="p-0 pt-2 align-top">
+                      <td colSpan={2} className="p-0 pt-2 align-top pl-0">
                         <div
-                          className="rounded-xl overflow-hidden flex flex-col ml-1.5"
+                          className="rounded-xl overflow-hidden flex flex-col"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}
                         >
                           {ADDON_CATALOG.map((addon, i) => {

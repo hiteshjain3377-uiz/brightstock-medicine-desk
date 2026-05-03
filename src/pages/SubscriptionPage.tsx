@@ -544,13 +544,9 @@ const SubscriptionPage = () => {
                                       {addon.description}
                                     </p>
                                     <div className="flex items-center gap-3 shrink-0">
-                                      <div className="text-white text-right leading-tight">
+                                      <div className="text-white">
                                         <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
                                         <span className="text-[11px] text-white/80 ml-1">/12mo</span>
-                                        <div className="text-[10px] text-white/75">+ 18% GST</div>
-                                        <div className="text-[11px] font-semibold text-white">
-                                          Total {cs}{Math.round(adjustPrice(price) * 1.18).toLocaleString()}
-                                        </div>
                                       </div>
                                       <button
                                         onClick={(e) => {

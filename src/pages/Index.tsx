@@ -254,6 +254,42 @@ const Index = () => {
                         </tr>
                       );
                     })}
+                    {showAllFeatures && (
+                      <tr>
+                        <td className="p-0 pt-2 align-top pr-0">
+                          <div className="rounded-xl overflow-hidden flex flex-col" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                            {ADDON_CATALOG.map((addon, i) => (
+                              <div key={`addon-name-${addon.key}`} className={`px-4 py-2.5 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}>
+                                <span className="font-semibold text-white">{addon.name}</span>
+                                <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">Add-on</span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                        <td colSpan={2} className="p-0 pt-2 align-top pl-0">
+                          <div className="rounded-xl overflow-hidden flex flex-col" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                            {ADDON_CATALOG.map((addon, i) => {
+                              const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                              return (
+                                <div key={`addon-detail-${addon.key}`} className={`px-4 py-2.5 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}>
+                                  {price !== null ? (
+                                    <>
+                                      <p className="text-xs text-white/90 leading-snug flex-1">{addon.description}</p>
+                                      <div className="text-white shrink-0">
+                                        <span className="text-lg font-bold">₹{price.toLocaleString()}</span>
+                                        <span className="text-[11px] text-white/80 ml-1">/{selectedDuration}mo</span>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <span className="text-white/70 text-xs italic">N/A</span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

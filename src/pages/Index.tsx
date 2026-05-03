@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect } from "react";
 
 const ADDON_HIGHLIGHT = "#c12534";
 

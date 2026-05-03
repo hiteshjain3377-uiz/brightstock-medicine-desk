@@ -14,7 +14,9 @@ import {
   CheckCircle,
   Users,
   PartyPopper,
+  Play,
 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-icon.png";
 
 const WhatsAppBillShowcase = () => {

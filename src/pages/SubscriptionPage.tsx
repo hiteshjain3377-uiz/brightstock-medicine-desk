@@ -327,6 +327,16 @@ const SubscriptionPage = () => {
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
                               {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                              {ADDON_VIDEOS[addon.key] && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                  title="Watch demo"
+                                  className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                >
+                                  <Play className="w-3 h-3 text-white fill-white" />
+                                </button>
+                              )}
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
                           </div>
@@ -385,6 +395,16 @@ const SubscriptionPage = () => {
                             <span className="text-sm font-semibold text-white leading-snug flex items-center gap-2 flex-wrap">
                               {addon.name}
                               <span className="text-[10px] uppercase bg-white/20 text-white px-1.5 py-0.5 rounded">Add-on</span>
+                              {ADDON_VIDEOS[addon.key] && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                  title="Watch demo"
+                                  className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                >
+                                  <Play className="w-3 h-3 text-white fill-white" />
+                                </button>
+                              )}
                             </span>
                             <p className="text-xs text-white/85 mt-1 leading-snug">{addon.description}</p>
                           </div>

@@ -492,14 +492,12 @@ const SubscriptionPage = () => {
                         </tr>
                       );
                     })}
-                    <tr>
-                      <td colSpan={3} className="p-0 pt-2">
-                        <div className="grid grid-cols-[minmax(220px,1fr)_2fr] gap-3">
-                          {/* Left: addon names stacked */}
-                          <div
-                            className="rounded-xl overflow-hidden flex flex-col"
-                            style={{ backgroundColor: ADDON_HIGHLIGHT }}
-                          >
+                     <tr>
+                       <td className="p-0 pt-2 align-top">
+                         <div
+                           className="rounded-xl overflow-hidden flex flex-col mr-1.5"
+                           style={{ backgroundColor: ADDON_HIGHLIGHT }}
+                         >
                             {ADDON_CATALOG.map((addon, i) => (
                               <div
                                 key={`addon-name-${addon.key}`}

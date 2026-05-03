@@ -250,7 +250,7 @@ const Index = () => {
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Pro</span>
                             <Badge className="bg-primary text-primary-foreground text-xs px-3 py-0.5 rounded-full font-semibold">
-                              🔥 Popular
+                              Popular
                             </Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">

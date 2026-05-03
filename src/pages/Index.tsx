@@ -161,6 +161,20 @@ const Index = () => {
                           </tr>
                         );
                       })}
+                      {showAllFeatures && ADDON_CATALOG.map((addon, i) => {
+                        const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                        return (
+                          <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                            <td className="px-4 py-3 text-left text-[12px] leading-4 text-white font-semibold">
+                              {addon.name}
+                              <div className="text-[9px] text-white/70 font-normal mt-0.5">Add-on</div>
+                            </td>
+                            <td colSpan={2} className="px-2 py-3 text-center text-white text-[12px] font-bold">
+                              {price !== null ? `₹${price.toLocaleString()} /${selectedDuration}mo` : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

@@ -661,8 +661,16 @@ const SubscriptionCheckout = () => {
                         <span>-{cs}{promoDiscount.toLocaleString()}</span>
                       </div>
                     )}
+                    <div className="pt-2 border-t border-border flex justify-between text-sm text-foreground">
+                      <span>Subtotal</span>
+                      <span>{cs}{subtotal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-sm text-muted-foreground">
+                      <span>GST (18%)</span>
+                      <span>{cs}{gstAmount.toLocaleString()}</span>
+                    </div>
                     <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
-                      <span>Total</span>
+                      <span>Grand Total</span>
                       <span className="text-primary">{cs}{finalPrice.toLocaleString()}</span>
                     </div>
                   </div>

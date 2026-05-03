@@ -1,4 +1,4 @@
-import { MessageSquare, ChefHat, Users } from "lucide-react";
+import { MessageSquare, Gift } from "lucide-react";
 import { GlowingEffect } from "@/components/ui/glowing-effect";
 
 const addOns = [
@@ -9,16 +9,10 @@ const addOns = [
       "Send digital bills to customers via WhatsApp with one tap. Professional receipts with your branding, order details, and a link to view the full bill online.",
   },
   {
-    icon: <ChefHat className="h-5 w-5 text-primary" />,
-    title: "Kitchen Display (KDS)",
+    icon: <Gift className="h-5 w-5 text-primary" />,
+    title: "Loyalty Card",
     description:
-      "Real-time kitchen order display with status tracking. Never miss an order again. Staff can mark items as preparing or ready, keeping the entire workflow in sync.",
-  },
-  {
-    icon: <Users className="h-5 w-5 text-primary" />,
-    title: "Customer Management",
-    description:
-      "Manage customer profiles, VIP tagging, loyalty points, and order history. Identify repeat customers and reward them to build lasting relationships.",
+      "Reward repeat customers with points, tiers, and digital loyalty cards. Drive retention with automated rewards and a beautiful customer-facing loyalty experience.",
   },
 ];
 

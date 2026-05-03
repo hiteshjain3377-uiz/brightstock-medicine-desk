@@ -11,11 +11,28 @@ import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,
   PRO_FEATURES,
+  ADDON_CATALOG,
   type PlanTier,
+  type AddonKey,
 } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
+
+interface AddonPlanRow {
+  id: string;
+  addon_key: AddonKey;
+  name: string;
+  duration_months: number;
+  price: number;
+  is_active: boolean;
+}
+
+const ADDON_ICONS: Record<AddonKey, React.ElementType> = {
+  whatsapp_bill: MessageSquare,
+  loyalty_card: Gift,
+};
 
 const SubscriptionCheckout = () => {
   const navigate = useNavigate();

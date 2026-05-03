@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag } from "lucide-react";
+import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag, Puzzle, MessageSquare, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

@@ -107,7 +107,33 @@ const WhatsAppBillShowcase = () => {
         <p className="mt-4 text-base md:text-lg text-slate-500 max-w-2xl mx-auto">
           Skip the paper. Share digital bills with customers in one tap — fast, eco-friendly, and always in their pocket.
         </p>
+        <button
+          onClick={() => setShowVideo(true)}
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 hover:bg-emerald-100 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-emerald-600"
+        >
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white">
+            <Play className="w-3 h-3 fill-white" />
+          </span>
+          Watch Demo
+        </button>
       </div>
+
+      <Dialog open={showVideo} onOpenChange={setShowVideo}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>WhatsApp Bill Sharing — Demo</DialogTitle>
+          </DialogHeader>
+          {showVideo && (
+            <video
+              src="/videos/whatsapp-bill-sharing.mp4"
+              controls
+              autoPlay
+              playsInline
+              className="w-full rounded-lg bg-black"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <div
         className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-0 min-h-[520px] md:min-h-[640px]"

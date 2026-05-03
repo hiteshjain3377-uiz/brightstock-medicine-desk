@@ -624,6 +624,7 @@ const SubscriptionCheckout = () => {
                         <span>Savings</span>
                         <span>-{cs}{adjustedSavings?.toLocaleString()}</span>
                       </div>
+                    )}
                     {selectedAddonPlans.map((p) => {
                       const def = ADDON_CATALOG.find((a) => a.key === p.addon_key);
                       return (

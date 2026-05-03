@@ -493,77 +493,74 @@ const SubscriptionPage = () => {
                       );
                     })}
                     <tr>
-                      <td colSpan={3} className="p-0 pt-2">
-                        <div className="grid grid-cols-[minmax(220px,1fr)_2fr] gap-3">
-                          {/* Left: addon names stacked */}
-                          <div
-                            className="rounded-xl overflow-hidden flex flex-col"
-                            style={{ backgroundColor: ADDON_HIGHLIGHT }}
-                          >
-                            {ADDON_CATALOG.map((addon, i) => (
+                      <td className="p-0 pt-2 align-top">
+                        <div
+                          className="rounded-xl overflow-hidden flex flex-col mr-1.5"
+                          style={{ backgroundColor: ADDON_HIGHLIGHT }}
+                        >
+                          {ADDON_CATALOG.map((addon, i) => (
+                            <div
+                              key={`addon-name-${addon.key}`}
+                              className={`px-4 py-2.5 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}
+                            >
+                              <span className="font-semibold text-white">{addon.name}</span>
+                              <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
+                                Add-on
+                              </span>
+                              {ADDON_VIDEOS[addon.key] && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                  title="Watch demo"
+                                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                >
+                                  <Play className="w-3.5 h-3.5 text-white fill-white" />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </td>
+                      <td colSpan={2} className="p-0 pt-2 align-top">
+                        <div
+                          className="rounded-xl overflow-hidden flex flex-col ml-1.5"
+                          style={{ backgroundColor: ADDON_HIGHLIGHT }}
+                        >
+                          {ADDON_CATALOG.map((addon, i) => {
+                            const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                            return (
                               <div
-                                key={`addon-name-${addon.key}`}
-                                className={`px-4 py-2.5 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}
+                                key={`addon-detail-${addon.key}`}
+                                className={`px-4 py-2.5 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}
                               >
-                                <span className="font-semibold text-white">{addon.name}</span>
-                                <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
-                                  Add-on
-                                </span>
-                                {ADDON_VIDEOS[addon.key] && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
-                                    title="Watch demo"
-                                    className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
-                                  >
-                                    <Play className="w-3.5 h-3.5 text-white fill-white" />
-                                  </button>
+                                {price !== null ? (
+                                  <>
+                                    <p className="text-xs text-white/90 leading-snug flex-1">
+                                      {addon.description}
+                                    </p>
+                                    <div className="flex items-center gap-3 shrink-0">
+                                      <div className="text-white">
+                                        <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
+                                        <span className="text-[11px] text-white/80 ml-1">/12mo</span>
+                                      </div>
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
+                                        }}
+                                        className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
+                                        style={{ color: ADDON_HIGHLIGHT }}
+                                      >
+                                        Buy Add-on
+                                      </button>
+                                    </div>
+                                  </>
+                                ) : (
+                                  <span className="text-white/70 text-xs italic">N/A</span>
                                 )}
                               </div>
-                            ))}
-                          </div>
-
-                          {/* Right: descriptions + price + buy */}
-                          <div
-                            className="rounded-xl overflow-hidden flex flex-col"
-                            style={{ backgroundColor: ADDON_HIGHLIGHT }}
-                          >
-                            {ADDON_CATALOG.map((addon, i) => {
-                              const price = getAddonPrice(addon.key) ?? addonPlans.find(p => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
-                              return (
-                                <div
-                                  key={`addon-detail-${addon.key}`}
-                                  className={`px-4 py-2.5 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}
-                                >
-                                  {price !== null ? (
-                                    <>
-                                      <p className="text-xs text-white/90 leading-snug flex-1">
-                                        {addon.description}
-                                      </p>
-                                      <div className="flex items-center gap-3 shrink-0">
-                                        <div className="text-white">
-                                          <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
-                                          <span className="text-[11px] text-white/80 ml-1">/12mo</span>
-                                        </div>
-                                        <button
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
-                                          }}
-                                          className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
-                                          style={{ color: ADDON_HIGHLIGHT }}
-                                        >
-                                          Buy Add-on
-                                        </button>
-                                      </div>
-                                    </>
-                                  ) : (
-                                    <span className="text-white/70 text-xs italic">N/A</span>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
+                            );
+                          })}
                         </div>
                       </td>
                     </tr>

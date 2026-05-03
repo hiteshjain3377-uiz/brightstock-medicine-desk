@@ -438,77 +438,7 @@ const SubscriptionCheckout = () => {
         <div className="grid lg:grid-cols-5 gap-6 items-start">
           {/* Left: Plan + Features */}
           <div className="lg:col-span-3 space-y-4">
-            {/* Plan selector card */}
-            <Card className="border-border shadow-sm">
-              <CardContent className="p-0">
-                {/* Plan header */}
-                <div className="p-4 border-b border-border flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div>
-                      <h3 className="font-bold text-foreground">
-                        {selectedPlan.name} Plan
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        {selectedDuration} months • {cs}{adjustedPerMonth.toLocaleString()}/mo
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs"
-                    onClick={() => { setSelectedTier(nextTier()); handleRemovePromo(); }}
-                  >
-                    Switch to {nextTier().charAt(0).toUpperCase() + nextTier().slice(1)}
-                  </Button>
-                </div>
-
-                {/* Duration pills */}
-                <div className="px-4 py-3 border-b border-border flex gap-2">
-                  {([3, 6, 12] as const).map((d) => (
-                    <button
-                      key={d}
-                      onClick={() => { setSelectedDuration(d); handleRemovePromo(); }}
-                      className={`relative px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                        selectedDuration === d
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {d} mo
-                      {d === 12 && (
-                        <Badge variant="destructive" className="absolute -top-2 -right-2 text-[9px] px-1.5 py-0 h-4">
-                          Best
-                        </Badge>
-                      )}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Features grid */}
-                <div className="p-4">
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    What's included
-                  </h4>
-                  <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
-                    {features.map((feature) => (
-                      <div key={feature} className="flex items-center gap-2 py-1">
-                        <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${
-                          selectedTier === "pro"
-                            ? "bg-primary/10 text-primary"
-                            : "bg-green-100 text-green-600"
-                        }`}>
-                          <Check className="w-2.5 h-2.5" />
-                        </div>
-                        <span className="text-sm text-foreground">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Add-ons */}
+            {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
               <Card className="border-border shadow-sm">
                 <CardContent className="p-4 space-y-3">
@@ -591,6 +521,76 @@ const SubscriptionCheckout = () => {
                 </CardContent>
               </Card>
             )}
+
+            {/* Plan selector card */}
+            <Card className="border-border shadow-sm">
+              <CardContent className="p-0">
+                {/* Plan header */}
+                <div className="p-4 border-b border-border flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <h3 className="font-bold text-foreground">
+                        {selectedPlan.name} Plan
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        {selectedDuration} months • {cs}{adjustedPerMonth.toLocaleString()}/mo
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                    onClick={() => { setSelectedTier(nextTier()); handleRemovePromo(); }}
+                  >
+                    Switch to {nextTier().charAt(0).toUpperCase() + nextTier().slice(1)}
+                  </Button>
+                </div>
+
+                {/* Duration pills */}
+                <div className="px-4 py-3 border-b border-border flex gap-2">
+                  {([3, 6, 12] as const).map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => { setSelectedDuration(d); handleRemovePromo(); }}
+                      className={`relative px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                        selectedDuration === d
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-secondary text-muted-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {d} mo
+                      {d === 12 && (
+                        <Badge variant="destructive" className="absolute -top-2 -right-2 text-[9px] px-1.5 py-0 h-4">
+                          Best
+                        </Badge>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Features grid */}
+                <div className="p-4">
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                    What's included
+                  </h4>
+                  <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                    {features.map((feature) => (
+                      <div key={feature} className="flex items-center gap-2 py-1">
+                        <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${
+                          selectedTier === "pro"
+                            ? "bg-primary/10 text-primary"
+                            : "bg-green-100 text-green-600"
+                        }`}>
+                          <Check className="w-2.5 h-2.5" />
+                        </div>
+                        <span className="text-sm text-foreground">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Right: Summary + Payment */}

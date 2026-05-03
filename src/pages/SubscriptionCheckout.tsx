@@ -57,6 +57,21 @@ const SubscriptionCheckout = () => {
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+  const { hasAddon } = useStoreAddons(resolvedStoreId);
+  const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
+  const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
+
+  useEffect(() => {
+    const fetchAddons = async () => {
+      const { data } = await supabase
+        .from("addon_plans" as any)
+        .select("*")
+        .eq("is_active", true)
+        .eq("duration_months", 12);
+      setAddonPlans(((data as any) || []) as AddonPlanRow[]);
+    };
+    fetchAddons();
+  }, []);
 
   const initializedFromUrl = useRef(false);
   useEffect(() => {

@@ -1,7 +1,7 @@
 import bisionnLogo from "@/assets/bisionn-footer-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";

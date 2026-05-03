@@ -168,28 +168,39 @@ const Index = () => {
                           </tr>
                         );
                       })}
-                      {ADDON_CATALOG.map((addon, i) => {
+                      {ADDON_CATALOG.map((addon) => {
                         const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
                         return (
                           <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
-                            <td className="px-4 py-3 text-left text-[12px] leading-4 text-white font-semibold">
-                              <div className="flex items-center gap-2">
-                                <span>{addon.name}</span>
-                                {ADDON_VIDEOS[addon.key] && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setVideoAddon(addon.key)}
-                                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
-                                    title="Watch demo"
-                                  >
-                                    <Play className="w-3 h-3 text-white fill-white" />
-                                  </button>
-                                )}
+                            <td colSpan={3} className="px-3 py-3">
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                  {ADDON_VIDEOS[addon.key] && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setVideoAddon(addon.key)}
+                                      className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors shrink-0"
+                                      title="Watch demo"
+                                    >
+                                      <Play className="w-3 h-3 text-white fill-white" />
+                                    </button>
+                                  )}
+                                  <div className="min-w-0">
+                                    <div className="text-white font-semibold text-[13px] leading-tight">{addon.name}</div>
+                                    <div className="text-[9px] text-white/70 uppercase tracking-wide mt-0.5">Add-on</div>
+                                  </div>
+                                </div>
+                                <div className="text-white text-right shrink-0">
+                                  {price !== null ? (
+                                    <>
+                                      <span className="text-[13px] font-bold whitespace-nowrap">₹{price.toLocaleString()}</span>
+                                      <span className="text-[10px] text-white/80 ml-0.5">/{selectedDuration}mo</span>
+                                    </>
+                                  ) : (
+                                    <span className="text-white/70 text-xs italic">—</span>
+                                  )}
+                                </div>
                               </div>
-                              <div className="text-[9px] text-white/70 font-normal mt-0.5">Add-on</div>
-                            </td>
-                            <td colSpan={2} className="px-2 py-3 text-center text-white text-[12px] font-bold">
-                              {price !== null ? `₹${price.toLocaleString()} /${selectedDuration}mo` : "—"}
                             </td>
                           </tr>
                         );

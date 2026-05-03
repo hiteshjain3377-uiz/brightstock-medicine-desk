@@ -168,7 +168,7 @@ const Index = () => {
                           </tr>
                         );
                       })}
-                      {showAllFeatures && ADDON_CATALOG.map((addon, i) => {
+                      {ADDON_CATALOG.map((addon, i) => {
                         const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
                         return (
                           <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>

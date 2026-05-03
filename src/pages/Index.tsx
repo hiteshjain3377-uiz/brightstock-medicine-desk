@@ -33,6 +33,7 @@ const Index = () => {
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
   const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
+  const [videoAddon, setVideoAddon] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {

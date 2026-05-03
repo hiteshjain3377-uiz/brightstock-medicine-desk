@@ -28,7 +28,7 @@ export const AddOnFeatures = () => {
             Enhance your operations with these powerful add-on features.
           </p>
         </div>
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 max-w-4xl mx-auto">
           {addOns.map((item, i) => (
             <li key={i} className="list-none">
               <div className="relative h-full rounded-2xl border border-border bg-card p-1">

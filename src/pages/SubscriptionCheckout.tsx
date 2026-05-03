@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag } from "lucide-react";
+import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag, Puzzle, MessageSquare, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,11 +11,28 @@ import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,
   PRO_FEATURES,
+  ADDON_CATALOG,
   type PlanTier,
+  type AddonKey,
 } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
+
+interface AddonPlanRow {
+  id: string;
+  addon_key: AddonKey;
+  name: string;
+  duration_months: number;
+  price: number;
+  is_active: boolean;
+}
+
+const ADDON_ICONS: Record<AddonKey, React.ElementType> = {
+  whatsapp_bill: MessageSquare,
+  loyalty_card: Gift,
+};
 
 const SubscriptionCheckout = () => {
   const navigate = useNavigate();
@@ -40,6 +57,21 @@ const SubscriptionCheckout = () => {
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+  const { hasAddon } = useStoreAddons(resolvedStoreId);
+  const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
+  const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
+
+  useEffect(() => {
+    const fetchAddons = async () => {
+      const { data } = await supabase
+        .from("addon_plans" as any)
+        .select("*")
+        .eq("is_active", true)
+        .eq("duration_months", 12);
+      setAddonPlans(((data as any) || []) as AddonPlanRow[]);
+    };
+    fetchAddons();
+  }, []);
 
   const initializedFromUrl = useRef(false);
   useEffect(() => {
@@ -105,7 +137,16 @@ const SubscriptionCheckout = () => {
   const adjustedPlanPrice = adjustPrice(selectedPlan?.price || 0);
   const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
-  const finalPrice = Math.max(0, adjustedPlanPrice - promoDiscount);
+
+  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
+  const finalPrice = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
+
+  const toggleAddon = (key: AddonKey) => {
+    setSelectedAddons((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
 
   const handleApplyPromo = async () => {
     if (!promoCode.trim()) return;
@@ -302,6 +343,21 @@ const SubscriptionCheckout = () => {
           // Send confirmation email (fire and forget)
           sendSubscriptionEmail();
 
+          // Activate selected add-ons (12-month) alongside the plan
+          if (selectedAddonPlans.length > 0 && resolvedStoreId) {
+            const addonRows = selectedAddonPlans.map((p) => ({
+              store_id: resolvedStoreId,
+              addon_key: p.addon_key,
+              addon_plan_id: p.id,
+              amount: adjustPrice(p.price),
+              start_date: startDate.toISOString(),
+              end_date: addMonths(startDate, p.duration_months).toISOString(),
+              payment_status: "completed",
+              upi_transaction_id: response.razorpay_payment_id,
+            }));
+            await supabase.from("store_addon_subscriptions" as any).insert(addonRows);
+          }
+
           toast({
             title: "Payment successful 🎉",
             description: `${selectedPlan.name} plan activated for ${selectedPlan.duration} months.`,
@@ -449,6 +505,74 @@ const SubscriptionCheckout = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Add-ons */}
+            {addonPlans.length > 0 && (
+              <Card className="border-border shadow-sm">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold text-foreground flex items-center gap-2">
+                      <Puzzle className="w-4 h-4 text-blue-500" /> Optional Add-ons
+                    </h4>
+                    <span className="text-xs text-muted-foreground">12-month plan</span>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {ADDON_CATALOG.map((addon) => {
+                      const plan = addonPlans.find((p) => p.addon_key === addon.key);
+                      if (!plan) return null;
+                      const Icon = ADDON_ICONS[addon.key];
+                      const owned = hasAddon(addon.key);
+                      const checked = selectedAddons.includes(addon.key);
+                      return (
+                        <button
+                          key={addon.key}
+                          type="button"
+                          onClick={() => !owned && toggleAddon(addon.key)}
+                          disabled={owned}
+                          className={`text-left p-3 rounded-xl border-2 transition-all ${
+                            owned
+                              ? "border-emerald-500/40 bg-emerald-500/5 cursor-not-allowed"
+                              : checked
+                                ? "border-primary bg-primary/5"
+                                : "border-border bg-card hover:border-primary/40"
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <div className="p-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 shrink-0">
+                              <Icon className="w-4 h-4 text-blue-500" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
+                                {owned && (
+                                  <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+                                {addon.description}
+                              </p>
+                              <div className="flex items-center justify-between mt-2">
+                                <span className="text-sm font-bold text-foreground">
+                                  {cs}{adjustPrice(plan.price).toLocaleString()}
+                                  <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
+                                </span>
+                                {!owned && (
+                                  <div className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
+                                    checked ? "border-primary bg-primary" : "border-muted-foreground/30"
+                                  }`}>
+                                    {checked && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Right: Summary + Payment */}
@@ -501,6 +625,15 @@ const SubscriptionCheckout = () => {
                         <span>-{cs}{adjustedSavings?.toLocaleString()}</span>
                       </div>
                     )}
+                    {selectedAddonPlans.map((p) => {
+                      const def = ADDON_CATALOG.find((a) => a.key === p.addon_key);
+                      return (
+                        <div key={p.id} className="flex justify-between text-muted-foreground">
+                          <span className="truncate pr-2">+ {def?.name || p.name}</span>
+                          <span>{cs}{adjustPrice(p.price).toLocaleString()}</span>
+                        </div>
+                      );
+                    })}
                     {promoDiscount > 0 && (
                       <div className="flex justify-between text-green-600 font-medium">
                         <span>Promo Discount</span>

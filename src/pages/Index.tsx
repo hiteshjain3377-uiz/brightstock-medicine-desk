@@ -287,7 +287,7 @@ const Index = () => {
                         </tr>
                       );
                     })}
-                    {showAllFeatures && (
+                    {(
                       <tr>
                         <td className="p-0 pt-2 align-top pr-0">
                           <div className="rounded-xl overflow-hidden flex flex-col" style={{ backgroundColor: ADDON_HIGHLIGHT }}>

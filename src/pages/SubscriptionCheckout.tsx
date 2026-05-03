@@ -61,6 +61,7 @@ const SubscriptionCheckout = () => {
   const { hasAddon } = useStoreAddons(resolvedStoreId);
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
+  const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
 
   useEffect(() => {
     const fetchAddons = async () => {

@@ -283,6 +283,16 @@ const Index = () => {
                               <div key={`addon-name-${addon.key}`} className={`px-4 py-2.5 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}>
                                 <span className="font-semibold text-white">{addon.name}</span>
                                 <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">Add-on</span>
+                                {ADDON_VIDEOS[addon.key] && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setVideoAddon(addon.key); }}
+                                    title="Watch demo"
+                                    className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                  >
+                                    <Play className="w-3.5 h-3.5 text-white fill-white" />
+                                  </button>
+                                )}
                               </div>
                             ))}
                           </div>

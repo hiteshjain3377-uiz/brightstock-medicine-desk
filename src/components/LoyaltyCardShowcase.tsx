@@ -51,7 +51,33 @@ const LoyaltyCardShowcase = () => {
           <p className="text-muted-foreground max-w-lg mx-auto text-sm md:text-base">
             Turn one-time guests into regulars with a beautiful digital stamp card built into your menu.
           </p>
+          <button
+            onClick={() => setShowVideo(true)}
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-destructive"
+          >
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-white">
+              <Play className="w-3 h-3 fill-white" />
+            </span>
+            Watch Demo
+          </button>
         </div>
+
+        <Dialog open={showVideo} onOpenChange={setShowVideo}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Loyalty Card — Demo</DialogTitle>
+            </DialogHeader>
+            {showVideo && (
+              <video
+                src="/videos/loyalty-card.mp4"
+                controls
+                autoPlay
+                playsInline
+                className="w-full rounded-lg bg-black"
+              />
+            )}
+          </DialogContent>
+        </Dialog>
 
         <div className="flex justify-center">
           <div

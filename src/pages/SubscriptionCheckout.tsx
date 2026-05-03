@@ -137,7 +137,16 @@ const SubscriptionCheckout = () => {
   const adjustedPlanPrice = adjustPrice(selectedPlan?.price || 0);
   const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
-  const finalPrice = Math.max(0, adjustedPlanPrice - promoDiscount);
+
+  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
+  const finalPrice = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
+
+  const toggleAddon = (key: AddonKey) => {
+    setSelectedAddons((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
 
   const handleApplyPromo = async () => {
     if (!promoCode.trim()) return;

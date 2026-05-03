@@ -11,14 +11,20 @@ import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
 import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
-import { Check, Shield, ChevronDown, ChevronUp, X } from "lucide-react";
+import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/integrations/supabase/client";
 
 const ADDON_HIGHLIGHT = "#c12534";
+
+const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
+  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
+  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
+};
 
 const Index = () => {
   const navigate = useNavigate();

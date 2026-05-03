@@ -1,7 +1,7 @@
 import bisionnLogo from "@/assets/bisionn-footer-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
@@ -14,8 +14,11 @@ import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
 import { Check, Shield, ChevronDown, ChevronUp, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
+import { supabase } from "@/integrations/supabase/client";
+
+const ADDON_HIGHLIGHT = "#c12534";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -23,6 +26,20 @@ const Index = () => {
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
+  const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("addon_plans" as any)
+        .select("addon_key, duration_months, price")
+        .eq("is_active", true);
+      setAddonPlans((data as any) || []);
+    })();
+  }, []);
+
+  const getAddonPrice = (key: string) =>
+    addonPlans.find((p) => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 
   const starterPlan = starterPlans.find((p) => p.duration === selectedDuration);
   const proPlan = proPlans.find((p) => p.duration === selectedDuration);
@@ -144,6 +161,20 @@ const Index = () => {
                           </tr>
                         );
                       })}
+                      {showAllFeatures && ADDON_CATALOG.map((addon, i) => {
+                        const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                        return (
+                          <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                            <td className="px-4 py-3 text-left text-[12px] leading-4 text-white font-semibold">
+                              {addon.name}
+                              <div className="text-[9px] text-white/70 font-normal mt-0.5">Add-on</div>
+                            </td>
+                            <td colSpan={2} className="px-2 py-3 text-center text-white text-[12px] font-bold">
+                              {price !== null ? `₹${price.toLocaleString()} /${selectedDuration}mo` : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -237,6 +268,42 @@ const Index = () => {
                         </tr>
                       );
                     })}
+                    {showAllFeatures && (
+                      <tr>
+                        <td className="p-0 pt-2 align-top pr-0">
+                          <div className="rounded-xl overflow-hidden flex flex-col" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                            {ADDON_CATALOG.map((addon, i) => (
+                              <div key={`addon-name-${addon.key}`} className={`px-4 py-2.5 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}>
+                                <span className="font-semibold text-white">{addon.name}</span>
+                                <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">Add-on</span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                        <td colSpan={2} className="p-0 pt-2 align-top pl-0">
+                          <div className="rounded-xl overflow-hidden flex flex-col" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                            {ADDON_CATALOG.map((addon, i) => {
+                              const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                              return (
+                                <div key={`addon-detail-${addon.key}`} className={`px-4 py-2.5 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}>
+                                  {price !== null ? (
+                                    <>
+                                      <p className="text-xs text-white/90 leading-snug flex-1">{addon.description}</p>
+                                      <div className="text-white shrink-0">
+                                        <span className="text-lg font-bold">₹{price.toLocaleString()}</span>
+                                        <span className="text-[11px] text-white/80 ml-1">/{selectedDuration}mo</span>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <span className="text-white/70 text-xs italic">N/A</span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

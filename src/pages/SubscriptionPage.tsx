@@ -493,7 +493,7 @@ const SubscriptionPage = () => {
                       );
                     })}
                     <tr>
-                      <td colSpan={3} className="p-0 pt-3">
+                      <td colSpan={3} className="p-0 pt-2">
                         <div className="grid grid-cols-[minmax(220px,1fr)_2fr] gap-3">
                           {/* Left: addon names stacked */}
                           <div

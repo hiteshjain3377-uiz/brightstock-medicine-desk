@@ -22,6 +22,7 @@ import menufyLogo from "@/assets/menufy-icon.png";
 const WhatsAppBillShowcase = () => {
   const [isSending, setIsSending] = useState(false);
   const [hasSent, setHasSent] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
 
   // Mouse tilt effect for the 3D section
   const x = useMotionValue(0);

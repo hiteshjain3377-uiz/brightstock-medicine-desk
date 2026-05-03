@@ -173,7 +173,19 @@ const Index = () => {
                         return (
                           <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
                             <td className="px-4 py-3 text-left text-[12px] leading-4 text-white font-semibold">
-                              {addon.name}
+                              <div className="flex items-center gap-2">
+                                <span>{addon.name}</span>
+                                {ADDON_VIDEOS[addon.key] && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setVideoAddon(addon.key)}
+                                    className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 hover:bg-white/40 transition-colors"
+                                    title="Watch demo"
+                                  >
+                                    <Play className="w-3 h-3 text-white fill-white" />
+                                  </button>
+                                )}
+                              </div>
                               <div className="text-[9px] text-white/70 font-normal mt-0.5">Add-on</div>
                             </td>
                             <td colSpan={2} className="px-2 py-3 text-center text-white text-[12px] font-bold">

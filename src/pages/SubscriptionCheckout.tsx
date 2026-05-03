@@ -142,7 +142,10 @@ const SubscriptionCheckout = () => {
 
   const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
-  const finalPrice = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
+  const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
+  const GST_RATE = 0.18;
+  const gstAmount = Math.round(subtotal * GST_RATE);
+  const finalPrice = subtotal + gstAmount;
 
   const toggleAddon = (key: AddonKey) => {
     setSelectedAddons((prev) =>

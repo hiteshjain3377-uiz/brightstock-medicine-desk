@@ -54,6 +54,7 @@ const SubscriptionPage = () => {
   const [upiTransactionId, setUpiTransactionId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentEndDate, setCurrentEndDate] = useState<string | null>(null);
+  const [videoAddon, setVideoAddon] = useState<string | null>(null);
   const [storeActivated, setStoreActivated] = useState(false);
   const [redirectCountdown, setRedirectCountdown] = useState(5);
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);

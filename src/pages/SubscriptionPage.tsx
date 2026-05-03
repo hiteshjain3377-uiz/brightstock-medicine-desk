@@ -493,7 +493,7 @@ const SubscriptionPage = () => {
                       );
                     })}
                     <tr>
-                      <td colSpan={3} className="p-0 pt-3">
+                      <td colSpan={3} className="p-0 pt-2">
                         <div className="grid grid-cols-[minmax(220px,1fr)_2fr] gap-3">
                           {/* Left: addon names stacked */}
                           <div
@@ -503,7 +503,7 @@ const SubscriptionPage = () => {
                             {ADDON_CATALOG.map((addon, i) => (
                               <div
                                 key={`addon-name-${addon.key}`}
-                                className={`px-5 py-4 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}
+                                className={`px-4 py-2.5 flex items-center gap-2 ${i > 0 ? "border-t border-white/15" : ""}`}
                               >
                                 <span className="font-semibold text-white">{addon.name}</span>
                                 <span className="text-[10px] uppercase tracking-wide bg-white/20 text-white px-2 py-0.5 rounded-full">
@@ -533,7 +533,7 @@ const SubscriptionPage = () => {
                               return (
                                 <div
                                   key={`addon-detail-${addon.key}`}
-                                  className={`px-5 py-4 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}
+                                  className={`px-4 py-2.5 flex items-center justify-between gap-4 ${i > 0 ? "border-t border-white/15" : ""}`}
                                 >
                                   {price !== null ? (
                                     <>

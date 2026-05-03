@@ -1,6 +1,7 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { Gift } from "lucide-react";
+import { Gift, Play } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-logo.png";
 import bisionnLogo from "@/assets/bisionn-logo.png";
 

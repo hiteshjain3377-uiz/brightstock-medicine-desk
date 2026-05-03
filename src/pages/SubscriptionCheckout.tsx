@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag, Puzzle, MessageSquare, Gift } from "lucide-react";
+import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag, Puzzle, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { addMonths, format, parseISO, isValid } from "date-fns";
@@ -29,9 +30,9 @@ interface AddonPlanRow {
   is_active: boolean;
 }
 
-const ADDON_ICONS: Record<AddonKey, React.ElementType> = {
-  whatsapp_bill: MessageSquare,
-  loyalty_card: Gift,
+const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
+  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
+  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
 };
 
 const SubscriptionCheckout = () => {
@@ -60,6 +61,7 @@ const SubscriptionCheckout = () => {
   const { hasAddon } = useStoreAddons(resolvedStoreId);
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
+  const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
 
   useEffect(() => {
     const fetchAddons = async () => {
@@ -512,7 +514,7 @@ const SubscriptionCheckout = () => {
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground flex items-center gap-2">
-                      <Puzzle className="w-4 h-4 text-blue-500" /> Optional Add-ons
+                      <Puzzle className="w-4 h-4 text-primary" /> Optional Add-ons
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
@@ -520,53 +522,70 @@ const SubscriptionCheckout = () => {
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       if (!plan) return null;
-                      const Icon = ADDON_ICONS[addon.key];
                       const owned = hasAddon(addon.key);
                       const checked = selectedAddons.includes(addon.key);
+                      const videoSrc = ADDON_VIDEOS[addon.key]?.src;
                       return (
-                        <button
+                        <div
                           key={addon.key}
-                          type="button"
-                          onClick={() => !owned && toggleAddon(addon.key)}
-                          disabled={owned}
-                          className={`text-left p-3 rounded-xl border-2 transition-all ${
+                          className={`p-3 rounded-xl border-2 transition-all ${
                             owned
-                              ? "border-emerald-500/40 bg-emerald-500/5 cursor-not-allowed"
+                              ? "border-emerald-500/40 bg-emerald-500/5"
                               : checked
                                 ? "border-primary bg-primary/5"
                                 : "border-border bg-card hover:border-primary/40"
                           }`}
                         >
-                          <div className="flex items-start gap-2.5">
-                            <div className="p-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 shrink-0">
-                              <Icon className="w-4 h-4 text-blue-500" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
-                                {owned && (
-                                  <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
-                                )}
+                          {videoSrc && (
+                            <button
+                              type="button"
+                              onClick={() => setVideoAddon(addon.key)}
+                              className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted mb-3 group"
+                            >
+                              <video
+                                src={videoSrc}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition">
+                                <div className="w-9 h-9 rounded-full bg-background/90 flex items-center justify-center shadow">
+                                  <Play className="w-4 h-4 text-primary fill-primary ml-0.5" />
+                                </div>
                               </div>
-                              <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
-                                {addon.description}
-                              </p>
-                              <div className="flex items-center justify-between mt-2">
-                                <span className="text-sm font-bold text-foreground">
-                                  {cs}{adjustPrice(plan.price).toLocaleString()}
-                                  <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
-                                </span>
-                                {!owned && (
-                                  <div className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
-                                    checked ? "border-primary bg-primary" : "border-muted-foreground/30"
-                                  }`}>
-                                    {checked && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
-                                  </div>
-                                )}
-                              </div>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => !owned && toggleAddon(addon.key)}
+                            disabled={owned}
+                            className="w-full text-left"
+                          >
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
+                              {owned && (
+                                <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
+                              )}
                             </div>
-                          </div>
-                        </button>
+                            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+                              {addon.description}
+                            </p>
+                            <div className="flex items-center justify-between mt-2">
+                              <span className="text-sm font-bold text-foreground">
+                                {cs}{adjustPrice(plan.price).toLocaleString()}
+                                <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
+                              </span>
+                              {!owned && (
+                                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
+                                  checked ? "border-primary bg-primary" : "border-muted-foreground/30"
+                                }`}>
+                                  {checked && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                                </div>
+                              )}
+                            </div>
+                          </button>
+                        </div>
                       );
                     })}
                   </div>
@@ -708,6 +727,22 @@ const SubscriptionCheckout = () => {
           </div>
         </div>
       </div>
+
+      <Dialog open={!!videoAddon} onOpenChange={(o) => !o && setVideoAddon(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{videoAddon ? ADDON_VIDEOS[videoAddon].title : ""}</DialogTitle>
+          </DialogHeader>
+          {videoAddon && (
+            <video
+              src={ADDON_VIDEOS[videoAddon].src}
+              controls
+              autoPlay
+              className="w-full rounded-lg bg-black"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

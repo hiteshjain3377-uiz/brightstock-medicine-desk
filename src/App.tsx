@@ -39,26 +39,26 @@ function lazyWithRetry<T extends ComponentType<any>>(
 // Lazy-load heavy / less-frequently-hit routes so the initial bundle is small
 // and public links (QR menu, bill, loyalty card) open fast.
 const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const DigitalMenu = lazy(() => import("./pages/DigitalMenu"));
-const BillView = lazy(() => import("./pages/BillView"));
-const SubscriptionCheckout = lazy(() => import("./pages/SubscriptionCheckout"));
-const SubscriptionPage = lazy(() => import("./pages/SubscriptionPage"));
-const CreateStore = lazy(() => import("./pages/CreateStore"));
-const LoyaltyBenefits = lazy(() => import("./pages/LoyaltyBenefits"));
-const LoyaltyCard = lazy(() => import("./pages/LoyaltyCard"));
-const EmployeeCashCounter = lazy(() => import("./pages/EmployeeCashCounter"));
-const SharedMenuManagement = lazy(() => import("./pages/SharedMenuManagement"));
-const SharedInventoryManagement = lazy(() => import("./pages/SharedInventoryManagement"));
-const SharedOrderManagement = lazy(() => import("./pages/SharedOrderManagement"));
-const SharedKitchenDisplay = lazy(() => import("./pages/SharedKitchenDisplay"));
-const SharedReservationManagement = lazy(() => import("./pages/SharedReservationManagement"));
-const SharedCustomerManagement = lazy(() => import("./pages/SharedCustomerManagement"));
-const CustomerReservation = lazy(() => import("./pages/CustomerReservation"));
-const HeadAdminLogin = lazy(() => import("./pages/HeadAdminLogin"));
-const HeadAdminDashboard = lazy(() => import("./pages/HeadAdminDashboard"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
+const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
+const DigitalMenu = lazyWithRetry(() => import("./pages/DigitalMenu"));
+const BillView = lazyWithRetry(() => import("./pages/BillView"));
+const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
+const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));
+const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
+const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
+const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
+const EmployeeCashCounter = lazyWithRetry(() => import("./pages/EmployeeCashCounter"));
+const SharedMenuManagement = lazyWithRetry(() => import("./pages/SharedMenuManagement"));
+const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
+const SharedOrderManagement = lazyWithRetry(() => import("./pages/SharedOrderManagement"));
+const SharedKitchenDisplay = lazyWithRetry(() => import("./pages/SharedKitchenDisplay"));
+const SharedReservationManagement = lazyWithRetry(() => import("./pages/SharedReservationManagement"));
+const SharedCustomerManagement = lazyWithRetry(() => import("./pages/SharedCustomerManagement"));
+const CustomerReservation = lazyWithRetry(() => import("./pages/CustomerReservation"));
+const HeadAdminLogin = lazyWithRetry(() => import("./pages/HeadAdminLogin"));
+const HeadAdminDashboard = lazyWithRetry(() => import("./pages/HeadAdminDashboard"));
+const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
+const Unsubscribe = lazyWithRetry(() => import("./pages/Unsubscribe"));
 
 const queryClient = new QueryClient();
 

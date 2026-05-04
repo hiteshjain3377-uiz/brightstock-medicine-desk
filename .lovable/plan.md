@@ -1,97 +1,73 @@
-## Diagnosis (verified against the live database)
+## Goal
+Whatever you see in the **HeadAdmin → View Profile** dialog of a store in MENUfy must appear (and stay updated in real time) in the **SuperAdmin → Store Profile** dialog of the connected store.
 
-I queried Punjabi Ghar directly. Here is the **truth** for store `aefe2ddd…677` right now:
+## What is already correct in MENUfy (this project)
 
-| Preset | Real total | What MENUfy Analytics shows | What Accountancy shows |
-|---|---|---|---|
-| Today | ₹590 / 2 orders | ₹590 ✅ | ₹590 ✅ |
-| Last 7 Days | **₹5,024 / 16 orders** | ₹5,897 ❌ | ₹5,024 / 16 ✅ |
-| This Month | ₹1,175 / 3 orders | ₹1,175 ✅ | ₹1,175 / 3 ✅ |
-| This Year | **₹8,232 / 27 orders** | ₹8,232 ✅ | ₹5,897 / 17 ❌ |
+You don't actually need much here. The plumbing is already in place:
 
-So there are **two different bugs**, in two different projects:
+1. `src/lib/superadmin-sync.ts` already pushes ~30 fields per store via `STORE_SYNC_FIELDS` → `pushStore()` → SuperAdmin's `POST /functions/v1/product-sync/stores` endpoint. Fields included: tagline, slug, business_whatsapp_number, owner/secondary-owner blocks, address, lat/lng, geo-fence, GST, packing charge, UPI id/name, currency, country, menu theme/access, Google links, email_verified, etc.
+2. `src/hooks/useSuperAdminAutoSync.ts` is mounted in `HeadAdminDashboard.tsx` and listens to realtime `postgres_changes` on `stores`. Any insert/update/delete is debounced and re-pushed automatically. A 60-sec periodic fallback also runs.
+3. Direct edit paths (`CafeSettings`, `CreateStoreDialog`, `YourDetailsTab`, freeze/resume) all call `syncStoreById("head-admin", id)` immediately.
 
-### Bug A — in MENUfy (this project)
-The "This Week" KPI card on the Analytics page uses an **8-day window** (`today - 7 days`) instead of last-7-days (`today - 6 days`). That's why it returns ₹5,897 when the API returns ₹5,024. File: `src/components/cafe/CafeAnalytics.tsx` line 200.
+So MENUfy is **already broadcasting the full profile** to the connected SuperAdmin in real time.
 
-### Bug B — in the Accountancy/remixed project (NOT this project)
-- "This Week" already shows the correct ₹5,024, so it IS calling `/sales?preset=last_7_days`.
-- "This Year" shows **the same ₹5,897 / 17 orders** as MENUfy's wrong "This Week". That number doesn't appear anywhere in the year data. This means the Accountancy app is **never calling `/sales?preset=this_year`** — it's loading "This Week" once on page mount and then reusing that response for the "This Year" card too (or it's filtering a cached `last_7_days` array client-side and labeling it Year).
+## The one small change needed in MENUfy
 
-The MENUfy `/sales` endpoint itself is correct. I confirmed `last_7_days`, `this_month`, `this_year` all return the right totals. So the Accountancy app just needs to actually call them — one fetch per card, not one fetch reused for all cards.
+Add `created_via` to the synced field list so the SuperAdmin can show the same "Created Via" value that appears in HeadAdmin's profile. (Everything else the HeadAdmin dialog renders is already in `STORE_SYNC_FIELDS`.)
 
----
+**File:** `src/lib/superadmin-sync.ts`
+- In the `STORE_SYNC_FIELDS` array, add `"created_via"` to the Identity block.
 
-## What I'll change in MENUfy (this project)
+That's it for this project.
 
-**File:** `src/components/cafe/CafeAnalytics.tsx`
+## What's actually broken — the SuperAdmin side
 
-Change line 200 from:
-```ts
-const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7).toISOString();
-```
-to a true rolling 7-day window (today − 6, start of local day):
-```ts
-const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0).toISOString();
-```
+Based on your screenshots, the SuperAdmin "Store Profile" dialog only shows ~6 fields (name, email, contact, owner). It's ignoring the rich payload MENUfy is already sending. Two things must be fixed there:
 
-This will make MENUfy's "This Week" card show ₹5,024 / 16 orders, matching `/sales?preset=last_7_days`.
+1. The `stores` table in the SuperAdmin DB likely doesn't have columns for the extra fields, so `product-sync/stores` silently drops them on insert/update.
+2. Even if columns existed, the profile dialog UI doesn't render them.
 
-That's the only change needed on this side. The API is already correct.
+## Prompt to give the SuperAdmin (Hub) project
+
+Paste this verbatim into the SuperAdmin project's chat:
 
 ---
 
-## Prompt to give the Accountancy/remixed project
-
-Copy/paste this:
-
-```text
-Fix the KPI cards on the Pulled Data screen. The values are wrong because each card is not calling the MENUfy /sales endpoint independently.
-
-Symptom for the connected store "Punjabi Ghar":
-- This Week card shows ₹5,024 / 16 orders → CORRECT
-- This Month card shows ₹1,175 / 3 orders → CORRECT
-- This Year card shows ₹5,897 / 17 orders → WRONG (this is the old "This Week" number from MENUfy's buggy dashboard, not a year total)
-- Correct values from MENUfy /sales API:
-    Today        → ₹590 / 2
-    Last 7 Days  → ₹5,024 / 16
-    This Month   → ₹1,175 / 3
-    This Year    → ₹8,232 / 27
-
-Required behavior:
-
-1. On the Pulled Data screen, for the four top KPI cards (Today's Revenue, This Week, This Month, This Year), make FOUR independent fetches in parallel against the connected branch's MENUfy API:
-
-   GET {menufy_api_base}/sales?preset=today&basis=dashboard&timezone=Asia/Kolkata
-   GET {menufy_api_base}/sales?preset=last_7_days&basis=dashboard&timezone=Asia/Kolkata
-   GET {menufy_api_base}/sales?preset=this_month&basis=dashboard&timezone=Asia/Kolkata
-   GET {menufy_api_base}/sales?preset=this_year&basis=dashboard&timezone=Asia/Kolkata
-
-   Header: Authorization: Bearer <stored mfy_live_ key for that branch>
-
-2. For each card, read the value from response.totals:
-   - Revenue = response.totals.gross_revenue
-   - Orders  = response.totals.total_orders
-
-   Do NOT compute these from response.data[] (the daily array is for charts only).
-   Do NOT reuse the same fetch result across multiple cards.
-   Do NOT slice/filter the last_7_days dataset to derive month or year totals.
-
-3. When the user changes the From/To date pickers or clicks the Today/Yesterday/7d/Month/Year preset buttons in the lower filter bar, that filter MUST only update the table/chart below — it must NOT mutate the four top KPI cards. The four KPI cards always reflect their own fixed presets and re-fetch only on branch change or manual refresh.
-
-4. If the connection is multi-branch, run the four fetches per branch and sum totals.gross_revenue / totals.total_orders across branches for each card. Never sum a "last_7_days" total into a "this_year" card.
-
-5. Add a dev-only console.log per card showing: preset, gross_revenue, total_orders, range.from_date, range.to_date. This makes drift instantly visible.
-
-6. After implementing, validate with Punjabi Ghar branch — the four cards must read 590 / 5024 / 1175 / 8232. If This Year still shows 5897, the year fetch is not actually being made (check the network tab for a /sales?preset=this_year request).
-```
+> **Make the connected-store profile show every field MENUfy sends, in real time.**
+>
+> Context: A connected child product (MENUfy) pushes full store data to this SuperAdmin via `POST /functions/v1/product-sync/stores` (auth header `x-api-key`). The body shape is `{ store: { ...fields } }` and includes an `external_id` for upsert matching. We are dropping most fields. Fix end-to-end:
+>
+> **1. Database — extend the `stores` table**
+> Add (nullable) columns if missing, matching MENUfy's schema:
+> - Identity: `external_id text unique`, `slug text`, `status text`, `access_code text`, `created_via text`, `created_at`, `updated_at`
+> - Owners: `owner_name`, `owner_email`, `owner_contact_number`, `owner_whatsapp_number`, `second_owner_name`, `second_owner_email`, `second_owner_contact_number`, `second_owner_whatsapp_number`
+> - Store contact: `email`, `contact_number`, `whatsapp_number`, `business_whatsapp_number`
+> - Branding: `tagline`, `logo_url`, `google_location_url`, `google_review_url`
+> - Location: `address`, `latitude numeric`, `longitude numeric`, `geo_fence_radius int`
+> - Billing: `gst_percentage numeric`, `takeaway_packing_charge numeric`, `upi_id`, `upi_name`
+> - Currency/country: `currency`, `currency_code`, `currency_symbol`, `country_code`, `country_name`
+> - Menu/access: `menu_theme`, `menu_access_type`, `menu_access_radius numeric`, `menu_open_time time`, `menu_close_time time`
+> - Verification: `email_verified boolean`, `email_verified_at timestamptz`
+>
+> **2. Edge function — `product-sync/stores`**
+> - Upsert by `external_id` (unique). On conflict, **update every column above** with the incoming value (use `coalesce(new, old)` only for fields you must preserve; otherwise overwrite so edits propagate).
+> - Also accept `action: "delete"` with `store.external_id` and hard-delete the row.
+> - Return `200` with `{ ok: true }` so the child stops retrying.
+> - Log the payload key list on error so we can spot dropped fields.
+>
+> **3. RLS / Realtime**
+> - `ALTER PUBLICATION supabase_realtime ADD TABLE public.stores;` so the SuperAdmin dashboard re-renders the profile dialog the moment MENUfy pushes an update.
+>
+> **4. UI — Store Profile dialog**
+> Replace the current 6-field dialog with the full set, grouped exactly like MENUfy's HeadAdmin dialog: Store Information, Store Contact, Primary Owner, Secondary Owner, Location, Billing & Currency, Menu & Access, Verification, Timestamps. Render `—` for null/empty values. Subscribe the dialog to `postgres_changes` on `stores` filtered by `id=eq.${storeId}` so an open profile updates live.
+>
+> **5. Verify**
+> - Edit the store in MENUfy HeadAdmin (e.g. change tagline, GST, owner phone). Within ~2 seconds the same value must appear in this SuperAdmin's Store Profile dialog without reload.
+> - Confirm `created_via`, `business_whatsapp_number`, `country_name`, `currency_code`, `gst_percentage`, `upi_id` all render.
 
 ---
 
-## Implementation order on this project
+## Technical summary of MENUfy-side change
+- Single edit: add `"created_via"` to `STORE_SYNC_FIELDS` in `src/lib/superadmin-sync.ts`. No new functions, no migrations, no UI changes — realtime auto-sync already covers every edit path.
 
-1. Fix `CafeAnalytics.tsx` weekStart to last-7-days (today − 6).
-2. Verify in preview that MENUfy's "This Week" card now shows ₹5,024.
-3. You then paste the prompt above into the Accountancy project.
-
-Approve and I'll apply the MENUfy fix.
+Approve and I'll apply the one-line MENUfy change.

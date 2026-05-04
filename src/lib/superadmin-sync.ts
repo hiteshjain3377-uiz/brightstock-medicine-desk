@@ -28,7 +28,7 @@ const warnSync = (message: string, error?: unknown) => {
 
 const STORE_SYNC_FIELDS = [
   // Identity
-  "id", "name", "slug", "status", "access_code", "created_at", "updated_at",
+  "id", "name", "slug", "status", "access_code", "created_via", "created_at", "updated_at",
   // Primary owner
   "owner_name", "owner_email", "owner_contact_number", "owner_whatsapp_number",
   // Secondary owner

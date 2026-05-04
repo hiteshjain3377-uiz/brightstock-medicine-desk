@@ -26,16 +26,22 @@ interface SubscriptionHistoryTabProps {
 
 const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: SubscriptionHistoryTabProps) => {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
+  const [addons, setAddons] = useState<SubscriptionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [invoiceSub, setInvoiceSub] = useState<InvoiceSubscription | null>(null);
   const [storeEmail, setStoreEmail] = useState<string>("");
 
   useEffect(() => {
     const fetchData = async () => {
-      const [{ data: subData }, { data: storeData }] = await Promise.all([
+      const [{ data: subData }, { data: addonData }, { data: storeData }] = await Promise.all([
         supabase
           .from("store_subscriptions")
           .select("*")
+          .eq("store_id", storeId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("store_addon_subscriptions" as any)
+          .select("id, addon_key, amount, payment_status, start_date, end_date, created_at, upi_transaction_id")
           .eq("store_id", storeId)
           .order("created_at", { ascending: false }),
         supabase
@@ -45,6 +51,19 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
           .maybeSingle(),
       ]);
       setSubscriptions(subData || []);
+      // Map add-on rows into the shared SubscriptionRecord shape using `addon_<key>` as plan_type.
+      setAddons(
+        ((addonData as any[]) || []).map((a) => ({
+          id: a.id,
+          plan_type: `addon_${a.addon_key}`,
+          amount: Number(a.amount) || 0,
+          payment_status: a.payment_status,
+          start_date: a.start_date,
+          end_date: a.end_date,
+          created_at: a.created_at,
+          upi_transaction_id: a.upi_transaction_id,
+        })),
+      );
       setStoreEmail(storeData?.email || "");
       setLoading(false);
     };
@@ -52,6 +71,15 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
   }, [storeId]);
 
   const getPlanLabel = (planType: string) => {
+    if (planType.startsWith("addon_")) {
+      const key = planType.replace("addon_", "");
+      const map: Record<string, string> = {
+        whatsapp_bill: "WhatsApp Bill Sharing",
+        loyalty_card: "Loyalty Card",
+        e_invoice: "E-Invoice Sharing",
+      };
+      return `${map[key] || key} (Add-on)`;
+    }
     if (planType.startsWith("pro_")) return `Pro — ${planType.replace("pro_", "")} Months`;
     if (planType.startsWith("starter_")) return `Starter — ${planType.replace("starter_", "")} Months`;
     if (planType === "12_months") return "Starter — 12 Months";
@@ -204,6 +232,66 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
                   </CardContent>
                 </Card>
               ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+            <FileText className="w-4 h-4 text-primary" />
+            Add-on Purchases
+          </h4>
+          {addons.length === 0 ? (
+            <p className="text-sm text-muted-foreground italic">No add-ons purchased yet</p>
+          ) : (
+            <div className="space-y-2">
+              {addons.map((sub) => {
+                const expired = sub.end_date ? new Date(sub.end_date) <= new Date() : false;
+                const active = isPaid(sub.payment_status) && !expired;
+                return (
+                  <Card key={sub.id} className={active ? "border-emerald-500/30 bg-emerald-500/5" : "bg-muted/30"}>
+                    <CardContent className="p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-foreground">{getPlanLabel(sub.plan_type)}</span>
+                          {active && (
+                            <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30 text-[10px]">Active</Badge>
+                          )}
+                          {!active && isPaid(sub.payment_status) && expired && (
+                            <Badge variant="secondary" className="text-[10px]">Expired</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <InvoiceButton sub={sub} />
+                          {getStatusBadge(sub.payment_status)}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
+                        <div>
+                          <p>Amount</p>
+                          <p className="font-medium text-foreground">₹{sub.amount.toLocaleString("en-IN")}</p>
+                        </div>
+                        <div>
+                          <p>Start</p>
+                          <p className="font-medium text-foreground">{format(new Date(sub.start_date), "dd MMM yyyy")}</p>
+                        </div>
+                        {sub.end_date && (
+                          <div>
+                            <p>End</p>
+                            <p className="font-medium text-foreground">{format(new Date(sub.end_date), "dd MMM yyyy")}</p>
+                          </div>
+                        )}
+                        {sub.upi_transaction_id && (
+                          <div>
+                            <p>Payment ID</p>
+                            <p className="font-medium text-foreground break-all">{sub.upi_transaction_id}</p>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </div>

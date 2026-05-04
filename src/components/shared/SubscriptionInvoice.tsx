@@ -30,7 +30,17 @@ interface SubscriptionInvoiceProps {
 const ACCENT = "#e94e3c";
 const FOOTER_BG = "#fef2f2";
 
+const ADDON_LABELS: Record<string, string> = {
+  whatsapp_bill: "WhatsApp Bill Sharing",
+  loyalty_card: "Loyalty Card",
+  e_invoice: "E-Invoice Sharing",
+};
+
 const getPlanLabel = (planType: string) => {
+  if (planType.startsWith("addon_")) {
+    const key = planType.replace("addon_", "");
+    return `${ADDON_LABELS[key] || key} (Add-on)`;
+  }
   if (planType.startsWith("pro_")) return `Pro — ${planType.replace("pro_", "")} Months`;
   if (planType.startsWith("starter_")) return `Starter — ${planType.replace("starter_", "")} Months`;
   if (planType === "12_months") return "Starter — 12 Months";
@@ -40,6 +50,7 @@ const getPlanLabel = (planType: string) => {
 };
 
 const getTierLabel = (planType: string) => {
+  if (planType.startsWith("addon_")) return "Add-on";
   if (planType.startsWith("pro_")) return "Pro";
   return "Starter";
 };
@@ -55,7 +66,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
 
   if (!subscription) return null;
 
-  const invoiceNumber = `MFB-${subscription.id.slice(0, 8).toUpperCase()}`;
+  const isAddon = subscription.plan_type.startsWith("addon_");
+  const invoiceNumber = `${isAddon ? "MFA" : "MFB"}-${subscription.id.slice(0, 8).toUpperCase()}`;
   const isPaid = subscription.payment_status === "completed" || subscription.payment_status === "paid";
   const isFreeTrial = subscription.amount === 0;
   const planLabel = getPlanLabel(subscription.plan_type);

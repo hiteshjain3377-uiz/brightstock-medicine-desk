@@ -560,8 +560,7 @@ const HeadAdminDashboard = () => {
                     <Field label="Store Email" value={s.email} />
                     <Field label="Email Verified" value={s.email_verified ? `Yes (${fmtDate(s.email_verified_at)})` : "No"} />
                     <Field label="Contact Number" value={s.contact_number} />
-                    <Field label="WhatsApp Number" value={s.whatsapp_number} />
-                    <Field label="Business WhatsApp" value={s.business_whatsapp_number} />
+                    <Field label="WhatsApp Number" value={s.business_whatsapp_number || s.whatsapp_number} />
                   </Section>
 
                   <Section title="Primary Owner">

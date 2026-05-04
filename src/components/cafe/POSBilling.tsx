@@ -530,6 +530,33 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
 
+    // Push the completed POS order to every connected add-on (Accountancy etc.)
+    void fireAddonEvent(storeId, "order.completed", {
+      order_id: order.id,
+      order_number: orderNumber,
+      order_type: orderType,
+      status: "accepted",
+      payment_status: "paid",
+      payment_method: paymentMethod,
+      subtotal: getSubtotal(),
+      tax_amount: getGSTAmount() + getPackingCharge(),
+      discount_amount: getTotalDiscount(),
+      total_amount: getTotal(),
+      is_online_order: false,
+      online_platform: null,
+      counter_name: selectedCounter || null,
+      customer_name: customerName || null,
+      customer_phone: customerPhone || null,
+      created_at: order.created_at,
+      completed_at: new Date().toISOString(),
+      items: orderItems.map((it) => ({
+        item_name: it.item_name,
+        quantity: it.quantity,
+        unit_price: it.unit_price,
+        total_price: it.total_price,
+      })),
+    });
+
     // Table stays available - no auto-occupy
 
     // Store last order data for receipt

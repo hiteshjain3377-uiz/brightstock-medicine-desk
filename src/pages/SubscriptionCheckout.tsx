@@ -62,6 +62,21 @@ const SubscriptionCheckout = () => {
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
+  const [gstPercent, setGstPercent] = useState<number>(18);
+
+  useEffect(() => {
+    const fetchGst = async () => {
+      const { data } = await supabase
+        .from("head_admin_settings")
+        .select("subscription_gst_percent")
+        .limit(1)
+        .single();
+      if (data && (data as any).subscription_gst_percent != null) {
+        setGstPercent(Number((data as any).subscription_gst_percent));
+      }
+    };
+    fetchGst();
+  }, []);
 
   useEffect(() => {
     const fetchAddons = async () => {
@@ -151,7 +166,7 @@ const SubscriptionCheckout = () => {
   const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
-  const GST_RATE = 0.18;
+  const GST_RATE = gstPercent / 100;
   const gstAmount = Math.round(subtotal * GST_RATE);
   const finalPrice = subtotal + gstAmount;
 
@@ -670,7 +685,7 @@ const SubscriptionCheckout = () => {
                       <span>{cs}{subtotal.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
-                      <span>GST (18%)</span>
+                      <span>GST ({gstPercent}%)</span>
                       <span>{cs}{gstAmount.toLocaleString()}</span>
                     </div>
                     <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">

@@ -212,6 +212,9 @@ const PlanSettings = () => {
   const [editedFee, setEditedFee] = useState<number | null>(null);
   const [savingFee, setSavingFee] = useState(false);
   const [adminSettingsId, setAdminSettingsId] = useState<string | null>(null);
+  const [gstPercent, setGstPercent] = useState<number>(18);
+  const [editedGst, setEditedGst] = useState<number | null>(null);
+  const [savingGst, setSavingGst] = useState(false);
 
   useEffect(() => {
     fetchPlans();
@@ -234,13 +237,31 @@ const PlanSettings = () => {
   const fetchRegistrationFee = async () => {
     const { data } = await supabase
       .from("head_admin_settings")
-      .select("id, registration_fee")
+      .select("id, registration_fee, subscription_gst_percent")
       .limit(1)
       .single();
     if (data) {
       setRegistrationFee((data as any).registration_fee ?? 789);
+      setGstPercent(Number((data as any).subscription_gst_percent ?? 18));
       setAdminSettingsId((data as any).id);
     }
+  };
+
+  const handleSaveGst = async () => {
+    if (editedGst === null || !adminSettingsId) return;
+    setSavingGst(true);
+    const { error } = await supabase
+      .from("head_admin_settings")
+      .update({ subscription_gst_percent: editedGst, updated_at: new Date().toISOString() } as any)
+      .eq("id", adminSettingsId);
+    if (error) {
+      toast({ title: "Error saving GST", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "GST updated!", description: `New GST: ${editedGst}%` });
+      setGstPercent(editedGst);
+      setEditedGst(null);
+    }
+    setSavingGst(false);
   };
 
   const handleSaveFee = async () => {
@@ -346,6 +367,46 @@ const PlanSettings = () => {
             {editedFee !== null && editedFee !== registrationFee && (
               <Button onClick={handleSaveFee} disabled={savingFee} size="sm">
                 {savingFee ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
+                Save
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* GST Percentage */}
+      <Card className="border border-rose-500/30 bg-gradient-to-r from-rose-500/5 to-transparent">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
+              <Settings2 className="w-5 h-5 text-rose-500" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Subscription GST</CardTitle>
+              <CardDescription className="text-xs">Tax percentage applied at subscription checkout (plan + add-ons)</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-end gap-3">
+            <div className="space-y-1.5 flex-1 max-w-xs">
+              <Label className="text-xs text-muted-foreground">GST (%)</Label>
+              <div className="relative">
+                <Input
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  max={100}
+                  className="pr-8"
+                  value={editedGst !== null ? editedGst : gstPercent}
+                  onChange={(e) => setEditedGst(parseFloat(e.target.value) || 0)}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
+              </div>
+            </div>
+            {editedGst !== null && editedGst !== gstPercent && (
+              <Button onClick={handleSaveGst} disabled={savingGst} size="sm">
+                {savingGst ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
                 Save
               </Button>
             )}

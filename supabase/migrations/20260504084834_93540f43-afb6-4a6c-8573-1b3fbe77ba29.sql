@@ -1,0 +1,1 @@
+ALTER TABLE public.head_admin_settings ADD COLUMN IF NOT EXISTS subscription_gst_percent numeric NOT NULL DEFAULT 18;

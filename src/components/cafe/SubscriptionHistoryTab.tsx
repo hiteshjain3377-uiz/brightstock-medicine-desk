@@ -71,6 +71,15 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
   }, [storeId]);
 
   const getPlanLabel = (planType: string) => {
+    if (planType.startsWith("addon_")) {
+      const key = planType.replace("addon_", "");
+      const map: Record<string, string> = {
+        whatsapp_bill: "WhatsApp Bill Sharing",
+        loyalty_card: "Loyalty Card",
+        e_invoice: "E-Invoice Sharing",
+      };
+      return `${map[key] || key} (Add-on)`;
+    }
     if (planType.startsWith("pro_")) return `Pro — ${planType.replace("pro_", "")} Months`;
     if (planType.startsWith("starter_")) return `Starter — ${planType.replace("starter_", "")} Months`;
     if (planType === "12_months") return "Starter — 12 Months";

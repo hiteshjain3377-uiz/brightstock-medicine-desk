@@ -237,13 +237,31 @@ const PlanSettings = () => {
   const fetchRegistrationFee = async () => {
     const { data } = await supabase
       .from("head_admin_settings")
-      .select("id, registration_fee")
+      .select("id, registration_fee, subscription_gst_percent")
       .limit(1)
       .single();
     if (data) {
       setRegistrationFee((data as any).registration_fee ?? 789);
+      setGstPercent(Number((data as any).subscription_gst_percent ?? 18));
       setAdminSettingsId((data as any).id);
     }
+  };
+
+  const handleSaveGst = async () => {
+    if (editedGst === null || !adminSettingsId) return;
+    setSavingGst(true);
+    const { error } = await supabase
+      .from("head_admin_settings")
+      .update({ subscription_gst_percent: editedGst, updated_at: new Date().toISOString() } as any)
+      .eq("id", adminSettingsId);
+    if (error) {
+      toast({ title: "Error saving GST", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "GST updated!", description: `New GST: ${editedGst}%` });
+      setGstPercent(editedGst);
+      setEditedGst(null);
+    }
+    setSavingGst(false);
   };
 
   const handleSaveFee = async () => {

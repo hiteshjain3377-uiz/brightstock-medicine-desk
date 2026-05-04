@@ -145,3 +145,90 @@ The original direction — MENUfy generating `mfy_live_…` keys and the
 add-on calling `menufy-api/{verify,sales,orders,…}` — still works and is
 unchanged. Both directions can coexist for the same `(store, software)`
 pair if you want both pull and push.
+
+---
+
+## Accuracy contract for KPIs and date ranges (v1.1)
+
+This is the contract every consuming add-on (Accountancy, Payroll, etc.) MUST
+follow so the numbers shown in the add-on match the source of truth in
+MENUfy. If you ignore these rules, your KPI cards will drift.
+
+### 1. Use `/sales` totals as source of truth
+
+`GET /menufy-api/sales` now returns:
+
+```json
+{
+  "basis": "dashboard | paid",
+  "timezone": "Asia/Kolkata",
+  "range": { "preset": "...", "from_date": "YYYY-MM-DD", "to_date": "YYYY-MM-DD",
+             "from_utc": "...", "to_utc_exclusive": "..." },
+  "totals": {
+    "total_orders": ...,
+    "gross_revenue": ...,
+    "tax_collected": ...,
+    "discount_given": ...,
+    "net_revenue": ...,
+    "online_revenue": ...,
+    "offline_revenue": ...,
+    "online_orders": ...,
+    "offline_orders": ...
+  },
+  "data": [ { "date": "YYYY-MM-DD", "total_orders": ..., "gross_revenue": ..., ... } ]
+}
+```
+
+KPI cards in the add-on UI MUST read from `totals.*`, not recompute from
+`data[]`. The `data[]` array is for charts only.
+
+### 2. Presets vs custom ranges
+
+Pass one of:
+
+- `preset=today`
+- `preset=yesterday`
+- `preset=last_7_days`
+- `preset=this_month`
+- `preset=this_year`
+- `preset=custom&from_date=YYYY-MM-DD&to_date=YYYY-MM-DD`
+
+`to_date` is inclusive. The server converts to/from UTC using the requested
+`timezone` (default `Asia/Kolkata`).
+
+### 3. `basis`
+
+- `basis=dashboard` (default) — matches MENUfy's Analytics cards
+  (all non-cancelled active orders).
+- `basis=paid` — financial books only (paid orders). Use this for
+  Accountancy ledgers.
+
+### 4. `/orders`
+
+`/orders` accepts the same `preset` / `from_date` / `to_date` / `timezone`
+parameters as `/sales`. Always paginate using `limit` and `offset` until the
+returned rows are fewer than `limit` or you reach `count`.
+
+### 5. Realtime push
+
+MENUfy now pushes complete payloads for these events:
+
+- `order.created` — manual platform/online order created.
+- `order.completed` — POS order placed, order completed in OrderManagement,
+  or pending order paid in Cash Register.
+
+Every payload includes: `order_id`, `order_number`, `order_type`,
+`status`, `payment_status`, `payment_method`, `subtotal`, `tax_amount`,
+`discount_amount`, `total_amount`, `is_online_order`, `online_platform`,
+`customer_name`, `customer_phone`, `created_at`, `completed_at`, and (when
+the source has them) `items[]`.
+
+The add-on MUST upsert by `(source_software, source_store_id, order_id)`
+to avoid double-counting if both pull and push are enabled.
+
+### 6. Reconciliation
+
+For any date range shown in the add-on UI, also fetch
+`GET /menufy-api/sales?...&basis=dashboard` and display the difference
+between local stored totals and `totals.*`. If non-zero, expose a
+"Re-sync from MENUfy" button.

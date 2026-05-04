@@ -62,6 +62,21 @@ const SubscriptionCheckout = () => {
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
+  const [gstPercent, setGstPercent] = useState<number>(18);
+
+  useEffect(() => {
+    const fetchGst = async () => {
+      const { data } = await supabase
+        .from("head_admin_settings")
+        .select("subscription_gst_percent")
+        .limit(1)
+        .single();
+      if (data && (data as any).subscription_gst_percent != null) {
+        setGstPercent(Number((data as any).subscription_gst_percent));
+      }
+    };
+    fetchGst();
+  }, []);
 
   useEffect(() => {
     const fetchAddons = async () => {

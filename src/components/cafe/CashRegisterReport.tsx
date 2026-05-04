@@ -316,7 +316,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     
     const { data: orderData } = await supabase
       .from("orders")
-      .select("table_id")
+      .select("*")
       .eq("id", orderId)
       .single();
     
@@ -347,15 +347,25 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     toast({ title: `Payment marked as ${paymentMethod.toUpperCase()}` });
     setProcessingPayment(null);
 
-    // Fire add-on webhook (non-blocking)
-    if (storeId && paidOrder) {
+    // Fire add-on webhook (non-blocking) with full order details
+    if (storeId && orderData) {
       void fireAddonEvent(storeId, "order.completed", {
         order_id: orderId,
-        order_number: paidOrder.order_number,
-        total_amount: paidOrder.total_amount,
+        order_number: (orderData as any).order_number,
+        order_type: (orderData as any).order_type,
+        status: (orderData as any).status,
+        payment_status: "paid",
         payment_method: paymentMethod,
-        customer_name: paidOrder.customer_name,
-        customer_phone: paidOrder.customer_phone,
+        subtotal: (orderData as any).subtotal,
+        tax_amount: (orderData as any).tax_amount,
+        discount_amount: (orderData as any).discount_amount,
+        total_amount: (orderData as any).total_amount,
+        is_online_order: (orderData as any).is_online_order ?? false,
+        online_platform: (orderData as any).online_platform ?? null,
+        customer_name: (orderData as any).customer_name,
+        customer_phone: (orderData as any).customer_phone,
+        delivery_address: (orderData as any).delivery_address,
+        created_at: (orderData as any).created_at,
         completed_at: new Date().toISOString(),
       });
     }

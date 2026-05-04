@@ -30,6 +30,7 @@ import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { fireAddonEvent } from "@/lib/addon-webhooks";
 
 interface Order {
   id: string;
@@ -271,7 +272,30 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     if (selectedOrder?.id === orderId) {
       setSelectedOrder({ ...selectedOrder, status: newStatus });
     }
-    
+
+    // Push to connected add-ons when order is completed (full payload).
+    if (newStatus === "completed" && order) {
+      void fireAddonEvent(storeId, "order.completed", {
+        order_id: order.id,
+        order_number: order.order_number,
+        order_type: order.order_type,
+        status: "completed",
+        payment_status: order.payment_status,
+        payment_method: order.payment_method,
+        subtotal: order.subtotal,
+        tax_amount: order.tax_amount,
+        discount_amount: order.discount_amount,
+        total_amount: order.total_amount,
+        is_online_order: order.is_online_order ?? false,
+        online_platform: order.online_platform ?? null,
+        customer_name: order.customer_name,
+        customer_phone: order.customer_phone,
+        delivery_address: order.delivery_address,
+        created_at: order.created_at,
+        completed_at: new Date().toISOString(),
+      });
+    }
+
     toast({ title: `Order ${newStatus}` });
   };
 

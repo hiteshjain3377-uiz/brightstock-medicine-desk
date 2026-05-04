@@ -4,12 +4,23 @@
 //
 // Routes (all GET):
 //   /verify, /sales, /orders, /expenses, /staff, /cash-register, /inventory, /customers
+//
+// Date handling (canonical):
+//   - All date filters operate in the requested IANA timezone (default Asia/Kolkata).
+//   - `from_date` / `to_date` are local YYYY-MM-DD strings, BOTH INCLUSIVE
+//     (to_date is treated as end-of-day in that timezone).
+//   - Convenience: `preset=today|yesterday|last_7_days|this_month|this_year|custom`
+//   - `/sales` returns daily rows AND a `totals` block — accountancy/add-on
+//     apps MUST use `totals` for KPI cards, not recalculate from rows.
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders, jsonResponse, sha256Hex } from "../_shared/addon-integration.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+const DEFAULT_TZ = "Asia/Kolkata";
+const DASHBOARD_STATUSES = ["accepted", "preparing", "ready", "served", "completed", "delivered"];
 
 interface AuthContext {
   connection_id: string;
@@ -37,7 +48,6 @@ async function authenticate(req: Request, admin: SupabaseClient): Promise<{ ctx:
   if (conn.status !== "active") {
     return { error: jsonResponse({ error: `API key is ${conn.status}` }, 401) };
   }
-  // Update last_used_at (fire-and-forget)
   admin.from("store_addon_connections")
     .update({ last_used_at: new Date().toISOString() })
     .eq("id", conn.id)
@@ -59,10 +69,144 @@ function requirePerm(ctx: AuthContext, perm: string): Response | null {
   return null;
 }
 
-function getRange(url: URL): { from?: string; to?: string } {
+// ----------------- Timezone-aware date helpers -----------------
+
+/** Returns the offset in minutes for `date` in `timezone` (e.g. +330 for IST). */
+function tzOffsetMinutes(date: Date, timezone: string): number {
+  // Build a "fake UTC" date that reflects the wall-clock time in `timezone`.
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const parts = fmt.formatToParts(date).reduce<Record<string, string>>((acc, p) => {
+    if (p.type !== "literal") acc[p.type] = p.value;
+    return acc;
+  }, {});
+  const asUtc = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour) % 24,
+    Number(parts.minute),
+    Number(parts.second),
+  );
+  return Math.round((asUtc - date.getTime()) / 60000);
+}
+
+/** Convert a local YYYY-MM-DD HH:mm:ss in `timezone` to a real UTC Date. */
+function localToUtc(year: number, month1: number, day: number, h: number, m: number, s: number, timezone: string): Date {
+  // Start from a UTC guess at the same wall-clock time, then correct for offset.
+  const guess = new Date(Date.UTC(year, month1 - 1, day, h, m, s));
+  const off = tzOffsetMinutes(guess, timezone);
+  return new Date(guess.getTime() - off * 60000);
+}
+
+/** Format a UTC Date to YYYY-MM-DD in `timezone`. */
+function localDateString(date: Date, timezone: string): string {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric", month: "2-digit", day: "2-digit",
+  });
+  return fmt.format(date); // en-CA gives YYYY-MM-DD
+}
+
+function parseLocalDate(s: string): { y: number; m: number; d: number } | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return null;
+  return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+}
+
+interface ResolvedRange {
+  from_date: string;          // YYYY-MM-DD local
+  to_date: string;            // YYYY-MM-DD local (inclusive)
+  from_utc: string;           // ISO
+  to_utc_exclusive: string;   // ISO (exclusive upper bound)
+  timezone: string;
+  preset: string;
+}
+
+function resolveRange(url: URL): ResolvedRange | { error: Response } {
+  const timezone = url.searchParams.get("timezone")?.trim() || DEFAULT_TZ;
+  const preset = (url.searchParams.get("preset") || "").toLowerCase();
+
+  // Compute "today" as a local YYYY-MM-DD in the requested timezone.
+  const now = new Date();
+  const todayStr = localDateString(now, timezone);
+  const today = parseLocalDate(todayStr)!;
+
+  function shift(days: number): { y: number; m: number; d: number } {
+    const utc = localToUtc(today.y, today.m, today.d, 12, 0, 0, timezone);
+    const shifted = new Date(utc.getTime() + days * 86400000);
+    const s = localDateString(shifted, timezone);
+    return parseLocalDate(s)!;
+  }
+
+  let from: { y: number; m: number; d: number };
+  let to: { y: number; m: number; d: number };
+  let usedPreset = preset || "custom";
+
+  switch (preset) {
+    case "today":
+      from = today; to = today; break;
+    case "yesterday": {
+      const y = shift(-1); from = y; to = y; break;
+    }
+    case "last_7_days":
+    case "7d":
+    case "week":
+      from = shift(-6); to = today; break;
+    case "this_month":
+    case "month":
+      from = { y: today.y, m: today.m, d: 1 }; to = today; break;
+    case "this_year":
+    case "year":
+      from = { y: today.y, m: 1, d: 1 }; to = today; break;
+    case "":
+    case "custom": {
+      const fd = url.searchParams.get("from_date");
+      const td = url.searchParams.get("to_date");
+      if (!fd || !td) {
+        // Fall back to today instead of failing — still returns useful data.
+        from = today; to = today;
+        usedPreset = "today_default";
+        break;
+      }
+      const fp = parseLocalDate(fd);
+      const tp = parseLocalDate(td);
+      if (!fp || !tp) {
+        return { error: jsonResponse({ error: "from_date and to_date must be YYYY-MM-DD" }, 400) };
+      }
+      from = fp; to = tp;
+      usedPreset = "custom";
+      break;
+    }
+    default:
+      return { error: jsonResponse({ error: `Unknown preset '${preset}'` }, 400) };
+  }
+
+  const fromUtc = localToUtc(from.y, from.m, from.d, 0, 0, 0, timezone);
+  // to is inclusive → upper bound = next day 00:00 local
+  const toExclusiveUtc = (() => {
+    const utcNoon = localToUtc(to.y, to.m, to.d, 12, 0, 0, timezone);
+    const nextDay = new Date(utcNoon.getTime() + 86400000);
+    const s = localDateString(nextDay, timezone);
+    const np = parseLocalDate(s)!;
+    return localToUtc(np.y, np.m, np.d, 0, 0, 0, timezone);
+  })();
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const fromStr = `${from.y}-${pad(from.m)}-${pad(from.d)}`;
+  const toStr = `${to.y}-${pad(to.m)}-${pad(to.d)}`;
+
   return {
-    from: url.searchParams.get("from_date") ?? undefined,
-    to: url.searchParams.get("to_date") ?? undefined,
+    from_date: fromStr,
+    to_date: toStr,
+    from_utc: fromUtc.toISOString(),
+    to_utc_exclusive: toExclusiveUtc.toISOString(),
+    timezone,
+    preset: usedPreset,
   };
 }
 
@@ -70,7 +214,6 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const url = new URL(req.url);
-  // Path looks like: /menufy-api/sales  -> last segment is the route
   const segments = url.pathname.split("/").filter(Boolean);
   const route = segments[segments.length - 1] || "";
 
@@ -90,65 +233,152 @@ Deno.serve(async (req) => {
           store_name: store?.name ?? null,
           permissions: ctx.permissions,
           connected_at: conn?.connected_at ?? null,
+          api_version: "v1",
+          default_timezone: DEFAULT_TZ,
         });
       }
 
       case "sales": {
         const fail = requirePerm(ctx, "sales"); if (fail) return fail;
-        const { from, to } = getRange(url);
+        const range = resolveRange(url);
+        if ("error" in range) return range.error;
+
+        // basis: dashboard (all non-cancelled active orders) | paid (financial books)
+        const basis = (url.searchParams.get("basis") || "dashboard").toLowerCase() === "paid" ? "paid" : "dashboard";
+
         let q = admin.from("orders")
-          .select("id, total_amount, tax_amount, discount_amount, created_at, status, payment_status")
+          .select("id, total_amount, tax_amount, discount_amount, subtotal, created_at, status, payment_status, is_online_order, online_platform")
           .eq("store_id", ctx.store_id)
-          .neq("status", "cancelled");
-        if (from) q = q.gte("created_at", from);
-        if (to) q = q.lte("created_at", to);
+          .gte("created_at", range.from_utc)
+          .lt("created_at", range.to_utc_exclusive);
+
+        if (basis === "dashboard") {
+          q = q.in("status", DASHBOARD_STATUSES);
+        } else {
+          q = q.in("status", DASHBOARD_STATUSES).eq("payment_status", "paid");
+        }
+
         const { data, error } = await q;
         if (error) return jsonResponse({ error: error.message }, 500);
-        // Aggregate daily
-        const byDay = new Map<string, { date: string; total_orders: number; gross_revenue: number; tax_collected: number; discount_given: number; net_revenue: number }>();
+
+        const byDay = new Map<string, {
+          date: string;
+          total_orders: number;
+          gross_revenue: number;
+          tax_collected: number;
+          discount_given: number;
+          net_revenue: number;
+        }>();
+
+        const totals = {
+          total_orders: 0,
+          gross_revenue: 0,
+          tax_collected: 0,
+          discount_given: 0,
+          net_revenue: 0,
+          online_revenue: 0,
+          offline_revenue: 0,
+          online_orders: 0,
+          offline_orders: 0,
+        };
+
         for (const o of data ?? []) {
-          const date = (o.created_at as string).slice(0, 10);
-          const row = byDay.get(date) ?? { date, total_orders: 0, gross_revenue: 0, tax_collected: 0, discount_given: 0, net_revenue: 0 };
+          const localDay = localDateString(new Date(o.created_at as string), range.timezone);
+          const row = byDay.get(localDay) ?? {
+            date: localDay,
+            total_orders: 0,
+            gross_revenue: 0,
+            tax_collected: 0,
+            discount_given: 0,
+            net_revenue: 0,
+          };
+          const gross = Number(o.total_amount ?? 0);
+          const tax = Number(o.tax_amount ?? 0);
+          const disc = Number(o.discount_amount ?? 0);
+
           row.total_orders += 1;
-          row.gross_revenue += Number(o.total_amount ?? 0);
-          row.tax_collected += Number(o.tax_amount ?? 0);
-          row.discount_given += Number(o.discount_amount ?? 0);
+          row.gross_revenue += gross;
+          row.tax_collected += tax;
+          row.discount_given += disc;
           row.net_revenue = row.gross_revenue - row.tax_collected;
-          byDay.set(date, row);
+          byDay.set(localDay, row);
+
+          totals.total_orders += 1;
+          totals.gross_revenue += gross;
+          totals.tax_collected += tax;
+          totals.discount_given += disc;
+          if (o.is_online_order) {
+            totals.online_revenue += gross;
+            totals.online_orders += 1;
+          } else {
+            totals.offline_revenue += gross;
+            totals.offline_orders += 1;
+          }
         }
-        return jsonResponse({ data: Array.from(byDay.values()).sort((a, b) => a.date.localeCompare(b.date)) });
+        totals.net_revenue = totals.gross_revenue - totals.tax_collected;
+
+        return jsonResponse({
+          basis,
+          timezone: range.timezone,
+          range: {
+            preset: range.preset,
+            from_date: range.from_date,
+            to_date: range.to_date,
+            from_utc: range.from_utc,
+            to_utc_exclusive: range.to_utc_exclusive,
+          },
+          totals,
+          data: Array.from(byDay.values()).sort((a, b) => a.date.localeCompare(b.date)),
+        });
       }
 
       case "orders": {
         const fail = requirePerm(ctx, "orders"); if (fail) return fail;
-        const { from, to } = getRange(url);
+        const range = resolveRange(url);
+        if ("error" in range) return range.error;
         const status = url.searchParams.get("status");
         const limit = Math.min(Number(url.searchParams.get("limit") ?? 100), 500);
         const offset = Number(url.searchParams.get("offset") ?? 0);
+
         let q = admin.from("orders")
           .select("*, order_items(*)", { count: "exact" })
           .eq("store_id", ctx.store_id)
+          .gte("created_at", range.from_utc)
+          .lt("created_at", range.to_utc_exclusive)
           .order("created_at", { ascending: false })
           .range(offset, offset + limit - 1);
-        if (from) q = q.gte("created_at", from);
-        if (to) q = q.lte("created_at", to);
         if (status) q = q.eq("status", status);
+
         const { data, error, count } = await q;
         if (error) return jsonResponse({ error: error.message }, 500);
-        return jsonResponse({ data, count, limit, offset });
+        return jsonResponse({
+          data,
+          count,
+          limit,
+          offset,
+          range: {
+            preset: range.preset,
+            from_date: range.from_date,
+            to_date: range.to_date,
+            from_utc: range.from_utc,
+            to_utc_exclusive: range.to_utc_exclusive,
+          },
+          timezone: range.timezone,
+        });
       }
 
       case "expenses": {
         const fail = requirePerm(ctx, "expenses"); if (fail) return fail;
-        const { from, to } = getRange(url);
+        const range = resolveRange(url);
+        if ("error" in range) return range.error;
         const category = url.searchParams.get("category");
         let q = admin.from("expenses").select("*").eq("store_id", ctx.store_id).order("expense_date", { ascending: false });
-        if (from) q = q.gte("expense_date", from);
-        if (to) q = q.lte("expense_date", to);
+        // expense_date is a date column → compare to local date strings directly.
+        q = q.gte("expense_date", range.from_date).lte("expense_date", range.to_date);
         if (category) q = q.eq("category", category);
         const { data, error } = await q;
         if (error) return jsonResponse({ error: error.message }, 500);
-        return jsonResponse({ data });
+        return jsonResponse({ data, range, timezone: range.timezone });
       }
 
       case "staff": {
@@ -162,13 +392,13 @@ Deno.serve(async (req) => {
 
       case "cash-register": {
         const fail = requirePerm(ctx, "cash_register"); if (fail) return fail;
-        const { from, to } = getRange(url);
+        const range = resolveRange(url);
+        if ("error" in range) return range.error;
         let q = admin.from("cash_register").select("*").eq("store_id", ctx.store_id).order("date", { ascending: false });
-        if (from) q = q.gte("date", from);
-        if (to) q = q.lte("date", to);
+        q = q.gte("date", range.from_date).lte("date", range.to_date);
         const { data, error } = await q;
         if (error) return jsonResponse({ error: error.message }, 500);
-        return jsonResponse({ data });
+        return jsonResponse({ data, range, timezone: range.timezone });
       }
 
       case "inventory": {

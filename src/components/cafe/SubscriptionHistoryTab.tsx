@@ -26,16 +26,22 @@ interface SubscriptionHistoryTabProps {
 
 const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: SubscriptionHistoryTabProps) => {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
+  const [addons, setAddons] = useState<SubscriptionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [invoiceSub, setInvoiceSub] = useState<InvoiceSubscription | null>(null);
   const [storeEmail, setStoreEmail] = useState<string>("");
 
   useEffect(() => {
     const fetchData = async () => {
-      const [{ data: subData }, { data: storeData }] = await Promise.all([
+      const [{ data: subData }, { data: addonData }, { data: storeData }] = await Promise.all([
         supabase
           .from("store_subscriptions")
           .select("*")
+          .eq("store_id", storeId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("store_addon_subscriptions" as any)
+          .select("id, addon_key, amount, payment_status, start_date, end_date, created_at, upi_transaction_id")
           .eq("store_id", storeId)
           .order("created_at", { ascending: false }),
         supabase
@@ -45,6 +51,19 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
           .maybeSingle(),
       ]);
       setSubscriptions(subData || []);
+      // Map add-on rows into the shared SubscriptionRecord shape using `addon_<key>` as plan_type.
+      setAddons(
+        ((addonData as any[]) || []).map((a) => ({
+          id: a.id,
+          plan_type: `addon_${a.addon_key}`,
+          amount: Number(a.amount) || 0,
+          payment_status: a.payment_status,
+          start_date: a.start_date,
+          end_date: a.end_date,
+          created_at: a.created_at,
+          upi_transaction_id: a.upi_transaction_id,
+        })),
+      );
       setStoreEmail(storeData?.email || "");
       setLoading(false);
     };

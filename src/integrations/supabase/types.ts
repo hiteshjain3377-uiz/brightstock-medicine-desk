@@ -734,6 +734,7 @@ export type Database = {
           id: string
           password: string
           registration_fee: number
+          subscription_gst_percent: number
           updated_at: string
         }
         Insert: {
@@ -743,6 +744,7 @@ export type Database = {
           id?: string
           password?: string
           registration_fee?: number
+          subscription_gst_percent?: number
           updated_at?: string
         }
         Update: {
@@ -752,6 +754,7 @@ export type Database = {
           id?: string
           password?: string
           registration_fee?: number
+          subscription_gst_percent?: number
           updated_at?: string
         }
         Relationships: []

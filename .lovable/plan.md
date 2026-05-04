@@ -1,245 +1,97 @@
-## What is going wrong
+## Diagnosis (verified against the live database)
 
-I checked MENUfy’s current analytics code and backend API. The wrong numbers in the remixed Accountancy project are very likely coming from a mix of these issues:
+I queried Punjabi Ghar directly. Here is the **truth** for store `aefe2ddd…677` right now:
 
-1. **Date range is being interpreted incorrectly**
-   - MENUfy’s `/menufy-api/sales` currently filters `created_at` directly with `from_date` / `to_date`.
-   - If the Accountancy app sends `to_date=2026-05-04`, the backend can treat it like `2026-05-04 00:00:00`, which excludes most/all orders on May 4.
-   - It also groups by `created_at.slice(0, 10)`, which is UTC date, not the store’s local business date.
+| Preset | Real total | What MENUfy Analytics shows | What Accountancy shows |
+|---|---|---|---|
+| Today | ₹590 / 2 orders | ₹590 ✅ | ₹590 ✅ |
+| Last 7 Days | **₹5,024 / 16 orders** | ₹5,897 ❌ | ₹5,024 / 16 ✅ |
+| This Month | ₹1,175 / 3 orders | ₹1,175 ✅ | ₹1,175 / 3 ✅ |
+| This Year | **₹8,232 / 27 orders** | ₹8,232 ✅ | ₹5,897 / 17 ❌ |
 
-2. **The remixed project is probably mixing custom range and KPI presets**
-   - In your screenshots, MENUfy Analytics shows **₹8,012 / 26 orders** for the year.
-   - The database also shows PUNJABI GHAR has **₹8,012 across 26 orders** recently.
-   - The Accountancy/Pulled Data screen shows values like **₹4,434 / 14 orders**, which looks like it is using a last-7-days subset while the label says a larger range.
+So there are **two different bugs**, in two different projects:
 
-3. **Realtime push is incomplete**
-   - MENUfy already has an add-on push system, but not every order path fires a full event.
-   - POS orders are saved, but the POS checkout path does not currently push a complete `order.completed` event to installed add-ons.
-   - Cash Register payment push exists, but its payload is minimal.
+### Bug A — in MENUfy (this project)
+The "This Week" KPI card on the Analytics page uses an **8-day window** (`today - 7 days`) instead of last-7-days (`today - 6 days`). That's why it returns ₹5,897 when the API returns ₹5,024. File: `src/components/cafe/CafeAnalytics.tsx` line 200.
 
-4. **There is no single canonical analytics endpoint yet**
-   - MENUfy dashboard, cash register, and add-on API use slightly different filters.
-   - The remixed project should not guess KPI formulas. MENUfy should expose a canonical summary response and the Accountancy app should use that.
+### Bug B — in the Accountancy/remixed project (NOT this project)
+- "This Week" already shows the correct ₹5,024, so it IS calling `/sales?preset=last_7_days`.
+- "This Year" shows **the same ₹5,897 / 17 orders** as MENUfy's wrong "This Week". That number doesn't appear anywhere in the year data. This means the Accountancy app is **never calling `/sales?preset=this_year`** — it's loading "This Week" once on page mount and then reusing that response for the "This Year" card too (or it's filtering a cached `last_7_days` array client-side and labeling it Year).
 
-## What I recommend changing in this MENUfy project
+The MENUfy `/sales` endpoint itself is correct. I confirmed `last_7_days`, `this_month`, `this_year` all return the right totals. So the Accountancy app just needs to actually call them — one fetch per card, not one fetch reused for all cards.
 
-### 1. Make `/menufy-api/sales` a canonical, accurate source
+---
 
-Update `supabase/functions/menufy-api/index.ts` so `/sales` supports:
+## What I'll change in MENUfy (this project)
 
-- `preset=today|yesterday|last_7_days|this_month|this_year|custom`
-- `from_date=YYYY-MM-DD`
-- `to_date=YYYY-MM-DD`
-- `timezone=Asia/Kolkata` default
-- `basis=dashboard|paid`
+**File:** `src/components/cafe/CafeAnalytics.tsx`
 
-Behavior:
-
-- `to_date` must be **inclusive through end of local day**.
-- Server should convert local date ranges to UTC safely.
-- Server should return both daily rows and exact totals:
-
-```json
-{
-  "store_id": "...",
-  "store_name": "PUNJABI GHAR",
-  "basis": "dashboard",
-  "timezone": "Asia/Kolkata",
-  "range": {
-    "from_date": "2026-04-01",
-    "to_date": "2026-05-04",
-    "from_utc": "...",
-    "to_utc_exclusive": "..."
-  },
-  "totals": {
-    "total_orders": 26,
-    "gross_revenue": 8012,
-    "tax_collected": 0,
-    "discount_given": 0,
-    "net_revenue": 8012,
-    "online_revenue": 0,
-    "offline_revenue": 8012
-  },
-  "data": [
-    {
-      "date": "2026-05-04",
-      "total_orders": 1,
-      "gross_revenue": 370,
-      "tax_collected": 0,
-      "discount_given": 0,
-      "net_revenue": 370
-    }
-  ]
-}
+Change line 200 from:
+```ts
+const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7).toISOString();
+```
+to a true rolling 7-day window (today − 6, start of local day):
+```ts
+const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0).toISOString();
 ```
 
-Recommended default:
+This will make MENUfy's "This Week" card show ₹5,024 / 16 orders, matching `/sales?preset=last_7_days`.
 
-- `basis=dashboard` to match MENUfy Analytics cards.
-- Optional `basis=paid` for Accountancy financial books if you only want paid transactions.
+That's the only change needed on this side. The API is already correct.
 
-### 2. Fix `/menufy-api/orders` date filtering too
+---
 
-Update `/orders` to use the same date parser so detailed order pulls match summary pulls exactly.
+## Prompt to give the Accountancy/remixed project
 
-Also ensure pagination is always respected so the remixed project can fetch more than 500/1000 orders without silently missing data.
-
-### 3. Push complete realtime order events to add-ons
-
-Add/strengthen `fireAddonEvent(...)` calls in these places:
-
-- `src/components/cafe/POSBilling.tsx`
-  - After order and order items are inserted, fire `order.completed` with full order + items.
-
-- `src/components/cafe/ManualPlatformOrder.tsx`
-  - After online/manual platform order is inserted, fire `order.created`.
-
-- `src/components/cafe/OrderManagement.tsx`
-  - When an order becomes `completed`, fire `order.completed` with full details.
-
-- `src/components/cafe/CashRegisterReport.tsx`
-  - Keep the current event, but enrich the payload with subtotal, tax, discount, order type, online/offline, platform, payment status, and line items.
-
-### 4. Add a small integration accuracy note in docs
-
-Update `docs/addon-integration-contract.md` to tell add-on/remixed projects:
-
-- Use MENUfy `/sales` totals as source of truth.
-- Do not calculate date ranges in UTC.
-- Use presets from the source API where possible.
-- Upsert pulled orders by `source_order_id`.
-- Reconcile local totals against `/sales.totals`.
-
-## Prompt to give the remixed Accountancy project
-
-Copy/paste this into the Accountancy/remixed project:
+Copy/paste this:
 
 ```text
-Fix the MENUfy connected-store data accuracy.
+Fix the KPI cards on the Pulled Data screen. The values are wrong because each card is not calling the MENUfy /sales endpoint independently.
 
-Problem:
-The dashboard/KPI cards and custom date range totals are showing wrong numbers after connecting a MENUfy store. The Accountancy app must treat MENUfy as the source of truth and must not reuse stale cached totals or calculate ranges incorrectly.
+Symptom for the connected store "Punjabi Ghar":
+- This Week card shows ₹5,024 / 16 orders → CORRECT
+- This Month card shows ₹1,175 / 3 orders → CORRECT
+- This Year card shows ₹5,897 / 17 orders → WRONG (this is the old "This Week" number from MENUfy's buggy dashboard, not a year total)
+- Correct values from MENUfy /sales API:
+    Today        → ₹590 / 2
+    Last 7 Days  → ₹5,024 / 16
+    This Month   → ₹1,175 / 3
+    This Year    → ₹8,232 / 27
 
-Implement these changes:
+Required behavior:
 
-1. Create one shared MENUfy fetch layer used by all KPI cards, date filters, branch views, and charts.
+1. On the Pulled Data screen, for the four top KPI cards (Today's Revenue, This Week, This Month, This Year), make FOUR independent fetches in parallel against the connected branch's MENUfy API:
 
-Use the connected branch API key with:
-Authorization: Bearer <mfy_live_or_connected_key>
+   GET {menufy_api_base}/sales?preset=today&basis=dashboard&timezone=Asia/Kolkata
+   GET {menufy_api_base}/sales?preset=last_7_days&basis=dashboard&timezone=Asia/Kolkata
+   GET {menufy_api_base}/sales?preset=this_month&basis=dashboard&timezone=Asia/Kolkata
+   GET {menufy_api_base}/sales?preset=this_year&basis=dashboard&timezone=Asia/Kolkata
 
-For summary/KPI data call:
-GET <menufy_api_base_url>/sales?preset=<preset>&basis=dashboard&timezone=Asia/Kolkata
+   Header: Authorization: Bearer <stored mfy_live_ key for that branch>
 
-Supported presets:
-- today
-- yesterday
-- last_7_days
-- this_month
-- this_year
+2. For each card, read the value from response.totals:
+   - Revenue = response.totals.gross_revenue
+   - Orders  = response.totals.total_orders
 
-For custom date range call:
-GET <menufy_api_base_url>/sales?preset=custom&from_date=YYYY-MM-DD&to_date=YYYY-MM-DD&basis=dashboard&timezone=Asia/Kolkata
+   Do NOT compute these from response.data[] (the daily array is for charts only).
+   Do NOT reuse the same fetch result across multiple cards.
+   Do NOT slice/filter the last_7_days dataset to derive month or year totals.
 
-Important:
-- Treat `to_date` as inclusive, not midnight at the start of the day.
-- Do not convert selected dates using UTC `.toISOString().slice(0,10)` if it changes the local day.
-- Use local date strings in `YYYY-MM-DD` for Asia/Kolkata.
-- Do not filter a previous Last 7 Days dataset when the user selects Month, Year, Today, Yesterday, or a custom range. Re-fetch or query from a fully synced local table.
+3. When the user changes the From/To date pickers or clicks the Today/Yesterday/7d/Month/Year preset buttons in the lower filter bar, that filter MUST only update the table/chart below — it must NOT mutate the four top KPI cards. The four KPI cards always reflect their own fixed presets and re-fetch only on branch change or manual refresh.
 
-2. Use MENUfy `/sales` response totals as the source of truth.
+4. If the connection is multi-branch, run the four fetches per branch and sum totals.gross_revenue / totals.total_orders across branches for each card. Never sum a "last_7_days" total into a "this_year" card.
 
-Use:
-response.totals.gross_revenue
-response.totals.net_revenue
-response.totals.total_orders
-response.totals.tax_collected
-response.totals.discount_given
+5. Add a dev-only console.log per card showing: preset, gross_revenue, total_orders, range.from_date, range.to_date. This makes drift instantly visible.
 
-Do not recalculate KPI totals from stale chart rows if the API already returns totals.
-
-3. Fix KPI button logic.
-
-When the user clicks:
-- Today → call `/sales?preset=today&basis=dashboard&timezone=Asia/Kolkata`
-- Yesterday → call `/sales?preset=yesterday&basis=dashboard&timezone=Asia/Kolkata`
-- 7d / Last 7 Days → call `/sales?preset=last_7_days&basis=dashboard&timezone=Asia/Kolkata`
-- Month → call `/sales?preset=this_month&basis=dashboard&timezone=Asia/Kolkata`
-- Year → call `/sales?preset=this_year&basis=dashboard&timezone=Asia/Kolkata`
-
-Update both the KPI cards and chart/table data from the same returned response.
-
-4. Fix custom date range logic.
-
-When the selected range is Apr 01 – May 04, send exactly:
-from_date=2026-04-01
-to_date=2026-05-04
-
-The UI label and the API request must match. Clear old data before loading the new range to avoid showing a previous preset total under a custom range label.
-
-5. For detailed order sync, call MENUfy `/orders` with the same date params and paginate until all pages are fetched.
-
-Example:
-GET /orders?from_date=2026-04-01&to_date=2026-05-04&limit=500&offset=0&timezone=Asia/Kolkata
-GET /orders?from_date=2026-04-01&to_date=2026-05-04&limit=500&offset=500&timezone=Asia/Kolkata
-
-Stop only when returned rows are fewer than limit or returned count is reached.
-
-6. Store pulled orders using stable source IDs.
-
-In the Accountancy database, save:
-- source_software = "menufy"
-- source_store_id
-- source_order_id = MENUfy order id
-- source_order_number
-- source_created_at
-- source_business_date
-- total_amount
-- tax_amount
-- discount_amount
-- payment_status
-- order_status
-- is_online_order
-- online_platform
-
-Use an upsert/unique key on `(source_software, source_store_id, source_order_id)` so repeated syncs update the same transaction instead of duplicating it.
-
-7. Add reconciliation/debug output.
-
-For the currently selected branch/range, show:
-- API gross revenue
-- Locally stored gross revenue
-- Difference
-- API order count
-- Local order count
-- Difference
-- Last synced time
-
-If the difference is not zero, show a “Re-sync from MENUfy” button that re-fetches `/orders` and `/sales` for that exact range.
-
-8. Realtime ingest support.
-
-If the Accountancy app exposes `/verify` and `/ingest`, implement `/ingest` to accept MENUfy push events:
-- order.created
-- order.completed
-- expense.created
-- cash_register.closed
-
-On `order.created` or `order.completed`, upsert by MENUfy order id and then refresh any visible KPI for that branch/range.
-
-9. Expected validation for PUNJABI GHAR based on current MENUfy data:
-- This year / full current data should show ₹8,012 and 26 orders when using `basis=dashboard`.
-- Paid-only accounting basis should show ₹7,792 and 25 orders if using `basis=paid`.
-- May 04, 2026 should include ₹370 and 1 order.
-
-Make the Accountancy UI match MENUfy’s returned `/sales.totals`, not locally guessed date math.
+6. After implementing, validate with Punjabi Ghar branch — the four cards must read 590 / 5024 / 1175 / 8232. If This Year still shows 5897, the year fetch is not actually being made (check the network tab for a /sales?preset=this_year request).
 ```
 
-## Implementation order after approval
+---
 
-1. Update MENUfy API date parsing and `/sales` response shape.
-2. Update `/orders` to use the same inclusive local date filtering.
-3. Add complete realtime push events from POS, manual platform orders, order completion, and cash register payment.
-4. Update integration docs with the exact rules and remixed-project guidance.
-5. Verify using the current PUNJABI GHAR data: MENUfy should return ₹8,012 / 26 orders for dashboard basis and ₹7,792 / 25 paid-only.
+## Implementation order on this project
 
-Approve this plan and I’ll implement the MENUfy-side fixes.
+1. Fix `CafeAnalytics.tsx` weekStart to last-7-days (today − 6).
+2. Verify in preview that MENUfy's "This Week" card now shows ₹5,024.
+3. You then paste the prompt above into the Accountancy project.
+
+Approve and I'll apply the MENUfy fix.

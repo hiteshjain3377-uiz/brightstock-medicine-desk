@@ -4,13 +4,41 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
 import { OfflineIndicator } from "./components/OfflineIndicator";
 
+// Auto-recover from "Failed to fetch dynamically imported module" caused by
+// stale hashed chunk names after a redeploy. We force a one-time hard reload
+// so the browser fetches the new index.html and current chunk hashes.
+function lazyWithRetry<T extends ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+) {
+  return lazy(async () => {
+    try {
+      return await factory();
+    } catch (err: any) {
+      const msg = String(err?.message ?? err);
+      const isChunkError =
+        /Failed to fetch dynamically imported module/i.test(msg) ||
+        /Importing a module script failed/i.test(msg) ||
+        /ChunkLoadError/i.test(msg);
+      const KEY = "__menufy_chunk_reload__";
+      if (isChunkError && !sessionStorage.getItem(KEY)) {
+        sessionStorage.setItem(KEY, "1");
+        window.location.reload();
+        // Return a never-resolving promise so React doesn't render anything
+        // before the reload kicks in.
+        return await new Promise<{ default: T }>(() => {});
+      }
+      throw err;
+    }
+  });
+}
+
 // Lazy-load heavy / less-frequently-hit routes so the initial bundle is small
 // and public links (QR menu, bill, loyalty card) open fast.
-const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const DigitalMenu = lazy(() => import("./pages/DigitalMenu"));
 const BillView = lazy(() => import("./pages/BillView"));

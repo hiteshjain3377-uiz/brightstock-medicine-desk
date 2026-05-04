@@ -252,6 +252,30 @@ export const ManualPlatformOrder = ({
 
       if (itemsError) throw itemsError;
 
+      void fireAddonEvent(storeId, "order.created", {
+        order_id: order.id,
+        order_number: orderNumber,
+        order_type: orderType,
+        status: "pending",
+        payment_status: "pending",
+        subtotal,
+        tax_amount: taxAmount,
+        discount_amount: 0,
+        total_amount: totalAmount,
+        is_online_order: true,
+        online_platform: platform,
+        customer_name: customerName || null,
+        customer_phone: customerPhone || null,
+        delivery_address: orderType === "delivery" ? deliveryAddress : null,
+        created_at: order.created_at,
+        items: itemsToInsert.map((it) => ({
+          item_name: it.item_name,
+          quantity: it.quantity,
+          unit_price: it.unit_price,
+          total_price: it.total_price,
+        })),
+      });
+
       toast({ title: `${platform} order created successfully`, description: `Order #${orderNumber}` });
       resetForm();
       onOpenChange(false);

@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, Puzzle, Check, MessageSquare, Gift, CreditCard, Clock, Shield } from "lucide-react";
+import { Loader2, Puzzle, Check, MessageSquare, Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
@@ -34,26 +31,180 @@ interface Props {
   headless?: boolean;
 }
 
+const loadRazorpayScript = (): Promise<boolean> =>
+  new Promise((resolve) => {
+    if ((window as any).Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+
 const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headless = false }: Props) => {
   const { toast } = useToast();
-  const { hasAddon, isLoading: addonsLoading } = useStoreAddons(storeId);
+  const { hasAddon, isLoading: addonsLoading, refetch } = useStoreAddons(storeId) as any;
   const [plans, setPlans] = useState<AddonPlan[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<AddonPlan | null>(null);
-  const [upiTxn, setUpiTxn] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [processingKey, setProcessingKey] = useState<string | null>(null);
   const [duration] = useState<12>(12);
+  const [storeMeta, setStoreMeta] = useState<{ name: string; email: string }>({ name: "", email: "" });
 
-  // Allow external triggers (e.g. from the comparison table) to open the purchase dialog.
+  useEffect(() => {
+    if (!storeId) return;
+    (async () => {
+      const { data } = await supabase
+        .from("stores")
+        .select("name, email")
+        .eq("id", storeId)
+        .maybeSingle();
+      if (data) setStoreMeta({ name: data.name || "", email: data.email || "" });
+    })();
+  }, [storeId]);
+
+  const startRazorpayPurchase = async (plan: AddonPlan) => {
+    if (!storeId) {
+      toast({ title: "Store not selected", description: "Please select a store first.", variant: "destructive" });
+      return;
+    }
+    setProcessingKey(plan.addon_key);
+    try {
+      const ok = await loadRazorpayScript();
+      if (!ok) {
+        toast({ title: "Network error", description: "Could not load Razorpay.", variant: "destructive" });
+        setProcessingKey(null);
+        return;
+      }
+
+      const amount = adjustPrice(plan.price);
+
+      const { data: orderData, error: orderError } = await supabase.functions.invoke(
+        "razorpay-create-order",
+        {
+          body: {
+            amount,
+            currency: "INR",
+            planId: `addon_${plan.addon_key}`,
+            storeId,
+            notes: { addon: plan.addon_key, addonPlanId: plan.id, duration: plan.duration_months },
+          },
+        },
+      );
+
+      if (orderError || !orderData?.orderId) {
+        toast({ title: "Could not start payment", description: orderError?.message || "Try again.", variant: "destructive" });
+        setProcessingKey(null);
+        return;
+      }
+
+      const startDate = new Date();
+      const endDate = addMonths(startDate, plan.duration_months);
+
+      const rzp = new (window as any).Razorpay({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: storeMeta.name || "MENUfy Add-on",
+        description: `${plan.name} • ${plan.duration_months} months`,
+        order_id: orderData.orderId,
+        prefill: { name: storeMeta.name, email: storeMeta.email },
+        theme: { color: "#7c3aed" },
+        modal: {
+          ondismiss: () => {
+            setProcessingKey(null);
+            toast({ title: "Payment cancelled", description: "You closed the payment window." });
+          },
+        },
+        handler: async (response: any) => {
+          // Verify signature server-side (skip auto subscription insert — we handle add-on row ourselves)
+          const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+            "razorpay-verify-payment",
+            {
+              body: {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                storeId,
+                planId: `addon_${plan.addon_key}`,
+                amount,
+                durationMonths: plan.duration_months,
+                startDateIso: startDate.toISOString(),
+                skipSubscriptionInsert: true,
+              },
+            },
+          );
+
+          if (verifyError || !verifyData?.verified) {
+            toast({
+              title: "Payment verification failed",
+              description: verifyError?.message || `Contact support with payment ID: ${response.razorpay_payment_id}`,
+              variant: "destructive",
+            });
+            setProcessingKey(null);
+            return;
+          }
+
+          // Activate add-on for THIS store only
+          const { error: insertError } = await supabase
+            .from("store_addon_subscriptions" as any)
+            .insert({
+              store_id: storeId,
+              addon_key: plan.addon_key,
+              addon_plan_id: plan.id,
+              amount,
+              start_date: startDate.toISOString(),
+              end_date: endDate.toISOString(),
+              payment_status: "completed",
+              upi_transaction_id: response.razorpay_payment_id,
+            });
+
+          if (insertError) {
+            toast({
+              title: "Activation failed",
+              description: `Payment received but activation failed. Contact support with: ${response.razorpay_payment_id}`,
+              variant: "destructive",
+            });
+            setProcessingKey(null);
+            return;
+          }
+
+          toast({
+            title: "Add-on activated 🎉",
+            description: `${plan.name} is now active for ${plan.duration_months} months.`,
+          });
+          if (typeof refetch === "function") refetch();
+          setProcessingKey(null);
+        },
+      });
+
+      rzp.on("payment.failed", (resp: any) => {
+        console.error("Razorpay add-on payment failed:", resp?.error);
+        toast({
+          title: "Payment failed",
+          description: resp?.error?.description || "Please try again.",
+          variant: "destructive",
+        });
+        setProcessingKey(null);
+      });
+
+      rzp.open();
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: "Unexpected error", description: err?.message || "Try again.", variant: "destructive" });
+      setProcessingKey(null);
+    }
+  };
+
+  // Allow external triggers (e.g. from the comparison table) to start Razorpay directly.
   useEffect(() => {
     const handler = (e: Event) => {
       const key = (e as CustomEvent<string>).detail;
       const plan = plans.find((p) => p.addon_key === key && p.duration_months === 12);
-      if (plan) setSelected(plan);
+      if (plan) startRazorpayPurchase(plan);
     };
     window.addEventListener("open-addon-purchase", handler as EventListener);
     return () => window.removeEventListener("open-addon-purchase", handler as EventListener);
-  }, [plans]);
+  }, [plans, storeId, storeMeta]);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -68,36 +219,6 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
     fetchPlans();
   }, []);
 
-  const handleSubmit = async () => {
-    if (!selected || !storeId || !upiTxn.trim()) {
-      toast({ title: "Transaction ID required", variant: "destructive" });
-      return;
-    }
-    setSubmitting(true);
-    const start = new Date();
-    const end = addMonths(start, selected.duration_months);
-    const { error } = await supabase
-      .from("store_addon_subscriptions" as any)
-      .insert({
-        store_id: storeId,
-        addon_key: selected.addon_key,
-        addon_plan_id: selected.id,
-        amount: adjustPrice(selected.price),
-        start_date: start.toISOString(),
-        end_date: end.toISOString(),
-        payment_status: "pending",
-        upi_transaction_id: upiTxn,
-      });
-    if (error) {
-      toast({ title: "Error", description: "Failed to submit add-on purchase.", variant: "destructive" });
-    } else {
-      toast({ title: "Add-on purchase submitted!", description: "Will be activated once verified." });
-      setSelected(null);
-      setUpiTxn("");
-    }
-    setSubmitting(false);
-  };
-
   if (loading || addonsLoading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -108,66 +229,9 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
 
   if (plans.length === 0) return null;
 
-  if (headless) {
-    return (
-      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5" /> Complete Add-on Payment
-            </DialogTitle>
-          </DialogHeader>
-          {selected && (
-            <div className="space-y-4">
-              <div className="p-4 bg-white dark:bg-secondary rounded-lg border border-border">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="font-semibold">{selected.name}</h4>
-                    <p className="text-sm text-muted-foreground">{selected.duration_months} months</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">
-                      {cs}{adjustPrice(selected.price).toLocaleString()}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="p-4 border border-border rounded-lg space-y-3">
-                <h4 className="font-medium">Pay via UPI</h4>
-                <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-center font-mono text-lg">
-                  menufy@upi
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="addon-txn-h">UPI Transaction ID *</Label>
-                  <Input
-                    id="addon-txn-h"
-                    placeholder="Enter reference number"
-                    value={upiTxn}
-                    onChange={(e) => setUpiTxn(e.target.value)}
-                  />
-                </div>
-              </div>
-              <Button
-                className="w-full h-12 text-base"
-                onClick={handleSubmit}
-                disabled={submitting || !upiTxn.trim()}
-              >
-                {submitting ? (
-                  <><Clock className="w-4 h-4 animate-spin mr-2" /> Processing...</>
-                ) : (
-                  "Submit Payment"
-                )}
-              </Button>
-              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Shield className="w-4 h-4" />
-                <span>Activates after verification</span>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    );
-  }
+  // Headless mode renders nothing — purchases are triggered by the
+  // `open-addon-purchase` window event (Razorpay opens directly).
+  if (headless) return null;
 
   return (
     <section className="mt-12 mb-8">
@@ -183,7 +247,6 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
         </p>
       </div>
 
-      {/* Fixed 12-month plan for add-ons */}
       <div className="flex justify-center mb-6">
         <span className="px-4 py-2 rounded-full text-xs font-semibold bg-primary text-primary-foreground shadow">
           12 Months Plan
@@ -198,6 +261,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
           );
           const owned = hasAddon(addon.key);
           const perMonth = plan ? Math.round(plan.price / plan.duration_months) : 0;
+          const isProcessing = processingKey === addon.key;
 
           return (
             <Card key={addon.key} className="border border-blue-500/30 bg-gradient-to-br from-blue-500/5 to-transparent">
@@ -238,10 +302,12 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
                     <Button
                       className="w-full rounded-full"
                       variant={owned ? "outline" : "default"}
-                      onClick={() => setSelected(plan)}
-                      disabled={!storeId}
+                      onClick={() => startRazorpayPurchase(plan)}
+                      disabled={!storeId || isProcessing}
                     >
-                      {owned ? "Renew Add-on" : "Buy Add-on"}
+                      {isProcessing ? (
+                        <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Opening payment…</>
+                      ) : owned ? "Renew Add-on" : "Buy Add-on"}
                     </Button>
                   </>
                 ) : (
@@ -254,67 +320,6 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
           );
         })}
       </div>
-
-      {/* Payment Dialog */}
-      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5" /> Complete Add-on Payment
-            </DialogTitle>
-          </DialogHeader>
-          {selected && (
-            <div className="space-y-4">
-              <div className="p-4 bg-white dark:bg-secondary rounded-lg border border-border">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="font-semibold">{selected.name}</h4>
-                    <p className="text-sm text-muted-foreground">{selected.duration_months} months</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">
-                      {cs}{adjustPrice(selected.price).toLocaleString()}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 border border-border rounded-lg space-y-3">
-                <h4 className="font-medium">Pay via UPI</h4>
-                <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-center font-mono text-lg">
-                  menufy@upi
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="addon-txn">UPI Transaction ID *</Label>
-                  <Input
-                    id="addon-txn"
-                    placeholder="Enter reference number"
-                    value={upiTxn}
-                    onChange={(e) => setUpiTxn(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <Button
-                className="w-full h-12 text-base"
-                onClick={handleSubmit}
-                disabled={submitting || !upiTxn.trim()}
-              >
-                {submitting ? (
-                  <><Clock className="w-4 h-4 animate-spin mr-2" /> Processing...</>
-                ) : (
-                  "Submit Payment"
-                )}
-              </Button>
-
-              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <Shield className="w-4 h-4" />
-                <span>Activates after verification</span>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </section>
   );
 };

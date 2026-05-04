@@ -449,8 +449,8 @@ const SubscriptionCheckout = () => {
               <Card className="border-border shadow-sm">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-foreground flex items-center gap-2">
-                      <Puzzle className="w-4 h-4 text-primary" /> Optional Add-ons
+                    <h4 className="font-bold text-foreground">
+                      Optional Add-ons
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>

@@ -30,6 +30,7 @@ import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { fireAddonEvent } from "@/lib/addon-webhooks";
 
 interface Order {
   id: string;

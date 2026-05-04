@@ -235,6 +235,66 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
             </div>
           )}
         </div>
+
+        <div>
+          <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1.5">
+            <FileText className="w-4 h-4 text-primary" />
+            Add-on Purchases
+          </h4>
+          {addons.length === 0 ? (
+            <p className="text-sm text-muted-foreground italic">No add-ons purchased yet</p>
+          ) : (
+            <div className="space-y-2">
+              {addons.map((sub) => {
+                const expired = sub.end_date ? new Date(sub.end_date) <= new Date() : false;
+                const active = isPaid(sub.payment_status) && !expired;
+                return (
+                  <Card key={sub.id} className={active ? "border-emerald-500/30 bg-emerald-500/5" : "bg-muted/30"}>
+                    <CardContent className="p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-foreground">{getPlanLabel(sub.plan_type)}</span>
+                          {active && (
+                            <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30 text-[10px]">Active</Badge>
+                          )}
+                          {!active && isPaid(sub.payment_status) && expired && (
+                            <Badge variant="secondary" className="text-[10px]">Expired</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <InvoiceButton sub={sub} />
+                          {getStatusBadge(sub.payment_status)}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
+                        <div>
+                          <p>Amount</p>
+                          <p className="font-medium text-foreground">₹{sub.amount.toLocaleString("en-IN")}</p>
+                        </div>
+                        <div>
+                          <p>Start</p>
+                          <p className="font-medium text-foreground">{format(new Date(sub.start_date), "dd MMM yyyy")}</p>
+                        </div>
+                        {sub.end_date && (
+                          <div>
+                            <p>End</p>
+                            <p className="font-medium text-foreground">{format(new Date(sub.end_date), "dd MMM yyyy")}</p>
+                          </div>
+                        )}
+                        {sub.upi_transaction_id && (
+                          <div>
+                            <p>Payment ID</p>
+                            <p className="font-medium text-foreground break-all">{sub.upi_transaction_id}</p>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       <SubscriptionInvoice

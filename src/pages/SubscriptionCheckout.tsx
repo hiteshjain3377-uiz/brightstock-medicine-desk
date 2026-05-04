@@ -511,13 +511,6 @@ const SubscriptionCheckout = () => {
                                 {cs}{adjustPrice(plan.price).toLocaleString()}
                                 <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
                               </span>
-                              {!owned && (
-                                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
-                                  checked ? "border-primary bg-primary" : "border-muted-foreground/30"
-                                }`}>
-                                  {checked && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
-                                </div>
-                              )}
                             </div>
                           </button>
                         </div>

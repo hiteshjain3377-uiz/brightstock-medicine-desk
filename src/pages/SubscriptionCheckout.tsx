@@ -70,7 +70,15 @@ const SubscriptionCheckout = () => {
         .select("*")
         .eq("is_active", true)
         .eq("duration_months", 12);
-      setAddonPlans(((data as any) || []) as AddonPlanRow[]);
+      const rows = ((data as any) || []) as AddonPlanRow[];
+      setAddonPlans(rows);
+      // Default-select all available add-ons that the store doesn't already own
+      setSelectedAddons((prev) => {
+        if (prev.length > 0) return prev;
+        return rows
+          .map((r) => r.addon_key)
+          .filter((key) => !hasAddon(key));
+      });
     };
     fetchAddons();
   }, []);

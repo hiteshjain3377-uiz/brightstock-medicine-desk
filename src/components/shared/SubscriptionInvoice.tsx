@@ -66,7 +66,8 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
 
   if (!subscription) return null;
 
-  const invoiceNumber = `MFB-${subscription.id.slice(0, 8).toUpperCase()}`;
+  const isAddon = subscription.plan_type.startsWith("addon_");
+  const invoiceNumber = `${isAddon ? "MFA" : "MFB"}-${subscription.id.slice(0, 8).toUpperCase()}`;
   const isPaid = subscription.payment_status === "completed" || subscription.payment_status === "paid";
   const isFreeTrial = subscription.amount === 0;
   const planLabel = getPlanLabel(subscription.plan_type);

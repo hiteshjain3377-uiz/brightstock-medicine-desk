@@ -212,6 +212,9 @@ const PlanSettings = () => {
   const [editedFee, setEditedFee] = useState<number | null>(null);
   const [savingFee, setSavingFee] = useState(false);
   const [adminSettingsId, setAdminSettingsId] = useState<string | null>(null);
+  const [gstPercent, setGstPercent] = useState<number>(18);
+  const [editedGst, setEditedGst] = useState<number | null>(null);
+  const [savingGst, setSavingGst] = useState(false);
 
   useEffect(() => {
     fetchPlans();

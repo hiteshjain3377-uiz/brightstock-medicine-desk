@@ -541,9 +541,9 @@ const CreateStore = () => {
       }
 
       const methodConfig: Record<string, any> = {
-        upi: { upi: true },
-        netbanking: { netbanking: true },
-        card: { card: true },
+        upi: { upi: true, card: false, netbanking: false, wallet: false, emi: false, paylater: false },
+        netbanking: { netbanking: true, card: false, upi: false, wallet: false, emi: false, paylater: false },
+        card: { card: true, upi: false, netbanking: false, wallet: false, emi: false, paylater: false },
       };
 
       const rzp = new (window as any).Razorpay({

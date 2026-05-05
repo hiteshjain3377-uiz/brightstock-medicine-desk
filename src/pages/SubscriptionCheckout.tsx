@@ -1,3 +1,4 @@
+import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag, Puzzle, Play } from "lucide-react";

@@ -109,7 +109,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
         image: `${window.location.origin}/bisionn-logo.jpeg`,
         order_id: orderData.orderId,
         prefill: { name: storeMeta.name, email: storeMeta.email },
-        theme: { color: "#ffffff", backdrop_color: "#ffffff" },
+        theme: { color: "#ffffff" },
         modal: {
           ondismiss: () => {
             setProcessingKey(null);

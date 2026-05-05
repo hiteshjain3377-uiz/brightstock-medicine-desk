@@ -558,7 +558,7 @@ const CreateStore = () => {
           email: storeEmail.trim().toLowerCase(),
           contact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
         },
-        theme: { color: "#ffffff", backdrop_color: "#ffffff" },
+        theme: { color: "#ffffff" },
         method: methodConfig[paymentMethod] || {},
         modal: {
           ondismiss: () => {

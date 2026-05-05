@@ -329,7 +329,7 @@ const SubscriptionCheckout = () => {
           name: storeName,
           email: storeEmail,
         },
-        theme: { color: "#ffffff", backdrop_color: "#ffffff" },
+        theme: { color: "#ffffff" },
         method: paymentMethod === "upi"
           ? { upi: true, card: false, netbanking: false, wallet: false }
           : paymentMethod === "card"

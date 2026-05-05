@@ -109,7 +109,6 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
         description: `${plan.name} • ${plan.duration_months} months`,
         order_id: orderData.orderId,
         prefill: { name: storeMeta.name, email: storeMeta.email },
-        method: { upi: true, card: true, netbanking: true, wallet: false, emi: false, paylater: false },
         modal: {
           ondismiss: () => {
             setProcessingKey(null);

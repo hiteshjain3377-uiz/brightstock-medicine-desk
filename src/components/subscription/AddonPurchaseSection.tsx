@@ -104,11 +104,12 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: storeMeta.name || "MENUfy Add-on",
+        name: "Bisionn",
         description: `${plan.name} • ${plan.duration_months} months`,
+        image: `${window.location.origin}/bisionn-logo.jpeg`,
         order_id: orderData.orderId,
         prefill: { name: storeMeta.name, email: storeMeta.email },
-        theme: { color: "#7c3aed" },
+        theme: { color: "#ffffff", backdrop_color: "#ffffff" },
         modal: {
           ondismiss: () => {
             setProcessingKey(null);

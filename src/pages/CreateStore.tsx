@@ -550,14 +550,15 @@ const CreateStore = () => {
         amount: orderData.amount,
         currency: orderData.currency,
         order_id: orderData.orderId,
-        name: "MENUfy",
+        name: "Bisionn",
         description: `${selectedPlan?.name || "Subscription"} — Store Registration`,
+        image: `${window.location.origin}/bisionn-logo.jpeg`,
         prefill: {
           name: ownerName.trim(),
           email: storeEmail.trim().toLowerCase(),
           contact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
         },
-        theme: { color: "#dc2626" },
+        theme: { color: "#ffffff", backdrop_color: "#ffffff" },
         method: methodConfig[paymentMethod] || {},
         modal: {
           ondismiss: () => {

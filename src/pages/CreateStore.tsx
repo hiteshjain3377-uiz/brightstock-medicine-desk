@@ -540,25 +540,18 @@ const CreateStore = () => {
         return;
       }
 
-      const methodConfig: Record<string, any> = {
-        upi: { upi: true, card: false, netbanking: false, wallet: false, emi: false, paylater: false },
-        netbanking: { netbanking: true, card: false, upi: false, wallet: false, emi: false, paylater: false },
-        card: { card: true, upi: false, netbanking: false, wallet: false, emi: false, paylater: false },
-      };
-
       const rzp = new (window as any).Razorpay({
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
         order_id: orderData.orderId,
-        ...getRazorpayBranding(),
+        ...getRazorpayBranding(paymentMethod),
         description: `${selectedPlan?.name || "Subscription"} — Store Registration`,
         prefill: {
           name: ownerName.trim(),
           email: storeEmail.trim().toLowerCase(),
           contact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
         },
-        method: methodConfig[paymentMethod] || {},
         modal: {
           ondismiss: () => {
             failPayment(

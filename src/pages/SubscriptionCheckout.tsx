@@ -322,18 +322,13 @@ const SubscriptionCheckout = () => {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        ...getRazorpayBranding(),
+        ...getRazorpayBranding(paymentMethod),
         description: `${selectedPlan.name} Plan • ${selectedPlan.duration} months`,
         order_id: orderData.orderId,
         prefill: {
           name: storeName,
           email: storeEmail,
         },
-        method: paymentMethod === "upi"
-          ? { upi: true, card: false, netbanking: false, wallet: false, emi: false, paylater: false }
-          : paymentMethod === "card"
-          ? { card: true, upi: false, netbanking: false, wallet: false, emi: false, paylater: false }
-          : { netbanking: true, card: false, upi: false, wallet: false, emi: false, paylater: false },
         modal: {
           ondismiss: () => {
             setIsProcessing(false);

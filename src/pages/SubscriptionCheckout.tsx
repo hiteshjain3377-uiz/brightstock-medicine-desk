@@ -330,10 +330,10 @@ const SubscriptionCheckout = () => {
           email: storeEmail,
         },
         method: paymentMethod === "upi"
-          ? { upi: true, card: false, netbanking: false, wallet: false }
+          ? { upi: true, card: false, netbanking: false, wallet: false, emi: false, paylater: false }
           : paymentMethod === "card"
-          ? { card: true, upi: false, netbanking: false, wallet: false }
-          : { netbanking: true, card: false, upi: false, wallet: false },
+          ? { card: true, upi: false, netbanking: false, wallet: false, emi: false, paylater: false }
+          : { netbanking: true, card: false, upi: false, wallet: false, emi: false, paylater: false },
         modal: {
           ondismiss: () => {
             setIsProcessing(false);

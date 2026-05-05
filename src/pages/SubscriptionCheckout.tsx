@@ -1,3 +1,4 @@
+import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Crown, Smartphone, Building2, CreditCard, Shield, TrendingUp, Tag, Puzzle, Play } from "lucide-react";
@@ -321,15 +322,13 @@ const SubscriptionCheckout = () => {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Bisionn",
+        ...getRazorpayBranding(),
         description: `${selectedPlan.name} Plan • ${selectedPlan.duration} months`,
-        image: `${window.location.origin}/bisionn-logo.jpeg`,
         order_id: orderData.orderId,
         prefill: {
           name: storeName,
           email: storeEmail,
         },
-        theme: { color: "#ffffff" },
         method: paymentMethod === "upi"
           ? { upi: true, card: false, netbanking: false, wallet: false }
           : paymentMethod === "card"

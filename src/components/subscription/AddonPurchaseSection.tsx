@@ -1,3 +1,4 @@
+import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -104,12 +105,10 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Bisionn",
+        ...getRazorpayBranding(),
         description: `${plan.name} • ${plan.duration_months} months`,
-        image: `${window.location.origin}/bisionn-logo.jpeg`,
         order_id: orderData.orderId,
         prefill: { name: storeMeta.name, email: storeMeta.email },
-        theme: { color: "#ffffff" },
         modal: {
           ondismiss: () => {
             setProcessingKey(null);

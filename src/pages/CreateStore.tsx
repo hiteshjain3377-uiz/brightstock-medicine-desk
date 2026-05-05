@@ -1,3 +1,4 @@
+import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
@@ -550,15 +551,13 @@ const CreateStore = () => {
         amount: orderData.amount,
         currency: orderData.currency,
         order_id: orderData.orderId,
-        name: "Bisionn",
+        ...getRazorpayBranding(),
         description: `${selectedPlan?.name || "Subscription"} — Store Registration`,
-        image: `${window.location.origin}/bisionn-logo.jpeg`,
         prefill: {
           name: ownerName.trim(),
           email: storeEmail.trim().toLowerCase(),
           contact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
         },
-        theme: { color: "#ffffff" },
         method: methodConfig[paymentMethod] || {},
         modal: {
           ondismiss: () => {

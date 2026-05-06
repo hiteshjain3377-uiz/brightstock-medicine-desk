@@ -68,6 +68,7 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
               special_discount_percentage: String(p.special_discount_percentage ?? ""),
               members_only_offer: p.members_only_offer || "",
               birthday_reward: p.birthday_reward || "",
+              birthday_discount_percentage: String(p.birthday_discount_percentage ?? ""),
             };
           }
         });

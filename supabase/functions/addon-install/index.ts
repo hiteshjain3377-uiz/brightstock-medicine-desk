@@ -144,6 +144,9 @@ Deno.serve(async (req) => {
           status: "active",
           last_error: null,
           connection_label: connection_label ?? null,
+          inbound_key_prefix: inboundPrefix,
+          inbound_key_hash: inboundHash,
+          inbound_permissions: inboundPermissions,
         }).eq("id", existing.id).select().single()
       : admin.from("installed_addons").insert({
           store_id,
@@ -156,6 +159,9 @@ Deno.serve(async (req) => {
           granted_permissions: grantedPermissions,
           status: "active",
           connection_label: connection_label ?? null,
+          inbound_key_prefix: inboundPrefix,
+          inbound_key_hash: inboundHash,
+          inbound_permissions: inboundPermissions,
         }).select().single();
 
     const { data: row, error: writeErr } = await writePromise;
@@ -170,6 +176,12 @@ Deno.serve(async (req) => {
       addon_name: software.name,
       api_key_prefix: prefix,
       granted_permissions: grantedPermissions,
+      // Reverse channel — give back to operator ONCE so they can paste it
+      // into the add-on's "Source connection" form.
+      inbound_api_key: inboundRaw,
+      inbound_api_key_prefix: inboundPrefix,
+      inbound_permissions: inboundPermissions,
+      inbound_endpoint: `${SUPABASE_URL.replace(/\/$/, "")}/functions/v1/addon-inbound-inventory`,
     });
   } catch (e) {
     return jsonResponse({ error: (e as Error).message }, 500);

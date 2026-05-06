@@ -1424,6 +1424,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 />
               </div>
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Birth Date (for birthday discount)</Label>
+              <Input
+                type="date"
+                value={membershipBirthDate}
+                onChange={(e) => setMembershipBirthDate(e.target.value)}
+                max={new Date().toISOString().split("T")[0]}
+              />
+            </div>
             <div className="space-y-2">
               <Label className="text-xs font-medium">Membership Tier</Label>
               <div className="grid grid-cols-3 gap-2">

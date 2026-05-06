@@ -424,6 +424,7 @@ export type Database = {
       customer_memberships: {
         Row: {
           amount_paid: number
+          birth_date: string | null
           created_at: string
           customer_name: string | null
           customer_phone: string
@@ -437,6 +438,7 @@ export type Database = {
         }
         Insert: {
           amount_paid?: number
+          birth_date?: string | null
           created_at?: string
           customer_name?: string | null
           customer_phone: string
@@ -450,6 +452,7 @@ export type Database = {
         }
         Update: {
           amount_paid?: number
+          birth_date?: string | null
           created_at?: string
           customer_name?: string | null
           customer_phone?: string

@@ -161,13 +161,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
-  const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; members_only_offer: string | null; birthday_reward: string | null }>>([]);
+  const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; members_only_offer: string | null; birthday_reward: string | null; birthday_discount_percentage: number | null }>>([]);
   const [showMembershipDialog, setShowMembershipDialog] = useState(false);
   const [membershipTier, setMembershipTier] = useState<"bronze" | "silver" | "gold">("bronze");
   const [membershipCustomerName, setMembershipCustomerName] = useState("");
   const [membershipCustomerPhone, setMembershipCustomerPhone] = useState("");
   const [membershipProcessing, setMembershipProcessing] = useState(false);
-  const [existingMembership, setExistingMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; customer_name: string | null } | null>(null);
+  const [existingMembership, setExistingMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; customer_name: string | null; birth_date?: string | null } | null>(null);
+  const [membershipBirthDate, setMembershipBirthDate] = useState("");
   const [checkoutMembership, setCheckoutMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null } | null | "loading">(null);
   const [membershipMode, setMembershipMode] = useState<"new" | "extend" | "overwrite">("new");
 
@@ -257,7 +258,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     const { data: plansData } = await (supabase as any)
       .from("membership_plans")
-      .select("tier, price, duration_months, special_discount_percentage, members_only_offer, birthday_reward, is_enabled")
+      .select("tier, price, duration_months, special_discount_percentage, members_only_offer, birthday_reward, birthday_discount_percentage, is_enabled")
       .eq("store_id", storeId)
       .eq("is_enabled", true);
     setMembershipPlans((plansData || []) as any);
@@ -656,6 +657,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
     setMembershipCustomerName(customerName || "");
     setMembershipCustomerPhone(customerPhone || "");
+    setMembershipBirthDate("");
     const firstEnabled = membershipPlans[0]?.tier || "bronze";
     setMembershipTier(firstEnabled);
     setExistingMembership(null);
@@ -676,7 +678,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     (async () => {
       const { data } = await (supabase as any)
         .from("customer_memberships")
-        .select("tier, end_date, customer_name")
+        .select("tier, end_date, customer_name, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
         .maybeSingle();
@@ -684,6 +686,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (data) {
         const stillActive = data.end_date ? new Date(data.end_date) > new Date() : true;
         setExistingMembership(data);
+        if (data.birth_date && !membershipBirthDate) setMembershipBirthDate(data.birth_date);
         if (stillActive && data.tier === membershipTier) {
           setMembershipMode("extend");
         } else {
@@ -754,6 +757,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           end_date: end.toISOString(),
           amount_paid: plan.price,
           payment_status: "completed",
+          birth_date: membershipBirthDate || null,
         },
         { onConflict: "store_id,customer_phone" }
       );
@@ -1420,6 +1424,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 />
               </div>
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Birth Date (for birthday discount)</Label>
+              <Input
+                type="date"
+                value={membershipBirthDate}
+                onChange={(e) => setMembershipBirthDate(e.target.value)}
+                max={new Date().toISOString().split("T")[0]}
+              />
+            </div>
             <div className="space-y-2">
               <Label className="text-xs font-medium">Membership Tier</Label>
               <div className="grid grid-cols-3 gap-2">
@@ -1455,7 +1468,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   {plan.special_discount_percentage ? (
                     <div>• {plan.special_discount_percentage}% special discount</div>
                   ) : null}
-                  {plan.birthday_reward ? <div>• Birthday: {plan.birthday_reward}</div> : null}
+                  {plan.birthday_discount_percentage ? (
+                    <div>• {plan.birthday_discount_percentage}% birthday discount</div>
+                  ) : null}
                   <div className="pt-1 font-medium">Price: {cs}{plan.price} · Valid {plan.duration_months} months</div>
                 </div>
               );

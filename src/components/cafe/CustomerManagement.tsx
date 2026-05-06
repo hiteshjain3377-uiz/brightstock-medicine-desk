@@ -451,6 +451,39 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       )}
                     </TableCell>
                     <TableCell className="text-center">
+                      {customer.membership_tier ? (
+                        <div className="inline-flex flex-col items-center gap-1">
+                          <Badge className={`border ${TIER_STYLES[customer.membership_tier]} capitalize`}>
+                            <Crown className="w-3 h-3 mr-1" />
+                            {customer.membership_tier}
+                          </Badge>
+                          <a
+                            href={`/membership-card/${encodeCustomerId(storeId, customer.phone)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] text-primary hover:underline"
+                          >
+                            View card
+                          </a>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1"
+                          onClick={() => {
+                            setAssignTier((availablePlans[0]?.tier as Tier) || "bronze");
+                            setAssignTarget(customer);
+                          }}
+                          disabled={availablePlans.length === 0}
+                          title={availablePlans.length === 0 ? "Create membership plans first" : "Assign membership"}
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span className="hidden sm:inline">No Membership</span>
+                        </Button>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div
                           className="inline-flex flex-col items-center gap-0.5"

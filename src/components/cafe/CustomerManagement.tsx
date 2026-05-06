@@ -642,6 +642,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         );
                       })()}
                     </TableCell>
+                    <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div
                           className="inline-flex flex-col items-center gap-0.5"

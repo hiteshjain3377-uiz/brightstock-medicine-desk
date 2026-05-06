@@ -757,6 +757,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           end_date: end.toISOString(),
           amount_paid: plan.price,
           payment_status: "completed",
+          birth_date: membershipBirthDate || null,
         },
         { onConflict: "store_id,customer_phone" }
       );

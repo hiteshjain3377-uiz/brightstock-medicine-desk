@@ -219,11 +219,29 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     }
   };
 
-  const filtered = customers.filter(
-    (c) =>
+  const matchesBirthday = (birth: string | null | undefined, offsetDays: number) => {
+    if (!birth) return false;
+    const m = birth.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return false;
+    const target = new Date();
+    target.setDate(target.getDate() + offsetDays);
+    return Number(m[2]) === target.getMonth() + 1 && Number(m[3]) === target.getDate();
+  };
+
+  const yesterdayBirthdayCount = customers.filter((c) => matchesBirthday(c.birth_date, -1)).length;
+  const todayBirthdayCount = customers.filter((c) => matchesBirthday(c.birth_date, 0)).length;
+  const tomorrowBirthdayCount = customers.filter((c) => matchesBirthday(c.birth_date, 1)).length;
+
+  const filtered = customers.filter((c) => {
+    const matchesSearch =
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.phone.includes(searchQuery)
-  );
+      c.phone.includes(searchQuery);
+    if (!matchesSearch) return false;
+    if (birthdayFilter === "yesterday") return matchesBirthday(c.birth_date, -1);
+    if (birthdayFilter === "today") return matchesBirthday(c.birth_date, 0);
+    if (birthdayFilter === "tomorrow") return matchesBirthday(c.birth_date, 1);
+    return true;
+  });
 
   const sendStampReminder = async (c: Customer) => {
     const phone = c.phone.replace(/[^0-9]/g, "");

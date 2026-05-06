@@ -1008,7 +1008,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                       <h4 className="font-medium text-sm">
-                        {item.menuItem.name}
+                        {item.isMembership ? item.customName : item.menuItem?.name}
                         {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                       </h4>
                     </div>

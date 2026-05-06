@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Crown, Save, Gift, Percent, Cake, Sparkles } from "lucide-react";
+import { Crown, Save, Percent } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -24,8 +23,6 @@ interface PlanRow {
   price: string;
   duration_months: string;
   special_discount_percentage: string;
-  members_only_offer: string;
-  birthday_reward: string;
   birthday_discount_percentage: string;
 }
 
@@ -35,8 +32,6 @@ const blankPlan = (tier: Tier): PlanRow => ({
   price: "",
   duration_months: "12",
   special_discount_percentage: "",
-  members_only_offer: "",
-  birthday_reward: "",
   birthday_discount_percentage: "",
 });
 
@@ -66,8 +61,6 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
               price: String(p.price ?? ""),
               duration_months: String(p.duration_months ?? 12),
               special_discount_percentage: String(p.special_discount_percentage ?? ""),
-              members_only_offer: p.members_only_offer || "",
-              birthday_reward: p.birthday_reward || "",
               birthday_discount_percentage: String(p.birthday_discount_percentage ?? ""),
             };
           }
@@ -100,8 +93,6 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
       duration_months: duration,
       special_discount_percentage: discount,
       birthday_discount_percentage: bdayDiscount,
-      members_only_offer: p.members_only_offer.trim() || null,
-      birthday_reward: p.birthday_reward.trim() || null,
     };
     let error;
     if (p.id) {

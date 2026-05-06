@@ -161,7 +161,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
-  const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; members_only_offer: string | null; birthday_reward: string | null; birthday_discount_percentage: number | null }>>([]);
+  const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; birthday_discount_percentage: number | null }>>([]);
   const [showMembershipDialog, setShowMembershipDialog] = useState(false);
   const [membershipTier, setMembershipTier] = useState<"bronze" | "silver" | "gold">("bronze");
   const [membershipCustomerName, setMembershipCustomerName] = useState("");
@@ -169,7 +169,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [membershipProcessing, setMembershipProcessing] = useState(false);
   const [existingMembership, setExistingMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; customer_name: string | null; birth_date?: string | null } | null>(null);
   const [membershipBirthDate, setMembershipBirthDate] = useState("");
-  const [checkoutMembership, setCheckoutMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null } | null | "loading">(null);
+  const [checkoutMembership, setCheckoutMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null } | null | "loading">(null);
   const [membershipMode, setMembershipMode] = useState<"new" | "extend" | "overwrite">("new");
 
   useEffect(() => {
@@ -258,7 +258,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     const { data: plansData } = await (supabase as any)
       .from("membership_plans")
-      .select("tier, price, duration_months, special_discount_percentage, members_only_offer, birthday_reward, birthday_discount_percentage, is_enabled")
+      .select("tier, price, duration_months, special_discount_percentage, birthday_discount_percentage, is_enabled")
       .eq("store_id", storeId)
       .eq("is_enabled", true);
     setMembershipPlans((plansData || []) as any);
@@ -430,15 +430,40 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return (getSubtotal() * loyaltyDiscountPercent) / 100;
   };
 
+  // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)
+  const getMembershipDiscountInfo = () => {
+    if (!checkoutMembership || checkoutMembership === "loading") return { percent: 0, isBirthday: false };
+    const m = checkoutMembership as { tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null };
+    if (m.end_date && new Date(m.end_date) < new Date()) return { percent: 0, isBirthday: false };
+    const plan = membershipPlans.find((p) => p.tier === m.tier);
+    if (!plan) return { percent: 0, isBirthday: false };
+    let isBirthday = false;
+    if (m.birth_date) {
+      const bd = new Date(m.birth_date);
+      const today = new Date();
+      isBirthday = bd.getMonth() === today.getMonth() && bd.getDate() === today.getDate();
+    }
+    const percent = isBirthday
+      ? Number(plan.birthday_discount_percentage || 0)
+      : Number(plan.special_discount_percentage || 0);
+    return { percent, isBirthday };
+  };
+
+  const getMembershipDiscountAmount = () => {
+    const { percent } = getMembershipDiscountInfo();
+    if (percent <= 0) return 0;
+    return (getSubtotal() * percent) / 100;
+  };
+
   // Get promo code discount
   const getPromoDiscountAmount = () => {
     if (!appliedPromo) return 0;
-    const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount();
+    const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getMembershipDiscountAmount();
     return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
   };
 
-  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount();
-  
+  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount();
+
   const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
 
   // Get next milestone info
@@ -710,7 +735,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     (async () => {
       const { data } = await (supabase as any)
         .from("customer_memberships")
-        .select("tier, end_date")
+        .select("tier, end_date, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
         .maybeSingle();
@@ -1058,6 +1083,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
+              {getMembershipDiscountAmount() > 0 && (() => {
+                const info = getMembershipDiscountInfo();
+                return (
+                  <div className="flex justify-between text-green-600">
+                    <span>{info.isBirthday ? "🎂 Birthday Discount" : "Member Discount"} ({info.percent}%)</span>
+                    <span>-{cs}{getMembershipDiscountAmount().toFixed(2)}</span>
+                  </div>
+                );
+              })()}
               {getPromoDiscountAmount() > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Promo Discount ({appliedPromo?.discount_value}%)</span>
@@ -1253,6 +1287,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
+              {getMembershipDiscountAmount() > 0 && (() => {
+                const info = getMembershipDiscountInfo();
+                return (
+                  <div className="flex justify-between text-sm text-green-600">
+                    <span>{info.isBirthday ? "🎂 Birthday" : "Member"} ({info.percent}%)</span>
+                    <span>-{cs}{getMembershipDiscountAmount().toFixed(2)}</span>
+                  </div>
+                );
+              })()}
               {getPromoDiscountAmount() > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Promo ({appliedPromo?.code})</span>

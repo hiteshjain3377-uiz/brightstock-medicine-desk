@@ -1251,6 +1251,100 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </DialogContent>
       </Dialog>
 
+      {/* Sell / Share Membership Dialog */}
+      <Dialog open={showMembershipDialog} onOpenChange={setShowMembershipDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5" /> Sell / Share Membership
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Customer Name</Label>
+              <Input
+                value={membershipCustomerName}
+                onChange={(e) => setMembershipCustomerName(e.target.value)}
+                placeholder="Enter customer name"
+              />
+            </div>
+            <div>
+              <Label>Phone Number</Label>
+              <div className="flex gap-2">
+                <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
+                <Input
+                  value={membershipCustomerPhone}
+                  onChange={(e) => setMembershipCustomerPhone(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
+                  placeholder="10 digit number"
+                  maxLength={10}
+                  inputMode="numeric"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="mb-2 block">Membership Tier</Label>
+              <div className="grid grid-cols-3 gap-2">
+                {(["bronze", "silver", "gold"] as const).map((tier) => {
+                  const plan = membershipPlans.find((p) => p.tier === tier);
+                  const disabled = !plan;
+                  return (
+                    <Button
+                      key={tier}
+                      type="button"
+                      variant={membershipTier === tier ? "default" : "outline"}
+                      disabled={disabled}
+                      className="flex flex-col h-auto py-3"
+                      onClick={() => setMembershipTier(tier)}
+                    >
+                      <span className="capitalize text-sm font-semibold">{tier}</span>
+                      {plan ? (
+                        <span className="text-xs opacity-80">{cs}{plan.price} / {plan.duration_months}m</span>
+                      ) : (
+                        <span className="text-xs opacity-60">Not set</span>
+                      )}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {(() => {
+              const plan = membershipPlans.find((p) => p.tier === membershipTier);
+              if (!plan) return null;
+              return (
+                <div className="rounded-lg border border-border p-3 bg-muted/40 text-sm space-y-1">
+                  {plan.special_discount_percentage ? (
+                    <div>• {plan.special_discount_percentage}% special discount</div>
+                  ) : null}
+                  {plan.members_only_offer ? <div>• {plan.members_only_offer}</div> : null}
+                  {plan.birthday_reward ? <div>• Birthday: {plan.birthday_reward}</div> : null}
+                  <div className="pt-1 font-medium">Price: {cs}{plan.price} · Valid {plan.duration_months} months</div>
+                </div>
+              );
+            })()}
+
+            <div className="flex gap-2 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                disabled={membershipProcessing}
+                onClick={() => handleSellMembership(false)}
+              >
+                Activate & Copy Link
+              </Button>
+              <Button
+                className="flex-1"
+                disabled={membershipProcessing}
+                onClick={() => handleSellMembership(true)}
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Activate & Send WhatsApp
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Manual Platform Order Dialog */}
       <ManualPlatformOrder
         storeId={storeId}

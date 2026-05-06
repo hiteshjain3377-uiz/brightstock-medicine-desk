@@ -431,22 +431,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)
+  // Birthday comparison uses the store's local calendar day so it triggers on the right
+  // day regardless of UTC drift (the birth_date column is stored as a plain DATE).
   const getMembershipDiscountInfo = () => {
-    if (!checkoutMembership || checkoutMembership === "loading") return { percent: 0, isBirthday: false };
+    if (!checkoutMembership || checkoutMembership === "loading") return { percent: 0, isBirthday: false, expired: false };
     const m = checkoutMembership as { tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null };
-    if (m.end_date && new Date(m.end_date) < new Date()) return { percent: 0, isBirthday: false };
+    if (m.end_date && new Date(m.end_date).getTime() < Date.now()) {
+      return { percent: 0, isBirthday: false, expired: true };
+    }
     const plan = membershipPlans.find((p) => p.tier === m.tier);
-    if (!plan) return { percent: 0, isBirthday: false };
+    if (!plan) return { percent: 0, isBirthday: false, expired: false };
     let isBirthday = false;
     if (m.birth_date) {
-      const bd = new Date(m.birth_date);
+      // birth_date is "YYYY-MM-DD" — parse manually to avoid UTC interpretation
+      const [, mm, dd] = m.birth_date.split("-").map((n) => parseInt(n, 10));
       const today = new Date();
-      isBirthday = bd.getMonth() === today.getMonth() && bd.getDate() === today.getDate();
+      isBirthday = !isNaN(mm) && !isNaN(dd) && mm === today.getMonth() + 1 && dd === today.getDate();
     }
     const percent = isBirthday
       ? Number(plan.birthday_discount_percentage || 0)
       : Number(plan.special_discount_percentage || 0);
-    return { percent, isBirthday };
+    return { percent, isBirthday, expired: false };
   };
 
   const getMembershipDiscountAmount = () => {

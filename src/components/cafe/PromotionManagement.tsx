@@ -906,6 +906,9 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         )}
       </Card>
 
+      {/* Membership Plans (Bronze / Silver / Gold) */}
+      <MembershipPlansSection storeId={storeId} />
+
       {/* Loyalty Discounts (Visit-Based) section removed per request */}
 
       {/* Delete Confirmation Dialog */}

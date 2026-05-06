@@ -697,6 +697,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return () => { active = false; };
   }, [membershipCustomerPhone, membershipTier, showMembershipDialog, storeId]);
 
+  // Look up membership for the checkout customer (shown inside Complete Order dialog)
+  useEffect(() => {
+    if (!isCheckoutOpen) { setCheckoutMembership(null); return; }
+    const phoneDigits = customerPhone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length !== 10) { setCheckoutMembership(null); return; }
+    let active = true;
+    setCheckoutMembership("loading");
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("customer_memberships")
+        .select("tier, end_date")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phoneDigits)
+        .maybeSingle();
+      if (!active) return;
+      setCheckoutMembership(data || null);
+    })();
+    return () => { active = false; };
+  }, [isCheckoutOpen, customerPhone, storeId, showMembershipDialog]);
+
   const handleSellMembership = async (shareWhatsApp: boolean) => {
     const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");
     if (!membershipCustomerName.trim()) {

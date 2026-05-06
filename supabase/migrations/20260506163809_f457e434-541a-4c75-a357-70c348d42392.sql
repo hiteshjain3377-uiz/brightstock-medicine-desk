@@ -1,0 +1,1 @@
+ALTER TABLE public.membership_plans ADD COLUMN IF NOT EXISTS birthday_discount_percentage numeric NOT NULL DEFAULT 0;

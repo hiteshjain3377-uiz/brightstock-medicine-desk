@@ -1063,6 +1063,7 @@ export type Database = {
       }
       membership_plans: {
         Row: {
+          birthday_discount_percentage: number
           birthday_reward: string | null
           created_at: string
           duration_months: number
@@ -1076,6 +1077,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          birthday_discount_percentage?: number
           birthday_reward?: string | null
           created_at?: string
           duration_months?: number
@@ -1089,6 +1091,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          birthday_discount_percentage?: number
           birthday_reward?: string | null
           created_at?: string
           duration_months?: number

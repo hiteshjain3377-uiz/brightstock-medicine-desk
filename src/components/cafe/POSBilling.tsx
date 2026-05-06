@@ -65,12 +65,14 @@ interface CafeTable {
 
 interface CartItem {
   id: string;
-  menuItem: MenuItem;
+  menuItem: MenuItem | null;
   variant?: ItemVariant;
   quantity: number;
   modifiers: { name: string; price: number }[];
   specialInstructions?: string;
   totalPrice: number;
+  customName?: string;
+  isMembership?: boolean;
 }
 
 interface DiscountMilestone {
@@ -358,7 +360,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {
     const price = variant ? variant.price : item.price;
     const existingIndex = cart.findIndex(
-      c => c.menuItem.id === item.id && c.variant?.id === variant?.id
+      c => c.menuItem?.id === item.id && c.variant?.id === variant?.id
     );
     
     if (existingIndex >= 0) {
@@ -378,11 +380,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
+  const addMembershipToCart = (tier: "bronze" | "silver" | "gold", price: number) => {
+    const tierLbl = tier.charAt(0).toUpperCase() + tier.slice(1);
+    // Replace any existing membership line so price stays in sync with selected tier
+    const filtered = cart.filter(c => !c.isMembership);
+    setCart([...filtered, {
+      id: `membership-${tier}-${Date.now()}`,
+      menuItem: null,
+      quantity: 1,
+      modifiers: [],
+      totalPrice: price,
+      customName: `${tierLbl} Membership`,
+      isMembership: true,
+    }]);
+  };
+
   const updateQuantity = (cartId: string, delta: number) => {
     setCart(cart.map(item => {
       if (item.id === cartId) {
+        if (item.isMembership) return item; // membership qty fixed at 1
         const newQty = Math.max(1, item.quantity + delta);
-        const unitPrice = item.variant ? item.variant.price : item.menuItem.price;
+        const unitPrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
         return { ...item, quantity: newQty, totalPrice: newQty * unitPrice };
       }
       return item;
@@ -594,11 +612,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Create order items
     const orderItems = cart.map(item => ({
       order_id: order.id,
-      menu_item_id: item.menuItem.id,
+      menu_item_id: item.menuItem?.id || null,
       variant_id: item.variant?.id || null,
-      item_name: item.variant ? `${item.menuItem.name} (${item.variant.name})` : item.menuItem.name,
+      item_name: item.isMembership
+        ? (item.customName || "Membership")
+        : item.variant
+          ? `${item.menuItem!.name} (${item.variant.name})`
+          : item.menuItem!.name,
       quantity: item.quantity,
-      unit_price: item.variant ? item.variant.price : item.menuItem.price,
+      unit_price: item.isMembership
+        ? item.totalPrice
+        : item.variant ? item.variant.price : item.menuItem!.price,
       total_price: item.totalPrice,
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,
@@ -818,6 +842,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
     toast({ title: "Membership activated", description: `${membershipTier.toUpperCase()} for ${membershipCustomerName}` });
 
+    // Add the membership price to the current bill so it's collected at checkout.
+    addMembershipToCart(membershipTier, plan.price);
+    // Also push the customer name/phone into the POS so the bill is tied to them.
+    if (!customerName) setCustomerName(membershipCustomerName.trim());
+    if (!customerPhone) setCustomerPhone(phoneDigits);
+
     if (shareWhatsApp) {
       const fullPhone = `91${phoneDigits}`;
       const tierLbl = membershipTier.charAt(0).toUpperCase() + membershipTier.slice(1);
@@ -984,7 +1014,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                       <h4 className="font-medium text-sm">
-                        {item.menuItem.name}
+                        {item.isMembership ? item.customName : item.menuItem?.name}
                         {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                       </h4>
                     </div>
@@ -1391,10 +1421,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     orderType: orderType,
                     date: new Date(),
                     items: cart.map(item => ({
-                      name: item.menuItem.name,
+                      name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
                       variant: item.variant?.name,
                       quantity: item.quantity,
-                      unitPrice: item.variant ? item.variant.price : item.menuItem.price,
+                      unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
                       totalPrice: item.totalPrice,
                     })),
                     subtotal: getSubtotal(),
@@ -1434,7 +1464,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         orderTotal: getTotal(),
                         paymentMethod: paymentMethod,
                         items: cart.map(item => ({
-                          name: item.menuItem.name,
+                          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
                           quantity: item.quantity,
                           totalPrice: item.totalPrice,
                           variant: item.variant?.name,

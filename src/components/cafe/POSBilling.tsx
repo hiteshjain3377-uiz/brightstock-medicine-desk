@@ -1393,6 +1393,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               );
             })()}
 
+            {existingMembership && (
+              <div className={`rounded-lg border p-3 text-sm ${membershipMode === "overwrite" ? "border-destructive/40 bg-destructive/10" : "border-amber-500/40 bg-amber-500/10"}`}>
+                {membershipMode === "extend" ? (
+                  <>
+                    <div className="font-medium">Active {existingMembership.tier.toUpperCase()} membership found</div>
+                    <div className="text-xs mt-1 opacity-80">
+                      Current expiry: {existingMembership.end_date ? new Date(existingMembership.end_date).toLocaleDateString() : "—"}. This will <strong>extend</strong> by {membershipPlans.find(p => p.tier === membershipTier)?.duration_months || 0} months from the current expiry.
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="font-medium">Existing {existingMembership.tier.toUpperCase()} membership will be replaced</div>
+                    <div className="text-xs mt-1 opacity-80">
+                      Current expiry: {existingMembership.end_date ? new Date(existingMembership.end_date).toLocaleDateString() : "—"}. Switching to <strong>{membershipTier.toUpperCase()}</strong> will overwrite the existing tier and reset validity.
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="flex gap-2 pt-2">
               <Button
                 variant="outline"
@@ -1400,7 +1420,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 disabled={membershipProcessing}
                 onClick={() => handleSellMembership(false)}
               >
-                Activate & Copy Link
+                {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Copy Link
               </Button>
               <Button
                 className="flex-1"
@@ -1408,7 +1428,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 onClick={() => handleSellMembership(true)}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Activate & Send WhatsApp
+                {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Send WhatsApp
               </Button>
             </div>
           </div>

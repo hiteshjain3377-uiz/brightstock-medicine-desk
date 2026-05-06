@@ -72,6 +72,7 @@ const AdminDashboard = () => {
     ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
     ...(customerDetailsEnabled ? [{ id: "customers", label: "Customers", icon: Users }] : []),
     { id: "cashregister", label: "Cash Register", icon: Wallet },
+    { id: "expenses", label: "Expenses", icon: Receipt },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },

@@ -190,7 +190,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         }
       });
 
-      // Apply latest stamps + reminder info for existing entries
+      // Apply latest stamps + reminder + membership info for existing entries
+      const now = Date.now();
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
         const r = reminderMap.get(phone);
@@ -198,6 +199,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           c.last_reminded_at = r.last;
           c.last_reminder_channel = r.channel;
           c.reminder_count = r.count;
+        }
+        const m = membershipMap.get(phone);
+        if (m && (!m.end || new Date(m.end).getTime() > now)) {
+          c.membership_tier = m.tier;
+          c.membership_end = m.end;
         }
       });
 

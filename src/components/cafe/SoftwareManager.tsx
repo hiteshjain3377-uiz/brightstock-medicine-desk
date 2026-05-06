@@ -195,8 +195,9 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       // Also register in the new generic `installed_addons` table so the
       // outbound push dispatcher (addon-push) can route events to this add-on.
       // Best-effort — failures here don't block the legacy connection.
+      let inboundInfo: { key?: string; endpoint?: string; permissions?: string[] } = {};
       try {
-        await supabase.functions.invoke("addon-install", {
+        const { data: instData } = await supabase.functions.invoke("addon-install", {
           body: {
             store_id: storeId,
             software_id: connectDialog.platformId,
@@ -204,10 +205,25 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
             connection_label: connectLabel.trim() || null,
           },
         });
+        if (instData && (instData as any).inbound_api_key) {
+          inboundInfo = {
+            key: (instData as any).inbound_api_key,
+            endpoint: (instData as any).inbound_endpoint,
+            permissions: (instData as any).inbound_permissions,
+          };
+        }
       } catch (e) {
         console.warn("[addon-install] secondary registration failed", e);
       }
 
+      if (inboundInfo.key) {
+        setInboundKeyDialog({
+          addon: ps.name,
+          key: inboundInfo.key,
+          endpoint: inboundInfo.endpoint || "",
+          permissions: inboundInfo.permissions || [],
+        });
+      }
       toast({ title: "Connected", description: `${ps.name} is now connected and can pull store data.` });
       setConnectDialog(null);
       fetchData();

@@ -205,6 +205,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         if (m && (!m.end || new Date(m.end).getTime() > now)) {
           c.membership_tier = m.tier;
           c.membership_end = m.end;
+          c.birth_date = m.birth_date;
         }
       });
 

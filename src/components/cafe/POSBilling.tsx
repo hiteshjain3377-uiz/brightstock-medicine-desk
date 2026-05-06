@@ -375,7 +375,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }]);
     }
     
-    toast({ title: `${item.name} added to cart` });
+    
   };
 
   const updateQuantity = (cartId: string, delta: number) => {

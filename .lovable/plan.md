@@ -1,126 +1,130 @@
+# Plan — Expense → Inventory reverse sync
 
-# Prompt to paste into the Accountancy add-on Lovable project
+Today data flows **MENUfy → Add-on** only. Expenses (and their line items) live in the Expense add-on; MENUfy never hears back. To make expense items show up inside a source store's **Inventory tab**, we need a second, reverse channel: **Add-on → Source software**.
 
-Copy everything below the line into the Accountancy app's chat. It is self-contained — it updates `/verify`, `/ingest`, adds a PULL fallback worker, and wires the UI tabs so Expenses / Cash / Customers / Inventory / Staff populate the same way Orders does today.
-
-No changes are needed in this MENUfy project — the push pipeline, snapshot cron, and PULL REST endpoints are already live and granting all 7 permissions.
-
----
-
-## What to do in the Accountancy app
-
-You currently only handle `order.completed` / `order.created` from MENUfy, so the Accountancy UI shows data only for Sales/Orders. MENUfy now pushes 7 data types and exposes matching pull endpoints. Wire all of them end-to-end.
-
-### 1. Update the `/verify` edge function
-
-When MENUfy (or any source) installs a connection, return the full permission set so the source stores it in `granted_permissions` and starts pushing every event type:
-
-```ts
-return new Response(JSON.stringify({
-  verified: true,
-  addon_slug: "accountancy",
-  addon_name: "Accountancy",
-  permissions: [
-    "sales", "orders",
-    "expenses", "cash_register",
-    "customers", "inventory", "staff"
-  ],
-  client_branch_id: connectionRow.id,
-}), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" }});
-```
-
-Existing connections already had their permissions backfilled from MENUfy, so no reinstall is required, but new ones must use this list.
-
-### 2. Extend the `/ingest` edge function
-
-The push envelope from MENUfy is always:
-
-```json
-{
-  "source_software": "menufy",
-  "source_store_id": "<uuid>",
-  "event": "<event-name>",
-  "occurred_at": "<iso>",
-  "data": { ... }
-}
-```
-
-After the existing key lookup + `incoming_events` insert, branch on `event` and upsert into the appropriate normalized table. Add handlers for ALL of these event names:
-
-| event                       | target table         | upsert key                           |
-|-----------------------------|----------------------|--------------------------------------|
-| `order.created`             | `acc_orders`         | `(connection_id, source_order_id)`   |
-| `order.completed`           | `acc_orders`         | `(connection_id, source_order_id)`   |
-| `expense.created`           | `acc_expenses`       | `(connection_id, source_expense_id)` |
-| `expenses.snapshot`         | `acc_expenses`       | bulk replace by `connection_id`      |
-| `cash_register.closed`      | `acc_cash_close`     | `(connection_id, source_register_id)`|
-| `cash_register.snapshot`    | `acc_cash_close`     | bulk replace by `connection_id`      |
-| `customer.created`          | `acc_customers`      | `(connection_id, source_customer_id)`|
-| `customers.snapshot`        | `acc_customers`      | bulk replace by `connection_id`      |
-| `inventory.snapshot`        | `acc_inventory`      | bulk replace by `connection_id`      |
-| `staff.snapshot`            | `acc_staff`          | bulk replace by `connection_id`      |
-
-For `*.snapshot` events `data` is `{ items: [...] }`. Treat snapshot as authoritative: delete the existing rows for that `connection_id` and insert the new array in one transaction. For singular `*.created` / `*.closed` events upsert a single row.
-
-Use the migration tool to create the tables above if they don't exist. Each table needs:
-- `id uuid pk default gen_random_uuid()`
-- `connection_id uuid not null` → `client_source_connections`
-- `source_<entity>_id text` (the original id from MENUfy, used for upsert)
-- payload columns matching the MENUfy contract (see `docs/addon-integration-contract.md`)
-- `received_at timestamptz default now()`
-- RLS: store_admin sees rows whose `connection_id.accountancy_store_id` belongs to them; head_admin all.
-
-### 3. Add a PULL fallback worker
-
-Push is best-effort — add a scheduled edge function `pull-tick` (cron every 10 min) that, for every `client_source_connections` row with `status='active'`:
-
-```
-GET {source_base}/menufy-api/orders?preset=this_month
-GET {source_base}/menufy-api/expenses?preset=this_month
-GET {source_base}/menufy-api/cash-register?preset=this_month
-GET {source_base}/menufy-api/customers?limit=500
-GET {source_base}/menufy-api/inventory
-GET {source_base}/menufy-api/staff
-```
-
-Send `Authorization: Bearer <raw key>` (the `mfy_live_…` key MENUfy issued during PULL setup, stored encrypted on your side). Upsert results into the same tables as `/ingest`. This guarantees data even if a push was missed and lets the UI populate immediately after a fresh connection.
-
-Store the source's base URL on `client_source_connections` (add a `source_base_url text` column if missing).
-
-### 4. Wire the dashboard tabs
-
-In the store-admin dashboard, the existing "Orders" tab pattern reads from `acc_orders` filtered by the current `accountancy_store_id`. Duplicate that pattern for five new tabs:
-
-- **Expenses** → `acc_expenses` (columns: date, category, vendor, amount, gst, payment method)
-- **Cash Register** → `acc_cash_close` (date, counter, opening, cash sales, upi, card, online, closing, difference)
-- **Customers** → `acc_customers` (name, phone, total orders, total spent, vip)
-- **Inventory** → `acc_inventory` (item name, category, price, stock, last updated)
-- **Staff** → `acc_staff` (name, role, phone, status)
-
-Each tab: source-software filter chip + branch filter + date range + Excel export, identical to the Orders tab. The "No data yet" empty states will populate within seconds of step 2 + 3 going live.
-
-### 5. Verification
-
-1. Add an expense in the connected MENUfy store → row appears in Accountancy → Expenses within ~5s. Push log shows 200.
-2. Close a cash register in MENUfy → row in Cash Register tab.
-3. Add a customer in MENUfy POS → row in Customers tab.
-4. Wait for the next 5-min snapshot tick → Inventory and Staff tabs populate.
-5. Disable push (revoke + reissue) → trigger pull worker → all tabs still populate from REST.
-
-### Out of scope for this prompt
-
-- Normalizers that turn raw events into double-entry accounting journals.
-- P&L / GST report generation.
-- Per-source-software custom field mapping (handle later when adding Salon, Hotel, etc.).
-
-Build steps 1–4 end-to-end and run the verification in step 5.
+The same channel works for any source (MENUfy, Salon, Medicine, …) because it uses the existing `installed_addons` row as the trust anchor.
 
 ---
 
-## Notes for you (the MENUfy side)
+## Architecture
 
-Nothing to change here. After you paste the above into the Accountancy project and it ships:
+```text
+Expense add-on (remix)                 MENUfy / Salon / Medicine (source)
+─────────────────────                  ────────────────────────────────
+ExpenseForm w/ line items   ──POST──▶  /functions/v1/addon-inbound-inventory
+  (qty, name, unit price)                │ verifies inbound key (hash)
+                                         │ resolves store_id from key row
+                                         ▼
+                                       upserts menu_categories ("Expenses")
+                                       upserts menu_items (+stock, cost_price)
+                                       returns {created, updated}
+```
 
-- Existing connections already have `granted_permissions` backfilled to the full 7-slug list, so pushes will start flowing the moment the new `/ingest` handlers are deployed.
-- The `addon-snapshot-tick` cron in this project already pushes inventory/staff/customers/expenses/cash snapshots every 5 min.
-- If you want me to confirm the push pipeline is healthy after the Accountancy app deploys, ask me to check `installed_addons.last_pushed_at` / `last_error` for the live store.
+Two keys per connection (add today):
+- **outbound key** (already exists) — issued by add-on, MENUfy uses it to push events.
+- **inbound key** (new) — issued by source (MENUfy), add-on uses it to write back.
+
+---
+
+## Changes in THIS MENUfy project
+
+### 1. DB migration — `installed_addons`
+Add columns:
+- `inbound_key_prefix text`
+- `inbound_key_hash text`
+- `inbound_permissions text[] default '{}'` (e.g. `['inventory.write']`)
+- `inbound_last_used_at timestamptz`
+
+(Mirror on `store_addon_connections` if SuperAdmin needs to display it.)
+
+### 2. Edge function `addon-install` (existing)
+After saving the outbound row, generate an inbound key:
+- format `menufy_in_<store8>_<rand32>`
+- store SHA-256 in `inbound_key_hash`, first 12 chars in `inbound_key_prefix`
+- return raw key **once** in the install response
+
+UI (`AddonApiDocs` / install dialog) must surface and copy this key with a clear "save it now, shown once" warning.
+
+### 3. New edge function `addon-inbound-inventory`
+- Public, `verify_jwt = false`, full CORS.
+- Headers: `Authorization: Bearer <inbound_key>`, `X-Source-Store: <uuid>`.
+- Body (Zod-validated):
+  ```json
+  {
+    "expense_id": "uuid",
+    "expense_date": "2026-05-06",
+    "vendor_name": "Acme Foods",
+    "items": [
+      { "name": "Tomato", "quantity": 5, "unit_price": 30, "category": "Raw Materials", "unit": "kg" }
+    ]
+  }
+  ```
+- Steps:
+  1. SHA-256 the bearer, look up `installed_addons` by `(store_id, inbound_key_hash)`, status `active`, perm `inventory.write`.
+  2. Resolve / create category `"Expenses"` (or use `category` from payload) in `menu_categories`.
+  3. For each item: upsert into `menu_items` by `(store_id, lower(name))` — increment `stock` by `quantity`, set `cost_price = unit_price`, set `price = unit_price` if currently 0, set `is_available = true`.
+  4. Touch `inbound_last_used_at`.
+  5. Return `{ created: n, updated: m }`.
+
+### 4. Inventory UI badge (small)
+In `InventoryManagement.tsx`, show a "📥 from Expenses" badge on rows whose `description` (or new `source` column) starts with `expense:` so cafe owners know it came from the add-on. Optional but useful.
+
+### 5. Docs
+Append a **"Reverse channel"** section to `docs/addon-integration-contract.md` describing inbound key + `addon-inbound-inventory` body. Add-on devs read this doc.
+
+---
+
+## Prompt to paste into the EXPENSE ADD-ON remix
+
+Copy this verbatim into the Expense Tracker project:
+
+> **Goal:** When I add an expense for a connected source store (MENUfy, Salon, Medicine, …) and the expense has line items (item name, quantity, unit price), automatically push those items into that store's **Inventory** in the source software, using the source's reverse-channel API.
+>
+> **Where the connection lives**
+> When a source store installed this add-on, we already saved a row in our `installed_clients` (or equivalent) table with: `source_software_slug`, `source_store_id`, `source_base_url`, our outbound `api_key_*`. The source ALSO returned an **inbound key** (`menufy_in_xxx` / `salon_in_xxx` / etc.) at install time. We must store that under a new column `source_inbound_key_encrypted` and never log it.
+>
+> **Schema changes**
+> 1. Add `source_inbound_key_encrypted text` and `source_inbound_permissions text[]` to the installed-clients table.
+> 2. Extend the expense schema with a child table `expense_items`: `expense_id`, `name`, `quantity numeric`, `unit_price numeric`, `unit text`, `category text`. RLS public.
+>
+> **UI**
+> 3. In the "Add Expense" dialog, add an "Items" section with a repeater (name, qty, unit, unit price, category). Show a per-row subtotal and an auto-computed expense total = sum(qty × unit_price). Validate qty > 0 and unit_price ≥ 0.
+> 4. Capture the inbound key during the install/connect flow and persist it (encrypted) on the installed-client row.
+>
+> **Push to source on save**
+> 5. After inserting the expense + items, call:
+> ```
+> POST {source_base_url}/functions/v1/addon-inbound-inventory
+> Authorization: Bearer <decrypted inbound key>
+> X-Source-Store: <source_store_id>
+> Content-Type: application/json
+>
+> {
+>   "expense_id": "...",
+>   "expense_date": "YYYY-MM-DD",
+>   "vendor_name": "...",
+>   "items": [
+>     { "name": "Tomato", "quantity": 5, "unit_price": 30, "unit": "kg", "category": "Raw Materials" }
+>   ]
+> }
+> ```
+> Use an edge function `push-inventory-to-source` so the key never touches the browser. Retry once on 5xx, mark connection `errored` with the response body on 4xx (except 401, which means the inbound key was revoked — set `status='reauth_required'`).
+>
+> **Per-source toggle**
+> 6. Add a switch on each connected source in the add-on's settings: "Mirror expense items to Inventory". Default ON for sources whose `inbound_permissions` includes `inventory.write`, hidden otherwise.
+>
+> **Idempotency**
+> 7. Send `expense_id` so the source can dedupe. If user edits/deletes an expense, send a follow-up call with `{ "tombstone": true, "expense_id": ... }` so the source can revert the stock delta.
+>
+> **No new global secrets needed** — the inbound key is per-connection and lives on the installed-client row.
+
+---
+
+## Order of work
+
+1. Migration + `addon-install` updates here (so the inbound key exists).
+2. Deploy `addon-inbound-inventory`.
+3. Update `docs/addon-integration-contract.md`.
+4. (Optional) inventory-source badge.
+5. In the add-on remix, run the prompt above.
+6. End-to-end test: install add-on on a test MENUfy store → add an expense with 2 items → confirm both appear in MENUfy Inventory with correct stock and cost.

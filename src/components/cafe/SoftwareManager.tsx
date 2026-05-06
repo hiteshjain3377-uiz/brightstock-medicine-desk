@@ -852,6 +852,51 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           })()}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!inboundKeyDialog} onOpenChange={(o) => !o && setInboundKeyDialog(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Save your write-back key</DialogTitle>
+            <DialogDescription>
+              {inboundKeyDialog?.addon} can write data back into this store
+              (e.g. expense items → Inventory). Paste this key into the add-on's
+              "Source connection" form. <strong>It will only be shown once.</strong>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            <div>
+              <div className="text-xs text-muted-foreground mb-1">Inbound API key</div>
+              <div className="flex gap-2">
+                <code className="flex-1 break-all rounded border bg-muted px-2 py-1 text-xs">
+                  {inboundKeyDialog?.key}
+                </code>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    navigator.clipboard.writeText(inboundKeyDialog?.key || "");
+                    toast({ title: "Copied" });
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground mb-1">Endpoint</div>
+              <code className="block break-all rounded border bg-muted px-2 py-1 text-xs">
+                {inboundKeyDialog?.endpoint}
+              </code>
+            </div>
+            <div className="text-xs text-muted-foreground">
+              Permissions granted: {(inboundKeyDialog?.permissions || []).join(", ") || "—"}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setInboundKeyDialog(null)}>I've saved it</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

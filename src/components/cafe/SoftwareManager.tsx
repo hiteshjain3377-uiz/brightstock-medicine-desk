@@ -79,6 +79,12 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   } | null>(null);
   const [replaceMode, setReplaceMode] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [inboundKeyDialog, setInboundKeyDialog] = useState<{
+    addon: string;
+    key: string;
+    endpoint: string;
+    permissions: string[];
+  } | null>(null);
 
   useEffect(() => {
     fetchData();

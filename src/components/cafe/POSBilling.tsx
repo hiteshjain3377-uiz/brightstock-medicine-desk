@@ -65,12 +65,14 @@ interface CafeTable {
 
 interface CartItem {
   id: string;
-  menuItem: MenuItem;
+  menuItem: MenuItem | null;
   variant?: ItemVariant;
   quantity: number;
   modifiers: { name: string; price: number }[];
   specialInstructions?: string;
   totalPrice: number;
+  customName?: string;
+  isMembership?: boolean;
 }
 
 interface DiscountMilestone {

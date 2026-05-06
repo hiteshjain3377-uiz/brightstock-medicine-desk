@@ -421,6 +421,48 @@ export type Database = {
           },
         ]
       }
+      customer_memberships: {
+        Row: {
+          amount_paid: number
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          end_date: string | null
+          id: string
+          payment_status: string
+          start_date: string
+          store_id: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          amount_paid?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          end_date?: string | null
+          id?: string
+          payment_status?: string
+          start_date?: string
+          store_id: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          amount_paid?: number
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          end_date?: string | null
+          id?: string
+          payment_status?: string
+          start_date?: string
+          store_id?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       customer_stamps: {
         Row: {
           created_at: string
@@ -1018,6 +1060,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      membership_plans: {
+        Row: {
+          birthday_reward: string | null
+          created_at: string
+          duration_months: number
+          id: string
+          is_enabled: boolean
+          members_only_offer: string | null
+          price: number
+          special_discount_percentage: number
+          store_id: string
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          birthday_reward?: string | null
+          created_at?: string
+          duration_months?: number
+          id?: string
+          is_enabled?: boolean
+          members_only_offer?: string | null
+          price?: number
+          special_discount_percentage?: number
+          store_id: string
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          birthday_reward?: string | null
+          created_at?: string
+          duration_months?: number
+          id?: string
+          is_enabled?: boolean
+          members_only_offer?: string | null
+          price?: number
+          special_discount_percentage?: number
+          store_id?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       menu_categories: {
         Row: {

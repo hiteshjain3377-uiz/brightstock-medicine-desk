@@ -714,7 +714,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
     setMembershipProcessing(true);
-    const start = new Date();
+    // Determine start: if extending an active membership of the same tier, start from existing end_date
+    const now = new Date();
+    let start = now;
+    if (membershipMode === "extend" && existingMembership?.end_date) {
+      const existingEnd = new Date(existingMembership.end_date);
+      if (existingEnd > now) start = existingEnd;
+    }
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
     const { error } = await (supabase as any)

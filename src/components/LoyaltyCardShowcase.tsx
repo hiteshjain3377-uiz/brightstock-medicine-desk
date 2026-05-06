@@ -110,8 +110,8 @@ const LoyaltyCardShowcase = () => {
               </div>
 
               {/* Stamps */}
-              <div className="flex-1 flex items-center justify-center py-2 sm:py-4">
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-5 w-full max-w-md">
+              <div className="flex-1 flex items-center justify-center py-1.5 sm:py-4">
+                <div className="grid grid-cols-5 gap-2 sm:gap-5 w-full max-w-[260px] sm:max-w-md mx-auto">
                   {stamps.map((isStamped, i) => {
                     const isReward = i === STAMP_COUNT - 1;
                     return (

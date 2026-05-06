@@ -382,19 +382,32 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
-  const addMembershipToCart = (tier: "bronze" | "silver" | "gold", price: number) => {
+  const addMembershipToCart = (
+    tier: "bronze" | "silver" | "gold",
+    price: number,
+    membershipId?: string,
+  ) => {
     const tierLbl = tier.charAt(0).toUpperCase() + tier.slice(1);
-    // Replace any existing membership line so price stays in sync with selected tier
-    const filtered = cart.filter(c => !c.isMembership);
-    setCart([...filtered, {
-      id: `membership-${tier}-${Date.now()}`,
-      menuItem: null,
-      quantity: 1,
-      modifiers: [],
-      totalPrice: price,
-      customName: `${tierLbl} Membership`,
-      isMembership: true,
-    }]);
+    // Upsert: replace any existing membership line so repeated Activate clicks
+    // never stack multiple membership charges and the line stays in sync with
+    // the most recently selected tier / price / record.
+    setCart((prev) => {
+      const filtered = prev.filter((c) => !c.isMembership);
+      return [
+        ...filtered,
+        {
+          id: `membership-${tier}`,
+          menuItem: null,
+          quantity: 1,
+          modifiers: [],
+          totalPrice: price,
+          customName: `${tierLbl} Membership`,
+          isMembership: true,
+          membershipTier: tier,
+          membershipId,
+        },
+      ];
+    });
   };
 
   const updateQuantity = (cartId: string, delta: number) => {

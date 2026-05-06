@@ -1,9 +1,9 @@
 import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { Gift, Play } from "lucide-react";
+import { Gift, Check, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-logo.png";
-import bisionnLogo from "@/assets/bisionn-logo.png";
+import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 
 const STAMP_COUNT = 10;
 const STAMPED_INDEXES = [0, 1, 2];
@@ -79,118 +79,80 @@ const LoyaltyCardShowcase = () => {
           </DialogContent>
         </Dialog>
 
-        <div className="flex justify-center">
-          <div
+        <div className="flex justify-center" style={{ perspective: "1000px" }}>
+          <motion.div
             ref={cardRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="relative w-full max-w-2xl group"
-            style={{ perspective: "1500px" }}
+            style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+            className="group relative w-full max-w-2xl aspect-[1.6/1] rounded-3xl px-6 sm:px-10 py-6 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#001635]"
           >
-            <motion.div
-              style={{
-                rotateX,
-                rotateY,
-                transformStyle: "preserve-3d",
-              }}
-              className="relative aspect-[5/3] w-full bg-destructive/5 rounded-xl shadow-[0_1px_3px_hsl(var(--foreground)/0.05),0_20px_40px_hsl(var(--foreground)/0.08)] overflow-hidden border border-destructive/10 p-6 sm:p-12 flex flex-col"
-            >
+            {/* Background gradient */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#001635] via-[#002a5b] to-[#001635] z-0" />
+            <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
+
+            {/* Content */}
+            <div className="relative z-30 h-full flex flex-col justify-between text-white" style={{ transform: "translateZ(50px)" }}>
               {/* Header */}
-              <div className="flex justify-between items-start mb-6 sm:mb-10">
-                <div className="space-y-2">
+              <div className="flex justify-between items-start">
+                <div className="space-y-1">
                   <img
                     src={menufyLogo}
-                    alt="MENUfy logo"
-                    className="h-8 sm:h-12 w-auto object-contain"
+                    alt="MENUfy"
+                    className="h-8 sm:h-10 w-auto object-contain brightness-0 invert opacity-90"
                   />
-                  <div className="h-[3px] w-6 bg-destructive" />
+                  <p className="text-base sm:text-lg font-bold tracking-tight text-white/90">Loyalty Card</p>
                 </div>
-                <div className="text-right pt-2">
-                  <span className="font-[900] text-[10px] sm:text-[14px] uppercase tracking-[0.3em] text-foreground">
-                    Loyalty Card
-                  </span>
+                <div className="flex flex-col items-end">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Validated</p>
+                  <p className="text-xs font-mono font-bold tracking-widest text-white/60">#0924-88</p>
                 </div>
               </div>
 
-              {/* Stamps Grid */}
-              <div className="flex-1 flex items-center justify-center">
-                <div className="grid grid-cols-5 gap-4 sm:gap-8">
-                  {stamps.map((isStamped, i) => (
-                    <div key={i} className="relative">
+              {/* Stamps */}
+              <div className="flex-1 flex items-center justify-center py-4">
+                <div className="grid grid-cols-5 gap-3 sm:gap-5 w-full max-w-md">
+                  {stamps.map((isStamped, i) => {
+                    const isReward = i === STAMP_COUNT - 1;
+                    return (
                       <div
-                        className={`w-8 h-8 sm:w-16 sm:h-16 rounded-full border-[1.5px] transition-all duration-300 flex items-center justify-center
-                          ${
-                            isStamped
-                              ? "bg-destructive border-destructive"
-                              : i === STAMP_COUNT - 1
-                              ? "bg-destructive/5 border-destructive/30"
-                              : "bg-transparent border-foreground/10"
-                          }`}
+                        key={i}
+                        className={`aspect-square rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+                          isStamped
+                            ? "bg-white/20 border-white/40 shadow-inner"
+                            : "bg-white/5 border-white/20"
+                        }`}
                       >
-                        {!isStamped && i === STAMP_COUNT - 1 && (
-                          <Gift
-                            className="text-destructive/60 w-1/2 h-1/2"
-                            strokeWidth={2}
-                          />
-                        )}
-                        {isStamped && (
-                          <motion.div
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            className="w-full h-full flex items-center justify-center text-destructive-foreground"
-                          >
-                            {i === STAMP_COUNT - 1 ? (
-                              <Gift className="w-1/2 h-1/2" strokeWidth={2.5} />
-                            ) : (
-                              <div className="w-[15%] h-[15%] bg-destructive-foreground rounded-full opacity-40" />
-                            )}
-                          </motion.div>
+                        {isStamped ? (
+                          <Check className="w-1/2 h-1/2 text-white" strokeWidth={2.5} />
+                        ) : isReward ? (
+                          <Gift className="w-1/2 h-1/2 text-white/60 group-hover:text-amber-400 group-hover:scale-110 transition-all" strokeWidth={2} />
+                        ) : (
+                          <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
                         )}
                       </div>
-
-                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[6px] sm:text-[8px] font-bold text-foreground/20 uppercase tracking-widest">
-                        {String(i + 1).padStart(2, "0")}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="mt-8 sm:mt-auto flex justify-between items-end pt-4 border-t border-foreground/[0.03]">
-                <div className="flex items-center">
-                  <img
-                    src={bisionnLogo}
-                    alt="BISIONN"
-                    className="h-4 sm:h-6 object-contain"
-                  />
+              <div className="flex justify-between items-end">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-white/40">Card Holder</p>
+                  <p className="text-sm font-bold tracking-wide uppercase text-white/80">Valued Guest</p>
                 </div>
-
-                <div className="flex items-baseline gap-4">
-                  <div className="flex flex-col items-end">
-                    <span className="text-[6px] sm:text-[8px] font-bold text-foreground/30 uppercase tracking-[0.2em] mb-1">
-                      Pass No.
-                    </span>
-                    <span className="text-[8px] sm:text-[10px] font-black text-foreground/40 tabular-nums">
-                      #0924-88
-                    </span>
-                  </div>
-                  <div className="h-6 w-[1px] bg-foreground/10" />
-                  <div className="flex flex-col items-end">
-                    <span className="text-[6px] sm:text-[8px] font-bold text-destructive uppercase tracking-[0.2em] mb-1">
-                      Offer
-                    </span>
-                    <span className="text-[8px] sm:text-[10px] font-black text-foreground/60 uppercase leading-none">
-                      9 + 1 Free
-                    </span>
-                  </div>
+                <div className="flex gap-3 items-center">
+                  <img src={bisionnLogoLight} alt="BISIONN" className="h-5 w-auto object-contain opacity-50" />
+                  <div className="h-5 w-[1px] bg-white/10" />
+                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-[0.15em]">9 + 1 FREE</div>
                 </div>
               </div>
+            </div>
 
-              {/* Glow */}
-              <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-destructive/[0.02] rounded-full blur-3xl pointer-events-none" />
-            </motion.div>
-          </div>
+            {/* Decorative glow */}
+            <div className="absolute -right-4 -bottom-4 w-32 h-32 bg-white/5 rounded-full blur-2xl z-20 pointer-events-none" />
+          </motion.div>
         </div>
       </div>
     </section>

@@ -1109,6 +1109,30 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_settings: {
+        Row: {
+          created_at: string
+          id: string
+          is_enabled: boolean
+          store_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_enabled?: boolean
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       menu_categories: {
         Row: {
           created_at: string

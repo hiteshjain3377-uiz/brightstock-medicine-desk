@@ -36,6 +36,7 @@ import { SubscriptionGate } from "@/components/subscription/SubscriptionGate";
 import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 import { AccountancyTest } from "@/components/cafe/AccountancyTest";
+import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";

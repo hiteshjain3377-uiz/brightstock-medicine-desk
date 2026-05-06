@@ -73,6 +73,8 @@ interface CartItem {
   totalPrice: number;
   customName?: string;
   isMembership?: boolean;
+  membershipTier?: string;
+  membershipId?: string;
 }
 
 interface DiscountMilestone {

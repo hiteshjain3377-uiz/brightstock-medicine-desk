@@ -631,6 +631,73 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
 
+  const openMembershipDialog = () => {
+    setMembershipCustomerName(customerName || "");
+    setMembershipCustomerPhone(customerPhone || "");
+    const firstEnabled = membershipPlans[0]?.tier || "bronze";
+    setMembershipTier(firstEnabled);
+    setShowMembershipDialog(true);
+  };
+
+  const handleSellMembership = async (shareWhatsApp: boolean) => {
+    const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");
+    if (!membershipCustomerName.trim()) {
+      toast({ title: "Customer name is required", variant: "destructive" });
+      return;
+    }
+    if (phoneDigits.length !== 10) {
+      toast({ title: "Valid 10-digit phone number is required", variant: "destructive" });
+      return;
+    }
+    const plan = membershipPlans.find((p) => p.tier === membershipTier);
+    if (!plan) {
+      toast({ title: "Selected plan is not available", variant: "destructive" });
+      return;
+    }
+    setMembershipProcessing(true);
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + (plan.duration_months || 12));
+    const { error } = await (supabase as any)
+      .from("customer_memberships")
+      .upsert(
+        {
+          store_id: storeId,
+          customer_phone: phoneDigits,
+          customer_name: membershipCustomerName.trim(),
+          tier: membershipTier,
+          start_date: start.toISOString(),
+          end_date: end.toISOString(),
+          amount_paid: plan.price,
+          payment_status: "completed",
+        },
+        { onConflict: "store_id,customer_phone" }
+      );
+    setMembershipProcessing(false);
+    if (error) {
+      toast({ title: "Failed to assign membership", description: error.message, variant: "destructive" });
+      return;
+    }
+    const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    toast({ title: "Membership activated", description: `${membershipTier.toUpperCase()} for ${membershipCustomerName}` });
+
+    if (shareWhatsApp) {
+      const fullPhone = `91${phoneDigits}`;
+      const tierLbl = membershipTier.charAt(0).toUpperCase() + membershipTier.slice(1);
+      const storeName = storeSettings?.name || "our store";
+      const msg = `Hi ${membershipCustomerName} 👋 Your *${tierLbl}* membership at *${storeName}* is now active!\n\nView your e-membership card: ${cardUrl}`;
+      window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`;
+    } else {
+      try {
+        await navigator.clipboard.writeText(cardUrl);
+        toast({ title: "Link copied", description: "Membership card link copied to clipboard" });
+      } catch {
+        window.open(cardUrl, "_blank");
+      }
+    }
+    setShowMembershipDialog(false);
+  };
+
   return (
     <div className="flex flex-col lg:flex-row gap-4 max-w-full overflow-hidden h-[calc(100dvh-8rem)]">
       {/* Counter selector removed as requested */}

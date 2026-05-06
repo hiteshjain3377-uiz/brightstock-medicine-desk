@@ -842,6 +842,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
     toast({ title: "Membership activated", description: `${membershipTier.toUpperCase()} for ${membershipCustomerName}` });
 
+    // Add the membership price to the current bill so it's collected at checkout.
+    addMembershipToCart(membershipTier, plan.price);
+    // Also push the customer name/phone into the POS so the bill is tied to them.
+    if (!customerName) setCustomerName(membershipCustomerName.trim());
+    if (!customerPhone) setCustomerPhone(phoneDigits);
+
     if (shareWhatsApp) {
       const fullPhone = `91${phoneDigits}`;
       const tierLbl = membershipTier.charAt(0).toUpperCase() + membershipTier.slice(1);

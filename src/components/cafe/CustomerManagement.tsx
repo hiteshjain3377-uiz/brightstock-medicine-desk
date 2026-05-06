@@ -566,6 +566,42 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={!!assignTarget} onOpenChange={(open) => !open && setAssignTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign Membership</DialogTitle>
+          </DialogHeader>
+          {assignTarget && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Assigning membership to <span className="font-medium text-foreground">{assignTarget.name}</span> (+91 {assignTarget.phone})
+              </p>
+              <div>
+                <label className="text-sm font-medium mb-1 block">Choose Tier</label>
+                <Select value={assignTier} onValueChange={(v) => setAssignTier(v as Tier)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availablePlans.map((p) => (
+                      <SelectItem key={p.tier} value={p.tier} className="capitalize">
+                        {p.tier} — {cs}{p.price} / {p.duration_months}mo
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAssignTarget(null)}>Cancel</Button>
+            <Button onClick={confirmAssignMembership} disabled={assigning}>
+              {assigning ? "Assigning..." : "Confirm & Assign"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

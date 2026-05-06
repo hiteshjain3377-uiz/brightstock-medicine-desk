@@ -21,8 +21,13 @@ const EVENT_PERMISSION: Record<string, string> = {
   "order.completed": "orders",
   "order.created": "orders",
   "expense.created": "expenses",
+  "expenses.snapshot": "expenses",
   "cash_register.closed": "cash_register",
+  "cash_register.snapshot": "cash_register",
   "customer.created": "customers",
+  "customers.snapshot": "customers",
+  "inventory.snapshot": "inventory",
+  "staff.snapshot": "staff",
 };
 
 Deno.serve(async (req) => {

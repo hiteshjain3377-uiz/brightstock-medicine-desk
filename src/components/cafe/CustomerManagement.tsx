@@ -387,6 +387,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-center">Stamps</TableHead>
                   <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-center">Membership</TableHead>
                   <TableHead className="text-center">Last Reminded</TableHead>
                   <TableHead className="text-center">Reminder</TableHead>
                 </TableRow>

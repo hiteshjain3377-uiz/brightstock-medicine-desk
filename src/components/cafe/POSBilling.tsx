@@ -1148,7 +1148,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             </div>
 
             {/* Membership status / quick-sell */}
-            {customerPhone.replace(/[^0-9]/g, "").length === 10 && membershipPlans.length > 0 && (
+            {customerPhone.replace(/[^0-9]/g, "").length === 10 && (
               <div className="rounded-lg border border-border p-3 space-y-2">
                 {checkoutMembership === "loading" ? (
                   <div className="text-xs text-muted-foreground">Checking membership…</div>
@@ -1204,6 +1204,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       </div>
                     ) : (
                       <div className="text-[11px] text-muted-foreground">Membership selling disabled for this counter</div>
+                    )}
+                    {membershipPlans.length === 0 && (
+                      <div className="text-[11px] text-muted-foreground">No membership plans configured. Set them up in Promotions → Membership Plans.</div>
                     )}
                   </>
                 )}

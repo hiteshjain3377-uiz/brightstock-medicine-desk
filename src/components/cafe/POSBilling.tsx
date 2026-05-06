@@ -29,6 +29,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { encodeCustomerId } from "@/lib/customer-id";
 
 interface Category {
   id: string;

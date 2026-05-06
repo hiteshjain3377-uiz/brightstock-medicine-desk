@@ -833,7 +833,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
-    const { error } = await (supabase as any)
+    const { data: upserted, error } = await (supabase as any)
       .from("customer_memberships")
       .upsert(
         {
@@ -848,7 +848,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           birth_date: membershipBirthDate || null,
         },
         { onConflict: "store_id,customer_phone" }
-      );
+      )
+      .select("id")
+      .single();
     setMembershipProcessing(false);
     if (error) {
       toast({ title: "Failed to assign membership", description: error.message, variant: "destructive" });
@@ -857,8 +859,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
     toast({ title: "Membership activated", description: `${membershipTier.toUpperCase()} for ${membershipCustomerName}` });
 
-    // Add the membership price to the current bill so it's collected at checkout.
-    addMembershipToCart(membershipTier, plan.price);
+    // Add (or update) the membership line on the bill so it's collected at checkout.
+    addMembershipToCart(membershipTier, plan.price, upserted?.id);
     // Also push the customer name/phone into the POS so the bill is tied to them.
     if (!customerName) setCustomerName(membershipCustomerName.trim());
     if (!customerPhone) setCustomerPhone(phoneDigits);

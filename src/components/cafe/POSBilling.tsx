@@ -612,11 +612,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Create order items
     const orderItems = cart.map(item => ({
       order_id: order.id,
-      menu_item_id: item.menuItem.id,
+      menu_item_id: item.menuItem?.id || null,
       variant_id: item.variant?.id || null,
-      item_name: item.variant ? `${item.menuItem.name} (${item.variant.name})` : item.menuItem.name,
+      item_name: item.isMembership
+        ? (item.customName || "Membership")
+        : item.variant
+          ? `${item.menuItem!.name} (${item.variant.name})`
+          : item.menuItem!.name,
       quantity: item.quantity,
-      unit_price: item.variant ? item.variant.price : item.menuItem.price,
+      unit_price: item.isMembership
+        ? item.totalPrice
+        : item.variant ? item.variant.price : item.menuItem!.price,
       total_price: item.totalPrice,
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,

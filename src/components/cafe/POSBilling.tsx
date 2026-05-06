@@ -1205,6 +1205,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     ) : (
                       <div className="text-[11px] text-muted-foreground">Membership selling disabled for this counter</div>
                     )}
+                    {membershipPlans.length === 0 && (
+                      <div className="text-[11px] text-muted-foreground">No membership plans configured. Set them up in Promotions → Membership Plans.</div>
+                    )}
                   </>
                 )}
               </div>

@@ -1468,7 +1468,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   {plan.special_discount_percentage ? (
                     <div>• {plan.special_discount_percentage}% special discount</div>
                   ) : null}
-                  {plan.birthday_reward ? <div>• Birthday: {plan.birthday_reward}</div> : null}
+                  {plan.birthday_discount_percentage ? (
+                    <div>• {plan.birthday_discount_percentage}% birthday discount</div>
+                  ) : null}
                   <div className="pt-1 font-medium">Price: {cs}{plan.price} · Valid {plan.duration_months} months</div>
                 </div>
               );

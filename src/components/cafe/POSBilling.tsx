@@ -1083,6 +1083,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
+              {getMembershipDiscountAmount() > 0 && (() => {
+                const info = getMembershipDiscountInfo();
+                return (
+                  <div className="flex justify-between text-green-600">
+                    <span>{info.isBirthday ? "🎂 Birthday Discount" : "Member Discount"} ({info.percent}%)</span>
+                    <span>-{cs}{getMembershipDiscountAmount().toFixed(2)}</span>
+                  </div>
+                );
+              })()}
               {getPromoDiscountAmount() > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Promo Discount ({appliedPromo?.discount_value}%)</span>

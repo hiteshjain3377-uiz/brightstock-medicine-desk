@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -45,6 +45,7 @@ interface Customer {
   reminder_count?: number;
   membership_tier?: Tier | null;
   membership_end?: string | null;
+  birth_date?: string | null;
 }
 
 const formatRelative = (iso: string) => {
@@ -73,7 +74,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [storeName, setStoreName] = useState<string>("");
   const [stampsRequired, setStampsRequired] = useState<number>(10);
   const [rewardLabel, setRewardLabel] = useState<string>("");
-  const [availablePlans, setAvailablePlans] = useState<{ tier: Tier; price: number; duration_months: number }[]>([]);
+  const [availablePlans, setAvailablePlans] = useState<{ tier: Tier; price: number; duration_months: number; birthday_discount_percentage?: number; special_discount_percentage?: number }[]>([]);
   const [assignTarget, setAssignTarget] = useState<Customer | null>(null);
   const [assignTier, setAssignTier] = useState<Tier>("bronze");
   const [assigning, setAssigning] = useState(false);
@@ -132,11 +133,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .order("sent_at", { ascending: false }),
         (supabase as any)
           .from("customer_memberships")
-          .select("customer_phone, tier, end_date")
+          .select("customer_phone, tier, end_date, birth_date")
           .eq("store_id", storeId),
         (supabase as any)
           .from("membership_plans")
-          .select("tier, price, duration_months, is_enabled")
+          .select("tier, price, duration_months, is_enabled, birthday_discount_percentage, special_discount_percentage")
           .eq("store_id", storeId)
           .eq("is_enabled", true),
       ]);
@@ -146,9 +147,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       setAvailablePlans((plansRes?.data || []) as any);
 
-      const membershipMap = new Map<string, { tier: Tier; end: string | null }>();
+      const membershipMap = new Map<string, { tier: Tier; end: string | null; birth_date: string | null }>();
       ((membershipsRes as any)?.data || []).forEach((m: any) => {
-        if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date });
+        if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date, birth_date: m.birth_date });
       });
 
       const stampsMap = new Map<string, number>();
@@ -204,6 +205,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         if (m && (!m.end || new Date(m.end).getTime() > now)) {
           c.membership_tier = m.tier;
           c.membership_end = m.end;
+          c.birth_date = m.birth_date;
         }
       });
 
@@ -291,6 +293,45 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
     window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
     toast({ title: "Opening WhatsApp", description: `Reminder ready for ${c.name}` });
+  };
+
+  const isBirthdayToday = (birth: string | null | undefined) => {
+    if (!birth) return false;
+    // Parse YYYY-MM-DD safely (timezone-safe)
+    const m = birth.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return false;
+    const today = new Date();
+    return Number(m[2]) === today.getMonth() + 1 && Number(m[3]) === today.getDate();
+  };
+
+  const sendBirthdayWish = (c: Customer) => {
+    const phone = c.phone.replace(/[^0-9]/g, "");
+    if (!phone) {
+      toast({ title: "No phone number", variant: "destructive" });
+      return;
+    }
+    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
+    const plan = availablePlans.find((p) => p.tier === c.membership_tier);
+    const discount = Number(plan?.birthday_discount_percentage || 0);
+    const tierLbl = (c.membership_tier || "").toUpperCase();
+    const brand = storeName || "our store";
+    const cardUrl = c.membership_tier
+      ? `${window.location.origin}/membership-card/${encodeCustomerId(storeId, c.phone)}`
+      : "";
+
+    const discountLine = discount > 0
+      ? `🎁 As our valued ${tierLbl} member, enjoy a special *${discount}% Birthday Discount* on your next visit!\n\n`
+      : `🎁 Visit us today and enjoy something special on the house!\n\n`;
+
+    const message =
+      `🎂 *Happy Birthday, ${c.name}!* 🎉\n\n` +
+      `Wishing you a day full of joy, laughter, and delicious moments from all of us at *${brand}* 💛\n\n` +
+      discountLine +
+      (cardUrl ? `🎫 Show your membership card to claim:\n${cardUrl}\n\n` : "") +
+      `🥳 Come celebrate with us — your treat is waiting!`;
+
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+    toast({ title: "Birthday wish ready", description: `Opening WhatsApp for ${c.name}` });
   };
 
   const confirmAssignMembership = async () => {
@@ -426,6 +467,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead className="text-center">Status</TableHead>
                   <TableHead className="text-center">Membership</TableHead>
+                  <TableHead className="text-center">Birthday</TableHead>
                   <TableHead className="text-center">Last Reminded</TableHead>
                   <TableHead className="text-center">Reminder</TableHead>
                 </TableRow>
@@ -563,6 +605,40 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             <Plus className="w-3 h-3" />
                             <span className="hidden sm:inline">No Membership</span>
                           </Button>
+                        );
+                      })()}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {(() => {
+                        const birth = customer.birth_date;
+                        const isToday = isBirthdayToday(birth);
+                        const plan = availablePlans.find((p) => p.tier === customer.membership_tier);
+                        const discount = Number(plan?.birthday_discount_percentage || 0);
+                        if (!birth) {
+                          return <span className="text-xs text-muted-foreground">—</span>;
+                        }
+                        const m = birth.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                        const dateLabel = m ? `${m[3]}/${m[2]}` : birth;
+                        return (
+                          <div className="inline-flex flex-col items-center gap-1">
+                            <div className={`inline-flex items-center gap-1 text-xs ${isToday ? "text-primary font-semibold" : "text-foreground"}`}>
+                              <Cake className={`w-3 h-3 ${isToday ? "text-primary" : "text-muted-foreground"}`} />
+                              {dateLabel}
+                              {isToday && <Badge className="bg-primary/10 text-primary border-0 text-[10px] px-1 py-0">Today</Badge>}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant={isToday ? "default" : "outline"}
+                              className="h-7 gap-1"
+                              onClick={() => sendBirthdayWish(customer)}
+                              title={isToday ? "Send birthday wish & invite to claim discount" : "Send birthday wish"}
+                            >
+                              <Gift className="w-3 h-3" />
+                              <span className="hidden sm:inline text-[11px]">
+                                {discount > 0 && customer.membership_tier ? `Wish (${discount}% off)` : "Wish"}
+                              </span>
+                            </Button>
+                          </div>
                         );
                       })()}
                     </TableCell>

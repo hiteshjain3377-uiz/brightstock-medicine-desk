@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCurrency } from "@/hooks/useCurrency";
+import { MembershipPlansSection } from "./MembershipPlansSection";
 
 interface DiscountMilestone {
   id: string;

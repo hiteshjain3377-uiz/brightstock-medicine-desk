@@ -147,9 +147,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       setAvailablePlans((plansRes?.data || []) as any);
 
-      const membershipMap = new Map<string, { tier: Tier; end: string | null }>();
+      const membershipMap = new Map<string, { tier: Tier; end: string | null; birth_date: string | null }>();
       ((membershipsRes as any)?.data || []).forEach((m: any) => {
-        if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date });
+        if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date, birth_date: m.birth_date });
       });
 
       const stampsMap = new Map<string, number>();

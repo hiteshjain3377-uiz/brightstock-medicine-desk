@@ -21,6 +21,9 @@ interface ReceiptData {
   milestonePercent: number;
   promoDiscount: number;
   promoCode?: string;
+  membershipDiscount?: number;
+  membershipPercent?: number;
+  membershipLabel?: string;
   total: number;
   paymentMethod: string;
   customerName?: string;
@@ -189,6 +192,13 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
             </div>
           )}
           
+          {receipt.membershipDiscount && receipt.membershipDiscount > 0 ? (
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>{receipt.membershipLabel || "Member Discount"} ({receipt.membershipPercent}%):</span>
+              <span>-{currencySymbol}{receipt.membershipDiscount.toFixed(2)}</span>
+            </div>
+          ) : null}
+
           {receipt.promoDiscount > 0 && receipt.promoCode && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Promo ({receipt.promoCode}):</span>

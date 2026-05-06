@@ -431,22 +431,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)
+  // Birthday comparison uses the store's local calendar day so it triggers on the right
+  // day regardless of UTC drift (the birth_date column is stored as a plain DATE).
   const getMembershipDiscountInfo = () => {
-    if (!checkoutMembership || checkoutMembership === "loading") return { percent: 0, isBirthday: false };
+    if (!checkoutMembership || checkoutMembership === "loading") return { percent: 0, isBirthday: false, expired: false };
     const m = checkoutMembership as { tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null };
-    if (m.end_date && new Date(m.end_date) < new Date()) return { percent: 0, isBirthday: false };
+    if (m.end_date && new Date(m.end_date).getTime() < Date.now()) {
+      return { percent: 0, isBirthday: false, expired: true };
+    }
     const plan = membershipPlans.find((p) => p.tier === m.tier);
-    if (!plan) return { percent: 0, isBirthday: false };
+    if (!plan) return { percent: 0, isBirthday: false, expired: false };
     let isBirthday = false;
     if (m.birth_date) {
-      const bd = new Date(m.birth_date);
+      // birth_date is "YYYY-MM-DD" — parse manually to avoid UTC interpretation
+      const [, mm, dd] = m.birth_date.split("-").map((n) => parseInt(n, 10));
       const today = new Date();
-      isBirthday = bd.getMonth() === today.getMonth() && bd.getDate() === today.getDate();
+      isBirthday = !isNaN(mm) && !isNaN(dd) && mm === today.getMonth() + 1 && dd === today.getDate();
     }
     const percent = isBirthday
       ? Number(plan.birthday_discount_percentage || 0)
       : Number(plan.special_discount_percentage || 0);
-    return { percent, isBirthday };
+    return { percent, isBirthday, expired: false };
   };
 
   const getMembershipDiscountAmount = () => {
@@ -531,7 +536,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         return;
       }
     }
-    
+
+    // Re-verify membership validity right before placing the order so an
+    // expired/cancelled membership can never grant a discount on this bill.
+    const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
+    if (phoneDigits.length === 10) {
+      const { data: freshMembership } = await (supabase as any)
+        .from("customer_memberships")
+        .select("tier, end_date, birth_date")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phoneDigits)
+        .maybeSingle();
+      const stillValid = freshMembership && (!freshMembership.end_date || new Date(freshMembership.end_date).getTime() >= Date.now());
+      if (!stillValid && getMembershipDiscountAmount() > 0) {
+        setCheckoutMembership(freshMembership || null);
+        toast({ title: "Membership expired", description: "The member discount was removed before checkout.", variant: "destructive" });
+        return;
+      }
+      setCheckoutMembership(freshMembership || null);
+    }
+
     setIsProcessing(true);
     
     const orderNumber = generateOrderNumber();
@@ -1179,11 +1203,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     <div className="flex items-center gap-2 text-sm">
                       <Award className="w-4 h-4 text-primary" />
                       <span className="font-medium capitalize">{(checkoutMembership as any).tier} Member</span>
-                      {(checkoutMembership as any).end_date && (
-                        <span className="text-xs text-muted-foreground">
-                          · valid till {new Date((checkoutMembership as any).end_date).toLocaleDateString()}
-                        </span>
-                      )}
+                      {(() => {
+                        const endDate = (checkoutMembership as any).end_date;
+                        const expired = endDate && new Date(endDate).getTime() < Date.now();
+                        return endDate ? (
+                          <span className={`text-xs ${expired ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                            · {expired ? "EXPIRED on" : "valid till"} {new Date(endDate).toLocaleDateString()}
+                          </span>
+                        ) : null;
+                      })()}
                     </div>
                     {counterCanSellMembership && (
                       <Button size="sm" variant="ghost" onClick={openMembershipDialog}>Manage</Button>
@@ -1375,6 +1403,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     packingCharge: getPackingCharge(),
                     milestoneDiscount: getMilestoneDiscountAmount(),
                     milestonePercent: getMilestoneDiscount(),
+                    membershipDiscount: getMembershipDiscountAmount(),
+                    membershipPercent: getMembershipDiscountInfo().percent,
+                    membershipLabel: getMembershipDiscountInfo().isBirthday ? "Birthday Discount" : "Member Discount",
                     promoDiscount: getPromoDiscountAmount(),
                     promoCode: appliedPromo?.code,
                     total: getTotal(),

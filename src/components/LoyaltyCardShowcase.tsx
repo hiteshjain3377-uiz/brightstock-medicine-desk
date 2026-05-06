@@ -85,7 +85,7 @@ const LoyaltyCardShowcase = () => {
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            className="group relative w-full max-w-2xl aspect-[1.6/1] rounded-3xl px-6 sm:px-10 py-6 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#001635]"
+            className="group relative w-full max-w-2xl aspect-[1.5/1] sm:aspect-[1.6/1] rounded-3xl px-4 sm:px-10 py-4 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#001635]"
           >
             {/* Background gradient */}
             <div className="absolute inset-0 bg-gradient-to-br from-[#001635] via-[#002a5b] to-[#001635] z-0" />
@@ -95,23 +95,23 @@ const LoyaltyCardShowcase = () => {
             <div className="relative z-30 h-full flex flex-col justify-between text-white" style={{ transform: "translateZ(50px)" }}>
               {/* Header */}
               <div className="flex justify-between items-start">
-                <div className="space-y-1">
+                <div className="space-y-0.5 sm:space-y-1">
                   <img
                     src={menufyLogo}
                     alt="MENUfy"
-                    className="h-8 sm:h-10 w-auto object-contain brightness-0 invert opacity-90"
+                    className="h-6 sm:h-10 w-auto object-contain brightness-0 invert opacity-90"
                   />
-                  <p className="text-base sm:text-lg font-bold tracking-tight text-white/90">Loyalty Card</p>
+                  <p className="text-sm sm:text-lg font-bold tracking-tight text-white/90">Loyalty Card</p>
                 </div>
                 <div className="flex flex-col items-end">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Validated</p>
-                  <p className="text-xs font-mono font-bold tracking-widest text-white/60">#0924-88</p>
+                  <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.25em] text-white/40">Validated</p>
+                  <p className="text-[10px] sm:text-xs font-mono font-bold tracking-widest text-white/60">#0924-88</p>
                 </div>
               </div>
 
               {/* Stamps */}
-              <div className="flex-1 flex items-center justify-center py-4">
-                <div className="grid grid-cols-5 gap-3 sm:gap-5 w-full max-w-md">
+              <div className="flex-1 flex items-center justify-center py-2 sm:py-4">
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-5 w-full max-w-md">
                   {stamps.map((isStamped, i) => {
                     const isReward = i === STAMP_COUNT - 1;
                     return (

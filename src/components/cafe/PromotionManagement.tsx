@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Stamp } from "lucide-react";
+import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Stamp, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

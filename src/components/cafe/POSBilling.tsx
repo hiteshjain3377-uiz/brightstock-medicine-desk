@@ -375,8 +375,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         totalPrice: price,
       }]);
     }
-    
-    
+
+  // Look up membership for the checkout customer
+  useEffect(() => {
+    if (!isCheckoutOpen) return;
+    const phoneDigits = customerPhone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length !== 10) { setCheckoutMembership(null); return; }
+    let active = true;
+    setCheckoutMembership("loading");
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("customer_memberships")
+        .select("tier, end_date")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phoneDigits)
+        .maybeSingle();
+      if (!active) return;
+      setCheckoutMembership(data || null);
+    })();
+    return () => { active = false; };
+  }, [isCheckoutOpen, customerPhone, storeId, showMembershipDialog]);
+
   };
 
   const updateQuantity = (cartId: string, delta: number) => {

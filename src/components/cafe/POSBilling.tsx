@@ -536,7 +536,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         return;
       }
     }
-    
+
+    // Re-verify membership validity right before placing the order so an
+    // expired/cancelled membership can never grant a discount on this bill.
+    const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
+    if (phoneDigits.length === 10) {
+      const { data: freshMembership } = await (supabase as any)
+        .from("customer_memberships")
+        .select("tier, end_date, birth_date")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phoneDigits)
+        .maybeSingle();
+      const stillValid = freshMembership && (!freshMembership.end_date || new Date(freshMembership.end_date).getTime() >= Date.now());
+      if (!stillValid && getMembershipDiscountAmount() > 0) {
+        setCheckoutMembership(freshMembership || null);
+        toast({ title: "Membership expired", description: "The member discount was removed before checkout.", variant: "destructive" });
+        return;
+      }
+      setCheckoutMembership(freshMembership || null);
+    }
+
     setIsProcessing(true);
     
     const orderNumber = generateOrderNumber();

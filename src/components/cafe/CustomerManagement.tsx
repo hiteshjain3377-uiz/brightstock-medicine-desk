@@ -609,6 +609,39 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       })()}
                     </TableCell>
                     <TableCell className="text-center">
+                      {(() => {
+                        const birth = customer.birth_date;
+                        const isToday = isBirthdayToday(birth);
+                        const plan = availablePlans.find((p) => p.tier === customer.membership_tier);
+                        const discount = Number(plan?.birthday_discount_percentage || 0);
+                        if (!birth) {
+                          return <span className="text-xs text-muted-foreground">—</span>;
+                        }
+                        const m = birth.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                        const dateLabel = m ? `${m[3]}/${m[2]}` : birth;
+                        return (
+                          <div className="inline-flex flex-col items-center gap-1">
+                            <div className={`inline-flex items-center gap-1 text-xs ${isToday ? "text-primary font-semibold" : "text-foreground"}`}>
+                              <Cake className={`w-3 h-3 ${isToday ? "text-primary" : "text-muted-foreground"}`} />
+                              {dateLabel}
+                              {isToday && <Badge className="bg-primary/10 text-primary border-0 text-[10px] px-1 py-0">Today</Badge>}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant={isToday ? "default" : "outline"}
+                              className="h-7 gap-1"
+                              onClick={() => sendBirthdayWish(customer)}
+                              title={isToday ? "Send birthday wish & invite to claim discount" : "Send birthday wish"}
+                            >
+                              <Gift className="w-3 h-3" />
+                              <span className="hidden sm:inline text-[11px]">
+                                {discount > 0 && customer.membership_tier ? `Wish (${discount}% off)` : "Wish"}
+                              </span>
+                            </Button>
+                          </div>
+                        );
+                      })()}
+                    </TableCell>
                       {customer.last_reminded_at ? (
                         <div
                           className="inline-flex flex-col items-center gap-0.5"

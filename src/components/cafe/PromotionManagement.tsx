@@ -107,8 +107,18 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       fetchStoreSettings(),
       fetchStampSettings(),
       fetchMenuItemsForReward(),
+      fetchMembershipModule(),
     ]);
     setLoading(false);
+  };
+
+  const fetchMembershipModule = async () => {
+    const { data } = await (supabase as any)
+      .from("membership_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setMembershipModuleEnabled(!!data?.is_enabled);
   };
 
   const fetchStampSettings = async () => {

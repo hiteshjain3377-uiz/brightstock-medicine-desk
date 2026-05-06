@@ -167,6 +167,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [membershipCustomerName, setMembershipCustomerName] = useState("");
   const [membershipCustomerPhone, setMembershipCustomerPhone] = useState("");
   const [membershipProcessing, setMembershipProcessing] = useState(false);
+  const [existingMembership, setExistingMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; customer_name: string | null } | null>(null);
+  const [membershipMode, setMembershipMode] = useState<"new" | "extend" | "overwrite">("new");
 
   useEffect(() => {
     fetchData();

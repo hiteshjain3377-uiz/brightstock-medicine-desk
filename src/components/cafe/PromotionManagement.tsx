@@ -83,6 +83,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [rewardLabel, setRewardLabel] = useState("");
   const [menuItemsForReward, setMenuItemsForReward] = useState<{ id: string; name: string }[]>([]);
   const [savingStamp, setSavingStamp] = useState(false);
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
 
   // New promo code form state
   const [newCode, setNewCode] = useState("");
@@ -106,8 +107,18 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       fetchStoreSettings(),
       fetchStampSettings(),
       fetchMenuItemsForReward(),
+      fetchMembershipModule(),
     ]);
     setLoading(false);
+  };
+
+  const fetchMembershipModule = async () => {
+    const { data } = await (supabase as any)
+      .from("membership_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setMembershipModuleEnabled(!!data?.is_enabled);
   };
 
   const fetchStampSettings = async () => {
@@ -907,7 +918,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       </Card>
 
       {/* Membership Plans (Bronze / Silver / Gold) */}
-      <MembershipPlansSection storeId={storeId} />
+      {membershipModuleEnabled && <MembershipPlansSection storeId={storeId} />}
 
       {/* Loyalty Discounts (Visit-Based) section removed per request */}
 

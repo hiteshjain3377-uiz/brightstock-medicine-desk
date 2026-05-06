@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users, Crown } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -292,10 +292,57 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [stampModuleSaving, setStampModuleSaving] = useState(false);
 
+  // Membership Plans module toggle (stored in membership_settings.is_enabled)
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+  const [membershipModuleSaving, setMembershipModuleSaving] = useState(false);
+
   useEffect(() => {
     fetchSettings();
     fetchStampModule();
+    fetchMembershipModule();
   }, [storeId]);
+
+  const fetchMembershipModule = async () => {
+    const { data } = await (supabase as any)
+      .from("membership_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setMembershipModuleEnabled(!!data?.is_enabled);
+  };
+
+  const handleMembershipModuleToggle = async (checked: boolean) => {
+    setMembershipModuleSaving(true);
+    const previous = membershipModuleEnabled;
+    setMembershipModuleEnabled(checked);
+    try {
+      const { data: existing } = await (supabase as any)
+        .from("membership_settings")
+        .select("id")
+        .eq("store_id", storeId)
+        .maybeSingle();
+
+      if (existing?.id) {
+        const { error } = await (supabase as any)
+          .from("membership_settings")
+          .update({ is_enabled: checked })
+          .eq("id", existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await (supabase as any)
+          .from("membership_settings")
+          .insert({ store_id: storeId, is_enabled: checked });
+        if (error) throw error;
+      }
+      toast({ title: checked ? "Membership Plans enabled" : "Membership Plans disabled" });
+    } catch (err) {
+      console.error(err);
+      setMembershipModuleEnabled(previous);
+      toast({ title: "Failed to update Membership Plans", variant: "destructive" });
+    } finally {
+      setMembershipModuleSaving(false);
+    }
+  };
 
   const fetchStampModule = async () => {
     const { data } = await supabase
@@ -2041,6 +2088,38 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Stamp Card Reward is active. Configure stamps required and reward type in the Promotions page.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Membership Plans */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Crown className="w-5 h-5" />
+              Membership Plans
+            </CardTitle>
+            <CardDescription>Sell paid Bronze / Silver / Gold memberships with special discounts and birthday rewards</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Enable Membership Plans</Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the Membership Plans configuration becomes active. Manage tiers, pricing and discounts from the Promotions page.
+                </p>
+              </div>
+              <Switch
+                checked={membershipModuleEnabled}
+                disabled={membershipModuleSaving}
+                onCheckedChange={handleMembershipModuleToggle}
+              />
+            </div>
+            {membershipModuleEnabled && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Membership Plans is active. Configure tiers and pricing in the Promotions page.</span>
               </div>
             )}
           </CardContent>

@@ -1,0 +1,1 @@
+ALTER TABLE public.store_counters ADD COLUMN IF NOT EXISTS can_sell_membership boolean NOT NULL DEFAULT true;

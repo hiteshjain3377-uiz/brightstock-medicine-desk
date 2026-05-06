@@ -167,12 +167,31 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [membershipCustomerName, setMembershipCustomerName] = useState("");
   const [membershipCustomerPhone, setMembershipCustomerPhone] = useState("");
   const [membershipProcessing, setMembershipProcessing] = useState(false);
+  const [existingMembership, setExistingMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; customer_name: string | null } | null>(null);
+  const [membershipMode, setMembershipMode] = useState<"new" | "extend" | "overwrite">("new");
 
   useEffect(() => {
     fetchData();
     fetchPastCustomers();
     fetchCounters();
   }, [storeId]);
+
+  const [counterCanSellMembership, setCounterCanSellMembership] = useState(true);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (!selectedCounter) { setCounterCanSellMembership(true); return; }
+      const { data } = await (supabase as any)
+        .from("store_counters")
+        .select("can_sell_membership")
+        .eq("store_id", storeId)
+        .eq("counter_name", selectedCounter)
+        .maybeSingle();
+      if (!active) return;
+      setCounterCanSellMembership(data ? (data.can_sell_membership !== false) : true);
+    })();
+    return () => { active = false; };
+  }, [storeId, selectedCounter]);
 
   useEffect(() => {
     if (counterName) setSelectedCounter(counterName);
@@ -632,12 +651,52 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
 
   const openMembershipDialog = () => {
+    if (!counterCanSellMembership) {
+      toast({ title: "Permission denied", description: "This counter is not allowed to sell memberships. Ask the admin to enable it.", variant: "destructive" });
+      return;
+    }
     setMembershipCustomerName(customerName || "");
     setMembershipCustomerPhone(customerPhone || "");
     const firstEnabled = membershipPlans[0]?.tier || "bronze";
     setMembershipTier(firstEnabled);
+    setExistingMembership(null);
+    setMembershipMode("new");
     setShowMembershipDialog(true);
   };
+
+  // Look up existing membership when phone in dialog changes
+  useEffect(() => {
+    if (!showMembershipDialog) return;
+    const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length !== 10) {
+      setExistingMembership(null);
+      setMembershipMode("new");
+      return;
+    }
+    let active = true;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("customer_memberships")
+        .select("tier, end_date, customer_name")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phoneDigits)
+        .maybeSingle();
+      if (!active) return;
+      if (data) {
+        const stillActive = data.end_date ? new Date(data.end_date) > new Date() : true;
+        setExistingMembership(data);
+        if (stillActive && data.tier === membershipTier) {
+          setMembershipMode("extend");
+        } else {
+          setMembershipMode("overwrite");
+        }
+      } else {
+        setExistingMembership(null);
+        setMembershipMode("new");
+      }
+    })();
+    return () => { active = false; };
+  }, [membershipCustomerPhone, membershipTier, showMembershipDialog, storeId]);
 
   const handleSellMembership = async (shareWhatsApp: boolean) => {
     const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");
@@ -655,7 +714,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
     setMembershipProcessing(true);
-    const start = new Date();
+    // Determine start: if extending an active membership of the same tier, start from existing end_date
+    const now = new Date();
+    let start = now;
+    if (membershipMode === "extend" && existingMembership?.end_date) {
+      const existingEnd = new Date(existingMembership.end_date);
+      if (existingEnd > now) start = existingEnd;
+    }
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
     const { error } = await (supabase as any)
@@ -831,7 +896,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           </Button>
 
           {/* Sell / Share Membership */}
-          {membershipPlans.length > 0 && (
+          {membershipPlans.length > 0 && counterCanSellMembership && (
             <Button
               variant="outline"
               className="w-full"
@@ -840,6 +905,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               <Award className="w-4 h-4 mr-2" />
               Sell / Share Membership
             </Button>
+          )}
+          {membershipPlans.length > 0 && !counterCanSellMembership && (
+            <div className="text-xs text-muted-foreground border border-dashed border-border rounded-md p-2 text-center">
+              Membership selling disabled for this counter
+            </div>
           )}
         </div>
 
@@ -1323,6 +1393,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               );
             })()}
 
+            {existingMembership && (
+              <div className={`rounded-lg border p-3 text-sm ${membershipMode === "overwrite" ? "border-destructive/40 bg-destructive/10" : "border-amber-500/40 bg-amber-500/10"}`}>
+                {membershipMode === "extend" ? (
+                  <>
+                    <div className="font-medium">Active {existingMembership.tier.toUpperCase()} membership found</div>
+                    <div className="text-xs mt-1 opacity-80">
+                      Current expiry: {existingMembership.end_date ? new Date(existingMembership.end_date).toLocaleDateString() : "—"}. This will <strong>extend</strong> by {membershipPlans.find(p => p.tier === membershipTier)?.duration_months || 0} months from the current expiry.
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="font-medium">Existing {existingMembership.tier.toUpperCase()} membership will be replaced</div>
+                    <div className="text-xs mt-1 opacity-80">
+                      Current expiry: {existingMembership.end_date ? new Date(existingMembership.end_date).toLocaleDateString() : "—"}. Switching to <strong>{membershipTier.toUpperCase()}</strong> will overwrite the existing tier and reset validity.
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="flex gap-2 pt-2">
               <Button
                 variant="outline"
@@ -1330,7 +1420,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 disabled={membershipProcessing}
                 onClick={() => handleSellMembership(false)}
               >
-                Activate & Copy Link
+                {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Copy Link
               </Button>
               <Button
                 className="flex-1"
@@ -1338,7 +1428,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 onClick={() => handleSellMembership(true)}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Activate & Send WhatsApp
+                {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Send WhatsApp
               </Button>
             </div>
           </div>

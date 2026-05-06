@@ -1915,6 +1915,7 @@ export type Database = {
       }
       store_counters: {
         Row: {
+          can_sell_membership: boolean
           cashier_name: string | null
           counter_name: string
           created_at: string
@@ -1925,6 +1926,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          can_sell_membership?: boolean
           cashier_name?: string | null
           counter_name: string
           created_at?: string
@@ -1935,6 +1937,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          can_sell_membership?: boolean
           cashier_name?: string | null
           counter_name?: string
           created_at?: string

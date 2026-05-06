@@ -137,15 +137,15 @@ const LoyaltyCardShowcase = () => {
               </div>
 
               {/* Footer */}
-              <div className="flex justify-between items-end">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-white/40">Card Holder</p>
-                  <p className="text-sm font-bold tracking-wide uppercase text-white/80">Valued Guest</p>
+              <div className="flex justify-between items-end gap-2">
+                <div className="space-y-0.5 sm:space-y-1 min-w-0">
+                  <p className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.1em] text-white/40">Card Holder</p>
+                  <p className="text-[11px] sm:text-sm font-bold tracking-wide uppercase text-white/80 truncate">Valued Guest</p>
                 </div>
-                <div className="flex gap-3 items-center">
-                  <img src={bisionnLogoLight} alt="BISIONN" className="h-5 w-auto object-contain opacity-50" />
-                  <div className="h-5 w-[1px] bg-white/10" />
-                  <div className="text-[10px] font-bold text-white/40 uppercase tracking-[0.15em]">9 + 1 FREE</div>
+                <div className="flex gap-1.5 sm:gap-3 items-center shrink-0">
+                  <img src={bisionnLogoLight} alt="BISIONN" className="h-3.5 sm:h-5 w-auto object-contain opacity-50" />
+                  <div className="h-3.5 sm:h-5 w-[1px] bg-white/10" />
+                  <div className="text-[8px] sm:text-[10px] font-bold text-white/40 uppercase tracking-[0.15em] whitespace-nowrap">9 + 1 FREE</div>
                 </div>
               </div>
             </div>

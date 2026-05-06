@@ -342,131 +342,104 @@ function InteractiveLoyaltyCard({
   const cols = Math.min(total, 5);
 
   return (
-    <div style={{ perspective: 1200 }}>
+    <div style={{ perspective: 1000 }} className="py-6 flex justify-center">
       <motion.div
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-          background: `linear-gradient(135deg, ${palette.surface} 0%, ${palette.surfaceAlt} 100%)`,
-          borderRadius: palette.rounded,
-          border: `1px solid ${palette.border}`,
-          color: palette.fg,
-          fontFamily: palette.bodyFont,
-        }}
-        className="relative w-full aspect-[1.55/1] overflow-hidden shadow-2xl"
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-6 sm:px-8 py-6 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#001635]"
       >
+        {/* Background Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#001635] via-[#002a5b] to-[#001635] z-0" />
+        {/* Texture overlay */}
+        <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
         {/* Dynamic shine */}
-        <motion.div className="absolute inset-0 pointer-events-none" style={{ background: shineBg as any }} />
-
-        {/* Decorative blob */}
-        <div
-          className="absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-30 pointer-events-none"
-          style={{ backgroundColor: palette.primary }}
+        <motion.div
+          className="absolute inset-0 z-20 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+          style={{ background: shineBg as any }}
         />
 
         {/* Content */}
-        <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
+        <div
+          className="relative z-30 h-full flex flex-col justify-between text-white font-sans"
+          style={{ transform: "translateZ(50px)" }}
+        >
           {/* Header */}
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex justify-between items-start mb-2">
+            <div className="space-y-1">
               {storeLogo ? (
-                <div
-                  className="w-11 h-11 rounded-lg bg-white flex items-center justify-center overflow-hidden shrink-0"
-                  style={{ border: `1px solid ${palette.border}` }}
-                >
-                  <img src={storeLogo} alt={storeName} className="max-w-[85%] max-h-[85%] object-contain" />
-                </div>
-              ) : null}
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.fgMuted }}>
-                  {storeName}
-                </p>
-                <p className="text-sm font-bold" style={{ fontFamily: palette.displayFont, color: palette.primary }}>
-                  Loyalty Card
-                </p>
-              </div>
+                <img
+                  src={storeLogo}
+                  alt={storeName}
+                  className="h-9 w-auto object-contain brightness-0 invert opacity-90 mb-1"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <p className="text-[11px] uppercase tracking-[0.2em] text-white/70">{storeName}</p>
+              )}
+              <p className="text-lg font-bold tracking-tight text-white/90">Loyalty Card</p>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-[0.2em] font-bold" style={{ color: palette.fg }}>
-                Loyalty Card
-              </p>
-              <p className="text-[10px] font-mono mt-1" style={{ color: palette.fgMuted }}>
-                {cardNumber}
-              </p>
+            <div className="flex flex-col items-end">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">Validated</p>
+              <p className="text-xs font-mono font-bold tracking-widest text-white/60">{cardNumber}</p>
             </div>
           </div>
 
-          {/* Stamp grid */}
-          <div
-            className="grid gap-2 sm:gap-3 my-3"
-            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-          >
-            {Array.from({ length: total }).map((_, i) => {
-              const filled = i < stamps;
-              const isReward = i === total - 1;
-              return (
-                <div key={i} className="flex flex-col items-center gap-1">
+          {/* Stamps */}
+          <div className="flex-1 flex items-center justify-center">
+            <div
+              className="grid gap-2 sm:gap-3 w-full"
+              style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+            >
+              {Array.from({ length: total }).map((_, i) => {
+                const filled = i < stamps;
+                const isReward = i === total - 1;
+                return (
                   <div
-                    className="w-full aspect-square rounded-full flex items-center justify-center border-2 transition-all"
-                    style={
-                      isReward
-                        ? {
-                            backgroundColor: `${palette.accent}26`,
-                            borderColor: palette.accent,
-                            color: palette.accent,
-                          }
-                        : filled
-                        ? {
-                            backgroundColor: palette.primary,
-                            borderColor: palette.primary,
-                            color: palette.primaryFg,
-                            boxShadow: `0 4px 14px ${palette.primary}55`,
-                          }
-                        : {
-                            backgroundColor: "transparent",
-                            borderColor: `${palette.border}`,
-                            color: palette.fgMuted,
-                          }
-                    }
+                    key={i}
+                    className={`aspect-square rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+                      filled
+                        ? "bg-white/20 border-white/40 shadow-inner"
+                        : "bg-white/5 border-white/20"
+                    }`}
                   >
-                    {isReward ? (
-                      <Gift className="w-4 h-4 sm:w-5 sm:h-5" />
-                    ) : filled ? (
-                      <Check className="w-4 h-4 sm:w-5 sm:h-5" />
-                    ) : null}
+                    {filled ? (
+                      <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                    ) : isReward ? (
+                      <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-white/60 group-hover:text-amber-400 group-hover:scale-110 transition-all" />
+                    ) : (
+                      <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+                    )}
                   </div>
-                  <span className="text-[8px] sm:text-[9px] font-medium" style={{ color: palette.fgMuted }}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           {/* Footer */}
-          <div className="flex items-end justify-between pt-2 border-t" style={{ borderColor: palette.border }}>
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.2em]" style={{ color: palette.fgMuted }}>
-                Card Holder
-              </p>
-              <p className="text-sm font-semibold" style={{ fontFamily: palette.displayFont }}>
-                {customerName}
-              </p>
+          <div className="mt-2 flex justify-between items-end">
+            <div className="space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-white/40">Card Holder</p>
+              <p className="text-sm font-bold tracking-wide uppercase text-white/80">{customerName}</p>
             </div>
-            <div className="text-right">
-              <p className="text-[9px] uppercase tracking-[0.2em] font-bold" style={{ color: palette.primary }}>
-                Offer
-              </p>
-              <p className="text-xs font-bold" style={{ color: palette.primary }}>
-                {stampsRequired - 1} + 1 FREE
-              </p>
+            <div className="flex gap-3 items-center">
+              <img
+                src={bisionnLogoLight}
+                alt="Bisionn"
+                className="h-5 w-auto object-contain opacity-50"
+                referrerPolicy="no-referrer"
+              />
+              <div className="h-5 w-[1px] bg-white/10" />
+              <div className="text-[10px] font-bold text-white/30 uppercase tracking-[0.1em]">
+                {stampsRequired - 1}+1 FREE
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Decorative corner */}
+        <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-white/5 rounded-full blur-2xl z-20 pointer-events-none" />
       </motion.div>
     </div>
   );

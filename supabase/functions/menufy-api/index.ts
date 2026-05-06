@@ -219,6 +219,11 @@ Deno.serve(async (req) => {
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
+  // Inbound ingest uses a different bearer key (mfy_inbound_*); handle before mfy_live_ auth.
+  if (route === "inventory-ingest") {
+    return await handleInventoryIngest(req, admin);
+  }
+
   const authResult = await authenticate(req, admin);
   if ("error" in authResult) return authResult.error;
   const ctx = authResult.ctx;
@@ -227,14 +232,51 @@ Deno.serve(async (req) => {
     switch (route) {
       case "verify": {
         const { data: store } = await admin.from("stores").select("name").eq("id", ctx.store_id).maybeSingle();
-        const { data: conn } = await admin.from("store_addon_connections").select("connected_at").eq("id", ctx.connection_id).maybeSingle();
+        const { data: conn } = await admin
+          .from("store_addon_connections")
+          .select("connected_at, inbound_key_hash, inbound_key_prefix, inbound_permissions, data_permissions")
+          .eq("id", ctx.connection_id)
+          .maybeSingle();
+
+        // Mint an inbound key on first verify so the add-on can push back into MENUfy.
+        const wantsInventoryWrite =
+          (conn?.data_permissions ?? []).includes("inventory") ||
+          (conn?.data_permissions ?? []).includes("inventory.write") ||
+          true; // grant by default — connection itself is the trust anchor
+        let mintedRaw: string | null = null;
+        let inboundPrefix = conn?.inbound_key_prefix ?? null;
+        let inboundPerms = conn?.inbound_permissions ?? [];
+        if (wantsInventoryWrite && !conn?.inbound_key_hash) {
+          const { raw, prefix } = generateInboundKey(ctx.store_id);
+          const hash = await sha256Hex(raw);
+          await admin
+            .from("store_addon_connections")
+            .update({
+              inbound_key_hash: hash,
+              inbound_key_prefix: prefix,
+              inbound_permissions: ["inventory.write"],
+            })
+            .eq("id", ctx.connection_id);
+          mintedRaw = raw;
+          inboundPrefix = prefix;
+          inboundPerms = ["inventory.write"];
+        }
+
+        const inboundEndpoint = `${SUPABASE_URL}/functions/v1/menufy-api/inventory-ingest`;
+
         return jsonResponse({
+          verified: true,
           store_id: ctx.store_id,
           store_name: store?.name ?? null,
           permissions: ctx.permissions,
           connected_at: conn?.connected_at ?? null,
           api_version: "v1",
           default_timezone: DEFAULT_TZ,
+          // Inbound (push back into MENUfy) — raw key only returned the first time.
+          inbound_api_key: mintedRaw,
+          inbound_api_key_prefix: inboundPrefix,
+          inbound_endpoint: inboundEndpoint,
+          inbound_permissions: inboundPerms,
         });
       }
 

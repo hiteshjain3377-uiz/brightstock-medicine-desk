@@ -293,6 +293,44 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     toast({ title: "Opening WhatsApp", description: `Reminder ready for ${c.name}` });
   };
 
+  const confirmAssignMembership = async () => {
+    if (!assignTarget) return;
+    const plan = availablePlans.find((p) => p.tier === assignTier);
+    if (!plan) return toast({ title: "Plan not found", variant: "destructive" });
+    setAssigning(true);
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + (plan.duration_months || 12));
+    const { error } = await (supabase as any)
+      .from("customer_memberships")
+      .upsert(
+        {
+          store_id: storeId,
+          customer_phone: assignTarget.phone,
+          customer_name: assignTarget.name,
+          tier: assignTier,
+          start_date: start.toISOString(),
+          end_date: end.toISOString(),
+          amount_paid: plan.price,
+          payment_status: "completed",
+        },
+        { onConflict: "store_id,customer_phone" }
+      );
+    setAssigning(false);
+    if (error) {
+      console.error(error);
+      toast({ title: "Failed to assign", description: error.message, variant: "destructive" });
+      return;
+    }
+    setCustomers((prev) =>
+      prev.map((c) =>
+        c.phone === assignTarget.phone ? { ...c, membership_tier: assignTier, membership_end: end.toISOString() } : c
+      )
+    );
+    toast({ title: "Membership assigned", description: `${assignTarget.name} → ${assignTier.toUpperCase()}` });
+    setAssignTarget(null);
+  };
+
   const totalCustomers = customers.length;
   const repeatCustomers = customers.filter((c) => c.total_orders > 1).length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);

@@ -594,6 +594,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const orderNumber = generateOrderNumber();
     
     // Create order - directly mark as accepted and paid for POS orders
+    const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase
       .from("orders")
       .insert({
@@ -614,7 +615,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         delivery_address: null,
         completed_at: new Date().toISOString(),
         counter_name: selectedCounter || null,
-      })
+        membership_tier: membershipLine?.membershipTier || null,
+        membership_id: membershipLine?.membershipId || null,
+      } as any)
       .select()
       .single();
     

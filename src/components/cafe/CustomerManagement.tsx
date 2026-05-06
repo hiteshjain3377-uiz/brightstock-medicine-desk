@@ -295,6 +295,45 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     toast({ title: "Opening WhatsApp", description: `Reminder ready for ${c.name}` });
   };
 
+  const isBirthdayToday = (birth: string | null | undefined) => {
+    if (!birth) return false;
+    // Parse YYYY-MM-DD safely (timezone-safe)
+    const m = birth.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return false;
+    const today = new Date();
+    return Number(m[2]) === today.getMonth() + 1 && Number(m[3]) === today.getDate();
+  };
+
+  const sendBirthdayWish = (c: Customer) => {
+    const phone = c.phone.replace(/[^0-9]/g, "");
+    if (!phone) {
+      toast({ title: "No phone number", variant: "destructive" });
+      return;
+    }
+    const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
+    const plan = availablePlans.find((p) => p.tier === c.membership_tier);
+    const discount = Number(plan?.birthday_discount_percentage || 0);
+    const tierLbl = (c.membership_tier || "").toUpperCase();
+    const brand = storeName || "our store";
+    const cardUrl = c.membership_tier
+      ? `${window.location.origin}/membership-card/${encodeCustomerId(storeId, c.phone)}`
+      : "";
+
+    const discountLine = discount > 0
+      ? `🎁 As our valued ${tierLbl} member, enjoy a special *${discount}% Birthday Discount* on your next visit!\n\n`
+      : `🎁 Visit us today and enjoy something special on the house!\n\n`;
+
+    const message =
+      `🎂 *Happy Birthday, ${c.name}!* 🎉\n\n` +
+      `Wishing you a day full of joy, laughter, and delicious moments from all of us at *${brand}* 💛\n\n` +
+      discountLine +
+      (cardUrl ? `🎫 Show your membership card to claim:\n${cardUrl}\n\n` : "") +
+      `🥳 Come celebrate with us — your treat is waiting!`;
+
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+    toast({ title: "Birthday wish ready", description: `Opening WhatsApp for ${c.name}` });
+  };
+
   const confirmAssignMembership = async () => {
     if (!assignTarget) return;
     const plan = availablePlans.find((p) => p.tier === assignTier);

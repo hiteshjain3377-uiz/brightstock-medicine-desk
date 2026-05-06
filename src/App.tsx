@@ -47,6 +47,7 @@ const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"))
 const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
+const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
 const EmployeeCashCounter = lazyWithRetry(() => import("./pages/EmployeeCashCounter"));
 const SharedMenuManagement = lazyWithRetry(() => import("./pages/SharedMenuManagement"));
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));

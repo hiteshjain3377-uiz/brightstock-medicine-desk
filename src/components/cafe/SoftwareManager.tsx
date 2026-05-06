@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -79,6 +79,12 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   } | null>(null);
   const [replaceMode, setReplaceMode] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [inboundKeyDialog, setInboundKeyDialog] = useState<{
+    addon: string;
+    key: string;
+    endpoint: string;
+    permissions: string[];
+  } | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -195,8 +201,9 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       // Also register in the new generic `installed_addons` table so the
       // outbound push dispatcher (addon-push) can route events to this add-on.
       // Best-effort — failures here don't block the legacy connection.
+      let inboundInfo: { key?: string; endpoint?: string; permissions?: string[] } = {};
       try {
-        await supabase.functions.invoke("addon-install", {
+        const { data: instData } = await supabase.functions.invoke("addon-install", {
           body: {
             store_id: storeId,
             software_id: connectDialog.platformId,
@@ -204,10 +211,25 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
             connection_label: connectLabel.trim() || null,
           },
         });
+        if (instData && (instData as any).inbound_api_key) {
+          inboundInfo = {
+            key: (instData as any).inbound_api_key,
+            endpoint: (instData as any).inbound_endpoint,
+            permissions: (instData as any).inbound_permissions,
+          };
+        }
       } catch (e) {
         console.warn("[addon-install] secondary registration failed", e);
       }
 
+      if (inboundInfo.key) {
+        setInboundKeyDialog({
+          addon: ps.name,
+          key: inboundInfo.key,
+          endpoint: inboundInfo.endpoint || "",
+          permissions: inboundInfo.permissions || [],
+        });
+      }
       toast({ title: "Connected", description: `${ps.name} is now connected and can pull store data.` });
       setConnectDialog(null);
       fetchData();
@@ -828,6 +850,51 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               </>
             );
           })()}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!inboundKeyDialog} onOpenChange={(o) => !o && setInboundKeyDialog(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Save your write-back key</DialogTitle>
+            <DialogDescription>
+              {inboundKeyDialog?.addon} can write data back into this store
+              (e.g. expense items → Inventory). Paste this key into the add-on's
+              "Source connection" form. <strong>It will only be shown once.</strong>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm">
+            <div>
+              <div className="text-xs text-muted-foreground mb-1">Inbound API key</div>
+              <div className="flex gap-2">
+                <code className="flex-1 break-all rounded border bg-muted px-2 py-1 text-xs">
+                  {inboundKeyDialog?.key}
+                </code>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    navigator.clipboard.writeText(inboundKeyDialog?.key || "");
+                    toast({ title: "Copied" });
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground mb-1">Endpoint</div>
+              <code className="block break-all rounded border bg-muted px-2 py-1 text-xs">
+                {inboundKeyDialog?.endpoint}
+              </code>
+            </div>
+            <div className="text-xs text-muted-foreground">
+              Permissions granted: {(inboundKeyDialog?.permissions || []).join(", ") || "—"}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setInboundKeyDialog(null)}>I've saved it</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

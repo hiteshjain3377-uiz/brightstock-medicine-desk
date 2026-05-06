@@ -22,6 +22,177 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const DEFAULT_TZ = "Asia/Kolkata";
 const DASHBOARD_STATUSES = ["accepted", "preparing", "ready", "served", "completed", "delivered"];
 
+const INBOUND_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+function generateInboundKey(storeId: string): { raw: string; prefix: string } {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let random = "";
+  for (const b of bytes) random += INBOUND_ALPHABET[b % INBOUND_ALPHABET.length];
+  const storePrefix = storeId.replace(/-/g, "").slice(0, 8);
+  return { raw: `mfy_inbound_${storePrefix}_${random}`, prefix: `mfy_inbound_${storePrefix}` };
+}
+
+interface InboundItem {
+  name: string;
+  quantity: number;
+  unit_price?: number;
+  category?: string;
+  unit?: string;
+}
+
+async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return jsonResponse({ error: "method not allowed" }, 405);
+
+  const auth = req.headers.get("authorization") || req.headers.get("Authorization") || "";
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  if (!m) return jsonResponse({ error: "missing bearer token" }, 401);
+  const rawKey = m[1].trim();
+  if (!rawKey.startsWith("mfy_inbound_")) {
+    return jsonResponse({ error: "invalid inbound key format" }, 401);
+  }
+
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") return jsonResponse({ error: "invalid body" }, 400);
+  const {
+    expense_id,
+    expense_date,
+    vendor_name,
+    tombstone,
+    items,
+  }: {
+    expense_id?: string;
+    expense_date?: string;
+    vendor_name?: string;
+    tombstone?: boolean;
+    items?: InboundItem[];
+  } = body;
+
+  if (!expense_id) return jsonResponse({ error: "expense_id required" }, 400);
+  if (!tombstone && (!Array.isArray(items) || items.length === 0)) {
+    return jsonResponse({ error: "items required" }, 400);
+  }
+
+  const inboundHash = await sha256Hex(rawKey);
+  const { data: conn, error: cErr } = await admin
+    .from("store_addon_connections")
+    .select("id, store_id, inbound_permissions, status")
+    .eq("inbound_key_hash", inboundHash)
+    .maybeSingle();
+  if (cErr) return jsonResponse({ error: cErr.message }, 500);
+  if (!conn) return jsonResponse({ error: "unknown inbound key" }, 401);
+  if (conn.status !== "active") return jsonResponse({ error: "connection not active" }, 403);
+  if (!(conn.inbound_permissions ?? []).includes("inventory.write")) {
+    return jsonResponse({ error: "missing permission inventory.write" }, 403);
+  }
+
+  const storeId = conn.store_id as string;
+  const tag = `expense:${expense_id}`;
+
+  if (tombstone) {
+    const { data: prior } = await admin
+      .from("menu_items")
+      .select("id, stock, description")
+      .eq("store_id", storeId)
+      .ilike("description", `%${tag}%`);
+
+    let reverted = 0;
+    for (const it of prior ?? []) {
+      const qm = (it.description || "").match(/qty:(\d+(?:\.\d+)?)/);
+      const qty = qm ? Number(qm[1]) : 0;
+      const newStock = Math.max(Number(it.stock || 0) - qty, 0);
+      const cleaned = (it.description || "")
+        .replace(new RegExp(`\\[${tag}[^\\]]*\\]`, "g"), "")
+        .trim() || null;
+      await admin.from("menu_items").update({ stock: newStock, description: cleaned }).eq("id", it.id);
+      reverted++;
+    }
+    await admin.from("store_addon_connections")
+      .update({ inbound_last_used_at: new Date().toISOString() })
+      .eq("id", conn.id);
+    return jsonResponse({ ok: true, reverted });
+  }
+
+  // Resolve / create the destination category.
+  const categoryName = (items![0]?.category || "Expenses").trim() || "Expenses";
+  let categoryId: string | null = null;
+  {
+    const { data: existing } = await admin
+      .from("menu_categories")
+      .select("id")
+      .eq("store_id", storeId)
+      .ilike("name", categoryName)
+      .maybeSingle();
+    if (existing?.id) {
+      categoryId = existing.id;
+    } else {
+      const { data: cat, error: catErr } = await admin
+        .from("menu_categories")
+        .insert({ store_id: storeId, name: categoryName, is_active: true })
+        .select("id")
+        .single();
+      if (catErr || !cat) return jsonResponse({ error: catErr?.message || "category insert failed" }, 500);
+      categoryId = cat.id;
+    }
+  }
+
+  let created = 0;
+  let updated = 0;
+
+  for (const it of items!) {
+    const name = (it.name || "").trim();
+    if (!name) continue;
+    const qty = Number(it.quantity) || 0;
+    if (qty <= 0) continue;
+    const unitPrice = Number(it.unit_price) || 0;
+
+    const { data: rows } = await admin
+      .from("menu_items")
+      .select("id, name, stock, price, description")
+      .eq("store_id", storeId)
+      .ilike("name", name)
+      .limit(1);
+    const row = rows?.[0];
+
+    const tagNote = `[${tag} qty:${qty}${it.unit ? ` unit:${it.unit}` : ""}${
+      vendor_name ? ` vendor:${vendor_name.replace(/\]/g, "")}` : ""
+    }${expense_date ? ` date:${expense_date}` : ""}]`;
+
+    if (row) {
+      const newStock = Number(row.stock || 0) + qty;
+      const newPrice = Number(row.price || 0) > 0 ? row.price : unitPrice;
+      await admin.from("menu_items").update({
+        stock: newStock,
+        price: newPrice,
+        cost_price: unitPrice,
+        is_available: true,
+        description: [(row.description || "").trim(), tagNote].filter(Boolean).join(" "),
+      }).eq("id", row.id);
+      updated++;
+    } else {
+      const { error: insErr } = await admin.from("menu_items").insert({
+        store_id: storeId,
+        category_id: categoryId,
+        name,
+        price: unitPrice,
+        cost_price: unitPrice,
+        stock: qty,
+        is_available: true,
+        description: tagNote,
+      });
+      if (insErr) return jsonResponse({ error: `insert failed for "${name}": ${insErr.message}` }, 500);
+      created++;
+    }
+  }
+
+  await admin.from("store_addon_connections")
+    .update({ inbound_last_used_at: new Date().toISOString() })
+    .eq("id", conn.id);
+
+  return jsonResponse({ ok: true, created, updated });
+}
+
+
 interface AuthContext {
   connection_id: string;
   store_id: string;
@@ -219,6 +390,11 @@ Deno.serve(async (req) => {
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
+  // Inbound ingest uses a different bearer key (mfy_inbound_*); handle before mfy_live_ auth.
+  if (route === "inventory-ingest") {
+    return await handleInventoryIngest(req, admin);
+  }
+
   const authResult = await authenticate(req, admin);
   if ("error" in authResult) return authResult.error;
   const ctx = authResult.ctx;
@@ -227,14 +403,51 @@ Deno.serve(async (req) => {
     switch (route) {
       case "verify": {
         const { data: store } = await admin.from("stores").select("name").eq("id", ctx.store_id).maybeSingle();
-        const { data: conn } = await admin.from("store_addon_connections").select("connected_at").eq("id", ctx.connection_id).maybeSingle();
+        const { data: conn } = await admin
+          .from("store_addon_connections")
+          .select("connected_at, inbound_key_hash, inbound_key_prefix, inbound_permissions, data_permissions")
+          .eq("id", ctx.connection_id)
+          .maybeSingle();
+
+        // Mint an inbound key on first verify so the add-on can push back into MENUfy.
+        const wantsInventoryWrite =
+          (conn?.data_permissions ?? []).includes("inventory") ||
+          (conn?.data_permissions ?? []).includes("inventory.write") ||
+          true; // grant by default — connection itself is the trust anchor
+        let mintedRaw: string | null = null;
+        let inboundPrefix = conn?.inbound_key_prefix ?? null;
+        let inboundPerms = conn?.inbound_permissions ?? [];
+        if (wantsInventoryWrite && !conn?.inbound_key_hash) {
+          const { raw, prefix } = generateInboundKey(ctx.store_id);
+          const hash = await sha256Hex(raw);
+          await admin
+            .from("store_addon_connections")
+            .update({
+              inbound_key_hash: hash,
+              inbound_key_prefix: prefix,
+              inbound_permissions: ["inventory.write"],
+            })
+            .eq("id", ctx.connection_id);
+          mintedRaw = raw;
+          inboundPrefix = prefix;
+          inboundPerms = ["inventory.write"];
+        }
+
+        const inboundEndpoint = `${SUPABASE_URL}/functions/v1/menufy-api/inventory-ingest`;
+
         return jsonResponse({
+          verified: true,
           store_id: ctx.store_id,
           store_name: store?.name ?? null,
           permissions: ctx.permissions,
           connected_at: conn?.connected_at ?? null,
           api_version: "v1",
           default_timezone: DEFAULT_TZ,
+          // Inbound (push back into MENUfy) — raw key only returned the first time.
+          inbound_api_key: mintedRaw,
+          inbound_api_key_prefix: inboundPrefix,
+          inbound_endpoint: inboundEndpoint,
+          inbound_permissions: inboundPerms,
         });
       }
 

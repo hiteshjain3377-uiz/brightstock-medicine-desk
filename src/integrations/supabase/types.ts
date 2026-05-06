@@ -1687,6 +1687,10 @@ export type Database = {
           created_at: string
           data_permissions: string[]
           id: string
+          inbound_key_hash: string | null
+          inbound_key_prefix: string | null
+          inbound_last_used_at: string | null
+          inbound_permissions: string[]
           last_used_at: string | null
           revoked_at: string | null
           software_id: string
@@ -1702,6 +1706,10 @@ export type Database = {
           created_at?: string
           data_permissions?: string[]
           id?: string
+          inbound_key_hash?: string | null
+          inbound_key_prefix?: string | null
+          inbound_last_used_at?: string | null
+          inbound_permissions?: string[]
           last_used_at?: string | null
           revoked_at?: string | null
           software_id: string
@@ -1717,6 +1725,10 @@ export type Database = {
           created_at?: string
           data_permissions?: string[]
           id?: string
+          inbound_key_hash?: string | null
+          inbound_key_prefix?: string | null
+          inbound_last_used_at?: string | null
+          inbound_permissions?: string[]
           last_used_at?: string | null
           revoked_at?: string | null
           software_id?: string

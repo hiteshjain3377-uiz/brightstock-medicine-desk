@@ -92,6 +92,7 @@ const App = () => (
               <Route path="/loyalty-card/*" element={<LoyaltyCard />} />
               <Route path="/loyality-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyality-card/*" element={<LoyaltyCard />} />
+              <Route path="/membership-card/:customerId" element={<MembershipCard />} />
               <Route path="/shared/menu/:storeId" element={<SharedMenuManagement />} />
               <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />

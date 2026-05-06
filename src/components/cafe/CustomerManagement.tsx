@@ -45,6 +45,7 @@ interface Customer {
   reminder_count?: number;
   membership_tier?: Tier | null;
   membership_end?: string | null;
+  birth_date?: string | null;
 }
 
 const formatRelative = (iso: string) => {

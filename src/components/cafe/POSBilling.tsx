@@ -1408,23 +1408,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Sell / Share Membership Dialog */}
       <Dialog open={showMembershipDialog} onOpenChange={setShowMembershipDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Award className="w-5 h-5" /> Sell / Share Membership
+        <DialogContent className="max-w-md p-0 gap-0 max-h-[90vh] flex flex-col">
+          <DialogHeader className="px-5 pt-5 pb-3 border-b">
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Award className="w-5 h-5 text-primary" /> Sell / Share Membership
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label>Customer Name</Label>
+          <div className="px-5 py-4 space-y-4 overflow-y-auto flex-1">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Customer Name</Label>
               <Input
                 value={membershipCustomerName}
                 onChange={(e) => setMembershipCustomerName(e.target.value)}
                 placeholder="Enter customer name"
               />
             </div>
-            <div>
-              <Label>Phone Number</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Phone Number</Label>
               <div className="flex gap-2">
                 <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                 <Input
@@ -1436,8 +1436,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 />
               </div>
             </div>
-            <div>
-              <Label className="mb-2 block">Membership Tier</Label>
+            <div className="space-y-2">
+              <Label className="text-xs font-medium">Membership Tier</Label>
               <div className="grid grid-cols-3 gap-2">
                 {(["bronze", "silver", "gold"] as const).map((tier) => {
                   const plan = membershipPlans.find((p) => p.tier === tier);
@@ -1448,14 +1448,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       type="button"
                       variant={membershipTier === tier ? "default" : "outline"}
                       disabled={disabled}
-                      className="flex flex-col h-auto py-3"
+                      className="flex flex-col h-auto py-2.5 gap-0.5"
                       onClick={() => setMembershipTier(tier)}
                     >
                       <span className="capitalize text-sm font-semibold">{tier}</span>
                       {plan ? (
-                        <span className="text-xs opacity-80">{cs}{plan.price} / {plan.duration_months}m</span>
+                        <span className="text-[11px] opacity-80">{cs}{plan.price} / {plan.duration_months}m</span>
                       ) : (
-                        <span className="text-xs opacity-60">Not set</span>
+                        <span className="text-[11px] opacity-60">Not set</span>
                       )}
                     </Button>
                   );
@@ -1471,7 +1471,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   {plan.special_discount_percentage ? (
                     <div>• {plan.special_discount_percentage}% special discount</div>
                   ) : null}
-                  {plan.members_only_offer ? <div>• {plan.members_only_offer}</div> : null}
                   {plan.birthday_reward ? <div>• Birthday: {plan.birthday_reward}</div> : null}
                   <div className="pt-1 font-medium">Price: {cs}{plan.price} · Valid {plan.duration_months} months</div>
                 </div>
@@ -1497,25 +1496,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 )}
               </div>
             )}
+          </div>
 
-            <div className="flex gap-2 pt-2">
-              <Button
-                variant="outline"
-                className="flex-1"
-                disabled={membershipProcessing}
-                onClick={() => handleSellMembership(false)}
-              >
-                {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Copy Link
-              </Button>
-              <Button
-                className="flex-1"
-                disabled={membershipProcessing}
-                onClick={() => handleSellMembership(true)}
-              >
-                <MessageCircle className="w-4 h-4 mr-2" />
-                {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Send WhatsApp
-              </Button>
-            </div>
+          <div className="flex flex-col sm:flex-row gap-2 px-5 py-3 border-t bg-muted/30">
+            <Button
+              variant="outline"
+              className="flex-1"
+              disabled={membershipProcessing}
+              onClick={() => handleSellMembership(false)}
+            >
+              {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Copy Link
+            </Button>
+            <Button
+              className="flex-1"
+              disabled={membershipProcessing}
+              onClick={() => handleSellMembership(true)}
+            >
+              <MessageCircle className="w-4 h-4 mr-2" />
+              {membershipMode === "extend" ? "Extend" : membershipMode === "overwrite" ? "Overwrite" : "Activate"} & Send WhatsApp
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

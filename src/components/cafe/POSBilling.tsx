@@ -360,7 +360,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {
     const price = variant ? variant.price : item.price;
     const existingIndex = cart.findIndex(
-      c => c.menuItem.id === item.id && c.variant?.id === variant?.id
+      c => c.menuItem?.id === item.id && c.variant?.id === variant?.id
     );
     
     if (existingIndex >= 0) {
@@ -380,11 +380,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
+  const addMembershipToCart = (tier: "bronze" | "silver" | "gold", price: number) => {
+    const tierLbl = tier.charAt(0).toUpperCase() + tier.slice(1);
+    // Replace any existing membership line so price stays in sync with selected tier
+    const filtered = cart.filter(c => !c.isMembership);
+    setCart([...filtered, {
+      id: `membership-${tier}-${Date.now()}`,
+      menuItem: null,
+      quantity: 1,
+      modifiers: [],
+      totalPrice: price,
+      customName: `${tierLbl} Membership`,
+      isMembership: true,
+    }]);
+  };
+
   const updateQuantity = (cartId: string, delta: number) => {
     setCart(cart.map(item => {
       if (item.id === cartId) {
+        if (item.isMembership) return item; // membership qty fixed at 1
         const newQty = Math.max(1, item.quantity + delta);
-        const unitPrice = item.variant ? item.variant.price : item.menuItem.price;
+        const unitPrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
         return { ...item, quantity: newQty, totalPrice: newQty * unitPrice };
       }
       return item;

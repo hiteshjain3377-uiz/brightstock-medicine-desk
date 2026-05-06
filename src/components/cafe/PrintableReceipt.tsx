@@ -21,6 +21,9 @@ interface ReceiptData {
   milestonePercent: number;
   promoDiscount: number;
   promoCode?: string;
+  membershipDiscount?: number;
+  membershipPercent?: number;
+  membershipLabel?: string;
   total: number;
   paymentMethod: string;
   customerName?: string;

@@ -1147,6 +1147,69 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             </div>
 
+            {/* Membership status / quick-sell */}
+            {customerPhone.replace(/[^0-9]/g, "").length === 10 && membershipPlans.length > 0 && (
+              <div className="rounded-lg border border-border p-3 space-y-2">
+                {checkoutMembership === "loading" ? (
+                  <div className="text-xs text-muted-foreground">Checking membership…</div>
+                ) : checkoutMembership ? (
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-sm">
+                      <Award className="w-4 h-4 text-primary" />
+                      <span className="font-medium capitalize">{(checkoutMembership as any).tier} Member</span>
+                      {(checkoutMembership as any).end_date && (
+                        <span className="text-xs text-muted-foreground">
+                          · valid till {new Date((checkoutMembership as any).end_date).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+                    {counterCanSellMembership && (
+                      <Button size="sm" variant="ghost" onClick={openMembershipDialog}>Manage</Button>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-sm">
+                        <Award className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-muted-foreground">No membership · Sell one now</span>
+                      </div>
+                    </div>
+                    {counterCanSellMembership ? (
+                      <div className="grid grid-cols-3 gap-2">
+                        {(["bronze", "silver", "gold"] as const).map((tier) => {
+                          const plan = membershipPlans.find((p) => p.tier === tier);
+                          if (!plan) return (
+                            <Button key={tier} size="sm" variant="outline" disabled className="flex flex-col h-auto py-2">
+                              <span className="capitalize text-xs font-semibold">{tier}</span>
+                              <span className="text-[10px] opacity-60">Not set</span>
+                            </Button>
+                          );
+                          return (
+                            <Button
+                              key={tier}
+                              size="sm"
+                              variant="outline"
+                              className="flex flex-col h-auto py-2"
+                              onClick={() => {
+                                setMembershipTier(tier);
+                                openMembershipDialog();
+                              }}
+                            >
+                              <span className="capitalize text-xs font-semibold">{tier}</span>
+                              <span className="text-[10px] opacity-80">{cs}{plan.price}</span>
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="text-[11px] text-muted-foreground">Membership selling disabled for this counter</div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
             {/* Payment Method */}
             <div>
               <Label className="mb-2 block">Payment Method</Label>

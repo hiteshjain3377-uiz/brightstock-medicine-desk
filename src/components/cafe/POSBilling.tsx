@@ -29,6 +29,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { encodeCustomerId } from "@/lib/customer-id";
 
 interface Category {
   id: string;
@@ -160,6 +161,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
+  const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; members_only_offer: string | null; birthday_reward: string | null }>>([]);
+  const [showMembershipDialog, setShowMembershipDialog] = useState(false);
+  const [membershipTier, setMembershipTier] = useState<"bronze" | "silver" | "gold">("bronze");
+  const [membershipCustomerName, setMembershipCustomerName] = useState("");
+  const [membershipCustomerPhone, setMembershipCustomerPhone] = useState("");
+  const [membershipProcessing, setMembershipProcessing] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -227,6 +234,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         slug: (storeRes.data as any).slug || null,
       });
     }
+
+    const { data: plansData } = await (supabase as any)
+      .from("membership_plans")
+      .select("tier, price, duration_months, special_discount_percentage, members_only_offer, birthday_reward, is_enabled")
+      .eq("store_id", storeId)
+      .eq("is_enabled", true);
+    setMembershipPlans((plansData || []) as any);
   };
 
   const fetchPastCustomers = async () => {
@@ -617,6 +631,73 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
 
+  const openMembershipDialog = () => {
+    setMembershipCustomerName(customerName || "");
+    setMembershipCustomerPhone(customerPhone || "");
+    const firstEnabled = membershipPlans[0]?.tier || "bronze";
+    setMembershipTier(firstEnabled);
+    setShowMembershipDialog(true);
+  };
+
+  const handleSellMembership = async (shareWhatsApp: boolean) => {
+    const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");
+    if (!membershipCustomerName.trim()) {
+      toast({ title: "Customer name is required", variant: "destructive" });
+      return;
+    }
+    if (phoneDigits.length !== 10) {
+      toast({ title: "Valid 10-digit phone number is required", variant: "destructive" });
+      return;
+    }
+    const plan = membershipPlans.find((p) => p.tier === membershipTier);
+    if (!plan) {
+      toast({ title: "Selected plan is not available", variant: "destructive" });
+      return;
+    }
+    setMembershipProcessing(true);
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + (plan.duration_months || 12));
+    const { error } = await (supabase as any)
+      .from("customer_memberships")
+      .upsert(
+        {
+          store_id: storeId,
+          customer_phone: phoneDigits,
+          customer_name: membershipCustomerName.trim(),
+          tier: membershipTier,
+          start_date: start.toISOString(),
+          end_date: end.toISOString(),
+          amount_paid: plan.price,
+          payment_status: "completed",
+        },
+        { onConflict: "store_id,customer_phone" }
+      );
+    setMembershipProcessing(false);
+    if (error) {
+      toast({ title: "Failed to assign membership", description: error.message, variant: "destructive" });
+      return;
+    }
+    const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    toast({ title: "Membership activated", description: `${membershipTier.toUpperCase()} for ${membershipCustomerName}` });
+
+    if (shareWhatsApp) {
+      const fullPhone = `91${phoneDigits}`;
+      const tierLbl = membershipTier.charAt(0).toUpperCase() + membershipTier.slice(1);
+      const storeName = storeSettings?.name || "our store";
+      const msg = `Hi ${membershipCustomerName} 👋 Your *${tierLbl}* membership at *${storeName}* is now active!\n\nView your e-membership card: ${cardUrl}`;
+      window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`;
+    } else {
+      try {
+        await navigator.clipboard.writeText(cardUrl);
+        toast({ title: "Link copied", description: "Membership card link copied to clipboard" });
+      } catch {
+        window.open(cardUrl, "_blank");
+      }
+    }
+    setShowMembershipDialog(false);
+  };
+
   return (
     <div className="flex flex-col lg:flex-row gap-4 max-w-full overflow-hidden h-[calc(100dvh-8rem)]">
       {/* Counter selector removed as requested */}
@@ -748,6 +829,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <Globe className="w-4 h-4 mr-2" />
             Platform Phone Order
           </Button>
+
+          {/* Sell / Share Membership */}
+          {membershipPlans.length > 0 && (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={openMembershipDialog}
+            >
+              <Award className="w-4 h-4 mr-2" />
+              Sell / Share Membership
+            </Button>
+          )}
         </div>
 
         {/* Cart Items */}
@@ -1155,6 +1248,100 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Sell / Share Membership Dialog */}
+      <Dialog open={showMembershipDialog} onOpenChange={setShowMembershipDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5" /> Sell / Share Membership
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Customer Name</Label>
+              <Input
+                value={membershipCustomerName}
+                onChange={(e) => setMembershipCustomerName(e.target.value)}
+                placeholder="Enter customer name"
+              />
+            </div>
+            <div>
+              <Label>Phone Number</Label>
+              <div className="flex gap-2">
+                <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
+                <Input
+                  value={membershipCustomerPhone}
+                  onChange={(e) => setMembershipCustomerPhone(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
+                  placeholder="10 digit number"
+                  maxLength={10}
+                  inputMode="numeric"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="mb-2 block">Membership Tier</Label>
+              <div className="grid grid-cols-3 gap-2">
+                {(["bronze", "silver", "gold"] as const).map((tier) => {
+                  const plan = membershipPlans.find((p) => p.tier === tier);
+                  const disabled = !plan;
+                  return (
+                    <Button
+                      key={tier}
+                      type="button"
+                      variant={membershipTier === tier ? "default" : "outline"}
+                      disabled={disabled}
+                      className="flex flex-col h-auto py-3"
+                      onClick={() => setMembershipTier(tier)}
+                    >
+                      <span className="capitalize text-sm font-semibold">{tier}</span>
+                      {plan ? (
+                        <span className="text-xs opacity-80">{cs}{plan.price} / {plan.duration_months}m</span>
+                      ) : (
+                        <span className="text-xs opacity-60">Not set</span>
+                      )}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {(() => {
+              const plan = membershipPlans.find((p) => p.tier === membershipTier);
+              if (!plan) return null;
+              return (
+                <div className="rounded-lg border border-border p-3 bg-muted/40 text-sm space-y-1">
+                  {plan.special_discount_percentage ? (
+                    <div>• {plan.special_discount_percentage}% special discount</div>
+                  ) : null}
+                  {plan.members_only_offer ? <div>• {plan.members_only_offer}</div> : null}
+                  {plan.birthday_reward ? <div>• Birthday: {plan.birthday_reward}</div> : null}
+                  <div className="pt-1 font-medium">Price: {cs}{plan.price} · Valid {plan.duration_months} months</div>
+                </div>
+              );
+            })()}
+
+            <div className="flex gap-2 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                disabled={membershipProcessing}
+                onClick={() => handleSellMembership(false)}
+              >
+                Activate & Copy Link
+              </Button>
+              <Button
+                className="flex-1"
+                disabled={membershipProcessing}
+                onClick={() => handleSellMembership(true)}
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Activate & Send WhatsApp
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 

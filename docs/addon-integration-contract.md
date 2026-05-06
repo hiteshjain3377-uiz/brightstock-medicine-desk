@@ -232,3 +232,54 @@ For any date range shown in the add-on UI, also fetch
 `GET /menufy-api/sales?...&basis=dashboard` and display the difference
 between local stored totals and `totals.*`. If non-zero, expose a
 "Re-sync from MENUfy" button.
+
+---
+
+## Reverse channel — Add-on writes back into the source (v1.1)
+
+Source softwares (MENUfy, Salon, Medicine, …) issue an **inbound key**
+to each add-on at install time. The add-on uses it to write specific data
+back into the source store. Today only one reverse permission exists:
+`inventory.write` (used by the Expense add-on to mirror expense line-items
+into Inventory).
+
+### Receiving the inbound key
+
+The source's install response (in MENUfy that's `addon-install`) returns,
+in addition to the existing fields:
+
+```json
+{
+  "inbound_api_key": "menufy_in_<store8>_<rand32>",
+  "inbound_api_key_prefix": "menufy_in_xxxxx",
+  "inbound_permissions": ["inventory.write"],
+  "inbound_endpoint": "https://<source-project>.supabase.co/functions/v1/addon-inbound-inventory"
+}
+```
+
+Show `inbound_api_key` to the operator **once**, then store it encrypted on
+the add-on side under the installed-client row (`source_inbound_key_encrypted`).
+
+### `POST {inbound_endpoint}` — write inventory items
+
+```http
+POST {inbound_endpoint}
+Authorization: Bearer <inbound_api_key>
+Content-Type: application/json
+
+{
+  "expense_id":   "uuid",
+  "expense_date": "2026-05-06",
+  "vendor_name":  "Acme Foods",
+  "items": [
+    { "name": "Tomato", "quantity": 5, "unit_price": 30,
+      "category": "Raw Materials", "unit": "kg" }
+  ]
+}
+```
+
+Response: `{ "ok": true, "created": 1, "updated": 2 }`
+
+To revert (e.g. expense edited or deleted) send the same `expense_id` with
+`"tombstone": true` and no items — the source will roll back the stock
+delta it applied. Connections without `inventory.write` get HTTP 403.

@@ -258,7 +258,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     const { data: plansData } = await (supabase as any)
       .from("membership_plans")
-      .select("tier, price, duration_months, special_discount_percentage, members_only_offer, birthday_reward, birthday_discount_percentage, is_enabled")
+      .select("tier, price, duration_months, special_discount_percentage, birthday_discount_percentage, is_enabled")
       .eq("store_id", storeId)
       .eq("is_enabled", true);
     setMembershipPlans((plansData || []) as any);

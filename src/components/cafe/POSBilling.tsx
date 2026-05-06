@@ -1203,11 +1203,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     <div className="flex items-center gap-2 text-sm">
                       <Award className="w-4 h-4 text-primary" />
                       <span className="font-medium capitalize">{(checkoutMembership as any).tier} Member</span>
-                      {(checkoutMembership as any).end_date && (
-                        <span className="text-xs text-muted-foreground">
-                          · valid till {new Date((checkoutMembership as any).end_date).toLocaleDateString()}
-                        </span>
-                      )}
+                      {(() => {
+                        const endDate = (checkoutMembership as any).end_date;
+                        const expired = endDate && new Date(endDate).getTime() < Date.now();
+                        return endDate ? (
+                          <span className={`text-xs ${expired ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                            · {expired ? "EXPIRED on" : "valid till"} {new Date(endDate).toLocaleDateString()}
+                          </span>
+                        ) : null;
+                      })()}
                     </div>
                     {counterCanSellMembership && (
                       <Button size="sm" variant="ghost" onClick={openMembershipDialog}>Manage</Button>

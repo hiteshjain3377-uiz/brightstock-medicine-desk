@@ -651,12 +651,52 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
 
   const openMembershipDialog = () => {
+    if (!counterCanSellMembership) {
+      toast({ title: "Permission denied", description: "This counter is not allowed to sell memberships. Ask the admin to enable it.", variant: "destructive" });
+      return;
+    }
     setMembershipCustomerName(customerName || "");
     setMembershipCustomerPhone(customerPhone || "");
     const firstEnabled = membershipPlans[0]?.tier || "bronze";
     setMembershipTier(firstEnabled);
+    setExistingMembership(null);
+    setMembershipMode("new");
     setShowMembershipDialog(true);
   };
+
+  // Look up existing membership when phone in dialog changes
+  useEffect(() => {
+    if (!showMembershipDialog) return;
+    const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length !== 10) {
+      setExistingMembership(null);
+      setMembershipMode("new");
+      return;
+    }
+    let active = true;
+    (async () => {
+      const { data } = await (supabase as any)
+        .from("customer_memberships")
+        .select("tier, end_date, customer_name")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phoneDigits)
+        .maybeSingle();
+      if (!active) return;
+      if (data) {
+        const stillActive = data.end_date ? new Date(data.end_date) > new Date() : true;
+        setExistingMembership(data);
+        if (stillActive && data.tier === membershipTier) {
+          setMembershipMode("extend");
+        } else {
+          setMembershipMode("overwrite");
+        }
+      } else {
+        setExistingMembership(null);
+        setMembershipMode("new");
+      }
+    })();
+    return () => { active = false; };
+  }, [membershipCustomerPhone, membershipTier, showMembershipDialog, storeId]);
 
   const handleSellMembership = async (shareWhatsApp: boolean) => {
     const phoneDigits = membershipCustomerPhone.replace(/[^0-9]/g, "");

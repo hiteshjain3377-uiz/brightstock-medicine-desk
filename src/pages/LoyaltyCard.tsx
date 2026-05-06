@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, MouseEvent } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
-import { Stamp, Sparkles, Gift, Loader2, AlertCircle } from "lucide-react";
+import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 

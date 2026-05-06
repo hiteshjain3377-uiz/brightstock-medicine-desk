@@ -1458,7 +1458,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         orderTotal: getTotal(),
                         paymentMethod: paymentMethod,
                         items: cart.map(item => ({
-                          name: item.menuItem.name,
+                          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
                           quantity: item.quantity,
                           totalPrice: item.totalPrice,
                           variant: item.variant?.name,

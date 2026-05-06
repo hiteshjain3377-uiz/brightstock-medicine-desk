@@ -1,9 +1,9 @@
 import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { Gift, Play } from "lucide-react";
+import { Gift, Check, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-logo.png";
-import bisionnLogo from "@/assets/bisionn-logo.png";
+import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 
 const STAMP_COUNT = 10;
 const STAMPED_INDEXES = [0, 1, 2];

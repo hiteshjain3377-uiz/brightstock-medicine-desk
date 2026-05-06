@@ -430,15 +430,40 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return (getSubtotal() * loyaltyDiscountPercent) / 100;
   };
 
+  // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)
+  const getMembershipDiscountInfo = () => {
+    if (!checkoutMembership || checkoutMembership === "loading") return { percent: 0, isBirthday: false };
+    const m = checkoutMembership as { tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null };
+    if (m.end_date && new Date(m.end_date) < new Date()) return { percent: 0, isBirthday: false };
+    const plan = membershipPlans.find((p) => p.tier === m.tier);
+    if (!plan) return { percent: 0, isBirthday: false };
+    let isBirthday = false;
+    if (m.birth_date) {
+      const bd = new Date(m.birth_date);
+      const today = new Date();
+      isBirthday = bd.getMonth() === today.getMonth() && bd.getDate() === today.getDate();
+    }
+    const percent = isBirthday
+      ? Number(plan.birthday_discount_percentage || 0)
+      : Number(plan.special_discount_percentage || 0);
+    return { percent, isBirthday };
+  };
+
+  const getMembershipDiscountAmount = () => {
+    const { percent } = getMembershipDiscountInfo();
+    if (percent <= 0) return 0;
+    return (getSubtotal() * percent) / 100;
+  };
+
   // Get promo code discount
   const getPromoDiscountAmount = () => {
     if (!appliedPromo) return 0;
-    const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount();
+    const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getMembershipDiscountAmount();
     return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
   };
 
-  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getPromoDiscountAmount();
-  
+  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount();
+
   const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
 
   // Get next milestone info

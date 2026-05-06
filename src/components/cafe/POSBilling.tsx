@@ -1030,19 +1030,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           ) : (
             <div className="space-y-3">
               {cart.map(item => (
-                <div key={item.id} className="bg-muted/50 rounded-lg p-3">
+                <div key={item.id} className={`rounded-lg p-3 ${item.isMembership ? "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900" : "bg-muted/50"}`}>
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                       <h4 className="font-medium text-sm">
                         {item.isMembership ? item.customName : item.menuItem?.name}
                         {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                       </h4>
+                      {item.isMembership && (
+                        <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
+                      )}
                     </div>
                     <Button 
                       variant="ghost" 
                       size="icon"
                       className="h-6 w-6"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => {
+                        removeFromCart(item.id);
+                        if (item.isMembership) {
+                          toast({ title: "Membership removed from bill", description: "The membership charge will not be billed." });
+                        }
+                      }}
                     >
                       <Trash2 className="w-4 h-4 text-destructive" />
                     </Button>

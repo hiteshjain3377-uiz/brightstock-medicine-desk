@@ -174,6 +174,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     fetchCounters();
   }, [storeId]);
 
+  const [counterCanSellMembership, setCounterCanSellMembership] = useState(true);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (!selectedCounter) { setCounterCanSellMembership(true); return; }
+      const { data } = await (supabase as any)
+        .from("store_counters")
+        .select("can_sell_membership")
+        .eq("store_id", storeId)
+        .eq("counter_name", selectedCounter)
+        .maybeSingle();
+      if (!active) return;
+      setCounterCanSellMembership(data ? (data.can_sell_membership !== false) : true);
+    })();
+    return () => { active = false; };
+  }, [storeId, selectedCounter]);
+
   useEffect(() => {
     if (counterName) setSelectedCounter(counterName);
   }, [counterName]);

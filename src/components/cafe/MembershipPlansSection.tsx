@@ -185,25 +185,14 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
                   </div>
                   <div>
                     <Label className="text-xs flex items-center gap-1">
-                      <Cake className="w-3 h-3" /> Birthday Reward
+                      <Percent className="w-3 h-3" /> Birthday Discount %
                     </Label>
-                    <Textarea
-                      rows={2}
-                      placeholder="e.g., Free birthday cake"
-                      value={p.birthday_reward}
-                      onChange={(e) => update(key, { birthday_reward: e.target.value })}
+                    <Input
+                      type="number"
+                      placeholder="e.g., 20"
+                      value={p.birthday_discount_percentage}
+                      onChange={(e) => update(key, { birthday_discount_percentage: e.target.value })}
                     />
-                    <div className="mt-2">
-                      <Label className="text-xs flex items-center gap-1">
-                        <Percent className="w-3 h-3" /> Birthday Discount %
-                      </Label>
-                      <Input
-                        type="number"
-                        placeholder="e.g., 20"
-                        value={p.birthday_discount_percentage}
-                        onChange={(e) => update(key, { birthday_discount_percentage: e.target.value })}
-                      />
-                    </div>
                   </div>
                   <Button
                     className="w-full"

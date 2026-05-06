@@ -710,7 +710,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     (async () => {
       const { data } = await (supabase as any)
         .from("customer_memberships")
-        .select("tier, end_date")
+        .select("tier, end_date, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
         .maybeSingle();

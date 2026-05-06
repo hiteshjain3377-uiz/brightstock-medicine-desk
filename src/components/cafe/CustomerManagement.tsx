@@ -73,6 +73,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [storeName, setStoreName] = useState<string>("");
   const [stampsRequired, setStampsRequired] = useState<number>(10);
   const [rewardLabel, setRewardLabel] = useState<string>("");
+  const [availablePlans, setAvailablePlans] = useState<{ tier: Tier; price: number; duration_months: number }[]>([]);
+  const [assignTarget, setAssignTarget] = useState<Customer | null>(null);
+  const [assignTier, setAssignTier] = useState<Tier>("bronze");
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
     fetchCustomers();

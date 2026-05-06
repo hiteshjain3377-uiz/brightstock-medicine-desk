@@ -83,6 +83,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [rewardLabel, setRewardLabel] = useState("");
   const [menuItemsForReward, setMenuItemsForReward] = useState<{ id: string; name: string }[]>([]);
   const [savingStamp, setSavingStamp] = useState(false);
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
 
   // New promo code form state
   const [newCode, setNewCode] = useState("");

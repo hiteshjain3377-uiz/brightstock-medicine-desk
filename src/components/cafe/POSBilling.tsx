@@ -1415,10 +1415,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     orderType: orderType,
                     date: new Date(),
                     items: cart.map(item => ({
-                      name: item.menuItem.name,
+                      name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
                       variant: item.variant?.name,
                       quantity: item.quantity,
-                      unitPrice: item.variant ? item.variant.price : item.menuItem.price,
+                      unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
                       totalPrice: item.totalPrice,
                     })),
                     subtotal: getSubtotal(),

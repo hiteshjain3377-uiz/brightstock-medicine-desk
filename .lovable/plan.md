@@ -1,86 +1,120 @@
-## Why expenses don't show up in Accountancy
 
-The MENUfy ↔ Add-on contract has **two directions** and both need to be correct for each data type. Today only **orders** and **cash register close** are fully wired in MENUfy. Expenses (and customers/inventory/staff) have a PULL endpoint but **no PUSH event** and **no UI client calling them**.
+## Why only sales/orders show in the Accountancy app
+
+Two layers must both be correct for any data type to flow. Today only `orders` is fully correct end-to-end.
 
 ```text
-              PUSH (realtime)              PULL (on-demand fetch)
-              ----------------             ---------------------
-orders        ✅ fireAddonEvent           ✅ /menufy-api/orders
-sales         (derived from orders)        ✅ /menufy-api/sales
-cash register ✅ cash_register.closed     ✅ /menufy-api/cash-register
-expenses      ❌ NOT fired                ✅ /menufy-api/expenses
-customers     ❌ NOT fired                ✅ /menufy-api/customers
-inventory     ❌ no events                ✅ /menufy-api/inventory
-staff         ❌ no events                ✅ /menufy-api/staff
+                     PUSH (realtime)         PULL (REST)
+                     ---------------         -----------
+orders / sales       ✅ fired in POS,        ✅ /menufy-api/orders, /sales
+                       OrderManagement,
+                       CashRegister,
+                       ManualPlatformOrder
+expenses             ✅ fired in new tab     ✅ /menufy-api/expenses
+cash register        ✅ fired on close       ✅ /menufy-api/cash-register
+customers            ❌ never fired          ✅ /menufy-api/customers
+inventory            ❌ no event by design   ✅ /menufy-api/inventory
+staff                ❌ no event by design   ✅ /menufy-api/staff
 ```
 
-So the Accountancy app sees orders (it gets them pushed) but never receives expenses, and unless it actively calls the PULL endpoints with the right permissions, it shows nothing.
+But even the events that ARE fired are being **dropped silently**. Looked at `installed_addons` for the live store — every row has:
 
-## Fix — three pieces
-
-### 1. MENUfy (this remixed project): fire add-on events from the Expense tab
-
-In whatever new component the remixed project uses to insert into `expenses` (and similarly customers), add a fire-and-forget call right after the successful insert:
-
-```ts
-import { fireAddonEvent } from "@/lib/addon-webhooks";
-
-const { data: row, error } = await supabase
-  .from("expenses").insert({...}).select().single();
-if (!error && row) {
-  void fireAddonEvent(storeId, "expense.created", {
-    expense_id: row.id,
-    expense_date: row.expense_date,
-    amount: row.amount,
-    category: row.category,
-    description: row.description,
-    vendor_name: row.vendor_name,
-    payment_method: row.payment_method,
-    has_gst_bill: row.has_gst_bill,
-    gst_rate: row.gst_rate,
-    receipt_url: row.receipt_url,
-    created_at: row.created_at,
-  });
-}
+```
+granted_permissions: []    last_pushed_at: null
 ```
 
-Do the same for new customers (`customer.created`). `cash_register.closed` is already fired. The dispatcher (`addon-push`) and contract already support these event names — no edge-function change needed for events.
+The dispatcher (`addon-push`) only forwards an event when `granted_permissions` includes the matching slug (`expenses`, `customers`, `cash_register`, …). With `[]` it filters everything out. Orders only "appear" in Accountancy because Accountancy is pulling `/menufy-api/orders` itself — not because it received a push.
 
-### 2. Permissions on the connection must include the new data types
+So the fix is in **three places**: this MENUfy project, the connection permissions, and the Accountancy add-on itself.
 
-The PULL endpoints check `granted_permissions`. If the Accountancy connection only has `["sales","orders"]`, calling `/expenses` returns 403.
+---
 
-- **PUSH-style key (add-on issued, `acc_live_…`)**: the Accountancy app's `/verify` response must list `["sales","orders","expenses","cash_register","customers","inventory","staff"]`. MENUfy stores exactly what `/verify` returns into `installed_addons.granted_permissions`. Existing connections need to be reinstalled (or run an update) once the Accountancy app is updated to grant those.
-- **PULL-style key (MENUfy-issued, `mfy_live_…`)**: in HeadAdmin → Connected Softwares → Accountancy, tick the new permissions, then have the store reconnect (or update `store_addon_connections.data_permissions` for existing rows).
+## 1. Fixes in this MENUfy project
 
-### 3. Accountancy app: actually consume the new data
+### 1a. Fire `customer.created`
+Add `fireAddonEvent(storeId, "customer.created", {...})` after every successful insert into `customers`. Search for `.from("customers").insert(` — wire each call site (digital menu order flow, POS, manual customer add, reservations).
 
-The Accountancy project must:
+### 1b. Add periodic snapshot pushes for inventory & staff
+Realtime per-row events don't fit these tables. Instead extend the contract with two new event names that send the full snapshot the dispatcher already has permission slugs for:
 
-1. Implement `/ingest` handlers for `expense.created` and `customer.created` (upsert into its own ledger tables) — same envelope as `order.created`.
-2. Periodically (or on-demand) call the PULL endpoints with the per-store key:
-   - `GET /menufy-api/expenses?preset=this_month`
-   - `GET /menufy-api/cash-register?preset=this_month`
-   - `GET /menufy-api/customers?limit=500`
-   - `GET /menufy-api/inventory`
-   - `GET /menufy-api/staff`
-3. Show those tabs in the Accountancy UI sourced from the upserted/cached rows. Use `/sales?basis=paid` totals for the financial books per the contract.
+- `inventory.snapshot` → permission `inventory`
+- `staff.snapshot` → permission `staff`
 
-Inventory and staff have no realtime events by design — Accountancy must pull them.
+Implementation: a tiny scheduled Edge Function `addon-snapshot-tick` (cron every 5 min) that, for every active `installed_addons` row whose `granted_permissions` includes `inventory`/`staff`, calls `addon-push` with the current rows. No UI changes needed.
 
-## Files to change in this MENUfy project
+Files to change:
+- `src/lib/addon-webhooks.ts` — extend `AddonEvent` union with `customer.created` (already there), `inventory.snapshot`, `staff.snapshot`.
+- `supabase/functions/addon-push/index.ts` — extend `EVENT_PERMISSION` map.
+- `supabase/functions/addon-snapshot-tick/index.ts` — new function + cron entry in `supabase/config.toml`.
+- Customer insert sites (POS, ManualPlatformOrder, DigitalMenu order, Reservation) — add `fireAddonEvent`.
 
-- `src/lib/addon-webhooks.ts` — extend `AddonEvent` union to include `"customer.created"` if not already present (it is) and keep `"expense.created"`.
-- The new Expense tab component(s) added in the remixed project — call `fireAddonEvent(storeId, "expense.created", {...})` after each insert.
-- (Optional) Wherever `customers` rows are inserted — call `fireAddonEvent(storeId, "customer.created", {...})`.
-- HeadAdmin → Connected Softwares: ensure Accountancy's default `data_permissions` include `expenses, cash_register, customers, inventory, staff` so future connections inherit them. Existing rows: bulk update `store_addon_connections.data_permissions` via a one-off SQL.
+### 1c. HeadAdmin → Connected Softwares: default permissions
+For the Accountancy software entry, ensure `data_permissions` defaults include:
+`["sales","orders","expenses","cash_register","customers","inventory","staff"]`. Future PULL connections (`mfy_live_…`) inherit this.
 
-No DB schema changes needed. No edge-function code changes needed in MENUfy (the contract and routes already exist).
+### 1d. Backfill existing connections
+One-off SQL to update already-installed Accountancy rows:
+```sql
+update installed_addons
+set granted_permissions = '["sales","orders","expenses","cash_register","customers","inventory","staff"]'::jsonb
+where addon_slug in ('ledger','purchase','accountancy');
 
-## Verification steps after the change
+update store_addon_connections
+set data_permissions = '["sales","orders","expenses","cash_register","customers","inventory","staff"]'
+where software_id in (select id from platform_softwares where lower(name) like '%account%' or lower(name) like '%ledger%');
+```
 
-1. Add an expense in the store dashboard → check `installed_addons.last_pushed_at` updates and Accountancy `/ingest` receives `expense.created`.
-2. From Accountancy, hit `GET /menufy-api/expenses?preset=this_month` with the stored key → confirm 200 + rows.
-3. Reconcile: counts/totals in Accountancy match `/sales?basis=paid` and `/expenses` for the same range.
+This alone unblocks the expense/cash/customer pushes you've already wired but that are being filtered out.
 
-Once you approve, I'll switch to build mode and implement the MENUfy-side wiring (event firing on expense/customer inserts + permission updates). The Accountancy-side changes happen in that separate project.
+---
+
+## 2. Fixes in the Accountancy add-on (separate project)
+
+The add-on is a completely separate Supabase project. It must:
+
+### 2a. Update `/verify` to grant the new permissions
+When MENUfy installs, `/verify` must return:
+```json
+{ "addon_slug": "accountancy",
+  "permissions": ["sales","orders","expenses","cash_register","customers","inventory","staff"] }
+```
+Existing stores then need to "Reinstall / Reconnect" once so the new list is saved into `installed_addons.granted_permissions`. (Or rely on the SQL backfill above.)
+
+### 2b. Extend `/ingest` to handle the new event names
+Currently only `order.completed` / `order.created` are handled. Add upsert handlers for:
+- `expense.created`        → upsert into `expenses` ledger table
+- `cash_register.closed`   → upsert into `cash_close` table
+- `customer.created`       → upsert into `customers` table
+- `inventory.snapshot`     → replace cached `inventory_items` for that store
+- `staff.snapshot`         → replace cached `staff` for that store
+
+All envelopes use the same shape MENUfy sends:
+```json
+{ "source_software":"menufy", "source_store_id":"…",
+  "event":"expense.created", "occurred_at":"…", "data":{…} }
+```
+
+### 2c. Add a PULL fallback worker
+Even with push wired, run a worker every ~10 min per connected store that calls:
+```
+GET /menufy-api/expenses?preset=this_month
+GET /menufy-api/cash-register?preset=this_month
+GET /menufy-api/customers?limit=500
+GET /menufy-api/inventory
+GET /menufy-api/staff
+```
+using the per-store key. This guarantees the Accountancy tabs (Expenses / Cash / Inventory / Customers / Staff) show data even before the next push, and it self-heals after any missed event.
+
+### 2d. Wire the Accountancy UI tabs to the upserted/cached tables
+The "No data yet" panel you're seeing in the Accountancy Expenses tab is just the UI reading an empty local table. Once 2b + 2c land it populates immediately.
+
+---
+
+## Verification after the change
+
+1. Add a new expense in the store dashboard → check `installed_addons.last_pushed_at` updates and `last_error` stays null.
+2. In Accountancy, open the Expenses tab → row appears within seconds.
+3. Run `GET /menufy-api/expenses?preset=this_month` from Accountancy with the stored key → returns 200 with the same row.
+4. Repeat for a new customer, a cash register close, a stock change (after next snapshot tick), and a new staff member.
+
+No DB schema changes are needed in MENUfy beyond the one-off backfill SQL. The only new code in this project is the customer event fan-out, the snapshot tick function, and the dispatcher's event→permission map entries.

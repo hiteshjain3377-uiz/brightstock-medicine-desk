@@ -29,3 +29,5 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.addon-push]
     verify_jwt = false
+  [functions.addon-snapshot-tick]
+    verify_jwt = false

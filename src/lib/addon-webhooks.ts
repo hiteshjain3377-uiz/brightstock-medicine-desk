@@ -8,7 +8,12 @@ export type AddonEvent =
   | "order.created"
   | "expense.created"
   | "cash_register.closed"
-  | "customer.created";
+  | "customer.created"
+  | "inventory.snapshot"
+  | "staff.snapshot"
+  | "customers.snapshot"
+  | "expenses.snapshot"
+  | "cash_register.snapshot";
 
 /**
  * Dispatches an event to every add-on the given store has connected.

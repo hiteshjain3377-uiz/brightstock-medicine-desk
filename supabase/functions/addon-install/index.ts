@@ -114,6 +114,17 @@ Deno.serve(async (req) => {
     const prefix = raw.slice(0, Math.min(12, raw.length));
     const encrypted = await encryptApiKey(raw);
 
+    // Mint an INBOUND key — used by the add-on to write back into MENUfy
+    // (e.g. expense line-items → inventory). Shown to the operator ONCE.
+    const inboundRandom = crypto.getRandomValues(new Uint8Array(24));
+    const inboundRaw = `menufy_in_${store.id.slice(0, 8)}_${Array.from(inboundRandom)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("")}`;
+    const inboundHash = await sha256Hex(inboundRaw);
+    const inboundPrefix = inboundRaw.slice(0, 16);
+    // Default reverse-channel grants — for now: write inventory.
+    const inboundPermissions = ["inventory.write"];
+
     // Upsert by (store_id, addon_slug, api_key_hash) — unique idx prevents duplicates
     const { data: existing } = await admin
       .from("installed_addons")

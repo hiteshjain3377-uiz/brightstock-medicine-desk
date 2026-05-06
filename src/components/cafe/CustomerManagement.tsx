@@ -133,11 +133,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .order("sent_at", { ascending: false }),
         (supabase as any)
           .from("customer_memberships")
-          .select("customer_phone, tier, end_date")
+          .select("customer_phone, tier, end_date, birth_date")
           .eq("store_id", storeId),
         (supabase as any)
           .from("membership_plans")
-          .select("tier, price, duration_months, is_enabled")
+          .select("tier, price, duration_months, is_enabled, birthday_discount_percentage, special_discount_percentage")
           .eq("store_id", storeId)
           .eq("is_enabled", true),
       ]);

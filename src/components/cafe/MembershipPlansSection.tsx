@@ -179,17 +179,6 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
                   </div>
                   <div>
                     <Label className="text-xs flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" /> Members-only Offer
-                    </Label>
-                    <Textarea
-                      rows={2}
-                      placeholder="e.g., Free dessert on every visit"
-                      value={p.members_only_offer}
-                      onChange={(e) => update(key, { members_only_offer: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs flex items-center gap-1">
                       <Cake className="w-3 h-3" /> Birthday Reward
                     </Label>
                     <Textarea

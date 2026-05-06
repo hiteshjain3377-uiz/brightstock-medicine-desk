@@ -234,6 +234,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         slug: (storeRes.data as any).slug || null,
       });
     }
+
+    const { data: plansData } = await (supabase as any)
+      .from("membership_plans")
+      .select("tier, price, duration_months, special_discount_percentage, members_only_offer, birthday_reward, is_enabled")
+      .eq("store_id", storeId)
+      .eq("is_enabled", true);
+    setMembershipPlans((plansData || []) as any);
   };
 
   const fetchPastCustomers = async () => {

@@ -43,6 +43,8 @@ interface Customer {
   last_reminded_at?: string | null;
   last_reminder_channel?: string | null;
   reminder_count?: number;
+  membership_tier?: Tier | null;
+  membership_end?: string | null;
 }
 
 const formatRelative = (iso: string) => {

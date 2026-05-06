@@ -829,6 +829,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <Globe className="w-4 h-4 mr-2" />
             Platform Phone Order
           </Button>
+
+          {/* Sell / Share Membership */}
+          {membershipPlans.length > 0 && (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={openMembershipDialog}
+            >
+              <Award className="w-4 h-4 mr-2" />
+              Sell / Share Membership
+            </Button>
+          )}
         </div>
 
         {/* Cart Items */}

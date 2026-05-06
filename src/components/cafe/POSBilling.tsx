@@ -896,7 +896,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           </Button>
 
           {/* Sell / Share Membership */}
-          {membershipPlans.length > 0 && (
+          {membershipPlans.length > 0 && counterCanSellMembership && (
             <Button
               variant="outline"
               className="w-full"
@@ -905,6 +905,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               <Award className="w-4 h-4 mr-2" />
               Sell / Share Membership
             </Button>
+          )}
+          {membershipPlans.length > 0 && !counterCanSellMembership && (
+            <div className="text-xs text-muted-foreground border border-dashed border-border rounded-md p-2 text-center">
+              Membership selling disabled for this counter
+            </div>
           )}
         </div>
 

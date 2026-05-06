@@ -73,6 +73,8 @@ interface CartItem {
   totalPrice: number;
   customName?: string;
   isMembership?: boolean;
+  membershipTier?: string;
+  membershipId?: string;
 }
 
 interface DiscountMilestone {
@@ -380,19 +382,32 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
-  const addMembershipToCart = (tier: "bronze" | "silver" | "gold", price: number) => {
+  const addMembershipToCart = (
+    tier: "bronze" | "silver" | "gold",
+    price: number,
+    membershipId?: string,
+  ) => {
     const tierLbl = tier.charAt(0).toUpperCase() + tier.slice(1);
-    // Replace any existing membership line so price stays in sync with selected tier
-    const filtered = cart.filter(c => !c.isMembership);
-    setCart([...filtered, {
-      id: `membership-${tier}-${Date.now()}`,
-      menuItem: null,
-      quantity: 1,
-      modifiers: [],
-      totalPrice: price,
-      customName: `${tierLbl} Membership`,
-      isMembership: true,
-    }]);
+    // Upsert: replace any existing membership line so repeated Activate clicks
+    // never stack multiple membership charges and the line stays in sync with
+    // the most recently selected tier / price / record.
+    setCart((prev) => {
+      const filtered = prev.filter((c) => !c.isMembership);
+      return [
+        ...filtered,
+        {
+          id: `membership-${tier}`,
+          menuItem: null,
+          quantity: 1,
+          modifiers: [],
+          totalPrice: price,
+          customName: `${tierLbl} Membership`,
+          isMembership: true,
+          membershipTier: tier,
+          membershipId,
+        },
+      ];
+    });
   };
 
   const updateQuantity = (cartId: string, delta: number) => {
@@ -579,6 +594,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const orderNumber = generateOrderNumber();
     
     // Create order - directly mark as accepted and paid for POS orders
+    const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase
       .from("orders")
       .insert({
@@ -599,7 +615,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         delivery_address: null,
         completed_at: new Date().toISOString(),
         counter_name: selectedCounter || null,
-      })
+        membership_tier: membershipLine?.membershipTier || null,
+        membership_id: membershipLine?.membershipId || null,
+      } as any)
       .select()
       .single();
     
@@ -818,7 +836,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
-    const { error } = await (supabase as any)
+    const { data: upserted, error } = await (supabase as any)
       .from("customer_memberships")
       .upsert(
         {
@@ -833,7 +851,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           birth_date: membershipBirthDate || null,
         },
         { onConflict: "store_id,customer_phone" }
-      );
+      )
+      .select("id")
+      .single();
     setMembershipProcessing(false);
     if (error) {
       toast({ title: "Failed to assign membership", description: error.message, variant: "destructive" });
@@ -842,8 +862,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
     toast({ title: "Membership activated", description: `${membershipTier.toUpperCase()} for ${membershipCustomerName}` });
 
-    // Add the membership price to the current bill so it's collected at checkout.
-    addMembershipToCart(membershipTier, plan.price);
+    // Add (or update) the membership line on the bill so it's collected at checkout.
+    addMembershipToCart(membershipTier, plan.price, upserted?.id);
     // Also push the customer name/phone into the POS so the bill is tied to them.
     if (!customerName) setCustomerName(membershipCustomerName.trim());
     if (!customerPhone) setCustomerPhone(phoneDigits);
@@ -1010,19 +1030,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           ) : (
             <div className="space-y-3">
               {cart.map(item => (
-                <div key={item.id} className="bg-muted/50 rounded-lg p-3">
+                <div key={item.id} className={`rounded-lg p-3 ${item.isMembership ? "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900" : "bg-muted/50"}`}>
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex-1">
                       <h4 className="font-medium text-sm">
                         {item.isMembership ? item.customName : item.menuItem?.name}
                         {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                       </h4>
+                      {item.isMembership && (
+                        <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
+                      )}
                     </div>
                     <Button 
                       variant="ghost" 
                       size="icon"
                       className="h-6 w-6"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => {
+                        removeFromCart(item.id);
+                        if (item.isMembership) {
+                          toast({ title: "Membership removed from bill", description: "The membership charge will not be billed." });
+                        }
+                      }}
                     >
                       <Trash2 className="w-4 h-4 text-destructive" />
                     </Button>

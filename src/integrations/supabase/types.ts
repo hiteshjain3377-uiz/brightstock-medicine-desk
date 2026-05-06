@@ -1429,6 +1429,8 @@ export type Database = {
           discount_amount: number | null
           id: string
           is_online_order: boolean | null
+          membership_id: string | null
+          membership_tier: string | null
           online_platform: string | null
           order_number: string
           order_type: string
@@ -1454,6 +1456,8 @@ export type Database = {
           discount_amount?: number | null
           id?: string
           is_online_order?: boolean | null
+          membership_id?: string | null
+          membership_tier?: string | null
           online_platform?: string | null
           order_number: string
           order_type?: string
@@ -1479,6 +1483,8 @@ export type Database = {
           discount_amount?: number | null
           id?: string
           is_online_order?: boolean | null
+          membership_id?: string | null
+          membership_tier?: string | null
           online_platform?: string | null
           order_number?: string
           order_type?: string

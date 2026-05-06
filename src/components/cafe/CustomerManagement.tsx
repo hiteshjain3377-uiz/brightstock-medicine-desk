@@ -113,8 +113,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      // Aggregate customer data from orders + stamps + reminder logs in parallel
-      const [ordersRes, stampsRes, remindersRes] = await Promise.all([
+      // Aggregate customer data from orders + stamps + reminder logs + memberships in parallel
+      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes] = await Promise.all([
         supabase
           .from("orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -130,10 +130,26 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .select("customer_phone, channel, sent_at")
           .eq("store_id", storeId)
           .order("sent_at", { ascending: false }),
+        (supabase as any)
+          .from("customer_memberships")
+          .select("customer_phone, tier, end_date")
+          .eq("store_id", storeId),
+        (supabase as any)
+          .from("membership_plans")
+          .select("tier, price, duration_months, is_enabled")
+          .eq("store_id", storeId)
+          .eq("is_enabled", true),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
       if (stampsRes.error) throw stampsRes.error;
+
+      setAvailablePlans((plansRes?.data || []) as any);
+
+      const membershipMap = new Map<string, { tier: Tier; end: string | null }>();
+      ((membershipsRes as any)?.data || []).forEach((m: any) => {
+        if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date });
+      });
 
       const stampsMap = new Map<string, number>();
       (stampsRes.data || []).forEach((s) => {

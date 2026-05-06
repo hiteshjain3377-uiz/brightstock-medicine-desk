@@ -678,7 +678,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     (async () => {
       const { data } = await (supabase as any)
         .from("customer_memberships")
-        .select("tier, end_date, customer_name")
+        .select("tier, end_date, customer_name, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
         .maybeSingle();
@@ -686,6 +686,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (data) {
         const stillActive = data.end_date ? new Date(data.end_date) > new Date() : true;
         setExistingMembership(data);
+        if (data.birth_date && !membershipBirthDate) setMembershipBirthDate(data.birth_date);
         if (stillActive && data.tier === membershipTier) {
           setMembershipMode("extend");
         } else {

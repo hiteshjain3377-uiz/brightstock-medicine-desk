@@ -78,6 +78,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assignTarget, setAssignTarget] = useState<Customer | null>(null);
   const [assignTier, setAssignTier] = useState<Tier>("bronze");
   const [assigning, setAssigning] = useState(false);
+  const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
 
   useEffect(() => {
     fetchCustomers();

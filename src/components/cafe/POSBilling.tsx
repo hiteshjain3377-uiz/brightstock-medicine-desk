@@ -657,6 +657,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
     setMembershipCustomerName(customerName || "");
     setMembershipCustomerPhone(customerPhone || "");
+    setMembershipBirthDate("");
     const firstEnabled = membershipPlans[0]?.tier || "bronze";
     setMembershipTier(firstEnabled);
     setExistingMembership(null);

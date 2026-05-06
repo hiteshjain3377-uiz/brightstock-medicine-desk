@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Stamp } from "lucide-react";
+import { Plus, X, Percent, Gift, Tag, Trash2, Users, Award, Lock, Settings, ExternalLink, Stamp, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -918,7 +918,23 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       </Card>
 
       {/* Membership Plans (Bronze / Silver / Gold) */}
-      {membershipModuleEnabled && <MembershipPlansSection storeId={storeId} />}
+      {membershipModuleEnabled ? (
+        <MembershipPlansSection storeId={storeId} />
+      ) : (
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Crown className="w-5 h-5" />
+                Membership Plans
+              </CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                Sell paid Bronze / Silver / Gold memberships with special discounts, members-only offers and birthday rewards.
+              </p>
+            </div>
+          </CardHeader>
+        </Card>
+      )}
 
       {/* Loyalty Discounts (Visit-Based) section removed per request */}
 

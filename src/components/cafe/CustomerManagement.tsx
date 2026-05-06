@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -18,6 +18,21 @@ import {
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
 import { buildLoyaltyCardUrl, encodeCustomerId } from "@/lib/customer-id";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+type Tier = "bronze" | "silver" | "gold";
+const TIER_STYLES: Record<Tier, string> = {
+  bronze: "bg-amber-100 text-amber-800 border-amber-300",
+  silver: "bg-slate-100 text-slate-700 border-slate-300",
+  gold: "bg-yellow-100 text-yellow-800 border-yellow-300",
+};
 
 interface Customer {
   name: string;

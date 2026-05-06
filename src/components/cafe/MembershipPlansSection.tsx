@@ -23,8 +23,6 @@ interface PlanRow {
   price: string;
   duration_months: string;
   special_discount_percentage: string;
-  members_only_offer: string;
-  birthday_reward: string;
   birthday_discount_percentage: string;
 }
 
@@ -34,8 +32,6 @@ const blankPlan = (tier: Tier): PlanRow => ({
   price: "",
   duration_months: "12",
   special_discount_percentage: "",
-  members_only_offer: "",
-  birthday_reward: "",
   birthday_discount_percentage: "",
 });
 

@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
@@ -36,6 +36,7 @@ import { SubscriptionGate } from "@/components/subscription/SubscriptionGate";
 import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 import { AccountancyTest } from "@/components/cafe/AccountancyTest";
+import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -71,6 +72,7 @@ const AdminDashboard = () => {
     ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
     ...(customerDetailsEnabled ? [{ id: "customers", label: "Customers", icon: Users }] : []),
     { id: "cashregister", label: "Cash Register", icon: Wallet },
+    { id: "expenses", label: "Expenses", icon: Receipt },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
@@ -258,6 +260,8 @@ const AdminDashboard = () => {
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
       case "cashcounters":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register", "history"]} isPro={isPro} />;
+      case "expenses":
+        return <ExpensesManagement storeId={storeData.id} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "qrcodes":

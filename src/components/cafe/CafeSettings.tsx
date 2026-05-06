@@ -292,10 +292,57 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [stampModuleSaving, setStampModuleSaving] = useState(false);
 
+  // Membership Plans module toggle (stored in membership_settings.is_enabled)
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+  const [membershipModuleSaving, setMembershipModuleSaving] = useState(false);
+
   useEffect(() => {
     fetchSettings();
     fetchStampModule();
+    fetchMembershipModule();
   }, [storeId]);
+
+  const fetchMembershipModule = async () => {
+    const { data } = await (supabase as any)
+      .from("membership_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setMembershipModuleEnabled(!!data?.is_enabled);
+  };
+
+  const handleMembershipModuleToggle = async (checked: boolean) => {
+    setMembershipModuleSaving(true);
+    const previous = membershipModuleEnabled;
+    setMembershipModuleEnabled(checked);
+    try {
+      const { data: existing } = await (supabase as any)
+        .from("membership_settings")
+        .select("id")
+        .eq("store_id", storeId)
+        .maybeSingle();
+
+      if (existing?.id) {
+        const { error } = await (supabase as any)
+          .from("membership_settings")
+          .update({ is_enabled: checked })
+          .eq("id", existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await (supabase as any)
+          .from("membership_settings")
+          .insert({ store_id: storeId, is_enabled: checked });
+        if (error) throw error;
+      }
+      toast({ title: checked ? "Membership Plans enabled" : "Membership Plans disabled" });
+    } catch (err) {
+      console.error(err);
+      setMembershipModuleEnabled(previous);
+      toast({ title: "Failed to update Membership Plans", variant: "destructive" });
+    } finally {
+      setMembershipModuleSaving(false);
+    }
+  };
 
   const fetchStampModule = async () => {
     const { data } = await supabase

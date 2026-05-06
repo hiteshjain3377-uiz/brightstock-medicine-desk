@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -18,6 +18,21 @@ import {
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
 import { buildLoyaltyCardUrl, encodeCustomerId } from "@/lib/customer-id";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+type Tier = "bronze" | "silver" | "gold";
+const TIER_STYLES: Record<Tier, string> = {
+  bronze: "bg-amber-100 text-amber-800 border-amber-300",
+  silver: "bg-slate-100 text-slate-700 border-slate-300",
+  gold: "bg-yellow-100 text-yellow-800 border-yellow-300",
+};
 
 interface Customer {
   name: string;
@@ -28,6 +43,8 @@ interface Customer {
   last_reminded_at?: string | null;
   last_reminder_channel?: string | null;
   reminder_count?: number;
+  membership_tier?: Tier | null;
+  membership_end?: string | null;
 }
 
 const formatRelative = (iso: string) => {
@@ -56,6 +73,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [storeName, setStoreName] = useState<string>("");
   const [stampsRequired, setStampsRequired] = useState<number>(10);
   const [rewardLabel, setRewardLabel] = useState<string>("");
+  const [availablePlans, setAvailablePlans] = useState<{ tier: Tier; price: number; duration_months: number }[]>([]);
+  const [assignTarget, setAssignTarget] = useState<Customer | null>(null);
+  const [assignTier, setAssignTier] = useState<Tier>("bronze");
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
     fetchCustomers();
@@ -92,8 +113,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      // Aggregate customer data from orders + stamps + reminder logs in parallel
-      const [ordersRes, stampsRes, remindersRes] = await Promise.all([
+      // Aggregate customer data from orders + stamps + reminder logs + memberships in parallel
+      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes] = await Promise.all([
         supabase
           .from("orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -109,10 +130,26 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .select("customer_phone, channel, sent_at")
           .eq("store_id", storeId)
           .order("sent_at", { ascending: false }),
+        (supabase as any)
+          .from("customer_memberships")
+          .select("customer_phone, tier, end_date")
+          .eq("store_id", storeId),
+        (supabase as any)
+          .from("membership_plans")
+          .select("tier, price, duration_months, is_enabled")
+          .eq("store_id", storeId)
+          .eq("is_enabled", true),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
       if (stampsRes.error) throw stampsRes.error;
+
+      setAvailablePlans((plansRes?.data || []) as any);
+
+      const membershipMap = new Map<string, { tier: Tier; end: string | null }>();
+      ((membershipsRes as any)?.data || []).forEach((m: any) => {
+        if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date });
+      });
 
       const stampsMap = new Map<string, number>();
       (stampsRes.data || []).forEach((s) => {
@@ -153,7 +190,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         }
       });
 
-      // Apply latest stamps + reminder info for existing entries
+      // Apply latest stamps + reminder + membership info for existing entries
+      const now = Date.now();
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
         const r = reminderMap.get(phone);
@@ -161,6 +199,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           c.last_reminded_at = r.last;
           c.last_reminder_channel = r.channel;
           c.reminder_count = r.count;
+        }
+        const m = membershipMap.get(phone);
+        if (m && (!m.end || new Date(m.end).getTime() > now)) {
+          c.membership_tier = m.tier;
+          c.membership_end = m.end;
         }
       });
 
@@ -248,6 +291,44 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
     window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
     toast({ title: "Opening WhatsApp", description: `Reminder ready for ${c.name}` });
+  };
+
+  const confirmAssignMembership = async () => {
+    if (!assignTarget) return;
+    const plan = availablePlans.find((p) => p.tier === assignTier);
+    if (!plan) return toast({ title: "Plan not found", variant: "destructive" });
+    setAssigning(true);
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + (plan.duration_months || 12));
+    const { error } = await (supabase as any)
+      .from("customer_memberships")
+      .upsert(
+        {
+          store_id: storeId,
+          customer_phone: assignTarget.phone,
+          customer_name: assignTarget.name,
+          tier: assignTier,
+          start_date: start.toISOString(),
+          end_date: end.toISOString(),
+          amount_paid: plan.price,
+          payment_status: "completed",
+        },
+        { onConflict: "store_id,customer_phone" }
+      );
+    setAssigning(false);
+    if (error) {
+      console.error(error);
+      toast({ title: "Failed to assign", description: error.message, variant: "destructive" });
+      return;
+    }
+    setCustomers((prev) =>
+      prev.map((c) =>
+        c.phone === assignTarget.phone ? { ...c, membership_tier: assignTier, membership_end: end.toISOString() } : c
+      )
+    );
+    toast({ title: "Membership assigned", description: `${assignTarget.name} → ${assignTier.toUpperCase()}` });
+    setAssignTarget(null);
   };
 
   const totalCustomers = customers.length;
@@ -344,6 +425,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-center">Stamps</TableHead>
                   <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead className="text-center">Status</TableHead>
+                  <TableHead className="text-center">Membership</TableHead>
                   <TableHead className="text-center">Last Reminded</TableHead>
                   <TableHead className="text-center">Reminder</TableHead>
                 </TableRow>
@@ -407,6 +489,39 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       )}
                     </TableCell>
                     <TableCell className="text-center">
+                      {customer.membership_tier ? (
+                        <div className="inline-flex flex-col items-center gap-1">
+                          <Badge className={`border ${TIER_STYLES[customer.membership_tier]} capitalize`}>
+                            <Crown className="w-3 h-3 mr-1" />
+                            {customer.membership_tier}
+                          </Badge>
+                          <a
+                            href={`/membership-card/${encodeCustomerId(storeId, customer.phone)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] text-primary hover:underline"
+                          >
+                            View card
+                          </a>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1"
+                          onClick={() => {
+                            setAssignTier((availablePlans[0]?.tier as Tier) || "bronze");
+                            setAssignTarget(customer);
+                          }}
+                          disabled={availablePlans.length === 0}
+                          title={availablePlans.length === 0 ? "Create membership plans first" : "Assign membership"}
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span className="hidden sm:inline">No Membership</span>
+                        </Button>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div
                           className="inline-flex flex-col items-center gap-0.5"
@@ -451,6 +566,42 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={!!assignTarget} onOpenChange={(open) => !open && setAssignTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign Membership</DialogTitle>
+          </DialogHeader>
+          {assignTarget && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Assigning membership to <span className="font-medium text-foreground">{assignTarget.name}</span> (+91 {assignTarget.phone})
+              </p>
+              <div>
+                <label className="text-sm font-medium mb-1 block">Choose Tier</label>
+                <Select value={assignTier} onValueChange={(v) => setAssignTier(v as Tier)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availablePlans.map((p) => (
+                      <SelectItem key={p.tier} value={p.tier} className="capitalize">
+                        {p.tier} — {cs}{p.price} / {p.duration_months}mo
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAssignTarget(null)}>Cancel</Button>
+            <Button onClick={confirmAssignMembership} disabled={assigning}>
+              {assigning ? "Assigning..." : "Confirm & Assign"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

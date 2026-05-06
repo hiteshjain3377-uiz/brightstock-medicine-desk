@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useCurrency } from "@/hooks/useCurrency";
+import { MembershipPlansSection } from "./MembershipPlansSection";
 
 interface DiscountMilestone {
   id: string;
@@ -904,6 +905,9 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         </CardContent>
         )}
       </Card>
+
+      {/* Membership Plans (Bronze / Silver / Gold) */}
+      <MembershipPlansSection storeId={storeId} />
 
       {/* Loyalty Discounts (Visit-Based) section removed per request */}
 

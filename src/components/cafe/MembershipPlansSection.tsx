@@ -85,9 +85,11 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
     const price = parseFloat(p.price);
     const duration = parseInt(p.duration_months);
     const discount = parseFloat(p.special_discount_percentage || "0");
+    const bdayDiscount = parseFloat(p.birthday_discount_percentage || "0");
     if (isNaN(price) || price < 0) return toast.error("Enter a valid price");
     if (isNaN(duration) || duration <= 0) return toast.error("Enter valid duration in months");
     if (isNaN(discount) || discount < 0 || discount > 100) return toast.error("Discount must be 0-100");
+    if (isNaN(bdayDiscount) || bdayDiscount < 0 || bdayDiscount > 100) return toast.error("Birthday discount must be 0-100");
 
     setSaving(tier);
     const payload = {
@@ -97,6 +99,7 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
       price,
       duration_months: duration,
       special_discount_percentage: discount,
+      birthday_discount_percentage: bdayDiscount,
       members_only_offer: p.members_only_offer.trim() || null,
       birthday_reward: p.birthday_reward.trim() || null,
     };

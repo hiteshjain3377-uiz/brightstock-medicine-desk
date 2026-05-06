@@ -260,6 +260,8 @@ const AdminDashboard = () => {
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
       case "cashcounters":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register", "history"]} isPro={isPro} />;
+      case "expenses":
+        return <ExpensesManagement storeId={storeData.id} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "qrcodes":

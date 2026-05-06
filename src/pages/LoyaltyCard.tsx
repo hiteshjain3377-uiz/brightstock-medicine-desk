@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, MouseEvent } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
-import { Stamp, Sparkles, Gift, Loader2, AlertCircle } from "lucide-react";
+import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 
@@ -208,208 +209,267 @@ const LoyaltyCard = () => {
       className="min-h-screen p-4 sm:p-6 flex items-center justify-center"
       style={{ backgroundColor: p.shellBg, color: p.fg, fontFamily: p.bodyFont }}
     >
-      <main className="w-full max-w-md mx-auto space-y-4">
-        <header className="text-center space-y-2">
-          {data.storeLogo && (
-            <div
-              className="mx-auto w-20 h-20 rounded-full bg-white shadow-md flex items-center justify-center overflow-hidden"
-              style={{ border: `2px solid ${p.primary}66` }}
-            >
-              <img
-                src={data.storeLogo}
-                alt={`${data.storeName} logo`}
-                className="max-w-[85%] max-h-[85%] object-contain"
-              />
-            </div>
+      <main className="w-full max-w-lg mx-auto space-y-5">
+        <InteractiveLoyaltyCard
+          storeName={data.storeName}
+          storeLogo={data.storeLogo}
+          customerName={data.customerName}
+          cardNumber={`#${data.customerPhone.slice(-6)}`}
+          stamps={data.stamps}
+          stampsRequired={data.stampsRequired}
+          rewardLabel={data.rewardLabel}
+          palette={p}
+        />
+
+        {/* Reward status */}
+        <div
+          className="p-4 text-center space-y-1"
+          style={{
+            backgroundColor: ready ? `${p.accent}26` : p.surfaceAlt,
+            border: `1px solid ${ready ? p.accent : p.border}`,
+            borderRadius: p.rounded,
+            color: p.fg,
+          }}
+        >
+          {ready ? (
+            <>
+              <Gift className="w-6 h-6 mx-auto" style={{ color: p.accent }} />
+              <p className="font-bold" style={{ color: p.accent, fontFamily: p.displayFont }}>
+                Reward Ready! 🎉
+              </p>
+              <p className="text-sm">
+                Visit us to claim <span className="font-semibold">{data.rewardLabel}</span>
+              </p>
+            </>
+          ) : data.stamps === 0 ? (
+            <>
+              <Sparkles className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
+              <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
+                Start Earning Stamps
+              </p>
+              <p className="text-sm" style={{ color: p.fgMuted }}>
+                Collect {data.stampsRequired} stamps to unlock {data.rewardLabel}
+              </p>
+            </>
+          ) : (
+            <>
+              <Stamp className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
+              <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
+                {remaining} more {remaining === 1 ? "stamp" : "stamps"} to go!
+              </p>
+              <p className="text-sm" style={{ color: p.fgMuted }}>
+                Reward: <span className="font-medium">{data.rewardLabel}</span>
+              </p>
+            </>
           )}
-          <h1
-            className="text-2xl font-bold"
-            style={{
-              fontFamily: p.displayFont,
-              color: p.fg,
-              letterSpacing: p.key === "elegant" || p.key === "minimal" ? "0.12em" : "normal",
-              textTransform: p.key === "elegant" || p.key === "minimal" || isComic ? "uppercase" : "none",
-            }}
+        </div>
+
+        {data.storeSlug && ready && (
+          <a
+            href={`/menu/${data.storeSlug}`}
+            className="block w-full text-center py-3 px-4 font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99]"
+            style={buttonStyle}
           >
-            {data.storeName}
-          </h1>
-          <p className="text-sm" style={{ color: p.fgMuted }}>
-            Your Personal Loyalty Card
-          </p>
-        </header>
+            Claim Your Reward
+          </a>
+        )}
 
-        <div className="overflow-hidden" style={cardStyle}>
-          {/* Header strip */}
-          <div
-            className="p-5"
-            style={{
-              backgroundColor: p.primary,
-              color: p.primaryFg,
-              borderBottom: isComic ? `2px solid ${p.border}` : "none",
-            }}
+        <div className="flex justify-center">
+          <a
+            href="http://bleuaiofficial.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity"
+            style={{ color: p.fgMuted }}
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-wider opacity-80" style={{ fontFamily: p.bodyFont }}>
-                  Cardholder
-                </p>
-                <p className="text-lg font-semibold" style={{ fontFamily: p.displayFont }}>
-                  {data.customerName}
-                </p>
-                <p className="text-xs opacity-80">+91 {data.customerPhone}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs uppercase tracking-wider opacity-80">Stamps</p>
-                <p className="text-3xl font-bold" style={{ fontFamily: p.displayFont }}>
-                  {data.stamps}
-                  <span className="text-base opacity-80">/{data.stampsRequired}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 space-y-5">
-            {/* Progress */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs" style={{ color: p.fgMuted }}>
-                <span>Progress</span>
-                <span>{Math.round(progress)}%</span>
-              </div>
-              <div
-                className="h-2 rounded-full overflow-hidden"
-                style={{ backgroundColor: p.surfaceAlt }}
-              >
-                <div
-                  className="h-full transition-all"
-                  style={{
-                    width: `${progress}%`,
-                    backgroundColor: p.primary,
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Stamp grid */}
-            <div
-              className="grid gap-2"
-              style={{
-                gridTemplateColumns: `repeat(${Math.min(data.stampsRequired, 5)}, minmax(0, 1fr))`,
-              }}
-            >
-              {Array.from({ length: data.stampsRequired }).map((_, i) => {
-                const filled = i < data.stamps;
-                const isReward = i === data.stampsRequired - 1;
-                const stampStyle: React.CSSProperties = filled
-                  ? isReward
-                    ? {
-                        backgroundColor: p.accent,
-                        borderColor: p.accent,
-                        color: p.accentFg,
-                        boxShadow: isComic ? `2px 2px 0 ${p.border}` : `0 2px 8px ${p.accent}55`,
-                      }
-                    : {
-                        backgroundColor: `${p.primary}26`,
-                        borderColor: p.primary,
-                        color: p.primary,
-                      }
-                  : {
-                      borderColor: isReward ? p.accent : p.border,
-                      color: isReward ? `${p.accent}99` : p.fgMuted,
-                      borderStyle: "dashed",
-                    };
-                return (
-                  <div
-                    key={i}
-                    className="aspect-square rounded-full flex items-center justify-center border-2 transition-all"
-                    style={stampStyle}
-                  >
-                    {isReward ? (
-                      <Gift className="w-4 h-4" />
-                    ) : filled ? (
-                      <Stamp className="w-4 h-4" />
-                    ) : (
-                      <span className="text-xs font-medium">{i + 1}</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Reward status */}
-            <div
-              className="p-4 text-center space-y-1"
-              style={{
-                backgroundColor: ready ? `${p.accent}26` : p.surfaceAlt,
-                border: `1px solid ${ready ? p.accent : p.border}`,
-                borderRadius: p.rounded,
-                color: p.fg,
-              }}
-            >
-              {ready ? (
-                <>
-                  <Gift className="w-6 h-6 mx-auto" style={{ color: p.accent }} />
-                  <p className="font-bold" style={{ color: p.accent, fontFamily: p.displayFont }}>
-                    Reward Ready! 🎉
-                  </p>
-                  <p className="text-sm">
-                    Visit us to claim <span className="font-semibold">{data.rewardLabel}</span>
-                  </p>
-                </>
-              ) : data.stamps === 0 ? (
-                <>
-                  <Sparkles className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
-                  <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
-                    Start Earning Stamps
-                  </p>
-                  <p className="text-sm" style={{ color: p.fgMuted }}>
-                    Collect {data.stampsRequired} stamps to unlock {data.rewardLabel}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <Stamp className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
-                  <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
-                    {remaining} more {remaining === 1 ? "stamp" : "stamps"} to go!
-                  </p>
-                  <p className="text-sm" style={{ color: p.fgMuted }}>
-                    Reward: <span className="font-medium">{data.rewardLabel}</span>
-                  </p>
-                </>
-              )}
-            </div>
-
-            {data.storeSlug && ready && (
-              <a
-                href={`/menu/${data.storeSlug}`}
-                className="block w-full text-center py-3 px-4 font-semibold transition-transform hover:scale-[1.01] active:scale-[0.99]"
-                style={buttonStyle}
-              >
-                Claim Your Reward
-              </a>
-            )}
-          </div>
-
-          {/* Powered by BLEU footer */}
-          <div className="mt-6 mb-2 flex justify-center">
-            <a
-              href="http://bleuaiofficial.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity"
-              style={{ color: p.fgMuted }}
-            >
-              <img
-                src={isColorDark(p.bg) ? bisionnLogoLight : bisionnLogoDark}
-                alt="BISIONN"
-                className="h-5 w-auto object-contain"
-              />
-              <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
-            </a>
-          </div>
+            <img
+              src={isColorDark(p.bg) ? bisionnLogoLight : bisionnLogoDark}
+              alt="BISIONN"
+              className="h-5 w-auto object-contain"
+            />
+            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
+          </a>
         </div>
       </main>
     </div>
   );
 };
+
+interface InteractiveLoyaltyCardProps {
+  storeName: string;
+  storeLogo: string | null;
+  customerName: string;
+  cardNumber: string;
+  stamps: number;
+  stampsRequired: number;
+  rewardLabel: string;
+  palette: MenuThemePalette;
+}
+
+function InteractiveLoyaltyCard({
+  storeName,
+  storeLogo,
+  customerName,
+  cardNumber,
+  stamps,
+  stampsRequired,
+  rewardLabel,
+  palette,
+}: InteractiveLoyaltyCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(useTransform(y, [0.5, -0.5], [-12, 12]), { stiffness: 150, damping: 20 });
+  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-12, 12]), { stiffness: 150, damping: 20 });
+  const shineX = useTransform(x, [-0.5, 0.5], ["0%", "100%"]);
+  const shineY = useTransform(y, [-0.5, 0.5], ["0%", "100%"]);
+  const shineBg = useTransform([shineX, shineY], ([sx, sy]: any) =>
+    `radial-gradient(circle at ${sx} ${sy}, rgba(255,255,255,0.35) 0%, transparent 60%)`
+  );
+
+  function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    x.set((e.clientX - rect.left) / rect.width - 0.5);
+    y.set((e.clientY - rect.top) / rect.height - 0.5);
+  }
+  function handleMouseLeave() {
+    x.set(0);
+    y.set(0);
+  }
+
+  const total = stampsRequired;
+  const cols = Math.min(total, 5);
+
+  return (
+    <div style={{ perspective: 1200 }}>
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: "preserve-3d",
+          background: `linear-gradient(135deg, ${palette.surface} 0%, ${palette.surfaceAlt} 100%)`,
+          borderRadius: palette.rounded,
+          border: `1px solid ${palette.border}`,
+          color: palette.fg,
+          fontFamily: palette.bodyFont,
+        }}
+        className="relative w-full aspect-[1.55/1] overflow-hidden shadow-2xl"
+      >
+        {/* Dynamic shine */}
+        <motion.div className="absolute inset-0 pointer-events-none" style={{ background: shineBg as any }} />
+
+        {/* Decorative blob */}
+        <div
+          className="absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-30 pointer-events-none"
+          style={{ backgroundColor: palette.primary }}
+        />
+
+        {/* Content */}
+        <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
+          {/* Header */}
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              {storeLogo ? (
+                <div
+                  className="w-11 h-11 rounded-lg bg-white flex items-center justify-center overflow-hidden shrink-0"
+                  style={{ border: `1px solid ${palette.border}` }}
+                >
+                  <img src={storeLogo} alt={storeName} className="max-w-[85%] max-h-[85%] object-contain" />
+                </div>
+              ) : null}
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.fgMuted }}>
+                  {storeName}
+                </p>
+                <p className="text-sm font-bold" style={{ fontFamily: palette.displayFont, color: palette.primary }}>
+                  Loyalty Card
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase tracking-[0.2em] font-bold" style={{ color: palette.fg }}>
+                Loyalty Card
+              </p>
+              <p className="text-[10px] font-mono mt-1" style={{ color: palette.fgMuted }}>
+                {cardNumber}
+              </p>
+            </div>
+          </div>
+
+          {/* Stamp grid */}
+          <div
+            className="grid gap-2 sm:gap-3 my-3"
+            style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: total }).map((_, i) => {
+              const filled = i < stamps;
+              const isReward = i === total - 1;
+              return (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <div
+                    className="w-full aspect-square rounded-full flex items-center justify-center border-2 transition-all"
+                    style={
+                      isReward
+                        ? {
+                            backgroundColor: `${palette.accent}26`,
+                            borderColor: palette.accent,
+                            color: palette.accent,
+                          }
+                        : filled
+                        ? {
+                            backgroundColor: palette.primary,
+                            borderColor: palette.primary,
+                            color: palette.primaryFg,
+                            boxShadow: `0 4px 14px ${palette.primary}55`,
+                          }
+                        : {
+                            backgroundColor: "transparent",
+                            borderColor: `${palette.border}`,
+                            color: palette.fgMuted,
+                          }
+                    }
+                  >
+                    {isReward ? (
+                      <Gift className="w-4 h-4 sm:w-5 sm:h-5" />
+                    ) : filled ? (
+                      <Check className="w-4 h-4 sm:w-5 sm:h-5" />
+                    ) : null}
+                  </div>
+                  <span className="text-[8px] sm:text-[9px] font-medium" style={{ color: palette.fgMuted }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-end justify-between pt-2 border-t" style={{ borderColor: palette.border }}>
+            <div>
+              <p className="text-[9px] uppercase tracking-[0.2em]" style={{ color: palette.fgMuted }}>
+                Card Holder
+              </p>
+              <p className="text-sm font-semibold" style={{ fontFamily: palette.displayFont }}>
+                {customerName}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-[9px] uppercase tracking-[0.2em] font-bold" style={{ color: palette.primary }}>
+                Offer
+              </p>
+              <p className="text-xs font-bold" style={{ color: palette.primary }}>
+                {stampsRequired - 1} + 1 FREE
+              </p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
 
 export default LoyaltyCard;

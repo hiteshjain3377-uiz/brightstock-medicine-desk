@@ -2093,6 +2093,38 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
+        {/* Membership Plans */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Crown className="w-5 h-5" />
+              Membership Plans
+            </CardTitle>
+            <CardDescription>Sell paid Bronze / Silver / Gold memberships with special discounts and birthday rewards</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Enable Membership Plans</Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the Membership Plans configuration becomes active. Manage tiers, pricing and discounts from the Promotions page.
+                </p>
+              </div>
+              <Switch
+                checked={membershipModuleEnabled}
+                disabled={membershipModuleSaving}
+                onCheckedChange={handleMembershipModuleToggle}
+              />
+            </div>
+            {membershipModuleEnabled && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Membership Plans is active. Configure tiers and pricing in the Promotions page.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Customer Billing & WhatsApp */}
         <Card className="md:col-span-2">
           <CardHeader>

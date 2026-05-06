@@ -489,37 +489,82 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       )}
                     </TableCell>
                     <TableCell className="text-center">
-                      {customer.membership_tier ? (
-                        <div className="inline-flex flex-col items-center gap-1">
-                          <Badge className={`border ${TIER_STYLES[customer.membership_tier]} capitalize`}>
-                            <Crown className="w-3 h-3 mr-1" />
-                            {customer.membership_tier}
-                          </Badge>
-                          <a
-                            href={`/membership-card/${encodeCustomerId(storeId, customer.phone)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[10px] text-primary hover:underline"
+                      {(() => {
+                        const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, customer.phone)}`;
+                        const shareMembership = () => {
+                          const phone = customer.phone.replace(/[^0-9]/g, "");
+                          const fullPhone = phone.startsWith("91") ? phone : `91${phone}`;
+                          const tierLbl = (customer.membership_tier || "").toUpperCase();
+                          const msg =
+                            `Hi ${customer.name} 👋\n\n` +
+                            `Here's your *${tierLbl}* membership card at *${storeName || "our store"}*:\n${cardUrl}\n\n` +
+                            `Show this link on your next visit to enjoy your member benefits 🎁`;
+                          window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`;
+                        };
+                        if (customer.membership_tier) {
+                          return (
+                            <div className="inline-flex flex-col items-center gap-1">
+                              <Badge className={`border ${TIER_STYLES[customer.membership_tier]} capitalize`}>
+                                <Crown className="w-3 h-3 mr-1" />
+                                {customer.membership_tier}
+                              </Badge>
+                              {customer.membership_end && (
+                                <span className="text-[10px] text-muted-foreground">
+                                  Valid till {new Date(customer.membership_end).toLocaleDateString()}
+                                </span>
+                              )}
+                              <div className="inline-flex items-center gap-1">
+                                <a
+                                  href={`/membership-card/${encodeCustomerId(storeId, customer.phone)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
+                                >
+                                  <IdCard className="w-3 h-3" />
+                                  View
+                                </a>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-5 w-5"
+                                  title="Copy membership card link"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(cardUrl);
+                                    toast({ title: "Copied", description: "Membership card link copied" });
+                                  }}
+                                >
+                                  <Copy className="w-3 h-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-5 w-5"
+                                  title="Share via WhatsApp"
+                                  onClick={shareMembership}
+                                >
+                                  <MessageCircle className="w-3 h-3 text-primary" />
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 gap-1"
+                            onClick={() => {
+                              setAssignTier((availablePlans[0]?.tier as Tier) || "bronze");
+                              setAssignTarget(customer);
+                            }}
+                            disabled={availablePlans.length === 0}
+                            title={availablePlans.length === 0 ? "Create membership plans first" : "Assign membership"}
                           >
-                            View card
-                          </a>
-                        </div>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 gap-1"
-                          onClick={() => {
-                            setAssignTier((availablePlans[0]?.tier as Tier) || "bronze");
-                            setAssignTarget(customer);
-                          }}
-                          disabled={availablePlans.length === 0}
-                          title={availablePlans.length === 0 ? "Create membership plans first" : "Assign membership"}
-                        >
-                          <Plus className="w-3 h-3" />
-                          <span className="hidden sm:inline">No Membership</span>
-                        </Button>
-                      )}
+                            <Plus className="w-3 h-3" />
+                            <span className="hidden sm:inline">No Membership</span>
+                          </Button>
+                        );
+                      })()}
                     </TableCell>
                     <TableCell className="text-center">
                       {customer.last_reminded_at ? (

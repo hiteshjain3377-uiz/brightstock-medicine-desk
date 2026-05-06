@@ -93,8 +93,6 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
       duration_months: duration,
       special_discount_percentage: discount,
       birthday_discount_percentage: bdayDiscount,
-      members_only_offer: p.members_only_offer.trim() || null,
-      birthday_reward: p.birthday_reward.trim() || null,
     };
     let error;
     if (p.id) {

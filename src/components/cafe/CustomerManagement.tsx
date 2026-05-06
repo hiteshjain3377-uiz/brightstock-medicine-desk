@@ -451,15 +451,64 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </Card>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="Search by name or phone..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10"
-        />
+      {/* Birthday KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {[
+          { key: "yesterday" as const, label: "Yesterday's Birthdays", count: yesterdayBirthdayCount, icon: Cake, color: "bg-slate-100 text-slate-700" },
+          { key: "today" as const, label: "Today's Birthdays", count: todayBirthdayCount, icon: Gift, color: "bg-pink-100 text-pink-700" },
+          { key: "tomorrow" as const, label: "Tomorrow's Birthdays", count: tomorrowBirthdayCount, icon: Cake, color: "bg-amber-100 text-amber-700" },
+        ].map(({ key, label, count, icon: Icon, color }) => {
+          const active = birthdayFilter === key;
+          return (
+            <Card
+              key={key}
+              className={`cursor-pointer transition-all ${active ? "ring-2 ring-primary border-primary" : "hover:shadow-md"}`}
+              onClick={() => setBirthdayFilter(active ? "all" : key)}
+            >
+              <CardContent className="pt-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${color}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">{count}</p>
+                      <p className="text-xs text-muted-foreground">{label}</p>
+                    </div>
+                  </div>
+                  {active && (
+                    <Badge variant="secondary" className="text-xs">Filtered</Badge>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Search + Filter */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name or phone..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <Select value={birthdayFilter} onValueChange={(v) => setBirthdayFilter(v as any)}>
+          <SelectTrigger className="w-full sm:w-[200px]">
+            <Cake className="w-4 h-4 mr-2" />
+            <SelectValue placeholder="Birthday filter" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Customers</SelectItem>
+            <SelectItem value="yesterday">Yesterday's Birthdays</SelectItem>
+            <SelectItem value="today">Today's Birthdays</SelectItem>
+            <SelectItem value="tomorrow">Tomorrow's Birthdays</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}

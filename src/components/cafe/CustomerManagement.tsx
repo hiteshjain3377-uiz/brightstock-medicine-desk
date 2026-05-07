@@ -683,7 +683,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             <Button
                               size="sm"
                               variant={isToday ? "default" : "outline"}
-                              className="h-7 gap-1"
+                              className={`h-7 gap-1 ${isToday ? "animate-pulse shadow-[0_0_15px_hsl(var(--primary)/0.7)] ring-2 ring-primary/60" : ""}`}
                               onClick={() => sendBirthdayWish(customer)}
                               title={isToday ? "Send birthday wish & invite to claim discount" : "Send birthday wish"}
                             >

@@ -389,7 +389,7 @@ function InteractiveLoyaltyCard({
           {/* Stamps */}
           <div className="flex-1 flex items-center justify-center">
             <div
-              className="grid gap-2 sm:gap-3 w-full"
+              className="grid gap-1.5 sm:gap-3 w-full"
               style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
             >
               {Array.from({ length: total }).map((_, i) => {
@@ -398,18 +398,18 @@ function InteractiveLoyaltyCard({
                 return (
                   <div
                     key={i}
-                    className={`aspect-square rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+                    className={`aspect-square rounded-full border-2 flex items-center justify-center transition-all duration-300 max-w-[44px] sm:max-w-none mx-auto w-full ${
                       filled
                         ? "bg-white/20 border-white/40 shadow-inner"
                         : "bg-white/5 border-white/20"
                     }`}
                   >
                     {filled ? (
-                      <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                      <Check className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-white" />
                     ) : isReward ? (
-                      <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-white/60 group-hover:text-amber-400 group-hover:scale-110 transition-all" />
+                      <Gift className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-white/60 group-hover:text-amber-400 group-hover:scale-110 transition-all" />
                     ) : (
-                      <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+                      <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-white/10" />
                     )}
                   </div>
                 );

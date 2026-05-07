@@ -645,6 +645,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         );
                       })()}
                     </TableCell>
+                    )}
+                    {membershipEnabled && (
                     <TableCell className="text-center">
                       {(() => {
                         const birth = customer.birth_date;
@@ -679,6 +681,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         );
                       })()}
                     </TableCell>
+                    )}
                     <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div

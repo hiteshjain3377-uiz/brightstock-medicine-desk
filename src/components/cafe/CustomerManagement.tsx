@@ -93,7 +93,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         supabase.from("stores").select("name").eq("id", storeId).maybeSingle(),
         supabase
           .from("stamp_settings")
-          .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount")
+          .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
       ]);

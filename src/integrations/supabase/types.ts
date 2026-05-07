@@ -1188,6 +1188,7 @@ export type Database = {
           image_url: string | null
           is_available: boolean | null
           is_bestseller: boolean | null
+          is_veg: boolean
           is_vegetarian: boolean | null
           name: string
           preparation_time: number | null
@@ -1208,6 +1209,7 @@ export type Database = {
           image_url?: string | null
           is_available?: boolean | null
           is_bestseller?: boolean | null
+          is_veg?: boolean
           is_vegetarian?: boolean | null
           name: string
           preparation_time?: number | null
@@ -1228,6 +1230,7 @@ export type Database = {
           image_url?: string | null
           is_available?: boolean | null
           is_bestseller?: boolean | null
+          is_veg?: boolean
           is_vegetarian?: boolean | null
           name?: string
           preparation_time?: number | null

@@ -207,7 +207,7 @@ const LoyaltyCard = () => {
   return (
     <div
       className="min-h-screen p-4 sm:p-6 flex items-center justify-center"
-      style={{ backgroundColor: p.shellBg, color: p.fg, fontFamily: p.bodyFont }}
+      style={{ backgroundColor: "#ffffff", color: p.fg, fontFamily: p.bodyFont }}
     >
       <main className="w-full max-w-lg mx-auto space-y-5">
         <InteractiveLoyaltyCard

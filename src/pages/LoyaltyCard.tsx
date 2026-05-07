@@ -348,10 +348,10 @@ function InteractiveLoyaltyCard({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-6 sm:px-8 py-6 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#001635]"
+        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#c12534]"
       >
         {/* Background Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#001635] via-[#002a5b] to-[#001635] z-0" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#a81d2b] via-[#c12534] to-[#a81d2b] z-0" />
         {/* Texture overlay */}
         <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
         {/* Dynamic shine */}
@@ -372,7 +372,7 @@ function InteractiveLoyaltyCard({
                 <img
                   src={storeLogo}
                   alt={storeName}
-                  className="h-9 w-auto object-contain brightness-0 invert opacity-90 mb-1"
+                  className="h-9 w-auto object-contain mb-1 rounded bg-white/95 p-1"
                   referrerPolicy="no-referrer"
                 />
               ) : (
@@ -389,7 +389,7 @@ function InteractiveLoyaltyCard({
           {/* Stamps */}
           <div className="flex-1 flex items-center justify-center">
             <div
-              className="grid gap-2 sm:gap-3 w-full"
+              className="grid gap-1.5 sm:gap-3 w-full"
               style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
             >
               {Array.from({ length: total }).map((_, i) => {
@@ -398,18 +398,18 @@ function InteractiveLoyaltyCard({
                 return (
                   <div
                     key={i}
-                    className={`aspect-square rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+                    className={`aspect-square rounded-full border-2 flex items-center justify-center transition-all duration-300 max-w-[44px] sm:max-w-none mx-auto w-full ${
                       filled
                         ? "bg-white/20 border-white/40 shadow-inner"
                         : "bg-white/5 border-white/20"
                     }`}
                   >
                     {filled ? (
-                      <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                      <Check className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-white" />
                     ) : isReward ? (
-                      <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-white/60 group-hover:text-amber-400 group-hover:scale-110 transition-all" />
+                      <Gift className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-white/60 group-hover:text-amber-400 group-hover:scale-110 transition-all" />
                     ) : (
-                      <div className="w-1.5 h-1.5 rounded-full bg-white/10" />
+                      <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-white/10" />
                     )}
                   </div>
                 );

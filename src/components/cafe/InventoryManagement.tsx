@@ -28,6 +28,7 @@ interface InventoryItem {
   name: string;
   description: string | null;
   price: number;
+  is_veg: boolean;
   is_vegetarian: boolean;
   is_bestseller: boolean;
   is_available: boolean;
@@ -104,7 +105,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: menuItems }, { data: allItems }] = await Promise.all([
       supabase.from("menu_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("menu_items").select("id, name, description, price, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
+      supabase.from("menu_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
       supabase.from("menu_items").select("name").eq("store_id", storeId).order("name"),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -115,7 +116,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
     const enriched = (menuItems || []).map(item => ({
       ...item,
-      is_vegetarian: item.is_vegetarian ?? false,
+      is_veg: item.is_veg ?? item.is_vegetarian ?? false,
+      is_vegetarian: item.is_veg ?? item.is_vegetarian ?? false,
       is_bestseller: item.is_bestseller ?? false,
       is_available: item.is_available ?? true,
       category_name: categoryMap[item.category_id] || "Uncategorized",

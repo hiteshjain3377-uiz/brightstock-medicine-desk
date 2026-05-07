@@ -2373,8 +2373,6 @@ const DigitalMenu = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Brand Footer */}
-      <BrandFooter />
     </div>
     </MenuAccessGate>
   );

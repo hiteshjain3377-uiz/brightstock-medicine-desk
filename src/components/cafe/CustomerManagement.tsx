@@ -79,6 +79,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assignTier, setAssignTier] = useState<Tier>("bronze");
   const [assigning, setAssigning] = useState(false);
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
+  const membershipEnabled = availablePlans.length > 0;
 
   useEffect(() => {
     fetchCustomers();
@@ -462,18 +463,20 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             className="pl-10"
           />
         </div>
-        <Select value={birthdayFilter} onValueChange={(v) => setBirthdayFilter(v as any)}>
-          <SelectTrigger className="w-full sm:w-[200px]">
-            <Cake className="w-4 h-4 mr-2" />
-            <SelectValue placeholder="Birthday filter" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Customers</SelectItem>
-            <SelectItem value="yesterday">Yesterday's Birthdays</SelectItem>
-            <SelectItem value="today">Today's Birthdays</SelectItem>
-            <SelectItem value="tomorrow">Tomorrow's Birthdays</SelectItem>
-          </SelectContent>
-        </Select>
+        {membershipEnabled && (
+          <Select value={birthdayFilter} onValueChange={(v) => setBirthdayFilter(v as any)}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <Cake className="w-4 h-4 mr-2" />
+              <SelectValue placeholder="Birthday filter" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Customers</SelectItem>
+              <SelectItem value="yesterday">Yesterday's Birthdays</SelectItem>
+              <SelectItem value="today">Today's Birthdays</SelectItem>
+              <SelectItem value="tomorrow">Tomorrow's Birthdays</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       {/* Table */}
@@ -499,8 +502,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-center">Stamps</TableHead>
                   <TableHead className="text-right">Total Spent</TableHead>
                   <TableHead className="text-center">Status</TableHead>
-                  <TableHead className="text-center">Membership</TableHead>
-                  <TableHead className="text-center">Birthday</TableHead>
+                  {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}
+                  {membershipEnabled && <TableHead className="text-center">Birthday</TableHead>}
                   <TableHead className="text-center">Last Reminded</TableHead>
                   <TableHead className="text-center">Reminder</TableHead>
                 </TableRow>
@@ -563,6 +566,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Badge variant="secondary">New</Badge>
                       )}
                     </TableCell>
+                    {membershipEnabled && (
                     <TableCell className="text-center">
                       {(() => {
                         const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, customer.phone)}`;
@@ -641,6 +645,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         );
                       })()}
                     </TableCell>
+                    )}
+                    {membershipEnabled && (
                     <TableCell className="text-center">
                       {(() => {
                         const birth = customer.birth_date;
@@ -675,6 +681,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         );
                       })()}
                     </TableCell>
+                    )}
                     <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div

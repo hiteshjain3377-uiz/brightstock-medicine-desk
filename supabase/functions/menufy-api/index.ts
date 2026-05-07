@@ -40,6 +40,7 @@ interface InboundItem {
   buying_price?: number;
   category?: string;
   unit?: string;
+  is_veg?: boolean;
 }
 
 async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promise<Response> {
@@ -148,6 +149,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     if (qty <= 0) continue;
     const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
     const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
+    const isVeg = it.is_veg === undefined ? true : Boolean(it.is_veg);
 
     const { data: rows } = await admin
       .from("menu_items")
@@ -168,6 +170,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         stock: newStock,
         price: newPrice,
         cost_price: buyingPrice,
+        is_veg: isVeg,
         is_available: true,
         description: [(row.description || "").trim(), tagNote].filter(Boolean).join(" "),
       }).eq("id", row.id);
@@ -180,6 +183,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         price: sellingPrice,
         cost_price: buyingPrice,
         stock: qty,
+        is_veg: isVeg,
         is_available: true,
         description: tagNote,
       });

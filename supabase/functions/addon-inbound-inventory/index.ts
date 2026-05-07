@@ -55,6 +55,8 @@ interface InboundItem {
   name: string;
   quantity: number;
   unit_price?: number;
+  selling_price?: number;
+  buying_price?: number;
   category?: string;
   unit?: string;
 }

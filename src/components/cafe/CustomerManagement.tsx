@@ -514,6 +514,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 {filtered.map((customer) => (
                   <TableRow key={customer.phone}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
+                    {stampEnabled && (
                     <TableCell>
                       {(() => {
                         const cid = encodeCustomerId(storeId, customer.phone);
@@ -547,6 +548,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         );
                       })()}
                     </TableCell>
+                    )}
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-muted-foreground" />

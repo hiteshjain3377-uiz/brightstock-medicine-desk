@@ -40,6 +40,7 @@ interface InboundItem {
   buying_price?: number;
   category?: string;
   unit?: string;
+  is_veg?: boolean;
 }
 
 async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promise<Response> {

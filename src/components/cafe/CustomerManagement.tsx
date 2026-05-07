@@ -554,13 +554,16 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       <div className="inline-flex items-center gap-1">
                         <Stamp className="w-3 h-3 text-primary" />
                         <span className="font-medium">{customer.stamps}</span>
                       </div>
                     </TableCell>
+                    )}
                     <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       {customer.total_orders > 1 ? (
                         <Badge className="bg-primary/10 text-primary border-0">Repeat</Badge>
@@ -568,6 +571,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Badge variant="secondary">New</Badge>
                       )}
                     </TableCell>
+                    )}
                     {membershipEnabled && (
                     <TableCell className="text-center">
                       {(() => {

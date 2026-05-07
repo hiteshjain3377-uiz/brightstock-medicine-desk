@@ -187,6 +187,7 @@ Deno.serve(async (req) => {
       const buyingPrice = Number(
         it.buying_price ?? it.unit_price ?? 0,
       ) || 0;
+      const isVeg = it.is_veg === undefined ? true : Boolean(it.is_veg);
 
       // Find by case-insensitive name within this store
       const { data: rows } = await admin
@@ -211,6 +212,7 @@ Deno.serve(async (req) => {
             stock: newStock,
             price: newPrice,
             cost_price: buyingPrice,
+            is_veg: isVeg,
             is_available: true,
             description: [(row.description || "").trim(), tagNote]
               .filter(Boolean)
@@ -226,6 +228,7 @@ Deno.serve(async (req) => {
           price: sellingPrice,
           cost_price: buyingPrice,
           stock: qty,
+          is_veg: isVeg,
           is_available: true,
           description: tagNote,
         });

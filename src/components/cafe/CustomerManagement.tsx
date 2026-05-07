@@ -79,6 +79,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assignTier, setAssignTier] = useState<Tier>("bronze");
   const [assigning, setAssigning] = useState(false);
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
+  const [stampEnabled, setStampEnabled] = useState<boolean>(false);
   const membershipEnabled = availablePlans.length > 0;
 
   useEffect(() => {
@@ -92,12 +93,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         supabase.from("stores").select("name").eq("id", storeId).maybeSingle(),
         supabase
           .from("stamp_settings")
-          .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount")
+          .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
       ]);
       if (storeRes.data?.name) setStoreName(storeRes.data.name);
       if (settingsRes.data) {
+        setStampEnabled(!!(settingsRes.data as any).is_enabled);
         setStampsRequired(Number(settingsRes.data.stamps_required) || 10);
         const s: any = settingsRes.data;
         let label = s.reward_label || "";
@@ -499,13 +501,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead>Customer ID</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
-                  <TableHead className="text-center">Stamps</TableHead>
+                  {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   <TableHead className="text-right">Total Spent</TableHead>
-                  <TableHead className="text-center">Status</TableHead>
+                  {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Birthday</TableHead>}
-                  <TableHead className="text-center">Last Reminded</TableHead>
-                  <TableHead className="text-center">Reminder</TableHead>
+                  {stampEnabled && <TableHead className="text-center">Last Reminded</TableHead>}
+                  {stampEnabled && <TableHead className="text-center">Reminder</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -552,13 +554,16 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       <div className="inline-flex items-center gap-1">
                         <Stamp className="w-3 h-3 text-primary" />
                         <span className="font-medium">{customer.stamps}</span>
                       </div>
                     </TableCell>
+                    )}
                     <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       {customer.total_orders > 1 ? (
                         <Badge className="bg-primary/10 text-primary border-0">Repeat</Badge>
@@ -566,6 +571,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Badge variant="secondary">New</Badge>
                       )}
                     </TableCell>
+                    )}
                     {membershipEnabled && (
                     <TableCell className="text-center">
                       {(() => {
@@ -682,6 +688,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       })()}
                     </TableCell>
                     )}
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div
@@ -702,6 +709,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
+                    )}
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       <Button
                         size="sm"
@@ -720,6 +729,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         </span>
                       </Button>
                     </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

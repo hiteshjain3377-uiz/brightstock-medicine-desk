@@ -348,10 +348,10 @@ function InteractiveLoyaltyCard({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-6 sm:px-8 py-6 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#001635]"
+        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#c12534]"
       >
         {/* Background Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#001635] via-[#002a5b] to-[#001635] z-0" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#a81d2b] via-[#c12534] to-[#a81d2b] z-0" />
         {/* Texture overlay */}
         <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
         {/* Dynamic shine */}

@@ -59,6 +59,7 @@ interface InboundItem {
   buying_price?: number;
   category?: string;
   unit?: string;
+  is_veg?: boolean;
 }
 
 Deno.serve(async (req) => {

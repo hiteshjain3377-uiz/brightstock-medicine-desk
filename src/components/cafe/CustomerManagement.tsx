@@ -688,6 +688,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       })()}
                     </TableCell>
                     )}
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       {customer.last_reminded_at ? (
                         <div
@@ -708,6 +709,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
+                    )}
+                    {stampEnabled && (
                     <TableCell className="text-center">
                       <Button
                         size="sm"
@@ -726,6 +729,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         </span>
                       </Button>
                     </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

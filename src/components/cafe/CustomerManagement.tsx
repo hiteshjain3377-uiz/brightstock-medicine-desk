@@ -494,7 +494,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <p>No customers found</p>
             </div>
           ) : (
-            <Table>
+            <Table className="w-auto min-w-full">
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer Name</TableHead>

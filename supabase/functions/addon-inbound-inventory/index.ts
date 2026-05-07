@@ -55,6 +55,8 @@ interface InboundItem {
   name: string;
   quantity: number;
   unit_price?: number;
+  selling_price?: number;
+  buying_price?: number;
   category?: string;
   unit?: string;
 }
@@ -178,7 +180,12 @@ Deno.serve(async (req) => {
       if (!name) continue;
       const qty = Number(it.quantity) || 0;
       if (qty <= 0) continue;
-      const unitPrice = Number(it.unit_price) || 0;
+      const sellingPrice = Number(
+        it.selling_price ?? it.unit_price ?? 0,
+      ) || 0;
+      const buyingPrice = Number(
+        it.buying_price ?? it.unit_price ?? 0,
+      ) || 0;
 
       // Find by case-insensitive name within this store
       const { data: rows } = await admin
@@ -195,13 +202,14 @@ Deno.serve(async (req) => {
 
       if (row) {
         const newStock = Number(row.stock || 0) + qty;
-        const newPrice = Number(row.price || 0) > 0 ? row.price : unitPrice;
+        // Always reflect the latest selling price from the add-on.
+        const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
         await admin
           .from("menu_items")
           .update({
             stock: newStock,
             price: newPrice,
-            cost_price: unitPrice,
+            cost_price: buyingPrice,
             is_available: true,
             description: [(row.description || "").trim(), tagNote]
               .filter(Boolean)
@@ -214,8 +222,8 @@ Deno.serve(async (req) => {
           store_id: storeId,
           category_id: categoryId,
           name,
-          price: unitPrice,
-          cost_price: unitPrice,
+          price: sellingPrice,
+          cost_price: buyingPrice,
           stock: qty,
           is_available: true,
           description: tagNote,

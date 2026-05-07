@@ -1,0 +1,1 @@
+UPDATE public.menu_items SET name='OREO' WHERE id='89b62759-f0ce-4f7a-b07f-56765ee5ba61';

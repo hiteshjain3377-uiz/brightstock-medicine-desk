@@ -145,7 +145,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .select("tier, price, duration_months, is_enabled, birthday_discount_percentage, special_discount_percentage")
           .eq("store_id", storeId)
           .eq("is_enabled", true),
+        (supabase as any)
+          .from("membership_settings")
+          .select("is_enabled")
+          .eq("store_id", storeId)
+          .maybeSingle(),
       ]);
+
+      const membershipModuleRes: any = (arguments as any); // placeholder removed below
 
       if (ordersRes.error) throw ordersRes.error;
       if (stampsRes.error) throw stampsRes.error;

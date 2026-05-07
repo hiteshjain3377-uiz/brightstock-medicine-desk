@@ -501,13 +501,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead>Customer ID</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
-                  <TableHead className="text-center">Stamps</TableHead>
+                  {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   <TableHead className="text-right">Total Spent</TableHead>
-                  <TableHead className="text-center">Status</TableHead>
+                  {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Birthday</TableHead>}
-                  <TableHead className="text-center">Last Reminded</TableHead>
-                  <TableHead className="text-center">Reminder</TableHead>
+                  {stampEnabled && <TableHead className="text-center">Last Reminded</TableHead>}
+                  {stampEnabled && <TableHead className="text-center">Reminder</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>

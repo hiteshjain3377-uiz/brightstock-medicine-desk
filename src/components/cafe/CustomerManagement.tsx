@@ -566,6 +566,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Badge variant="secondary">New</Badge>
                       )}
                     </TableCell>
+                    {membershipEnabled && (
                     <TableCell className="text-center">
                       {(() => {
                         const cardUrl = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, customer.phone)}`;

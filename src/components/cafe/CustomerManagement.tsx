@@ -80,7 +80,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assigning, setAssigning] = useState(false);
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
   const [stampEnabled, setStampEnabled] = useState<boolean>(false);
-  const membershipEnabled = availablePlans.length > 0;
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState<boolean>(false);
+  const membershipEnabled = membershipModuleEnabled && availablePlans.length > 0;
 
   useEffect(() => {
     fetchCustomers();
@@ -119,7 +120,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setLoading(true);
     try {
       // Aggregate customer data from orders + stamps + reminder logs + memberships in parallel
-      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes] = await Promise.all([
+      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes] = await Promise.all([
         supabase
           .from("orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -144,11 +145,17 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .select("tier, price, duration_months, is_enabled, birthday_discount_percentage, special_discount_percentage")
           .eq("store_id", storeId)
           .eq("is_enabled", true),
+        (supabase as any)
+          .from("membership_settings")
+          .select("is_enabled")
+          .eq("store_id", storeId)
+          .maybeSingle(),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
       if (stampsRes.error) throw stampsRes.error;
 
+      setMembershipModuleEnabled(!!(membershipModuleRes as any)?.data?.is_enabled);
       setAvailablePlans((plansRes?.data || []) as any);
 
       const membershipMap = new Map<string, { tier: Tier; end: string | null; birth_date: string | null }>();

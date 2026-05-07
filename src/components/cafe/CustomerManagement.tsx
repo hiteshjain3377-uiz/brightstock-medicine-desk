@@ -79,6 +79,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assignTier, setAssignTier] = useState<Tier>("bronze");
   const [assigning, setAssigning] = useState(false);
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
+  const membershipEnabled = availablePlans.length > 0;
 
   useEffect(() => {
     fetchCustomers();

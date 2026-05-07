@@ -18,7 +18,9 @@ const FloatingActions = ({ contactNumber, theme }: FloatingActionsProps) => {
   const style: React.CSSProperties = {
     backgroundColor: palette.primary,
     color: palette.primaryFg,
-    boxShadow: isComic ? "3px 3px 0px #000" : palette.shadow,
+    boxShadow: isComic
+      ? "3px 3px 0px #000"
+      : `0 4px 20px ${palette.primary}4D, 0 2px 8px rgba(0,0,0,0.15)`,
     border: isComic ? "3px solid #000" : undefined,
   };
 

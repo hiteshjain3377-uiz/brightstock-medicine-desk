@@ -462,18 +462,20 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             className="pl-10"
           />
         </div>
-        <Select value={birthdayFilter} onValueChange={(v) => setBirthdayFilter(v as any)}>
-          <SelectTrigger className="w-full sm:w-[200px]">
-            <Cake className="w-4 h-4 mr-2" />
-            <SelectValue placeholder="Birthday filter" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Customers</SelectItem>
-            <SelectItem value="yesterday">Yesterday's Birthdays</SelectItem>
-            <SelectItem value="today">Today's Birthdays</SelectItem>
-            <SelectItem value="tomorrow">Tomorrow's Birthdays</SelectItem>
-          </SelectContent>
-        </Select>
+        {membershipEnabled && (
+          <Select value={birthdayFilter} onValueChange={(v) => setBirthdayFilter(v as any)}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <Cake className="w-4 h-4 mr-2" />
+              <SelectValue placeholder="Birthday filter" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Customers</SelectItem>
+              <SelectItem value="yesterday">Yesterday's Birthdays</SelectItem>
+              <SelectItem value="today">Today's Birthdays</SelectItem>
+              <SelectItem value="tomorrow">Tomorrow's Birthdays</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       {/* Table */}

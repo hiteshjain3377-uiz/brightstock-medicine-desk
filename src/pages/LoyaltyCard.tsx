@@ -372,7 +372,7 @@ function InteractiveLoyaltyCard({
                 <img
                   src={storeLogo}
                   alt={storeName}
-                  className="h-9 w-auto object-contain brightness-0 invert opacity-90 mb-1"
+                  className="h-9 w-auto object-contain mb-1 rounded bg-white/95 p-1"
                   referrerPolicy="no-referrer"
                 />
               ) : (

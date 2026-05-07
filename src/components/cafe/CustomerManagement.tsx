@@ -99,6 +99,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       ]);
       if (storeRes.data?.name) setStoreName(storeRes.data.name);
       if (settingsRes.data) {
+        setStampEnabled(!!(settingsRes.data as any).is_enabled);
         setStampsRequired(Number(settingsRes.data.stamps_required) || 10);
         const s: any = settingsRes.data;
         let label = s.reward_label || "";

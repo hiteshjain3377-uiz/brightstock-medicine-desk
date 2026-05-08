@@ -240,7 +240,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         {/* UPI QR Code - Always show if UPI ID is configured */}
         {store.upiId && (
           <div className="text-center border-t border-dashed border-gray-800 pt-1 mb-1">
-            <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay {currencySymbol}{receipt.total.toFixed(2)}</div>
+            <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay {currencySymbol}{total.toFixed(2)}</div>
             <img
               src={getUpiQrUrl()!}
               alt="UPI QR Code"

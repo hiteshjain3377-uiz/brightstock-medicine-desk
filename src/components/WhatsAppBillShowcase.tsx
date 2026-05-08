@@ -95,23 +95,23 @@ const WhatsAppBillShowcase = () => {
   };
 
   return (
-    <section className="bg-white text-slate-900 selection:bg-emerald-100 flex flex-col items-center justify-center p-3 pb-8">
+    <section className="bg-white text-slate-900 selection:bg-emerald-100 flex flex-col items-center justify-center p-4 md:p-6 pb-16 md:pb-20">
       {/* Section Header */}
-      <div className="mx-auto px-3 w-full text-center mb-6 pt-6">
-        <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-destructive mb-2">
+      <div className="w-full max-w-4xl mx-auto text-center pt-8 md:pt-12 px-4">
+        <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold tracking-widest uppercase">
           WhatsApp Billing
         </span>
-        <h2 className="text-lg md:text-xl font-bold mb-2 text-foreground leading-tight">
-          Send Bills on WhatsApp
+        <h2 className="mt-5 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900">
+          Send Bills Instantly on WhatsApp
         </h2>
-        <p className="text-muted-foreground max-w-xs mx-auto text-xs min-h-[2.5rem]">
-          Share digital bills with customers in one tap.
+        <p className="mt-4 text-base md:text-lg text-slate-500 max-w-2xl mx-auto">
+          Skip the paper. Share digital bills with customers in one tap — fast, eco-friendly, and always in their pocket.
         </p>
         <button
           onClick={() => setShowVideo(true)}
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-destructive"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 hover:bg-emerald-100 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-emerald-600"
         >
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-white">
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white">
             <Play className="w-3 h-3 fill-white" />
           </span>
           Watch Demo

@@ -39,17 +39,17 @@ const LoyaltyCardShowcase = () => {
   };
 
   return (
-    <section className="py-6 md:py-8 bg-background">
-      <div className="mx-auto px-3 w-full">
-        <div className="text-center mb-6">
-          <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-destructive mb-2">
+    <section className="py-12 md:py-20 bg-background">
+      <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
+        <div className="text-center mb-10 md:mb-14">
+          <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-4">
             Loyalty
           </span>
-          <h2 className="text-lg md:text-xl font-bold mb-2 text-foreground leading-tight">
-            Reward Every Visit
+          <h2 className="text-3xl md:text-5xl font-extrabold mb-3 text-foreground leading-tight">
+            Reward Every Visit, Build Lifelong Customers
           </h2>
-          <p className="text-muted-foreground max-w-xs mx-auto text-xs min-h-[2.5rem]">
-            Turn one-time guests into regulars with a digital stamp card.
+          <p className="text-muted-foreground max-w-lg mx-auto text-sm md:text-base">
+            Turn one-time guests into regulars with a beautiful digital stamp card built into your menu.
           </p>
           <button
             onClick={() => setShowVideo(true)}

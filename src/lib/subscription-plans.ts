@@ -95,6 +95,11 @@ export const ADDON_CATALOG: AddonDefinition[] = [
     name: "Loyalty Card",
     description: "Reward repeat customers with points, tiers, and digital loyalty cards.",
   },
+  {
+    key: "membership",
+    name: "Membership",
+    description: "Offer Bronze, Silver, and Gold tiered membership cards with store branding.",
+  },
 ];
 
 

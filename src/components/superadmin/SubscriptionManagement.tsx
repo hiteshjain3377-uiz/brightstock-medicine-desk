@@ -119,31 +119,32 @@ const SubscriptionManagement = () => {
   };
 
   const handleAssignAddon = async () => {
-    if (!selectedStore || !selectedAddonKey || !selectedAddonPlanId) return;
-    const plan = addonPlans.find((p) => p.id === selectedAddonPlanId);
-    if (!plan) return;
+    if (!selectedStore) return;
+    const entries = Object.entries(selectedAddons).filter(([, planId]) => planId);
+    if (entries.length === 0) return;
     setAssigningAddon(true);
     const start = new Date();
-    const end = addMonths(start, plan.duration_months);
-    const { error } = await supabase.from("store_addon_subscriptions" as any).insert({
-      store_id: selectedStore.id,
-      addon_key: selectedAddonKey,
-      addon_plan_id: selectedAddonPlanId,
-      start_date: start.toISOString(),
-      end_date: end.toISOString(),
-      amount: plan.price,
-      payment_status: "completed",
+    const rows = entries.map(([addon_key, addon_plan_id]) => {
+      const plan = addonPlans.find((p) => p.id === addon_plan_id)!;
+      return {
+        store_id: selectedStore.id,
+        addon_key,
+        addon_plan_id,
+        start_date: start.toISOString(),
+        end_date: addMonths(start, plan.duration_months).toISOString(),
+        amount: plan.price,
+        payment_status: "completed",
+      };
     });
+    const { error } = await supabase.from("store_addon_subscriptions" as any).insert(rows);
     setAssigningAddon(false);
     if (error) {
-      toast({ title: "Error assigning add-on", description: error.message, variant: "destructive" });
+      toast({ title: "Error assigning add-ons", description: error.message, variant: "destructive" });
       return;
     }
-    const addonName = ADDON_CATALOG.find((a) => a.key === selectedAddonKey)?.name || selectedAddonKey;
-    toast({ title: "Add-on assigned!", description: `${addonName} → ${selectedStore.name}` });
+    toast({ title: "Add-ons assigned!", description: `${entries.length} add-on(s) → ${selectedStore.name}` });
     setAssignDialogOpen(false);
-    setSelectedAddonKey("");
-    setSelectedAddonPlanId("");
+    setSelectedAddons({});
   };
 
   const fetchData = async () => {

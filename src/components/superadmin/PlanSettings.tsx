@@ -375,9 +375,6 @@ const PlanSettings = () => {
         <TabsContent value="addons">
           <AddonPlanSettings />
         </TabsContent>
-        <TabsContent value="assign">
-          <AssignAddonToStore />
-        </TabsContent>
       </Tabs>
 
       {/* Free Trial Note */}

@@ -444,18 +444,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCart(cart.filter(item => item.id !== cartId));
   };
 
-  const getSubtotal = () => cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  const getSubtotal = () => round2(cart.reduce((sum, item) => sum + item.totalPrice, 0));
   
   // Use store GST setting instead of per-item tax
   const getGSTAmount = () => {
     const gstPercent = storeSettings?.gst_percentage || 0;
-    return (getSubtotal() * gstPercent) / 100;
+    return round2((getSubtotal() * gstPercent) / 100);
   };
 
   // Packing charge for takeaway orders
   const getPackingCharge = () => {
     if (orderType !== "takeaway") return 0;
-    return storeSettings?.takeaway_packing_charge || 0;
+    return round2(storeSettings?.takeaway_packing_charge || 0);
   };
 
   // Get milestone discount based on subtotal
@@ -472,13 +472,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const getMilestoneDiscountAmount = () => {
     const milestonePercent = getMilestoneDiscount();
-    return (getSubtotal() * milestonePercent) / 100;
+    return round2((getSubtotal() * milestonePercent) / 100);
   };
 
   // Get loyalty discount amount
   const getLoyaltyDiscountAmount = () => {
     if (loyaltyDiscountPercent <= 0) return 0;
-    return (getSubtotal() * loyaltyDiscountPercent) / 100;
+    return round2((getSubtotal() * loyaltyDiscountPercent) / 100);
   };
 
   // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)
@@ -508,19 +508,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getMembershipDiscountAmount = () => {
     const { percent } = getMembershipDiscountInfo();
     if (percent <= 0) return 0;
-    return (getSubtotal() * percent) / 100;
+    return round2((getSubtotal() * percent) / 100);
   };
 
   // Get promo code discount
   const getPromoDiscountAmount = () => {
     if (!appliedPromo) return 0;
     const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getMembershipDiscountAmount();
-    return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
+    return round2((afterOtherDiscounts * appliedPromo.discount_value) / 100);
   };
 
-  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount();
+  const getTotalDiscount = () => round2(getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount());
 
-  const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
+  const getTotal = () => round2(getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount());
 
   // Get next milestone info
   const getNextMilestone = () => {

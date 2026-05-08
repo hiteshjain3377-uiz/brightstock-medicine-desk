@@ -12,19 +12,19 @@
 //   "tombstone":    false,           // true to revert a previously-sent expense
 //   "items": [
 //     { "name": "Tomato", "quantity": 5, "unit_price": 30,
-//       "category": "Raw Materials", "unit": "kg" }
+//       "category": "Raw Materials", "unit": "kg",
+//       "merge_mode": "merge" | "separate" }
 //   ]
 // }
 //
-// Result: { ok:true, created, updated, reverted }
+// merge_mode (per item, default "merge"):
+//   - "merge"    → upsert by (store_id, lower(name)). Adds qty to stock,
+//                  overwrites price/category/is_veg.
+//   - "separate" → always insert a new menu_items row. If name collides
+//                  for the store, append " (2)", " (3)", … so both rows
+//                  coexist with independent stock/price.
 //
-// Strategy:
-//  - Resolve / create a category in menu_categories (default: "Expenses").
-//  - For each item: upsert by (store_id, lower(name)). Stock is incremented by
-//    quantity (or decremented on tombstone). cost_price set to unit_price;
-//    price set to unit_price only if currently 0/null.
-//  - We tag `description` with "expense:<expense_id>" so the UI/badge can detect
-//    add-on-sourced rows, and so tombstones can find them.
+// Tombstone: deletes only menu_items rows whose expense_id == expense_id.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -60,6 +60,7 @@ interface InboundItem {
   category?: string;
   unit?: string;
   is_veg?: boolean;
+  merge_mode?: "merge" | "separate";
 }
 
 Deno.serve(async (req) => {
@@ -112,44 +113,25 @@ Deno.serve(async (req) => {
     }
 
     const storeId = conn.store_id as string;
-    const tag = `expense:${expense_id}`;
 
-    // Tombstone path: revert prior items by tag.
+    // Tombstone path: delete only rows that originated from this expense_id.
     if (tombstone) {
-      const { data: prior, error: pErr } = await admin
+      const { data: deleted, error: delErr } = await admin
         .from("menu_items")
-        .select("id, name, stock, description")
+        .delete()
         .eq("store_id", storeId)
-        .ilike("description", `%${tag}%`);
-      if (pErr) return json({ error: pErr.message }, 500);
+        .eq("expense_id", expense_id)
+        .select("id");
+      if (delErr) return json({ error: delErr.message }, 500);
 
-      let reverted = 0;
-      for (const it of prior ?? []) {
-        // Best-effort: parse "qty:N" hint from description. Otherwise leave stock.
-        const qm = (it.description || "").match(/qty:(\d+(?:\.\d+)?)/);
-        const qty = qm ? Number(qm[1]) : 0;
-        const newStock = Math.max(Number(it.stock || 0) - qty, 0);
-        await admin
-          .from("menu_items")
-          .update({
-            stock: newStock,
-            description: (it.description || "").replace(
-              new RegExp(`\\[${tag}[^\\]]*\\]`, "g"),
-              "",
-            ).trim() || null,
-          })
-          .eq("id", it.id);
-        reverted++;
-      }
       await admin
         .from("installed_addons")
         .update({ inbound_last_used_at: new Date().toISOString() })
         .eq("id", conn.id);
-      return json({ ok: true, reverted });
+      return json({ ok: true, reverted: deleted?.length ?? 0 });
     }
 
-    // Resolve / create the destination category.
-    // Use payload-provided category, fallback to "Expenses".
+    // Resolve / create the destination category (per first item).
     const categoryName = (items![0]?.category || "Expenses").trim() || "Expenses";
 
     let categoryId: string | null = null;
@@ -181,47 +163,42 @@ Deno.serve(async (req) => {
       if (!name) continue;
       const qty = Number(it.quantity) || 0;
       if (qty <= 0) continue;
-      const sellingPrice = Number(
-        it.selling_price ?? it.unit_price ?? 0,
-      ) || 0;
-      const buyingPrice = Number(
-        it.buying_price ?? it.unit_price ?? 0,
-      ) || 0;
+      const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
+      const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
       const isVeg = it.is_veg === false ? false : true;
+      const mode: "merge" | "separate" = it.merge_mode === "separate" ? "separate" : "merge";
 
-      // Find by case-insensitive name within this store
-      const { data: rows } = await admin
-        .from("menu_items")
-        .select("id, name, stock, price, description")
-        .eq("store_id", storeId)
-        .ilike("name", name)
-        .limit(1);
-      const row = rows?.[0];
-
-      const tagNote = `[${tag} qty:${qty}${it.unit ? ` unit:${it.unit}` : ""}${
-        vendor_name ? ` vendor:${vendor_name.replace(/\]/g, "")}` : ""
-      }${expense_date ? ` date:${expense_date}` : ""}]`;
-
-      if (row) {
-        const newStock = Number(row.stock || 0) + qty;
-        // Always reflect the latest selling price from the add-on.
-        const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
-        await admin
+      if (mode === "merge") {
+        // Find by case-insensitive name within this store
+        const { data: rows } = await admin
           .from("menu_items")
-          .update({
-            stock: newStock,
-            price: newPrice,
-            cost_price: buyingPrice,
-            is_veg: isVeg,
-            is_vegetarian: isVeg,
-            is_available: true,
-            description: [(row.description || "").trim(), tagNote]
-              .filter(Boolean)
-              .join(" "),
-          })
-          .eq("id", row.id);
-        updated++;
-      } else {
+          .select("id, name, stock, price")
+          .eq("store_id", storeId)
+          .ilike("name", name)
+          .limit(1);
+        const row = rows?.[0];
+
+        if (row) {
+          const newStock = Number(row.stock || 0) + qty;
+          const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
+          const { error: updErr } = await admin
+            .from("menu_items")
+            .update({
+              stock: newStock,
+              price: newPrice,
+              cost_price: buyingPrice,
+              is_veg: isVeg,
+              is_vegetarian: isVeg,
+              is_available: true,
+              category_id: categoryId,
+              expense_id,
+            })
+            .eq("id", row.id);
+          if (updErr) return json({ error: `update failed for "${name}": ${updErr.message}` }, 500);
+          updated++;
+          continue;
+        }
+        // fall through to insert
         const { error: insErr } = await admin.from("menu_items").insert({
           store_id: storeId,
           category_id: categoryId,
@@ -232,11 +209,40 @@ Deno.serve(async (req) => {
           is_veg: isVeg,
           is_vegetarian: isVeg,
           is_available: true,
-          description: tagNote,
+          expense_id,
         });
-        if (insErr) {
-          return json({ error: `insert failed for "${name}": ${insErr.message}` }, 500);
+        if (insErr) return json({ error: `insert failed for "${name}": ${insErr.message}` }, 500);
+        created++;
+      } else {
+        // separate: always insert. Suffix name if it collides.
+        let finalName = name;
+        const { data: existingRows } = await admin
+          .from("menu_items")
+          .select("name")
+          .eq("store_id", storeId)
+          .ilike("name", `${name}%`);
+        const existingNames = new Set(
+          (existingRows ?? []).map((r) => String(r.name).toLowerCase()),
+        );
+        if (existingNames.has(name.toLowerCase())) {
+          let n = 2;
+          while (existingNames.has(`${name} (${n})`.toLowerCase())) n++;
+          finalName = `${name} (${n})`;
         }
+
+        const { error: insErr } = await admin.from("menu_items").insert({
+          store_id: storeId,
+          category_id: categoryId,
+          name: finalName,
+          price: sellingPrice,
+          cost_price: buyingPrice,
+          stock: qty,
+          is_veg: isVeg,
+          is_vegetarian: isVeg,
+          is_available: true,
+          expense_id,
+        });
+        if (insErr) return json({ error: `insert failed for "${finalName}": ${insErr.message}` }, 500);
         created++;
       }
     }

@@ -44,6 +44,31 @@ interface InboundItem {
   merge_mode?: "merge" | "separate" | string;
 }
 
+function resolveMergeMode(item: InboundItem, bodyMode?: unknown): "merge" | "separate" {
+  const record = item as Record<string, unknown>;
+  const raw = record.merge_mode ?? record.mergeMode ?? record.inventory_merge_mode ?? record.inventoryMergeMode ?? record.add_mode ?? record.addMode ?? bodyMode;
+
+  if (typeof raw === "string") {
+    const normalized = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    if (["separate", "seperate", "new", "create_new", "add_separate", "separate_item"].includes(normalized)) {
+      return "separate";
+    }
+    return "merge";
+  }
+
+  if (
+    record.add_as_separate === true ||
+    record.addAsSeparate === true ||
+    record.separate === true ||
+    record.is_separate === true ||
+    record.create_new_item === true
+  ) {
+    return "separate";
+  }
+
+  return "merge";
+}
+
 async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "method not allowed" }, 405);
@@ -62,10 +87,12 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     expense_id,
     tombstone,
     items,
+    merge_mode: bodyMergeMode,
   }: {
     expense_id?: string;
     tombstone?: boolean;
     items?: InboundItem[];
+    merge_mode?: unknown;
   } = body;
 
   if (!expense_id) return jsonResponse({ error: "expense_id required" }, 400);
@@ -137,8 +164,8 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
     const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
     const isVeg = it.is_veg === false ? false : true;
-    const rawMode = typeof it.merge_mode === "string" ? it.merge_mode.trim().toLowerCase() : "";
-    const mode: "merge" | "separate" = rawMode === "separate" ? "separate" : "merge";
+    const mode = resolveMergeMode(it, bodyMergeMode);
+    console.log(`[inventory-ingest] item="${name}" qty=${qty} price=${sellingPrice} mode=${mode} keys=${Object.keys(it as Record<string, unknown>).join(",")}`);
 
     if (mode === "separate") {
       let finalName = name;

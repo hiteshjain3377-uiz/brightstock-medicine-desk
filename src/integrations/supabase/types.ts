@@ -70,6 +70,7 @@ export type Database = {
           milestone_percent: number | null
           order_number: string
           order_total: number
+          order_type: string | null
           packing_charge: number | null
           payment_method: string | null
           promo_code: string | null
@@ -99,6 +100,7 @@ export type Database = {
           milestone_percent?: number | null
           order_number: string
           order_total: number
+          order_type?: string | null
           packing_charge?: number | null
           payment_method?: string | null
           promo_code?: string | null
@@ -128,6 +130,7 @@ export type Database = {
           milestone_percent?: number | null
           order_number?: string
           order_total?: number
+          order_type?: string | null
           packing_charge?: number | null
           payment_method?: string | null
           promo_code?: string | null

@@ -345,12 +345,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     } else {
       setShowSuggestions(false);
     }
-    // Check loyalty discount when full phone entered
+    // Check loyalty discount + auto stamp reward when full phone entered
     if (clean.length === 10) {
       checkLoyaltyDiscount(clean);
+      checkStampReward(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
+      setStampReward(null);
+      setCustomerStamps(0);
     }
   };
 

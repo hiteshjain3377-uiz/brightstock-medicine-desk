@@ -224,7 +224,7 @@ const BillView = () => {
                 </div>
                 <div>
                   <div className="text-[9px] uppercase tracking-wider text-neutral-400">Type</div>
-                  <div className="text-[12px] font-semibold text-neutral-800">DINE IN</div>
+                  <div className="text-[12px] font-semibold text-neutral-800">{(bill.order_type || "dine_in").replace(/_/g, " ").toUpperCase()}</div>
                 </div>
                 <div>
                   <div className="text-[9px] uppercase tracking-wider text-neutral-400">Date</div>

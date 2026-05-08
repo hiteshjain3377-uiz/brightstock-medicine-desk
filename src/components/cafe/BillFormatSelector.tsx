@@ -190,7 +190,8 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
             <tr><td style="padding:3px 12px;">Subtotal</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${receipt.subtotal.toFixed(2)}</td></tr>
             ${receipt.gstAmount > 0 ? `<tr><td style="padding:3px 12px;">GST (${receipt.gstPercent}%)</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${receipt.gstAmount.toFixed(2)}</td></tr>` : ""}
             ${receipt.packingCharge > 0 ? `<tr><td style="padding:3px 12px;">Packing</td><td style="text-align:right;padding:3px 0;">${currencySymbol}${receipt.packingCharge.toFixed(2)}</td></tr>` : ""}
-            ${receipt.milestoneDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Discount</td><td style="text-align:right;padding:3px 0;">-${currencySymbol}${receipt.milestoneDiscount.toFixed(2)}</td></tr>` : ""}
+            ${receipt.milestoneDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Milestone${receipt.milestonePercent ? ` (${receipt.milestonePercent}%)` : ""}</td><td style="text-align:right;padding:3px 0;">-${currencySymbol}${receipt.milestoneDiscount.toFixed(2)}</td></tr>` : ""}
+            ${(receipt.membershipDiscount || 0) > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">${receipt.membershipLabel || "Member"}${receipt.membershipPercent ? ` (${receipt.membershipPercent}%)` : ""}</td><td style="text-align:right;padding:3px 0;">-${currencySymbol}${(receipt.membershipDiscount || 0).toFixed(2)}</td></tr>` : ""}
             ${receipt.promoDiscount > 0 ? `<tr style="color:green;"><td style="padding:3px 12px;">Promo${receipt.promoCode ? ` (${receipt.promoCode})` : ""}</td><td style="text-align:right;padding:3px 0;">-${currencySymbol}${receipt.promoDiscount.toFixed(2)}</td></tr>` : ""}
             <tr style="border-top:2px solid #000;font-weight:bold;font-size:14px;">
               <td style="padding:6px 12px;">TOTAL</td>

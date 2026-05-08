@@ -147,6 +147,8 @@ const BillView = () => {
     membershipLabel: bill.membership_label,
     promoDiscount: bill.promo_discount,
     promoCode: bill.promo_code,
+    stampRewardDiscount: (bill as any).stamp_reward_discount,
+    stampRewardLabel: (bill as any).stamp_reward_label,
     discountAmount: bill.discount_amount,
   };
   const discountLines = getDiscountBreakdownLines(discountInput);

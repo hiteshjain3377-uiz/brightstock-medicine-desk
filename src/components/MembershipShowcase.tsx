@@ -143,17 +143,17 @@ const MembershipShowcase = () => {
   const [showVideo, setShowVideo] = useState(false);
 
   return (
-    <section className="py-12 md:py-20 bg-background">
-      <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
-        <div className="text-center mb-10 md:mb-14">
-          <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-4">
+    <section className="py-6 md:py-8 bg-background">
+      <div className="mx-auto px-3 w-full">
+        <div className="text-center mb-6">
+          <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-destructive mb-2">
             Membership
           </span>
-          <h2 className="text-3xl md:text-5xl font-extrabold mb-3 text-foreground leading-tight">
-            Premium Membership Cards That Drive Revenue
+          <h2 className="text-lg md:text-xl font-bold mb-2 text-foreground leading-tight">
+            Premium Membership Cards
           </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base">
-            Launch paid Bronze, Silver and Gold memberships with exclusive perks, birthday rewards and recurring revenue — built right into your menu.
+          <p className="text-muted-foreground max-w-xs mx-auto text-xs">
+            Launch Bronze, Silver and Gold memberships with exclusive perks.
           </p>
           <button
             onClick={() => setShowVideo(true)}

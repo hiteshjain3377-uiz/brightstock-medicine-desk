@@ -74,6 +74,8 @@ export type Database = {
           payment_method: string | null
           promo_code: string | null
           promo_discount: number | null
+          stamp_reward_discount: number | null
+          stamp_reward_label: string | null
           store_address: string | null
           store_id: string
           store_name: string
@@ -101,6 +103,8 @@ export type Database = {
           payment_method?: string | null
           promo_code?: string | null
           promo_discount?: number | null
+          stamp_reward_discount?: number | null
+          stamp_reward_label?: string | null
           store_address?: string | null
           store_id: string
           store_name: string
@@ -128,6 +132,8 @@ export type Database = {
           payment_method?: string | null
           promo_code?: string | null
           promo_discount?: number | null
+          stamp_reward_discount?: number | null
+          stamp_reward_label?: string | null
           store_address?: string | null
           store_id?: string
           store_name?: string

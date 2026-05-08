@@ -612,6 +612,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       membershipLabel: receiptOrder.membership_label || null,
       promoDiscount: Number(receiptOrder.promo_discount || 0),
       promoCode: receiptOrder.promo_code || null,
+      stampRewardDiscount: Number(receiptOrder.stamp_reward_discount || 0),
+      stampRewardLabel: receiptOrder.stamp_reward_label || null,
       total: receiptOrder.total_amount,
       paymentMethod: receiptOrder.payment_method || "cash",
       customerName: receiptOrder.customer_name || undefined,

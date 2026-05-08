@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { CreditCard, Check, Clock, AlertTriangle, Gift, Search, Calendar, Store as StoreIcon, Crown, History, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { Check, Clock, AlertTriangle, Search, Calendar, Store as StoreIcon, Crown, History, ChevronDown, ChevronUp } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -99,10 +101,51 @@ const SubscriptionManagement = () => {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [changePlanConfirm, setChangePlanConfirm] = useState<{ storeId: string; storeName: string; newPlanId: string } | null>(null);
   const [extendConfirm, setExtendConfirm] = useState<{ storeId: string; storeName: string; planId: string; planName: string; planPrice: number; planDuration: number } | null>(null);
+  const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; duration_months: number; price: number; is_active: boolean }>>([]);
+  const [selectedAddonKey, setSelectedAddonKey] = useState<string>("");
+  const [selectedAddonPlanId, setSelectedAddonPlanId] = useState<string>("");
+  const [assigningAddon, setAssigningAddon] = useState(false);
 
   useEffect(() => {
     fetchData();
+    fetchAddonPlans();
   }, []);
+
+  const fetchAddonPlans = async () => {
+    const { data } = await supabase
+      .from("addon_plans" as any)
+      .select("id, addon_key, duration_months, price, is_active")
+      .eq("is_active", true);
+    if (data) setAddonPlans(data as any);
+  };
+
+  const handleAssignAddon = async () => {
+    if (!selectedStore || !selectedAddonKey || !selectedAddonPlanId) return;
+    const plan = addonPlans.find((p) => p.id === selectedAddonPlanId);
+    if (!plan) return;
+    setAssigningAddon(true);
+    const start = new Date();
+    const end = addMonths(start, plan.duration_months);
+    const { error } = await supabase.from("store_addon_subscriptions" as any).insert({
+      store_id: selectedStore.id,
+      addon_key: selectedAddonKey,
+      addon_plan_id: selectedAddonPlanId,
+      start_date: start.toISOString(),
+      end_date: end.toISOString(),
+      amount: plan.price,
+      payment_status: "completed",
+    });
+    setAssigningAddon(false);
+    if (error) {
+      toast({ title: "Error assigning add-on", description: error.message, variant: "destructive" });
+      return;
+    }
+    const addonName = ADDON_CATALOG.find((a) => a.key === selectedAddonKey)?.name || selectedAddonKey;
+    toast({ title: "Add-on assigned!", description: `${addonName} → ${selectedStore.name}` });
+    setAssignDialogOpen(false);
+    setSelectedAddonKey("");
+    setSelectedAddonPlanId("");
+  };
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -556,7 +599,6 @@ const SubscriptionManagement = () => {
                           setAssignDialogOpen(true);
                         }}
                       >
-                        <Gift className="w-3 h-3 mr-1" />
                         {sub ? "Change" : "Assign"}
                       </Button>
                       {/* Remove subscription */}
@@ -564,7 +606,6 @@ const SubscriptionManagement = () => {
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button size="sm" variant="ghost" className="h-8 text-xs text-destructive">
-                              <Trash2 className="w-3 h-3 mr-1" />
                               Remove
                             </Button>
                           </AlertDialogTrigger>
@@ -601,23 +642,72 @@ const SubscriptionManagement = () => {
               {selectedStore ? `Assign Plan to ${selectedStore.name}` : "Assign Subscription"}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <Select value={selectedPlan} onValueChange={setSelectedPlan}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a plan" />
-              </SelectTrigger>
-              <SelectContent>
-                {SUBSCRIPTION_PLANS.map(plan => (
-                  <SelectItem key={`${plan.id}-${plan.price}`} value={`${plan.id}-${plan.price}`}>
-                    {plan.name} — {plan.duration}mo — ₹{plan.price.toLocaleString()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={handleAssignSubscription} disabled={!selectedPlan} className="w-full">
-              Assign Plan
-            </Button>
-          </div>
+          <Tabs defaultValue="plan" className="w-full">
+            <TabsList className="grid grid-cols-2 w-full mb-4">
+              <TabsTrigger value="plan" className="text-xs">Subscription Plan</TabsTrigger>
+              <TabsTrigger value="addon" className="text-xs">Add-on</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="plan" className="space-y-4">
+              <Select value={selectedPlan} onValueChange={setSelectedPlan}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a plan" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SUBSCRIPTION_PLANS.map(plan => (
+                    <SelectItem key={`${plan.id}-${plan.price}`} value={`${plan.id}-${plan.price}`}>
+                      {plan.name} — {plan.duration}mo — ₹{plan.price.toLocaleString()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={handleAssignSubscription} disabled={!selectedPlan} className="w-full">
+                Assign Plan
+              </Button>
+            </TabsContent>
+
+            <TabsContent value="addon" className="space-y-4">
+              <Select
+                value={selectedAddonKey}
+                onValueChange={(v) => { setSelectedAddonKey(v); setSelectedAddonPlanId(""); }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select add-on" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ADDON_CATALOG.map((a) => (
+                    <SelectItem key={a.key} value={a.key}>{a.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={selectedAddonPlanId}
+                onValueChange={setSelectedAddonPlanId}
+                disabled={!selectedAddonKey}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={selectedAddonKey ? "Select duration" : "Pick add-on first"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {addonPlans
+                    .filter((p) => p.addon_key === selectedAddonKey)
+                    .sort((a, b) => a.duration_months - b.duration_months)
+                    .map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.duration_months} Month{p.duration_months > 1 ? "s" : ""} — ₹{p.price.toLocaleString()}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <Button
+                onClick={handleAssignAddon}
+                disabled={!selectedAddonKey || !selectedAddonPlanId || assigningAddon}
+                className="w-full"
+              >
+                {assigningAddon ? "Assigning..." : "Assign Add-on"}
+              </Button>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </div>

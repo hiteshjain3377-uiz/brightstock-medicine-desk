@@ -426,9 +426,16 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       storeAddress: storeSettings.address || null,
       storePhone: storeSettings.contact_number || null,
       gstAmount: order.tax_amount ?? null,
-      packingCharge: null,
+      packingCharge: Number(order.packing_charge || 0) || null,
       discountAmount: order.discount_amount ?? null,
       subtotal: order.subtotal ?? null,
+      milestoneDiscount: Number(order.milestone_discount || 0),
+      milestonePercent: Number(order.milestone_percent || 0),
+      membershipDiscount: Number(order.membership_discount || 0),
+      membershipPercent: Number(order.membership_percent || 0),
+      membershipLabel: order.membership_label || undefined,
+      promoDiscount: Number(order.promo_discount || 0),
+      promoCode: order.promo_code || undefined,
       currencySymbol: cs,
     });
   };

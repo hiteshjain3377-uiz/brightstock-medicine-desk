@@ -60,7 +60,32 @@ interface InboundItem {
   category?: string;
   unit?: string;
   is_veg?: boolean;
-  merge_mode?: "merge" | "separate";
+  merge_mode?: "merge" | "separate" | string;
+}
+
+function resolveMergeMode(item: InboundItem, bodyMode?: unknown): "merge" | "separate" {
+  const record = item as Record<string, unknown>;
+  const raw = record.merge_mode ?? record.mergeMode ?? record.inventory_merge_mode ?? record.inventoryMergeMode ?? record.add_mode ?? record.addMode ?? bodyMode;
+
+  if (typeof raw === "string") {
+    const normalized = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    if (["separate", "seperate", "new", "create_new", "add_separate", "separate_item"].includes(normalized)) {
+      return "separate";
+    }
+    return "merge";
+  }
+
+  if (
+    record.add_as_separate === true ||
+    record.addAsSeparate === true ||
+    record.separate === true ||
+    record.is_separate === true ||
+    record.create_new_item === true
+  ) {
+    return "separate";
+  }
+
+  return "merge";
 }
 
 Deno.serve(async (req) => {
@@ -82,12 +107,14 @@ Deno.serve(async (req) => {
       vendor_name,
       tombstone,
       items,
+      merge_mode: bodyMergeMode,
     }: {
       expense_id?: string;
       expense_date?: string;
       vendor_name?: string;
       tombstone?: boolean;
       items?: InboundItem[];
+      merge_mode?: unknown;
     } = body;
 
     if (!expense_id) return json({ error: "expense_id required" }, 400);
@@ -166,9 +193,8 @@ Deno.serve(async (req) => {
       const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
       const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
       const isVeg = it.is_veg === false ? false : true;
-      const rawMode = typeof it.merge_mode === "string" ? it.merge_mode.trim().toLowerCase() : "";
-      const mode: "merge" | "separate" = rawMode === "separate" ? "separate" : "merge";
-      console.log(`[inbound-inventory] item="${name}" qty=${qty} price=${sellingPrice} mode=${mode} (raw="${it.merge_mode}")`);
+      const mode = resolveMergeMode(it, bodyMergeMode);
+      console.log(`[inbound-inventory] item="${name}" qty=${qty} price=${sellingPrice} mode=${mode} keys=${Object.keys(it as Record<string, unknown>).join(",")}`);
 
       if (mode === "merge") {
         // Find by case-insensitive name within this store

@@ -900,18 +900,18 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
       {/* Order Details Dialog */}
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-between">
-              <span>Order {selectedOrder?.order_number}</span>
-              <Badge className={getStatusColor(selectedOrder?.status || "")}>
+            <DialogTitle className="flex items-center justify-between gap-3 pr-8">
+              <span className="truncate">Order {selectedOrder?.order_number}</span>
+              <Badge className={`${getStatusColor(selectedOrder?.status || "")} shrink-0`}>
                 {selectedOrder?.status?.toUpperCase()}
               </Badge>
             </DialogTitle>
           </DialogHeader>
           
           {selectedOrder && (
-            <div className="space-y-4">
+            <div className="space-y-4 min-w-0">
               {/* Platform Badge */}
               <div>{getPlatformBadge(selectedOrder)}</div>
 

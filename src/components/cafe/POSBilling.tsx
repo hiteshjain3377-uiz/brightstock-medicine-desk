@@ -762,6 +762,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         counter_name: selectedCounter || null,
         membership_tier: membershipLine?.membershipTier || null,
         membership_id: membershipLine?.membershipId || null,
+        packing_charge: getPackingCharge(),
+        milestone_discount: getMilestoneDiscountAmount(),
+        milestone_percent: getMilestoneDiscount(),
+        membership_discount: getMembershipDiscountAmount(),
+        membership_percent: getMembershipDiscountInfo().percent,
+        membership_label: (() => { const m = getMembershipDiscountInfo(); return m.isBirthday ? "Birthday Discount" : (getMembershipDiscountAmount() > 0 ? "Member Discount" : null); })(),
+        promo_discount: getPromoDiscountAmount(),
+        promo_code: appliedPromo?.code || null,
+        stamp_reward_discount: getStampRewardDiscountAmount(),
+        stamp_reward_label: getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : null,
       } as any)
       .select()
       .single();

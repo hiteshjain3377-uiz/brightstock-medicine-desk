@@ -1462,14 +1462,24 @@ export type Database = {
           discount_amount: number | null
           id: string
           is_online_order: boolean | null
+          membership_discount: number
           membership_id: string | null
+          membership_label: string | null
+          membership_percent: number
           membership_tier: string | null
+          milestone_discount: number
+          milestone_percent: number
           online_platform: string | null
           order_number: string
           order_type: string
+          packing_charge: number
           payment_method: string | null
           payment_status: string | null
+          promo_code: string | null
+          promo_discount: number
           special_instructions: string | null
+          stamp_reward_discount: number
+          stamp_reward_label: string | null
           status: string | null
           store_id: string
           subtotal: number
@@ -1489,14 +1499,24 @@ export type Database = {
           discount_amount?: number | null
           id?: string
           is_online_order?: boolean | null
+          membership_discount?: number
           membership_id?: string | null
+          membership_label?: string | null
+          membership_percent?: number
           membership_tier?: string | null
+          milestone_discount?: number
+          milestone_percent?: number
           online_platform?: string | null
           order_number: string
           order_type?: string
+          packing_charge?: number
           payment_method?: string | null
           payment_status?: string | null
+          promo_code?: string | null
+          promo_discount?: number
           special_instructions?: string | null
+          stamp_reward_discount?: number
+          stamp_reward_label?: string | null
           status?: string | null
           store_id: string
           subtotal?: number
@@ -1516,14 +1536,24 @@ export type Database = {
           discount_amount?: number | null
           id?: string
           is_online_order?: boolean | null
+          membership_discount?: number
           membership_id?: string | null
+          membership_label?: string | null
+          membership_percent?: number
           membership_tier?: string | null
+          milestone_discount?: number
+          milestone_percent?: number
           online_platform?: string | null
           order_number?: string
           order_type?: string
+          packing_charge?: number
           payment_method?: string | null
           payment_status?: string | null
+          promo_code?: string | null
+          promo_discount?: number
           special_instructions?: string | null
+          stamp_reward_discount?: number
+          stamp_reward_label?: string | null
           status?: string | null
           store_id?: string
           subtotal?: number

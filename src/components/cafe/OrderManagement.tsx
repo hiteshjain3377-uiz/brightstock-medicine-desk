@@ -63,6 +63,8 @@ interface Order {
   promo_discount?: number | null;
   promo_code?: string | null;
   packing_charge?: number | null;
+  stamp_reward_discount?: number | null;
+  stamp_reward_label?: string | null;
 }
 
 interface OrderItem {
@@ -437,6 +439,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       membershipLabel: order.membership_label || undefined,
       promoDiscount: Number(order.promo_discount || 0),
       promoCode: order.promo_code || undefined,
+      stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+      stampRewardLabel: order.stamp_reward_label || undefined,
       currencySymbol: cs,
     });
   };
@@ -508,6 +512,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     membershipLabel: order.membership_label,
     promoDiscount: order.promo_discount,
     promoCode: order.promo_code,
+    stampRewardDiscount: order.stamp_reward_discount,
+    stampRewardLabel: order.stamp_reward_label,
     discountAmount: order.discount_amount,
   });
 
@@ -610,6 +616,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       membershipLabel: receiptOrder.membership_label || null,
       promoDiscount: Number(receiptOrder.promo_discount || 0),
       promoCode: receiptOrder.promo_code || null,
+      stampRewardDiscount: Number(receiptOrder.stamp_reward_discount || 0),
+      stampRewardLabel: receiptOrder.stamp_reward_label || null,
       total: receiptOrder.total_amount,
       paymentMethod: receiptOrder.payment_method || "cash",
       customerName: receiptOrder.customer_name || undefined,

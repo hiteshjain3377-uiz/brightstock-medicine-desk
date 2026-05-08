@@ -156,6 +156,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [lastOrderData, setLastOrderData] = useState<{
     orderNumber: string;
     tableNumber?: string;
+    snapshot?: {
+      items: Array<{ name: string; variant?: string; quantity: number; unitPrice: number; totalPrice: number }>;
+      subtotal: number;
+      gstAmount: number;
+      gstPercent: number;
+      packingCharge: number;
+      milestoneDiscount: number;
+      milestonePercent: number;
+      membershipDiscount: number;
+      membershipPercent: number;
+      membershipLabel: string;
+      promoDiscount: number;
+      promoCode?: string;
+      total: number;
+      paymentMethod: string;
+      customerName?: string;
+      customerPhone?: string;
+    };
   } | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);

@@ -1249,42 +1249,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Cart Section */}
       <div className="w-full lg:w-96 lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full">
-        {/* Order Type */}
-        <div className="p-4 border-b border-border space-y-3">
-          <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>
-            <TabsList className="grid grid-cols-2 w-full">
-              <TabsTrigger value="dine_in">Dine In</TabsTrigger>
-              <TabsTrigger value="takeaway">Takeaway</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          
-          {/* Table Selection for Dine In */}
-          {orderType === "dine_in" && (
-            <Select value={selectedTable} onValueChange={setSelectedTable}>
-              <SelectTrigger className="w-full h-12">
-                <SelectValue placeholder="Select Table" />
-              </SelectTrigger>
-              <SelectContent>
-                {tables.map(table => (
-                    <SelectItem key={table.id} value={table.id} className="py-3">
-                      Table {table.table_number} ({table.capacity} seats) - {table.section || "General"}
-                      {table.status !== "available" ? ` [${table.status}]` : ""}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-          )}
-          
-          {/* Phone Order Button */}
-          <Button 
-            variant="outline" 
+        {/* Phone Order Button */}
+        <div className="p-4 border-b border-border">
+          <Button
+            variant="outline"
             className="w-full"
             onClick={() => setShowManualOrder(true)}
           >
             <Globe className="w-4 h-4 mr-2" />
             Platform Phone Order
           </Button>
-
         </div>
 
         {/* Cart Items */}
@@ -1478,6 +1452,31 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            {/* Order Type */}
+            <div className="space-y-2">
+              <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>
+                <TabsList className="grid grid-cols-2 w-full">
+                  <TabsTrigger value="dine_in">Dine In</TabsTrigger>
+                  <TabsTrigger value="takeaway">Takeaway</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              {orderType === "dine_in" && (
+                <Select value={selectedTable} onValueChange={setSelectedTable}>
+                  <SelectTrigger className="w-full h-11">
+                    <SelectValue placeholder="Select Table" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tables.map(table => (
+                      <SelectItem key={table.id} value={table.id} className="py-3">
+                        Table {table.table_number} ({table.capacity} seats) - {table.section || "General"}
+                        {table.status !== "available" ? ` [${table.status}]` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">

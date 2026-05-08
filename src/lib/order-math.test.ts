@@ -2,6 +2,13 @@ import { describe, it, expect } from "vitest";
 import { round2, moneyEquals, fmtMoney } from "./money";
 import { computeOrderTotals } from "./order-math";
 
+// Mirrors the safe coercer used in PrintableReceipt and BillView.
+const safeNum = (v: unknown): number => {
+  if (v == null) return 0;
+  const x = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
+
 describe("money helpers", () => {
   it("round2 rounds to 2 decimal places", () => {
     expect(round2(1.005)).toBe(1.01);

@@ -18,10 +18,10 @@ const AddOnsFeatures = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 items-center w-full overflow-visible">
-          <div className="w-full flex items-center justify-center"><LoyaltyCardShowcase /></div>
-          <div className="w-full flex items-center justify-center"><WhatsAppBillShowcase /></div>
-          <div className="w-full flex items-center justify-center"><MembershipShowcase /></div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 lg:gap-4 items-stretch w-full">
+          <div className="w-full"><LoyaltyCardShowcase /></div>
+          <div className="w-full"><WhatsAppBillShowcase /></div>
+          <div className="w-full"><MembershipShowcase /></div>
         </div>
       </div>
     </section>

@@ -30,6 +30,7 @@ interface BillRecord {
   payment_method: string | null;
   items: { name: string; quantity: number; totalPrice: number; variant?: string }[] | null;
   created_at: string;
+  order_type?: string | null;
 }
 
 const Divider = ({ char = "-" }: { char?: string }) => (

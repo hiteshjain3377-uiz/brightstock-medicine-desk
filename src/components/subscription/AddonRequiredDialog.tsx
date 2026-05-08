@@ -107,8 +107,7 @@ export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => 
         <div className="px-6 md:px-12 pb-6 space-y-6">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-border p-5 bg-muted/30">
-              <h4 className="font-semibold flex items-center gap-2 mb-3 text-base">
-                <Sparkles className="w-4 h-4 text-primary" />
+              <h4 className="font-semibold mb-3 text-base">
                 What is this feature for?
               </h4>
               <ul className="space-y-2.5">
@@ -121,8 +120,7 @@ export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => 
               </ul>
             </div>
             <div className="rounded-xl border border-border p-5 bg-muted/30">
-              <h4 className="font-semibold flex items-center gap-2 mb-3 text-base">
-                <Sparkles className="w-4 h-4 text-primary" />
+              <h4 className="font-semibold mb-3 text-base">
                 Why your business needs it
               </h4>
               <ul className="space-y-2.5">

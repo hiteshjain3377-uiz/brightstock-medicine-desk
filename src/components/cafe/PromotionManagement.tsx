@@ -496,6 +496,12 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
     setSavingStamp(true);
     try {
+      const minOrder = minOrderValue.trim() === "" ? 0 : parseFloat(minOrderValue);
+      if (isNaN(minOrder) || minOrder < 0) {
+        toast.error("Min. order value must be a non-negative number");
+        setSavingStamp(false);
+        return;
+      }
       const payload = {
         store_id: storeId,
         is_enabled: stampEnabled,
@@ -505,6 +511,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         reward_max_discount: maxDiscount,
         reward_item_id: itemId,
         reward_label: label,
+        min_order_value: minOrder,
       };
 
       let error;

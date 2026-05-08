@@ -1569,6 +1569,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     variant="outline"
                     className="w-full border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
                     onClick={() => {
+                      const snap = lastOrderData?.snapshot;
                       generateBillPdfAndSendWhatsApp({
                         storeName: storeSettings.name,
                         storeSlug: storeSettings.slug || storeSettings.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -1576,16 +1577,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         customerName: customerName || 'Customer',
                         customerPhone: customerPhone,
                         orderNumber: lastOrderData?.orderNumber || '',
-                        orderTotal: getTotal(),
-                        paymentMethod: paymentMethod,
-                        items: cart.map(item => ({
-                          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
-                          quantity: item.quantity,
-                          totalPrice: item.totalPrice,
-                          variant: item.variant?.name,
-                        })),
+                        orderTotal: snap?.total ?? getTotal(),
+                        paymentMethod: snap?.paymentMethod ?? paymentMethod,
+                        items: snap?.items ?? [],
                         logoUrl: storeSettings.logo_url,
                         storeAddress: storeSettings.address,
+                        storePhone: storeSettings.contact_number,
+                        gstAmount: snap?.gstAmount ?? getGSTAmount(),
+                        packingCharge: snap?.packingCharge ?? getPackingCharge(),
+                        discountAmount: snap
+                          ? (snap.milestoneDiscount + snap.membershipDiscount + snap.promoDiscount)
+                          : getTotalDiscount(),
+                        subtotal: snap?.subtotal ?? getSubtotal(),
                         storePhone: storeSettings.contact_number,
                         gstAmount: getGSTAmount(),
                         packingCharge: getPackingCharge(),

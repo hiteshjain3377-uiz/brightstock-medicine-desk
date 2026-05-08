@@ -2391,6 +2391,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </div>
         </DialogContent>
       </Dialog>
+
+      <AddonRequiredDialog
+        open={addonDialogKey !== null}
+        onOpenChange={(v) => { if (!v) setAddonDialogKey(null); }}
+        addonKey={addonDialogKey}
+      />
     </>
   );
 };

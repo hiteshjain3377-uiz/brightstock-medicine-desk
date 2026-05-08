@@ -105,11 +105,46 @@ const SubscriptionManagement = () => {
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; duration_months: number; price: number; is_active: boolean }>>([]);
   const [selectedAddons, setSelectedAddons] = useState<Record<string, string>>({}); // addon_key -> addon_plan_id
   const [assigningAddon, setAssigningAddon] = useState(false);
+  const [activeAddons, setActiveAddons] = useState<Array<{ id: string; addon_key: string; end_date: string }>>([]);
+  const [revokingAddonId, setRevokingAddonId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();
     fetchAddonPlans();
   }, []);
+
+  useEffect(() => {
+    if (assignDialogOpen && selectedStore) {
+      fetchActiveAddons(selectedStore.id);
+    } else {
+      setActiveAddons([]);
+    }
+  }, [assignDialogOpen, selectedStore]);
+
+  const fetchActiveAddons = async (storeId: string) => {
+    const { data } = await supabase
+      .from("store_addon_subscriptions" as any)
+      .select("id, addon_key, end_date, payment_status")
+      .eq("store_id", storeId)
+      .eq("payment_status", "completed")
+      .gt("end_date", new Date().toISOString());
+    setActiveAddons((data as any) || []);
+  };
+
+  const handleRevokeAddon = async (id: string) => {
+    setRevokingAddonId(id);
+    const { error } = await supabase
+      .from("store_addon_subscriptions" as any)
+      .update({ end_date: new Date().toISOString(), payment_status: "revoked" })
+      .eq("id", id);
+    setRevokingAddonId(null);
+    if (error) {
+      toast({ title: "Error removing add-on", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Add-on removed" });
+    if (selectedStore) fetchActiveAddons(selectedStore.id);
+  };
 
   const fetchAddonPlans = async () => {
     const { data } = await supabase
@@ -668,6 +703,35 @@ const SubscriptionManagement = () => {
             </TabsContent>
 
             <TabsContent value="addon" className="space-y-3">
+              {activeAddons.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-foreground">Active Add-ons</p>
+                  <div className="space-y-1.5">
+                    {activeAddons.map((row) => {
+                      const meta = ADDON_CATALOG.find((a) => a.key === row.addon_key);
+                      return (
+                        <div key={row.id} className="flex items-center justify-between border rounded-md px-3 py-2">
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium">{meta?.name || row.addon_key}</span>
+                            <span className="text-xs text-muted-foreground">
+                              Until {format(new Date(row.end_date), "dd MMM yyyy")}
+                            </span>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleRevokeAddon(row.id)}
+                            disabled={revokingAddonId === row.id}
+                          >
+                            {revokingAddonId === row.id ? "Removing..." : "Remove"}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="border-t my-2" />
+                </div>
+              )}
               <p className="text-xs text-muted-foreground">Select one or more add-ons to assign (12-month duration).</p>
               <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
                 {ADDON_CATALOG.map((a) => {

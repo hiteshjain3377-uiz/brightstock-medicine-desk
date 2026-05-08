@@ -231,7 +231,7 @@ const MembershipCard = () => {
           storeName={data.storeName}
           storeLogo={data.storeLogo}
           name={data.customerName}
-          cardNumber={`#${data.customerPhone.slice(-6)}`}
+          cardNumber={`MEM-${data.customerPhone.slice(-6)}`}
           memberSince={memberSince}
           tier={data.tier}
         />

@@ -76,7 +76,7 @@ export const PRO_FEATURES = [
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)
-export type AddonKey = "whatsapp_bill" | "loyalty_card";
+export type AddonKey = "whatsapp_bill" | "loyalty_card" | "membership";
 
 export interface AddonDefinition {
   key: AddonKey;

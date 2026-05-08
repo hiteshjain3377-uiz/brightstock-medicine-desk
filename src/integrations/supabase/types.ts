@@ -1767,6 +1767,7 @@ export type Database = {
           created_at: string
           id: string
           is_enabled: boolean
+          min_order_value: number
           reward_item_id: string | null
           reward_label: string | null
           reward_max_discount: number | null
@@ -1780,6 +1781,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_enabled?: boolean
+          min_order_value?: number
           reward_item_id?: string | null
           reward_label?: string | null
           reward_max_discount?: number | null
@@ -1793,6 +1795,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_enabled?: boolean
+          min_order_value?: number
           reward_item_id?: string | null
           reward_label?: string | null
           reward_max_discount?: number | null

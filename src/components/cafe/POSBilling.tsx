@@ -383,10 +383,49 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLoyaltyDiscountPercent(applicableDiscount);
   };
 
+  // Auto stamp-reward detection: if this customer's NEXT stamp completes the
+  // card (currentStamps + 1 >= stamps_required), apply the configured reward
+  // (flat / percentage / free item) to the bill automatically.
+  const checkStampReward = async (phone: string) => {
+    try {
+      const { data: settings } = await (supabase as any)
+        .from("stamp_settings")
+        .select("is_enabled, stamps_required, min_order_value, reward_type, reward_value, reward_max_discount, reward_item_id, reward_label")
+        .eq("store_id", storeId)
+        .maybeSingle();
+      if (!settings || !settings.is_enabled) {
+        setStampReward(null);
+        setCustomerStamps(0);
+        return;
+      }
+      const { data: stampRow } = await supabase
+        .from("customer_stamps")
+        .select("stamps")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phone)
+        .maybeSingle();
+      setCustomerStamps(Number(stampRow?.stamps ?? 0));
+      setStampReward({
+        isEnabled: true,
+        stampsRequired: Number(settings.stamps_required) || 10,
+        minOrderValue: Number(settings.min_order_value) || 0,
+        rewardType: (settings.reward_type as any) || null,
+        rewardValue: Number(settings.reward_value) || 0,
+        rewardMaxDiscount: settings.reward_max_discount != null ? Number(settings.reward_max_discount) : null,
+        rewardItemId: settings.reward_item_id || null,
+        rewardLabel: settings.reward_label || null,
+      });
+    } catch (err) {
+      console.error("checkStampReward failed:", err);
+      setStampReward(null);
+    }
+  };
+
   const selectCustomerSuggestion = (c: { name: string; phone: string }) => {
     setCustomerName(c.name);
     setCustomerPhone(c.phone);
     checkLoyaltyDiscount(c.phone);
+    checkStampReward(c.phone);
     setShowSuggestions(false);
   };
 

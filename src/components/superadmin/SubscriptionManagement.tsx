@@ -565,7 +565,6 @@ const SubscriptionManagement = () => {
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button size="sm" variant="ghost" className="h-8 text-xs text-destructive">
-                              <Trash2 className="w-3 h-3 mr-1" />
                               Remove
                             </Button>
                           </AlertDialogTrigger>

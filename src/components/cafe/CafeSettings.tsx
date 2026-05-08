@@ -2206,7 +2206,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 checked={settings.whatsapp_bill_enabled}
                 onCheckedChange={(checked) => {
                   if (!hasWhatsAppAddon && checked) {
-                    showProFeatureDialog("WhatsApp Bill Sharing Add-on");
+                    setAddonDialogKey("whatsapp_bill");
                     return;
                   }
                   handleChange("whatsapp_bill_enabled", checked);

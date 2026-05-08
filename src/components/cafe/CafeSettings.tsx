@@ -2224,61 +2224,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Customer Details */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Phone className="w-5 h-5" />
-              Customer Details
-            </CardTitle>
-            <CardDescription>Collect customer name and phone number on every order</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Require Customer Details
-                  {!settings.whatsapp_bill_enabled && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, customer name and phone number will be required for all orders (POS & Digital Menu).
-                  {!settings.whatsapp_bill_enabled && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Enable WhatsApp Billing first to use this feature.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={settings.require_customer_details}
-                disabled={!settings.whatsapp_bill_enabled}
-                onCheckedChange={(checked) => {
-                  if (!settings.whatsapp_bill_enabled) {
-                    toast({
-                      title: "Enable WhatsApp Billing first",
-                      description: "Require Customer Details can only be turned on when WhatsApp Billing is enabled.",
-                      variant: "destructive",
-                    });
-                    return;
-                  }
-                  if (!isPro && checked) {
-                    showProFeatureDialog("Customer Details Collection");
-                    return;
-                  }
-                  handleChange("require_customer_details", checked);
-                  onCustomerSettingChange?.(checked);
-                }}
-              />
-            </div>
-
-            {settings.require_customer_details && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Customer details will be required on POS and Digital Menu. A Customers tab will appear in the sidebar.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
         </TabsContent>
 

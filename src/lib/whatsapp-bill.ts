@@ -41,6 +41,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     milestoneDiscount, milestonePercent,
     membershipDiscount, membershipPercent, membershipLabel,
     promoDiscount, promoCode,
+    stampRewardDiscount, stampRewardLabel,
   } = data;
 
   const displayDiscountAmount = getDisplayDiscountAmount({
@@ -51,6 +52,8 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     membershipLabel,
     promoDiscount,
     promoCode,
+    stampRewardDiscount,
+    stampRewardLabel,
     discountAmount,
   });
 

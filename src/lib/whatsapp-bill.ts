@@ -26,6 +26,8 @@ interface BillData {
   membershipLabel?: string;
   promoDiscount?: number;
   promoCode?: string;
+  stampRewardDiscount?: number;
+  stampRewardLabel?: string;
 }
 
 const APP_URL = typeof window !== "undefined" ? window.location.origin : "";

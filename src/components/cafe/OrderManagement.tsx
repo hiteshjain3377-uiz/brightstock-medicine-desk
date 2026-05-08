@@ -31,6 +31,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { encodeCustomerId } from "@/lib/customer-id";
+import { Gift, Crown } from "lucide-react";
 
 interface Order {
   id: string;
@@ -106,10 +108,15 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [receiptItems, setReceiptItems] = useState<OrderItem[]>([]);
   const receiptRef = useRef<HTMLDivElement>(null);
 
+  // Module enable flags (for sharing loyalty / membership card links)
+  const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+
 
   useEffect(() => {
     fetchOrders();
     fetchStoreSettings();
+    fetchModuleFlags();
     
     // Realtime subscription
     const channel = supabase
@@ -173,6 +180,15 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         default_bill_format: (data as any).default_bill_format || "thermal58",
       });
     }
+  };
+
+  const fetchModuleFlags = async () => {
+    const [stampRes, memRes] = await Promise.all([
+      supabase.from("stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+    ]);
+    setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
+    setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
   };
 
   const fetchOrders = async () => {
@@ -402,6 +418,43 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       subtotal: order.subtotal ?? null,
       currencySymbol: cs,
     });
+  };
+
+  const openWhatsAppWithLink = (
+    phone: string,
+    customerName: string | null,
+    title: string,
+    url: string,
+  ) => {
+    const cleaned = phone.replace(/[^0-9]/g, "");
+    const fullPhone = cleaned.startsWith("91") ? cleaned : `91${cleaned}`;
+    const name = customerName || "there";
+    const storeName = storeSettings?.name || "us";
+    const message =
+      `Hi ${name} 💛,\n\n` +
+      `Here's your *${title}* from ${storeName}:\n${url}\n\n` +
+      `Tap the link to view it anytime. ✨`;
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+  };
+
+  const handleShareLoyaltyCard = (order: Order) => {
+    if (!order.customer_phone) {
+      toast({ title: "Customer phone is missing", variant: "destructive" });
+      return;
+    }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/loyalty-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Loyalty Card", url);
+  };
+
+  const handleShareMembershipCard = (order: Order) => {
+    if (!order.customer_phone) {
+      toast({ title: "Customer phone is missing", variant: "destructive" });
+      return;
+    }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Membership Card", url);
   };
 
   // Accepted statuses include all processing states
@@ -776,8 +829,31 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       variant="outline"
                       className="text-green-600 border-green-500/40 hover:bg-green-500/10"
                       onClick={() => handleSendWhatsApp(order)}
+                      title="Share bill on WhatsApp"
                     >
                       <MessageCircle className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {stampModuleEnabled && order.customer_phone && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10"
+                      onClick={() => handleShareLoyaltyCard(order)}
+                      title="Share loyalty card on WhatsApp"
+                    >
+                      <Gift className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {membershipModuleEnabled && order.customer_phone && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10"
+                      onClick={() => handleShareMembershipCard(order)}
+                      title="Share membership card on WhatsApp"
+                    >
+                      <Crown className="w-4 h-4" />
                     </Button>
                   )}
                 </div>
@@ -944,6 +1020,26 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   >
                     <MessageCircle className="w-4 h-4 mr-1" />
                     WhatsApp Bill
+                  </Button>
+                )}
+                {stampModuleEnabled && selectedOrder.customer_phone && (
+                  <Button
+                    variant="outline"
+                    className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10"
+                    onClick={() => handleShareLoyaltyCard(selectedOrder)}
+                  >
+                    <Gift className="w-4 h-4 mr-1" />
+                    Loyalty Card
+                  </Button>
+                )}
+                {membershipModuleEnabled && selectedOrder.customer_phone && (
+                  <Button
+                    variant="outline"
+                    className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10"
+                    onClick={() => handleShareMembershipCard(selectedOrder)}
+                  >
+                    <Crown className="w-4 h-4 mr-1" />
+                    Membership Card
                   </Button>
                 )}
               </div>

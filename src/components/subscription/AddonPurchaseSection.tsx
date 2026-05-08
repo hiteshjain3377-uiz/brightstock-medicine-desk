@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Puzzle, Check, MessageSquare, Gift } from "lucide-react";
+import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
@@ -23,6 +23,7 @@ interface AddonPlan {
 const ICONS: Record<AddonKey, React.ElementType> = {
   whatsapp_bill: MessageSquare,
   loyalty_card: Gift,
+  membership: Crown,
 };
 
 interface Props {

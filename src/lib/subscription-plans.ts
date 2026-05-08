@@ -76,7 +76,7 @@ export const PRO_FEATURES = [
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)
-export type AddonKey = "whatsapp_bill" | "loyalty_card";
+export type AddonKey = "whatsapp_bill" | "loyalty_card" | "membership";
 
 export interface AddonDefinition {
   key: AddonKey;
@@ -94,6 +94,11 @@ export const ADDON_CATALOG: AddonDefinition[] = [
     key: "loyalty_card",
     name: "Loyalty Card",
     description: "Reward repeat customers with points, tiers, and digital loyalty cards.",
+  },
+  {
+    key: "membership",
+    name: "Membership",
+    description: "Offer Bronze, Silver, and Gold tiered membership cards with store branding.",
   },
 ];
 

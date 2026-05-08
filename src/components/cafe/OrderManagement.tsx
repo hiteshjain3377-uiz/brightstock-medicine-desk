@@ -33,6 +33,7 @@ import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { Gift, Crown } from "lucide-react";
+import { getDiscountBreakdownLines, getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 
 interface Order {
   id: string;
@@ -497,6 +498,17 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                           order.customer_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           order.customer_phone?.includes(searchQuery);
     return matchesStatus && matchesType && matchesPlatform && matchesSearch;
+  });
+
+  const getOrderDiscountInput = (order: Order) => ({
+    milestoneDiscount: order.milestone_discount,
+    milestonePercent: order.milestone_percent,
+    membershipDiscount: order.membership_discount,
+    membershipPercent: order.membership_percent,
+    membershipLabel: order.membership_label,
+    promoDiscount: order.promo_discount,
+    promoCode: order.promo_code,
+    discountAmount: order.discount_amount,
   });
 
   const getStatusColor = (status: string) => {

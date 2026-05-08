@@ -108,10 +108,15 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [receiptItems, setReceiptItems] = useState<OrderItem[]>([]);
   const receiptRef = useRef<HTMLDivElement>(null);
 
+  // Module enable flags (for sharing loyalty / membership card links)
+  const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+
 
   useEffect(() => {
     fetchOrders();
     fetchStoreSettings();
+    fetchModuleFlags();
     
     // Realtime subscription
     const channel = supabase

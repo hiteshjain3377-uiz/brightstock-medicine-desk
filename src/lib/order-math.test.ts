@@ -123,3 +123,63 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
     expect(fmtMoney(t.membershipDiscount)).toBe("₹50.00");
   });
 });
+
+describe("legacy bill safety — null/undefined/NaN values from older orders", () => {
+  it("safeNum coerces null, undefined, NaN, and bad strings to 0 (no NaN renders)", () => {
+    expect(safeNum(null)).toBe(0);
+    expect(safeNum(undefined)).toBe(0);
+    expect(safeNum(NaN)).toBe(0);
+    expect(safeNum("abc")).toBe(0);
+    expect(safeNum("12.5")).toBe(12.5);
+    expect(safeNum(42)).toBe(42);
+  });
+
+  it("formatted output never contains NaN for a bill with missing breakdown fields", () => {
+    // Older bill_records rows may have null milestone/membership/promo columns.
+    const legacyBill = {
+      subtotal: 500,
+      gst_amount: 90,
+      packing_charge: null,
+      milestone_discount: null,
+      membership_discount: null,
+      promo_discount: null,
+      discount_amount: 100,
+      order_total: 490,
+    };
+    const milestoneNum = round2(safeNum(legacyBill.milestone_discount));
+    const membershipNum = round2(safeNum(legacyBill.membership_discount));
+    const promoNum = round2(safeNum(legacyBill.promo_discount));
+    const breakdownTotal = round2(milestoneNum + membershipNum + promoNum);
+    const fallbackDiscount = breakdownTotal > 0 ? breakdownTotal : round2(safeNum(legacyBill.discount_amount));
+    expect(milestoneNum).toBe(0);
+    expect(membershipNum).toBe(0);
+    expect(promoNum).toBe(0);
+    expect(fallbackDiscount).toBe(100);
+    // None of the rendered strings should be NaN
+    for (const v of [milestoneNum, membershipNum, promoNum, fallbackDiscount]) {
+      expect(fmtMoney(v).includes("NaN")).toBe(false);
+    }
+  });
+});
+
+describe("authoritative recompute on payment confirmation", () => {
+  // Mirrors POSBilling handlePay: snapTotal MUST equal recomputedTotal so that
+  // the receipt and e-bill cannot diverge from what was charged.
+  const recomputeAuthoritative = (s: ReturnType<typeof computeOrderTotals>) =>
+    round2(s.subtotal + s.gstAmount + s.packingCharge
+      - s.milestoneDiscount - s.loyaltyDiscount - s.membershipDiscount - s.promoDiscount);
+
+  it("recomputed total equals computeOrderTotals.total for varied scenarios", () => {
+    const cases = [
+      { items: [{ totalPrice: 280 }, { totalPrice: 220 }], gstPercent: 18, milestonePercent: 10, membershipPercent: 10 },
+      { items: [{ totalPrice: 33.33 }, { totalPrice: 66.67 }], gstPercent: 18, milestonePercent: 5 },
+      { items: [{ totalPrice: 1000 }], gstPercent: 5, milestonePercent: 10, promoPercent: 10 },
+      { items: [{ totalPrice: 200 }], gstPercent: 5, packingCharge: 15 },
+      { items: [{ totalPrice: 199.99 }], gstPercent: 12, membershipPercent: 7 },
+    ];
+    for (const c of cases) {
+      const t = computeOrderTotals(c);
+      expect(moneyEquals(recomputeAuthoritative(t), t.total)).toBe(true);
+    }
+  });
+});

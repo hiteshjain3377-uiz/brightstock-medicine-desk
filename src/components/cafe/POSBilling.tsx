@@ -1618,6 +1618,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           ? (snap.milestoneDiscount + snap.membershipDiscount + snap.promoDiscount)
                           : getTotalDiscount(),
                         subtotal: snap?.subtotal ?? getSubtotal(),
+                        milestoneDiscount: snap?.milestoneDiscount ?? getMilestoneDiscountAmount(),
+                        milestonePercent: snap?.milestonePercent ?? getMilestoneDiscount(),
+                        membershipDiscount: snap?.membershipDiscount ?? getMembershipDiscountAmount(),
+                        membershipPercent: snap?.membershipPercent ?? getMembershipDiscountInfo().percent,
+                        membershipLabel: snap?.membershipLabel,
+                        promoDiscount: snap?.promoDiscount ?? getPromoDiscountAmount(),
+                        promoCode: snap?.promoCode ?? appliedPromo?.code,
                       });
                     }}
                   >

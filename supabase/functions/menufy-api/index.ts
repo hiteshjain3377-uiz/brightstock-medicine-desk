@@ -41,6 +41,7 @@ interface InboundItem {
   category?: string;
   unit?: string;
   is_veg?: boolean;
+  merge_mode?: "merge" | "separate" | string;
 }
 
 async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promise<Response> {
@@ -93,27 +94,18 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   const tag = `expense:${expense_id}`;
 
   if (tombstone) {
-    const { data: prior } = await admin
+    const { data: deleted, error: delErr } = await admin
       .from("menu_items")
-      .select("id, stock, description")
+      .delete()
       .eq("store_id", storeId)
-      .ilike("description", `%${tag}%`);
+      .eq("expense_id", expense_id)
+      .select("id");
+    if (delErr) return jsonResponse({ error: delErr.message }, 500);
 
-    let reverted = 0;
-    for (const it of prior ?? []) {
-      const qm = (it.description || "").match(/qty:(\d+(?:\.\d+)?)/);
-      const qty = qm ? Number(qm[1]) : 0;
-      const newStock = Math.max(Number(it.stock || 0) - qty, 0);
-      const cleaned = (it.description || "")
-        .replace(new RegExp(`\\[${tag}[^\\]]*\\]`, "g"), "")
-        .trim() || null;
-      await admin.from("menu_items").update({ stock: newStock, description: cleaned }).eq("id", it.id);
-      reverted++;
-    }
     await admin.from("store_addon_connections")
       .update({ inbound_last_used_at: new Date().toISOString() })
       .eq("id", conn.id);
-    return jsonResponse({ ok: true, reverted });
+    return jsonResponse({ ok: true, reverted: deleted?.length ?? 0 });
   }
 
   // Resolve / create the destination category.

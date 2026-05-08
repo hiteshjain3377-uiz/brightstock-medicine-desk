@@ -1369,6 +1369,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
 
+            {/* Auto Stamp Card Reward Banner */}
+            {customerPhone.length === 10 && stampReward?.isEnabled && (
+              <div className={`rounded-lg p-3 border ${isStampRewardEligible() ? "bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-800" : "bg-muted/40 border-border"}`}>
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Award className={`w-4 h-4 ${isStampRewardEligible() ? "text-green-600" : "text-muted-foreground"}`} />
+                  {isStampRewardEligible() ? (
+                    <span className="text-green-700 dark:text-green-300">
+                      🎉 Stamp card complete! {getStampRewardLabel()} auto-applied (-{cs}{getStampRewardDiscountAmount().toFixed(2)})
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">
+                      Stamps: {customerStamps}/{stampReward.stampsRequired} — {Math.max(0, stampReward.stampsRequired - customerStamps - 1)} more order(s) for the reward
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Promo Code Input */}
             {promoCodes.length > 0 && !appliedPromo && (
               <div className="flex gap-2">

@@ -60,14 +60,10 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   if (!body || typeof body !== "object") return jsonResponse({ error: "invalid body" }, 400);
   const {
     expense_id,
-    expense_date,
-    vendor_name,
     tombstone,
     items,
   }: {
     expense_id?: string;
-    expense_date?: string;
-    vendor_name?: string;
     tombstone?: boolean;
     items?: InboundItem[];
   } = body;
@@ -91,7 +87,6 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   }
 
   const storeId = conn.store_id as string;
-  const tag = `expense:${expense_id}`;
 
   if (tombstone) {
     const { data: deleted, error: delErr } = await admin

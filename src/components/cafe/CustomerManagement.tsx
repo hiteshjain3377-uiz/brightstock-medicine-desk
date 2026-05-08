@@ -505,10 +505,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer Name</TableHead>
-                  {stampEnabled && <TableHead>Customer ID</TableHead>}
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
                   {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
+                  {stampEnabled && <TableHead>Stamp Link</TableHead>}
                   <TableHead className="text-right">Total Spent</TableHead>
                   {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}

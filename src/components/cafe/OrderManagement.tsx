@@ -182,6 +182,15 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
   };
 
+  const fetchModuleFlags = async () => {
+    const [stampRes, memRes] = await Promise.all([
+      supabase.from("stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+    ]);
+    setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
+    setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
+  };
+
   const fetchOrders = async () => {
     setIsLoading(true);
     

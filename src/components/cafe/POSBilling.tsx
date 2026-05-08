@@ -183,6 +183,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       membershipLabel: string;
       promoDiscount: number;
       promoCode?: string;
+      stampRewardDiscount: number;
+      stampRewardLabel?: string;
       total: number;
       paymentMethod: string;
       customerName?: string;

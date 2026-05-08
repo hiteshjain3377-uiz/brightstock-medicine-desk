@@ -142,18 +142,47 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
     const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
     const isVeg = it.is_veg === false ? false : true;
+    const rawMode = typeof it.merge_mode === "string" ? it.merge_mode.trim().toLowerCase() : "";
+    const mode: "merge" | "separate" = rawMode === "separate" ? "separate" : "merge";
+
+    if (mode === "separate") {
+      let finalName = name;
+      const { data: existingRows } = await admin
+        .from("menu_items")
+        .select("name")
+        .eq("store_id", storeId)
+        .ilike("name", `${name}%`);
+      const existingNames = new Set((existingRows ?? []).map((r) => String(r.name).toLowerCase()));
+      if (existingNames.has(name.toLowerCase())) {
+        let n = 2;
+        while (existingNames.has(`${name} (${n})`.toLowerCase())) n++;
+        finalName = `${name} (${n})`;
+      }
+
+      const { error: insErr } = await admin.from("menu_items").insert({
+        store_id: storeId,
+        category_id: categoryId,
+        name: finalName,
+        price: sellingPrice,
+        cost_price: buyingPrice,
+        stock: qty,
+        is_veg: isVeg,
+        is_vegetarian: isVeg,
+        is_available: true,
+        expense_id,
+      });
+      if (insErr) return jsonResponse({ error: `insert failed for "${finalName}": ${insErr.message}` }, 500);
+      created++;
+      continue;
+    }
 
     const { data: rows } = await admin
       .from("menu_items")
-      .select("id, name, stock, price, description")
+      .select("id, name, stock, price")
       .eq("store_id", storeId)
       .ilike("name", name)
       .limit(1);
     const row = rows?.[0];
-
-    const tagNote = `[${tag} qty:${qty}${it.unit ? ` unit:${it.unit}` : ""}${
-      vendor_name ? ` vendor:${vendor_name.replace(/\]/g, "")}` : ""
-    }${expense_date ? ` date:${expense_date}` : ""}]`;
 
     if (row) {
       const newStock = Number(row.stock || 0) + qty;
@@ -165,7 +194,8 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         is_veg: isVeg,
         is_vegetarian: isVeg,
         is_available: true,
-        description: [(row.description || "").trim(), tagNote].filter(Boolean).join(" "),
+        category_id: categoryId,
+        expense_id,
       }).eq("id", row.id);
       updated++;
     } else {
@@ -179,7 +209,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         is_veg: isVeg,
         is_vegetarian: isVeg,
         is_available: true,
-        description: tagNote,
+        expense_id,
       });
       if (insErr) return jsonResponse({ error: `insert failed for "${name}": ${insErr.message}` }, 500);
       created++;

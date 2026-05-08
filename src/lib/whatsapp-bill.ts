@@ -85,6 +85,8 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       membership_label: membershipLabel ?? null,
       promo_discount: round2(promoDiscount),
       promo_code: promoCode ?? null,
+      stamp_reward_discount: round2(stampRewardDiscount),
+      stamp_reward_label: stampRewardLabel ?? null,
       payment_method: paymentMethod || null,
       items: items ? JSON.parse(JSON.stringify(items)) : null,
     } as any)

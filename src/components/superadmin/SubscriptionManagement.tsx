@@ -668,47 +668,35 @@ const SubscriptionManagement = () => {
             </TabsContent>
 
             <TabsContent value="addon" className="space-y-3">
-              <p className="text-xs text-muted-foreground">Select one or more add-ons and choose a duration for each.</p>
+              <p className="text-xs text-muted-foreground">Select one or more add-ons to assign (12-month duration).</p>
               <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
                 {ADDON_CATALOG.map((a) => {
                   const checked = a.key in selectedAddons;
-                  const planId = selectedAddons[a.key] || "";
-                  const plansForAddon = addonPlans
-                    .filter((p) => p.addon_key === a.key)
-                    .sort((x, y) => x.duration_months - y.duration_months);
+                  const plan = addonPlans.find((p) => p.addon_key === a.key);
                   return (
-                    <div key={a.key} className="border rounded-md p-3 space-y-2">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <Checkbox
-                          checked={checked}
-                          onCheckedChange={(v) => {
-                            setSelectedAddons((prev) => {
-                              const next = { ...prev };
-                              if (v) next[a.key] = "";
-                              else delete next[a.key];
-                              return next;
-                            });
-                          }}
-                        />
-                        <span className="text-sm font-medium">{a.name}</span>
+                    <div key={a.key} className="border rounded-md p-3">
+                      <label className="flex items-center justify-between gap-2 cursor-pointer">
+                        <div className="flex items-center gap-2">
+                          <Checkbox
+                            checked={checked}
+                            onCheckedChange={(v) => {
+                              setSelectedAddons((prev) => {
+                                const next = { ...prev };
+                                if (v && plan) next[a.key] = plan.id;
+                                else delete next[a.key];
+                                return next;
+                              });
+                            }}
+                            disabled={!plan}
+                          />
+                          <span className="text-sm font-medium">{a.name}</span>
+                        </div>
+                        {plan && (
+                          <span className="text-xs text-muted-foreground">
+                            12 Months — ₹{plan.price.toLocaleString()}
+                          </span>
+                        )}
                       </label>
-                      {checked && (
-                        <Select
-                          value={planId}
-                          onValueChange={(v) => setSelectedAddons((prev) => ({ ...prev, [a.key]: v }))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select duration" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {plansForAddon.map((p) => (
-                              <SelectItem key={p.id} value={p.id}>
-                                {p.duration_months} Month{p.duration_months > 1 ? "s" : ""} — ₹{p.price.toLocaleString()}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
                     </div>
                   );
                 })}

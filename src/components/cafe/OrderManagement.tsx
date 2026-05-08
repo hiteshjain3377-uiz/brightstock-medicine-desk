@@ -1022,6 +1022,26 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     WhatsApp Bill
                   </Button>
                 )}
+                {stampModuleEnabled && selectedOrder.customer_phone && (
+                  <Button
+                    variant="outline"
+                    className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10"
+                    onClick={() => handleShareLoyaltyCard(selectedOrder)}
+                  >
+                    <Gift className="w-4 h-4 mr-1" />
+                    Loyalty Card
+                  </Button>
+                )}
+                {membershipModuleEnabled && selectedOrder.customer_phone && (
+                  <Button
+                    variant="outline"
+                    className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10"
+                    onClick={() => handleShareMembershipCard(selectedOrder)}
+                  >
+                    <Crown className="w-4 h-4 mr-1" />
+                    Membership Card
+                  </Button>
+                )}
               </div>
             </div>
           )}

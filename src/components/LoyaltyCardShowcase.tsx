@@ -48,7 +48,7 @@ const LoyaltyCardShowcase = () => {
           <h2 className="text-lg md:text-xl font-bold mb-2 text-foreground leading-tight">
             Reward Every Visit
           </h2>
-          <p className="text-muted-foreground max-w-xs mx-auto text-xs">
+          <p className="text-muted-foreground max-w-xs mx-auto text-xs min-h-[2.5rem]">
             Turn one-time guests into regulars with a digital stamp card.
           </p>
           <button

@@ -152,7 +152,7 @@ const MembershipShowcase = () => {
           <h2 className="text-lg md:text-xl font-bold mb-2 text-foreground leading-tight">
             Premium Membership Cards
           </h2>
-          <p className="text-muted-foreground max-w-xs mx-auto text-xs">
+          <p className="text-muted-foreground max-w-xs mx-auto text-xs min-h-[2.5rem]">
             Launch Bronze, Silver and Gold memberships with exclusive perks.
           </p>
           <button

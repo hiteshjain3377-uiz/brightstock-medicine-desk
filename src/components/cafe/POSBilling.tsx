@@ -1700,6 +1700,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     membershipLabel: lastOrderData.snapshot?.membershipLabel ?? "Member Discount",
                     promoDiscount: lastOrderData.snapshot?.promoDiscount ?? 0,
                     promoCode: lastOrderData.snapshot?.promoCode,
+                    stampRewardDiscount: lastOrderData.snapshot?.stampRewardDiscount ?? 0,
+                    stampRewardLabel: lastOrderData.snapshot?.stampRewardLabel,
                     total: lastOrderData.snapshot?.total ?? 0,
                     paymentMethod: lastOrderData.snapshot?.paymentMethod ?? paymentMethod,
                     customerName: lastOrderData.snapshot?.customerName,

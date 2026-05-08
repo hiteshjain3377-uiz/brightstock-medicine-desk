@@ -753,9 +753,34 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Store last order data for receipt
     const tableInfo = tables.find(t => t.id === selectedTable);
+    const memInfo = getMembershipDiscountInfo();
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
+      snapshot: {
+        items: cart.map(item => ({
+          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
+          variant: item.variant?.name,
+          quantity: item.quantity,
+          unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
+          totalPrice: item.totalPrice,
+        })),
+        subtotal: getSubtotal(),
+        gstAmount: getGSTAmount(),
+        gstPercent: storeSettings?.gst_percentage || 0,
+        packingCharge: getPackingCharge(),
+        milestoneDiscount: getMilestoneDiscountAmount(),
+        milestonePercent: getMilestoneDiscount(),
+        membershipDiscount: getMembershipDiscountAmount(),
+        membershipPercent: memInfo.percent,
+        membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
+        promoDiscount: getPromoDiscountAmount(),
+        promoCode: appliedPromo?.code,
+        total: getTotal(),
+        paymentMethod,
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
+      },
     });
 
     toast({ 

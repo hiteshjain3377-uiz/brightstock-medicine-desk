@@ -14,6 +14,7 @@ interface StampCardAnimationProps {
    * remounts (React Strict Mode, navigation, refresh, etc.).
    */
   orderNumber?: string;
+  orderTotal?: number;
   theme?: string;
   swapped?: boolean;
   menuPrimaryColor?: string | null;
@@ -127,6 +128,7 @@ const StampCardAnimation = ({
   customerName,
   customerPhone,
   orderNumber,
+  orderTotal,
   theme,
   swapped,
   menuPrimaryColor,
@@ -154,11 +156,18 @@ const StampCardAnimation = ({
       try {
         const { data: settings } = await supabase
           .from("stamp_settings")
-          .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
+          .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, min_order_value")
           .eq("store_id", storeId)
           .maybeSingle();
 
         if (!settings || !settings.is_enabled) {
+          setLoading(false);
+          return;
+        }
+
+        // Enforce min order value: skip stamp credit if order total is below threshold.
+        const minOrderValue = Number((settings as any).min_order_value || 0);
+        if (minOrderValue > 0 && (orderTotal ?? 0) < minOrderValue) {
           setLoading(false);
           return;
         }
@@ -263,7 +272,7 @@ const StampCardAnimation = ({
       }
     };
     run();
-  }, [storeId, customerPhone, customerName, orderNumber]);
+  }, [storeId, customerPhone, customerName, orderNumber, orderTotal]);
 
 
   // Realtime + polling fallback: keep the stamp card in sync if the row changes elsewhere

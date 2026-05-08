@@ -1,0 +1,1 @@
+ALTER TABLE public.stamp_settings ADD COLUMN IF NOT EXISTS min_order_value numeric NOT NULL DEFAULT 0;

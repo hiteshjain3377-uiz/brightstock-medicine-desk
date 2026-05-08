@@ -81,6 +81,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [rewardMaxDiscount, setRewardMaxDiscount] = useState("");
   const [rewardItemId, setRewardItemId] = useState<string>("");
   const [rewardLabel, setRewardLabel] = useState("");
+  const [minOrderValue, setMinOrderValue] = useState("");
   const [menuItemsForReward, setMenuItemsForReward] = useState<{ id: string; name: string }[]>([]);
   const [savingStamp, setSavingStamp] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
@@ -137,6 +138,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       setRewardMaxDiscount(data.reward_max_discount != null ? String(data.reward_max_discount) : "");
       setRewardItemId(data.reward_item_id || "");
       setRewardLabel(data.reward_label || "");
+      setMinOrderValue((data as any).min_order_value != null && Number((data as any).min_order_value) > 0 ? String((data as any).min_order_value) : "");
     }
   };
 
@@ -494,6 +496,12 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
     setSavingStamp(true);
     try {
+      const minOrder = minOrderValue.trim() === "" ? 0 : parseFloat(minOrderValue);
+      if (isNaN(minOrder) || minOrder < 0) {
+        toast.error("Min. order value must be a non-negative number");
+        setSavingStamp(false);
+        return;
+      }
       const payload = {
         store_id: storeId,
         is_enabled: stampEnabled,
@@ -503,6 +511,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
         reward_max_discount: maxDiscount,
         reward_item_id: itemId,
         reward_label: label,
+        min_order_value: minOrder,
       };
 
       let error;
@@ -802,6 +811,20 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                 maxLength={60}
               />
             </div>
+          </div>
+
+          <div>
+            <Label className="text-sm font-medium mb-1 block">Min. order value ({cs}) — optional</Label>
+            <Input
+              type="number"
+              min={0}
+              placeholder="e.g., 200 (leave empty for no minimum)"
+              value={minOrderValue}
+              onChange={(e) => setMinOrderValue(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Customers earn a stamp only when their order total is at least this amount.
+            </p>
           </div>
 
           <div>

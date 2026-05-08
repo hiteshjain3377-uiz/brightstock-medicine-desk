@@ -38,6 +38,7 @@ const OrderConfirmation = ({
   storeId,
   storeName,
   orderNumber,
+  orderTotal,
   menuTheme,
   menuColorsSwapped,
   menuPrimaryColor,
@@ -200,6 +201,7 @@ const OrderConfirmation = ({
                 customerName={customerName}
                 customerPhone={customerPhone}
                 orderNumber={orderNumber}
+                orderTotal={orderTotal}
                 theme={menuTheme}
                 swapped={isSwapped}
                 menuPrimaryColor={menuPrimaryColor}

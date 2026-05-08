@@ -5,6 +5,7 @@ import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -102,8 +103,7 @@ const SubscriptionManagement = () => {
   const [changePlanConfirm, setChangePlanConfirm] = useState<{ storeId: string; storeName: string; newPlanId: string } | null>(null);
   const [extendConfirm, setExtendConfirm] = useState<{ storeId: string; storeName: string; planId: string; planName: string; planPrice: number; planDuration: number } | null>(null);
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; duration_months: number; price: number; is_active: boolean }>>([]);
-  const [selectedAddonKey, setSelectedAddonKey] = useState<string>("");
-  const [selectedAddonPlanId, setSelectedAddonPlanId] = useState<string>("");
+  const [selectedAddons, setSelectedAddons] = useState<Record<string, string>>({}); // addon_key -> addon_plan_id
   const [assigningAddon, setAssigningAddon] = useState(false);
 
   useEffect(() => {
@@ -120,31 +120,32 @@ const SubscriptionManagement = () => {
   };
 
   const handleAssignAddon = async () => {
-    if (!selectedStore || !selectedAddonKey || !selectedAddonPlanId) return;
-    const plan = addonPlans.find((p) => p.id === selectedAddonPlanId);
-    if (!plan) return;
+    if (!selectedStore) return;
+    const entries = Object.entries(selectedAddons).filter(([, planId]) => planId);
+    if (entries.length === 0) return;
     setAssigningAddon(true);
     const start = new Date();
-    const end = addMonths(start, plan.duration_months);
-    const { error } = await supabase.from("store_addon_subscriptions" as any).insert({
-      store_id: selectedStore.id,
-      addon_key: selectedAddonKey,
-      addon_plan_id: selectedAddonPlanId,
-      start_date: start.toISOString(),
-      end_date: end.toISOString(),
-      amount: plan.price,
-      payment_status: "completed",
+    const rows = entries.map(([addon_key, addon_plan_id]) => {
+      const plan = addonPlans.find((p) => p.id === addon_plan_id)!;
+      return {
+        store_id: selectedStore.id,
+        addon_key,
+        addon_plan_id,
+        start_date: start.toISOString(),
+        end_date: addMonths(start, plan.duration_months).toISOString(),
+        amount: plan.price,
+        payment_status: "completed",
+      };
     });
+    const { error } = await supabase.from("store_addon_subscriptions" as any).insert(rows);
     setAssigningAddon(false);
     if (error) {
-      toast({ title: "Error assigning add-on", description: error.message, variant: "destructive" });
+      toast({ title: "Error assigning add-ons", description: error.message, variant: "destructive" });
       return;
     }
-    const addonName = ADDON_CATALOG.find((a) => a.key === selectedAddonKey)?.name || selectedAddonKey;
-    toast({ title: "Add-on assigned!", description: `${addonName} → ${selectedStore.name}` });
+    toast({ title: "Add-ons assigned!", description: `${entries.length} add-on(s) → ${selectedStore.name}` });
     setAssignDialogOpen(false);
-    setSelectedAddonKey("");
-    setSelectedAddonPlanId("");
+    setSelectedAddons({});
   };
 
   const fetchData = async () => {
@@ -666,45 +667,62 @@ const SubscriptionManagement = () => {
               </Button>
             </TabsContent>
 
-            <TabsContent value="addon" className="space-y-4">
-              <Select
-                value={selectedAddonKey}
-                onValueChange={(v) => { setSelectedAddonKey(v); setSelectedAddonPlanId(""); }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select add-on" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ADDON_CATALOG.map((a) => (
-                    <SelectItem key={a.key} value={a.key}>{a.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value={selectedAddonPlanId}
-                onValueChange={setSelectedAddonPlanId}
-                disabled={!selectedAddonKey}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={selectedAddonKey ? "Select duration" : "Pick add-on first"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {addonPlans
-                    .filter((p) => p.addon_key === selectedAddonKey)
-                    .sort((a, b) => a.duration_months - b.duration_months)
-                    .map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.duration_months} Month{p.duration_months > 1 ? "s" : ""} — ₹{p.price.toLocaleString()}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
+            <TabsContent value="addon" className="space-y-3">
+              <p className="text-xs text-muted-foreground">Select one or more add-ons and choose a duration for each.</p>
+              <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+                {ADDON_CATALOG.map((a) => {
+                  const checked = a.key in selectedAddons;
+                  const planId = selectedAddons[a.key] || "";
+                  const plansForAddon = addonPlans
+                    .filter((p) => p.addon_key === a.key)
+                    .sort((x, y) => x.duration_months - y.duration_months);
+                  return (
+                    <div key={a.key} className="border rounded-md p-3 space-y-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={(v) => {
+                            setSelectedAddons((prev) => {
+                              const next = { ...prev };
+                              if (v) next[a.key] = "";
+                              else delete next[a.key];
+                              return next;
+                            });
+                          }}
+                        />
+                        <span className="text-sm font-medium">{a.name}</span>
+                      </label>
+                      {checked && (
+                        <Select
+                          value={planId}
+                          onValueChange={(v) => setSelectedAddons((prev) => ({ ...prev, [a.key]: v }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select duration" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {plansForAddon.map((p) => (
+                              <SelectItem key={p.id} value={p.id}>
+                                {p.duration_months} Month{p.duration_months > 1 ? "s" : ""} — ₹{p.price.toLocaleString()}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
               <Button
                 onClick={handleAssignAddon}
-                disabled={!selectedAddonKey || !selectedAddonPlanId || assigningAddon}
+                disabled={
+                  assigningAddon ||
+                  Object.keys(selectedAddons).length === 0 ||
+                  Object.values(selectedAddons).some((v) => !v)
+                }
                 className="w-full"
               >
-                {assigningAddon ? "Assigning..." : "Assign Add-on"}
+                {assigningAddon ? "Assigning..." : `Assign ${Object.keys(selectedAddons).length || ""} Add-on${Object.keys(selectedAddons).length === 1 ? "" : "s"}`}
               </Button>
             </TabsContent>
           </Tabs>

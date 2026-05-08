@@ -73,6 +73,16 @@ const SubscriptionPage = () => {
     })();
   }, []);
 
+  // Auto-trigger add-on purchase when navigated with ?addon=<key>
+  useEffect(() => {
+    const addon = searchParams.get("addon");
+    if (!addon || !storeId) return;
+    const t = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon }));
+    }, 600);
+    return () => clearTimeout(t);
+  }, [searchParams, storeId]);
+
   const getAddonPrice = (key: string) =>
     addonPlans.find(p => p.addon_key === key && p.duration_months === selectedDuration)?.price ?? null;
 

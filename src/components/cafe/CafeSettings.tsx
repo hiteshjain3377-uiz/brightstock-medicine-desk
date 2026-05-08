@@ -37,6 +37,7 @@ import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
+import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
 import { IdCard } from "lucide-react";
 
 interface CafeSettingsProps {
@@ -209,6 +210,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const { isPro } = useSubscriptionTier(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
+  const hasLoyaltyAddon = hasAddon("loyalty_card");
+  const hasMembershipAddon = hasAddon("membership");
+  const [addonDialogKey, setAddonDialogKey] = useState<import("@/lib/subscription-plans").AddonKey | null>(null);
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
@@ -2073,18 +2077,32 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Enable Stamp Card Reward</Label>
+                <Label className="font-medium flex items-center gap-2">
+                  Enable Stamp Card Reward
+                  {!hasLoyaltyAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
                 <p className="text-sm text-muted-foreground">
                   When enabled, the Stamp Card Reward configuration becomes active. Manage stamps required and reward type from the Promotions page.
+                  {!hasLoyaltyAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the Loyalty Card add-on.
+                    </span>
+                  )}
                 </p>
               </div>
               <Switch
                 checked={stampModuleEnabled}
                 disabled={stampModuleSaving}
-                onCheckedChange={handleStampModuleToggle}
+                onCheckedChange={(checked) => {
+                  if (!hasLoyaltyAddon && checked) {
+                    setAddonDialogKey("loyalty_card");
+                    return;
+                  }
+                  handleStampModuleToggle(checked);
+                }}
               />
             </div>
-            {stampModuleEnabled && (
+            {stampModuleEnabled && hasLoyaltyAddon && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Stamp Card Reward is active. Configure stamps required and reward type in the Promotions page.</span>
@@ -2105,18 +2123,32 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Enable Membership Plans</Label>
+                <Label className="font-medium flex items-center gap-2">
+                  Enable Membership Plans
+                  {!hasMembershipAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
                 <p className="text-sm text-muted-foreground">
                   When enabled, the Membership Plans configuration becomes active. Manage tiers, pricing and discounts from the Promotions page.
+                  {!hasMembershipAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the Membership add-on.
+                    </span>
+                  )}
                 </p>
               </div>
               <Switch
                 checked={membershipModuleEnabled}
                 disabled={membershipModuleSaving}
-                onCheckedChange={handleMembershipModuleToggle}
+                onCheckedChange={(checked) => {
+                  if (!hasMembershipAddon && checked) {
+                    setAddonDialogKey("membership");
+                    return;
+                  }
+                  handleMembershipModuleToggle(checked);
+                }}
               />
             </div>
-            {membershipModuleEnabled && (
+            {membershipModuleEnabled && hasMembershipAddon && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Membership Plans is active. Configure tiers and pricing in the Promotions page.</span>
@@ -2174,7 +2206,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 checked={settings.whatsapp_bill_enabled}
                 onCheckedChange={(checked) => {
                   if (!hasWhatsAppAddon && checked) {
-                    showProFeatureDialog("WhatsApp Bill Sharing Add-on");
+                    setAddonDialogKey("whatsapp_bill");
                     return;
                   }
                   handleChange("whatsapp_bill_enabled", checked);
@@ -2359,6 +2391,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </div>
         </DialogContent>
       </Dialog>
+
+      <AddonRequiredDialog
+        open={addonDialogKey !== null}
+        onOpenChange={(v) => { if (!v) setAddonDialogKey(null); }}
+        addonKey={addonDialogKey}
+      />
     </>
   );
 };

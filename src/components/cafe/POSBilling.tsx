@@ -1492,33 +1492,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span>{cs}{getPackingCharge().toFixed(2)}</span>
                 </div>
               )}
-              {getMilestoneDiscountAmount() > 0 && (
-                <div className="flex justify-between text-sm text-green-600">
-                  <span>Milestone Discount ({getMilestoneDiscount()}%)</span>
-                  <span>-{cs}{getMilestoneDiscountAmount().toFixed(2)}</span>
+              {getMilestoneMembershipPromoLines().filter(line => line.kind !== "promo").map((line) => (
+                <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-sm text-green-600">
+                  <span className="min-w-0 break-words leading-snug">{line.label}</span>
+                  <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                 </div>
-              )}
+              ))}
               {getLoyaltyDiscountAmount() > 0 && (
                 <div className="flex justify-between text-sm text-green-600">
                   <span>Loyalty ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
                 </div>
               )}
-              {getMembershipDiscountAmount() > 0 && (() => {
-                const info = getMembershipDiscountInfo();
-                return (
-                  <div className="flex justify-between text-sm text-green-600">
-                    <span>{info.isBirthday ? "🎂 Birthday" : "Member"} ({info.percent}%)</span>
-                    <span>-{cs}{getMembershipDiscountAmount().toFixed(2)}</span>
-                  </div>
-                );
-              })()}
-              {getPromoDiscountAmount() > 0 && (
-                <div className="flex justify-between text-sm text-green-600">
-                  <span>Promo ({appliedPromo?.code})</span>
-                  <span>-{cs}{getPromoDiscountAmount().toFixed(2)}</span>
+              {getMilestoneMembershipPromoLines().filter(line => line.kind === "promo").map((line) => (
+                <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-sm text-green-600">
+                  <span className="min-w-0 break-words leading-snug">{line.label}</span>
+                  <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                 </div>
-              )}
+              ))}
               <div className="flex justify-between font-bold pt-2 border-t">
                 <span>Total</span>
                 <span>{cs}{getTotal().toFixed(2)}</span>

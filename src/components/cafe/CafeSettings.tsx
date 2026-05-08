@@ -37,6 +37,7 @@ import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
+import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
 import { IdCard } from "lucide-react";
 
 interface CafeSettingsProps {

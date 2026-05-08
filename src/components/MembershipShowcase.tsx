@@ -178,8 +178,8 @@ const MembershipShowcase = () => {
         </Dialog>
 
         <div className="perspective-1000 py-6 md:py-10 overflow-hidden">
-          <div className="relative flex items-center justify-center min-h-[260px] sm:min-h-[340px] lg:min-h-[420px]">
-            <div className="relative flex -space-x-44 sm:-space-x-40 md:-space-x-44 lg:-space-x-56 group scale-[0.7] sm:scale-90 md:scale-100 transition-transform duration-500">
+          <div className="relative flex items-center justify-center min-h-[220px] sm:min-h-[320px] lg:min-h-[420px]">
+            <div className="relative flex -space-x-32 sm:-space-x-40 md:-space-x-44 lg:-space-x-56 group scale-[0.55] sm:scale-75 md:scale-95 lg:scale-100 transition-transform duration-500">
               <div className="relative z-10 transform -rotate-12 group-hover:rotate-[-8deg] transition-transform duration-500 hover:!z-50 hover:scale-110">
                 <MembershipCard tier="bronze" name="ARJUN SHARMA" cardNumber="LM-8874-001" memberSince="2026" />
               </div>

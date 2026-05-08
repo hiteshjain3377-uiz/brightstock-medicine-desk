@@ -969,6 +969,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setPromoCode("");
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
+      setStampReward(null);
+      setCustomerStamps(0);
       setPromoCode("");
       setShowReceipt(false);
       setLastOrderData(null);
@@ -987,6 +989,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setPromoCode("");
     setLoyaltyDiscountPercent(0);
     setCustomerVisitCount(0);
+    setStampReward(null);
+    setCustomerStamps(0);
     setPromoCode("");
     setShowReceipt(false);
     setLastOrderData(null);

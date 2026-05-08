@@ -387,6 +387,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         membershipLabel: order.membership_label || null,
         promoDiscount: Number(order.promo_discount || 0),
         promoCode: order.promo_code || null,
+        stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+        stampRewardLabel: order.stamp_reward_label || null,
         total: order.total_amount,
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,

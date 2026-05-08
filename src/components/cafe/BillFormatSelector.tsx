@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Printer, FileText, Receipt } from "lucide-react";
-import { getDiscountBreakdownLines, safeNum } from "@/lib/order-math";
+import { getDiscountBreakdownLines } from "@/lib/order-math";
 
 type BillFormat = "thermal58" | "thermal80" | "a4" | "a5";
 

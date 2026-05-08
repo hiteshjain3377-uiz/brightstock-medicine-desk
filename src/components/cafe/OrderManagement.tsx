@@ -33,7 +33,7 @@ import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { Gift, Crown } from "lucide-react";
-import { getDiscountBreakdownLines, getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDisplayDiscountAmount } from "@/lib/order-math";
 
 interface Order {
   id: string;

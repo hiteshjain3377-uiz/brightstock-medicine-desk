@@ -2162,14 +2162,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Customer Billing & WhatsApp */}
+        {/* WhatsApp Billing */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Phone className="w-5 h-5" />
-              Customer Details & WhatsApp Billing
+              WhatsApp Billing
             </CardTitle>
-            <CardDescription>Collect customer information and send bills via WhatsApp</CardDescription>
+            <CardDescription>Send digital bills directly to your customers on WhatsApp</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -2204,6 +2204,36 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               />
             </div>
 
+            {settings.whatsapp_bill_enabled && hasWhatsAppAddon && (
+              <div className="space-y-2 p-4 bg-muted/50 rounded-lg">
+                <Label htmlFor="business_whatsapp">Business WhatsApp Number</Label>
+                <Input
+                  id="business_whatsapp"
+                  value={formatMaskedPhone(settings.business_whatsapp_number)}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/[^0-9+]/g, '');
+                    handleChange("business_whatsapp_number", val);
+                  }}
+                  placeholder="+91 XXXXX43210"
+                />
+                <p className="text-xs text-muted-foreground">
+                  This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Customer Details */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Phone className="w-5 h-5" />
+              Customer Details
+            </CardTitle>
+            <CardDescription>Collect customer name and phone number on every order</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
                 <Label className="font-medium flex items-center gap-2">
@@ -2240,24 +2270,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 }}
               />
             </div>
-
-            {settings.whatsapp_bill_enabled && hasWhatsAppAddon && (
-              <div className="space-y-2 p-4 bg-muted/50 rounded-lg">
-                <Label htmlFor="business_whatsapp">Business WhatsApp Number</Label>
-                <Input
-                  id="business_whatsapp"
-                  value={formatMaskedPhone(settings.business_whatsapp_number)}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^0-9+]/g, '');
-                    handleChange("business_whatsapp_number", val);
-                  }}
-                  placeholder="+91 XXXXX43210"
-                />
-                <p className="text-xs text-muted-foreground">
-                  This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.
-                </p>
-              </div>
-            )}
 
             {settings.require_customer_details && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">

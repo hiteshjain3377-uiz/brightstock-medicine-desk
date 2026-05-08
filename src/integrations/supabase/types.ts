@@ -63,10 +63,17 @@ export type Database = {
           id: string
           items: Json | null
           logo_url: string | null
+          membership_discount: number | null
+          membership_label: string | null
+          membership_percent: number | null
+          milestone_discount: number | null
+          milestone_percent: number | null
           order_number: string
           order_total: number
           packing_charge: number | null
           payment_method: string | null
+          promo_code: string | null
+          promo_discount: number | null
           store_address: string | null
           store_id: string
           store_name: string
@@ -83,10 +90,17 @@ export type Database = {
           id?: string
           items?: Json | null
           logo_url?: string | null
+          membership_discount?: number | null
+          membership_label?: string | null
+          membership_percent?: number | null
+          milestone_discount?: number | null
+          milestone_percent?: number | null
           order_number: string
           order_total: number
           packing_charge?: number | null
           payment_method?: string | null
+          promo_code?: string | null
+          promo_discount?: number | null
           store_address?: string | null
           store_id: string
           store_name: string
@@ -103,10 +117,17 @@ export type Database = {
           id?: string
           items?: Json | null
           logo_url?: string | null
+          membership_discount?: number | null
+          membership_label?: string | null
+          membership_percent?: number | null
+          milestone_discount?: number | null
+          milestone_percent?: number | null
           order_number?: string
           order_total?: number
           packing_charge?: number | null
           payment_method?: string | null
+          promo_code?: string | null
+          promo_discount?: number | null
           store_address?: string | null
           store_id?: string
           store_name?: string

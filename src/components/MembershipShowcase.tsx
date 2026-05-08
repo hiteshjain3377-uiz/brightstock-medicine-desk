@@ -143,7 +143,7 @@ const MembershipShowcase = () => {
   const [showVideo, setShowVideo] = useState(false);
 
   return (
-    <section className="py-6 md:py-8 bg-background">
+    <section className="py-6 md:py-8 bg-background flex flex-col items-center justify-start min-h-[640px]">
       <div className="mx-auto px-3 w-full">
         <div className="text-center mb-6">
           <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-destructive mb-2">

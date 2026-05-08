@@ -95,7 +95,7 @@ const WhatsAppBillShowcase = () => {
   };
 
   return (
-    <section className="bg-white text-slate-900 selection:bg-emerald-100 flex flex-col items-center justify-center p-3 pb-8">
+    <section className="bg-background text-slate-900 selection:bg-emerald-100 flex flex-col items-center justify-center p-3 pb-8">
       {/* Section Header */}
       <div className="w-full mx-auto text-center pt-6 px-3">
         <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold tracking-widest uppercase">
@@ -297,8 +297,8 @@ const WhatsAppBillShowcase = () => {
           </motion.div>
         </motion.div>
 
-        {/* White Fade Overlay at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-40 md:h-56 bg-gradient-to-t from-white via-white/60 to-transparent z-40 pointer-events-none" />
+        {/* Fade Overlay at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 h-40 md:h-56 bg-gradient-to-t from-background via-background/60 to-transparent z-40 pointer-events-none" />
 
         {/* Action Button */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-md px-4 mt-[182px] md:mt-[245px]">

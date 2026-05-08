@@ -816,11 +816,15 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
           <div>
             <Label className="text-sm font-medium mb-1 block">Min. order value ({cs}) — optional</Label>
             <Input
-              type="number"
-              min={0}
+              type="text"
+              inputMode="decimal"
               placeholder="e.g., 200 (leave empty for no minimum)"
               value={minOrderValue}
-              onChange={(e) => setMinOrderValue(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "" || /^\d*\.?\d*$/.test(v)) setMinOrderValue(v);
+              }}
+              onWheel={(e) => (e.target as HTMLInputElement).blur()}
             />
             <p className="text-xs text-muted-foreground mt-1">
               Customers earn a stamp only when their order total is at least this amount.

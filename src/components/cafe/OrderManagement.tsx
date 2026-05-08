@@ -1025,7 +1025,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
               </div>
 
               {/* Actions */}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 [&>button]:flex-1 [&>button]:min-w-[140px]">
                 {selectedOrder.status === "pending" && (
                   <>
                     <Button 

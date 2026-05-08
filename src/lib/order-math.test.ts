@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { round2, moneyEquals, fmtMoney } from "./money";
-import { computeOrderTotals } from "./order-math";
+import { computeOrderTotals, getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount } from "./order-math";
 
 // Mirrors the safe coercer used in PrintableReceipt and BillView.
 const safeNum = (v: unknown): number => {
@@ -121,6 +121,69 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
     expect(fmtMoney(t.gstAmount)).toBe("₹90.00");
     expect(fmtMoney(t.milestoneDiscount)).toBe("₹50.00");
     expect(fmtMoney(t.membershipDiscount)).toBe("₹50.00");
+  });
+});
+
+describe("discount breakdown parity — POS / receipt / WhatsApp e-bill", () => {
+  it("receipt and WhatsApp e-bill use the same milestone + membership + promo total as discount_amount", () => {
+    const t = computeOrderTotals({
+      items: [{ totalPrice: 1000 }],
+      gstPercent: 5,
+      milestonePercent: 10,
+      membershipPercent: 7,
+      promoPercent: 10,
+    });
+    const sharedBreakdown = {
+      milestoneDiscount: t.milestoneDiscount,
+      milestonePercent: 10,
+      membershipDiscount: t.membershipDiscount,
+      membershipPercent: 7,
+      membershipLabel: "Gold Member",
+      promoDiscount: t.promoDiscount,
+      promoCode: "SAVE10",
+      discountAmount: t.totalDiscount,
+    };
+
+    const receiptDiscountAmount = getDisplayDiscountAmount(sharedBreakdown);
+    const whatsappDiscountAmount = getDisplayDiscountAmount(sharedBreakdown);
+    const breakdownTotal = getDiscountBreakdownTotal(sharedBreakdown);
+
+    expect(getDiscountBreakdownLines(sharedBreakdown).map((line) => line.kind)).toEqual(["milestone", "membership", "promo"]);
+    expect(breakdownTotal).toBe(round2(t.milestoneDiscount + t.membershipDiscount + t.promoDiscount));
+    expect(receiptDiscountAmount).toBe(breakdownTotal);
+    expect(whatsappDiscountAmount).toBe(breakdownTotal);
+  });
+
+  it("ignores legacy flat discount_amount when itemized milestone/membership/promo fields are present", () => {
+    const breakdown = {
+      milestoneDiscount: 50,
+      membershipDiscount: 25,
+      promoDiscount: 10,
+      discountAmount: 999,
+    };
+
+    expect(getDiscountBreakdownTotal(breakdown)).toBe(85);
+    expect(getDisplayDiscountAmount(breakdown)).toBe(85);
+  });
+
+  it("falls back to discount_amount only when no milestone/membership/promo breakdown exists", () => {
+    const legacyReceiptAndBill = {
+      milestoneDiscount: null,
+      membershipDiscount: undefined,
+      promoDiscount: NaN,
+      discountAmount: 100,
+    };
+
+    expect(getDiscountBreakdownLines(legacyReceiptAndBill)).toEqual([]);
+    expect(getDiscountBreakdownTotal(legacyReceiptAndBill)).toBe(0);
+    expect(getDisplayDiscountAmount(legacyReceiptAndBill)).toBe(100);
+  });
+
+  it("renders promo breakdown even when older bill rows have no promo code", () => {
+    const lines = getDiscountBreakdownLines({ promoDiscount: 12.5, promoCode: null });
+
+    expect(lines).toEqual([{ kind: "promo", label: "Promo", amount: 12.5 }]);
+    expect(getDiscountBreakdownTotal({ promoDiscount: 12.5, promoCode: null })).toBe(12.5);
   });
 });
 

@@ -62,6 +62,8 @@ export interface DiscountBreakdownInput {
   membershipLabel?: string | null;
   promoDiscount?: unknown;
   promoCode?: string | null;
+  stampRewardDiscount?: unknown;
+  stampRewardLabel?: string | null;
   discountAmount?: unknown;
 }
 

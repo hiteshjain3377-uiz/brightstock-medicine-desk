@@ -319,7 +319,7 @@ const BillView = () => {
                 style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
               >
                 <span className="text-[12px] font-medium uppercase tracking-wider">Total Paid</span>
-                <span className="text-[18px] font-bold">{fmt(Number(bill.order_total))}</span>
+                <span className="text-[18px] font-bold">{fmt(num(bill.order_total))}</span>
               </div>
 
               {/* Payment method */}

@@ -428,7 +428,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       storePhone: storeSettings.contact_number || null,
       gstAmount: order.tax_amount ?? null,
       packingCharge: Number(order.packing_charge || 0) || null,
-      discountAmount: order.discount_amount ?? null,
+      discountAmount: getDisplayDiscountAmount(getOrderDiscountInput(order)),
       subtotal: order.subtotal ?? null,
       milestoneDiscount: Number(order.milestone_discount || 0),
       milestonePercent: Number(order.milestone_percent || 0),

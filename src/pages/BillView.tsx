@@ -134,8 +134,13 @@ const BillView = () => {
     .toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
     .toLowerCase();
 
-  const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
-  const num = (v: any) => (v == null ? 0 : Number(v));
+  const round2 = (n: number) => (Number.isFinite(n) ? Math.round((n + Number.EPSILON) * 100) / 100 : 0);
+  // Safely coerce DB values that may be null/undefined/strings/NaN to a finite number.
+  const num = (v: any) => {
+    if (v == null) return 0;
+    const x = Number(v);
+    return Number.isFinite(x) ? x : 0;
+  };
   const subtotalNum = bill.subtotal != null ? round2(num(bill.subtotal)) : null;
   const gstNum = round2(num(bill.gst_amount));
   const packNum = round2(num(bill.packing_charge));
@@ -248,7 +253,7 @@ const BillView = () => {
                           )}
                         </div>
                       </div>
-                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(Number(item.totalPrice))}</div>
+                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(num(item.totalPrice))}</div>
                     </div>
                   ))}
                 </div>
@@ -314,7 +319,7 @@ const BillView = () => {
                 style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
               >
                 <span className="text-[12px] font-medium uppercase tracking-wider">Total Paid</span>
-                <span className="text-[18px] font-bold">{fmt(Number(bill.order_total))}</span>
+                <span className="text-[18px] font-bold">{fmt(num(bill.order_total))}</span>
               </div>
 
               {/* Payment method */}

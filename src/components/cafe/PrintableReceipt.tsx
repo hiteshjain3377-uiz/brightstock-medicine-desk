@@ -3,8 +3,8 @@ import { forwardRef } from "react";
 interface ReceiptItem {
   name: string;
   quantity: number;
-  unitPrice: number;
-  totalPrice: number;
+  unitPrice: number | null;
+  totalPrice: number | null;
   variant?: string;
 }
 
@@ -13,18 +13,18 @@ interface ReceiptData {
   orderType: string;
   date: Date;
   items: ReceiptItem[];
-  subtotal: number;
-  gstAmount: number;
-  gstPercent: number;
-  packingCharge: number;
-  milestoneDiscount: number;
-  milestonePercent: number;
-  promoDiscount: number;
-  promoCode?: string;
-  membershipDiscount?: number;
-  membershipPercent?: number;
-  membershipLabel?: string;
-  total: number;
+  subtotal: number | null;
+  gstAmount: number | null;
+  gstPercent: number | null;
+  packingCharge: number | null;
+  milestoneDiscount: number | null;
+  milestonePercent: number | null;
+  promoDiscount: number | null;
+  promoCode?: string | null;
+  membershipDiscount?: number | null;
+  membershipPercent?: number | null;
+  membershipLabel?: string | null;
+  total: number | null;
   paymentMethod: string;
   customerName?: string;
   customerPhone?: string;
@@ -50,6 +50,21 @@ interface PrintableReceiptProps {
 
 export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps>(
   ({ receipt, store, currencySymbol = "₹" }, ref) => {
+    // Safely coerce any incoming numeric value (null/undefined/NaN/strings from old DB rows) to a finite number.
+    const n = (v: unknown): number => {
+      const x = typeof v === "number" ? v : Number(v);
+      return Number.isFinite(x) ? x : 0;
+    };
+    const subtotal = n(receipt.subtotal);
+    const gstAmount = n(receipt.gstAmount);
+    const gstPercent = n(receipt.gstPercent);
+    const packingCharge = n(receipt.packingCharge);
+    const milestoneDiscount = n(receipt.milestoneDiscount);
+    const milestonePercent = n(receipt.milestonePercent);
+    const membershipDiscount = n(receipt.membershipDiscount);
+    const membershipPercent = n(receipt.membershipPercent);
+    const promoDiscount = n(receipt.promoDiscount);
+    const total = n(receipt.total);
     const formatDate = (date: Date) => {
       return date.toLocaleDateString("en-IN", {
         day: "2-digit",
@@ -68,7 +83,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
     // Generate UPI QR URL with exact amount
     const getUpiQrUrl = () => {
       if (!store.upiId) return null;
-      const upiPaymentString = `upi://pay?pa=${encodeURIComponent(store.upiId)}&pn=${encodeURIComponent(store.upiName || store.name)}&am=${receipt.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${receipt.orderNumber}`)}`;
+      const upiPaymentString = `upi://pay?pa=${encodeURIComponent(store.upiId)}&pn=${encodeURIComponent(store.upiName || store.name)}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${receipt.orderNumber}`)}`;
       return `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(upiPaymentString)}`;
     };
 
@@ -158,7 +173,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
                   {item.variant && <span style={{ fontSize: "7px" }}> ({item.variant})</span>}
                 </span>
                 <span style={{ width: "20px", textAlign: "center" }}>{item.quantity}</span>
-                <span style={{ width: "40px", textAlign: "right" }}>{currencySymbol}{item.totalPrice.toFixed(0)}</span>
+                <span style={{ width: "40px", textAlign: "right" }}>{currencySymbol}{n(item.totalPrice).toFixed(0)}</span>
               </div>
             </div>
           ))}
@@ -168,44 +183,44 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         <div className="border-b border-dashed border-gray-800 pb-1 mb-1" style={{ fontSize: "9px" }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Subtotal:</span>
-            <span>{currencySymbol}{receipt.subtotal.toFixed(2)}</span>
+            <span>{currencySymbol}{subtotal.toFixed(2)}</span>
           </div>
           
-          {receipt.gstPercent > 0 && (
+          {gstPercent > 0 && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>GST ({receipt.gstPercent}%):</span>
-              <span>{currencySymbol}{receipt.gstAmount.toFixed(2)}</span>
+              <span>GST ({gstPercent}%):</span>
+              <span>{currencySymbol}{gstAmount.toFixed(2)}</span>
             </div>
           )}
           
-          {receipt.packingCharge > 0 && (
+          {packingCharge > 0 && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Packing:</span>
-              <span>{currencySymbol}{receipt.packingCharge.toFixed(2)}</span>
+              <span>{currencySymbol}{packingCharge.toFixed(2)}</span>
             </div>
           )}
 
-          {(receipt.milestoneDiscount > 0 || (receipt.membershipDiscount && receipt.membershipDiscount > 0) || receipt.promoDiscount > 0) && (
+          {(milestoneDiscount > 0 || membershipDiscount > 0 || promoDiscount > 0) && (
             <>
               <div style={{ marginTop: "2px", fontWeight: "bold", fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Discounts
               </div>
-              {receipt.milestoneDiscount > 0 && (
+              {milestoneDiscount > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>· Milestone ({receipt.milestonePercent}%):</span>
-                  <span>-{currencySymbol}{receipt.milestoneDiscount.toFixed(2)}</span>
+                  <span>· Milestone{milestonePercent > 0 ? ` (${milestonePercent}%)` : ""}:</span>
+                  <span>-{currencySymbol}{milestoneDiscount.toFixed(2)}</span>
                 </div>
               )}
-              {receipt.membershipDiscount && receipt.membershipDiscount > 0 ? (
+              {membershipDiscount > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>· {receipt.membershipLabel || "Member"} ({receipt.membershipPercent}%):</span>
-                  <span>-{currencySymbol}{receipt.membershipDiscount.toFixed(2)}</span>
+                  <span>· {receipt.membershipLabel || "Member"}{membershipPercent > 0 ? ` (${membershipPercent}%)` : ""}:</span>
+                  <span>-{currencySymbol}{membershipDiscount.toFixed(2)}</span>
                 </div>
-              ) : null}
-              {receipt.promoDiscount > 0 && receipt.promoCode && (
+              )}
+              {promoDiscount > 0 && receipt.promoCode && (
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>· Promo ({receipt.promoCode}):</span>
-                  <span>-{currencySymbol}{receipt.promoDiscount.toFixed(2)}</span>
+                  <span>-{currencySymbol}{promoDiscount.toFixed(2)}</span>
                 </div>
               )}
             </>
@@ -213,7 +228,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
           
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>
             <span>TOTAL:</span>
-            <span>{currencySymbol}{receipt.total.toFixed(2)}</span>
+            <span>{currencySymbol}{total.toFixed(2)}</span>
           </div>
         </div>
 
@@ -225,7 +240,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         {/* UPI QR Code - Always show if UPI ID is configured */}
         {store.upiId && (
           <div className="text-center border-t border-dashed border-gray-800 pt-1 mb-1">
-            <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay {currencySymbol}{receipt.total.toFixed(2)}</div>
+            <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay {currencySymbol}{total.toFixed(2)}</div>
             <img
               src={getUpiQrUrl()!}
               alt="UPI QR Code"

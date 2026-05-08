@@ -81,6 +81,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [rewardMaxDiscount, setRewardMaxDiscount] = useState("");
   const [rewardItemId, setRewardItemId] = useState<string>("");
   const [rewardLabel, setRewardLabel] = useState("");
+  const [minOrderValue, setMinOrderValue] = useState("");
   const [menuItemsForReward, setMenuItemsForReward] = useState<{ id: string; name: string }[]>([]);
   const [savingStamp, setSavingStamp] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);

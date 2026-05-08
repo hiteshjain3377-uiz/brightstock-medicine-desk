@@ -41,6 +41,7 @@ interface InboundItem {
   category?: string;
   unit?: string;
   is_veg?: boolean;
+  merge_mode?: "merge" | "separate" | string;
 }
 
 async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promise<Response> {
@@ -59,14 +60,10 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   if (!body || typeof body !== "object") return jsonResponse({ error: "invalid body" }, 400);
   const {
     expense_id,
-    expense_date,
-    vendor_name,
     tombstone,
     items,
   }: {
     expense_id?: string;
-    expense_date?: string;
-    vendor_name?: string;
     tombstone?: boolean;
     items?: InboundItem[];
   } = body;
@@ -90,30 +87,20 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   }
 
   const storeId = conn.store_id as string;
-  const tag = `expense:${expense_id}`;
 
   if (tombstone) {
-    const { data: prior } = await admin
+    const { data: deleted, error: delErr } = await admin
       .from("menu_items")
-      .select("id, stock, description")
+      .delete()
       .eq("store_id", storeId)
-      .ilike("description", `%${tag}%`);
+      .eq("expense_id", expense_id)
+      .select("id");
+    if (delErr) return jsonResponse({ error: delErr.message }, 500);
 
-    let reverted = 0;
-    for (const it of prior ?? []) {
-      const qm = (it.description || "").match(/qty:(\d+(?:\.\d+)?)/);
-      const qty = qm ? Number(qm[1]) : 0;
-      const newStock = Math.max(Number(it.stock || 0) - qty, 0);
-      const cleaned = (it.description || "")
-        .replace(new RegExp(`\\[${tag}[^\\]]*\\]`, "g"), "")
-        .trim() || null;
-      await admin.from("menu_items").update({ stock: newStock, description: cleaned }).eq("id", it.id);
-      reverted++;
-    }
     await admin.from("store_addon_connections")
       .update({ inbound_last_used_at: new Date().toISOString() })
       .eq("id", conn.id);
-    return jsonResponse({ ok: true, reverted });
+    return jsonResponse({ ok: true, reverted: deleted?.length ?? 0 });
   }
 
   // Resolve / create the destination category.
@@ -150,18 +137,47 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
     const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
     const isVeg = it.is_veg === false ? false : true;
+    const rawMode = typeof it.merge_mode === "string" ? it.merge_mode.trim().toLowerCase() : "";
+    const mode: "merge" | "separate" = rawMode === "separate" ? "separate" : "merge";
+
+    if (mode === "separate") {
+      let finalName = name;
+      const { data: existingRows } = await admin
+        .from("menu_items")
+        .select("name")
+        .eq("store_id", storeId)
+        .ilike("name", `${name}%`);
+      const existingNames = new Set((existingRows ?? []).map((r) => String(r.name).toLowerCase()));
+      if (existingNames.has(name.toLowerCase())) {
+        let n = 2;
+        while (existingNames.has(`${name} (${n})`.toLowerCase())) n++;
+        finalName = `${name} (${n})`;
+      }
+
+      const { error: insErr } = await admin.from("menu_items").insert({
+        store_id: storeId,
+        category_id: categoryId,
+        name: finalName,
+        price: sellingPrice,
+        cost_price: buyingPrice,
+        stock: qty,
+        is_veg: isVeg,
+        is_vegetarian: isVeg,
+        is_available: true,
+        expense_id,
+      });
+      if (insErr) return jsonResponse({ error: `insert failed for "${finalName}": ${insErr.message}` }, 500);
+      created++;
+      continue;
+    }
 
     const { data: rows } = await admin
       .from("menu_items")
-      .select("id, name, stock, price, description")
+      .select("id, name, stock, price")
       .eq("store_id", storeId)
       .ilike("name", name)
       .limit(1);
     const row = rows?.[0];
-
-    const tagNote = `[${tag} qty:${qty}${it.unit ? ` unit:${it.unit}` : ""}${
-      vendor_name ? ` vendor:${vendor_name.replace(/\]/g, "")}` : ""
-    }${expense_date ? ` date:${expense_date}` : ""}]`;
 
     if (row) {
       const newStock = Number(row.stock || 0) + qty;
@@ -173,7 +189,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         is_veg: isVeg,
         is_vegetarian: isVeg,
         is_available: true,
-        description: [(row.description || "").trim(), tagNote].filter(Boolean).join(" "),
+        category_id: categoryId,
       }).eq("id", row.id);
       updated++;
     } else {
@@ -187,7 +203,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         is_veg: isVeg,
         is_vegetarian: isVeg,
         is_available: true,
-        description: tagNote,
+        expense_id,
       });
       if (insErr) return jsonResponse({ error: `insert failed for "${name}": ${insErr.message}` }, 500);
       created++;

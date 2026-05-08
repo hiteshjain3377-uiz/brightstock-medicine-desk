@@ -105,6 +105,8 @@ const SubscriptionManagement = () => {
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; duration_months: number; price: number; is_active: boolean }>>([]);
   const [selectedAddons, setSelectedAddons] = useState<Record<string, string>>({}); // addon_key -> addon_plan_id
   const [assigningAddon, setAssigningAddon] = useState(false);
+  const [activeAddons, setActiveAddons] = useState<Array<{ id: string; addon_key: string; end_date: string }>>([]);
+  const [revokingAddonId, setRevokingAddonId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchData();

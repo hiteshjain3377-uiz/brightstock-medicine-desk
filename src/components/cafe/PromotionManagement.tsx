@@ -138,6 +138,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       setRewardMaxDiscount(data.reward_max_discount != null ? String(data.reward_max_discount) : "");
       setRewardItemId(data.reward_item_id || "");
       setRewardLabel(data.reward_label || "");
+      setMinOrderValue((data as any).min_order_value != null && Number((data as any).min_order_value) > 0 ? String((data as any).min_order_value) : "");
     }
   };
 

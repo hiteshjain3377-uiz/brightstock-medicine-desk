@@ -9,9 +9,7 @@ import { TemplateCarousel } from "@/components/ui/template-carousel";
 import { FAQSection } from "@/components/ui/faq-section";
 import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
-import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
-import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
-import MembershipShowcase from "@/components/MembershipShowcase";
+import AddOnsFeatures from "@/components/AddOnsFeatures";
 import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,11 +63,7 @@ const Index = () => {
           <FeaturesGrid />
           <TemplateCarousel />
 
-          <LoyaltyCardShowcase />
-
-          <WhatsAppBillShowcase />
-
-          <MembershipShowcase />
+          <AddOnsFeatures />
 
           <section className="w-full md:-mx-4 lg:mx-0">
             <img

@@ -521,6 +521,21 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 {filtered.map((customer) => (
                   <TableRow key={customer.phone}>
                     <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <Phone className="w-3 h-3 text-muted-foreground" />
+                        +91 {customer.phone}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    {stampEnabled && (
+                    <TableCell className="text-center">
+                      <div className="inline-flex items-center gap-1">
+                        <Stamp className="w-3 h-3 text-primary" />
+                        <span className="font-medium">{customer.stamps}</span>
+                      </div>
+                    </TableCell>
+                    )}
                     {stampEnabled && (
                     <TableCell>
                       {(() => {
@@ -554,21 +569,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                           </div>
                         );
                       })()}
-                    </TableCell>
-                    )}
-                    <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        <Phone className="w-3 h-3 text-muted-foreground" />
-                        +91 {customer.phone}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-center">{customer.total_orders}</TableCell>
-                    {stampEnabled && (
-                    <TableCell className="text-center">
-                      <div className="inline-flex items-center gap-1">
-                        <Stamp className="w-3 h-3 text-primary" />
-                        <span className="font-medium">{customer.stamps}</span>
-                      </div>
                     </TableCell>
                     )}
                     <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>

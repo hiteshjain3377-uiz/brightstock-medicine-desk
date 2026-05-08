@@ -18,6 +18,13 @@ interface BillData {
   subtotal?: number;
   storeId?: string;
   currencySymbol?: string;
+  milestoneDiscount?: number;
+  milestonePercent?: number;
+  membershipDiscount?: number;
+  membershipPercent?: number;
+  membershipLabel?: string;
+  promoDiscount?: number;
+  promoCode?: string;
 }
 
 const APP_URL = typeof window !== "undefined" ? window.location.origin : "";

@@ -2399,6 +2399,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         onOpenChange={(v) => { if (!v) setAddonDialogKey(null); }}
         addonKey={addonDialogKey}
       />
-    </>
+
+      {/* Headless add-on purchase listener — opens Razorpay directly when AddonRequiredDialog dispatches the event */}
+      <AddonPurchaseListener storeId={storeId} />
   );
 };

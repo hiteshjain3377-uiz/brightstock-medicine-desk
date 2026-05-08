@@ -101,6 +101,8 @@ interface PrintData {
     membershipLabel?: string | null;
     promoDiscount: number;
     promoCode?: string | null;
+    stampRewardDiscount?: number | null;
+    stampRewardLabel?: string | null;
     total: number;
     paymentMethod: string;
     customerName?: string;

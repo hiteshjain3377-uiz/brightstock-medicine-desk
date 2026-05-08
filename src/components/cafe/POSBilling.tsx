@@ -681,6 +681,56 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       })),
     });
 
+    // Credit a loyalty stamp for this POS order (in-store sales must also earn stamps)
+    try {
+      const stampPhone = (customerPhone || "").replace(/[^0-9]/g, "");
+      if (stampPhone.length === 10) {
+        const { data: stampSettings } = await supabase
+          .from("stamp_settings")
+          .select("is_enabled, stamps_required, min_order_value")
+          .eq("store_id", storeId)
+          .maybeSingle();
+        const minOrderValue = Number((stampSettings as any)?.min_order_value || 0);
+        if (
+          stampSettings?.is_enabled &&
+          (minOrderValue <= 0 || getTotal() >= minOrderValue)
+        ) {
+          const stampsRequired = Number(stampSettings.stamps_required) || 10;
+          const { data: existingStamp } = await supabase
+            .from("customer_stamps")
+            .select("id, stamps, total_earned")
+            .eq("store_id", storeId)
+            .eq("customer_phone", stampPhone)
+            .maybeSingle();
+          const previousStamps = existingStamp?.stamps ?? 0;
+          const nextStamps = previousStamps + 1;
+          const rewardEarned = nextStamps >= stampsRequired;
+          if (existingStamp?.id) {
+            await supabase
+              .from("customer_stamps")
+              .update({
+                stamps: rewardEarned ? 0 : nextStamps,
+                customer_name: customerName || null,
+                total_earned: (existingStamp.total_earned ?? 0) + 1,
+                last_stamp_at: new Date().toISOString(),
+              })
+              .eq("id", existingStamp.id);
+          } else {
+            await supabase.from("customer_stamps").insert({
+              store_id: storeId,
+              customer_phone: stampPhone,
+              customer_name: customerName || null,
+              stamps: rewardEarned ? 0 : nextStamps,
+              total_earned: 1,
+              last_stamp_at: new Date().toISOString(),
+            });
+          }
+        }
+      }
+    } catch (stampErr) {
+      console.error("POS stamp credit failed:", stampErr);
+    }
+
     // Table stays available - no auto-occupy
 
     // Store last order data for receipt

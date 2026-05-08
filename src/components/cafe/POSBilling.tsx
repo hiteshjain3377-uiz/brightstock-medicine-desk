@@ -1774,6 +1774,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         promoCode: snap?.promoCode ?? appliedPromo?.code,
                         stampRewardDiscount: snap?.stampRewardDiscount ?? getStampRewardDiscountAmount(),
                         stampRewardLabel: snap?.stampRewardLabel ?? (getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : undefined),
+                        orderType: orderType,
                       });
                     }}
                   >

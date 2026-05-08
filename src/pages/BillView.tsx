@@ -30,6 +30,7 @@ interface BillRecord {
   payment_method: string | null;
   items: { name: string; quantity: number; totalPrice: number; variant?: string }[] | null;
   created_at: string;
+  order_type?: string | null;
 }
 
 const Divider = ({ char = "-" }: { char?: string }) => (
@@ -223,7 +224,7 @@ const BillView = () => {
                 </div>
                 <div>
                   <div className="text-[9px] uppercase tracking-wider text-neutral-400">Type</div>
-                  <div className="text-[12px] font-semibold text-neutral-800">DINE IN</div>
+                  <div className="text-[12px] font-semibold text-neutral-800">{(bill.order_type || "dine_in").replace(/_/g, " ").toUpperCase()}</div>
                 </div>
                 <div>
                   <div className="text-[9px] uppercase tracking-wider text-neutral-400">Date</div>

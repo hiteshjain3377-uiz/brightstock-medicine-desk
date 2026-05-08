@@ -28,6 +28,7 @@ interface BillData {
   promoCode?: string;
   stampRewardDiscount?: number;
   stampRewardLabel?: string;
+  orderType?: string;
 }
 
 const APP_URL = typeof window !== "undefined" ? window.location.origin : "";
@@ -42,6 +43,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     membershipDiscount, membershipPercent, membershipLabel,
     promoDiscount, promoCode,
     stampRewardDiscount, stampRewardLabel,
+    orderType,
   } = data;
 
   const displayDiscountAmount = getDisplayDiscountAmount({
@@ -87,6 +89,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       promo_code: promoCode ?? null,
       stamp_reward_discount: round2(stampRewardDiscount),
       stamp_reward_label: stampRewardLabel ?? null,
+      order_type: orderType ?? null,
       payment_method: paymentMethod || null,
       items: items ? JSON.parse(JSON.stringify(items)) : null,
     } as any)

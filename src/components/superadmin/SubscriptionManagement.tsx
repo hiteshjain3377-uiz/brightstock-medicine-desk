@@ -113,6 +113,39 @@ const SubscriptionManagement = () => {
     fetchAddonPlans();
   }, []);
 
+  useEffect(() => {
+    if (assignDialogOpen && selectedStore) {
+      fetchActiveAddons(selectedStore.id);
+    } else {
+      setActiveAddons([]);
+    }
+  }, [assignDialogOpen, selectedStore]);
+
+  const fetchActiveAddons = async (storeId: string) => {
+    const { data } = await supabase
+      .from("store_addon_subscriptions" as any)
+      .select("id, addon_key, end_date, payment_status")
+      .eq("store_id", storeId)
+      .eq("payment_status", "completed")
+      .gt("end_date", new Date().toISOString());
+    setActiveAddons((data as any) || []);
+  };
+
+  const handleRevokeAddon = async (id: string) => {
+    setRevokingAddonId(id);
+    const { error } = await supabase
+      .from("store_addon_subscriptions" as any)
+      .update({ end_date: new Date().toISOString(), payment_status: "revoked" })
+      .eq("id", id);
+    setRevokingAddonId(null);
+    if (error) {
+      toast({ title: "Error removing add-on", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Add-on removed" });
+    if (selectedStore) fetchActiveAddons(selectedStore.id);
+  };
+
   const fetchAddonPlans = async () => {
     const { data } = await supabase
       .from("addon_plans" as any)

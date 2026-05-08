@@ -2195,11 +2195,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     return;
                   }
                   handleChange("whatsapp_bill_enabled", checked);
-                  // When WhatsApp Billing is turned off, also turn off Require Customer Details
-                  if (!checked && settings.require_customer_details) {
-                    handleChange("require_customer_details", false);
-                    onCustomerSettingChange?.(false);
-                  }
                 }}
               />
             </div>

@@ -128,6 +128,7 @@ const StampCardAnimation = ({
   customerName,
   customerPhone,
   orderNumber,
+  orderTotal,
   theme,
   swapped,
   menuPrimaryColor,

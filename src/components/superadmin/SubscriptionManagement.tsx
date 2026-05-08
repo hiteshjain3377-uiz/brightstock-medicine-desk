@@ -101,6 +101,10 @@ const SubscriptionManagement = () => {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [changePlanConfirm, setChangePlanConfirm] = useState<{ storeId: string; storeName: string; newPlanId: string } | null>(null);
   const [extendConfirm, setExtendConfirm] = useState<{ storeId: string; storeName: string; planId: string; planName: string; planPrice: number; planDuration: number } | null>(null);
+  const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; duration_months: number; price: number; is_active: boolean }>>([]);
+  const [selectedAddonKey, setSelectedAddonKey] = useState<string>("");
+  const [selectedAddonPlanId, setSelectedAddonPlanId] = useState<string>("");
+  const [assigningAddon, setAssigningAddon] = useState(false);
 
   useEffect(() => {
     fetchData();

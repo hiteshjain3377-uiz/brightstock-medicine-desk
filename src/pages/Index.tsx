@@ -11,6 +11,7 @@ import { ReactLenis } from "lenis/react";
 import ContactQueryFooterSection from "@/components/ContactQueryFooterSection";
 import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
 import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
+import MembershipShowcase from "@/components/MembershipShowcase";
 import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

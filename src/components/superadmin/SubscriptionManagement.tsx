@@ -703,6 +703,35 @@ const SubscriptionManagement = () => {
             </TabsContent>
 
             <TabsContent value="addon" className="space-y-3">
+              {activeAddons.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-foreground">Active Add-ons</p>
+                  <div className="space-y-1.5">
+                    {activeAddons.map((row) => {
+                      const meta = ADDON_CATALOG.find((a) => a.key === row.addon_key);
+                      return (
+                        <div key={row.id} className="flex items-center justify-between border rounded-md px-3 py-2">
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium">{meta?.name || row.addon_key}</span>
+                            <span className="text-xs text-muted-foreground">
+                              Until {format(new Date(row.end_date), "dd MMM yyyy")}
+                            </span>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleRevokeAddon(row.id)}
+                            disabled={revokingAddonId === row.id}
+                          >
+                            {revokingAddonId === row.id ? "Removing..." : "Remove"}
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="border-t my-2" />
+                </div>
+              )}
               <p className="text-xs text-muted-foreground">Select one or more add-ons to assign (12-month duration).</p>
               <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
                 {ADDON_CATALOG.map((a) => {

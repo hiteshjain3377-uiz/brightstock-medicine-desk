@@ -94,8 +94,12 @@ interface PrintData {
     gstPercent: number;
     packingCharge: number;
     milestoneDiscount: number;
+    milestonePercent?: number;
+    membershipDiscount?: number;
+    membershipPercent?: number;
+    membershipLabel?: string | null;
     promoDiscount: number;
-    promoCode?: string;
+    promoCode?: string | null;
     total: number;
     paymentMethod: string;
     customerName?: string;

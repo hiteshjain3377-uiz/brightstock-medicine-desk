@@ -38,6 +38,8 @@ import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
 import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
+import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
+import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { IdCard } from "lucide-react";
 
 interface CafeSettingsProps {
@@ -2397,6 +2399,23 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         onOpenChange={(v) => { if (!v) setAddonDialogKey(null); }}
         addonKey={addonDialogKey}
       />
+
+      {/* Headless add-on purchase listener — opens Razorpay directly when AddonRequiredDialog dispatches the event */}
+      <AddonPurchaseListener storeId={storeId} />
     </>
+  );
+};
+
+// Small wrapper that mounts headless AddonPurchaseSection so the
+// `open-addon-purchase` window event triggers Razorpay directly.
+const AddonPurchaseListener = ({ storeId }: { storeId: string }) => {
+  const { currencySymbol, adjustPrice } = useStoreCurrencyPricing(storeId);
+  return (
+    <AddonPurchaseSection
+      storeId={storeId}
+      currencySymbol={currencySymbol}
+      adjustPrice={adjustPrice}
+      headless
+    />
   );
 };

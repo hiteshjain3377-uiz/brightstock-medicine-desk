@@ -63,6 +63,8 @@ interface Order {
   promo_discount?: number | null;
   promo_code?: string | null;
   packing_charge?: number | null;
+  stamp_reward_discount?: number | null;
+  stamp_reward_label?: string | null;
 }
 
 interface OrderItem {

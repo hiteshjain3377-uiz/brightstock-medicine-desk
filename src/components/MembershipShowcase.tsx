@@ -177,7 +177,7 @@ const MembershipShowcase = () => {
           </DialogContent>
         </Dialog>
 
-        <div className="perspective-1000 overflow-hidden">
+        <div className="perspective-1000 overflow-x-clip pb-12 md:pb-20">
           <div className="relative flex items-center justify-center h-[140px] sm:h-[240px] md:h-[320px] lg:h-[380px]">
             <div className="relative flex -space-x-36 sm:-space-x-40 md:-space-x-44 lg:-space-x-56 group scale-[0.55] sm:scale-75 md:scale-95 lg:scale-100 transition-transform duration-500">
               <div className="relative z-10 transform -rotate-12 group-hover:rotate-[-8deg] transition-transform duration-500 hover:!z-50 hover:scale-110">

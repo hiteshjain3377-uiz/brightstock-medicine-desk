@@ -120,8 +120,7 @@ export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => 
               </ul>
             </div>
             <div className="rounded-xl border border-border p-5 bg-muted/30">
-              <h4 className="font-semibold flex items-center gap-2 mb-3 text-base">
-                <Sparkles className="w-4 h-4 text-primary" />
+              <h4 className="font-semibold mb-3 text-base">
                 Why your business needs it
               </h4>
               <ul className="space-y-2.5">

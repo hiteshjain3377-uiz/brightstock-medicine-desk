@@ -752,9 +752,37 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Table stays available - no auto-occupy
 
-    // Store last order data for receipt
+    // Store last order data for receipt — snapshot every value rounded to 2dp
     const tableInfo = tables.find(t => t.id === selectedTable);
     const memInfo = getMembershipDiscountInfo();
+    const snapSubtotal = getSubtotal();
+    const snapGst = getGSTAmount();
+    const snapPacking = getPackingCharge();
+    const snapMilestone = getMilestoneDiscountAmount();
+    const snapLoyalty = getLoyaltyDiscountAmount();
+    const snapMembership = getMembershipDiscountAmount();
+    const snapPromo = getPromoDiscountAmount();
+    const snapTotal = getTotal();
+
+    // Validate: rebuild total from rounded parts and compare. If it drifts, log + warn.
+    const expectedTotal = round2(
+      snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo
+    );
+    if (!moneyEquals(expectedTotal, snapTotal)) {
+      console.error("[POSBilling] Total mismatch on payment", {
+        orderNumber,
+        snapSubtotal, snapGst, snapPacking,
+        snapMilestone, snapLoyalty, snapMembership, snapPromo,
+        snapTotal, expectedTotal,
+        diff: round2(snapTotal - expectedTotal),
+      });
+      toast({
+        title: "Bill total mismatch",
+        description: `Computed ${cs}${expectedTotal.toFixed(2)} but charged ${cs}${snapTotal.toFixed(2)}. Please verify.`,
+        variant: "destructive",
+      });
+    }
+
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
@@ -763,21 +791,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
           variant: item.variant?.name,
           quantity: item.quantity,
-          unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
-          totalPrice: item.totalPrice,
+          unitPrice: round2(item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price)),
+          totalPrice: round2(item.totalPrice),
         })),
-        subtotal: getSubtotal(),
-        gstAmount: getGSTAmount(),
+        subtotal: snapSubtotal,
+        gstAmount: snapGst,
         gstPercent: storeSettings?.gst_percentage || 0,
-        packingCharge: getPackingCharge(),
-        milestoneDiscount: getMilestoneDiscountAmount(),
+        packingCharge: snapPacking,
+        milestoneDiscount: snapMilestone,
         milestonePercent: getMilestoneDiscount(),
-        membershipDiscount: getMembershipDiscountAmount(),
+        membershipDiscount: snapMembership,
         membershipPercent: memInfo.percent,
         membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
-        promoDiscount: getPromoDiscountAmount(),
+        promoDiscount: snapPromo,
         promoCode: appliedPromo?.code,
-        total: getTotal(),
+        total: snapTotal,
         paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
@@ -786,7 +814,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     toast({ 
       title: "Order placed successfully!", 
-      description: `Order #${orderNumber} - ${cs}${getTotal().toFixed(2)}` 
+      description: `Order #${orderNumber} - ${cs}${snapTotal.toFixed(2)}` 
     });
     
     // Show receipt dialog

@@ -18,6 +18,13 @@ interface BillData {
   subtotal?: number;
   storeId?: string;
   currencySymbol?: string;
+  milestoneDiscount?: number;
+  milestonePercent?: number;
+  membershipDiscount?: number;
+  membershipPercent?: number;
+  membershipLabel?: string;
+  promoDiscount?: number;
+  promoCode?: string;
 }
 
 const APP_URL = typeof window !== "undefined" ? window.location.origin : "";
@@ -27,8 +34,14 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     storeName, storeSlug, customerName, customerPhone, orderNumber, orderTotal,
     paymentMethod, items, logoUrl, storeAddress, storePhone,
     gstAmount, packingCharge, discountAmount, subtotal, storeId,
-    currencySymbol = "₹"
+    currencySymbol = "₹",
+    milestoneDiscount, milestonePercent,
+    membershipDiscount, membershipPercent, membershipLabel,
+    promoDiscount, promoCode,
   } = data;
+
+  const round2 = (n: number | null | undefined) =>
+    n == null || !Number.isFinite(Number(n)) ? null : Math.round(Number(n) * 100) / 100;
 
   // Save bill record to database and get the inserted id
   const { data: inserted } = await supabase
@@ -43,14 +56,21 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       logo_url: logoUrl || null,
       customer_name: customerName,
       customer_phone: customerPhone,
-      order_total: orderTotal,
-      subtotal: subtotal ?? null,
-      gst_amount: gstAmount ?? null,
-      packing_charge: packingCharge ?? null,
-      discount_amount: discountAmount ?? null,
+      order_total: round2(orderTotal),
+      subtotal: round2(subtotal),
+      gst_amount: round2(gstAmount),
+      packing_charge: round2(packingCharge),
+      discount_amount: round2(discountAmount),
+      milestone_discount: round2(milestoneDiscount),
+      milestone_percent: milestonePercent ?? null,
+      membership_discount: round2(membershipDiscount),
+      membership_percent: membershipPercent ?? null,
+      membership_label: membershipLabel ?? null,
+      promo_discount: round2(promoDiscount),
+      promo_code: promoCode ?? null,
       payment_method: paymentMethod || null,
       items: items ? JSON.parse(JSON.stringify(items)) : null,
-    })
+    } as any)
     .select("id")
     .maybeSingle();
 

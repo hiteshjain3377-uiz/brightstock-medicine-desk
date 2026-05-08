@@ -184,26 +184,31 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
               <span>{currencySymbol}{receipt.packingCharge.toFixed(2)}</span>
             </div>
           )}
-          
-          {receipt.milestoneDiscount > 0 && (
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Discount ({receipt.milestonePercent}%):</span>
-              <span>-{currencySymbol}{receipt.milestoneDiscount.toFixed(2)}</span>
-            </div>
-          )}
-          
-          {receipt.membershipDiscount && receipt.membershipDiscount > 0 ? (
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>{receipt.membershipLabel || "Member Discount"} ({receipt.membershipPercent}%):</span>
-              <span>-{currencySymbol}{receipt.membershipDiscount.toFixed(2)}</span>
-            </div>
-          ) : null}
 
-          {receipt.promoDiscount > 0 && receipt.promoCode && (
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Promo ({receipt.promoCode}):</span>
-              <span>-{currencySymbol}{receipt.promoDiscount.toFixed(2)}</span>
-            </div>
+          {(receipt.milestoneDiscount > 0 || (receipt.membershipDiscount && receipt.membershipDiscount > 0) || receipt.promoDiscount > 0) && (
+            <>
+              <div style={{ marginTop: "2px", fontWeight: "bold", fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                Discounts
+              </div>
+              {receipt.milestoneDiscount > 0 && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>· Milestone ({receipt.milestonePercent}%):</span>
+                  <span>-{currencySymbol}{receipt.milestoneDiscount.toFixed(2)}</span>
+                </div>
+              )}
+              {receipt.membershipDiscount && receipt.membershipDiscount > 0 ? (
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>· {receipt.membershipLabel || "Member"} ({receipt.membershipPercent}%):</span>
+                  <span>-{currencySymbol}{receipt.membershipDiscount.toFixed(2)}</span>
+                </div>
+              ) : null}
+              {receipt.promoDiscount > 0 && receipt.promoCode && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>· Promo ({receipt.promoCode}):</span>
+                  <span>-{currencySymbol}{receipt.promoDiscount.toFixed(2)}</span>
+                </div>
+              )}
+            </>
           )}
           
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>

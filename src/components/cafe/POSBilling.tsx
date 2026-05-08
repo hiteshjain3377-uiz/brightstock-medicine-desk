@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { round2, moneyEquals } from "@/lib/money";
 import { supabase } from "@/integrations/supabase/client";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
@@ -444,18 +445,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCart(cart.filter(item => item.id !== cartId));
   };
 
-  const getSubtotal = () => cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  const getSubtotal = () => round2(cart.reduce((sum, item) => sum + item.totalPrice, 0));
   
   // Use store GST setting instead of per-item tax
   const getGSTAmount = () => {
     const gstPercent = storeSettings?.gst_percentage || 0;
-    return (getSubtotal() * gstPercent) / 100;
+    return round2((getSubtotal() * gstPercent) / 100);
   };
 
   // Packing charge for takeaway orders
   const getPackingCharge = () => {
     if (orderType !== "takeaway") return 0;
-    return storeSettings?.takeaway_packing_charge || 0;
+    return round2(storeSettings?.takeaway_packing_charge || 0);
   };
 
   // Get milestone discount based on subtotal
@@ -472,13 +473,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const getMilestoneDiscountAmount = () => {
     const milestonePercent = getMilestoneDiscount();
-    return (getSubtotal() * milestonePercent) / 100;
+    return round2((getSubtotal() * milestonePercent) / 100);
   };
 
   // Get loyalty discount amount
   const getLoyaltyDiscountAmount = () => {
     if (loyaltyDiscountPercent <= 0) return 0;
-    return (getSubtotal() * loyaltyDiscountPercent) / 100;
+    return round2((getSubtotal() * loyaltyDiscountPercent) / 100);
   };
 
   // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)
@@ -508,19 +509,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getMembershipDiscountAmount = () => {
     const { percent } = getMembershipDiscountInfo();
     if (percent <= 0) return 0;
-    return (getSubtotal() * percent) / 100;
+    return round2((getSubtotal() * percent) / 100);
   };
 
   // Get promo code discount
   const getPromoDiscountAmount = () => {
     if (!appliedPromo) return 0;
     const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getMembershipDiscountAmount();
-    return (afterOtherDiscounts * appliedPromo.discount_value) / 100;
+    return round2((afterOtherDiscounts * appliedPromo.discount_value) / 100);
   };
 
-  const getTotalDiscount = () => getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount();
+  const getTotalDiscount = () => round2(getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount());
 
-  const getTotal = () => getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount();
+  const getTotal = () => round2(getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount());
 
   // Get next milestone info
   const getNextMilestone = () => {
@@ -751,9 +752,37 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Table stays available - no auto-occupy
 
-    // Store last order data for receipt
+    // Store last order data for receipt — snapshot every value rounded to 2dp
     const tableInfo = tables.find(t => t.id === selectedTable);
     const memInfo = getMembershipDiscountInfo();
+    const snapSubtotal = getSubtotal();
+    const snapGst = getGSTAmount();
+    const snapPacking = getPackingCharge();
+    const snapMilestone = getMilestoneDiscountAmount();
+    const snapLoyalty = getLoyaltyDiscountAmount();
+    const snapMembership = getMembershipDiscountAmount();
+    const snapPromo = getPromoDiscountAmount();
+    const snapTotal = getTotal();
+
+    // Validate: rebuild total from rounded parts and compare. If it drifts, log + warn.
+    const expectedTotal = round2(
+      snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo
+    );
+    if (!moneyEquals(expectedTotal, snapTotal)) {
+      console.error("[POSBilling] Total mismatch on payment", {
+        orderNumber,
+        snapSubtotal, snapGst, snapPacking,
+        snapMilestone, snapLoyalty, snapMembership, snapPromo,
+        snapTotal, expectedTotal,
+        diff: round2(snapTotal - expectedTotal),
+      });
+      toast({
+        title: "Bill total mismatch",
+        description: `Computed ${cs}${expectedTotal.toFixed(2)} but charged ${cs}${snapTotal.toFixed(2)}. Please verify.`,
+        variant: "destructive",
+      });
+    }
+
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
@@ -762,21 +791,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
           variant: item.variant?.name,
           quantity: item.quantity,
-          unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
-          totalPrice: item.totalPrice,
+          unitPrice: round2(item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price)),
+          totalPrice: round2(item.totalPrice),
         })),
-        subtotal: getSubtotal(),
-        gstAmount: getGSTAmount(),
+        subtotal: snapSubtotal,
+        gstAmount: snapGst,
         gstPercent: storeSettings?.gst_percentage || 0,
-        packingCharge: getPackingCharge(),
-        milestoneDiscount: getMilestoneDiscountAmount(),
+        packingCharge: snapPacking,
+        milestoneDiscount: snapMilestone,
         milestonePercent: getMilestoneDiscount(),
-        membershipDiscount: getMembershipDiscountAmount(),
+        membershipDiscount: snapMembership,
         membershipPercent: memInfo.percent,
         membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
-        promoDiscount: getPromoDiscountAmount(),
+        promoDiscount: snapPromo,
         promoCode: appliedPromo?.code,
-        total: getTotal(),
+        total: snapTotal,
         paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
@@ -785,7 +814,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     toast({ 
       title: "Order placed successfully!", 
-      description: `Order #${orderNumber} - ${cs}${getTotal().toFixed(2)}` 
+      description: `Order #${orderNumber} - ${cs}${snapTotal.toFixed(2)}` 
     });
     
     // Show receipt dialog
@@ -1589,6 +1618,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           ? (snap.milestoneDiscount + snap.membershipDiscount + snap.promoDiscount)
                           : getTotalDiscount(),
                         subtotal: snap?.subtotal ?? getSubtotal(),
+                        milestoneDiscount: snap?.milestoneDiscount ?? getMilestoneDiscountAmount(),
+                        milestonePercent: snap?.milestonePercent ?? getMilestoneDiscount(),
+                        membershipDiscount: snap?.membershipDiscount ?? getMembershipDiscountAmount(),
+                        membershipPercent: snap?.membershipPercent ?? getMembershipDiscountInfo().percent,
+                        membershipLabel: snap?.membershipLabel,
+                        promoDiscount: snap?.promoDiscount ?? getPromoDiscountAmount(),
+                        promoCode: snap?.promoCode ?? appliedPromo?.code,
                       });
                     }}
                   >

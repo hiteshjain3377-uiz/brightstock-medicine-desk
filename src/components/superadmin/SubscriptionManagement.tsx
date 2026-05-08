@@ -717,14 +717,31 @@ const SubscriptionManagement = () => {
                               Until {format(new Date(row.end_date), "dd MMM yyyy")}
                             </span>
                           </div>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleRevokeAddon(row.id)}
-                            disabled={revokingAddonId === row.id}
-                          >
-                            {revokingAddonId === row.id ? "Removing..." : "Remove"}
-                          </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={revokingAddonId === row.id}
+                              >
+                                {revokingAddonId === row.id ? "Removing..." : "Remove"}
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Remove Add-on</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to remove "{meta?.name || row.addon_key}" from {selectedStore?.name}? This will revoke access immediately.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleRevokeAddon(row.id)}>
+                                  Remove
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       );
                     })}

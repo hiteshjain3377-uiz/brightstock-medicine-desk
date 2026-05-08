@@ -1084,7 +1084,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 >
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-1">
-                      {item.is_vegetarian && <Leaf className="w-3 h-3 text-green-500" />}
+                      {item.is_vegetarian && <span className="inline-block w-2 h-2 rounded-full bg-green-500" aria-label="Veg" />}
                       {item.is_bestseller && <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />}
                     </div>
                     <span className="font-bold text-primary text-sm sm:text-base">{cs}{item.price}</span>

@@ -156,6 +156,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [lastOrderData, setLastOrderData] = useState<{
     orderNumber: string;
     tableNumber?: string;
+    snapshot?: {
+      items: Array<{ name: string; variant?: string; quantity: number; unitPrice: number; totalPrice: number }>;
+      subtotal: number;
+      gstAmount: number;
+      gstPercent: number;
+      packingCharge: number;
+      milestoneDiscount: number;
+      milestonePercent: number;
+      membershipDiscount: number;
+      membershipPercent: number;
+      membershipLabel: string;
+      promoDiscount: number;
+      promoCode?: string;
+      total: number;
+      paymentMethod: string;
+      customerName?: string;
+      customerPhone?: string;
+    };
   } | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
@@ -735,9 +753,34 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Store last order data for receipt
     const tableInfo = tables.find(t => t.id === selectedTable);
+    const memInfo = getMembershipDiscountInfo();
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
+      snapshot: {
+        items: cart.map(item => ({
+          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
+          variant: item.variant?.name,
+          quantity: item.quantity,
+          unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
+          totalPrice: item.totalPrice,
+        })),
+        subtotal: getSubtotal(),
+        gstAmount: getGSTAmount(),
+        gstPercent: storeSettings?.gst_percentage || 0,
+        packingCharge: getPackingCharge(),
+        milestoneDiscount: getMilestoneDiscountAmount(),
+        milestonePercent: getMilestoneDiscount(),
+        membershipDiscount: getMembershipDiscountAmount(),
+        membershipPercent: memInfo.percent,
+        membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
+        promoDiscount: getPromoDiscountAmount(),
+        promoCode: appliedPromo?.code,
+        total: getTotal(),
+        paymentMethod,
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
+      },
     });
 
     toast({ 
@@ -1498,28 +1541,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     orderNumber: lastOrderData.orderNumber,
                     orderType: orderType,
                     date: new Date(),
-                    items: cart.map(item => ({
-                      name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
-                      variant: item.variant?.name,
-                      quantity: item.quantity,
-                      unitPrice: item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price),
-                      totalPrice: item.totalPrice,
-                    })),
-                    subtotal: getSubtotal(),
-                    gstAmount: getGSTAmount(),
-                    gstPercent: storeSettings.gst_percentage,
-                    packingCharge: getPackingCharge(),
-                    milestoneDiscount: getMilestoneDiscountAmount(),
-                    milestonePercent: getMilestoneDiscount(),
-                    membershipDiscount: getMembershipDiscountAmount(),
-                    membershipPercent: getMembershipDiscountInfo().percent,
-                    membershipLabel: getMembershipDiscountInfo().isBirthday ? "Birthday Discount" : "Member Discount",
-                    promoDiscount: getPromoDiscountAmount(),
-                    promoCode: appliedPromo?.code,
-                    total: getTotal(),
-                    paymentMethod: paymentMethod,
-                    customerName: customerName || undefined,
-                    customerPhone: customerPhone || undefined,
+                    items: lastOrderData.snapshot?.items ?? [],
+                    subtotal: lastOrderData.snapshot?.subtotal ?? 0,
+                    gstAmount: lastOrderData.snapshot?.gstAmount ?? 0,
+                    gstPercent: lastOrderData.snapshot?.gstPercent ?? storeSettings.gst_percentage,
+                    packingCharge: lastOrderData.snapshot?.packingCharge ?? 0,
+                    milestoneDiscount: lastOrderData.snapshot?.milestoneDiscount ?? 0,
+                    milestonePercent: lastOrderData.snapshot?.milestonePercent ?? 0,
+                    membershipDiscount: lastOrderData.snapshot?.membershipDiscount ?? 0,
+                    membershipPercent: lastOrderData.snapshot?.membershipPercent ?? 0,
+                    membershipLabel: lastOrderData.snapshot?.membershipLabel ?? "Member Discount",
+                    promoDiscount: lastOrderData.snapshot?.promoDiscount ?? 0,
+                    promoCode: lastOrderData.snapshot?.promoCode,
+                    total: lastOrderData.snapshot?.total ?? 0,
+                    paymentMethod: lastOrderData.snapshot?.paymentMethod ?? paymentMethod,
+                    customerName: lastOrderData.snapshot?.customerName,
+                    customerPhone: lastOrderData.snapshot?.customerPhone,
                     tableNumber: lastOrderData.tableNumber,
                   }}
                 />
@@ -1532,6 +1569,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     variant="outline"
                     className="w-full border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
                     onClick={() => {
+                      const snap = lastOrderData?.snapshot;
                       generateBillPdfAndSendWhatsApp({
                         storeName: storeSettings.name,
                         storeSlug: storeSettings.slug || storeSettings.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -1539,21 +1577,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         customerName: customerName || 'Customer',
                         customerPhone: customerPhone,
                         orderNumber: lastOrderData?.orderNumber || '',
-                        orderTotal: getTotal(),
-                        paymentMethod: paymentMethod,
-                        items: cart.map(item => ({
-                          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
-                          quantity: item.quantity,
-                          totalPrice: item.totalPrice,
-                          variant: item.variant?.name,
-                        })),
+                        orderTotal: snap?.total ?? getTotal(),
+                        paymentMethod: snap?.paymentMethod ?? paymentMethod,
+                        items: snap?.items ?? [],
                         logoUrl: storeSettings.logo_url,
                         storeAddress: storeSettings.address,
                         storePhone: storeSettings.contact_number,
-                        gstAmount: getGSTAmount(),
-                        packingCharge: getPackingCharge(),
-                        discountAmount: getTotalDiscount(),
-                        subtotal: getSubtotal(),
+                        gstAmount: snap?.gstAmount ?? getGSTAmount(),
+                        packingCharge: snap?.packingCharge ?? getPackingCharge(),
+                        discountAmount: snap
+                          ? (snap.milestoneDiscount + snap.membershipDiscount + snap.promoDiscount)
+                          : getTotalDiscount(),
+                        subtotal: snap?.subtotal ?? getSubtotal(),
                       });
                     }}
                   >

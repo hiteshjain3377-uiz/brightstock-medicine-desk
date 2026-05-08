@@ -990,37 +990,37 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
               {/* Totals */}
               <div className="border-t pt-3 space-y-1 text-sm">
-                <div className="flex justify-between">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="tabular-nums">{cs}{Number(selectedOrder.subtotal || 0).toFixed(2)}</span>
+                  <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.subtotal || 0).toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
                   <span className="text-muted-foreground">Tax</span>
-                  <span className="tabular-nums">{cs}{Number(selectedOrder.tax_amount || 0).toFixed(2)}</span>
+                  <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.tax_amount || 0).toFixed(2)}</span>
                 </div>
                 {Number(selectedOrder.packing_charge || 0) > 0 && (
-                  <div className="flex justify-between">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
                     <span className="text-muted-foreground">Packing</span>
-                    <span className="tabular-nums">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
+                    <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
                   </div>
                 )}
                 {getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)) > 0 && (
                   <div className="space-y-1 pt-1">
-                    <div className="flex items-start justify-between gap-3 text-green-500 font-medium">
-                      <span className="min-w-0 flex-1 break-words leading-snug">Discount</span>
-                      <span className="shrink-0 tabular-nums text-right">-{cs}{getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)).toFixed(2)}</span>
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500 font-medium">
+                      <span className="min-w-0 break-words leading-snug">Discount</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">-{cs}{getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)).toFixed(2)}</span>
                     </div>
                     {getDiscountBreakdownLines(getOrderDiscountInput(selectedOrder)).map((line) => (
-                      <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-500/80 text-xs pl-3 leading-snug">
+                      <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500/80 text-xs pl-3 leading-snug">
                         <span className="min-w-0 break-words">· {line.label}</span>
-                        <span className="shrink-0 tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+                        <span className="tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
                 )}
-                <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-bold text-lg pt-2 border-t">
                   <span>Total</span>
-                  <span className="tabular-nums">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
+                  <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
                 </div>
               </div>
 

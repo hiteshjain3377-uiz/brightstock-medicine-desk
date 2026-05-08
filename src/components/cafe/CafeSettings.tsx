@@ -308,6 +308,22 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     fetchMembershipModule();
   }, [storeId]);
 
+  // Auto-enable Require Customer Details when any of Stamp Card, Membership, or WhatsApp Billing is on
+  useEffect(() => {
+    const derived = stampModuleEnabled || membershipModuleEnabled || settings.whatsapp_bill_enabled;
+    if (derived !== settings.require_customer_details) {
+      setSettings((prev) => ({ ...prev, require_customer_details: derived }));
+      onCustomerSettingChange?.(derived);
+      if (storeId) {
+        (supabase as any)
+          .from("stores")
+          .update({ require_customer_details: derived })
+          .eq("id", storeId)
+          .then(() => {});
+      }
+    }
+  }, [stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, storeId]);
+
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)
       .from("membership_settings")
@@ -2195,11 +2211,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     return;
                   }
                   handleChange("whatsapp_bill_enabled", checked);
-                  // When WhatsApp Billing is turned off, also turn off Require Customer Details
-                  if (!checked && settings.require_customer_details) {
-                    handleChange("require_customer_details", false);
-                    onCustomerSettingChange?.(false);
-                  }
                 }}
               />
             </div>
@@ -2224,61 +2235,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Customer Details */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Phone className="w-5 h-5" />
-              Customer Details
-            </CardTitle>
-            <CardDescription>Collect customer name and phone number on every order</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Require Customer Details
-                  {!settings.whatsapp_bill_enabled && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, customer name and phone number will be required for all orders (POS & Digital Menu).
-                  {!settings.whatsapp_bill_enabled && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Enable WhatsApp Billing first to use this feature.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={settings.require_customer_details}
-                disabled={!settings.whatsapp_bill_enabled}
-                onCheckedChange={(checked) => {
-                  if (!settings.whatsapp_bill_enabled) {
-                    toast({
-                      title: "Enable WhatsApp Billing first",
-                      description: "Require Customer Details can only be turned on when WhatsApp Billing is enabled.",
-                      variant: "destructive",
-                    });
-                    return;
-                  }
-                  if (!isPro && checked) {
-                    showProFeatureDialog("Customer Details Collection");
-                    return;
-                  }
-                  handleChange("require_customer_details", checked);
-                  onCustomerSettingChange?.(checked);
-                }}
-              />
-            </div>
-
-            {settings.require_customer_details && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Customer details will be required on POS and Digital Menu. A Customers tab will appear in the sidebar.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
         </TabsContent>
 

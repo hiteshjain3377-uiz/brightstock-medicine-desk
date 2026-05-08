@@ -31,6 +31,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal } from "@/lib/order-math";
 
 interface Category {
   id: string;
@@ -522,6 +523,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getTotalDiscount = () => round2(getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount());
 
   const getTotal = () => round2(getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount());
+
+  const getMilestoneMembershipPromoInput = () => {
+    const info = getMembershipDiscountInfo();
+    return {
+      milestoneDiscount: getMilestoneDiscountAmount(),
+      milestonePercent: getMilestoneDiscount(),
+      membershipDiscount: getMembershipDiscountAmount(),
+      membershipPercent: info.percent,
+      membershipLabel: info.isBirthday ? "Birthday Discount" : "Member Discount",
+      promoDiscount: getPromoDiscountAmount(),
+      promoCode: appliedPromo?.code,
+    };
+  };
+
+  const getMilestoneMembershipPromoLines = () => getDiscountBreakdownLines(getMilestoneMembershipPromoInput());
 
   // Get next milestone info
   const getNextMilestone = () => {

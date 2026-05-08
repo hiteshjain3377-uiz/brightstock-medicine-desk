@@ -272,7 +272,7 @@ const StampCardAnimation = ({
       }
     };
     run();
-  }, [storeId, customerPhone, customerName, orderNumber]);
+  }, [storeId, customerPhone, customerName, orderNumber, orderTotal]);
 
 
   // Realtime + polling fallback: keep the stamp card in sync if the row changes elsewhere

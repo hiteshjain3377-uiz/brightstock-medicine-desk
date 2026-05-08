@@ -46,7 +46,7 @@ export function computeOrderTotals(input: OrderInput): OrderTotals {
   };
 }
 
-export type DiscountBreakdownKind = "milestone" | "membership" | "promo";
+export type DiscountBreakdownKind = "milestone" | "membership" | "promo" | "stamp";
 
 export interface DiscountBreakdownLine {
   kind: DiscountBreakdownKind;

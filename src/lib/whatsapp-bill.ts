@@ -43,6 +43,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     membershipDiscount, membershipPercent, membershipLabel,
     promoDiscount, promoCode,
     stampRewardDiscount, stampRewardLabel,
+    orderType,
   } = data;
 
   const displayDiscountAmount = getDisplayDiscountAmount({

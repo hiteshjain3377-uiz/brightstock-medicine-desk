@@ -54,6 +54,14 @@ interface Order {
   is_online_order: boolean | null;
   online_platform: string | null;
   cafe_tables?: { table_number: string } | null;
+  milestone_discount?: number | null;
+  milestone_percent?: number | null;
+  membership_discount?: number | null;
+  membership_percent?: number | null;
+  membership_label?: string | null;
+  promo_discount?: number | null;
+  promo_code?: string | null;
+  packing_charge?: number | null;
 }
 
 interface OrderItem {

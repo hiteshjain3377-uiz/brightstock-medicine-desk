@@ -136,7 +136,7 @@ const WhatsAppBillShowcase = () => {
       </Dialog>
 
       <div
-        className="relative w-full max-w-7xl mx-auto overflow-hidden flex items-center justify-center py-0 min-h-[520px] md:min-h-[640px]"
+        className="relative w-full max-w-7xl mx-auto overflow-x-clip overflow-y-visible flex items-center justify-center py-0 pb-10 min-h-[520px] md:min-h-[640px]"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ perspective: "1500px" }}
@@ -302,17 +302,18 @@ const WhatsAppBillShowcase = () => {
 
         {/* Action Button */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[90%] md:max-w-md px-4 mt-[182px] md:mt-[245px]">
+          <div className="absolute inset-x-10 -bottom-4 h-9 rounded-full bg-emerald-400/35 blur-2xl pointer-events-none" />
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleShare}
             disabled={isSending || hasSent}
-            className={`w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold flex items-center justify-center gap-3 transition-all cursor-pointer shadow-xl relative overflow-hidden ${
+            className={`w-full py-3 md:py-4 rounded-xl md:rounded-2xl font-bold flex items-center justify-center gap-3 transition-all cursor-pointer relative overflow-hidden shadow-[0_18px_36px_-18px_rgba(5,150,105,0.65)] ${
               isSending
                 ? "bg-slate-100 text-slate-400"
                 : hasSent
-                ? "bg-emerald-600 text-white shadow-emerald-200"
-                : "bg-emerald-600 text-white shadow-emerald-200"
+                ? "bg-emerald-600 text-white"
+                : "bg-emerald-600 text-white"
             }`}
           >
             {isSending ? (

@@ -19,6 +19,13 @@ interface BillRecord {
   gst_amount: number | null;
   packing_charge: number | null;
   discount_amount: number | null;
+  milestone_discount: number | null;
+  milestone_percent: number | null;
+  membership_discount: number | null;
+  membership_percent: number | null;
+  membership_label: string | null;
+  promo_discount: number | null;
+  promo_code: string | null;
   payment_method: string | null;
   items: { name: string; quantity: number; totalPrice: number; variant?: string }[] | null;
   created_at: string;

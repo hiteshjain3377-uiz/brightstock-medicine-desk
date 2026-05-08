@@ -227,14 +227,14 @@ export const CreateStoreDialog = ({
       setCreatedAccessCode(accessCode);
       setCreatedPassword(password);
       setCreatedStoreId(newStore.id);
-      setStep("face-capture");
+      setStep("success");
       setIsSubmitting(false);
     
       onStoreCreated?.();
 
       toast({
         title: "Store Created!",
-        description: "Now please register your face for account recovery.",
+        description: "Your store has been created successfully.",
       });
     } catch (error) {
       console.error("Store creation error:", error);

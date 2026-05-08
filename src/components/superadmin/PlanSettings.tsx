@@ -349,12 +349,11 @@ const PlanSettings = () => {
 
       {/* Tier Tabs */}
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-5 mb-4">
+        <TabsList className="grid w-full grid-cols-4 mb-4">
           <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
           <TabsTrigger value="starter" className="text-xs">Starter</TabsTrigger>
           <TabsTrigger value="pro" className="text-xs">Pro</TabsTrigger>
           <TabsTrigger value="addons" className="text-xs">Add-ons</TabsTrigger>
-          <TabsTrigger value="assign" className="text-xs">Assign</TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-8">

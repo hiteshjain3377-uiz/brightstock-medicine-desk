@@ -938,14 +938,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 <ScrollArea className="max-h-48">
                   <div className="space-y-2">
                     {orderItems.map(item => (
-                      <div key={item.id} className="flex justify-between items-center p-2 bg-muted/50 rounded">
-                        <div>
-                          <span className="font-medium">{item.quantity}x {item.item_name}</span>
+                      <div key={item.id} className="flex justify-between items-center gap-2 p-2 bg-muted/50 rounded">
+                        <div className="min-w-0 flex-1">
+                          <span className="font-medium block truncate">{item.quantity}x {item.item_name}</span>
                           {item.special_instructions && (
-                            <p className="text-xs text-muted-foreground">{item.special_instructions}</p>
+                            <p className="text-xs text-muted-foreground truncate">{item.special_instructions}</p>
                           )}
                         </div>
-                        <span>{cs}{item.total_price}</span>
+                        <span className="shrink-0 tabular-nums">{cs}{item.total_price}</span>
                       </div>
                     ))}
                   </div>
@@ -964,21 +964,47 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
               <div className="border-t pt-3 space-y-1 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>{cs}{selectedOrder.subtotal}</span>
+                  <span className="tabular-nums">{cs}{Number(selectedOrder.subtotal || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax</span>
-                  <span>{cs}{selectedOrder.tax_amount}</span>
+                  <span className="tabular-nums">{cs}{Number(selectedOrder.tax_amount || 0).toFixed(2)}</span>
                 </div>
-                {selectedOrder.discount_amount > 0 && (
-                  <div className="flex justify-between text-green-500">
-                    <span>Discount</span>
-                    <span>-{cs}{selectedOrder.discount_amount}</span>
+                {Number(selectedOrder.packing_charge || 0) > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Packing</span>
+                    <span className="tabular-nums">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
                   </div>
+                )}
+                {selectedOrder.discount_amount > 0 && (
+                  <>
+                    <div className="flex justify-between text-green-500 font-medium pt-1">
+                      <span>Discount</span>
+                      <span className="tabular-nums">-{cs}{Number(selectedOrder.discount_amount || 0).toFixed(2)}</span>
+                    </div>
+                    {Number(selectedOrder.milestone_discount || 0) > 0 && (
+                      <div className="flex justify-between text-green-500/80 text-xs pl-3">
+                        <span>· Milestone{selectedOrder.milestone_percent ? ` (${selectedOrder.milestone_percent}%)` : ""}</span>
+                        <span className="tabular-nums">-{cs}{Number(selectedOrder.milestone_discount).toFixed(2)}</span>
+                      </div>
+                    )}
+                    {Number(selectedOrder.membership_discount || 0) > 0 && (
+                      <div className="flex justify-between text-green-500/80 text-xs pl-3">
+                        <span>· {selectedOrder.membership_label || "Member"}{selectedOrder.membership_percent ? ` (${selectedOrder.membership_percent}%)` : ""}</span>
+                        <span className="tabular-nums">-{cs}{Number(selectedOrder.membership_discount).toFixed(2)}</span>
+                      </div>
+                    )}
+                    {Number(selectedOrder.promo_discount || 0) > 0 && (
+                      <div className="flex justify-between text-green-500/80 text-xs pl-3">
+                        <span>· Promo{selectedOrder.promo_code ? ` (${selectedOrder.promo_code})` : ""}</span>
+                        <span className="tabular-nums">-{cs}{Number(selectedOrder.promo_discount).toFixed(2)}</span>
+                      </div>
+                    )}
+                  </>
                 )}
                 <div className="flex justify-between font-bold text-lg pt-2 border-t">
                   <span>Total</span>
-                  <span>{cs}{selectedOrder.total_amount}</span>
+                  <span className="tabular-nums">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
                 </div>
               </div>
 

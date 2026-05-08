@@ -751,7 +751,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         order_type: orderType,
         status: "accepted",
         subtotal: getSubtotal(),
-        tax_amount: getGSTAmount() + getPackingCharge(),
+        tax_amount: getGSTAmount(),
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
         payment_method: paymentMethod,

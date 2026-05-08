@@ -762,26 +762,28 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const snapLoyalty = getLoyaltyDiscountAmount();
     const snapMembership = getMembershipDiscountAmount();
     const snapPromo = getPromoDiscountAmount();
-    const snapTotal = getTotal();
-
-    // Validate: rebuild total from rounded parts and compare. If it drifts, log + warn.
-    const expectedTotal = round2(
+    // Authoritative total = recomputed from the already-rounded snapshot parts.
+    // This is what we charge, print, and persist — preventing any further drift
+    // between POS dialog, receipt PDF, and WhatsApp e-bill.
+    const recomputedTotal = round2(
       snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo
     );
-    if (!moneyEquals(expectedTotal, snapTotal)) {
+    const liveTotal = getTotal();
+    if (!moneyEquals(recomputedTotal, liveTotal)) {
       console.error("[POSBilling] Total mismatch on payment", {
         orderNumber,
         snapSubtotal, snapGst, snapPacking,
         snapMilestone, snapLoyalty, snapMembership, snapPromo,
-        snapTotal, expectedTotal,
-        diff: round2(snapTotal - expectedTotal),
+        liveTotal, recomputedTotal,
+        diff: round2(liveTotal - recomputedTotal),
       });
       toast({
         title: "Bill total mismatch",
-        description: `Computed ${cs}${expectedTotal.toFixed(2)} but charged ${cs}${snapTotal.toFixed(2)}. Please verify.`,
+        description: `Computed ${cs}${recomputedTotal.toFixed(2)} but live total was ${cs}${liveTotal.toFixed(2)}. Charging the recomputed total.`,
         variant: "destructive",
       });
     }
+    const snapTotal = recomputedTotal;
 
     setLastOrderData({
       orderNumber,

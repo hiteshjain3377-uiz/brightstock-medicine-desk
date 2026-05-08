@@ -995,8 +995,8 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <h4 className="font-semibold text-sm md:text-base uppercase tracking-wide truncate">{item.name}</h4>
                                   {item.is_vegetarian && (
-                                    <Badge variant="outline" className="text-[10px] font-medium border-green-500/50 text-green-500 gap-0.5 px-1.5 py-0">
-                                      <Leaf className="w-2.5 h-2.5" /> Veg
+                                    <Badge variant="outline" className="text-[10px] font-medium border-green-500/50 text-green-500 gap-1 px-1.5 py-0">
+                                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500" /> Veg
                                     </Badge>
                                   )}
                                   {item.is_bestseller && (

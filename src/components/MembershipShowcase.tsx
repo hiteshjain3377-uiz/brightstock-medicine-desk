@@ -81,7 +81,7 @@ function MembershipCard({ tier, name, cardNumber, memberSince }: CardProps) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={`relative w-[280px] h-[175px] sm:w-[340px] sm:h-[210px] rounded-2xl p-5 sm:p-6 shadow-2xl overflow-hidden border ${config.border} cursor-pointer group ${config.base}`}
+      className={`relative w-[280px] h-[175px] sm:w-[340px] sm:h-[210px] lg:w-[420px] lg:h-[260px] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-2xl overflow-hidden border ${config.border} cursor-pointer group ${config.base}`}
     >
       <div className={`absolute inset-0 bg-gradient-to-br ${config.gradient} z-0`} />
       <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/30" />

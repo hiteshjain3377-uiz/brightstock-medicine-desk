@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { CreditCard, Check, Clock, AlertTriangle, Gift, Search, Calendar, Store as StoreIcon, Crown, History, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { Check, Clock, AlertTriangle, Search, Calendar, Store as StoreIcon, Crown, History, ChevronDown, ChevronUp } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

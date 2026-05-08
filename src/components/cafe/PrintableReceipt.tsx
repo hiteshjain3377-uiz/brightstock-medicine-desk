@@ -57,11 +57,6 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
     const gstAmount = n(receipt.gstAmount);
     const gstPercent = n(receipt.gstPercent);
     const packingCharge = n(receipt.packingCharge);
-    const milestoneDiscount = n(receipt.milestoneDiscount);
-    const milestonePercent = n(receipt.milestonePercent);
-    const membershipDiscount = n(receipt.membershipDiscount);
-    const membershipPercent = n(receipt.membershipPercent);
-    const promoDiscount = n(receipt.promoDiscount);
     const total = n(receipt.total);
     const discountLines = getDiscountBreakdownLines(receipt);
     const formatDate = (date: Date) => {

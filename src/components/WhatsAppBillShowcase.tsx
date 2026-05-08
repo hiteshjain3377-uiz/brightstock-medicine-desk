@@ -97,21 +97,21 @@ const WhatsAppBillShowcase = () => {
   return (
     <section className="bg-white text-slate-900 selection:bg-emerald-100 flex flex-col items-center justify-center p-3 pb-8">
       {/* Section Header */}
-      <div className="w-full mx-auto text-center pt-6 px-3">
-        <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold tracking-widest uppercase">
+      <div className="mx-auto px-3 w-full text-center mb-6 pt-6">
+        <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-destructive mb-2">
           WhatsApp Billing
         </span>
-        <h2 className="mt-2 text-lg md:text-xl font-bold tracking-tight text-slate-900">
+        <h2 className="text-lg md:text-xl font-bold mb-2 text-foreground leading-tight">
           Send Bills on WhatsApp
         </h2>
-        <p className="mt-2 text-xs text-slate-500 max-w-xs mx-auto">
+        <p className="text-muted-foreground max-w-xs mx-auto text-xs">
           Share digital bills with customers in one tap.
         </p>
         <button
           onClick={() => setShowVideo(true)}
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 hover:bg-emerald-100 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-emerald-600"
+          className="mt-5 inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-destructive"
         >
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white">
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-white">
             <Play className="w-3 h-3 fill-white" />
           </span>
           Watch Demo

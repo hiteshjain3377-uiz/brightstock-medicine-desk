@@ -136,6 +136,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
   const [customerVisitCount, setCustomerVisitCount] = useState(0);
+  // Stamp Card Reward auto-application
+  const [stampReward, setStampReward] = useState<{
+    isEnabled: boolean;
+    stampsRequired: number;
+    minOrderValue: number;
+    rewardType: "flat" | "percentage" | "free_item" | null;
+    rewardValue: number;
+    rewardMaxDiscount: number | null;
+    rewardItemId: string | null;
+    rewardLabel: string | null;
+  } | null>(null);
+  const [customerStamps, setCustomerStamps] = useState(0);
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
   const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
   

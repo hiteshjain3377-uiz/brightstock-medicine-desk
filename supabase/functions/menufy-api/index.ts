@@ -190,7 +190,6 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         is_vegetarian: isVeg,
         is_available: true,
         category_id: categoryId,
-        expense_id,
       }).eq("id", row.id);
       updated++;
     } else {

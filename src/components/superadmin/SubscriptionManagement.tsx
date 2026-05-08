@@ -442,16 +442,13 @@ const SubscriptionManagement = () => {
       {/* Subscription Plans Overview */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5" />
-            Subscription Plans
-          </CardTitle>
+          <CardTitle>Subscription Plans</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Starter */}
             <div>
-              <h4 className="font-semibold mb-3">🟢 Starter</h4>
+              <h4 className="font-semibold mb-3">Starter</h4>
               <div className="space-y-2">
                 {starterPlans.map(plan => (
                   <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
@@ -466,7 +463,7 @@ const SubscriptionManagement = () => {
             </div>
             {/* Pro */}
             <div>
-              <h4 className="font-semibold mb-3">🟣 Pro</h4>
+              <h4 className="font-semibold mb-3">Pro</h4>
               <div className="space-y-2">
                 {proPlans.map(plan => (
                   <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">

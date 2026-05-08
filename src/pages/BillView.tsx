@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 
 interface BillRecord {
   id: string;
@@ -135,20 +136,22 @@ const BillView = () => {
     .toLowerCase();
 
   const round2 = (n: number) => (Number.isFinite(n) ? Math.round((n + Number.EPSILON) * 100) / 100 : 0);
-  // Safely coerce DB values that may be null/undefined/strings/NaN to a finite number.
-  const num = (v: any) => {
-    if (v == null) return 0;
-    const x = Number(v);
-    return Number.isFinite(x) ? x : 0;
+  const subtotalNum = bill.subtotal != null ? round2(safeNum(bill.subtotal)) : null;
+  const gstNum = round2(safeNum(bill.gst_amount));
+  const packNum = round2(safeNum(bill.packing_charge));
+  const discountInput = {
+    milestoneDiscount: bill.milestone_discount,
+    milestonePercent: bill.milestone_percent,
+    membershipDiscount: bill.membership_discount,
+    membershipPercent: bill.membership_percent,
+    membershipLabel: bill.membership_label,
+    promoDiscount: bill.promo_discount,
+    promoCode: bill.promo_code,
+    discountAmount: bill.discount_amount,
   };
-  const subtotalNum = bill.subtotal != null ? round2(num(bill.subtotal)) : null;
-  const gstNum = round2(num(bill.gst_amount));
-  const packNum = round2(num(bill.packing_charge));
-  const milestoneNum = round2(num(bill.milestone_discount));
-  const membershipNum = round2(num(bill.membership_discount));
-  const promoNum = round2(num(bill.promo_discount));
-  const breakdownTotal = round2(milestoneNum + membershipNum + promoNum);
-  const discNum = breakdownTotal > 0 ? breakdownTotal : round2(num(bill.discount_amount));
+  const discountLines = getDiscountBreakdownLines(discountInput);
+  const breakdownTotal = getDiscountBreakdownTotal(discountInput);
+  const discNum = getDisplayDiscountAmount(discountInput);
 
   const fmt = (n: number) => `${currencySymbol}${round2(n).toFixed(2)}`;
 
@@ -253,7 +256,7 @@ const BillView = () => {
                           )}
                         </div>
                       </div>
-                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(num(item.totalPrice))}</div>
+                          <div className="font-semibold text-neutral-800 shrink-0">{fmt(safeNum(item.totalPrice))}</div>
                     </div>
                   ))}
                 </div>

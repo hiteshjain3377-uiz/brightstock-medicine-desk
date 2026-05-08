@@ -510,6 +510,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     membershipLabel: order.membership_label,
     promoDiscount: order.promo_discount,
     promoCode: order.promo_code,
+    stampRewardDiscount: order.stamp_reward_discount,
+    stampRewardLabel: order.stamp_reward_label,
     discountAmount: order.discount_amount,
   });
 

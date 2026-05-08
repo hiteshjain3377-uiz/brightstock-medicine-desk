@@ -888,11 +888,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const snapLoyalty = getLoyaltyDiscountAmount();
     const snapMembership = getMembershipDiscountAmount();
     const snapPromo = getPromoDiscountAmount();
+    const snapStampReward = getStampRewardDiscountAmount();
+    const snapStampRewardLabel = snapStampReward > 0 ? getStampRewardLabel() : undefined;
     // Authoritative total = recomputed from the already-rounded snapshot parts.
     // This is what we charge, print, and persist — preventing any further drift
     // between POS dialog, receipt PDF, and WhatsApp e-bill.
     const recomputedTotal = round2(
-      snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo
+      snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward
     );
     const liveTotal = getTotal();
     if (!moneyEquals(recomputedTotal, liveTotal)) {

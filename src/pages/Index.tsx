@@ -69,6 +69,8 @@ const Index = () => {
 
           <WhatsAppBillShowcase />
 
+          <MembershipShowcase />
+
           <section className="w-full md:-mx-4 lg:mx-0">
             <img
               src={whyChooseUsMobileImage}

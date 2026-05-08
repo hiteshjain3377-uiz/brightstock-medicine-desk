@@ -966,14 +966,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 <ScrollArea className="max-h-48">
                   <div className="space-y-2">
                     {orderItems.map(item => (
-                      <div key={item.id} className="flex justify-between items-center gap-2 p-2 bg-muted/50 rounded">
-                        <div className="min-w-0 flex-1">
-                          <span className="font-medium block truncate">{item.quantity}x {item.item_name}</span>
+                      <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 bg-muted/50 rounded">
+                        <div className="min-w-0">
+                          <span className="font-medium block truncate text-foreground">{item.quantity}x {item.item_name}</span>
                           {item.special_instructions && (
                             <p className="text-xs text-muted-foreground truncate">{item.special_instructions}</p>
                           )}
                         </div>
-                        <span className="shrink-0 tabular-nums">{cs}{item.total_price}</span>
+                        <span className="tabular-nums text-foreground whitespace-nowrap">{cs}{Number(item.total_price || 0).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>

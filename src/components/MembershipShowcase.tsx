@@ -81,7 +81,7 @@ function MembershipCard({ tier, name, cardNumber, memberSince }: CardProps) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={`relative w-[280px] h-[175px] sm:w-[340px] sm:h-[210px] lg:w-[420px] lg:h-[260px] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-2xl overflow-hidden border ${config.border} cursor-pointer group ${config.base}`}
+      className={`relative w-[340px] h-[212px] sm:w-[400px] sm:h-[250px] lg:w-[500px] lg:h-[310px] rounded-2xl p-5 sm:p-6 lg:p-8 shadow-2xl overflow-hidden border ${config.border} cursor-pointer group ${config.base}`}
     >
       <div className={`absolute inset-0 bg-gradient-to-br ${config.gradient} z-0`} />
       <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/30" />
@@ -178,16 +178,16 @@ const MembershipShowcase = () => {
         </Dialog>
 
         <div className="perspective-1000 overflow-x-clip pb-12 md:pb-20">
-          <div className="relative flex items-center justify-center h-[140px] sm:h-[240px] md:h-[320px] lg:h-[380px]">
-            <div className="relative flex -space-x-36 sm:-space-x-40 md:-space-x-44 lg:-space-x-56 group scale-[0.55] sm:scale-75 md:scale-95 lg:scale-100 transition-transform duration-500">
+          <div className="relative flex items-center justify-center h-[200px] sm:h-[300px] md:h-[400px] lg:h-[470px]">
+            <div className="relative flex -space-x-44 sm:-space-x-52 md:-space-x-56 lg:-space-x-72 group scale-[0.6] sm:scale-90 md:scale-100 lg:scale-110 transition-transform duration-500">
               <div className="relative z-10 transform -rotate-12 group-hover:rotate-[-8deg] transition-transform duration-500 hover:!z-50 hover:scale-110">
-                <MembershipCard tier="bronze" name="ARJUN SHARMA" cardNumber="LM-8874-001" memberSince="2026" />
+                <MembershipCard tier="bronze" name="VALUED GUEST" cardNumber="LM-8874-001" memberSince="2026" />
               </div>
               <div className="relative z-20 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:!z-50 hover:scale-110">
-                <MembershipCard tier="silver" name="ARJUN SHARMA" cardNumber="LM-1120-442" memberSince="2026" />
+                <MembershipCard tier="silver" name="VALUED GUEST" cardNumber="LM-1120-442" memberSince="2026" />
               </div>
               <div className="relative z-30 transform rotate-12 group-hover:rotate-[8deg] transition-transform duration-500 hover:!z-50 hover:scale-110">
-                <MembershipCard tier="gold" name="ARJUN SHARMA" cardNumber="LM-9902-990" memberSince="2026" />
+                <MembershipCard tier="gold" name="VALUED GUEST" cardNumber="LM-9902-990" memberSince="2026" />
               </div>
             </div>
           </div>

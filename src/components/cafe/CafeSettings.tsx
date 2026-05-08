@@ -2171,26 +2171,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Require Customer Details</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, customer name and phone number will be required for all orders (POS & Digital Menu).
-                </p>
-              </div>
-              <Switch
-                checked={settings.require_customer_details}
-                onCheckedChange={(checked) => {
-                  if (!isPro && checked) {
-                    showProFeatureDialog("Customer Details Collection");
-                    return;
-                  }
-                  handleChange("require_customer_details", checked);
-                  onCustomerSettingChange?.(checked);
-                }}
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
                 <Label className="font-medium flex items-center gap-2">
                   Enable WhatsApp Billing
                   {!hasWhatsAppAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
@@ -2212,6 +2192,48 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     return;
                   }
                   handleChange("whatsapp_bill_enabled", checked);
+                  // When WhatsApp Billing is turned off, also turn off Require Customer Details
+                  if (!checked && settings.require_customer_details) {
+                    handleChange("require_customer_details", false);
+                    onCustomerSettingChange?.(false);
+                  }
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium flex items-center gap-2">
+                  Require Customer Details
+                  {!settings.whatsapp_bill_enabled && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, customer name and phone number will be required for all orders (POS & Digital Menu).
+                  {!settings.whatsapp_bill_enabled && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Enable WhatsApp Billing first to use this feature.
+                    </span>
+                  )}
+                </p>
+              </div>
+              <Switch
+                checked={settings.require_customer_details}
+                disabled={!settings.whatsapp_bill_enabled}
+                onCheckedChange={(checked) => {
+                  if (!settings.whatsapp_bill_enabled) {
+                    toast({
+                      title: "Enable WhatsApp Billing first",
+                      description: "Require Customer Details can only be turned on when WhatsApp Billing is enabled.",
+                      variant: "destructive",
+                    });
+                    return;
+                  }
+                  if (!isPro && checked) {
+                    showProFeatureDialog("Customer Details Collection");
+                    return;
+                  }
+                  handleChange("require_customer_details", checked);
+                  onCustomerSettingChange?.(checked);
                 }}
               />
             </div>

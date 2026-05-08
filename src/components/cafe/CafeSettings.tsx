@@ -2402,5 +2402,20 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       {/* Headless add-on purchase listener — opens Razorpay directly when AddonRequiredDialog dispatches the event */}
       <AddonPurchaseListener storeId={storeId} />
+    </>
+  );
+};
+
+// Small wrapper that mounts headless AddonPurchaseSection so the
+// `open-addon-purchase` window event triggers Razorpay directly.
+const AddonPurchaseListener = ({ storeId }: { storeId: string }) => {
+  const { currencySymbol, adjustPrice } = useStoreCurrencyPricing(storeId);
+  return (
+    <AddonPurchaseSection
+      storeId={storeId}
+      currencySymbol={currencySymbol}
+      adjustPrice={adjustPrice}
+      headless
+    />
   );
 };

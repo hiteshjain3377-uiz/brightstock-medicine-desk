@@ -1184,6 +1184,7 @@ export type Database = {
           created_at: string
           description: string | null
           display_order: number | null
+          expense_id: string | null
           id: string
           image_url: string | null
           is_available: boolean | null
@@ -1205,6 +1206,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           display_order?: number | null
+          expense_id?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean | null
@@ -1226,6 +1228,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           display_order?: number | null
+          expense_id?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean | null

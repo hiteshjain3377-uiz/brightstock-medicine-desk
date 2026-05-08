@@ -166,7 +166,9 @@ Deno.serve(async (req) => {
       const sellingPrice = Number(it.selling_price ?? it.unit_price ?? 0) || 0;
       const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
       const isVeg = it.is_veg === false ? false : true;
-      const mode: "merge" | "separate" = it.merge_mode === "separate" ? "separate" : "merge";
+      const rawMode = typeof it.merge_mode === "string" ? it.merge_mode.trim().toLowerCase() : "";
+      const mode: "merge" | "separate" = rawMode === "separate" ? "separate" : "merge";
+      console.log(`[inbound-inventory] item="${name}" qty=${qty} price=${sellingPrice} mode=${mode} (raw="${it.merge_mode}")`);
 
       if (mode === "merge") {
         // Find by case-insensitive name within this store

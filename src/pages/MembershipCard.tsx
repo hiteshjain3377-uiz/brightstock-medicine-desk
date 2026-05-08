@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
-import { Crown, Gift, Check, Percent, Cake, Sparkles, Loader2, AlertCircle } from "lucide-react";
+import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
 
 interface Data {
   storeName: string;

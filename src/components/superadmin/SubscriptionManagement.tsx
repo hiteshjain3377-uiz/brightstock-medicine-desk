@@ -108,7 +108,44 @@ const SubscriptionManagement = () => {
 
   useEffect(() => {
     fetchData();
+    fetchAddonPlans();
   }, []);
+
+  const fetchAddonPlans = async () => {
+    const { data } = await supabase
+      .from("addon_plans" as any)
+      .select("id, addon_key, duration_months, price, is_active")
+      .eq("is_active", true);
+    if (data) setAddonPlans(data as any);
+  };
+
+  const handleAssignAddon = async () => {
+    if (!selectedStore || !selectedAddonKey || !selectedAddonPlanId) return;
+    const plan = addonPlans.find((p) => p.id === selectedAddonPlanId);
+    if (!plan) return;
+    setAssigningAddon(true);
+    const start = new Date();
+    const end = addMonths(start, plan.duration_months);
+    const { error } = await supabase.from("store_addon_subscriptions" as any).insert({
+      store_id: selectedStore.id,
+      addon_key: selectedAddonKey,
+      addon_plan_id: selectedAddonPlanId,
+      start_date: start.toISOString(),
+      end_date: end.toISOString(),
+      amount: plan.price,
+      payment_status: "completed",
+    });
+    setAssigningAddon(false);
+    if (error) {
+      toast({ title: "Error assigning add-on", description: error.message, variant: "destructive" });
+      return;
+    }
+    const addonName = ADDON_CATALOG.find((a) => a.key === selectedAddonKey)?.name || selectedAddonKey;
+    toast({ title: "Add-on assigned!", description: `${addonName} → ${selectedStore.name}` });
+    setAssignDialogOpen(false);
+    setSelectedAddonKey("");
+    setSelectedAddonPlanId("");
+  };
 
   const fetchData = async () => {
     setIsLoading(true);

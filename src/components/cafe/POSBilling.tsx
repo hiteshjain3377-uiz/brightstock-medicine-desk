@@ -576,7 +576,59 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return round2((afterOtherDiscounts * appliedPromo.discount_value) / 100);
   };
 
-  const getTotalDiscount = () => round2(getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount());
+  // Stamp Card Reward — auto-applied when next stamp completes the card
+  const isStampRewardEligible = () => {
+    if (!stampReward || !stampReward.isEnabled) return false;
+    if (!stampReward.rewardType) return false;
+    const nextStamps = customerStamps + 1;
+    if (nextStamps < stampReward.stampsRequired) return false;
+    if (stampReward.minOrderValue > 0 && getSubtotal() < stampReward.minOrderValue) return false;
+    return true;
+  };
+
+  const getStampRewardDiscountAmount = () => {
+    if (!isStampRewardEligible() || !stampReward) return 0;
+    const subtotal = getSubtotal();
+    if (stampReward.rewardType === "flat") {
+      return round2(Math.min(stampReward.rewardValue, subtotal));
+    }
+    if (stampReward.rewardType === "percentage") {
+      let amt = round2((subtotal * stampReward.rewardValue) / 100);
+      if (stampReward.rewardMaxDiscount != null && amt > stampReward.rewardMaxDiscount) {
+        amt = round2(stampReward.rewardMaxDiscount);
+      }
+      return amt;
+    }
+    if (stampReward.rewardType === "free_item") {
+      const targetId = stampReward.rewardItemId;
+      if (!targetId) return 0;
+      // Free one unit of the rewarded item if present in cart; otherwise use menu price
+      const cartLine = cart.find((c) => c.menuItem?.id === targetId);
+      if (cartLine) {
+        const unit = cartLine.variant ? cartLine.variant.price : cartLine.menuItem!.price;
+        return round2(unit);
+      }
+      const menuItem = menuItems.find((m) => m.id === targetId);
+      return menuItem ? round2(menuItem.price) : 0;
+    }
+    return 0;
+  };
+
+  const getStampRewardLabel = () => {
+    if (!stampReward) return "Stamp Reward";
+    const base = stampReward.rewardLabel?.trim() || "Stamp Reward";
+    if (stampReward.rewardType === "flat") return `${base} (Flat ${cs}${stampReward.rewardValue})`;
+    if (stampReward.rewardType === "percentage") return `${base} (${stampReward.rewardValue}% off)`;
+    if (stampReward.rewardType === "free_item") {
+      const item = menuItems.find((m) => m.id === stampReward.rewardItemId);
+      return `${base}${item ? ` (Free ${item.name})` : ""}`;
+    }
+    return base;
+  };
+
+  const getTotalDiscount = () => round2(
+    getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount() + getStampRewardDiscountAmount()
+  );
 
   const getTotal = () => round2(getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount());
 
@@ -590,6 +642,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       membershipLabel: info.isBirthday ? "Birthday Discount" : "Member Discount",
       promoDiscount: getPromoDiscountAmount(),
       promoCode: appliedPromo?.code,
+      stampRewardDiscount: getStampRewardDiscountAmount(),
+      stampRewardLabel: getStampRewardLabel(),
     };
   };
 

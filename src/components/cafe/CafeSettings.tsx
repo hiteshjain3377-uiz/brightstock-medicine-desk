@@ -308,6 +308,22 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     fetchMembershipModule();
   }, [storeId]);
 
+  // Auto-enable Require Customer Details when any of Stamp Card, Membership, or WhatsApp Billing is on
+  useEffect(() => {
+    const derived = stampModuleEnabled || membershipModuleEnabled || settings.whatsapp_bill_enabled;
+    if (derived !== settings.require_customer_details) {
+      setSettings((prev) => ({ ...prev, require_customer_details: derived }));
+      onCustomerSettingChange?.(derived);
+      if (storeId) {
+        (supabase as any)
+          .from("stores")
+          .update({ require_customer_details: derived })
+          .eq("id", storeId)
+          .then(() => {});
+      }
+    }
+  }, [stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, storeId]);
+
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)
       .from("membership_settings")

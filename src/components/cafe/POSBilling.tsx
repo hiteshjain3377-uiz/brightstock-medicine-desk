@@ -136,6 +136,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
   const [customerVisitCount, setCustomerVisitCount] = useState(0);
+  // Stamp Card Reward auto-application
+  const [stampReward, setStampReward] = useState<{
+    isEnabled: boolean;
+    stampsRequired: number;
+    minOrderValue: number;
+    rewardType: "flat" | "percentage" | "free_item" | null;
+    rewardValue: number;
+    rewardMaxDiscount: number | null;
+    rewardItemId: string | null;
+    rewardLabel: string | null;
+  } | null>(null);
+  const [customerStamps, setCustomerStamps] = useState(0);
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
   const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
   
@@ -171,6 +183,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       membershipLabel: string;
       promoDiscount: number;
       promoCode?: string;
+      stampRewardDiscount: number;
+      stampRewardLabel?: string;
       total: number;
       paymentMethod: string;
       customerName?: string;
@@ -331,12 +345,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     } else {
       setShowSuggestions(false);
     }
-    // Check loyalty discount when full phone entered
+    // Check loyalty discount + auto stamp reward when full phone entered
     if (clean.length === 10) {
       checkLoyaltyDiscount(clean);
+      checkStampReward(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
+      setStampReward(null);
+      setCustomerStamps(0);
     }
   };
 
@@ -366,10 +383,49 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLoyaltyDiscountPercent(applicableDiscount);
   };
 
+  // Auto stamp-reward detection: if this customer's NEXT stamp completes the
+  // card (currentStamps + 1 >= stamps_required), apply the configured reward
+  // (flat / percentage / free item) to the bill automatically.
+  const checkStampReward = async (phone: string) => {
+    try {
+      const { data: settings } = await (supabase as any)
+        .from("stamp_settings")
+        .select("is_enabled, stamps_required, min_order_value, reward_type, reward_value, reward_max_discount, reward_item_id, reward_label")
+        .eq("store_id", storeId)
+        .maybeSingle();
+      if (!settings || !settings.is_enabled) {
+        setStampReward(null);
+        setCustomerStamps(0);
+        return;
+      }
+      const { data: stampRow } = await supabase
+        .from("customer_stamps")
+        .select("stamps")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phone)
+        .maybeSingle();
+      setCustomerStamps(Number(stampRow?.stamps ?? 0));
+      setStampReward({
+        isEnabled: true,
+        stampsRequired: Number(settings.stamps_required) || 10,
+        minOrderValue: Number(settings.min_order_value) || 0,
+        rewardType: (settings.reward_type as any) || null,
+        rewardValue: Number(settings.reward_value) || 0,
+        rewardMaxDiscount: settings.reward_max_discount != null ? Number(settings.reward_max_discount) : null,
+        rewardItemId: settings.reward_item_id || null,
+        rewardLabel: settings.reward_label || null,
+      });
+    } catch (err) {
+      console.error("checkStampReward failed:", err);
+      setStampReward(null);
+    }
+  };
+
   const selectCustomerSuggestion = (c: { name: string; phone: string }) => {
     setCustomerName(c.name);
     setCustomerPhone(c.phone);
     checkLoyaltyDiscount(c.phone);
+    checkStampReward(c.phone);
     setShowSuggestions(false);
   };
 
@@ -520,7 +576,59 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return round2((afterOtherDiscounts * appliedPromo.discount_value) / 100);
   };
 
-  const getTotalDiscount = () => round2(getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount());
+  // Stamp Card Reward — auto-applied when next stamp completes the card
+  const isStampRewardEligible = () => {
+    if (!stampReward || !stampReward.isEnabled) return false;
+    if (!stampReward.rewardType) return false;
+    const nextStamps = customerStamps + 1;
+    if (nextStamps < stampReward.stampsRequired) return false;
+    if (stampReward.minOrderValue > 0 && getSubtotal() < stampReward.minOrderValue) return false;
+    return true;
+  };
+
+  const getStampRewardDiscountAmount = () => {
+    if (!isStampRewardEligible() || !stampReward) return 0;
+    const subtotal = getSubtotal();
+    if (stampReward.rewardType === "flat") {
+      return round2(Math.min(stampReward.rewardValue, subtotal));
+    }
+    if (stampReward.rewardType === "percentage") {
+      let amt = round2((subtotal * stampReward.rewardValue) / 100);
+      if (stampReward.rewardMaxDiscount != null && amt > stampReward.rewardMaxDiscount) {
+        amt = round2(stampReward.rewardMaxDiscount);
+      }
+      return amt;
+    }
+    if (stampReward.rewardType === "free_item") {
+      const targetId = stampReward.rewardItemId;
+      if (!targetId) return 0;
+      // Free one unit of the rewarded item if present in cart; otherwise use menu price
+      const cartLine = cart.find((c) => c.menuItem?.id === targetId);
+      if (cartLine) {
+        const unit = cartLine.variant ? cartLine.variant.price : cartLine.menuItem!.price;
+        return round2(unit);
+      }
+      const menuItem = menuItems.find((m) => m.id === targetId);
+      return menuItem ? round2(menuItem.price) : 0;
+    }
+    return 0;
+  };
+
+  const getStampRewardLabel = () => {
+    if (!stampReward) return "Stamp Reward";
+    const base = stampReward.rewardLabel?.trim() || "Stamp Reward";
+    if (stampReward.rewardType === "flat") return `${base} (Flat ${cs}${stampReward.rewardValue})`;
+    if (stampReward.rewardType === "percentage") return `${base} (${stampReward.rewardValue}% off)`;
+    if (stampReward.rewardType === "free_item") {
+      const item = menuItems.find((m) => m.id === stampReward.rewardItemId);
+      return `${base}${item ? ` (Free ${item.name})` : ""}`;
+    }
+    return base;
+  };
+
+  const getTotalDiscount = () => round2(
+    getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount() + getStampRewardDiscountAmount()
+  );
 
   const getTotal = () => round2(getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount());
 
@@ -534,6 +642,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       membershipLabel: info.isBirthday ? "Birthday Discount" : "Member Discount",
       promoDiscount: getPromoDiscountAmount(),
       promoCode: appliedPromo?.code,
+      stampRewardDiscount: getStampRewardDiscountAmount(),
+      stampRewardLabel: getStampRewardLabel(),
     };
   };
 
@@ -778,11 +888,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const snapLoyalty = getLoyaltyDiscountAmount();
     const snapMembership = getMembershipDiscountAmount();
     const snapPromo = getPromoDiscountAmount();
+    const snapStampReward = getStampRewardDiscountAmount();
+    const snapStampRewardLabel = snapStampReward > 0 ? getStampRewardLabel() : undefined;
     // Authoritative total = recomputed from the already-rounded snapshot parts.
     // This is what we charge, print, and persist — preventing any further drift
     // between POS dialog, receipt PDF, and WhatsApp e-bill.
     const recomputedTotal = round2(
-      snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo
+      snapSubtotal + snapGst + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward
     );
     const liveTotal = getTotal();
     if (!moneyEquals(recomputedTotal, liveTotal)) {
@@ -823,6 +935,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
         promoDiscount: snapPromo,
         promoCode: appliedPromo?.code,
+        stampRewardDiscount: snapStampReward,
+        stampRewardLabel: snapStampRewardLabel,
         total: snapTotal,
         paymentMethod,
         customerName: customerName || undefined,
@@ -855,6 +969,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setPromoCode("");
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
+      setStampReward(null);
+      setCustomerStamps(0);
       setPromoCode("");
       setShowReceipt(false);
       setLastOrderData(null);
@@ -873,6 +989,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setPromoCode("");
     setLoyaltyDiscountPercent(0);
     setCustomerVisitCount(0);
+    setStampReward(null);
+    setCustomerStamps(0);
     setPromoCode("");
     setShowReceipt(false);
     setLastOrderData(null);
@@ -1251,6 +1369,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
 
+            {/* Auto Stamp Card Reward Banner */}
+            {customerPhone.length === 10 && stampReward?.isEnabled && (
+              <div className={`rounded-lg p-3 border ${isStampRewardEligible() ? "bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-800" : "bg-muted/40 border-border"}`}>
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Award className={`w-4 h-4 ${isStampRewardEligible() ? "text-green-600" : "text-muted-foreground"}`} />
+                  {isStampRewardEligible() ? (
+                    <span className="text-green-700 dark:text-green-300">
+                      🎉 Stamp card complete! {getStampRewardLabel()} auto-applied (-{cs}{getStampRewardDiscountAmount().toFixed(2)})
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">
+                      Stamps: {customerStamps}/{stampReward.stampsRequired} — {Math.max(0, stampReward.stampsRequired - customerStamps - 1)} more order(s) for the reward
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Promo Code Input */}
             {promoCodes.length > 0 && !appliedPromo && (
               <div className="flex gap-2">
@@ -1582,6 +1718,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     membershipLabel: lastOrderData.snapshot?.membershipLabel ?? "Member Discount",
                     promoDiscount: lastOrderData.snapshot?.promoDiscount ?? 0,
                     promoCode: lastOrderData.snapshot?.promoCode,
+                    stampRewardDiscount: lastOrderData.snapshot?.stampRewardDiscount ?? 0,
+                    stampRewardLabel: lastOrderData.snapshot?.stampRewardLabel,
                     total: lastOrderData.snapshot?.total ?? 0,
                     paymentMethod: lastOrderData.snapshot?.paymentMethod ?? paymentMethod,
                     customerName: lastOrderData.snapshot?.customerName,
@@ -1625,6 +1763,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         membershipLabel: snap?.membershipLabel,
                         promoDiscount: snap?.promoDiscount ?? getPromoDiscountAmount(),
                         promoCode: snap?.promoCode ?? appliedPromo?.code,
+                        stampRewardDiscount: snap?.stampRewardDiscount ?? getStampRewardDiscountAmount(),
+                        stampRewardLabel: snap?.stampRewardLabel ?? (getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : undefined),
                       });
                     }}
                   >

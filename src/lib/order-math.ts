@@ -46,7 +46,7 @@ export function computeOrderTotals(input: OrderInput): OrderTotals {
   };
 }
 
-export type DiscountBreakdownKind = "milestone" | "membership" | "promo";
+export type DiscountBreakdownKind = "milestone" | "membership" | "promo" | "stamp";
 
 export interface DiscountBreakdownLine {
   kind: DiscountBreakdownKind;
@@ -62,6 +62,8 @@ export interface DiscountBreakdownInput {
   membershipLabel?: string | null;
   promoDiscount?: unknown;
   promoCode?: string | null;
+  stampRewardDiscount?: unknown;
+  stampRewardLabel?: string | null;
   discountAmount?: unknown;
 }
 
@@ -80,15 +82,18 @@ export function getDiscountBreakdownLines(input: DiscountBreakdownInput): Discou
   const milestone = round2(safeNum(input.milestoneDiscount));
   const membership = round2(safeNum(input.membershipDiscount));
   const promo = round2(safeNum(input.promoDiscount));
+  const stamp = round2(safeNum(input.stampRewardDiscount));
   const milestonePercent = formatMeta(input.milestonePercent);
   const membershipPercent = formatMeta(input.membershipPercent);
   const promoCode = (input.promoCode || "").trim();
   const membershipLabel = (input.membershipLabel || "Member Discount").trim();
+  const stampLabel = (input.stampRewardLabel || "Stamp Reward").trim();
 
   return [
     ...(milestone > 0 ? [{ kind: "milestone" as const, label: `Milestone${milestonePercent ? ` (${milestonePercent}%)` : ""}`, amount: milestone }] : []),
     ...(membership > 0 ? [{ kind: "membership" as const, label: `${membershipLabel}${membershipPercent ? ` (${membershipPercent}%)` : ""}`, amount: membership }] : []),
     ...(promo > 0 ? [{ kind: "promo" as const, label: `Promo${promoCode ? ` (${promoCode})` : ""}`, amount: promo }] : []),
+    ...(stamp > 0 ? [{ kind: "stamp" as const, label: stampLabel, amount: stamp }] : []),
   ];
 }
 

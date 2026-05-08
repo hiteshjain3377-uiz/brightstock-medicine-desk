@@ -185,6 +185,32 @@ describe("discount breakdown parity — POS / receipt / WhatsApp e-bill", () => 
     expect(lines).toEqual([{ kind: "promo", label: "Promo", amount: 12.5 }]);
     expect(getDiscountBreakdownTotal({ promoDiscount: 12.5, promoCode: null })).toBe(12.5);
   });
+
+  it("auto-applied stamp reward appears as its own breakdown line and rolls into discount totals", () => {
+    const breakdown = {
+      milestoneDiscount: 0,
+      membershipDiscount: 0,
+      promoDiscount: 0,
+      stampRewardDiscount: 50,
+      stampRewardLabel: "Stamp Reward (Flat ₹50)",
+    };
+    const lines = getDiscountBreakdownLines(breakdown);
+    expect(lines).toEqual([{ kind: "stamp", label: "Stamp Reward (Flat ₹50)", amount: 50 }]);
+    expect(getDiscountBreakdownTotal(breakdown)).toBe(50);
+    expect(getDisplayDiscountAmount(breakdown)).toBe(50);
+  });
+
+  it("stamp reward stacks with milestone/membership/promo in breakdown total", () => {
+    const breakdown = {
+      milestoneDiscount: 30,
+      membershipDiscount: 20,
+      promoDiscount: 10,
+      stampRewardDiscount: 25,
+      stampRewardLabel: "Stamp Reward",
+    };
+    expect(getDiscountBreakdownLines(breakdown).map(l => l.kind)).toEqual(["milestone", "membership", "promo", "stamp"]);
+    expect(getDiscountBreakdownTotal(breakdown)).toBe(85);
+  });
 });
 
 describe("legacy bill safety — null/undefined/NaN values from older orders", () => {

@@ -25,6 +25,8 @@ interface ReceiptData {
   membershipDiscount?: number | null;
   membershipPercent?: number | null;
   membershipLabel?: string | null;
+  stampRewardDiscount?: number | null;
+  stampRewardLabel?: string | null;
   total: number | null;
   paymentMethod: string;
   customerName?: string;

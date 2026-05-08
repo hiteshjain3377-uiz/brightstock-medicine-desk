@@ -193,20 +193,6 @@ const MembershipShowcase = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
-          {features.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div key={f.title} className="rounded-xl border border-border bg-card p-5 hover:border-destructive/40 transition-colors">
-                <div className="w-10 h-10 rounded-lg bg-destructive/10 text-destructive flex items-center justify-center mb-3">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-bold text-foreground mb-1 text-sm">{f.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
-              </div>
-            );
-          })}
-        </div>
       </div>
     </section>
   );

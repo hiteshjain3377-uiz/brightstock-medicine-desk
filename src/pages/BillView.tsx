@@ -274,11 +274,37 @@ const BillView = () => {
                     <span>{fmt(packNum)}</span>
                   </div>
                 )}
-                {discNum > 0 && (
-                  <div className="flex justify-between" style={{ color: GREEN_DARK }}>
-                    <span>Discount</span>
-                    <span>-{fmt(discNum)}</span>
-                  </div>
+                {breakdownTotal > 0 ? (
+                  <>
+                    <div className="pt-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-left" style={{ color: GREEN_DARK }}>
+                      Discounts
+                    </div>
+                    {milestoneNum > 0 && (
+                      <div className="flex justify-between" style={{ color: GREEN_DARK }}>
+                        <span>· Milestone{bill.milestone_percent ? ` (${bill.milestone_percent}%)` : ""}</span>
+                        <span>-{fmt(milestoneNum)}</span>
+                      </div>
+                    )}
+                    {membershipNum > 0 && (
+                      <div className="flex justify-between" style={{ color: GREEN_DARK }}>
+                        <span>· {bill.membership_label || "Member"}{bill.membership_percent ? ` (${bill.membership_percent}%)` : ""}</span>
+                        <span>-{fmt(membershipNum)}</span>
+                      </div>
+                    )}
+                    {promoNum > 0 && (
+                      <div className="flex justify-between" style={{ color: GREEN_DARK }}>
+                        <span>· Promo{bill.promo_code ? ` (${bill.promo_code})` : ""}</span>
+                        <span>-{fmt(promoNum)}</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  discNum > 0 && (
+                    <div className="flex justify-between" style={{ color: GREEN_DARK }}>
+                      <span>Discount</span>
+                      <span>-{fmt(discNum)}</span>
+                    </div>
+                  )
                 )}
               </div>
 

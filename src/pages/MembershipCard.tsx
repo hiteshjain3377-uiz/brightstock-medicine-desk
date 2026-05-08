@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
-import { Crown, Gift, Check, Percent, Cake, Sparkles, Loader2, AlertCircle } from "lucide-react";
+import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
 
 interface Data {
   storeName: string;
@@ -22,7 +22,11 @@ interface Data {
   } | null;
 }
 
-const TIER_RANK: Record<string, number> = { bronze: 3, silver: 6, gold: 10 };
+const TIER_CONFIG: Record<"bronze" | "silver" | "gold", { title: string; base: string; gradient: string; border: string; accent: string; icon: typeof ShieldCheck }> = {
+  bronze: { title: "Bronze Member", base: "bg-[#8b4513]", gradient: "from-[#8b4513] via-[#cd7f32] to-[#8b4513]", border: "border-[#a0522d]/30", accent: "text-[#ffd700]", icon: ShieldCheck },
+  silver: { title: "Silver Member", base: "bg-[#707070]", gradient: "from-[#707070] via-[#c0c0c0] to-[#707070]", border: "border-[#808080]/30", accent: "text-[#e8e8e8]", icon: Sparkles },
+  gold:   { title: "Gold Member",   base: "bg-[#b8860b]", gradient: "from-[#b8860b] via-[#ffd700] to-[#b8860b]", border: "border-[#daa520]/30", accent: "text-[#fff8dc]", icon: Trophy },
+};
 
 interface CardVisualProps {
   storeName: string;
@@ -45,7 +49,8 @@ function MembershipCardVisual({ storeName, storeLogo, name, cardNumber, memberSi
     `radial-gradient(circle at ${sx} ${sy}, rgba(255,255,255,0.25) 0%, transparent 60%)`
   );
 
-  const filled = TIER_RANK[tier] ?? 3;
+  const config = TIER_CONFIG[tier];
+  const Icon = config.icon;
 
   function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
     if (!cardRef.current) return;
@@ -65,87 +70,60 @@ function MembershipCardVisual({ storeName, storeLogo, name, cardNumber, memberSi
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative w-full aspect-[1.6/1] rounded-2xl overflow-hidden shadow-2xl"
+        className={`relative w-full aspect-[1.6/1] rounded-2xl overflow-hidden shadow-2xl border ${config.border} ${config.base}`}
       >
-        {/* Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0f2c] via-[#1a1f4a] to-[#0a0f2c]" />
-        {/* Noise */}
-        <div
-          className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")",
-          }}
-        />
-        {/* Dynamic shine */}
+        <div className={`absolute inset-0 bg-gradient-to-br ${config.gradient}`} />
+        <div className="absolute inset-0 opacity-10 mix-blend-overlay bg-black/30 pointer-events-none" />
         <motion.div className="absolute inset-0 pointer-events-none" style={{ background: shineBg as any }} />
 
-        {/* Content */}
-        <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between text-white">
+        <div className="relative z-10 h-full p-5 sm:p-7 flex flex-col justify-between text-white">
           {/* Header */}
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               {storeLogo ? (
-                <div className="w-10 h-10 rounded-lg bg-white/95 flex items-center justify-center overflow-hidden">
+                <div className="w-11 h-11 rounded-lg bg-white/95 flex items-center justify-center overflow-hidden shrink-0">
                   <img src={storeLogo} alt={storeName} className="max-w-[85%] max-h-[85%] object-contain" />
                 </div>
               ) : (
-                <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
                   <Crown className="w-5 h-5" />
                 </div>
               )}
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] opacity-70">{storeName}</p>
-                <p className="text-sm font-semibold">Membership Card</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] opacity-80 font-semibold">{storeName}</p>
+                <p className="text-base sm:text-lg font-bold tracking-tight">{config.title}</p>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-[0.2em] opacity-70">Validated</p>
-              <p className="text-xs font-mono opacity-90">{cardNumber}</p>
-            </div>
-          </div>
-
-          {/* Tier dots */}
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 my-2">
-            {[...Array(10)].map((_, i) => (
-              <div key={i} className="flex flex-col items-center gap-1 flex-1">
-                <div
-                  className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center border ${
-                    i === 9
-                      ? "bg-amber-400/20 border-amber-300/60"
-                      : i < filled
-                      ? "bg-amber-400 border-amber-300"
-                      : "bg-white/5 border-white/20"
-                  }`}
-                >
-                  {i === 9 ? (
-                    <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
-                  ) : i < filled ? (
-                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0a0f2c]" />
-                  ) : null}
-                </div>
-                <span className="text-[8px] opacity-50">{String(i + 1).padStart(2, "0")}</span>
-              </div>
-            ))}
+            <Icon className={`w-9 h-9 sm:w-11 sm:h-11 ${config.accent} drop-shadow-lg opacity-90`} />
           </div>
 
           {/* Footer */}
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] opacity-70">Card Holder</p>
-              <p className="text-base sm:text-lg font-bold">{name}</p>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 font-bold">Card Holder</p>
+                <p className="text-base sm:text-xl font-bold uppercase tracking-wide">{name}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 font-bold">Valid Since</p>
+                <p className="text-sm sm:text-base font-bold">{memberSince}</p>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-[0.2em] opacity-70 flex items-center gap-1 justify-end">
-                <Sparkles className="w-3 h-3" /> {tier}
-              </p>
-              <p className="text-xs font-semibold opacity-90">EST. {memberSince}</p>
+            <div className="pt-3 border-t border-white/20 flex items-center justify-between">
+              <div>
+                <p className="text-[9px] uppercase tracking-[0.2em] opacity-60 font-bold">Member ID</p>
+                <p className="text-xs sm:text-sm font-mono font-bold tracking-widest">{cardNumber}</p>
+              </div>
+              <div className="flex gap-[2px] items-end bg-white/95 p-1.5 rounded-sm">
+                {[2, 4, 1, 3, 2, 5, 2, 1, 4, 2, 3].map((h, i) => (
+                  <div key={i} className="w-[1.5px] bg-black" style={{ height: `${h * 3 + 8}px` }} />
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Decorative corner */}
-        <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none" />
       </motion.div>
     </div>
   );
@@ -253,7 +231,7 @@ const MembershipCard = () => {
           storeName={data.storeName}
           storeLogo={data.storeLogo}
           name={data.customerName}
-          cardNumber={`#${data.customerPhone.slice(-6)}`}
+          cardNumber={`MEM-${data.customerPhone.slice(-6)}`}
           memberSince={memberSince}
           tier={data.tier}
         />

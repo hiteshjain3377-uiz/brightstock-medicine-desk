@@ -1615,8 +1615,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         gstAmount: snap?.gstAmount ?? getGSTAmount(),
                         packingCharge: snap?.packingCharge ?? getPackingCharge(),
                         discountAmount: snap
-                          ? (snap.milestoneDiscount + snap.membershipDiscount + snap.promoDiscount)
-                          : getTotalDiscount(),
+                          ? getDiscountBreakdownTotal(snap)
+                          : getDiscountBreakdownTotal(getMilestoneMembershipPromoInput()),
                         subtotal: snap?.subtotal ?? getSubtotal(),
                         milestoneDiscount: snap?.milestoneDiscount ?? getMilestoneDiscountAmount(),
                         milestonePercent: snap?.milestonePercent ?? getMilestoneDiscount(),

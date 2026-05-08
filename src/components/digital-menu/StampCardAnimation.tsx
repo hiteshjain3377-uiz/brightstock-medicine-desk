@@ -14,6 +14,7 @@ interface StampCardAnimationProps {
    * remounts (React Strict Mode, navigation, refresh, etc.).
    */
   orderNumber?: string;
+  orderTotal?: number;
   theme?: string;
   swapped?: boolean;
   menuPrimaryColor?: string | null;

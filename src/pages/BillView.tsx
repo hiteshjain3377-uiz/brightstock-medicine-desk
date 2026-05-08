@@ -253,7 +253,7 @@ const BillView = () => {
                           )}
                         </div>
                       </div>
-                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(Number(item.totalPrice))}</div>
+                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(num(item.totalPrice))}</div>
                     </div>
                   ))}
                 </div>

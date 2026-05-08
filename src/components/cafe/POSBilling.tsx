@@ -1452,6 +1452,31 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            {/* Order Type */}
+            <div className="space-y-2">
+              <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>
+                <TabsList className="grid grid-cols-2 w-full">
+                  <TabsTrigger value="dine_in">Dine In</TabsTrigger>
+                  <TabsTrigger value="takeaway">Takeaway</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              {orderType === "dine_in" && (
+                <Select value={selectedTable} onValueChange={setSelectedTable}>
+                  <SelectTrigger className="w-full h-11">
+                    <SelectValue placeholder="Select Table" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tables.map(table => (
+                      <SelectItem key={table.id} value={table.id} className="py-3">
+                        Table {table.table_number} ({table.capacity} seats) - {table.section || "General"}
+                        {table.status !== "available" ? ` [${table.status}]` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">

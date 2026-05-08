@@ -3,8 +3,8 @@ import { forwardRef } from "react";
 interface ReceiptItem {
   name: string;
   quantity: number;
-  unitPrice: number;
-  totalPrice: number;
+  unitPrice: number | null;
+  totalPrice: number | null;
   variant?: string;
 }
 
@@ -13,18 +13,18 @@ interface ReceiptData {
   orderType: string;
   date: Date;
   items: ReceiptItem[];
-  subtotal: number;
-  gstAmount: number;
-  gstPercent: number;
-  packingCharge: number;
-  milestoneDiscount: number;
-  milestonePercent: number;
-  promoDiscount: number;
-  promoCode?: string;
-  membershipDiscount?: number;
-  membershipPercent?: number;
-  membershipLabel?: string;
-  total: number;
+  subtotal: number | null;
+  gstAmount: number | null;
+  gstPercent: number | null;
+  packingCharge: number | null;
+  milestoneDiscount: number | null;
+  milestonePercent: number | null;
+  promoDiscount: number | null;
+  promoCode?: string | null;
+  membershipDiscount?: number | null;
+  membershipPercent?: number | null;
+  membershipLabel?: string | null;
+  total: number | null;
   paymentMethod: string;
   customerName?: string;
   customerPhone?: string;

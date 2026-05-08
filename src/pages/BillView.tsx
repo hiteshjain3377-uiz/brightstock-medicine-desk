@@ -134,12 +134,18 @@ const BillView = () => {
     .toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
     .toLowerCase();
 
-  const subtotalNum = bill.subtotal != null ? Number(bill.subtotal) : null;
-  const gstNum = bill.gst_amount != null ? Number(bill.gst_amount) : 0;
-  const packNum = bill.packing_charge != null ? Number(bill.packing_charge) : 0;
-  const discNum = bill.discount_amount != null ? Number(bill.discount_amount) : 0;
+  const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const num = (v: any) => (v == null ? 0 : Number(v));
+  const subtotalNum = bill.subtotal != null ? round2(num(bill.subtotal)) : null;
+  const gstNum = round2(num(bill.gst_amount));
+  const packNum = round2(num(bill.packing_charge));
+  const milestoneNum = round2(num(bill.milestone_discount));
+  const membershipNum = round2(num(bill.membership_discount));
+  const promoNum = round2(num(bill.promo_discount));
+  const breakdownTotal = round2(milestoneNum + membershipNum + promoNum);
+  const discNum = breakdownTotal > 0 ? breakdownTotal : round2(num(bill.discount_amount));
 
-  const fmt = (n: number) => `${currencySymbol}${n.toFixed(2)}`;
+  const fmt = (n: number) => `${currencySymbol}${round2(n).toFixed(2)}`;
 
   const GREEN = "#16a34a";
   const GREEN_DARK = "#15803d";

@@ -439,6 +439,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       membershipLabel: order.membership_label || undefined,
       promoDiscount: Number(order.promo_discount || 0),
       promoCode: order.promo_code || undefined,
+      stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+      stampRewardLabel: order.stamp_reward_label || undefined,
       currencySymbol: cs,
     });
   };

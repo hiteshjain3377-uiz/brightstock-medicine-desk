@@ -935,6 +935,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
         promoDiscount: snapPromo,
         promoCode: appliedPromo?.code,
+        stampRewardDiscount: snapStampReward,
+        stampRewardLabel: snapStampRewardLabel,
         total: snapTotal,
         paymentMethod,
         customerName: customerName || undefined,

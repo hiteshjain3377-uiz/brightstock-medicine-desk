@@ -31,6 +31,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { encodeCustomerId } from "@/lib/customer-id";
+import { Gift, Crown } from "lucide-react";
 
 interface Order {
   id: string;

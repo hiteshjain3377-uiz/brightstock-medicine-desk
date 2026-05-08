@@ -193,7 +193,6 @@ Deno.serve(async (req) => {
               is_vegetarian: isVeg,
               is_available: true,
               category_id: categoryId,
-              expense_id,
             })
             .eq("id", row.id);
           if (updErr) return json({ error: `update failed for "${name}": ${updErr.message}` }, 500);

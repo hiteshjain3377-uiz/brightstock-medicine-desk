@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Save, IndianRupee, Clock, Sparkles, Loader2, Zap, Crown, Settings2, Puzzle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import AddonPlanSettings from "@/components/superadmin/AddonPlanSettings";
@@ -23,41 +23,14 @@ interface Plan {
   plan_tier: string;
 }
 
-const TIER_CONFIG = {
-  starter: {
-    label: "Starter",
-    icon: Zap,
-    emoji: "🟢",
-    color: "emerald",
-    borderClass: "border-emerald-500/40",
-    bgClass: "bg-emerald-500/5",
-    badgeBg: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
-    accentClass: "from-emerald-500/20 to-emerald-400/5",
-    iconColor: "text-emerald-500",
-  },
-  pro: {
-    label: "Pro",
-    icon: Crown,
-    emoji: "🟣",
-    color: "purple",
-    borderClass: "border-primary/40",
-    bgClass: "bg-primary/5",
-    badgeBg: "bg-primary/10 text-primary border-primary/20",
-    accentClass: "from-primary/20 to-primary/5",
-    iconColor: "text-primary",
-  },
-} as const;
-
 const PlanCard = ({
   plan,
-  tierConfig,
   editedPlans,
   saving,
   onSave,
   onChange,
 }: {
   plan: Plan;
-  tierConfig: (typeof TIER_CONFIG)[keyof typeof TIER_CONFIG];
   editedPlans: Record<string, Partial<Plan>>;
   saving: string | null;
   onSave: (plan: Plan) => void;
@@ -68,62 +41,46 @@ const PlanCard = ({
   const perMonth = Math.round((getVal("price") as number) / plan.duration_months);
 
   return (
-    <Card className={`relative overflow-hidden border ${tierConfig.borderClass} transition-all hover:shadow-lg group`}>
-      <div className={`absolute inset-0 bg-gradient-to-br ${tierConfig.accentClass} pointer-events-none`} />
-      <CardHeader className="relative pb-3">
+    <Card className="border border-border bg-background transition-colors hover:border-foreground/20">
+      <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className={`p-1.5 rounded-lg ${tierConfig.bgClass}`}>
-              <Clock className={`w-4 h-4 ${tierConfig.iconColor}`} />
-            </div>
-            <div>
-              <CardTitle className="text-base font-semibold">
-                {plan.duration_months} Month{plan.duration_months > 1 ? "s" : ""}
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                ₹{perMonth}/mo
-              </p>
-            </div>
+          <div>
+            <CardTitle className="text-sm font-medium text-foreground">
+              {plan.duration_months} Month{plan.duration_months > 1 ? "s" : ""}
+            </CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">₹{perMonth}/mo</p>
           </div>
-          <div className="flex items-center gap-2">
-            {plan.plan_key === "pro_12" && (
-              <Badge className="bg-primary text-primary-foreground text-[10px] px-1.5 py-0">Popular</Badge>
-            )}
-            <Switch
-              checked={getVal("is_active") as boolean}
-              onCheckedChange={(v) => onChange(plan.id, "is_active", v)}
-            />
-          </div>
+          <Switch
+            checked={getVal("is_active") as boolean}
+            onCheckedChange={(v) => onChange(plan.id, "is_active", v)}
+          />
         </div>
       </CardHeader>
-      <CardContent className="relative space-y-3 pt-0">
+      <CardContent className="space-y-3 pt-0">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Plan Name</Label>
             <Input
               value={getVal("name") as string}
               readOnly
-              className="h-8 text-sm bg-muted/50 cursor-default"
+              className="h-8 text-sm bg-muted/40 cursor-default"
             />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Price (₹)</Label>
-            <div className="relative">
-              <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <Input
-                type="number"
-                className="pl-7 h-8 text-sm font-medium"
-                value={getVal("price") as number}
-                onChange={(e) => onChange(plan.id, "price", parseFloat(e.target.value) || 0)}
-              />
-            </div>
+            <Input
+              type="number"
+              className="h-8 text-sm font-medium"
+              value={getVal("price") as number}
+              onChange={(e) => onChange(plan.id, "price", parseFloat(e.target.value) || 0)}
+            />
           </div>
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">Description</Label>
           <Textarea
             rows={2}
-            className="text-sm resize-none bg-muted/50 cursor-default"
+            className="text-sm resize-none bg-muted/40 cursor-default"
             value={(getVal("description") as string) || ""}
             readOnly
             placeholder="Brief description..."
@@ -135,13 +92,10 @@ const PlanCard = ({
               onClick={() => onSave(plan)}
               disabled={saving === plan.id}
               size="sm"
+              variant="outline"
               className="h-7 text-xs px-3"
             >
-              {saving === plan.id ? (
-                <Loader2 className="w-3 h-3 animate-spin mr-1" />
-              ) : (
-                <Save className="w-3 h-3 mr-1" />
-              )}
+              {saving === plan.id && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
               Save Changes
             </Button>
           </div>
@@ -152,45 +106,37 @@ const PlanCard = ({
 };
 
 const TierSection = ({
-  tier,
+  label,
   plans,
   editedPlans,
   saving,
   onSave,
   onChange,
 }: {
-  tier: keyof typeof TIER_CONFIG;
+  label: string;
   plans: Plan[];
   editedPlans: Record<string, Partial<Plan>>;
   saving: string | null;
   onSave: (plan: Plan) => void;
   onChange: (planId: string, field: keyof Plan, value: string | number | boolean) => void;
 }) => {
-  const config = TIER_CONFIG[tier];
-  const TierIcon = config.icon;
   const sorted = [...plans].sort((a, b) => a.duration_months - b.duration_months);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className={`p-2 rounded-xl ${config.bgClass} border ${config.borderClass}`}>
-          <TierIcon className={`w-5 h-5 ${config.iconColor}`} />
-        </div>
-        <div>
-          <h3 className="text-lg font-semibold flex items-center gap-2">
-            {config.emoji} {config.label} Plans
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            {sorted.length} plan{sorted.length !== 1 ? "s" : ""} configured
-          </p>
-        </div>
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between border-b border-border pb-2">
+        <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+          {label} Plans
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          {sorted.length} plan{sorted.length !== 1 ? "s" : ""}
+        </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {sorted.map((plan) => (
           <PlanCard
             key={plan.id}
             plan={plan}
-            tierConfig={config}
             editedPlans={editedPlans}
             saving={saving}
             onSave={onSave}
@@ -323,123 +269,107 @@ const PlanSettings = () => {
 
   return (
     <div className="space-y-6">
-      {/* Plans Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Subscription Plans</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold text-foreground">Subscription Plans</h1>
           <p className="text-muted-foreground text-sm mt-1">
             Manage pricing, names, and availability across all tiers.
           </p>
         </div>
-        <Badge variant="outline" className="text-xs gap-1">
-          <Sparkles className="w-3 h-3" />
+        <Badge variant="outline" className="text-xs">
           {plans.length} Plans
         </Badge>
       </div>
 
-      {/* Registration Fee */}
-      <Card className="border border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <Settings2 className="w-5 h-5 text-amber-500" />
-            </div>
-            <div>
-              <CardTitle className="text-base">Store Registration Fee</CardTitle>
-              <CardDescription className="text-xs">One-time fee charged when a new store is created</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-end gap-3">
-            <div className="space-y-1.5 flex-1 max-w-xs">
-              <Label className="text-xs text-muted-foreground">Amount (₹)</Label>
-              <div className="relative">
-                <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      {/* Settings row: Registration fee + GST */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="border border-border">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold">Store Registration Fee</CardTitle>
+            <CardDescription className="text-xs">
+              One-time fee charged when a new store is created
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end gap-3">
+              <div className="space-y-1.5 flex-1">
+                <Label className="text-xs text-muted-foreground">Amount (₹)</Label>
                 <Input
                   type="number"
-                  className="pl-9"
                   value={editedFee !== null ? editedFee : registrationFee}
                   onChange={(e) => setEditedFee(parseFloat(e.target.value) || 0)}
                 />
               </div>
+              {editedFee !== null && editedFee !== registrationFee && (
+                <Button onClick={handleSaveFee} disabled={savingFee} size="sm" variant="outline">
+                  {savingFee && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
+                  Save
+                </Button>
+              )}
             </div>
-            {editedFee !== null && editedFee !== registrationFee && (
-              <Button onClick={handleSaveFee} disabled={savingFee} size="sm">
-                {savingFee ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
-                Save
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* GST Percentage */}
-      <Card className="border border-rose-500/30 bg-gradient-to-r from-rose-500/5 to-transparent">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
-              <Settings2 className="w-5 h-5 text-rose-500" />
-            </div>
-            <div>
-              <CardTitle className="text-base">Subscription GST</CardTitle>
-              <CardDescription className="text-xs">Tax percentage applied at subscription checkout (plan + add-ons)</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-end gap-3">
-            <div className="space-y-1.5 flex-1 max-w-xs">
-              <Label className="text-xs text-muted-foreground">GST (%)</Label>
-              <div className="relative">
-                <Input
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  max={100}
-                  className="pr-8"
-                  value={editedGst !== null ? editedGst : gstPercent}
-                  onChange={(e) => setEditedGst(parseFloat(e.target.value) || 0)}
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
+        <Card className="border border-border">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold">Subscription GST</CardTitle>
+            <CardDescription className="text-xs">
+              Tax percentage applied at subscription checkout (plan + add-ons)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end gap-3">
+              <div className="space-y-1.5 flex-1">
+                <Label className="text-xs text-muted-foreground">GST (%)</Label>
+                <div className="relative">
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    max={100}
+                    className="pr-8"
+                    value={editedGst !== null ? editedGst : gstPercent}
+                    onChange={(e) => setEditedGst(parseFloat(e.target.value) || 0)}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
+                </div>
               </div>
+              {editedGst !== null && editedGst !== gstPercent && (
+                <Button onClick={handleSaveGst} disabled={savingGst} size="sm" variant="outline">
+                  {savingGst && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
+                  Save
+                </Button>
+              )}
             </div>
-            {editedGst !== null && editedGst !== gstPercent && (
-              <Button onClick={handleSaveGst} disabled={savingGst} size="sm">
-                {savingGst ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
-                Save
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Tier Tabs */}
       <Tabs defaultValue="all" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-4">
           <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
-          <TabsTrigger value="starter" className="text-xs gap-1">🟢 Starter</TabsTrigger>
-          <TabsTrigger value="pro" className="text-xs gap-1">🟣 Pro</TabsTrigger>
-          <TabsTrigger value="addons" className="text-xs gap-1">
-            <Puzzle className="w-3 h-3" /> Add-ons
-          </TabsTrigger>
+          <TabsTrigger value="starter" className="text-xs">Starter</TabsTrigger>
+          <TabsTrigger value="pro" className="text-xs">Pro</TabsTrigger>
+          <TabsTrigger value="addons" className="text-xs">Add-ons</TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-8">
           {starterPlans.length > 0 && (
-            <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+            <TierSection label="Starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
           {proPlans.length > 0 && (
-            <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+            <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
           <AddonPlanSettings />
         </TabsContent>
 
         <TabsContent value="starter">
-          <TierSection tier="starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <TierSection label="Starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
         </TabsContent>
         <TabsContent value="pro">
-          <TierSection tier="pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
         </TabsContent>
         <TabsContent value="addons">
           <AddonPlanSettings />
@@ -447,14 +377,11 @@ const PlanSettings = () => {
       </Tabs>
 
       {/* Free Trial Note */}
-      <Card className="border-dashed bg-muted/30">
-        <CardContent className="flex items-center gap-3 py-3">
-          <Sparkles className="w-4 h-4 text-muted-foreground shrink-0" />
-          <p className="text-sm text-muted-foreground">
-            All stores start with a <strong>3-month free trial</strong>. These plans apply after the trial ends.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="border border-dashed border-border rounded-md px-4 py-3">
+        <p className="text-sm text-muted-foreground">
+          All stores start with a <strong className="text-foreground">3-month free trial</strong>. These plans apply after the trial ends.
+        </p>
+      </div>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 
 interface BillRecord {
   id: string;
@@ -135,20 +136,22 @@ const BillView = () => {
     .toLowerCase();
 
   const round2 = (n: number) => (Number.isFinite(n) ? Math.round((n + Number.EPSILON) * 100) / 100 : 0);
-  // Safely coerce DB values that may be null/undefined/strings/NaN to a finite number.
-  const num = (v: any) => {
-    if (v == null) return 0;
-    const x = Number(v);
-    return Number.isFinite(x) ? x : 0;
+  const subtotalNum = bill.subtotal != null ? round2(safeNum(bill.subtotal)) : null;
+  const gstNum = round2(safeNum(bill.gst_amount));
+  const packNum = round2(safeNum(bill.packing_charge));
+  const discountInput = {
+    milestoneDiscount: bill.milestone_discount,
+    milestonePercent: bill.milestone_percent,
+    membershipDiscount: bill.membership_discount,
+    membershipPercent: bill.membership_percent,
+    membershipLabel: bill.membership_label,
+    promoDiscount: bill.promo_discount,
+    promoCode: bill.promo_code,
+    discountAmount: bill.discount_amount,
   };
-  const subtotalNum = bill.subtotal != null ? round2(num(bill.subtotal)) : null;
-  const gstNum = round2(num(bill.gst_amount));
-  const packNum = round2(num(bill.packing_charge));
-  const milestoneNum = round2(num(bill.milestone_discount));
-  const membershipNum = round2(num(bill.membership_discount));
-  const promoNum = round2(num(bill.promo_discount));
-  const breakdownTotal = round2(milestoneNum + membershipNum + promoNum);
-  const discNum = breakdownTotal > 0 ? breakdownTotal : round2(num(bill.discount_amount));
+  const discountLines = getDiscountBreakdownLines(discountInput);
+  const breakdownTotal = getDiscountBreakdownTotal(discountInput);
+  const discNum = getDisplayDiscountAmount(discountInput);
 
   const fmt = (n: number) => `${currencySymbol}${round2(n).toFixed(2)}`;
 
@@ -253,7 +256,7 @@ const BillView = () => {
                           )}
                         </div>
                       </div>
-                      <div className="font-semibold text-neutral-800 shrink-0">{fmt(num(item.totalPrice))}</div>
+                          <div className="font-semibold text-neutral-800 shrink-0">{fmt(safeNum(item.totalPrice))}</div>
                     </div>
                   ))}
                 </div>
@@ -284,24 +287,12 @@ const BillView = () => {
                     <div className="pt-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-left" style={{ color: GREEN_DARK }}>
                       Discounts
                     </div>
-                    {milestoneNum > 0 && (
-                      <div className="flex justify-between" style={{ color: GREEN_DARK }}>
-                        <span>· Milestone{bill.milestone_percent ? ` (${bill.milestone_percent}%)` : ""}</span>
-                        <span>-{fmt(milestoneNum)}</span>
+                    {discountLines.map((line) => (
+                      <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-left" style={{ color: GREEN_DARK }}>
+                        <span className="min-w-0 break-words leading-snug">· {line.label}</span>
+                        <span className="shrink-0 whitespace-nowrap">-{fmt(line.amount)}</span>
                       </div>
-                    )}
-                    {membershipNum > 0 && (
-                      <div className="flex justify-between" style={{ color: GREEN_DARK }}>
-                        <span>· {bill.membership_label || "Member"}{bill.membership_percent ? ` (${bill.membership_percent}%)` : ""}</span>
-                        <span>-{fmt(membershipNum)}</span>
-                      </div>
-                    )}
-                    {promoNum > 0 && (
-                      <div className="flex justify-between" style={{ color: GREEN_DARK }}>
-                        <span>· Promo{bill.promo_code ? ` (${bill.promo_code})` : ""}</span>
-                        <span>-{fmt(promoNum)}</span>
-                      </div>
-                    )}
+                    ))}
                   </>
                 ) : (
                   discNum > 0 && (
@@ -319,7 +310,7 @@ const BillView = () => {
                 style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
               >
                 <span className="text-[12px] font-medium uppercase tracking-wider">Total Paid</span>
-                <span className="text-[18px] font-bold">{fmt(num(bill.order_total))}</span>
+                <span className="text-[18px] font-bold">{fmt(safeNum(bill.order_total))}</span>
               </div>
 
               {/* Payment method */}

@@ -45,3 +45,58 @@ export function computeOrderTotals(input: OrderInput): OrderTotals {
     totalDiscount, total,
   };
 }
+
+export type DiscountBreakdownKind = "milestone" | "membership" | "promo";
+
+export interface DiscountBreakdownLine {
+  kind: DiscountBreakdownKind;
+  label: string;
+  amount: number;
+}
+
+export interface DiscountBreakdownInput {
+  milestoneDiscount?: unknown;
+  milestonePercent?: unknown;
+  membershipDiscount?: unknown;
+  membershipPercent?: unknown;
+  membershipLabel?: string | null;
+  promoDiscount?: unknown;
+  promoCode?: string | null;
+  discountAmount?: unknown;
+}
+
+export const safeNum = (v: unknown): number => {
+  if (v == null) return 0;
+  const x = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
+
+const formatMeta = (v: unknown) => {
+  const n = safeNum(v);
+  return n > 0 ? n.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1") : "";
+};
+
+export function getDiscountBreakdownLines(input: DiscountBreakdownInput): DiscountBreakdownLine[] {
+  const milestone = round2(safeNum(input.milestoneDiscount));
+  const membership = round2(safeNum(input.membershipDiscount));
+  const promo = round2(safeNum(input.promoDiscount));
+  const milestonePercent = formatMeta(input.milestonePercent);
+  const membershipPercent = formatMeta(input.membershipPercent);
+  const promoCode = (input.promoCode || "").trim();
+  const membershipLabel = (input.membershipLabel || "Member Discount").trim();
+
+  return [
+    ...(milestone > 0 ? [{ kind: "milestone" as const, label: `Milestone${milestonePercent ? ` (${milestonePercent}%)` : ""}`, amount: milestone }] : []),
+    ...(membership > 0 ? [{ kind: "membership" as const, label: `${membershipLabel}${membershipPercent ? ` (${membershipPercent}%)` : ""}`, amount: membership }] : []),
+    ...(promo > 0 ? [{ kind: "promo" as const, label: `Promo${promoCode ? ` (${promoCode})` : ""}`, amount: promo }] : []),
+  ];
+}
+
+export function getDiscountBreakdownTotal(input: DiscountBreakdownInput): number {
+  return round2(getDiscountBreakdownLines(input).reduce((sum, line) => sum + line.amount, 0));
+}
+
+export function getDisplayDiscountAmount(input: DiscountBreakdownInput): number {
+  const breakdownTotal = getDiscountBreakdownTotal(input);
+  return breakdownTotal > 0 ? breakdownTotal : round2(safeNum(input.discountAmount));
+}

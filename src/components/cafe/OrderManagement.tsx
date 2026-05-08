@@ -33,6 +33,7 @@ import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { Gift, Crown } from "lucide-react";
+import { getDiscountBreakdownLines, getDisplayDiscountAmount } from "@/lib/order-math";
 
 interface Order {
   id: string;
@@ -427,7 +428,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       storePhone: storeSettings.contact_number || null,
       gstAmount: order.tax_amount ?? null,
       packingCharge: Number(order.packing_charge || 0) || null,
-      discountAmount: order.discount_amount ?? null,
+      discountAmount: getDisplayDiscountAmount(getOrderDiscountInput(order)),
       subtotal: order.subtotal ?? null,
       milestoneDiscount: Number(order.milestone_discount || 0),
       milestonePercent: Number(order.milestone_percent || 0),
@@ -497,6 +498,17 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                           order.customer_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           order.customer_phone?.includes(searchQuery);
     return matchesStatus && matchesType && matchesPlatform && matchesSearch;
+  });
+
+  const getOrderDiscountInput = (order: Order) => ({
+    milestoneDiscount: order.milestone_discount,
+    milestonePercent: order.milestone_percent,
+    membershipDiscount: order.membership_discount,
+    membershipPercent: order.membership_percent,
+    membershipLabel: order.membership_label,
+    promoDiscount: order.promo_discount,
+    promoCode: order.promo_code,
+    discountAmount: order.discount_amount,
   });
 
   const getStatusColor = (status: string) => {
@@ -992,31 +1004,19 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <span className="tabular-nums">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
                   </div>
                 )}
-                {selectedOrder.discount_amount > 0 && (
-                  <>
-                    <div className="flex justify-between text-green-500 font-medium pt-1">
-                      <span>Discount</span>
-                      <span className="tabular-nums">-{cs}{Number(selectedOrder.discount_amount || 0).toFixed(2)}</span>
+                {getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)) > 0 && (
+                  <div className="space-y-1 pt-1">
+                    <div className="flex items-start justify-between gap-3 text-green-500 font-medium">
+                      <span className="min-w-0 flex-1 break-words leading-snug">Discount</span>
+                      <span className="shrink-0 tabular-nums text-right">-{cs}{getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)).toFixed(2)}</span>
                     </div>
-                    {Number(selectedOrder.milestone_discount || 0) > 0 && (
-                      <div className="flex justify-between text-green-500/80 text-xs pl-3">
-                        <span>· Milestone{selectedOrder.milestone_percent ? ` (${selectedOrder.milestone_percent}%)` : ""}</span>
-                        <span className="tabular-nums">-{cs}{Number(selectedOrder.milestone_discount).toFixed(2)}</span>
+                    {getDiscountBreakdownLines(getOrderDiscountInput(selectedOrder)).map((line) => (
+                      <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-500/80 text-xs pl-3 leading-snug">
+                        <span className="min-w-0 break-words">· {line.label}</span>
+                        <span className="shrink-0 tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                       </div>
-                    )}
-                    {Number(selectedOrder.membership_discount || 0) > 0 && (
-                      <div className="flex justify-between text-green-500/80 text-xs pl-3">
-                        <span>· {selectedOrder.membership_label || "Member"}{selectedOrder.membership_percent ? ` (${selectedOrder.membership_percent}%)` : ""}</span>
-                        <span className="tabular-nums">-{cs}{Number(selectedOrder.membership_discount).toFixed(2)}</span>
-                      </div>
-                    )}
-                    {Number(selectedOrder.promo_discount || 0) > 0 && (
-                      <div className="flex justify-between text-green-500/80 text-xs pl-3">
-                        <span>· Promo{selectedOrder.promo_code ? ` (${selectedOrder.promo_code})` : ""}</span>
-                        <span className="tabular-nums">-{cs}{Number(selectedOrder.promo_discount).toFixed(2)}</span>
-                      </div>
-                    )}
-                  </>
+                    ))}
+                  </div>
                 )}
                 <div className="flex justify-between font-bold text-lg pt-2 border-t">
                   <span>Total</span>

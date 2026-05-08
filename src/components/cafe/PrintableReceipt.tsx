@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import { getDiscountBreakdownLines, safeNum } from "@/lib/order-math";
 
 interface ReceiptItem {
   name: string;
@@ -51,20 +52,13 @@ interface PrintableReceiptProps {
 export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps>(
   ({ receipt, store, currencySymbol = "₹" }, ref) => {
     // Safely coerce any incoming numeric value (null/undefined/NaN/strings from old DB rows) to a finite number.
-    const n = (v: unknown): number => {
-      const x = typeof v === "number" ? v : Number(v);
-      return Number.isFinite(x) ? x : 0;
-    };
+    const n = safeNum;
     const subtotal = n(receipt.subtotal);
     const gstAmount = n(receipt.gstAmount);
     const gstPercent = n(receipt.gstPercent);
     const packingCharge = n(receipt.packingCharge);
-    const milestoneDiscount = n(receipt.milestoneDiscount);
-    const milestonePercent = n(receipt.milestonePercent);
-    const membershipDiscount = n(receipt.membershipDiscount);
-    const membershipPercent = n(receipt.membershipPercent);
-    const promoDiscount = n(receipt.promoDiscount);
     const total = n(receipt.total);
+    const discountLines = getDiscountBreakdownLines(receipt);
     const formatDate = (date: Date) => {
       return date.toLocaleDateString("en-IN", {
         day: "2-digit",
@@ -200,29 +194,17 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
             </div>
           )}
 
-          {(milestoneDiscount > 0 || membershipDiscount > 0 || promoDiscount > 0) && (
+          {discountLines.length > 0 && (
             <>
               <div style={{ marginTop: "2px", fontWeight: "bold", fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                 Discounts
               </div>
-              {milestoneDiscount > 0 && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>· Milestone{milestonePercent > 0 ? ` (${milestonePercent}%)` : ""}:</span>
-                  <span>-{currencySymbol}{milestoneDiscount.toFixed(2)}</span>
+              {discountLines.map((line) => (
+                <div key={line.kind} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "6px" }}>
+                  <span style={{ overflowWrap: "anywhere" }}>· {line.label}:</span>
+                  <span style={{ whiteSpace: "nowrap" }}>-{currencySymbol}{line.amount.toFixed(2)}</span>
                 </div>
-              )}
-              {membershipDiscount > 0 && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>· {receipt.membershipLabel || "Member"}{membershipPercent > 0 ? ` (${membershipPercent}%)` : ""}:</span>
-                  <span>-{currencySymbol}{membershipDiscount.toFixed(2)}</span>
-                </div>
-              )}
-              {promoDiscount > 0 && receipt.promoCode && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>· Promo ({receipt.promoCode}):</span>
-                  <span>-{currencySymbol}{promoDiscount.toFixed(2)}</span>
-                </div>
-              )}
+              ))}
             </>
           )}
           

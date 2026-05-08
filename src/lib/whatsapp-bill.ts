@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 
 interface BillData {
   storeName: string;
@@ -40,6 +41,17 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     promoDiscount, promoCode,
   } = data;
 
+  const displayDiscountAmount = getDisplayDiscountAmount({
+    milestoneDiscount,
+    milestonePercent,
+    membershipDiscount,
+    membershipPercent,
+    membershipLabel,
+    promoDiscount,
+    promoCode,
+    discountAmount,
+  });
+
   const round2 = (n: number | null | undefined) =>
     n == null || !Number.isFinite(Number(n)) ? null : Math.round(Number(n) * 100) / 100;
 
@@ -56,11 +68,11 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       logo_url: logoUrl || null,
       customer_name: customerName,
       customer_phone: customerPhone,
-      order_total: round2(orderTotal),
+      order_total: round2(safeNum(orderTotal)),
       subtotal: round2(subtotal),
       gst_amount: round2(gstAmount),
       packing_charge: round2(packingCharge),
-      discount_amount: round2(discountAmount),
+      discount_amount: round2(displayDiscountAmount),
       milestone_discount: round2(milestoneDiscount),
       milestone_percent: milestonePercent ?? null,
       membership_discount: round2(membershipDiscount),

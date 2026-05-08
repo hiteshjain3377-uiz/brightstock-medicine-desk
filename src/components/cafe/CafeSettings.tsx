@@ -2123,18 +2123,32 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Enable Membership Plans</Label>
+                <Label className="font-medium flex items-center gap-2">
+                  Enable Membership Plans
+                  {!hasMembershipAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
                 <p className="text-sm text-muted-foreground">
                   When enabled, the Membership Plans configuration becomes active. Manage tiers, pricing and discounts from the Promotions page.
+                  {!hasMembershipAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the Membership add-on.
+                    </span>
+                  )}
                 </p>
               </div>
               <Switch
                 checked={membershipModuleEnabled}
                 disabled={membershipModuleSaving}
-                onCheckedChange={handleMembershipModuleToggle}
+                onCheckedChange={(checked) => {
+                  if (!hasMembershipAddon && checked) {
+                    setAddonDialogKey("membership");
+                    return;
+                  }
+                  handleMembershipModuleToggle(checked);
+                }}
               />
             </div>
-            {membershipModuleEnabled && (
+            {membershipModuleEnabled && hasMembershipAddon && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Membership Plans is active. Configure tiers and pricing in the Promotions page.</span>

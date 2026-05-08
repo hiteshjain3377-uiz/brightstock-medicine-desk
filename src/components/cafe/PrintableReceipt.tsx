@@ -50,6 +50,21 @@ interface PrintableReceiptProps {
 
 export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps>(
   ({ receipt, store, currencySymbol = "₹" }, ref) => {
+    // Safely coerce any incoming numeric value (null/undefined/NaN/strings from old DB rows) to a finite number.
+    const n = (v: unknown): number => {
+      const x = typeof v === "number" ? v : Number(v);
+      return Number.isFinite(x) ? x : 0;
+    };
+    const subtotal = n(receipt.subtotal);
+    const gstAmount = n(receipt.gstAmount);
+    const gstPercent = n(receipt.gstPercent);
+    const packingCharge = n(receipt.packingCharge);
+    const milestoneDiscount = n(receipt.milestoneDiscount);
+    const milestonePercent = n(receipt.milestonePercent);
+    const membershipDiscount = n(receipt.membershipDiscount);
+    const membershipPercent = n(receipt.membershipPercent);
+    const promoDiscount = n(receipt.promoDiscount);
+    const total = n(receipt.total);
     const formatDate = (date: Date) => {
       return date.toLocaleDateString("en-IN", {
         day: "2-digit",
@@ -68,7 +83,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
     // Generate UPI QR URL with exact amount
     const getUpiQrUrl = () => {
       if (!store.upiId) return null;
-      const upiPaymentString = `upi://pay?pa=${encodeURIComponent(store.upiId)}&pn=${encodeURIComponent(store.upiName || store.name)}&am=${receipt.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${receipt.orderNumber}`)}`;
+      const upiPaymentString = `upi://pay?pa=${encodeURIComponent(store.upiId)}&pn=${encodeURIComponent(store.upiName || store.name)}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${receipt.orderNumber}`)}`;
       return `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(upiPaymentString)}`;
     };
 

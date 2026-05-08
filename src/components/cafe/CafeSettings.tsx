@@ -38,6 +38,8 @@ import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
 import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
+import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
+import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { IdCard } from "lucide-react";
 
 interface CafeSettingsProps {

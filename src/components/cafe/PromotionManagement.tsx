@@ -795,11 +795,12 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
             <div>
               <Label className="text-sm font-medium mb-1 block">Stamps required</Label>
               <Input
-                type="number"
-                min={1}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 placeholder="e.g., 10"
                 value={stampsRequired}
-                onChange={(e) => setStampsRequired(e.target.value)}
+                onChange={(e) => setStampsRequired(e.target.value.replace(/[^0-9]/g, ""))}
               />
             </div>
             <div>

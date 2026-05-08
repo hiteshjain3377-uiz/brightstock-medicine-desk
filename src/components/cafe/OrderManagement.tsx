@@ -829,8 +829,31 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       variant="outline"
                       className="text-green-600 border-green-500/40 hover:bg-green-500/10"
                       onClick={() => handleSendWhatsApp(order)}
+                      title="Share bill on WhatsApp"
                     >
                       <MessageCircle className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {stampModuleEnabled && order.customer_phone && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10"
+                      onClick={() => handleShareLoyaltyCard(order)}
+                      title="Share loyalty card on WhatsApp"
+                    >
+                      <Gift className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {membershipModuleEnabled && order.customer_phone && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10"
+                      onClick={() => handleShareMembershipCard(order)}
+                      title="Share membership card on WhatsApp"
+                    >
+                      <Crown className="w-4 h-4" />
                     </Button>
                   )}
                 </div>

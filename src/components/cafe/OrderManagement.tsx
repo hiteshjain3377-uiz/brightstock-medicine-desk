@@ -420,6 +420,43 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     });
   };
 
+  const openWhatsAppWithLink = (
+    phone: string,
+    customerName: string | null,
+    title: string,
+    url: string,
+  ) => {
+    const cleaned = phone.replace(/[^0-9]/g, "");
+    const fullPhone = cleaned.startsWith("91") ? cleaned : `91${cleaned}`;
+    const name = customerName || "there";
+    const storeName = storeSettings?.name || "us";
+    const message =
+      `Hi ${name} 💛,\n\n` +
+      `Here's your *${title}* from ${storeName}:\n${url}\n\n` +
+      `Tap the link to view it anytime. ✨`;
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+  };
+
+  const handleShareLoyaltyCard = (order: Order) => {
+    if (!order.customer_phone) {
+      toast({ title: "Customer phone is missing", variant: "destructive" });
+      return;
+    }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/loyalty-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Loyalty Card", url);
+  };
+
+  const handleShareMembershipCard = (order: Order) => {
+    if (!order.customer_phone) {
+      toast({ title: "Customer phone is missing", variant: "destructive" });
+      return;
+    }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Membership Card", url);
+  };
+
   // Accepted statuses include all processing states
   const acceptedStatuses = ["accepted", "preparing", "ready", "served"];
   

@@ -22,7 +22,11 @@ interface Data {
   } | null;
 }
 
-const TIER_RANK: Record<string, number> = { bronze: 3, silver: 6, gold: 10 };
+const TIER_CONFIG: Record<"bronze" | "silver" | "gold", { title: string; base: string; gradient: string; border: string; accent: string; icon: typeof ShieldCheck }> = {
+  bronze: { title: "Bronze Member", base: "bg-[#8b4513]", gradient: "from-[#8b4513] via-[#cd7f32] to-[#8b4513]", border: "border-[#a0522d]/30", accent: "text-[#ffd700]", icon: ShieldCheck },
+  silver: { title: "Silver Member", base: "bg-[#707070]", gradient: "from-[#707070] via-[#c0c0c0] to-[#707070]", border: "border-[#808080]/30", accent: "text-[#e8e8e8]", icon: Sparkles },
+  gold:   { title: "Gold Member",   base: "bg-[#b8860b]", gradient: "from-[#b8860b] via-[#ffd700] to-[#b8860b]", border: "border-[#daa520]/30", accent: "text-[#fff8dc]", icon: Trophy },
+};
 
 interface CardVisualProps {
   storeName: string;

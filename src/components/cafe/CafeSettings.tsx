@@ -2077,18 +2077,32 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Enable Stamp Card Reward</Label>
+                <Label className="font-medium flex items-center gap-2">
+                  Enable Stamp Card Reward
+                  {!hasLoyaltyAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
                 <p className="text-sm text-muted-foreground">
                   When enabled, the Stamp Card Reward configuration becomes active. Manage stamps required and reward type from the Promotions page.
+                  {!hasLoyaltyAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the Loyalty Card add-on.
+                    </span>
+                  )}
                 </p>
               </div>
               <Switch
                 checked={stampModuleEnabled}
                 disabled={stampModuleSaving}
-                onCheckedChange={handleStampModuleToggle}
+                onCheckedChange={(checked) => {
+                  if (!hasLoyaltyAddon && checked) {
+                    setAddonDialogKey("loyalty_card");
+                    return;
+                  }
+                  handleStampModuleToggle(checked);
+                }}
               />
             </div>
-            {stampModuleEnabled && (
+            {stampModuleEnabled && hasLoyaltyAddon && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Stamp Card Reward is active. Configure stamps required and reward type in the Promotions page.</span>

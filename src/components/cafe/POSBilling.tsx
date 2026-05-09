@@ -923,7 +923,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Authoritative total = recomputed from the already-rounded snapshot parts.
     // This is what we charge, print, and persist — preventing any further drift
     // between POS dialog, receipt PDF, and WhatsApp e-bill.
-    const recomputedTotal = Math.round(
+    const recomputedTotal = round2(
       (snapSubtotal + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward) + snapGst
     );
     const liveTotal = getTotal();

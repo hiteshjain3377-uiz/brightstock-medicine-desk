@@ -1524,7 +1524,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Checkout Dialog */}
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>

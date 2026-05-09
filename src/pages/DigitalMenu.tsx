@@ -956,6 +956,15 @@ const DigitalMenu = () => {
             customer_name: menuCustomerName || null,
             customer_phone: menuCustomerPhone || null,
             special_instructions: `${orderHeader}${discountNotes ? ` | ${discountNotes}` : ''}`,
+            milestone_discount: getMilestoneDiscountAmount() || null,
+            milestone_percent: getCurrentDiscount() || null,
+            membership_discount: getMembershipDiscountAmount() || null,
+            membership_percent: memInfo.percent || null,
+            membership_label: memInfo.percent > 0 ? (memInfo.label || null) : null,
+            promo_discount: getPromoDiscountAmount() || null,
+            promo_code: appliedPromoCode?.code || null,
+            stamp_reward_discount: getStampRewardDiscountAmount() || null,
+            stamp_reward_label: stampReward?.earnsRewardThisOrder ? (stampReward.rewardLabel || null) : null,
           })
           .select()
           .single();

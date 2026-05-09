@@ -1005,10 +1005,23 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.subtotal || 0).toFixed(2)}</span>
                 </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-                  <span className="text-muted-foreground">Tax</span>
-                  <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.tax_amount || 0).toFixed(2)}</span>
-                </div>
+                {(() => {
+                  const taxAmt = Number(selectedOrder.tax_amount || 0);
+                  if (taxAmt <= 0) return null;
+                  const { cgstPercent, sgstPercent, cgstAmount, sgstAmount } = splitGst(taxAmt, storeSettings.gst_percentage || 0);
+                  return (
+                    <>
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                        <span className="text-muted-foreground">CGST{cgstPercent ? ` (${cgstPercent}%)` : ""}</span>
+                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{cgstAmount.toFixed(2)}</span>
+                      </div>
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                        <span className="text-muted-foreground">SGST{sgstPercent ? ` (${sgstPercent}%)` : ""}</span>
+                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{sgstAmount.toFixed(2)}</span>
+                      </div>
+                    </>
+                  );
+                })()}
                 {Number(selectedOrder.packing_charge || 0) > 0 && (
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
                     <span className="text-muted-foreground">Packing</span>

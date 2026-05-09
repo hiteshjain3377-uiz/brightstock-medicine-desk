@@ -324,7 +324,7 @@ const DigitalMenu = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("stores")
-      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol")
+      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol, gst_percentage, takeaway_packing_charge")
       .eq("slug", slug)
       .maybeSingle();
     

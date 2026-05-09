@@ -445,208 +445,296 @@ const StampCardAnimation = ({
     totalSlots <= 6 ? "grid-cols-3" : totalSlots <= 8 ? "grid-cols-4" : "grid-cols-5";
 
   return (
-    <div
-      className="w-full rounded-2xl p-4 animate-fade-in"
-      style={{
-        backgroundColor: palette.cardBg,
-        border: `2px solid ${palette.border}`,
-        boxShadow: palette.shadow,
-        color: palette.text,
-      }}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <p
-            className="text-[10px] uppercase tracking-widest opacity-70"
-            style={{ fontFamily: palette.bodyFont }}
-          >
-            Loyalty Card
-          </p>
-          <h4
-            className="text-base font-bold leading-tight"
-            style={{ fontFamily: palette.font, color: palette.text }}
-          >
-            {storeName || "Stamp Card"}
-          </h4>
-        </div>
-        <div
-          className="p-2 rounded-full"
-          style={{ backgroundColor: `${palette.accent}20` }}
-        >
-          <Stamp className="h-4 w-4" style={{ color: palette.accent }} />
-        </div>
-      </div>
+    <Card3D
+      palette={palette}
+      storeName={storeName}
+      customerName={customerName}
+      customerPhone={customerPhone}
+      orderNumber={orderNumber}
+      totalSlots={totalSlots}
+      animatedCount={animatedCount}
+      landingSet={landingSet}
+      rewardEarned={state.rewardEarned}
+      rewardLabel={state.rewardLabel}
+      remaining={Math.max(0, state.stampsRequired - state.newStamps)}
+      isEmpty={isEmpty}
+    />
+  );
+};
 
-      {/* Customer info */}
-      <div
-        className="flex items-center justify-between mb-3 pb-2 border-b"
-        style={{ borderColor: palette.border }}
+interface Card3DProps {
+  palette: ReturnType<typeof themePalette>;
+  storeName?: string;
+  customerName?: string;
+  customerPhone?: string;
+  orderNumber?: string;
+  totalSlots: number;
+  animatedCount: number;
+  landingSet: Set<number>;
+  rewardEarned: boolean;
+  rewardLabel: string | null;
+  remaining: number;
+  isEmpty: boolean;
+}
+
+const Card3D = ({
+  palette,
+  storeName,
+  customerName,
+  customerPhone,
+  orderNumber,
+  totalSlots,
+  animatedCount,
+  landingSet,
+  rewardEarned,
+  rewardLabel,
+  remaining,
+  isEmpty,
+}: Card3DProps) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const mx = useSpring(x, { stiffness: 200, damping: 20 });
+  const my = useSpring(y, { stiffness: 200, damping: 20 });
+  const rotateX = useTransform(my, [-0.5, 0.5], ["12deg", "-12deg"]);
+  const rotateY = useTransform(mx, [-0.5, 0.5], ["-12deg", "12deg"]);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const r = cardRef.current.getBoundingClientRect();
+    x.set((e.clientX - r.left) / r.width - 0.5);
+    y.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!cardRef.current || !e.touches[0]) return;
+    const r = cardRef.current.getBoundingClientRect();
+    x.set((e.touches[0].clientX - r.left) / r.width - 0.5);
+    y.set((e.touches[0].clientY - r.top) / r.height - 0.5);
+  };
+  const handleLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  const accent = palette.accent;
+  const cardBg = palette.cardBg;
+  const text = palette.text;
+
+  // Pick a small validation code from orderNumber if available
+  const validationCode = orderNumber
+    ? `#${String(orderNumber).replace(/[^a-zA-Z0-9]/g, "").slice(-6).padStart(4, "0")}`
+    : "#0000";
+
+  // Grid columns: stay on a single row when possible for the 3D look
+  const gridCols =
+    totalSlots <= 5
+      ? `repeat(${totalSlots}, minmax(0, 1fr))`
+      : totalSlots <= 8
+      ? "repeat(4, minmax(0, 1fr))"
+      : "repeat(5, minmax(0, 1fr))";
+
+  return (
+    <div className="w-full animate-fade-in" style={{ perspective: "1000px" }}>
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleLeave}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: "preserve-3d",
+          backgroundColor: cardBg,
+          color: text,
+          boxShadow: `0 20px 50px -15px ${accent}55, 0 8px 24px rgba(0,0,0,0.18)`,
+          borderColor: palette.border,
+        }}
+        className="group relative w-full aspect-[1.6/1] rounded-3xl px-4 sm:px-6 py-4 overflow-hidden border cursor-pointer select-none"
       >
-        <p
-          className="text-xs font-medium truncate"
-          style={{ fontFamily: palette.bodyFont, color: palette.text }}
-        >
-          {customerName || "Guest"}
-        </p>
-        <p
-          className="text-xs opacity-70"
-          style={{ fontFamily: palette.bodyFont }}
-        >
-          {customerPhone}
-        </p>
-      </div>
+        {/* Layered gradient background using accent */}
+        <div
+          className="absolute inset-0 z-0"
+          style={{
+            background: `linear-gradient(135deg, ${accent} 0%, ${cardBg} 140%)`,
+            opacity: 0.92,
+          }}
+        />
+        <div
+          className="absolute inset-0 z-10 pointer-events-none mix-blend-overlay"
+          style={{
+            background:
+              "radial-gradient(ellipse at top right, rgba(255,255,255,0.25), transparent 60%)",
+          }}
+        />
 
-      {/* Stamps grid */}
-      <div className={`grid ${gridCols} gap-2 mb-3`}>
-        {slots.map((_, i) => {
-          const isRewardSlot = i === totalSlots - 1;
-          const filled = i < animatedCount;
-          const isLanding = landingSet.has(i);
-          const rewardUnlocked = isRewardSlot && (filled || state.rewardEarned);
-
-          return (
-            <div
-              key={i}
-              className="relative aspect-square rounded-full flex items-center justify-center overflow-visible"
-              style={{
-                backgroundColor: isRewardSlot
-                  ? `${palette.accent}15`
-                  : palette.slotBg,
-                border: `1.5px ${isRewardSlot ? "solid" : "dashed"} ${
-                  isRewardSlot ? palette.accent : palette.slotBorder
-                }`,
-              }}
-            >
-              {/* Filled stamp (non-reward slots, or reward slot once earned) */}
-              {filled && !isLanding && !isRewardSlot && (
-                <div
-                  className="w-full h-full rounded-full flex items-center justify-center animate-scale-in"
-                  style={{
-                    backgroundColor: `${palette.accent}25`,
-                    border: `1.5px solid ${palette.accent}`,
-                  }}
-                >
-                  <Stamp
-                    className="h-3.5 w-3.5"
-                    style={{ color: palette.accent }}
-                  />
-                </div>
-              )}
-              {/* Stamp drop animation */}
-              {isLanding && (
-                <div
-                  className="absolute inset-0 rounded-full flex items-center justify-center"
-                  style={{
-                    backgroundColor: `${palette.accent}25`,
-                    border: `1.5px solid ${palette.accent}`,
-                    animation: "stamp-drop 0.7s cubic-bezier(0.5, 1.6, 0.4, 1) forwards",
-                  }}
-                >
-                  {isRewardSlot ? (
-                    <Gift className="h-4 w-4" style={{ color: palette.accent }} />
-                  ) : (
-                    <Stamp className="h-3.5 w-3.5" style={{ color: palette.accent }} />
-                  )}
-                  <Sparkles
-                    className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
-                    style={{ color: palette.accent }}
-                  />
-                </div>
-              )}
-              {/* Reward slot: gift icon (locked if not yet, unlocked when filled) */}
-              {isRewardSlot && !isLanding && (
-                <div
-                  className={`absolute inset-0 rounded-full flex items-center justify-center ${
-                    rewardUnlocked ? "animate-scale-in" : ""
-                  }`}
-                  style={{
-                    backgroundColor: rewardUnlocked
-                      ? `${palette.accent}30`
-                      : "transparent",
-                  }}
-                >
-                  <Gift
-                    className={`h-4 w-4 ${rewardUnlocked ? "" : "opacity-60"}`}
-                    style={{ color: palette.accent }}
-                  />
-                  {rewardUnlocked && (
-                    <Sparkles
-                      className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
-                      style={{ color: palette.accent }}
-                    />
-                  )}
-                </div>
-              )}
-              <span
-                className="absolute -bottom-3 text-[8px] opacity-40"
+        {/* Content */}
+        <div
+          className="relative z-30 h-full flex flex-col justify-between"
+          style={{ transform: "translateZ(40px)" }}
+        >
+          {/* Header */}
+          <div className="flex justify-between items-start">
+            <div className="space-y-0.5 min-w-0 pr-2">
+              <p
+                className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.25em] opacity-70"
                 style={{ fontFamily: palette.bodyFont }}
               >
-                {isRewardSlot ? "🎁" : i + 1}
-              </span>
+                Loyalty Card
+              </p>
+              <h4
+                className="text-base sm:text-xl font-extrabold leading-tight truncate"
+                style={{ fontFamily: palette.font }}
+              >
+                {storeName || "Stamp Card"}
+              </h4>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Footer status */}
-      <div className="text-center mt-4">
-        {state.rewardEarned ? (
-          <p
-            className="text-sm font-bold"
-            style={{ fontFamily: palette.font, color: palette.accent }}
-          >
-            🎉 Reward Unlocked: {state.rewardLabel}
-          </p>
-        ) : isEmpty ? (
-          <div className="space-y-1">
-            <p
-              className="text-sm font-semibold"
-              style={{ fontFamily: palette.font, color: palette.text }}
-            >
-              No stamps yet
-            </p>
-            <p
-              className="text-xs opacity-70"
-              style={{ fontFamily: palette.bodyFont, color: palette.text }}
-            >
-              Start collecting — earn{" "}
-              <span style={{ color: palette.accent, fontWeight: 600 }}>
-                {state.rewardLabel}
-              </span>{" "}
-              after {state.stampsRequired} stamps
-            </p>
+            <div className="flex flex-col items-end shrink-0">
+              <p
+                className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.25em] opacity-50"
+                style={{ fontFamily: palette.bodyFont }}
+              >
+                Validated
+              </p>
+              <p
+                className="text-[10px] sm:text-xs font-mono font-bold tracking-widest opacity-70"
+                style={{ fontFamily: palette.bodyFont }}
+              >
+                {validationCode}
+              </p>
+            </div>
           </div>
-        ) : (
-          <p
-            className="text-xs"
-            style={{ fontFamily: palette.bodyFont, color: palette.text }}
+
+          {/* Customer */}
+          <div
+            className="flex justify-between items-center text-[10px] sm:text-xs opacity-80 border-t border-b py-1.5 my-1"
+            style={{ borderColor: `${text}22`, fontFamily: palette.bodyFont }}
           >
-            <span className="font-bold">
-              {state.stampsRequired - state.newStamps}
-            </span>{" "}
-            more to unlock{" "}
-            <span style={{ color: palette.accent, fontWeight: 600 }}>
-              {state.rewardLabel}
-            </span>
-          </p>
-        )}
-      </div>
+            <span className="font-semibold truncate">{customerName || "Guest"}</span>
+            <span className="opacity-80">{customerPhone}</span>
+          </div>
+
+          {/* Stamps */}
+          <div className="flex-1 flex items-center justify-center py-1">
+            <div
+              className="grid gap-1.5 sm:gap-2.5 w-full"
+              style={{ gridTemplateColumns: gridCols }}
+            >
+              {Array.from({ length: totalSlots }).map((_, i) => {
+                const isReward = i === totalSlots - 1;
+                const filled = i < animatedCount;
+                const landing = landingSet.has(i);
+                const rewardUnlocked = isReward && (filled || rewardEarned);
+                return (
+                  <div
+                    key={i}
+                    className="aspect-square rounded-full flex items-center justify-center transition-all duration-300 relative"
+                    style={{
+                      backgroundColor: filled || rewardUnlocked
+                        ? "rgba(255,255,255,0.22)"
+                        : "rgba(255,255,255,0.06)",
+                      border: `1.5px solid ${
+                        filled || rewardUnlocked
+                          ? "rgba(255,255,255,0.55)"
+                          : "rgba(255,255,255,0.22)"
+                      }`,
+                      boxShadow: filled || rewardUnlocked
+                        ? "inset 0 2px 4px rgba(0,0,0,0.15)"
+                        : "none",
+                    }}
+                  >
+                    {landing && (
+                      <div
+                        className="absolute inset-0 rounded-full flex items-center justify-center"
+                        style={{
+                          backgroundColor: "rgba(255,255,255,0.3)",
+                          border: "1.5px solid rgba(255,255,255,0.7)",
+                          animation:
+                            "stamp-drop 0.7s cubic-bezier(0.5, 1.6, 0.4, 1) forwards",
+                        }}
+                      >
+                        {isReward ? (
+                          <Gift className="w-1/2 h-1/2" style={{ color: text }} strokeWidth={2.5} />
+                        ) : (
+                          <Check className="w-1/2 h-1/2" style={{ color: text }} strokeWidth={2.8} />
+                        )}
+                        <Sparkles
+                          className="absolute -top-1 -right-1 h-3 w-3 animate-ping"
+                          style={{ color: text }}
+                        />
+                      </div>
+                    )}
+                    {!landing && filled && !isReward && (
+                      <Check
+                        className="w-1/2 h-1/2 animate-scale-in"
+                        style={{ color: text }}
+                        strokeWidth={2.8}
+                      />
+                    )}
+                    {!landing && isReward && (
+                      <Gift
+                        className={`w-1/2 h-1/2 ${rewardUnlocked ? "animate-scale-in" : "opacity-70"}`}
+                        style={{ color: text }}
+                        strokeWidth={2}
+                      />
+                    )}
+                    {!filled && !isReward && !landing && (
+                      <div
+                        className="w-1.5 h-1.5 rounded-full"
+                        style={{ backgroundColor: "rgba(255,255,255,0.25)" }}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex justify-between items-end gap-2 pt-1">
+            <div className="min-w-0">
+              <p
+                className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.2em] opacity-50"
+                style={{ fontFamily: palette.bodyFont }}
+              >
+                Status
+              </p>
+              <p
+                className="text-[11px] sm:text-sm font-bold leading-tight"
+                style={{ fontFamily: palette.font }}
+              >
+                {rewardEarned
+                  ? `🎉 ${rewardLabel} unlocked`
+                  : isEmpty
+                  ? `Earn ${rewardLabel || "a reward"}`
+                  : `${remaining} more for ${rewardLabel}`}
+              </p>
+            </div>
+            <div
+              className="text-[8px] sm:text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap opacity-60 shrink-0"
+              style={{ fontFamily: palette.bodyFont }}
+            >
+              {totalSlots - 1}+1 FREE
+            </div>
+          </div>
+        </div>
+
+        {/* Decorative glow */}
+        <div
+          className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full blur-3xl z-20 pointer-events-none"
+          style={{ backgroundColor: `${accent}40` }}
+        />
+        <div
+          className="absolute -left-10 -top-10 w-32 h-32 rounded-full blur-3xl z-20 pointer-events-none"
+          style={{ backgroundColor: "rgba(255,255,255,0.15)" }}
+        />
+      </motion.div>
 
       <style>{`
         @keyframes stamp-drop {
-          0% {
-            transform: scale(3) translateY(-40px) rotate(-15deg);
-            opacity: 0;
-          }
-          60% {
-            transform: scale(1.3) translateY(0) rotate(5deg);
-            opacity: 1;
-          }
-          100% {
-            transform: scale(1) translateY(0) rotate(0deg);
-            opacity: 1;
-          }
+          0% { transform: scale(3) translateY(-40px) rotate(-15deg); opacity: 0; }
+          60% { transform: scale(1.3) translateY(0) rotate(5deg); opacity: 1; }
+          100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
         }
       `}</style>
     </div>

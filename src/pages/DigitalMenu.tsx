@@ -2259,7 +2259,25 @@ const DigitalMenu = () => {
                 </Select>
               </div>
             )}
+            )}
             
+            {/* Takeaway info badge */}
+            {orderType === "takeaway" && (
+              <div className={`flex items-center gap-2 py-1.5 px-3 rounded-lg text-[10px] font-medium ${isComic ? 'bg-yellow-100 border-2 border-black text-black' : isMinimal ? 'bg-gray-100 text-gray-700' : isElegant ? 'bg-amber-50 text-amber-800' : ''}`}
+                style={
+                  isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.08)', color: '#703424', border: '1px solid rgba(94, 44, 30, 0.2)' }
+                  : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', color: isSwapped ? '#134230' : '#fff6d5', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}` }
+                  : isCloud ? { backgroundColor: 'rgba(124, 185, 232, 0.1)', color: isSwapped ? '#4A6B82' : '#5A4E3C', border: '1px solid rgba(124, 185, 232, 0.25)', borderRadius: '12px' }
+                  : isDefault ? { backgroundColor: 'rgba(255,255,255,0.05)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.1)' }
+                  : {}
+                }
+              >
+                <ShoppingBag className="w-3 h-3" />
+                Takeaway Order{(store?.takeaway_packing_charge || 0) > 0 ? ` · Packing ${cs}${Number(store?.takeaway_packing_charge || 0).toFixed(0)}` : ''}
+              </div>
+            )}
+
+
             {/* Totals */}
             <div className={`space-y-1 py-2 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
               style={

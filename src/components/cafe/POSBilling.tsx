@@ -566,14 +566,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getMembershipDiscountAmount = () => {
     const { percent } = getMembershipDiscountInfo();
     if (percent <= 0) return 0;
-    return round2((getSubtotal() * percent) / 100);
-  };
-
-  // Get promo code discount
-  const getPromoDiscountAmount = () => {
-    if (!appliedPromo) return 0;
-    const afterOtherDiscounts = getSubtotal() - getMilestoneDiscountAmount() - getLoyaltyDiscountAmount() - getMembershipDiscountAmount();
-    return round2((afterOtherDiscounts * appliedPromo.discount_value) / 100);
+    const base = Math.max(0, round2(getPreDiscountTaxableBase() - getMilestoneDiscountAmount()));
+    return round2((base * percent) / 100);
   };
 
   // Stamp Card Reward — auto-applied when next stamp completes the card
@@ -588,16 +582,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const getStampRewardDiscountAmount = () => {
     if (!isStampRewardEligible() || !stampReward) return 0;
-    const subtotal = getSubtotal();
+    const base = Math.max(0, round2(
+      getPreDiscountTaxableBase() - getMilestoneDiscountAmount() - getMembershipDiscountAmount() - getLoyaltyDiscountAmount()
+    ));
     if (stampReward.rewardType === "flat") {
-      return round2(Math.min(stampReward.rewardValue, subtotal));
+      return round2(Math.min(stampReward.rewardValue, base));
     }
     if (stampReward.rewardType === "percentage") {
-      let amt = round2((subtotal * stampReward.rewardValue) / 100);
+      let amt = round2((base * stampReward.rewardValue) / 100);
       if (stampReward.rewardMaxDiscount != null && amt > stampReward.rewardMaxDiscount) {
         amt = round2(stampReward.rewardMaxDiscount);
       }
-      return amt;
+      return Math.min(amt, base);
     }
     if (stampReward.rewardType === "free_item") {
       const targetId = stampReward.rewardItemId;
@@ -606,12 +602,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const cartLine = cart.find((c) => c.menuItem?.id === targetId);
       if (cartLine) {
         const unit = cartLine.variant ? cartLine.variant.price : cartLine.menuItem!.price;
-        return round2(unit);
+        return round2(Math.min(unit, base));
       }
       const menuItem = menuItems.find((m) => m.id === targetId);
-      return menuItem ? round2(menuItem.price) : 0;
+      return menuItem ? round2(Math.min(menuItem.price, base)) : 0;
     }
     return 0;
+  };
+
+  // Promo applies LAST on the already-cascaded base.
+  const getPromoDiscountAmount = () => {
+    if (!appliedPromo) return 0;
+    const base = Math.max(0, round2(
+      getPreDiscountTaxableBase()
+        - getMilestoneDiscountAmount()
+        - getMembershipDiscountAmount()
+        - getLoyaltyDiscountAmount()
+        - getStampRewardDiscountAmount()
+    ));
+    return round2((base * appliedPromo.discount_value) / 100);
   };
 
   const getStampRewardLabel = () => {
@@ -630,7 +639,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount() + getStampRewardDiscountAmount()
   );
 
-  const getTotal = () => round2(getSubtotal() + getGSTAmount() + getPackingCharge() - getTotalDiscount());
+  // Net taxable value = preDiscountBase - cascaded discounts.
+  const getNetTaxable = () => Math.max(0, round2(getPreDiscountTaxableBase() - getTotalDiscount()));
+
+  // GST is computed on the net taxable value (after discounts, with packing inside the base).
+  const getGSTAmount = () => {
+    const gstPercent = storeSettings?.gst_percentage || 0;
+    if (gstPercent <= 0) return 0;
+    return round2((getNetTaxable() * gstPercent) / 100);
+  };
+
+  // Final total: round only the final value to the nearest rupee.
+  const getTotal = () => Math.round(getNetTaxable() + getGSTAmount());
 
   const getMilestoneMembershipPromoInput = () => {
     const info = getMembershipDiscountInfo();

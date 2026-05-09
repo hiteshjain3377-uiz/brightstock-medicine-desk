@@ -1005,6 +1005,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.subtotal || 0).toFixed(2)}</span>
                 </div>
+                {Number(selectedOrder.packing_charge || 0) > 0 && (
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                    <span className="text-muted-foreground">Packing</span>
+                    <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
+                  </div>
+                )}
                 {(() => {
                   const taxAmt = Number(selectedOrder.tax_amount || 0);
                   if (taxAmt <= 0) return null;
@@ -1022,12 +1028,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     </>
                   );
                 })()}
-                {Number(selectedOrder.packing_charge || 0) > 0 && (
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-                    <span className="text-muted-foreground">Packing</span>
-                    <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
-                  </div>
-                )}
                 {getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)) > 0 && (
                   <div className="space-y-1 pt-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500 font-medium">

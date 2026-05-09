@@ -711,12 +711,6 @@ const DigitalMenu = () => {
     return { percent, isBirthday, label: isBirthday ? "Birthday Discount" : "Member Discount" };
   };
 
-  const getMembershipDiscountAmount = () => {
-    const { percent } = getMembershipDiscountInfo();
-    if (percent <= 0) return 0;
-    return getCartTotal() * percent / 100;
-  };
-
   const getPackingChargeAmount = () => {
     if (orderType !== "takeaway") return 0;
     const paidItems = cart.filter((c) => !c.isStampReward);
@@ -724,80 +718,77 @@ const DigitalMenu = () => {
     return Number(store?.takeaway_packing_charge || 0);
   };
 
-  const getGstAmount = () => {
-    const pct = store?.gst_percentage || 0;
-    if (pct <= 0) return 0;
-    const total = getCartTotal();
-    const milestoneDiscount = getCurrentDiscount();
-    const promoDiscount = appliedPromoCode?.discount_value || 0;
-    const afterMilestone = total - (total * milestoneDiscount / 100);
-    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
-    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
-    const afterStamp = afterMembership - getStampRewardDiscountAmount();
-    return Math.max(0, afterStamp) * pct / 100;
-  };
+  // Pre-discount taxable base = subtotal + packing (packing is part of value of supply, taxed under GST).
+  const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const getPreDiscountTaxableBase = () => r2(getCartTotal() + getPackingChargeAmount());
 
-  const getDiscountedTotal = () => {
-    const total = getCartTotal();
-    const milestoneDiscount = getCurrentDiscount();
-    const promoDiscount = appliedPromoCode?.discount_value || 0;
-    const afterMilestone = total - (total * milestoneDiscount / 100);
-    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
-    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
-    const afterStamp = afterMembership - getStampRewardDiscountAmount();
-    return Math.max(0, afterStamp) + getGstAmount() + getPackingChargeAmount();
-  };
-
-
+  // ── Cascading discount order: milestone → membership/birthday → loyalty → stamp → promo
   const getMilestoneDiscountAmount = () => {
-    const total = getCartTotal();
-    const discount = getCurrentDiscount();
-    return total * discount / 100;
+    const pct = getCurrentDiscount();
+    if (pct <= 0) return 0;
+    return r2(getPreDiscountTaxableBase() * pct / 100);
   };
 
-  const getPromoDiscountAmount = () => {
-    if (!appliedPromoCode) return 0;
-    const total = getCartTotal();
-    const milestoneDiscount = getCurrentDiscount();
-    const afterMilestone = total - (total * milestoneDiscount / 100);
-    return afterMilestone * appliedPromoCode.discount_value / 100;
+  const getMembershipDiscountAmount = () => {
+    const { percent } = getMembershipDiscountInfo();
+    if (percent <= 0) return 0;
+    const base = Math.max(0, r2(getPreDiscountTaxableBase() - getMilestoneDiscountAmount()));
+    return r2(base * percent / 100);
   };
 
   const getLoyaltyDiscountAmount = () => {
     if (loyaltyDiscountPercent <= 0) return 0;
-    const total = getCartTotal();
-    const milestoneDiscount = getCurrentDiscount();
-    const promoDiscount = appliedPromoCode?.discount_value || 0;
-    const afterMilestone = total - (total * milestoneDiscount / 100);
-    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
-    return afterPromo * loyaltyDiscountPercent / 100;
+    const base = Math.max(0, r2(getPreDiscountTaxableBase() - getMilestoneDiscountAmount() - getMembershipDiscountAmount()));
+    return r2(base * loyaltyDiscountPercent / 100);
   };
 
   const getStampRewardDiscountAmount = () => {
     if (!stampReward || !stampReward.earnsRewardThisOrder) return 0;
     if (stampReward.rewardType === "free_item") return 0;
-    const total = getCartTotal();
-    const milestoneDiscount = getCurrentDiscount();
-    const promoDiscount = appliedPromoCode?.discount_value || 0;
-    const afterMilestone = total - (total * milestoneDiscount / 100);
-    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
-    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
+    const base = Math.max(0, r2(
+      getPreDiscountTaxableBase()
+        - getMilestoneDiscountAmount()
+        - getMembershipDiscountAmount()
+        - getLoyaltyDiscountAmount()
+    ));
     if (stampReward.rewardType === "flat") {
-      return Math.min(stampReward.rewardValue, afterMembership);
+      return r2(Math.min(stampReward.rewardValue, base));
     }
-    let amt = afterMembership * stampReward.rewardValue / 100;
+    let amt = r2(base * stampReward.rewardValue / 100);
     if (stampReward.rewardMaxDiscount && amt > stampReward.rewardMaxDiscount) {
-      amt = stampReward.rewardMaxDiscount;
+      amt = r2(stampReward.rewardMaxDiscount);
     }
-    return amt;
+    return Math.min(amt, base);
   };
 
-  const getTotalDiscountAmount = () => {
-    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getStampRewardDiscountAmount();
+  // Promo applies LAST on the already-cascaded base.
+  const getPromoDiscountAmount = () => {
+    if (!appliedPromoCode) return 0;
+    const base = Math.max(0, r2(
+      getPreDiscountTaxableBase()
+        - getMilestoneDiscountAmount()
+        - getMembershipDiscountAmount()
+        - getLoyaltyDiscountAmount()
+        - getStampRewardDiscountAmount()
+    ));
+    return r2(base * appliedPromoCode.discount_value / 100);
   };
+
+  const getTotalDiscountAmount = () =>
+    getMilestoneDiscountAmount() + getMembershipDiscountAmount() + getLoyaltyDiscountAmount() + getStampRewardDiscountAmount() + getPromoDiscountAmount();
+
+  // Net taxable value = preDiscountBase - cascaded discounts (with packing already in base).
+  const getNetTaxable = () => Math.max(0, r2(getPreDiscountTaxableBase() - getTotalDiscountAmount()));
+
+  // GST is applied on the net taxable value.
+  const getGstAmount = () => {
+    const pct = store?.gst_percentage || 0;
+    if (pct <= 0) return 0;
+    return r2(getNetTaxable() * pct / 100);
+  };
+
+  // Final total: round only the final value to the nearest rupee.
+  const getDiscountedTotal = () => Math.round(getNetTaxable() + getGstAmount());
 
   const applyPromoCode = async () => {
     const code = promoCodeInput.trim().toUpperCase();
@@ -2300,6 +2291,21 @@ const DigitalMenu = () => {
                 <span>Subtotal</span>
                 <span>{cs}{getCartTotal()}</span>
               </div>
+              {getPackingChargeAmount() > 0 && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
+                  style={
+                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
+                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
+                    : {}
+                  }
+                >
+                  <span>Packing Charge</span>
+                  <span>{cs}{getPackingChargeAmount().toFixed(0)}</span>
+                </div>
+              )}
               {getCurrentDiscount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
                   style={
@@ -2412,21 +2418,6 @@ const DigitalMenu = () => {
                   </>
                 );
               })()}
-              {getPackingChargeAmount() > 0 && (
-                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
-                  style={
-                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
-                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
-                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
-                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
-                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
-                    : {}
-                  }
-                >
-                  <span>Packing Charge</span>
-                  <span>+{cs}{getPackingChargeAmount().toFixed(0)}</span>
-                </div>
-              )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
                 style={
                   isElegant ? { borderTop: '1px solid rgba(212, 175, 55, 0.2)' }

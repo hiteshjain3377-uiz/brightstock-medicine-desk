@@ -212,21 +212,6 @@ const Index = () => {
                   </table>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <Button
-                    variant="outline"
-                    className="h-11 rounded-xl"
-                    onClick={() => navigate("/admin/login")}
-                  >
-                    Get Started
-                  </Button>
-                  <Button
-                    className="h-11 rounded-xl"
-                    onClick={() => navigate("/admin/login")}
-                  >
-                    Get Started
-                  </Button>
-                </div>
               </div>
 
               <div className="hidden sm:block overflow-x-auto">

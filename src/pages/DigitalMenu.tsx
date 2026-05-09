@@ -740,8 +740,7 @@ const DigitalMenu = () => {
     const afterStamp = afterMembership - getStampRewardDiscountAmount();
     return Math.max(0, afterStamp) + getGstAmount();
   };
-    return Math.max(0, afterStamp);
-  };
+
 
   const getMilestoneDiscountAmount = () => {
     const total = getCartTotal();

@@ -715,6 +715,20 @@ const DigitalMenu = () => {
     return getCartTotal() * percent / 100;
   };
 
+  const getGstAmount = () => {
+    const pct = store?.gst_percentage || 0;
+    if (pct <= 0) return 0;
+    const total = getCartTotal();
+    const milestoneDiscount = getCurrentDiscount();
+    const promoDiscount = appliedPromoCode?.discount_value || 0;
+    const afterMilestone = total - (total * milestoneDiscount / 100);
+    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
+    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
+    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
+    const afterStamp = afterMembership - getStampRewardDiscountAmount();
+    return Math.max(0, afterStamp) * pct / 100;
+  };
+
   const getDiscountedTotal = () => {
     const total = getCartTotal();
     const milestoneDiscount = getCurrentDiscount();
@@ -724,6 +738,8 @@ const DigitalMenu = () => {
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
     const afterMembership = afterLoyalty - getMembershipDiscountAmount();
     const afterStamp = afterMembership - getStampRewardDiscountAmount();
+    return Math.max(0, afterStamp) + getGstAmount();
+  };
     return Math.max(0, afterStamp);
   };
 

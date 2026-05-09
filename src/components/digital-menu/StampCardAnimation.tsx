@@ -183,10 +183,22 @@ const StampCardAnimation = ({
 
         const currentStamps = existing?.stamps ?? 0;
 
+        // Visual-only optimistic stamp: show the next tick filling in for
+        // customer feedback when an order is placed from the QR menu. The
+        // actual stamp is still credited only when the cafe ACCEPTS the
+        // order (handled server-side via credit_customer_stamp). To avoid
+        // falsely showing the reward as earned, we cap the optimistic
+        // preview at stampsRequired - 1 — the final stamp / reward only
+        // appears once the admin accepts.
+        const optimisticTarget =
+          currentStamps < stampsRequired - 1
+            ? currentStamps + 1
+            : currentStamps;
+
         setState({
           stampsRequired,
           previousStamps: currentStamps,
-          newStamps: currentStamps,
+          newStamps: optimisticTarget,
           rewardLabel,
           rewardEarned: false,
         });
@@ -251,6 +263,18 @@ const StampCardAnimation = ({
           prev.newStamps === liveStamps &&
           prev.stampsRequired === stampsRequired &&
           prev.rewardLabel === rewardLabel
+        ) {
+          return prev;
+        }
+        // Preserve optimistic preview: if the DB count hasn't moved past
+        // previousStamps (i.e., the admin hasn't accepted yet), keep the
+        // visual +1 we showed at order placement. Only sync to liveStamps
+        // when it actually advanced (admin accepted) or reset (reward
+        // redeemed).
+        if (
+          prev &&
+          liveStamps === prev.previousStamps &&
+          prev.newStamps > liveStamps
         ) {
           return prev;
         }

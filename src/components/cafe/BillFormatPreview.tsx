@@ -44,7 +44,7 @@ const Thermal58Preview = ({ cs }: { cs: string }) => (
     <div className="flex justify-between text-[7px]"><span>CGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
     <div className="flex justify-between text-[7px]"><span>SGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
     <Divider char="=" width={34} />
-    <div className="flex justify-between font-bold text-[9px]"><span>TOTAL</span><span>{cs}{total.toFixed(2)}</span></div>
+    <div className="flex justify-between font-bold text-[9px]"><span>GRAND TOTAL</span><span>{cs}{total.toFixed(2)}</span></div>
     <Divider width={34} />
     <div className="text-center text-[7px] text-gray-500 mt-1">Thank you! Visit again</div>
   </div>

@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Search, Plus, Minus, ShoppingCart, Send, X, UtensilsCrossed, ChevronDown } from "lucide-react";
+import { Search, Plus, Minus, ShoppingCart, Send, X, UtensilsCrossed, ChevronDown, ShoppingBag } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -173,6 +173,7 @@ const DigitalMenu = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [vegFilter, setVegFilter] = useState<"all" | "veg" | "nonveg">("all");
   const [customerTableNumber, setCustomerTableNumber] = useState(tableFromUrl || "");
+  const [orderType, setOrderType] = useState<"dine_in" | "takeaway">("dine_in");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -716,6 +717,13 @@ const DigitalMenu = () => {
     return getCartTotal() * percent / 100;
   };
 
+  const getPackingChargeAmount = () => {
+    if (orderType !== "takeaway") return 0;
+    const paidItems = cart.filter((c) => !c.isStampReward);
+    if (paidItems.length === 0) return 0;
+    return Number(store?.takeaway_packing_charge || 0);
+  };
+
   const getGstAmount = () => {
     const pct = store?.gst_percentage || 0;
     if (pct <= 0) return 0;
@@ -739,7 +747,7 @@ const DigitalMenu = () => {
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
     const afterMembership = afterLoyalty - getMembershipDiscountAmount();
     const afterStamp = afterMembership - getStampRewardDiscountAmount();
-    return Math.max(0, afterStamp) + getGstAmount();
+    return Math.max(0, afterStamp) + getGstAmount() + getPackingChargeAmount();
   };
 
 
@@ -858,7 +866,7 @@ const DigitalMenu = () => {
   };
 
   const submitOrder = async () => {
-    if (!customerTableNumber) {
+    if (orderType === "dine_in" && !customerTableNumber) {
       toast.error("Please select your table");
       return;
     }
@@ -889,24 +897,27 @@ const DigitalMenu = () => {
     // Find the table by table_number to get its ID. If the local cache hasn't
     // hydrated yet (race on first click after a slow load), fall back to a
     // direct DB lookup so the first attempt no longer fails.
-    let selectedTable = availableTables.find(t => t.table_number === customerTableNumber);
-    if (!selectedTable && store?.id) {
-      const { data: tableRow } = await supabase
-        .from("cafe_tables")
-        .select("id, table_number, capacity, section, status")
-        .eq("store_id", store.id)
-        .eq("table_number", customerTableNumber)
-        .maybeSingle();
-      if (tableRow) {
-        selectedTable = tableRow as any;
-        setAvailableTables((prev) =>
-          prev.some((t) => t.id === tableRow.id) ? prev : [...prev, tableRow as any]
-        );
+    let selectedTable: CafeTable | null = null;
+    if (orderType === "dine_in") {
+      selectedTable = availableTables.find(t => t.table_number === customerTableNumber) || null;
+      if (!selectedTable && store?.id) {
+        const { data: tableRow } = await supabase
+          .from("cafe_tables")
+          .select("id, table_number, capacity, section, status")
+          .eq("store_id", store.id)
+          .eq("table_number", customerTableNumber)
+          .maybeSingle();
+        if (tableRow) {
+          selectedTable = tableRow as any;
+          setAvailableTables((prev) =>
+            prev.some((t) => t.id === tableRow.id) ? prev : [...prev, tableRow as any]
+          );
+        }
       }
-    }
-    if (!selectedTable) {
-      toast.error("Invalid table selection");
-      return;
+      if (!selectedTable) {
+        toast.error("Invalid table selection");
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -916,6 +927,8 @@ const DigitalMenu = () => {
       const subtotal = getCartTotal();
       const discountAmount = getTotalDiscountAmount();
       const totalAmount = getDiscountedTotal();
+      const packingCharge = getPackingChargeAmount();
+      const gstAmount = getGstAmount();
 
       const memInfo = getMembershipDiscountInfo();
       const discountNotes = [
@@ -926,6 +939,10 @@ const DigitalMenu = () => {
         stampReward?.earnsRewardThisOrder ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
       ].filter(Boolean).join(', ');
 
+      const orderHeader = orderType === "takeaway"
+        ? `Digital Menu Order - Takeaway`
+        : `Digital Menu Order - Table ${customerTableNumber}`;
+
       // Insert with one automatic retry to absorb transient network/cold-start
       // failures that previously made the first attempt fail.
       const insertOrder = async () => {
@@ -934,16 +951,18 @@ const DigitalMenu = () => {
           .insert({
             store_id: store!.id,
             order_number: orderNumber,
-            table_id: selectedTable!.id,
-            order_type: "dine_in",
+            table_id: selectedTable?.id ?? null,
+            order_type: orderType,
             subtotal,
             discount_amount: discountAmount,
             total_amount: totalAmount,
+            packing_charge: packingCharge,
+            tax_amount: gstAmount,
             status: "pending",
             payment_status: "pending",
             customer_name: menuCustomerName || null,
             customer_phone: menuCustomerPhone || null,
-            special_instructions: `Digital Menu Order - Table ${customerTableNumber}${discountNotes ? ` | ${discountNotes}` : ''}`,
+            special_instructions: `${orderHeader}${discountNotes ? ` | ${discountNotes}` : ''}`,
           })
           .select()
           .single();
@@ -2135,8 +2154,58 @@ const DigitalMenu = () => {
               </Collapsible>
             )}
 
-            {/* Table Number */}
-            {tableFromUrl ? (
+            {/* Order Type: Dine-in / Takeaway */}
+            {!tableFromUrl && (
+              <div>
+                <label className={`block text-[9px] font-medium mb-1 ${isComic ? 'text-black uppercase' : isMinimal ? 'text-gray-500 uppercase tracking-wide' : ''}`}
+                  style={
+                    isComic ? { fontFamily: "'Bangers', cursive", letterSpacing: '1px' }
+                    : isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: '#703424', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' }
+                    : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" }
+                    : { color: 'rgba(255,255,255,0.6)' }
+                  }
+                >Order Type</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(["dine_in", "takeaway"] as const).map((opt) => {
+                    const active = orderType === opt;
+                    const baseCls = `flex items-center justify-center gap-1.5 h-8 rounded-lg text-[10px] font-medium transition-colors`;
+                    const themeStyle: React.CSSProperties = active
+                      ? (isComic ? { backgroundColor: '#000', color: '#fff', border: '2px solid #000' }
+                        : isElegant ? { backgroundColor: '#8B7332', color: '#fff', border: '1px solid #8B7332' }
+                        : isCoffee ? { backgroundColor: '#703424', color: '#fff', border: '1px solid #703424' }
+                        : isFresh ? { backgroundColor: isSwapped ? '#134230' : '#fff6d5', color: isSwapped ? '#fff6d5' : '#134230', border: '1px solid transparent' }
+                        : isCloud ? { backgroundColor: '#7CB9E8', color: '#fff', border: '1px solid #7CB9E8', borderRadius: '12px' }
+                        : isMinimal ? { backgroundColor: '#111', color: '#fff', border: '1px solid #111' }
+                        : { backgroundColor: 'rgba(255,255,255,0.92)', color: '#111', border: '1px solid rgba(255,255,255,0.92)' })
+                      : (isComic ? { backgroundColor: '#fff', color: '#000', border: '2px solid #000' }
+                        : isElegant ? { backgroundColor: '#FFFFFF', color: '#2D2A24', border: '1px solid rgba(212, 175, 55, 0.3)' }
+                        : isCoffee ? { backgroundColor: '#FFFFFF', color: '#38220F', border: '1px solid #BC9478' }
+                        : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', color: isSwapped ? '#134230' : '#fff6d5', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}` }
+                        : isCloud ? { backgroundColor: '#FFFFFF', color: '#5A4E3C', border: '1px solid rgba(124, 185, 232, 0.3)', borderRadius: '12px' }
+                        : isMinimal ? { backgroundColor: '#FFFFFF', color: '#111', border: '1px solid #e5e7eb' }
+                        : { backgroundColor: 'rgba(255,255,255,0.06)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.12)' });
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setOrderType(opt)}
+                        className={baseCls}
+                        style={themeStyle}
+                      >
+                        {opt === "dine_in"
+                          ? <><UtensilsCrossed className="w-3 h-3" /> Dine-in</>
+                          : <><ShoppingBag className="w-3 h-3" /> Takeaway</>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Table Number (dine-in only) */}
+            {orderType === "dine_in" && (tableFromUrl ? (
               <div className={`flex items-center gap-2 py-1.5 px-3 rounded-lg text-[10px] font-medium ${isComic ? 'bg-yellow-100 border-2 border-black text-black' : isMinimal ? 'bg-gray-100 text-gray-700' : isElegant ? 'bg-amber-50 text-amber-800' : ''}`}
                 style={
                   isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.08)', color: '#703424', border: '1px solid rgba(94, 44, 30, 0.2)' }
@@ -2188,8 +2257,25 @@ const DigitalMenu = () => {
                   </SelectContent>
                 </Select>
               </div>
-            )}
+            ))}
             
+            {/* Takeaway info badge */}
+            {orderType === "takeaway" && (
+              <div className={`flex items-center gap-2 py-1.5 px-3 rounded-lg text-[10px] font-medium ${isComic ? 'bg-yellow-100 border-2 border-black text-black' : isMinimal ? 'bg-gray-100 text-gray-700' : isElegant ? 'bg-amber-50 text-amber-800' : ''}`}
+                style={
+                  isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.08)', color: '#703424', border: '1px solid rgba(94, 44, 30, 0.2)' }
+                  : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', color: isSwapped ? '#134230' : '#fff6d5', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}` }
+                  : isCloud ? { backgroundColor: 'rgba(124, 185, 232, 0.1)', color: isSwapped ? '#4A6B82' : '#5A4E3C', border: '1px solid rgba(124, 185, 232, 0.25)', borderRadius: '12px' }
+                  : isDefault ? { backgroundColor: 'rgba(255,255,255,0.05)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.1)' }
+                  : {}
+                }
+              >
+                <ShoppingBag className="w-3 h-3" />
+                Takeaway Order{(store?.takeaway_packing_charge || 0) > 0 ? ` · Packing ${cs}${Number(store?.takeaway_packing_charge || 0).toFixed(0)}` : ''}
+              </div>
+            )}
+
+
             {/* Totals */}
             <div className={`space-y-1 py-2 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
               style={
@@ -2326,6 +2412,21 @@ const DigitalMenu = () => {
                   </>
                 );
               })()}
+              {getPackingChargeAmount() > 0 && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
+                  style={
+                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
+                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
+                    : {}
+                  }
+                >
+                  <span>Packing Charge</span>
+                  <span>+{cs}{getPackingChargeAmount().toFixed(0)}</span>
+                </div>
+              )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
                 style={
                   isElegant ? { borderTop: '1px solid rgba(212, 175, 55, 0.2)' }

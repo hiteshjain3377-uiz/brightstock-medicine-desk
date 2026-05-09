@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Minus, Trash2, Phone, User, MapPin, FileText, Globe } from "lucide-react";
-import { splitGst } from "@/lib/order-math";
+import { splitGstFromTaxable } from "@/lib/order-math";
+import { round2 } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -150,7 +151,7 @@ export const ManualPlatformOrder = ({
       setOrderItems(
         orderItems.map((i) =>
           i.menuItemId === item.id
-            ? { ...i, quantity: i.quantity + 1, totalPrice: (i.quantity + 1) * i.unitPrice }
+            ? { ...i, quantity: i.quantity + 1, totalPrice: round2((i.quantity + 1) * i.unitPrice) }
             : i
         )
       );
@@ -173,7 +174,7 @@ export const ManualPlatformOrder = ({
       orderItems
         .map((i) =>
           i.menuItemId === menuItemId
-            ? { ...i, quantity: i.quantity + delta, totalPrice: (i.quantity + delta) * i.unitPrice }
+            ? { ...i, quantity: i.quantity + delta, totalPrice: round2((i.quantity + delta) * i.unitPrice) }
             : i
         )
         .filter((i) => i.quantity > 0)
@@ -184,9 +185,9 @@ export const ManualPlatformOrder = ({
     setOrderItems(orderItems.filter((i) => i.menuItemId !== menuItemId));
   };
 
-  const subtotal = orderItems.reduce((sum, i) => sum + i.totalPrice, 0);
-  const taxAmount = Math.round(subtotal * (gstPercentage / 100));
-  const totalAmount = subtotal + taxAmount;
+  const subtotal = round2(orderItems.reduce((sum, i) => sum + i.totalPrice, 0));
+  const taxAmount = splitGstFromTaxable(subtotal, gstPercentage).totalGstAmount;
+  const totalAmount = round2(subtotal + taxAmount);
 
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory = selectedCategory === "all" || item.category_id === selectedCategory;

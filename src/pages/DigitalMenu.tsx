@@ -132,6 +132,8 @@ interface Store {
   menu_theme: string;
   menu_colors_swapped: boolean;
   currency_symbol: string | null;
+  gst_percentage: number | null;
+  takeaway_packing_charge: number | null;
 }
 
 interface CafeTable {
@@ -322,7 +324,7 @@ const DigitalMenu = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("stores")
-      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol")
+      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol, gst_percentage, takeaway_packing_charge")
       .eq("slug", slug)
       .maybeSingle();
     
@@ -353,6 +355,8 @@ const DigitalMenu = () => {
       menu_logo_url: (data as any).menu_logo_url || null,
       menu_theme: (data as any).menu_theme || "default",
       menu_colors_swapped: (data as any).menu_colors_swapped || false,
+      gst_percentage: (data as any).gst_percentage ?? 0,
+      takeaway_packing_charge: (data as any).takeaway_packing_charge ?? 0,
     });
 
     await Promise.all([
@@ -711,6 +715,20 @@ const DigitalMenu = () => {
     return getCartTotal() * percent / 100;
   };
 
+  const getGstAmount = () => {
+    const pct = store?.gst_percentage || 0;
+    if (pct <= 0) return 0;
+    const total = getCartTotal();
+    const milestoneDiscount = getCurrentDiscount();
+    const promoDiscount = appliedPromoCode?.discount_value || 0;
+    const afterMilestone = total - (total * milestoneDiscount / 100);
+    const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
+    const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
+    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
+    const afterStamp = afterMembership - getStampRewardDiscountAmount();
+    return Math.max(0, afterStamp) * pct / 100;
+  };
+
   const getDiscountedTotal = () => {
     const total = getCartTotal();
     const milestoneDiscount = getCurrentDiscount();
@@ -720,8 +738,9 @@ const DigitalMenu = () => {
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
     const afterMembership = afterLoyalty - getMembershipDiscountAmount();
     const afterStamp = afterMembership - getStampRewardDiscountAmount();
-    return Math.max(0, afterStamp);
+    return Math.max(0, afterStamp) + getGstAmount();
   };
+
 
   const getMilestoneDiscountAmount = () => {
     const total = getCartTotal();
@@ -2235,7 +2254,7 @@ const DigitalMenu = () => {
                     : {}
                   }
                 >
-                  <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
+                  <span>Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
@@ -2250,7 +2269,7 @@ const DigitalMenu = () => {
                     : {}
                   }
                 >
-                  <span>💳 {getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
+                  <span>{getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
                   <span>-{cs}{getMembershipDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
@@ -2266,7 +2285,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>
-                    🎁 Stamp Reward
+                    Stamp Reward
                     {stampReward.rewardType === 'percentage'
                       ? ` (${stampReward.rewardValue}% OFF)`
                       : stampReward.rewardType === 'flat'
@@ -2280,6 +2299,21 @@ const DigitalMenu = () => {
                       ? 'FREE'
                       : `-${cs}${getStampRewardDiscountAmount().toFixed(0)}`}
                   </span>
+                </div>
+              )}
+              {(store?.gst_percentage || 0) > 0 && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
+                  style={
+                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
+                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
+                    : {}
+                  }
+                >
+                  <span>GST ({store?.gst_percentage}%)</span>
+                  <span>+{cs}{getGstAmount().toFixed(0)}</span>
                 </div>
               )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}

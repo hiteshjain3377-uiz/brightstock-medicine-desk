@@ -866,7 +866,7 @@ const DigitalMenu = () => {
   };
 
   const submitOrder = async () => {
-    if (!customerTableNumber) {
+    if (orderType === "dine_in" && !customerTableNumber) {
       toast.error("Please select your table");
       return;
     }

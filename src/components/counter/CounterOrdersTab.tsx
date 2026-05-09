@@ -107,6 +107,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   };
 
   const handleAcceptOrder = async (order: Order) => {
+    const prevStatus = order.status;
     const { error } = await supabase
       .from("orders")
       .update({ status: "accepted" })
@@ -114,9 +115,33 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
     if (error) {
       toast({ title: "Error accepting order", variant: "destructive" });
-    } else {
-      toast({ title: `Order ${order.order_number} accepted` });
+      return;
     }
+
+    // Award the loyalty stamp now that the order has been accepted.
+    const { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampsRequired } =
+      await import("@/lib/stamp-credit");
+    if (
+      shouldCreditStampOnTransition({
+        prevStatus,
+        nextStatus: "accepted",
+        customerPhone: order.customer_phone,
+        storeId,
+      })
+    ) {
+      const stampsRequired = await getStoreStampsRequired(storeId);
+      if (stampsRequired > 0) {
+        await creditStampForAcceptedOrder({
+          storeId,
+          customerPhone: order.customer_phone!,
+          orderId: order.id,
+          customerName: order.customer_name,
+          stampsRequired,
+        });
+      }
+    }
+
+    toast({ title: `Order ${order.order_number} accepted` });
   };
 
   const handleRejectOrder = async (order: Order) => {

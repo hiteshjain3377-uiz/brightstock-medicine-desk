@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {
   id: string;
@@ -48,6 +48,7 @@ const BillView = () => {
   const [notFound, setNotFound] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState("₹");
   const [storeTagline, setStoreTagline] = useState<string | null>(null);
+  const [storeGstPercent, setStoreGstPercent] = useState<number>(0);
 
   useEffect(() => {
     const fetchBill = async () => {
@@ -99,11 +100,12 @@ const BillView = () => {
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
           .from("stores")
-          .select("currency_symbol, tagline")
+          .select("currency_symbol, tagline, gst_percentage")
           .eq("id", parsed.store_id)
           .maybeSingle();
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
         if (storeData?.tagline) setStoreTagline(storeData.tagline);
+        if ((storeData as any)?.gst_percentage) setStoreGstPercent(Number((storeData as any).gst_percentage) || 0);
       }
       setLoading(false);
     };
@@ -273,12 +275,23 @@ const BillView = () => {
                     <span>{fmt(subtotalNum)}</span>
                   </div>
                 )}
-                {gstNum > 0 && (
-                  <div className="flex justify-between text-neutral-600">
-                    <span>GST</span>
-                    <span>{fmt(gstNum)}</span>
-                  </div>
-                )}
+                {gstNum > 0 && (() => {
+                  const g = splitGst(gstNum, storeGstPercent);
+                  const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                  const showPct = storeGstPercent > 0;
+                  return (
+                    <>
+                      <div className="flex justify-between text-neutral-600">
+                        <span>CGST{showPct ? ` (${fp(g.cgstPercent)}%)` : ""}</span>
+                        <span>{fmt(g.cgstAmount)}</span>
+                      </div>
+                      <div className="flex justify-between text-neutral-600">
+                        <span>SGST{showPct ? ` (${fp(g.sgstPercent)}%)` : ""}</span>
+                        <span>{fmt(g.sgstAmount)}</span>
+                      </div>
+                    </>
+                  );
+                })()}
                 {packNum > 0 && (
                   <div className="flex justify-between text-neutral-600">
                     <span>Packing</span>

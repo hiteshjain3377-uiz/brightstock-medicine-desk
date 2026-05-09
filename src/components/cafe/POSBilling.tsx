@@ -31,7 +31,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, splitGst } from "@/lib/order-math";
 
 interface Category {
   id: string;
@@ -1401,12 +1401,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
-              {storeSettings?.gst_percentage ? (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">GST ({storeSettings.gst_percentage}%)</span>
-                  <span>{cs}{getGSTAmount().toFixed(2)}</span>
-                </div>
-              ) : null}
+              {storeSettings?.gst_percentage ? (() => {
+                const g = splitGst(getGSTAmount(), storeSettings.gst_percentage);
+                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                return (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">CGST ({fp(g.cgstPercent)}%)</span>
+                      <span>{cs}{g.cgstAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">SGST ({fp(g.sgstPercent)}%)</span>
+                      <span>{cs}{g.sgstAmount.toFixed(2)}</span>
+                    </div>
+                  </>
+                );
+              })() : null}
               {getPackingCharge() > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Packing Charge</span>
@@ -1625,12 +1635,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>Items ({cart.length})</span>
                 <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
-              {storeSettings?.gst_percentage ? (
-                <div className="flex justify-between text-sm">
-                  <span>GST ({storeSettings.gst_percentage}%)</span>
-                  <span>{cs}{getGSTAmount().toFixed(2)}</span>
-                </div>
-              ) : null}
+              {storeSettings?.gst_percentage ? (() => {
+                const g = splitGst(getGSTAmount(), storeSettings.gst_percentage);
+                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                return (
+                  <>
+                    <div className="flex justify-between text-sm">
+                      <span>CGST ({fp(g.cgstPercent)}%)</span>
+                      <span>{cs}{g.cgstAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>SGST ({fp(g.sgstPercent)}%)</span>
+                      <span>{cs}{g.sgstAmount.toFixed(2)}</span>
+                    </div>
+                  </>
+                );
+              })() : null}
               {getPackingCharge() > 0 && (
                 <div className="flex justify-between text-sm">
                   <span>Packing Charge</span>

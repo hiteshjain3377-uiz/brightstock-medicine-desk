@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Plus, Minus, Trash2, Phone, User, MapPin, FileText, Globe } from "lucide-react";
+import { splitGst } from "@/lib/order-math";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -459,10 +460,22 @@ export const ManualPlatformOrder = ({
                     <span>Subtotal</span>
                     <span>{cs}{subtotal}</span>
                   </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>GST ({gstPercentage}%)</span>
-                    <span>{cs}{taxAmount}</span>
-                  </div>
+                  {(() => {
+                    const g = splitGst(taxAmount, gstPercentage);
+                    const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                    return (
+                      <>
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>CGST ({fp(g.cgstPercent)}%)</span>
+                          <span>{cs}{g.cgstAmount.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>SGST ({fp(g.sgstPercent)}%)</span>
+                          <span>{cs}{g.sgstAmount.toFixed(2)}</span>
+                        </div>
+                      </>
+                    );
+                  })()}
                   <div className="flex justify-between font-bold">
                     <span>Total</span>
                     <span>{cs}{totalAmount}</span>

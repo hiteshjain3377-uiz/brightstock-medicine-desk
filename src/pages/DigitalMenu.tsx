@@ -219,6 +219,20 @@ const DigitalMenu = () => {
   }
   const [stampReward, setStampReward] = useState<StampRewardInfo | null>(null);
 
+  // Membership discount state
+  interface MembershipPlanRow {
+    tier: "bronze" | "silver" | "gold";
+    special_discount_percentage: number | null;
+    birthday_discount_percentage: number | null;
+  }
+  interface CustomerMembership {
+    tier: "bronze" | "silver" | "gold";
+    end_date: string | null;
+    birth_date: string | null;
+  }
+  const [membershipPlans, setMembershipPlans] = useState<MembershipPlanRow[]>([]);
+  const [customerMembership, setCustomerMembership] = useState<CustomerMembership | null>(null);
+
   // Guards against duplicate reward application from rapid realtime/polling resyncs
   // and against double-submission of the same order.
   const rewardToastShownRef = useRef(false);

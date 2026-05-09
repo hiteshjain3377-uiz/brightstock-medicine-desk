@@ -182,23 +182,6 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
             <span>{currencySymbol}{subtotal.toFixed(2)}</span>
           </div>
           
-          {gstPercent > 0 && (() => {
-            const { cgstPercent, sgstPercent, cgstAmount, sgstAmount } = splitGst(gstAmount, gstPercent);
-            const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
-            return (
-              <>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>CGST ({fmtPct(cgstPercent)}%):</span>
-                  <span>{currencySymbol}{cgstAmount.toFixed(2)}</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>SGST ({fmtPct(sgstPercent)}%):</span>
-                  <span>{currencySymbol}{sgstAmount.toFixed(2)}</span>
-                </div>
-              </>
-            );
-          })()}
-          
           {packingCharge > 0 && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Packing:</span>
@@ -219,6 +202,23 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
               ))}
             </>
           )}
+
+          {gstPercent > 0 && (() => {
+            const { cgstPercent, sgstPercent, cgstAmount, sgstAmount } = splitGst(gstAmount, gstPercent);
+            const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+            return (
+              <>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>CGST ({fmtPct(cgstPercent)}%):</span>
+                  <span>{currencySymbol}{cgstAmount.toFixed(2)}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>SGST ({fmtPct(sgstPercent)}%):</span>
+                  <span>{currencySymbol}{sgstAmount.toFixed(2)}</span>
+                </div>
+              </>
+            );
+          })()}
           
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>
             <span>TOTAL:</span>

@@ -1000,53 +1000,69 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
               )}
 
               {/* Totals */}
-              <div className="border-t pt-3 space-y-1 text-sm">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.subtotal || 0).toFixed(2)}</span>
-                </div>
-                {Number(selectedOrder.packing_charge || 0) > 0 && (
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-                    <span className="text-muted-foreground">Packing</span>
-                    <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.packing_charge || 0).toFixed(2)}</span>
-                  </div>
-                )}
-                {(() => {
-                  const taxAmt = Number(selectedOrder.tax_amount || 0);
-                  if (taxAmt <= 0) return null;
-                  const { cgstPercent, sgstPercent, cgstAmount, sgstAmount } = splitGst(taxAmt, storeSettings.gst_percentage || 0);
-                  return (
-                    <>
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-                        <span className="text-muted-foreground">CGST{cgstPercent ? ` (${cgstPercent}%)` : ""}</span>
-                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{cgstAmount.toFixed(2)}</span>
-                      </div>
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-                        <span className="text-muted-foreground">SGST{sgstPercent ? ` (${sgstPercent}%)` : ""}</span>
-                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{sgstAmount.toFixed(2)}</span>
-                      </div>
-                    </>
-                  );
-                })()}
-                {getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)) > 0 && (
-                  <div className="space-y-1 pt-1">
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500 font-medium">
-                      <span className="min-w-0 break-words leading-snug">Discount</span>
-                      <span className="tabular-nums text-right whitespace-nowrap">-{cs}{getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder)).toFixed(2)}</span>
+              {(() => {
+                const subtotalVal = Number(selectedOrder.subtotal || 0);
+                const packingVal = Number(selectedOrder.packing_charge || 0);
+                const taxAmt = Number(selectedOrder.tax_amount || 0);
+                const discountVal = getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder));
+                const preDiscountTotal = subtotalVal + packingVal;
+                const taxableValue = Math.max(0, preDiscountTotal - discountVal);
+                const gstSplit = taxAmt > 0 ? splitGst(taxAmt, storeSettings.gst_percentage || 0) : null;
+                return (
+                  <div className="border-t pt-3 space-y-1 text-sm">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">{cs}{subtotalVal.toFixed(2)}</span>
                     </div>
-                    {getDiscountBreakdownLines(getOrderDiscountInput(selectedOrder)).map((line) => (
-                      <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500/80 text-xs pl-3 leading-snug">
-                        <span className="min-w-0 break-words">· {line.label}</span>
-                        <span className="tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+                    {packingVal > 0 && (
+                      <>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">Packing</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{packingVal.toFixed(2)}</span>
+                        </div>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-medium">
+                          <span>Total</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{preDiscountTotal.toFixed(2)}</span>
+                        </div>
+                      </>
+                    )}
+                    {discountVal > 0 && (
+                      <div className="space-y-1 pt-1">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500 font-medium">
+                          <span className="min-w-0 break-words leading-snug">Discount</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">-{cs}{discountVal.toFixed(2)}</span>
+                        </div>
+                        {getDiscountBreakdownLines(getOrderDiscountInput(selectedOrder)).map((line) => (
+                          <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500/80 text-xs pl-3 leading-snug">
+                            <span className="min-w-0 break-words">· {line.label}</span>
+                            <span className="tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+                          </div>
+                        ))}
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-medium pt-1">
+                          <span>Taxable Value</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{taxableValue.toFixed(2)}</span>
+                        </div>
                       </div>
-                    ))}
+                    )}
+                    {gstSplit && (
+                      <>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">CGST{gstSplit.cgstPercent ? ` (${gstSplit.cgstPercent}%)` : ""}</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{gstSplit.cgstAmount.toFixed(2)}</span>
+                        </div>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">SGST{gstSplit.sgstPercent ? ` (${gstSplit.sgstPercent}%)` : ""}</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{gstSplit.sgstAmount.toFixed(2)}</span>
+                        </div>
+                      </>
+                    )}
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-bold text-lg pt-2 border-t">
+                      <span>Grand Total</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
+                    </div>
                   </div>
-                )}
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-bold text-lg pt-2 border-t">
-                  <span>Total</span>
-                  <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Actions */}
               <div className="flex flex-wrap gap-2 [&>button]:flex-1 [&>button]:min-w-[140px]">

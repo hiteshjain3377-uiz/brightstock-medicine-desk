@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { splitGst } from "@/lib/order-math";
 import { Input } from "@/components/ui/input";
 import {
   Select,

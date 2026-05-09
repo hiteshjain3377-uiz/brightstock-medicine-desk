@@ -254,7 +254,7 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
             <div style="display:flex;margin-bottom:2px;">
               <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}${item.variant ? ` (${item.variant})` : ""}</span>
               <span style="width:20px;text-align:center;">${item.quantity}</span>
-              <span style="width:${itemWidth};text-align:right;">${currencySymbol}${item.totalPrice.toFixed(0)}</span>
+              <span style="width:${itemWidth};text-align:right;">${currencySymbol}${item.totalPrice.toFixed(2)}</span>
             </div>
           `).join("")}
         </div>

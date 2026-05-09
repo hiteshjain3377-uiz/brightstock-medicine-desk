@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { splitGst } from "@/lib/order-math";
+import { splitGstFromTaxable } from "@/lib/order-math";
+import { round2 } from "@/lib/money";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -661,7 +662,7 @@ const DigitalMenu = () => {
     return (item.price + modifiersTotal) * item.quantity;
   };
 
-  const getCartTotal = () => cart.reduce((sum, item) => sum + getItemTotal(item), 0);
+  const getCartTotal = () => round2(cart.reduce((sum, item) => sum + getItemTotal(item), 0));
   const getCartCount = () => cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const getCurrentDiscount = () => {
@@ -715,11 +716,12 @@ const DigitalMenu = () => {
     if (orderType !== "takeaway") return 0;
     const paidItems = cart.filter((c) => !c.isStampReward);
     if (paidItems.length === 0) return 0;
-    return Number(store?.takeaway_packing_charge || 0);
+    return round2(Number(store?.takeaway_packing_charge || 0));
   };
 
   // Pre-discount taxable base = subtotal + packing (packing is part of value of supply, taxed under GST).
-  const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const r2 = round2;
+  const money = (n: number) => round2(n).toFixed(2);
   const getPreDiscountTaxableBase = () => r2(getCartTotal() + getPackingChargeAmount());
 
   // ── Cascading discount order: milestone → membership/birthday → loyalty → stamp → promo
@@ -784,10 +786,7 @@ const DigitalMenu = () => {
   const getGstAmount = () => {
     const pct = store?.gst_percentage || 0;
     if (pct <= 0) return 0;
-    const raw = getNetTaxable() * pct / 100;
-    // Match displayed CGST + SGST (each half rounded up) so total reconciles.
-    const half = Math.ceil((raw / 2) * 100) / 100;
-    return r2(half * 2);
+    return splitGstFromTaxable(getNetTaxable(), pct).totalGstAmount;
   };
 
   // Final total: round only the final value to the nearest rupee.
@@ -1921,7 +1920,7 @@ const DigitalMenu = () => {
                     : { color: isSwapped ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)' }
                   }
                 >
-                  <span>Add {cs}{getNextMilestone()!.remaining.toFixed(0)} more for {getNextMilestone()!.discount}% off</span>
+                  <span>Add {cs}{money(getNextMilestone()!.remaining)} more for {getNextMilestone()!.discount}% off</span>
                   <span>{getNextMilestone()!.progress.toFixed(0)}%</span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden"
@@ -2265,7 +2264,7 @@ const DigitalMenu = () => {
                 }
               >
                 <ShoppingBag className="w-3 h-3" />
-                Takeaway Order{(store?.takeaway_packing_charge || 0) > 0 ? ` · Packing ${cs}${Number(store?.takeaway_packing_charge || 0).toFixed(0)}` : ''}
+                Takeaway Order{(store?.takeaway_packing_charge || 0) > 0 ? ` · Packing ${cs}${money(Number(store?.takeaway_packing_charge || 0))}` : ''}
               </div>
             )}
 
@@ -2292,7 +2291,7 @@ const DigitalMenu = () => {
                 }
               >
                 <span>Subtotal</span>
-                <span>{cs}{getCartTotal()}</span>
+                <span>{cs}{money(getCartTotal())}</span>
               </div>
               {getPackingChargeAmount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
@@ -2306,7 +2305,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Packing Charge</span>
-                  <span>{cs}{getPackingChargeAmount().toFixed(0)}</span>
+                  <span>{cs}{money(getPackingChargeAmount())}</span>
                 </div>
               )}
               {getCurrentDiscount() > 0 && (
@@ -2321,7 +2320,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Discount ({getCurrentDiscount()}%)</span>
-                  <span>-{cs}{getMilestoneDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getMilestoneDiscountAmount())}</span>
                 </div>
               )}
               {appliedPromoCode && (
@@ -2336,7 +2335,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Promo: {appliedPromoCode.code}</span>
-                  <span>-{cs}{getPromoDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getPromoDiscountAmount())}</span>
                 </div>
               )}
               {loyaltyDiscountPercent > 0 && (
@@ -2351,7 +2350,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
-                  <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getLoyaltyDiscountAmount())}</span>
                 </div>
               )}
               {getMembershipDiscountAmount() > 0 && (
@@ -2366,7 +2365,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>{getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
-                  <span>-{cs}{getMembershipDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getMembershipDiscountAmount())}</span>
                 </div>
               )}
               {stampReward?.earnsRewardThisOrder && (
@@ -2393,12 +2392,12 @@ const DigitalMenu = () => {
                   <span>
                     {stampReward.rewardType === 'free_item'
                       ? 'FREE'
-                      : `-${cs}${getStampRewardDiscountAmount().toFixed(0)}`}
+                      : `-${cs}${money(getStampRewardDiscountAmount())}`}
                   </span>
                 </div>
               )}
               {(store?.gst_percentage || 0) > 0 && (() => {
-                const g = splitGst(getGstAmount(), store?.gst_percentage || 0);
+                const g = splitGstFromTaxable(getNetTaxable(), store?.gst_percentage || 0);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 const lineClass = `flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`;
                 const lineStyle =
@@ -2412,11 +2411,11 @@ const DigitalMenu = () => {
                   <>
                     <div className={lineClass} style={lineStyle}>
                       <span>CGST ({fp(g.cgstPercent)}%)</span>
-                      <span>+{cs}{g.cgstAmount.toFixed(0)}</span>
+                      <span>+{cs}{money(g.cgstAmount)}</span>
                     </div>
                     <div className={lineClass} style={lineStyle}>
                       <span>SGST ({fp(g.sgstPercent)}%)</span>
-                      <span>+{cs}{g.sgstAmount.toFixed(0)}</span>
+                      <span>+{cs}{money(g.sgstAmount)}</span>
                     </div>
                   </>
                 );
@@ -2452,7 +2451,7 @@ const DigitalMenu = () => {
                     : isDefault ? { color: '#FFFFFF', fontSize: '18px' }
                     : {}
                   }
-                >{cs}{getDiscountedTotal().toFixed(0)}</span>
+                >{cs}{money(getDiscountedTotal())}</span>
               </div>
             </div>
             

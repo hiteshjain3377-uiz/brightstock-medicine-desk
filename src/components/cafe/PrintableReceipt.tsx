@@ -169,7 +169,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
                   {item.variant && <span style={{ fontSize: "7px" }}> ({item.variant})</span>}
                 </span>
                 <span style={{ width: "20px", textAlign: "center" }}>{item.quantity}</span>
-                <span style={{ width: "40px", textAlign: "right" }}>{currencySymbol}{n(item.totalPrice).toFixed(0)}</span>
+                <span style={{ width: "40px", textAlign: "right" }}>{currencySymbol}{n(item.totalPrice).toFixed(2)}</span>
               </div>
             </div>
           ))}

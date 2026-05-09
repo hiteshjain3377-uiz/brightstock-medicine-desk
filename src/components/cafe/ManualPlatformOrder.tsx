@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Minus, Trash2, Phone, User, MapPin, FileText, Globe } from "lucide-react";
-import { splitGst } from "@/lib/order-math";
+import { splitGstFromTaxable } from "@/lib/order-math";
+import { round2 } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -150,7 +151,7 @@ export const ManualPlatformOrder = ({
       setOrderItems(
         orderItems.map((i) =>
           i.menuItemId === item.id
-            ? { ...i, quantity: i.quantity + 1, totalPrice: (i.quantity + 1) * i.unitPrice }
+            ? { ...i, quantity: i.quantity + 1, totalPrice: round2((i.quantity + 1) * i.unitPrice) }
             : i
         )
       );
@@ -173,7 +174,7 @@ export const ManualPlatformOrder = ({
       orderItems
         .map((i) =>
           i.menuItemId === menuItemId
-            ? { ...i, quantity: i.quantity + delta, totalPrice: (i.quantity + delta) * i.unitPrice }
+            ? { ...i, quantity: i.quantity + delta, totalPrice: round2((i.quantity + delta) * i.unitPrice) }
             : i
         )
         .filter((i) => i.quantity > 0)
@@ -184,9 +185,9 @@ export const ManualPlatformOrder = ({
     setOrderItems(orderItems.filter((i) => i.menuItemId !== menuItemId));
   };
 
-  const subtotal = orderItems.reduce((sum, i) => sum + i.totalPrice, 0);
-  const taxAmount = Math.round(subtotal * (gstPercentage / 100));
-  const totalAmount = subtotal + taxAmount;
+  const subtotal = round2(orderItems.reduce((sum, i) => sum + i.totalPrice, 0));
+  const taxAmount = splitGstFromTaxable(subtotal, gstPercentage).totalGstAmount;
+  const totalAmount = round2(subtotal + taxAmount);
 
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory = selectedCategory === "all" || item.category_id === selectedCategory;
@@ -441,7 +442,7 @@ export const ManualPlatformOrder = ({
                         <span className="truncate max-w-[120px]">{item.name}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span>{cs}{item.totalPrice}</span>
+                        <span>{cs}{item.totalPrice.toFixed(2)}</span>
                         <Button
                           type="button"
                           variant="ghost"
@@ -458,10 +459,10 @@ export const ManualPlatformOrder = ({
                 <div className="border-t pt-2 mt-2 space-y-1 text-sm">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>{cs}{subtotal}</span>
+                    <span>{cs}{subtotal.toFixed(2)}</span>
                   </div>
                   {(() => {
-                    const g = splitGst(taxAmount, gstPercentage);
+                    const g = splitGstFromTaxable(subtotal, gstPercentage);
                     const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                     return (
                       <>
@@ -478,7 +479,7 @@ export const ManualPlatformOrder = ({
                   })()}
                   <div className="flex justify-between font-bold">
                     <span>Total</span>
-                    <span>{cs}{totalAmount}</span>
+                    <span>{cs}{totalAmount.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
@@ -528,7 +529,7 @@ export const ManualPlatformOrder = ({
                       className="text-left p-2 rounded-lg border bg-card hover:border-primary/50 transition-colors relative"
                     >
                       <div className="font-medium text-sm truncate">{item.name}</div>
-                      <div className="text-primary font-bold text-sm">{cs}{item.price}</div>
+                      <div className="text-primary font-bold text-sm">{cs}{item.price.toFixed(2)}</div>
                       {inCart && (
                         <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
                           {inCart.quantity}

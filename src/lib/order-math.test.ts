@@ -34,7 +34,7 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
   // scenarios every surface (POS dialog, printed receipt, WhatsApp e-bill)
   // sees the same subtotal, GST, discounts and grand total.
 
-  it("matches the screenshot scenario: ₹500 + 18% GST + 10% milestone + 10% member = ₹490", () => {
+  it("applies cascading discounts before GST: ₹500 + 18% GST + 10% milestone + 10% member = ₹477.90", () => {
     const t = computeOrderTotals({
       items: [{ totalPrice: 280 }, { totalPrice: 220 }],
       gstPercent: 18,
@@ -42,11 +42,11 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
       membershipPercent: 10,
     });
     expect(t.subtotal).toBe(500);
-    expect(t.gstAmount).toBe(90);
+    expect(t.gstAmount).toBe(72.9);
     expect(t.milestoneDiscount).toBe(50);
-    expect(t.membershipDiscount).toBe(50);
-    expect(t.totalDiscount).toBe(100);
-    expect(t.total).toBe(490);
+    expect(t.membershipDiscount).toBe(45);
+    expect(t.totalDiscount).toBe(95);
+    expect(t.total).toBe(477.9);
   });
 
   it("applies promo on the post-discount subtotal", () => {
@@ -60,8 +60,8 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
     expect(t.milestoneDiscount).toBe(100);
     expect(t.promoDiscount).toBe(90);
     expect(t.totalDiscount).toBe(190);
-    // 1000 + 50 (gst) + 0 - 190 = 860
-    expect(t.total).toBe(860);
+    // GST is calculated on the post-discount taxable value: 810 + 40.50 = 850.50
+    expect(t.total).toBe(850.5);
   });
 
   it("includes takeaway packing charge in the total", () => {
@@ -71,7 +71,7 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
       packingCharge: 15,
     });
     expect(t.packingCharge).toBe(15);
-    expect(t.total).toBe(225); // 200 + 10 + 15
+    expect(t.total).toBe(225.76); // (200 + 15) + GST on taxable base
   });
 
   it("rebuilt total from snapshot parts equals the reported total (no float drift)", () => {
@@ -116,11 +116,11 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
       membershipPercent: 10,
     });
     // POS dialog, PrintableReceipt and BillView all format with ₹ + .toFixed(2)
-    expect(fmtMoney(t.total)).toBe("₹490.00");
+    expect(fmtMoney(t.total)).toBe("₹477.90");
     expect(fmtMoney(t.subtotal)).toBe("₹500.00");
-    expect(fmtMoney(t.gstAmount)).toBe("₹90.00");
+    expect(fmtMoney(t.gstAmount)).toBe("₹72.90");
     expect(fmtMoney(t.milestoneDiscount)).toBe("₹50.00");
-    expect(fmtMoney(t.membershipDiscount)).toBe("₹50.00");
+    expect(fmtMoney(t.membershipDiscount)).toBe("₹45.00");
   });
 });
 

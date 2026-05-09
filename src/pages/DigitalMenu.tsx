@@ -711,12 +711,6 @@ const DigitalMenu = () => {
     return { percent, isBirthday, label: isBirthday ? "Birthday Discount" : "Member Discount" };
   };
 
-  const getMembershipDiscountAmount = () => {
-    const { percent } = getMembershipDiscountInfo();
-    if (percent <= 0) return 0;
-    return getCartTotal() * percent / 100;
-  };
-
   const getPackingChargeAmount = () => {
     if (orderType !== "takeaway") return 0;
     const paidItems = cart.filter((c) => !c.isStampReward);

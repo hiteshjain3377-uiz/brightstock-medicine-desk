@@ -675,7 +675,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getGSTAmount = () => {
     const gstPercent = storeSettings?.gst_percentage || 0;
     if (gstPercent <= 0) return 0;
-    return round2((getNetTaxable() * gstPercent) / 100);
+    const raw = (getNetTaxable() * gstPercent) / 100;
+    // Match the displayed CGST + SGST split (each half rounded up to nearest paisa)
+    // so the receipt total reconciles with what the customer sees.
+    const half = Math.ceil((raw / 2) * 100) / 100;
+    return round2(half * 2);
   };
 
   // Final total: keep two decimal precision, no rupee rounding.

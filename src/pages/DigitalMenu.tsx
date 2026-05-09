@@ -132,6 +132,8 @@ interface Store {
   menu_theme: string;
   menu_colors_swapped: boolean;
   currency_symbol: string | null;
+  gst_percentage: number | null;
+  takeaway_packing_charge: number | null;
 }
 
 interface CafeTable {

@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {
   id: string;

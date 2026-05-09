@@ -155,7 +155,7 @@ const A5Preview = ({ cs }: { cs: string }) => (
       <div className="flex gap-6"><span className="text-gray-500">Subtotal</span><span>{cs}{subtotal.toFixed(2)}</span></div>
       <div className="flex gap-6"><span className="text-gray-500">CGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
       <div className="flex gap-6"><span className="text-gray-500">SGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
-      <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Total</span><span>{cs}{total.toFixed(2)}</span></div>
+      <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Grand Total</span><span>{cs}{total.toFixed(2)}</span></div>
     </div>
     <div className="text-center text-[7px] text-gray-400 mt-2">Thank you!</div>
   </div>

@@ -788,7 +788,7 @@ const DigitalMenu = () => {
   };
 
   // Final total: round only the final value to the nearest rupee.
-  const getDiscountedTotal = () => Math.round(getNetTaxable() + getGstAmount());
+  const getDiscountedTotal = () => r2(getNetTaxable() + getGstAmount());
 
   const applyPromoCode = async () => {
     const code = promoCodeInput.trim().toUpperCase();

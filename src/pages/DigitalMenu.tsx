@@ -2412,6 +2412,21 @@ const DigitalMenu = () => {
                   </>
                 );
               })()}
+              {getPackingChargeAmount() > 0 && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
+                  style={
+                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
+                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
+                    : {}
+                  }
+                >
+                  <span>Packing Charge</span>
+                  <span>+{cs}{getPackingChargeAmount().toFixed(0)}</span>
+                </div>
+              )}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
                 style={
                   isElegant ? { borderTop: '1px solid rgba(212, 175, 55, 0.2)' }

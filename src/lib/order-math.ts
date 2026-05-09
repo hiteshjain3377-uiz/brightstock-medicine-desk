@@ -105,3 +105,16 @@ export function getDisplayDiscountAmount(input: DiscountBreakdownInput): number 
   const breakdownTotal = getDiscountBreakdownTotal(input);
   return breakdownTotal > 0 ? breakdownTotal : round2(safeNum(input.discountAmount));
 }
+
+/**
+ * Split GST equally into CGST + SGST. Amount is split so the two halves
+ * always sum back to the original (handles half-rupee rounding).
+ */
+export function splitGst(totalGstAmount: unknown, totalGstPercent: unknown) {
+  const amount = round2(safeNum(totalGstAmount));
+  const percent = safeNum(totalGstPercent);
+  const halfPercent = percent / 2;
+  const cgstAmount = round2(amount / 2);
+  const sgstAmount = round2(amount - cgstAmount);
+  return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount, sgstAmount };
+}

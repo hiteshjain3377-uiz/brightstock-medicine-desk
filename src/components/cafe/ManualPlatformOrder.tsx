@@ -477,8 +477,8 @@ export const ManualPlatformOrder = ({
                       </>
                     );
                   })()}
-                  <div className="flex justify-between font-bold">
-                    <span>Total</span>
+                  <div className="flex justify-between font-bold border-t pt-1">
+                    <span>Grand Total</span>
                     <span>{cs}{totalAmount.toFixed(2)}</span>
                   </div>
                 </div>

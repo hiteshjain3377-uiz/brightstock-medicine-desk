@@ -2294,19 +2294,25 @@ const DigitalMenu = () => {
                 <span>{cs}{money(getCartTotal())}</span>
               </div>
               {getPackingChargeAmount() > 0 && (
-                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
-                  style={
-                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
-                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
-                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
-                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
-                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
-                    : {}
-                  }
-                >
-                  <span>Packing Charge</span>
-                  <span>{cs}{money(getPackingChargeAmount())}</span>
-                </div>
+                <>
+                  <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
+                    style={
+                      isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                      : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                      : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
+                      : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
+                      : isDefault ? { color: 'rgba(255,255,255,0.7)' }
+                      : {}
+                    }
+                  >
+                    <span>Packing Charge</span>
+                    <span>{cs}{money(getPackingChargeAmount())}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] font-semibold border-t pt-1 mt-1" style={{ borderColor: 'rgba(127,127,127,0.2)' }}>
+                    <span>Total</span>
+                    <span>{cs}{money(getPreDiscountTaxableBase())}</span>
+                  </div>
+                </>
               )}
               {getCurrentDiscount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
@@ -2396,6 +2402,12 @@ const DigitalMenu = () => {
                   </span>
                 </div>
               )}
+              {getTotalDiscountAmount() > 0 && (
+                <div className="flex items-center justify-between text-[10px] font-semibold border-t pt-1 mt-1" style={{ borderColor: 'rgba(127,127,127,0.2)' }}>
+                  <span>Taxable Value</span>
+                  <span>{cs}{money(getNetTaxable())}</span>
+                </div>
+              )}
               {(store?.gst_percentage || 0) > 0 && (() => {
                 const g = splitGstFromTaxable(getNetTaxable(), store?.gst_percentage || 0);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
@@ -2440,7 +2452,7 @@ const DigitalMenu = () => {
                     : isDefault ? { color: '#FFFFFF' }
                     : {}
                   }
-                >Total</span>
+                 >Grand Total</span>
                 <span className={`text-sm font-semibold ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : ''}`}
                   style={
                     isComic ? { fontFamily: "'Bangers', cursive", fontSize: '18px' }

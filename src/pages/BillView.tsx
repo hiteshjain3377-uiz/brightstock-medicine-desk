@@ -268,64 +268,81 @@ const BillView = () => {
               </div>
 
               {/* Totals */}
-              <div className="mt-4 space-y-1.5 text-[12px]">
-                {subtotalNum !== null && (
-                  <div className="flex justify-between text-neutral-600">
-                    <span>Subtotal</span>
-                    <span>{fmt(subtotalNum)}</span>
-                  </div>
-                )}
-                {packNum > 0 && (
-                  <div className="flex justify-between text-neutral-600">
-                    <span>Packing</span>
-                    <span>{fmt(packNum)}</span>
-                  </div>
-                )}
-                {gstNum > 0 && (() => {
-                  const g = splitGst(gstNum, storeGstPercent);
-                  const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
-                  const showPct = storeGstPercent > 0;
-                  return (
-                    <>
+              {(() => {
+                const preDiscountTotal = (subtotalNum || 0) + packNum;
+                const taxableValue = Math.max(0, preDiscountTotal - (breakdownTotal > 0 ? breakdownTotal : discNum));
+                const showPct = storeGstPercent > 0;
+                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                const g = gstNum > 0 ? splitGst(gstNum, storeGstPercent) : null;
+                const hasDiscount = breakdownTotal > 0 || discNum > 0;
+                return (
+                  <div className="mt-4 space-y-1.5 text-[12px]">
+                    {subtotalNum !== null && (
                       <div className="flex justify-between text-neutral-600">
-                        <span>CGST{showPct ? ` (${fp(g.cgstPercent)}%)` : ""}</span>
-                        <span>{fmt(g.cgstAmount)}</span>
+                        <span>Subtotal</span>
+                        <span>{fmt(subtotalNum)}</span>
                       </div>
-                      <div className="flex justify-between text-neutral-600">
-                        <span>SGST{showPct ? ` (${fp(g.sgstPercent)}%)` : ""}</span>
-                        <span>{fmt(g.sgstAmount)}</span>
+                    )}
+                    {packNum > 0 && (
+                      <>
+                        <div className="flex justify-between text-neutral-600">
+                          <span>Packing</span>
+                          <span>{fmt(packNum)}</span>
+                        </div>
+                        <div className="flex justify-between font-semibold text-neutral-800 border-t border-neutral-200 pt-1">
+                          <span>Total</span>
+                          <span>{fmt(preDiscountTotal)}</span>
+                        </div>
+                      </>
+                    )}
+                    {breakdownTotal > 0 ? (
+                      <>
+                        <div className="pt-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-left" style={{ color: GREEN_DARK }}>
+                          Discounts
+                        </div>
+                        {discountLines.map((line) => (
+                          <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-left" style={{ color: GREEN_DARK }}>
+                            <span className="min-w-0 break-words leading-snug">· {line.label}</span>
+                            <span className="shrink-0 whitespace-nowrap">-{fmt(line.amount)}</span>
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      discNum > 0 && (
+                        <div className="flex justify-between" style={{ color: GREEN_DARK }}>
+                          <span>Discount</span>
+                          <span>-{fmt(discNum)}</span>
+                        </div>
+                      )
+                    )}
+                    {hasDiscount && (
+                      <div className="flex justify-between font-semibold text-neutral-800 border-t border-neutral-200 pt-1">
+                        <span>Taxable Value</span>
+                        <span>{fmt(taxableValue)}</span>
                       </div>
-                    </>
-                  );
-                })()}
-                {breakdownTotal > 0 ? (
-                  <>
-                    <div className="pt-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-left" style={{ color: GREEN_DARK }}>
-                      Discounts
-                    </div>
-                    {discountLines.map((line) => (
-                      <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-left" style={{ color: GREEN_DARK }}>
-                        <span className="min-w-0 break-words leading-snug">· {line.label}</span>
-                        <span className="shrink-0 whitespace-nowrap">-{fmt(line.amount)}</span>
-                      </div>
-                    ))}
-                  </>
-                ) : (
-                  discNum > 0 && (
-                    <div className="flex justify-between" style={{ color: GREEN_DARK }}>
-                      <span>Discount</span>
-                      <span>-{fmt(discNum)}</span>
-                    </div>
-                  )
-                )}
-              </div>
+                    )}
+                    {g && (
+                      <>
+                        <div className="flex justify-between text-neutral-600">
+                          <span>CGST{showPct ? ` (${fp(g.cgstPercent)}%)` : ""}</span>
+                          <span>{fmt(g.cgstAmount)}</span>
+                        </div>
+                        <div className="flex justify-between text-neutral-600">
+                          <span>SGST{showPct ? ` (${fp(g.sgstPercent)}%)` : ""}</span>
+                          <span>{fmt(g.sgstAmount)}</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Grand Total */}
               <div
                 className="mt-4 rounded-xl px-4 py-3 flex items-center justify-between text-white"
                 style={{ background: `linear-gradient(135deg, ${GREEN}, ${GREEN_DARK})` }}
               >
-                <span className="text-[12px] font-medium uppercase tracking-wider">Total Paid</span>
+                <span className="text-[12px] font-medium uppercase tracking-wider">Grand Total</span>
                 <span className="text-[18px] font-bold">{fmt(safeNum(bill.order_total))}</span>
               </div>
 

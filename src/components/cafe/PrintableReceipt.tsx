@@ -176,55 +176,70 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         </div>
 
         {/* Totals */}
-        <div className="border-b border-dashed border-gray-800 pb-1 mb-1" style={{ fontSize: "9px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>Subtotal:</span>
-            <span>{currencySymbol}{subtotal.toFixed(2)}</span>
-          </div>
-          
-          {packingCharge > 0 && (
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Packing:</span>
-              <span>{currencySymbol}{packingCharge.toFixed(2)}</span>
-            </div>
-          )}
-
-          {discountLines.length > 0 && (
-            <>
-              <div style={{ marginTop: "2px", fontWeight: "bold", fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                Discounts
+        {(() => {
+          const discountTotal = discountLines.reduce((s, l) => s + l.amount, 0);
+          const preDiscountTotal = subtotal + packingCharge;
+          const taxableValue = Math.max(0, preDiscountTotal - discountTotal);
+          const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+          const gstSplit = gstPercent > 0 ? splitGst(gstAmount, gstPercent) : null;
+          return (
+            <div className="border-b border-dashed border-gray-800 pb-1 mb-1" style={{ fontSize: "9px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>Subtotal:</span>
+                <span>{currencySymbol}{subtotal.toFixed(2)}</span>
               </div>
-              {discountLines.map((line) => (
-                <div key={line.kind} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "6px" }}>
-                  <span style={{ overflowWrap: "anywhere" }}>· {line.label}:</span>
-                  <span style={{ whiteSpace: "nowrap" }}>-{currencySymbol}{line.amount.toFixed(2)}</span>
-                </div>
-              ))}
-            </>
-          )}
 
-          {gstPercent > 0 && (() => {
-            const { cgstPercent, sgstPercent, cgstAmount, sgstAmount } = splitGst(gstAmount, gstPercent);
-            const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
-            return (
-              <>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>CGST ({fmtPct(cgstPercent)}%):</span>
-                  <span>{currencySymbol}{cgstAmount.toFixed(2)}</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>SGST ({fmtPct(sgstPercent)}%):</span>
-                  <span>{currencySymbol}{sgstAmount.toFixed(2)}</span>
-                </div>
-              </>
-            );
-          })()}
-          
-          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>
-            <span>TOTAL:</span>
-            <span>{currencySymbol}{total.toFixed(2)}</span>
-          </div>
-        </div>
+              {packingCharge > 0 && (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span>Packing:</span>
+                    <span>{currencySymbol}{packingCharge.toFixed(2)}</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold" }}>
+                    <span>Total:</span>
+                    <span>{currencySymbol}{preDiscountTotal.toFixed(2)}</span>
+                  </div>
+                </>
+              )}
+
+              {discountLines.length > 0 && (
+                <>
+                  <div style={{ marginTop: "2px", fontWeight: "bold", fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                    Discounts
+                  </div>
+                  {discountLines.map((line) => (
+                    <div key={line.kind} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "6px" }}>
+                      <span style={{ overflowWrap: "anywhere" }}>· {line.label}:</span>
+                      <span style={{ whiteSpace: "nowrap" }}>-{currencySymbol}{line.amount.toFixed(2)}</span>
+                    </div>
+                  ))}
+                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold" }}>
+                    <span>Taxable Value:</span>
+                    <span>{currencySymbol}{taxableValue.toFixed(2)}</span>
+                  </div>
+                </>
+              )}
+
+              {gstSplit && (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span>CGST ({fmtPct(gstSplit.cgstPercent)}%):</span>
+                    <span>{currencySymbol}{gstSplit.cgstAmount.toFixed(2)}</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span>SGST ({fmtPct(gstSplit.sgstPercent)}%):</span>
+                    <span>{currencySymbol}{gstSplit.sgstAmount.toFixed(2)}</span>
+                  </div>
+                </>
+              )}
+
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "11px", borderTop: "1px solid #000", paddingTop: "2px", marginTop: "2px" }}>
+                <span>GRAND TOTAL:</span>
+                <span>{currencySymbol}{total.toFixed(2)}</span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Payment Method */}
         <div className="text-center mb-1" style={{ fontSize: "9px" }}>

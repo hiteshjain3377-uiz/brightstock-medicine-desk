@@ -1465,10 +1465,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
               {getPackingCharge() > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Packing Charge</span>
-                  <span>{cs}{getPackingCharge().toFixed(2)}</span>
-                </div>
+                <>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Packing Charge</span>
+                    <span>{cs}{getPackingCharge().toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between font-medium border-t pt-1">
+                    <span>Total</span>
+                    <span>{cs}{(getSubtotal() + getPackingCharge()).toFixed(2)}</span>
+                  </div>
+                </>
               )}
               {getMilestoneMembershipPromoLines().filter(line => line.kind !== "promo").map((line) => (
                 <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-600">
@@ -1488,6 +1494,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                 </div>
               ))}
+              {(getMilestoneMembershipPromoLines().length > 0 || getLoyaltyDiscountAmount() > 0) && (
+                <div className="flex justify-between font-medium border-t pt-1">
+                  <span>Taxable Value</span>
+                  <span>{cs}{getNetTaxable().toFixed(2)}</span>
+                </div>
+              )}
               {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
                 const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
@@ -1505,7 +1517,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 );
               })() : null}
               <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                <span>Total</span>
+                <span>Grand Total</span>
                 <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
               </div>
             </div>
@@ -1699,10 +1711,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
               {getPackingCharge() > 0 && (
-                <div className="flex justify-between text-sm">
-                  <span>Packing Charge</span>
-                  <span>{cs}{getPackingCharge().toFixed(2)}</span>
-                </div>
+                <>
+                  <div className="flex justify-between text-sm">
+                    <span>Packing Charge</span>
+                    <span>{cs}{getPackingCharge().toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm font-medium border-t pt-1">
+                    <span>Total</span>
+                    <span>{cs}{(getSubtotal() + getPackingCharge()).toFixed(2)}</span>
+                  </div>
+                </>
               )}
               {getMilestoneMembershipPromoLines().filter(line => line.kind !== "promo").map((line) => (
                 <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-sm text-green-600">
@@ -1722,6 +1740,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                 </div>
               ))}
+              {(getMilestoneMembershipPromoLines().length > 0 || getLoyaltyDiscountAmount() > 0) && (
+                <div className="flex justify-between text-sm font-medium border-t pt-1">
+                  <span>Taxable Value</span>
+                  <span>{cs}{getNetTaxable().toFixed(2)}</span>
+                </div>
+              )}
               {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
                 const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
@@ -1739,7 +1763,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 );
               })() : null}
               <div className="flex justify-between font-bold pt-2 border-t">
-                <span>Total</span>
+                <span>Grand Total</span>
                 <span>{cs}{getTotal().toFixed(2)}</span>
               </div>
             </div>

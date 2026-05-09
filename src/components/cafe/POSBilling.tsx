@@ -31,7 +31,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, splitGst } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, splitGst, splitGstFromTaxable } from "@/lib/order-math";
 
 interface Category {
   id: string;
@@ -675,11 +675,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getGSTAmount = () => {
     const gstPercent = storeSettings?.gst_percentage || 0;
     if (gstPercent <= 0) return 0;
-    const raw = (getNetTaxable() * gstPercent) / 100;
-    // Match the displayed CGST + SGST split (each half rounded up to nearest paisa)
-    // so the receipt total reconciles with what the customer sees.
-    const half = Math.ceil((raw / 2) * 100) / 100;
-    return round2(half * 2);
+    return splitGstFromTaxable(getNetTaxable(), gstPercent).totalGstAmount;
   };
 
   // Final total: keep two decimal precision, no rupee rounding.

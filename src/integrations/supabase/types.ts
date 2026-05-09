@@ -1759,6 +1759,30 @@ export type Database = {
         }
         Relationships: []
       }
+      stamp_credit_log: {
+        Row: {
+          credited_at: string
+          customer_phone: string
+          id: string
+          order_id: string
+          store_id: string
+        }
+        Insert: {
+          credited_at?: string
+          customer_phone: string
+          id?: string
+          order_id: string
+          store_id: string
+        }
+        Update: {
+          credited_at?: string
+          customer_phone?: string
+          id?: string
+          order_id?: string
+          store_id?: string
+        }
+        Relationships: []
+      }
       stamp_reminder_logs: {
         Row: {
           channel: string
@@ -2777,6 +2801,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      credit_customer_stamp: {
+        Args: {
+          _customer_name?: string
+          _customer_phone: string
+          _order_id: string
+          _stamps_required?: number
+          _store_id: string
+        }
+        Returns: Json
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

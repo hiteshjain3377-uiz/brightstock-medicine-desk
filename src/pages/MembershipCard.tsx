@@ -4,6 +4,26 @@ import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
+import bisionnLogoDark from "@/assets/bisionn-logo.png";
+
+// Format birthday reward: if it's a bare number, append "% off" so customers
+// see the exact offer (e.g. "20" → "20% off"). Otherwise render as-is.
+const formatBirthdayReward = (raw: string | null | undefined): string => {
+  if (!raw) return "";
+  const trimmed = String(raw).trim();
+  if (!trimmed) return "";
+  // Already contains a % symbol or non-numeric description — leave alone.
+  if (/%/.test(trimmed)) return trimmed;
+  const numericMatch = trimmed.match(/^(\d+(?:\.\d+)?)$/);
+  if (numericMatch) return `${numericMatch[1]}% off on your birthday`;
+  // Starts with a number followed by text (e.g. "20 off") — insert % after number
+  const leading = trimmed.match(/^(\d+(?:\.\d+)?)(\s*)(.*)$/);
+  if (leading && !/^off|free|rs|inr|₹|\$/i.test(leading[3])) {
+    return `${leading[1]}%${leading[2] || " "}${leading[3]}`.trim();
+  }
+  if (leading) return `${leading[1]}% ${leading[3]}`.trim();
+  return trimmed;
+};
 
 interface Data {
   storeName: string;

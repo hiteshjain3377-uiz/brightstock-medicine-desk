@@ -236,6 +236,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   // Handle accept button - just accept the order without payment
   const handleAcceptOrder = async (order: Order) => {
+    const prevStatus = order.status;
     const { error } = await supabase
       .from("orders")
       .update({ 
@@ -248,7 +249,28 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       toast({ title: "Error accepting order", variant: "destructive" });
       return;
     }
-    
+
+    // Award the loyalty stamp now that the order has been accepted.
+    if (
+      shouldCreditStampOnTransition({
+        prevStatus,
+        nextStatus: "accepted",
+        customerPhone: order.customer_phone,
+        storeId,
+      })
+    ) {
+      const stampsRequired = await getStoreStampsRequired(storeId);
+      if (stampsRequired > 0) {
+        await creditStampForAcceptedOrder({
+          storeId,
+          customerPhone: order.customer_phone!,
+          orderId: order.id,
+          customerName: order.customer_name,
+          stampsRequired,
+        });
+      }
+    }
+
     setOrders(orders.map(o => o.id === order.id ? { ...o, status: "accepted", payment_status: "pending" } : o));
     toast({ title: "Order accepted - Payment pending" });
   };

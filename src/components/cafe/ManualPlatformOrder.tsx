@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Plus, Minus, Trash2, Phone, User, MapPin, FileText, Globe } from "lucide-react";
+import { splitGst } from "@/lib/order-math";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

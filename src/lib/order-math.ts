@@ -1,6 +1,6 @@
 // Pure order-math used by POS, printed receipt, and WhatsApp e-bill.
 // Keeping this in one place ensures every surface produces identical totals.
-import { ceil2, round2 } from "./money";
+import { round2 } from "./money";
 
 export interface OrderItem {
   totalPrice: number;
@@ -116,7 +116,7 @@ export function splitGstFromTaxable(netTaxableValue: unknown, totalGstPercent: u
   const taxable = round2(safeNum(netTaxableValue));
   const percent = safeNum(totalGstPercent);
   const halfPercent = percent / 2;
-  const half = ceil2((taxable * halfPercent) / 100);
+  const half = round2((taxable * halfPercent) / 100);
   return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount: half, sgstAmount: half, totalGstAmount: round2(half + half) };
 }
 

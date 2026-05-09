@@ -1920,7 +1920,7 @@ const DigitalMenu = () => {
                     : { color: isSwapped ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)' }
                   }
                 >
-                  <span>Add {cs}{getNextMilestone()!.remaining.toFixed(0)} more for {getNextMilestone()!.discount}% off</span>
+                  <span>Add {cs}{money(getNextMilestone()!.remaining)} more for {getNextMilestone()!.discount}% off</span>
                   <span>{getNextMilestone()!.progress.toFixed(0)}%</span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden"
@@ -2264,7 +2264,7 @@ const DigitalMenu = () => {
                 }
               >
                 <ShoppingBag className="w-3 h-3" />
-                Takeaway Order{(store?.takeaway_packing_charge || 0) > 0 ? ` · Packing ${cs}${Number(store?.takeaway_packing_charge || 0).toFixed(0)}` : ''}
+                Takeaway Order{(store?.takeaway_packing_charge || 0) > 0 ? ` · Packing ${cs}${money(Number(store?.takeaway_packing_charge || 0))}` : ''}
               </div>
             )}
 
@@ -2291,7 +2291,7 @@ const DigitalMenu = () => {
                 }
               >
                 <span>Subtotal</span>
-                <span>{cs}{getCartTotal()}</span>
+                <span>{cs}{money(getCartTotal())}</span>
               </div>
               {getPackingChargeAmount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
@@ -2305,7 +2305,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Packing Charge</span>
-                  <span>{cs}{getPackingChargeAmount().toFixed(0)}</span>
+                  <span>{cs}{money(getPackingChargeAmount())}</span>
                 </div>
               )}
               {getCurrentDiscount() > 0 && (
@@ -2320,7 +2320,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Discount ({getCurrentDiscount()}%)</span>
-                  <span>-{cs}{getMilestoneDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getMilestoneDiscountAmount())}</span>
                 </div>
               )}
               {appliedPromoCode && (
@@ -2335,7 +2335,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Promo: {appliedPromoCode.code}</span>
-                  <span>-{cs}{getPromoDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getPromoDiscountAmount())}</span>
                 </div>
               )}
               {loyaltyDiscountPercent > 0 && (

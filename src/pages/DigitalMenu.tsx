@@ -2285,7 +2285,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>
-                    🎁 Stamp Reward
+                    Stamp Reward
                     {stampReward.rewardType === 'percentage'
                       ? ` (${stampReward.rewardValue}% OFF)`
                       : stampReward.rewardType === 'flat'

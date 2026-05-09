@@ -2257,8 +2257,7 @@ const DigitalMenu = () => {
                   </SelectContent>
                 </Select>
               </div>
-            )}
-            )}
+            ))}
             
             {/* Takeaway info badge */}
             {orderType === "takeaway" && (

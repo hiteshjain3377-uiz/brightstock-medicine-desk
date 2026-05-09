@@ -897,24 +897,27 @@ const DigitalMenu = () => {
     // Find the table by table_number to get its ID. If the local cache hasn't
     // hydrated yet (race on first click after a slow load), fall back to a
     // direct DB lookup so the first attempt no longer fails.
-    let selectedTable = availableTables.find(t => t.table_number === customerTableNumber);
-    if (!selectedTable && store?.id) {
-      const { data: tableRow } = await supabase
-        .from("cafe_tables")
-        .select("id, table_number, capacity, section, status")
-        .eq("store_id", store.id)
-        .eq("table_number", customerTableNumber)
-        .maybeSingle();
-      if (tableRow) {
-        selectedTable = tableRow as any;
-        setAvailableTables((prev) =>
-          prev.some((t) => t.id === tableRow.id) ? prev : [...prev, tableRow as any]
-        );
+    let selectedTable: CafeTable | null = null;
+    if (orderType === "dine_in") {
+      selectedTable = availableTables.find(t => t.table_number === customerTableNumber) || null;
+      if (!selectedTable && store?.id) {
+        const { data: tableRow } = await supabase
+          .from("cafe_tables")
+          .select("id, table_number, capacity, section, status")
+          .eq("store_id", store.id)
+          .eq("table_number", customerTableNumber)
+          .maybeSingle();
+        if (tableRow) {
+          selectedTable = tableRow as any;
+          setAvailableTables((prev) =>
+            prev.some((t) => t.id === tableRow.id) ? prev : [...prev, tableRow as any]
+          );
+        }
       }
-    }
-    if (!selectedTable) {
-      toast.error("Invalid table selection");
-      return;
+      if (!selectedTable) {
+        toast.error("Invalid table selection");
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -924,6 +927,8 @@ const DigitalMenu = () => {
       const subtotal = getCartTotal();
       const discountAmount = getTotalDiscountAmount();
       const totalAmount = getDiscountedTotal();
+      const packingCharge = getPackingChargeAmount();
+      const gstAmount = getGstAmount();
 
       const memInfo = getMembershipDiscountInfo();
       const discountNotes = [
@@ -934,6 +939,10 @@ const DigitalMenu = () => {
         stampReward?.earnsRewardThisOrder ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
       ].filter(Boolean).join(', ');
 
+      const orderHeader = orderType === "takeaway"
+        ? `Digital Menu Order - Takeaway`
+        : `Digital Menu Order - Table ${customerTableNumber}`;
+
       // Insert with one automatic retry to absorb transient network/cold-start
       // failures that previously made the first attempt fail.
       const insertOrder = async () => {
@@ -942,16 +951,18 @@ const DigitalMenu = () => {
           .insert({
             store_id: store!.id,
             order_number: orderNumber,
-            table_id: selectedTable!.id,
-            order_type: "dine_in",
+            table_id: selectedTable?.id ?? null,
+            order_type: orderType,
             subtotal,
             discount_amount: discountAmount,
             total_amount: totalAmount,
+            packing_charge: packingCharge,
+            tax_amount: gstAmount,
             status: "pending",
             payment_status: "pending",
             customer_name: menuCustomerName || null,
             customer_phone: menuCustomerPhone || null,
-            special_instructions: `Digital Menu Order - Table ${customerTableNumber}${discountNotes ? ` | ${discountNotes}` : ''}`,
+            special_instructions: `${orderHeader}${discountNotes ? ` | ${discountNotes}` : ''}`,
           })
           .select()
           .single();

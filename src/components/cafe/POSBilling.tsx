@@ -1309,8 +1309,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       </div>
       {/* Cart Section */}
       <div
-        style={{ width: typeof window !== "undefined" && window.innerWidth >= 1024 ? `${cartWidth}px` : undefined }}
-        className="w-full lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full"
+        style={{ ["--cart-w" as any]: `${cartWidth}px` }}
+        className="w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full"
       >
         {/* Phone Order Button */}
         <div className="p-4 border-b border-border">

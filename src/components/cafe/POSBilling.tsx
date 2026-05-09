@@ -1655,22 +1655,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>Items ({cart.length})</span>
                 <span>{cs}{getSubtotal().toFixed(2)}</span>
               </div>
-              {storeSettings?.gst_percentage ? (() => {
-                const g = splitGst(getGSTAmount(), storeSettings.gst_percentage);
-                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
-                return (
-                  <>
-                    <div className="flex justify-between text-sm">
-                      <span>CGST ({fp(g.cgstPercent)}%)</span>
-                      <span>{cs}{g.cgstAmount.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span>SGST ({fp(g.sgstPercent)}%)</span>
-                      <span>{cs}{g.sgstAmount.toFixed(2)}</span>
-                    </div>
-                  </>
-                );
-              })() : null}
               {getPackingCharge() > 0 && (
                 <div className="flex justify-between text-sm">
                   <span>Packing Charge</span>
@@ -1695,6 +1679,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                 </div>
               ))}
+              {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
+                const g = splitGst(getGSTAmount(), storeSettings.gst_percentage);
+                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                return (
+                  <>
+                    <div className="flex justify-between text-sm">
+                      <span>CGST ({fp(g.cgstPercent)}%)</span>
+                      <span>{cs}{g.cgstAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>SGST ({fp(g.sgstPercent)}%)</span>
+                      <span>{cs}{g.sgstAmount.toFixed(2)}</span>
+                    </div>
+                  </>
+                );
+              })() : null}
               <div className="flex justify-between font-bold pt-2 border-t">
                 <span>Total</span>
                 <span>{cs}{getTotal().toFixed(2)}</span>

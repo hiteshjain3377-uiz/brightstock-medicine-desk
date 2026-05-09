@@ -261,9 +261,9 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
 
         <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
           <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>${currencySymbol}${receipt.subtotal.toFixed(2)}</span></div>
-          ${receipt.gstAmount > 0 ? (() => { const g = splitGst(receipt.gstAmount, receipt.gstPercent); return `<div style="display:flex;justify-content:space-between;"><span>CGST (${fmtPct(g.cgstPercent)}%):</span><span>${currencySymbol}${g.cgstAmount.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;"><span>SGST (${fmtPct(g.sgstPercent)}%):</span><span>${currencySymbol}${g.sgstAmount.toFixed(2)}</span></div>`; })() : ""}
           ${receipt.packingCharge > 0 ? `<div style="display:flex;justify-content:space-between;"><span>Packing:</span><span>${currencySymbol}${receipt.packingCharge.toFixed(2)}</span></div>` : ""}
           ${discountLines.map(line => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;"><span style="overflow-wrap:anywhere;">${line.label}:</span><span style="white-space:nowrap;">-${currencySymbol}${line.amount.toFixed(2)}</span></div>`).join("")}
+          ${receipt.gstAmount > 0 ? (() => { const g = splitGst(receipt.gstAmount, receipt.gstPercent); return `<div style="display:flex;justify-content:space-between;"><span>CGST (${fmtPct(g.cgstPercent)}%):</span><span>${currencySymbol}${g.cgstAmount.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;"><span>SGST (${fmtPct(g.sgstPercent)}%):</span><span>${currencySymbol}${g.sgstAmount.toFixed(2)}</span></div>`; })() : ""}
           <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:11px;border-top:1px solid #000;padding-top:2px;margin-top:2px;">
             <span>TOTAL:</span><span>${currencySymbol}${receipt.total.toFixed(2)}</span>
           </div>

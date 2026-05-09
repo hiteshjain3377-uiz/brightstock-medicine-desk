@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { getDiscountBreakdownLines, safeNum } from "@/lib/order-math";
+import { getDiscountBreakdownLines, safeNum, splitGst } from "@/lib/order-math";
 
 interface ReceiptItem {
   name: string;

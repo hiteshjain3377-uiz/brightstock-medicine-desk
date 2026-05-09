@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
+import { round2 } from "@/lib/money";
 
 interface BillData {
   storeName: string;
@@ -59,8 +60,8 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     discountAmount,
   });
 
-  const round2 = (n: number | null | undefined) =>
-    n == null || !Number.isFinite(Number(n)) ? null : Math.round(Number(n) * 100) / 100;
+  const moneyOrNull = (n: number | null | undefined) =>
+    n == null || !Number.isFinite(Number(n)) ? null : round2(Number(n));
 
   // Save bill record to database and get the inserted id
   const { data: inserted } = await supabase
@@ -75,19 +76,19 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       logo_url: logoUrl || null,
       customer_name: customerName,
       customer_phone: customerPhone,
-      order_total: round2(safeNum(orderTotal)),
-      subtotal: round2(subtotal),
-      gst_amount: round2(gstAmount),
-      packing_charge: round2(packingCharge),
-      discount_amount: round2(displayDiscountAmount),
-      milestone_discount: round2(milestoneDiscount),
+      order_total: moneyOrNull(safeNum(orderTotal)),
+      subtotal: moneyOrNull(subtotal),
+      gst_amount: moneyOrNull(gstAmount),
+      packing_charge: moneyOrNull(packingCharge),
+      discount_amount: moneyOrNull(displayDiscountAmount),
+      milestone_discount: moneyOrNull(milestoneDiscount),
       milestone_percent: milestonePercent ?? null,
-      membership_discount: round2(membershipDiscount),
+      membership_discount: moneyOrNull(membershipDiscount),
       membership_percent: membershipPercent ?? null,
       membership_label: membershipLabel ?? null,
-      promo_discount: round2(promoDiscount),
+      promo_discount: moneyOrNull(promoDiscount),
       promo_code: promoCode ?? null,
-      stamp_reward_discount: round2(stampRewardDiscount),
+      stamp_reward_discount: moneyOrNull(stampRewardDiscount),
       stamp_reward_label: stampRewardLabel ?? null,
       order_type: orderType ?? null,
       payment_method: paymentMethod || null,

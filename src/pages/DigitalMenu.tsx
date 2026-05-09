@@ -361,9 +361,39 @@ const DigitalMenu = () => {
       fetchModifiers(data.id),
       fetchDiscountMilestones(data.id),
       fetchAvailableTables(data.id),
-      fetchLoyaltyDiscounts(data.id)
+      fetchLoyaltyDiscounts(data.id),
+      fetchMembershipPlans(data.id),
     ]);
     setLoading(false);
+  };
+
+  const fetchMembershipPlans = async (storeId: string) => {
+    const { data } = await (supabase as any)
+      .from("membership_plans")
+      .select("tier, special_discount_percentage, birthday_discount_percentage")
+      .eq("store_id", storeId);
+    if (data) setMembershipPlans(data as MembershipPlanRow[]);
+  };
+
+  const checkMembership = async (phone: string) => {
+    if (!store || phone.length !== 10) {
+      setCustomerMembership(null);
+      return;
+    }
+    const { data } = await (supabase as any)
+      .from("customer_memberships")
+      .select("tier, end_date, birth_date")
+      .eq("store_id", store.id)
+      .eq("customer_phone", phone)
+      .maybeSingle();
+    setCustomerMembership(data || null);
+    if (data) {
+      const plan = membershipPlans.find((p) => p.tier === data.tier);
+      if (plan) {
+        const pct = Number(plan.special_discount_percentage || 0);
+        if (pct > 0) toast.success(`💳 ${data.tier.toUpperCase()} member: ${pct}% off`);
+      }
+    }
   };
 
   const fetchCategories = async (storeId: string) => {

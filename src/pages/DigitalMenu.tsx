@@ -2269,7 +2269,7 @@ const DigitalMenu = () => {
                     : {}
                   }
                 >
-                  <span>💳 {getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
+                  <span>{getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
                   <span>-{cs}{getMembershipDiscountAmount().toFixed(0)}</span>
                 </div>
               )}

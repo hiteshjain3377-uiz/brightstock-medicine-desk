@@ -2205,8 +2205,7 @@ const DigitalMenu = () => {
             )}
 
             {/* Table Number (dine-in only) */}
-            {orderType === "dine_in" && (
-            {tableFromUrl ? (
+            {orderType === "dine_in" && (tableFromUrl ? (
               <div className={`flex items-center gap-2 py-1.5 px-3 rounded-lg text-[10px] font-medium ${isComic ? 'bg-yellow-100 border-2 border-black text-black' : isMinimal ? 'bg-gray-100 text-gray-700' : isElegant ? 'bg-amber-50 text-amber-800' : ''}`}
                 style={
                   isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.08)', color: '#703424', border: '1px solid rgba(94, 44, 30, 0.2)' }

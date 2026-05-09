@@ -4,6 +4,26 @@ import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
+import bisionnLogoDark from "@/assets/bisionn-logo.png";
+
+// Format birthday reward: if it's a bare number, append "% off" so customers
+// see the exact offer (e.g. "20" → "20% off"). Otherwise render as-is.
+const formatBirthdayReward = (raw: string | null | undefined): string => {
+  if (!raw) return "";
+  const trimmed = String(raw).trim();
+  if (!trimmed) return "";
+  // Already contains a % symbol or non-numeric description — leave alone.
+  if (/%/.test(trimmed)) return trimmed;
+  const numericMatch = trimmed.match(/^(\d+(?:\.\d+)?)$/);
+  if (numericMatch) return `${numericMatch[1]}% off on your birthday`;
+  // Starts with a number followed by text (e.g. "20 off") — insert % after number
+  const leading = trimmed.match(/^(\d+(?:\.\d+)?)(\s*)(.*)$/);
+  if (leading && !/^off|free|rs|inr|₹|\$/i.test(leading[3])) {
+    return `${leading[1]}%${leading[2] || " "}${leading[3]}`.trim();
+  }
+  if (leading) return `${leading[1]}% ${leading[3]}`.trim();
+  return trimmed;
+};
 
 interface Data {
   storeName: string;
@@ -267,7 +287,7 @@ const MembershipCard = () => {
                 <Cake className="w-5 h-5 text-pink-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-sm">Birthday Reward</p>
-                  <p className="text-sm text-muted-foreground">{data.plan.birthday_reward}</p>
+                  <p className="text-sm text-muted-foreground">{formatBirthdayReward(data.plan.birthday_reward)}</p>
                 </div>
               </div>
             )}
@@ -277,6 +297,22 @@ const MembershipCard = () => {
               </p>
             )}
           </div>
+        </div>
+
+        <div className="flex justify-center pt-2">
+          <a
+            href="http://bleuaiofficial.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity text-muted-foreground"
+          >
+            <img
+              src={bisionnLogoDark}
+              alt="BISIONN"
+              className="h-5 w-auto object-contain"
+            />
+            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
+          </a>
         </div>
       </main>
     </div>

@@ -147,12 +147,6 @@ const StampCardAnimation = ({
         return;
       }
 
-      // Idempotency key — guarantees one stamp per order even if this
-      // component remounts (Strict Mode, dialog reopen, refresh, back-nav).
-      const creditKey = orderNumber
-        ? `stamp-credited:${storeId}:${customerPhone}:${orderNumber}`
-        : null;
-
       try {
         const { data: settings } = await supabase
           .from("stamp_settings")
@@ -161,13 +155,6 @@ const StampCardAnimation = ({
           .maybeSingle();
 
         if (!settings || !settings.is_enabled) {
-          setLoading(false);
-          return;
-        }
-
-        // Enforce min order value: skip stamp credit if order total is below threshold.
-        const minOrderValue = Number((settings as any).min_order_value || 0);
-        if (minOrderValue > 0 && (orderTotal ?? 0) < minOrderValue) {
           setLoading(false);
           return;
         }
@@ -181,92 +168,29 @@ const StampCardAnimation = ({
             ? `Flat ${settings.reward_value} OFF`
             : "Free Reward");
 
-        // Check whether THIS order has already been credited. If so,
-        // just display the current state without incrementing.
-        let alreadyCredited = false;
-        if (creditKey) {
-          try {
-            alreadyCredited = localStorage.getItem(creditKey) === "1";
-          } catch {
-            // localStorage unavailable — fall back to in-flight guard only.
-          }
-          if (!alreadyCredited && inFlightCredits.has(creditKey)) {
-            alreadyCredited = true;
-          }
-          if (!alreadyCredited) inFlightCredits.add(creditKey);
-        }
-
+        // Stamps are no longer credited at order placement time.
+        // The cafe admin must ACCEPT the order from the Orders tab before a
+        // stamp is awarded. Here we only display the customer's current
+        // stamp count; the realtime subscription below will animate the
+        // increment as soon as the admin accepts the order.
         const { data: existing } = await supabase
           .from("customer_stamps")
-          .select("id, stamps, total_earned")
+          .select("stamps")
           .eq("store_id", storeId)
           .eq("customer_phone", customerPhone)
           .maybeSingle();
 
         const currentStamps = existing?.stamps ?? 0;
 
-        if (alreadyCredited) {
-          // Already credited for this order — just show what's stored.
-          // We don't know the previous value, so animate from (current-1)
-          // up to current (or 0 if reward already redeemed).
-          const previous = Math.max(currentStamps - 1, 0);
-          const wasReward = currentStamps === 0 && previous === 0;
-          setState({
-            stampsRequired,
-            previousStamps: previous,
-            newStamps: wasReward ? stampsRequired : currentStamps,
-            rewardLabel,
-            rewardEarned: wasReward,
-          });
-          setLoading(false);
-          return;
-        }
-
-        const previous = currentStamps;
-        const next = previous + 1;
-        const rewardEarned = next >= stampsRequired;
-
-        if (existing?.id) {
-          await supabase
-            .from("customer_stamps")
-            .update({
-              stamps: rewardEarned ? 0 : next,
-              customer_name: customerName || null,
-              total_earned: (existing.total_earned ?? 0) + 1,
-              last_stamp_at: new Date().toISOString(),
-            })
-            .eq("id", existing.id);
-        } else {
-          await supabase.from("customer_stamps").insert({
-            store_id: storeId,
-            customer_phone: customerPhone,
-            customer_name: customerName || null,
-            stamps: rewardEarned ? 0 : next,
-            total_earned: 1,
-            last_stamp_at: new Date().toISOString(),
-          });
-        }
-
-        // Mark this order as credited so a remount can never double-stamp.
-        if (creditKey) {
-          try {
-            localStorage.setItem(creditKey, "1");
-          } catch {
-            // ignore — in-flight guard still protects this session
-          }
-        }
-
         setState({
           stampsRequired,
-          previousStamps: previous,
-          newStamps: next,
+          previousStamps: currentStamps,
+          newStamps: currentStamps,
           rewardLabel,
-          rewardEarned,
+          rewardEarned: false,
         });
       } catch (e) {
         console.error("Stamp card error:", e);
-        // On failure, release the in-flight guard so a retry can re-credit.
-        if (creditKey) inFlightCredits.delete(creditKey);
       } finally {
         setLoading(false);
       }

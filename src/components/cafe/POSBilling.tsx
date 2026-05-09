@@ -649,8 +649,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return round2((getNetTaxable() * gstPercent) / 100);
   };
 
-  // Final total: round only the final value to the nearest rupee.
-  const getTotal = () => Math.round(getNetTaxable() + getGSTAmount());
+  // Final total: keep two decimal precision, no rupee rounding.
+  const getTotal = () => round2(getNetTaxable() + getGSTAmount());
 
   const getMilestoneMembershipPromoInput = () => {
     const info = getMembershipDiscountInfo();

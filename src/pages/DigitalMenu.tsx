@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { splitGst } from "@/lib/order-math";
+import { splitGstFromTaxable } from "@/lib/order-math";
+import { round2 } from "@/lib/money";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -661,7 +662,7 @@ const DigitalMenu = () => {
     return (item.price + modifiersTotal) * item.quantity;
   };
 
-  const getCartTotal = () => cart.reduce((sum, item) => sum + getItemTotal(item), 0);
+  const getCartTotal = () => round2(cart.reduce((sum, item) => sum + getItemTotal(item), 0));
   const getCartCount = () => cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const getCurrentDiscount = () => {
@@ -715,11 +716,12 @@ const DigitalMenu = () => {
     if (orderType !== "takeaway") return 0;
     const paidItems = cart.filter((c) => !c.isStampReward);
     if (paidItems.length === 0) return 0;
-    return Number(store?.takeaway_packing_charge || 0);
+    return round2(Number(store?.takeaway_packing_charge || 0));
   };
 
   // Pre-discount taxable base = subtotal + packing (packing is part of value of supply, taxed under GST).
-  const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const r2 = round2;
+  const money = (n: number) => round2(n).toFixed(2);
   const getPreDiscountTaxableBase = () => r2(getCartTotal() + getPackingChargeAmount());
 
   // ── Cascading discount order: milestone → membership/birthday → loyalty → stamp → promo
@@ -784,10 +786,7 @@ const DigitalMenu = () => {
   const getGstAmount = () => {
     const pct = store?.gst_percentage || 0;
     if (pct <= 0) return 0;
-    const raw = getNetTaxable() * pct / 100;
-    // Match displayed CGST + SGST (each half rounded up) so total reconciles.
-    const half = Math.ceil((raw / 2) * 100) / 100;
-    return r2(half * 2);
+    return splitGstFromTaxable(getNetTaxable(), pct).totalGstAmount;
   };
 
   // Final total: round only the final value to the nearest rupee.

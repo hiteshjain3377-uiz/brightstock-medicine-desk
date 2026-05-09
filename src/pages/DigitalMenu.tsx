@@ -2103,7 +2103,8 @@ const DigitalMenu = () => {
                     onChange={(e) => setMenuCustomerName(e.target.value)}
                     className="h-8 rounded-lg text-[10px]"
                     style={
-                      isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.08)' : '#FFFFFF', border: `1px solid ${isSwapped ? 'rgba(255,255,255,0.15)' : '#e5e7eb'}`, color: isSwapped ? '#FFFFFF' : '#111' }
+                      isComic ? { backgroundColor: '#FFFFFF', border: '2px solid #000', color: '#000', borderRadius: '8px' }
+                      : isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.08)' : '#FFFFFF', border: `1px solid ${isSwapped ? 'rgba(255,255,255,0.15)' : '#e5e7eb'}`, color: isSwapped ? '#FFFFFF' : '#111' }
                       : isCoffee ? { backgroundColor: '#FFFFFF', border: '1px solid #BC9478', color: '#38220F' }
                       : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}`, color: isSwapped ? '#134230' : '#fff6d5' }
                       : isCloud ? { backgroundColor: '#FFFFFF', border: '1px solid rgba(124, 185, 232, 0.3)', color: '#5A4E3C' }
@@ -2114,7 +2115,8 @@ const DigitalMenu = () => {
                   <div className="flex gap-1.5">
                     <span className="flex items-center px-2 rounded-lg text-[10px]"
                       style={
-                        isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.08)', border: '1px solid #BC9478', color: '#703424' }
+                        isComic ? { backgroundColor: '#FFD600', border: '2px solid #000', color: '#000', borderRadius: '8px', fontFamily: "'Bangers', cursive", letterSpacing: '1px' }
+                        : isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.08)', border: '1px solid #BC9478', color: '#703424' }
                         : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}`, color: isSwapped ? '#134230' : '#fff6d5' }
                         : isCloud ? { backgroundColor: 'rgba(124, 185, 232, 0.08)', border: '1px solid rgba(124, 185, 232, 0.3)', color: '#5A4E3C' }
                         : isElegant ? { backgroundColor: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.2)', color: '#8B7332' }
@@ -2143,7 +2145,8 @@ const DigitalMenu = () => {
                       inputMode="numeric"
                       className="h-8 rounded-lg text-[10px] flex-1"
                       style={
-                        isCoffee ? { backgroundColor: '#FFFFFF', border: '1px solid #BC9478', color: '#38220F' }
+                        isComic ? { backgroundColor: '#FFFFFF', border: '2px solid #000', color: '#000', borderRadius: '8px' }
+                        : isCoffee ? { backgroundColor: '#FFFFFF', border: '1px solid #BC9478', color: '#38220F' }
                         : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}`, color: isSwapped ? '#134230' : '#fff6d5' }
                         : isCloud ? { backgroundColor: '#FFFFFF', border: '1px solid rgba(124, 185, 232, 0.3)', color: '#5A4E3C' }
                         : isElegant ? { backgroundColor: '#FFFFFF', border: '1px solid rgba(212, 175, 55, 0.3)', color: '#2D2A24' }

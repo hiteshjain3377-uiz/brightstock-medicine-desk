@@ -2087,10 +2087,12 @@ const DigitalMenu = () => {
                         if (val.length === 10) {
                           checkLoyaltyDiscount(val);
                           checkStampReward(val);
+                          checkMembership(val);
                         } else {
                           setLoyaltyDiscountPercent(0);
                           setLoyaltyVisitCount(0);
                           setStampReward(null);
+                          setCustomerMembership(null);
                         }
                       }}
                       maxLength={10}

@@ -2452,7 +2452,7 @@ const DigitalMenu = () => {
                     : isDefault ? { color: '#FFFFFF' }
                     : {}
                   }
-                >Total</span>
+                 >Grand Total</span>
                 <span className={`text-sm font-semibold ${isComic ? 'text-black' : isMinimal ? 'text-gray-900' : ''}`}
                   style={
                     isComic ? { fontFamily: "'Bangers', cursive", fontSize: '18px' }

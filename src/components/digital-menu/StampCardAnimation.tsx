@@ -266,6 +266,18 @@ const StampCardAnimation = ({
         ) {
           return prev;
         }
+        // Preserve optimistic preview: if the DB count hasn't moved past
+        // previousStamps (i.e., the admin hasn't accepted yet), keep the
+        // visual +1 we showed at order placement. Only sync to liveStamps
+        // when it actually advanced (admin accepted) or reset (reward
+        // redeemed).
+        if (
+          prev &&
+          liveStamps === prev.previousStamps &&
+          prev.newStamps > liveStamps
+        ) {
+          return prev;
+        }
         // If reward was just earned (we showed >= required) and DB reset to 0,
         // keep the celebration state visible until the dialog closes.
         if (

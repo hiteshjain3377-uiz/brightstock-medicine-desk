@@ -784,7 +784,10 @@ const DigitalMenu = () => {
   const getGstAmount = () => {
     const pct = store?.gst_percentage || 0;
     if (pct <= 0) return 0;
-    return r2(getNetTaxable() * pct / 100);
+    const raw = getNetTaxable() * pct / 100;
+    // Match displayed CGST + SGST (each half rounded up) so total reconciles.
+    const half = Math.ceil((raw / 2) * 100) / 100;
+    return r2(half * 2);
   };
 
   // Final total: round only the final value to the nearest rupee.

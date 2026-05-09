@@ -2235,6 +2235,7 @@ const DigitalMenu = () => {
                   <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
                 </div>
+              )}
               {getMembershipDiscountAmount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
                   style={

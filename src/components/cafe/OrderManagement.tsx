@@ -318,6 +318,27 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       });
     }
 
+    // If this is a fresh acceptance, award the loyalty stamp.
+    if (
+      shouldCreditStampOnTransition({
+        prevStatus,
+        nextStatus: newStatus,
+        customerPhone: order?.customer_phone,
+        storeId,
+      })
+    ) {
+      const stampsRequired = await getStoreStampsRequired(storeId);
+      if (stampsRequired > 0) {
+        await creditStampForAcceptedOrder({
+          storeId,
+          customerPhone: order!.customer_phone!,
+          orderId,
+          customerName: order!.customer_name,
+          stampsRequired,
+        });
+      }
+    }
+
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     if (selectedOrder?.id === orderId) {
       setSelectedOrder({ ...selectedOrder, status: newStatus });

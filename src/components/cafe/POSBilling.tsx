@@ -503,20 +503,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const getSubtotal = () => round2(cart.reduce((sum, item) => sum + item.totalPrice, 0));
-  
-  // Use store GST setting instead of per-item tax
-  const getGSTAmount = () => {
-    const gstPercent = storeSettings?.gst_percentage || 0;
-    return round2((getSubtotal() * gstPercent) / 100);
-  };
 
-  // Packing charge for takeaway orders
+  // Packing charge for takeaway orders — added to the taxable base BEFORE discounts/GST.
   const getPackingCharge = () => {
     if (orderType !== "takeaway") return 0;
     return round2(storeSettings?.takeaway_packing_charge || 0);
   };
 
-  // Get milestone discount based on subtotal
+  // Pre-discount taxable base = subtotal + packing.
+  const getPreDiscountTaxableBase = () => round2(getSubtotal() + getPackingCharge());
+
+  // Get milestone discount tier (percent) based on subtotal threshold.
   const getMilestoneDiscount = () => {
     const subtotal = getSubtotal();
     let applicableDiscount = 0;
@@ -528,15 +525,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return applicableDiscount;
   };
 
+  // ── Cascading discount order: milestone → membership/birthday → loyalty → stamp → promo
   const getMilestoneDiscountAmount = () => {
-    const milestonePercent = getMilestoneDiscount();
-    return round2((getSubtotal() * milestonePercent) / 100);
+    const pct = getMilestoneDiscount();
+    if (pct <= 0) return 0;
+    return round2((getPreDiscountTaxableBase() * pct) / 100);
   };
 
-  // Get loyalty discount amount
+  // Get loyalty discount amount — applied after milestone+membership.
   const getLoyaltyDiscountAmount = () => {
     if (loyaltyDiscountPercent <= 0) return 0;
-    return round2((getSubtotal() * loyaltyDiscountPercent) / 100);
+    const base = Math.max(0, round2(getPreDiscountTaxableBase() - getMilestoneDiscountAmount() - getMembershipDiscountAmount()));
+    return round2((base * loyaltyDiscountPercent) / 100);
   };
 
   // Get membership discount (birthday discount on the customer's birthday, otherwise special discount)

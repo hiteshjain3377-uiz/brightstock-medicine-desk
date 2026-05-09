@@ -219,6 +219,20 @@ const DigitalMenu = () => {
   }
   const [stampReward, setStampReward] = useState<StampRewardInfo | null>(null);
 
+  // Membership discount state
+  interface MembershipPlanRow {
+    tier: "bronze" | "silver" | "gold";
+    special_discount_percentage: number | null;
+    birthday_discount_percentage: number | null;
+  }
+  interface CustomerMembership {
+    tier: "bronze" | "silver" | "gold";
+    end_date: string | null;
+    birth_date: string | null;
+  }
+  const [membershipPlans, setMembershipPlans] = useState<MembershipPlanRow[]>([]);
+  const [customerMembership, setCustomerMembership] = useState<CustomerMembership | null>(null);
+
   // Guards against duplicate reward application from rapid realtime/polling resyncs
   // and against double-submission of the same order.
   const rewardToastShownRef = useRef(false);
@@ -347,9 +361,39 @@ const DigitalMenu = () => {
       fetchModifiers(data.id),
       fetchDiscountMilestones(data.id),
       fetchAvailableTables(data.id),
-      fetchLoyaltyDiscounts(data.id)
+      fetchLoyaltyDiscounts(data.id),
+      fetchMembershipPlans(data.id),
     ]);
     setLoading(false);
+  };
+
+  const fetchMembershipPlans = async (storeId: string) => {
+    const { data } = await (supabase as any)
+      .from("membership_plans")
+      .select("tier, special_discount_percentage, birthday_discount_percentage")
+      .eq("store_id", storeId);
+    if (data) setMembershipPlans(data as MembershipPlanRow[]);
+  };
+
+  const checkMembership = async (phone: string) => {
+    if (!store || phone.length !== 10) {
+      setCustomerMembership(null);
+      return;
+    }
+    const { data } = await (supabase as any)
+      .from("customer_memberships")
+      .select("tier, end_date, birth_date")
+      .eq("store_id", store.id)
+      .eq("customer_phone", phone)
+      .maybeSingle();
+    setCustomerMembership(data || null);
+    if (data) {
+      const plan = membershipPlans.find((p) => p.tier === data.tier);
+      if (plan) {
+        const pct = Number(plan.special_discount_percentage || 0);
+        if (pct > 0) toast.success(`💳 ${data.tier.toUpperCase()} member: ${pct}% off`);
+      }
+    }
   };
 
   const fetchCategories = async (storeId: string) => {
@@ -642,6 +686,31 @@ const DigitalMenu = () => {
     return null;
   };
 
+  const getMembershipDiscountInfo = () => {
+    if (!customerMembership) return { percent: 0, isBirthday: false, label: "Member Discount" };
+    if (customerMembership.end_date && new Date(customerMembership.end_date).getTime() < Date.now()) {
+      return { percent: 0, isBirthday: false, label: "Member Discount" };
+    }
+    const plan = membershipPlans.find((p) => p.tier === customerMembership.tier);
+    if (!plan) return { percent: 0, isBirthday: false, label: "Member Discount" };
+    let isBirthday = false;
+    if (customerMembership.birth_date) {
+      const [, mm, dd] = customerMembership.birth_date.split("-").map((n) => parseInt(n, 10));
+      const today = new Date();
+      isBirthday = !isNaN(mm) && !isNaN(dd) && mm === today.getMonth() + 1 && dd === today.getDate();
+    }
+    const percent = isBirthday
+      ? Number(plan.birthday_discount_percentage || 0)
+      : Number(plan.special_discount_percentage || 0);
+    return { percent, isBirthday, label: isBirthday ? "Birthday Discount" : "Member Discount" };
+  };
+
+  const getMembershipDiscountAmount = () => {
+    const { percent } = getMembershipDiscountInfo();
+    if (percent <= 0) return 0;
+    return getCartTotal() * percent / 100;
+  };
+
   const getDiscountedTotal = () => {
     const total = getCartTotal();
     const milestoneDiscount = getCurrentDiscount();
@@ -649,7 +718,8 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    const afterStamp = afterLoyalty - getStampRewardDiscountAmount();
+    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
+    const afterStamp = afterMembership - getStampRewardDiscountAmount();
     return Math.max(0, afterStamp);
   };
 
@@ -686,10 +756,11 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
+    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
     if (stampReward.rewardType === "flat") {
-      return Math.min(stampReward.rewardValue, afterLoyalty);
+      return Math.min(stampReward.rewardValue, afterMembership);
     }
-    let amt = afterLoyalty * stampReward.rewardValue / 100;
+    let amt = afterMembership * stampReward.rewardValue / 100;
     if (stampReward.rewardMaxDiscount && amt > stampReward.rewardMaxDiscount) {
       amt = stampReward.rewardMaxDiscount;
     }
@@ -697,7 +768,7 @@ const DigitalMenu = () => {
   };
 
   const getTotalDiscountAmount = () => {
-    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getStampRewardDiscountAmount();
+    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getStampRewardDiscountAmount();
   };
 
   const applyPromoCode = async () => {
@@ -826,10 +897,13 @@ const DigitalMenu = () => {
       const discountAmount = getTotalDiscountAmount();
       const totalAmount = getDiscountedTotal();
 
+      const memInfo = getMembershipDiscountInfo();
       const discountNotes = [
         getCurrentDiscount() > 0 ? `Milestone: ${getCurrentDiscount()}%` : null,
         appliedPromoCode ? `Promo ${appliedPromoCode.code}: ${appliedPromoCode.discount_value}%` : null,
-        loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null
+        loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null,
+        memInfo.percent > 0 ? `${memInfo.label}: ${memInfo.percent}%` : null,
+        stampReward?.earnsRewardThisOrder ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
       ].filter(Boolean).join(', ');
 
       // Insert with one automatic retry to absorb transient network/cold-start
@@ -2016,10 +2090,12 @@ const DigitalMenu = () => {
                         if (val.length === 10) {
                           checkLoyaltyDiscount(val);
                           checkStampReward(val);
+                          checkMembership(val);
                         } else {
                           setLoyaltyDiscountPercent(0);
                           setLoyaltyVisitCount(0);
                           setStampReward(null);
+                          setCustomerMembership(null);
                         }
                       }}
                       maxLength={10}
@@ -2161,6 +2237,21 @@ const DigitalMenu = () => {
                 >
                   <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
+                </div>
+              )}
+              {getMembershipDiscountAmount() > 0 && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
+                  style={
+                    isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: '#2d6a2d', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: '#4ade80' }
+                    : isCloud ? { color: '#4A9B4A', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: '#4ade80' }
+                    : {}
+                  }
+                >
+                  <span>💳 {getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
+                  <span>-{cs}{getMembershipDiscountAmount().toFixed(0)}</span>
                 </div>
               )}
               {stampReward?.earnsRewardThisOrder && (

@@ -1,6 +1,6 @@
 // Pure order-math used by POS, printed receipt, and WhatsApp e-bill.
 // Keeping this in one place ensures every surface produces identical totals.
-import { round2 } from "./money";
+import { ceil2, round2 } from "./money";
 
 export interface OrderItem {
   totalPrice: number;
@@ -18,6 +18,8 @@ export interface OrderInput {
 
 export interface OrderTotals {
   subtotal: number;
+  taxableBase: number;
+  netTaxable: number;
   gstAmount: number;
   packingCharge: number;
   milestoneDiscount: number;
@@ -30,17 +32,21 @@ export interface OrderTotals {
 
 export function computeOrderTotals(input: OrderInput): OrderTotals {
   const subtotal = round2(input.items.reduce((s, i) => s + (i.totalPrice || 0), 0));
-  const gstAmount = round2((subtotal * (input.gstPercent || 0)) / 100);
   const packingCharge = round2(input.packingCharge || 0);
-  const milestoneDiscount = round2((subtotal * (input.milestonePercent || 0)) / 100);
-  const loyaltyDiscount = round2((subtotal * (input.loyaltyPercent || 0)) / 100);
-  const membershipDiscount = round2((subtotal * (input.membershipPercent || 0)) / 100);
-  const afterOther = subtotal - milestoneDiscount - loyaltyDiscount - membershipDiscount;
-  const promoDiscount = round2((afterOther * (input.promoPercent || 0)) / 100);
+  const taxableBase = round2(subtotal + packingCharge);
+  const milestoneDiscount = round2((taxableBase * (input.milestonePercent || 0)) / 100);
+  const afterMilestone = Math.max(0, taxableBase - milestoneDiscount);
+  const membershipDiscount = round2((afterMilestone * (input.membershipPercent || 0)) / 100);
+  const afterMembership = Math.max(0, afterMilestone - membershipDiscount);
+  const loyaltyDiscount = round2((afterMembership * (input.loyaltyPercent || 0)) / 100);
+  const afterLoyalty = Math.max(0, afterMembership - loyaltyDiscount);
+  const promoDiscount = round2((afterLoyalty * (input.promoPercent || 0)) / 100);
   const totalDiscount = round2(milestoneDiscount + loyaltyDiscount + membershipDiscount + promoDiscount);
-  const total = round2(subtotal + gstAmount + packingCharge - totalDiscount);
+  const netTaxable = Math.max(0, round2(taxableBase - totalDiscount));
+  const { totalGstAmount: gstAmount } = splitGstFromTaxable(netTaxable, input.gstPercent || 0);
+  const total = round2(netTaxable + gstAmount);
   return {
-    subtotal, gstAmount, packingCharge,
+    subtotal, taxableBase, netTaxable, gstAmount, packingCharge,
     milestoneDiscount, loyaltyDiscount, membershipDiscount, promoDiscount,
     totalDiscount, total,
   };
@@ -106,6 +112,14 @@ export function getDisplayDiscountAmount(input: DiscountBreakdownInput): number 
   return breakdownTotal > 0 ? breakdownTotal : round2(safeNum(input.discountAmount));
 }
 
+export function splitGstFromTaxable(netTaxableValue: unknown, totalGstPercent: unknown) {
+  const taxable = round2(safeNum(netTaxableValue));
+  const percent = safeNum(totalGstPercent);
+  const halfPercent = percent / 2;
+  const half = ceil2((taxable * halfPercent) / 100);
+  return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount: half, sgstAmount: half, totalGstAmount: round2(half + half) };
+}
+
 /**
  * Split GST equally into CGST + SGST. Amount is split so the two halves
  * always sum back to the original (handles half-rupee rounding).
@@ -115,8 +129,6 @@ export function splitGst(totalGstAmount: unknown, totalGstPercent: unknown) {
   const percent = safeNum(totalGstPercent);
   const halfPercent = percent / 2;
   // Split equally: CGST and SGST must always display the same amount.
-  // Round each half UP so CGST + SGST always reconciles with the displayed total
-  // (avoids 1-paisa drift like 88.128 → 44.06+44.06=88.12 instead of 88.14).
-  const half = Math.ceil((amount / 2) * 100) / 100;
+  const half = round2(amount / 2);
   return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount: half, sgstAmount: half };
 }

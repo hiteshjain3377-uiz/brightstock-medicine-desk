@@ -173,6 +173,7 @@ const DigitalMenu = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [vegFilter, setVegFilter] = useState<"all" | "veg" | "nonveg">("all");
   const [customerTableNumber, setCustomerTableNumber] = useState(tableFromUrl || "");
+  const [orderType, setOrderType] = useState<"dine_in" | "takeaway">("dine_in");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [loading, setLoading] = useState(true);

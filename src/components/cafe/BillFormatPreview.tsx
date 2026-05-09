@@ -40,11 +40,11 @@ const Thermal58Preview = ({ cs }: { cs: string }) => (
       </div>
     ))}
     <Divider width={34} />
-    <div className="flex justify-between text-[7px]"><span>Subtotal</span><span>{cs}{subtotal}</span></div>
+    <div className="flex justify-between text-[7px]"><span>Subtotal</span><span>{cs}{subtotal.toFixed(2)}</span></div>
     <div className="flex justify-between text-[7px]"><span>CGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
-    <div className="flex justify-between text-[7px]"><span>SGST (9%)</span><span>{cs}{gst - gstHalf.toFixed(2)}</span></div>
+    <div className="flex justify-between text-[7px]"><span>SGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
     <Divider char="=" width={34} />
-    <div className="flex justify-between font-bold text-[9px]"><span>TOTAL</span><span>{cs}{total}</span></div>
+    <div className="flex justify-between font-bold text-[9px]"><span>TOTAL</span><span>{cs}{total.toFixed(2)}</span></div>
     <Divider width={34} />
     <div className="text-center text-[7px] text-gray-500 mt-1">Thank you! Visit again</div>
   </div>
@@ -73,11 +73,11 @@ const Thermal80Preview = ({ cs }: { cs: string }) => (
       </div>
     ))}
     <Divider width={42} />
-    <div className="flex justify-between text-[8px]"><span>Subtotal</span><span>{cs}{subtotal}</span></div>
+    <div className="flex justify-between text-[8px]"><span>Subtotal</span><span>{cs}{subtotal.toFixed(2)}</span></div>
     <div className="flex justify-between text-[8px]"><span>CGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
-    <div className="flex justify-between text-[8px]"><span>SGST (9%)</span><span>{cs}{gst - gstHalf.toFixed(2)}</span></div>
+    <div className="flex justify-between text-[8px]"><span>SGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
     <Divider char="=" width={42} />
-    <div className="flex justify-between font-bold text-[10px]"><span>TOTAL</span><span>{cs}{total}</span></div>
+    <div className="flex justify-between font-bold text-[10px]"><span>TOTAL</span><span>{cs}{total.toFixed(2)}</span></div>
     <Divider width={42} />
     <div className="text-center text-[8px] text-gray-500 mt-1">Thank you for dining with us!</div>
   </div>
@@ -118,10 +118,10 @@ const A4Preview = ({ cs }: { cs: string }) => (
       </tbody>
     </table>
     <div className="flex flex-col items-end gap-0.5 text-[9px] border-t pt-1">
-      <div className="flex gap-8"><span className="text-gray-500">Subtotal</span><span>{cs}{subtotal}</span></div>
+      <div className="flex gap-8"><span className="text-gray-500">Subtotal</span><span>{cs}{subtotal.toFixed(2)}</span></div>
       <div className="flex gap-8"><span className="text-gray-500">CGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
       <div className="flex gap-8"><span className="text-gray-500">SGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
-      <div className="flex gap-8 font-bold text-[11px] border-t pt-1 mt-0.5"><span>Grand Total</span><span>{cs}{total}</span></div>
+      <div className="flex gap-8 font-bold text-[11px] border-t pt-1 mt-0.5"><span>Grand Total</span><span>{cs}{total.toFixed(2)}</span></div>
     </div>
     <div className="text-center text-[8px] text-gray-400 mt-3 border-t pt-2">This is a computer-generated invoice</div>
   </div>
@@ -152,10 +152,10 @@ const A5Preview = ({ cs }: { cs: string }) => (
       </tbody>
     </table>
     <div className="flex flex-col items-end gap-0.5 text-[8px]">
-      <div className="flex gap-6"><span className="text-gray-500">Subtotal</span><span>{cs}{subtotal}</span></div>
+      <div className="flex gap-6"><span className="text-gray-500">Subtotal</span><span>{cs}{subtotal.toFixed(2)}</span></div>
       <div className="flex gap-6"><span className="text-gray-500">CGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
-      <div className="flex gap-6"><span className="text-gray-500">SGST (9%)</span><span>{cs}{gst - gstHalf.toFixed(2)}</span></div>
-      <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Total</span><span>{cs}{total}</span></div>
+      <div className="flex gap-6"><span className="text-gray-500">SGST (9%)</span><span>{cs}{gstHalf.toFixed(2)}</span></div>
+      <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Total</span><span>{cs}{total.toFixed(2)}</span></div>
     </div>
     <div className="text-center text-[7px] text-gray-400 mt-2">Thank you!</div>
   </div>

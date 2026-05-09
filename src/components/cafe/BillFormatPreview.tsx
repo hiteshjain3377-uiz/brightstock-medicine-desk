@@ -150,7 +150,8 @@ const A5Preview = ({ cs }: { cs: string }) => (
     </table>
     <div className="flex flex-col items-end gap-0.5 text-[8px]">
       <div className="flex gap-6"><span className="text-gray-500">Subtotal</span><span>{cs}{subtotal}</span></div>
-      <div className="flex gap-6"><span className="text-gray-500">GST (18%)</span><span>{cs}{gst}</span></div>
+      <div className="flex gap-6"><span className="text-gray-500">CGST (9%)</span><span>{cs}{Math.round(gst / 2)}</span></div>
+      <div className="flex gap-6"><span className="text-gray-500">SGST (9%)</span><span>{cs}{gst - Math.round(gst / 2)}</span></div>
       <div className="flex gap-6 font-bold text-[10px] border-t pt-0.5"><span>Total</span><span>{cs}{total}</span></div>
     </div>
     <div className="text-center text-[7px] text-gray-400 mt-2">Thank you!</div>

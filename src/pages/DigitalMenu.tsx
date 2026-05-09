@@ -2350,7 +2350,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
-                  <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getLoyaltyDiscountAmount())}</span>
                 </div>
               )}
               {getMembershipDiscountAmount() > 0 && (
@@ -2365,7 +2365,7 @@ const DigitalMenu = () => {
                   }
                 >
                   <span>{getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
-                  <span>-{cs}{getMembershipDiscountAmount().toFixed(0)}</span>
+                  <span>-{cs}{money(getMembershipDiscountAmount())}</span>
                 </div>
               )}
               {stampReward?.earnsRewardThisOrder && (
@@ -2392,12 +2392,12 @@ const DigitalMenu = () => {
                   <span>
                     {stampReward.rewardType === 'free_item'
                       ? 'FREE'
-                      : `-${cs}${getStampRewardDiscountAmount().toFixed(0)}`}
+                      : `-${cs}${money(getStampRewardDiscountAmount())}`}
                   </span>
                 </div>
               )}
               {(store?.gst_percentage || 0) > 0 && (() => {
-                const g = splitGst(getGstAmount(), store?.gst_percentage || 0);
+                const g = splitGstFromTaxable(getNetTaxable(), store?.gst_percentage || 0);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 const lineClass = `flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`;
                 const lineStyle =
@@ -2411,11 +2411,11 @@ const DigitalMenu = () => {
                   <>
                     <div className={lineClass} style={lineStyle}>
                       <span>CGST ({fp(g.cgstPercent)}%)</span>
-                      <span>+{cs}{g.cgstAmount.toFixed(0)}</span>
+                      <span>+{cs}{money(g.cgstAmount)}</span>
                     </div>
                     <div className={lineClass} style={lineStyle}>
                       <span>SGST ({fp(g.sgstPercent)}%)</span>
-                      <span>+{cs}{g.sgstAmount.toFixed(0)}</span>
+                      <span>+{cs}{money(g.sgstAmount)}</span>
                     </div>
                   </>
                 );
@@ -2451,7 +2451,7 @@ const DigitalMenu = () => {
                     : isDefault ? { color: '#FFFFFF', fontSize: '18px' }
                     : {}
                   }
-                >{cs}{getDiscountedTotal().toFixed(0)}</span>
+                >{cs}{money(getDiscountedTotal())}</span>
               </div>
             </div>
             

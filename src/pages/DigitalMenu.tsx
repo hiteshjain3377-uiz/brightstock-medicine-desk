@@ -897,10 +897,13 @@ const DigitalMenu = () => {
       const discountAmount = getTotalDiscountAmount();
       const totalAmount = getDiscountedTotal();
 
+      const memInfo = getMembershipDiscountInfo();
       const discountNotes = [
         getCurrentDiscount() > 0 ? `Milestone: ${getCurrentDiscount()}%` : null,
         appliedPromoCode ? `Promo ${appliedPromoCode.code}: ${appliedPromoCode.discount_value}%` : null,
-        loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null
+        loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null,
+        memInfo.percent > 0 ? `${memInfo.label}: ${memInfo.percent}%` : null,
+        stampReward?.earnsRewardThisOrder ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
       ].filter(Boolean).join(', ');
 
       // Insert with one automatic retry to absorb transient network/cold-start

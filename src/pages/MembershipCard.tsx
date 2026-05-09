@@ -320,5 +320,3 @@ const MembershipCard = () => {
 };
 
 export default MembershipCard;
-
-export default MembershipCard;

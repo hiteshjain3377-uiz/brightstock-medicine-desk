@@ -2402,6 +2402,12 @@ const DigitalMenu = () => {
                   </span>
                 </div>
               )}
+              {getTotalDiscountAmount() > 0 && (
+                <div className="flex items-center justify-between text-[10px] font-semibold border-t pt-1 mt-1" style={{ borderColor: 'rgba(127,127,127,0.2)' }}>
+                  <span>Taxable Value</span>
+                  <span>{cs}{money(getNetTaxable())}</span>
+                </div>
+              )}
               {(store?.gst_percentage || 0) > 0 && (() => {
                 const g = splitGstFromTaxable(getNetTaxable(), store?.gst_percentage || 0);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));

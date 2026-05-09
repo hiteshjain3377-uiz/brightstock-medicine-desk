@@ -287,10 +287,37 @@ const MembershipCard = () => {
                 <Cake className="w-5 h-5 text-pink-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-sm">Birthday Reward</p>
-                  <p className="text-sm text-muted-foreground">{data.plan.birthday_reward}</p>
+                  <p className="text-sm text-muted-foreground">{formatBirthdayReward(data.plan.birthday_reward)}</p>
                 </div>
               </div>
             )}
+            {!data.plan && (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Show this card at the store to enjoy your member benefits.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex justify-center pt-2">
+          <a
+            href="http://bleuaiofficial.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity text-muted-foreground"
+          >
+            <img
+              src={bisionnLogoDark}
+              alt="BISIONN"
+              className="h-5 w-auto object-contain"
+            />
+            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
+          </a>
+        </div>
+      </main>
+    </div>
+  );
+};
             {!data.plan && (
               <p className="text-sm text-muted-foreground text-center py-4">
                 Show this card at the store to enjoy your member benefits.

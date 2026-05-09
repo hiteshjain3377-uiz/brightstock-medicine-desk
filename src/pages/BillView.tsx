@@ -275,12 +275,23 @@ const BillView = () => {
                     <span>{fmt(subtotalNum)}</span>
                   </div>
                 )}
-                {gstNum > 0 && (
-                  <div className="flex justify-between text-neutral-600">
-                    <span>GST</span>
-                    <span>{fmt(gstNum)}</span>
-                  </div>
-                )}
+                {gstNum > 0 && (() => {
+                  const g = splitGst(gstNum, storeGstPercent);
+                  const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                  const showPct = storeGstPercent > 0;
+                  return (
+                    <>
+                      <div className="flex justify-between text-neutral-600">
+                        <span>CGST{showPct ? ` (${fp(g.cgstPercent)}%)` : ""}</span>
+                        <span>{fmt(g.cgstAmount)}</span>
+                      </div>
+                      <div className="flex justify-between text-neutral-600">
+                        <span>SGST{showPct ? ` (${fp(g.sgstPercent)}%)` : ""}</span>
+                        <span>{fmt(g.sgstAmount)}</span>
+                      </div>
+                    </>
+                  );
+                })()}
                 {packNum > 0 && (
                   <div className="flex justify-between text-neutral-600">
                     <span>Packing</span>

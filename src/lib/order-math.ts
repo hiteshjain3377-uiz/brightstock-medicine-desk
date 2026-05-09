@@ -114,7 +114,7 @@ export function splitGst(totalGstAmount: unknown, totalGstPercent: unknown) {
   const amount = round2(safeNum(totalGstAmount));
   const percent = safeNum(totalGstPercent);
   const halfPercent = percent / 2;
-  const cgstAmount = round2(amount / 2);
-  const sgstAmount = round2(amount - cgstAmount);
-  return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount, sgstAmount };
+  // Split equally: CGST and SGST must always display the same amount.
+  const half = round2(amount / 2);
+  return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount: half, sgstAmount: half };
 }

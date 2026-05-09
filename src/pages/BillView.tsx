@@ -275,6 +275,12 @@ const BillView = () => {
                     <span>{fmt(subtotalNum)}</span>
                   </div>
                 )}
+                {packNum > 0 && (
+                  <div className="flex justify-between text-neutral-600">
+                    <span>Packing</span>
+                    <span>{fmt(packNum)}</span>
+                  </div>
+                )}
                 {gstNum > 0 && (() => {
                   const g = splitGst(gstNum, storeGstPercent);
                   const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
@@ -292,12 +298,6 @@ const BillView = () => {
                     </>
                   );
                 })()}
-                {packNum > 0 && (
-                  <div className="flex justify-between text-neutral-600">
-                    <span>Packing</span>
-                    <span>{fmt(packNum)}</span>
-                  </div>
-                )}
                 {breakdownTotal > 0 ? (
                   <>
                     <div className="pt-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-left" style={{ color: GREEN_DARK }}>

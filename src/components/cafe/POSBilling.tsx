@@ -1296,8 +1296,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
       </div>
 
+      {/* Drag handle to resize cart panel (lg+) */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize cart panel"
+        onMouseDown={handleResizeStart}
+        onTouchStart={handleResizeStart}
+        className="hidden lg:flex items-center justify-center w-1.5 cursor-col-resize group shrink-0"
+      >
+        <div className="h-16 w-1 rounded-full bg-border group-hover:bg-primary transition-colors" />
+      </div>
       {/* Cart Section */}
-      <div className="w-full lg:w-96 lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full">
+      <div
+        style={{ width: typeof window !== "undefined" && window.innerWidth >= 1024 ? `${cartWidth}px` : undefined }}
+        className="w-full lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full"
+      >
         {/* Phone Order Button */}
         <div className="p-4 border-b border-border">
           <Button

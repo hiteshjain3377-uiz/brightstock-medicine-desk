@@ -115,6 +115,8 @@ export function splitGst(totalGstAmount: unknown, totalGstPercent: unknown) {
   const percent = safeNum(totalGstPercent);
   const halfPercent = percent / 2;
   // Split equally: CGST and SGST must always display the same amount.
-  const half = round2(amount / 2);
+  // Round each half UP so CGST + SGST always reconciles with the displayed total
+  // (avoids 1-paisa drift like 88.128 → 44.06+44.06=88.12 instead of 88.14).
+  const half = Math.ceil((amount / 2) * 100) / 100;
   return { cgstPercent: halfPercent, sgstPercent: halfPercent, cgstAmount: half, sgstAmount: half };
 }

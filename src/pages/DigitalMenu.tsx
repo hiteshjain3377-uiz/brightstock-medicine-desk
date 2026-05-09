@@ -2154,7 +2154,58 @@ const DigitalMenu = () => {
               </Collapsible>
             )}
 
-            {/* Table Number */}
+            {/* Order Type: Dine-in / Takeaway */}
+            {!tableFromUrl && (
+              <div>
+                <label className={`block text-[9px] font-medium mb-1 ${isComic ? 'text-black uppercase' : isMinimal ? 'text-gray-500 uppercase tracking-wide' : ''}`}
+                  style={
+                    isComic ? { fontFamily: "'Bangers', cursive", letterSpacing: '1px' }
+                    : isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: '#703424', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: isSwapped ? '#134230' : '#fff6d5' }
+                    : isCloud ? { color: isSwapped ? '#4A6B82' : '#5A4E3C', fontFamily: "'Quicksand', sans-serif" }
+                    : { color: 'rgba(255,255,255,0.6)' }
+                  }
+                >Order Type</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(["dine_in", "takeaway"] as const).map((opt) => {
+                    const active = orderType === opt;
+                    const baseCls = `flex items-center justify-center gap-1.5 h-8 rounded-lg text-[10px] font-medium transition-colors`;
+                    const themeStyle: React.CSSProperties = active
+                      ? (isComic ? { backgroundColor: '#000', color: '#fff', border: '2px solid #000' }
+                        : isElegant ? { backgroundColor: '#8B7332', color: '#fff', border: '1px solid #8B7332' }
+                        : isCoffee ? { backgroundColor: '#703424', color: '#fff', border: '1px solid #703424' }
+                        : isFresh ? { backgroundColor: isSwapped ? '#134230' : '#fff6d5', color: isSwapped ? '#fff6d5' : '#134230', border: '1px solid transparent' }
+                        : isCloud ? { backgroundColor: '#7CB9E8', color: '#fff', border: '1px solid #7CB9E8', borderRadius: '12px' }
+                        : isMinimal ? { backgroundColor: '#111', color: '#fff', border: '1px solid #111' }
+                        : { backgroundColor: 'rgba(255,255,255,0.92)', color: '#111', border: '1px solid rgba(255,255,255,0.92)' })
+                      : (isComic ? { backgroundColor: '#fff', color: '#000', border: '2px solid #000' }
+                        : isElegant ? { backgroundColor: '#FFFFFF', color: '#2D2A24', border: '1px solid rgba(212, 175, 55, 0.3)' }
+                        : isCoffee ? { backgroundColor: '#FFFFFF', color: '#38220F', border: '1px solid #BC9478' }
+                        : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.08)' : 'rgba(255,246,213,0.08)', color: isSwapped ? '#134230' : '#fff6d5', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)'}` }
+                        : isCloud ? { backgroundColor: '#FFFFFF', color: '#5A4E3C', border: '1px solid rgba(124, 185, 232, 0.3)', borderRadius: '12px' }
+                        : isMinimal ? { backgroundColor: '#FFFFFF', color: '#111', border: '1px solid #e5e7eb' }
+                        : { backgroundColor: 'rgba(255,255,255,0.06)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.12)' });
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setOrderType(opt)}
+                        className={baseCls}
+                        style={themeStyle}
+                      >
+                        {opt === "dine_in"
+                          ? <><UtensilsCrossed className="w-3 h-3" /> Dine-in</>
+                          : <><ShoppingBag className="w-3 h-3" /> Takeaway</>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Table Number (dine-in only) */}
+            {orderType === "dine_in" && (
             {tableFromUrl ? (
               <div className={`flex items-center gap-2 py-1.5 px-3 rounded-lg text-[10px] font-medium ${isComic ? 'bg-yellow-100 border-2 border-black text-black' : isMinimal ? 'bg-gray-100 text-gray-700' : isElegant ? 'bg-amber-50 text-amber-800' : ''}`}
                 style={

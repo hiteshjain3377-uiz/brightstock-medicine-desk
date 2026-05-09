@@ -717,6 +717,13 @@ const DigitalMenu = () => {
     return getCartTotal() * percent / 100;
   };
 
+  const getPackingChargeAmount = () => {
+    if (orderType !== "takeaway") return 0;
+    const paidItems = cart.filter((c) => !c.isStampReward);
+    if (paidItems.length === 0) return 0;
+    return Number(store?.takeaway_packing_charge || 0);
+  };
+
   const getGstAmount = () => {
     const pct = store?.gst_percentage || 0;
     if (pct <= 0) return 0;
@@ -740,7 +747,7 @@ const DigitalMenu = () => {
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
     const afterMembership = afterLoyalty - getMembershipDiscountAmount();
     const afterStamp = afterMembership - getStampRewardDiscountAmount();
-    return Math.max(0, afterStamp) + getGstAmount();
+    return Math.max(0, afterStamp) + getGstAmount() + getPackingChargeAmount();
   };
 
 

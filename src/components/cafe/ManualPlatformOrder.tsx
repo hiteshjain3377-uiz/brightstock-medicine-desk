@@ -442,7 +442,7 @@ export const ManualPlatformOrder = ({
                         <span className="truncate max-w-[120px]">{item.name}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span>{cs}{item.totalPrice}</span>
+                        <span>{cs}{item.totalPrice.toFixed(2)}</span>
                         <Button
                           type="button"
                           variant="ghost"
@@ -459,7 +459,7 @@ export const ManualPlatformOrder = ({
                 <div className="border-t pt-2 mt-2 space-y-1 text-sm">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>{cs}{subtotal}</span>
+                    <span>{cs}{subtotal.toFixed(2)}</span>
                   </div>
                   {(() => {
                     const g = splitGstFromTaxable(subtotal, gstPercentage);
@@ -479,7 +479,7 @@ export const ManualPlatformOrder = ({
                   })()}
                   <div className="flex justify-between font-bold">
                     <span>Total</span>
-                    <span>{cs}{totalAmount}</span>
+                    <span>{cs}{totalAmount.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
@@ -529,7 +529,7 @@ export const ManualPlatformOrder = ({
                       className="text-left p-2 rounded-lg border bg-card hover:border-primary/50 transition-colors relative"
                     >
                       <div className="font-medium text-sm truncate">{item.name}</div>
-                      <div className="text-primary font-bold text-sm">{cs}{item.price}</div>
+                      <div className="text-primary font-bold text-sm">{cs}{item.price.toFixed(2)}</div>
                       {inCart && (
                         <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
                           {inCart.quantity}

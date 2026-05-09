@@ -1395,7 +1395,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {discountMilestones.length > 0 && getNextMilestone() && (
               <div className="bg-primary/10 rounded-lg p-3">
                 <div className="flex justify-between text-sm mb-1">
-                  <span>Add {cs}{(getNextMilestone()!.threshold - getSubtotal()).toFixed(0)} more for {getNextMilestone()!.discount_percentage}% off</span>
+                  <span>Add {cs}{round2(getNextMilestone()!.threshold - getSubtotal()).toFixed(2)} more for {getNextMilestone()!.discount_percentage}% off</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
                   <div 
@@ -1489,7 +1489,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </div>
               ))}
               {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
-                const g = splitGst(getGSTAmount(), storeSettings.gst_percentage);
+                const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 return (
                   <>
@@ -1723,7 +1723,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </div>
               ))}
               {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
-                const g = splitGst(getGSTAmount(), storeSettings.gst_percentage);
+                const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 return (
                   <>

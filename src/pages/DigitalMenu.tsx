@@ -2235,6 +2235,20 @@ const DigitalMenu = () => {
                   <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
                 </div>
+              {getMembershipDiscountAmount() > 0 && (
+                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
+                  style={
+                    isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isCoffee ? { color: '#2d6a2d', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                    : isFresh ? { color: '#4ade80' }
+                    : isCloud ? { color: '#4A9B4A', fontFamily: "'Quicksand', sans-serif" }
+                    : isDefault ? { color: '#4ade80' }
+                    : {}
+                  }
+                >
+                  <span>💳 {getMembershipDiscountInfo().label} ({getMembershipDiscountInfo().percent}%)</span>
+                  <span>-{cs}{getMembershipDiscountAmount().toFixed(0)}</span>
+                </div>
               )}
               {stampReward?.earnsRewardThisOrder && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}

@@ -100,11 +100,12 @@ const BillView = () => {
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
           .from("stores")
-          .select("currency_symbol, tagline")
+          .select("currency_symbol, tagline, gst_percentage")
           .eq("id", parsed.store_id)
           .maybeSingle();
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
         if (storeData?.tagline) setStoreTagline(storeData.tagline);
+        if ((storeData as any)?.gst_percentage) setStoreGstPercent(Number((storeData as any).gst_percentage) || 0);
       }
       setLoading(false);
     };

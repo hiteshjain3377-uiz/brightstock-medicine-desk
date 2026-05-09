@@ -2127,7 +2127,22 @@ const DigitalMenu = () => {
                     <Input
                       placeholder="10 digit phone number"
                       value={menuCustomerPhone}
-...
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+                        setMenuCustomerPhone(val);
+                        if (val.length === 10) {
+                          checkLoyaltyDiscount(val);
+                          checkStampReward(val);
+                          checkMembership(val);
+                        } else {
+                          setLoyaltyDiscountPercent(0);
+                          setLoyaltyVisitCount(0);
+                          setStampReward(null);
+                          setCustomerMembership(null);
+                        }
+                      }}
+                      maxLength={10}
+                      inputMode="numeric"
                       className="h-8 rounded-lg text-[10px] flex-1"
                       style={
                         isComic ? { backgroundColor: '#FFFFFF', border: '2px solid #000', color: '#000', borderRadius: '8px' }

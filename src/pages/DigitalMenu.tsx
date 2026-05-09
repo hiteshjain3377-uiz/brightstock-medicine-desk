@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Search, Plus, Minus, ShoppingCart, Send, X, UtensilsCrossed, ChevronDown } from "lucide-react";
+import { Search, Plus, Minus, ShoppingCart, Send, X, UtensilsCrossed, ChevronDown, ShoppingBag } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {

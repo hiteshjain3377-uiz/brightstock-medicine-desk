@@ -2302,21 +2302,30 @@ const DigitalMenu = () => {
                   </span>
                 </div>
               )}
-              {(store?.gst_percentage || 0) > 0 && (
-                <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`}
-                  style={
-                    isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
-                    : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
-                    : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
-                    : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
-                    : isDefault ? { color: 'rgba(255,255,255,0.7)' }
-                    : {}
-                  }
-                >
-                  <span>GST ({store?.gst_percentage}%)</span>
-                  <span>+{cs}{getGstAmount().toFixed(0)}</span>
-                </div>
-              )}
+              {(store?.gst_percentage || 0) > 0 && (() => {
+                const g = splitGst(getGstAmount(), store?.gst_percentage || 0);
+                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+                const lineClass = `flex items-center justify-between text-[10px] ${isComic ? 'text-black/70 font-bold' : isMinimal ? 'text-gray-600' : ''}`;
+                const lineStyle =
+                  isElegant ? { color: 'rgba(0,0,0,0.55)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                  : isCoffee ? { color: 'rgba(112, 52, 36, 0.7)', fontFamily: "'Cormorant Garamond', Georgia, serif" }
+                  : isFresh ? { color: isSwapped ? 'rgba(19,66,48,0.7)' : 'rgba(255,246,213,0.7)' }
+                  : isCloud ? { color: isSwapped ? 'rgba(74,107,130,0.7)' : 'rgba(90,78,60,0.7)', fontFamily: "'Quicksand', sans-serif" }
+                  : isDefault ? { color: 'rgba(255,255,255,0.7)' }
+                  : {};
+                return (
+                  <>
+                    <div className={lineClass} style={lineStyle}>
+                      <span>CGST ({fp(g.cgstPercent)}%)</span>
+                      <span>+{cs}{g.cgstAmount.toFixed(0)}</span>
+                    </div>
+                    <div className={lineClass} style={lineStyle}>
+                      <span>SGST ({fp(g.sgstPercent)}%)</span>
+                      <span>+{cs}{g.sgstAmount.toFixed(0)}</span>
+                    </div>
+                  </>
+                );
+              })()}
               <div className={`flex items-center justify-between pt-1.5 ${isComic ? 'border-t-2 border-black' : isMinimal ? 'border-t border-gray-200' : ''}`}
                 style={
                   isElegant ? { borderTop: '1px solid rgba(212, 175, 55, 0.2)' }

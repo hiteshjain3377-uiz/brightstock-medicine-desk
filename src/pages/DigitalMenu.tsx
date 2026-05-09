@@ -2254,7 +2254,7 @@ const DigitalMenu = () => {
                     : {}
                   }
                 >
-                  <span>🎉 Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
+                  <span>Loyalty ({loyaltyDiscountPercent}% · {loyaltyVisitCount} visits)</span>
                   <span>-{cs}{getLoyaltyDiscountAmount().toFixed(0)}</span>
                 </div>
               )}

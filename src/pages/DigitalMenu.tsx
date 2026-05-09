@@ -355,6 +355,8 @@ const DigitalMenu = () => {
       menu_logo_url: (data as any).menu_logo_url || null,
       menu_theme: (data as any).menu_theme || "default",
       menu_colors_swapped: (data as any).menu_colors_swapped || false,
+      gst_percentage: (data as any).gst_percentage ?? 0,
+      takeaway_packing_charge: (data as any).takeaway_packing_charge ?? 0,
     });
 
     await Promise.all([

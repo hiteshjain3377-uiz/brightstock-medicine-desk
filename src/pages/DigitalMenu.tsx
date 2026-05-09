@@ -686,6 +686,31 @@ const DigitalMenu = () => {
     return null;
   };
 
+  const getMembershipDiscountInfo = () => {
+    if (!customerMembership) return { percent: 0, isBirthday: false, label: "Member Discount" };
+    if (customerMembership.end_date && new Date(customerMembership.end_date).getTime() < Date.now()) {
+      return { percent: 0, isBirthday: false, label: "Member Discount" };
+    }
+    const plan = membershipPlans.find((p) => p.tier === customerMembership.tier);
+    if (!plan) return { percent: 0, isBirthday: false, label: "Member Discount" };
+    let isBirthday = false;
+    if (customerMembership.birth_date) {
+      const [, mm, dd] = customerMembership.birth_date.split("-").map((n) => parseInt(n, 10));
+      const today = new Date();
+      isBirthday = !isNaN(mm) && !isNaN(dd) && mm === today.getMonth() + 1 && dd === today.getDate();
+    }
+    const percent = isBirthday
+      ? Number(plan.birthday_discount_percentage || 0)
+      : Number(plan.special_discount_percentage || 0);
+    return { percent, isBirthday, label: isBirthday ? "Birthday Discount" : "Member Discount" };
+  };
+
+  const getMembershipDiscountAmount = () => {
+    const { percent } = getMembershipDiscountInfo();
+    if (percent <= 0) return 0;
+    return getCartTotal() * percent / 100;
+  };
+
   const getDiscountedTotal = () => {
     const total = getCartTotal();
     const milestoneDiscount = getCurrentDiscount();
@@ -693,7 +718,8 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
-    const afterStamp = afterLoyalty - getStampRewardDiscountAmount();
+    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
+    const afterStamp = afterMembership - getStampRewardDiscountAmount();
     return Math.max(0, afterStamp);
   };
 
@@ -730,10 +756,11 @@ const DigitalMenu = () => {
     const afterMilestone = total - (total * milestoneDiscount / 100);
     const afterPromo = afterMilestone - (afterMilestone * promoDiscount / 100);
     const afterLoyalty = afterPromo - (afterPromo * loyaltyDiscountPercent / 100);
+    const afterMembership = afterLoyalty - getMembershipDiscountAmount();
     if (stampReward.rewardType === "flat") {
-      return Math.min(stampReward.rewardValue, afterLoyalty);
+      return Math.min(stampReward.rewardValue, afterMembership);
     }
-    let amt = afterLoyalty * stampReward.rewardValue / 100;
+    let amt = afterMembership * stampReward.rewardValue / 100;
     if (stampReward.rewardMaxDiscount && amt > stampReward.rewardMaxDiscount) {
       amt = stampReward.rewardMaxDiscount;
     }
@@ -741,7 +768,7 @@ const DigitalMenu = () => {
   };
 
   const getTotalDiscountAmount = () => {
-    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getStampRewardDiscountAmount();
+    return getMilestoneDiscountAmount() + getPromoDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getStampRewardDiscountAmount();
   };
 
   const applyPromoCode = async () => {

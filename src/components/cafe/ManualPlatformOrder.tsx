@@ -462,7 +462,7 @@ export const ManualPlatformOrder = ({
                     <span>{cs}{subtotal}</span>
                   </div>
                   {(() => {
-                    const g = splitGst(taxAmount, gstPercentage);
+                    const g = splitGstFromTaxable(subtotal, gstPercentage);
                     const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                     return (
                       <>

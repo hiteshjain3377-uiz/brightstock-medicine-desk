@@ -3,9 +3,12 @@ const sampleItems = [
   { name: "Filter Coffee", qty: 3, price: 60 },
   { name: "Vada Pav", qty: 1, price: 80 },
 ];
-const subtotal = sampleItems.reduce((s, i) => s + i.qty * i.price, 0);
-const gst = Math.round(subtotal * 0.18);
-const total = subtotal + gst;
+const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+const c2 = (n: number) => Math.ceil((n + Number.EPSILON) * 100) / 100;
+const subtotal = r2(sampleItems.reduce((s, i) => s + i.qty * i.price, 0));
+const gstHalf = c2(subtotal * 0.09);
+const gst = r2(gstHalf * 2);
+const total = r2(subtotal + gst);
 
 const Divider = ({ char = "-", width = 32 }: { char?: string; width?: number }) => (
   <div className="text-center overflow-hidden whitespace-nowrap" style={{ fontSize: "inherit" }}>

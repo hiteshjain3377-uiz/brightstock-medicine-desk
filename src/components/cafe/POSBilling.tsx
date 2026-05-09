@@ -154,6 +154,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  // Resizable cart panel width (lg+ only). Persists per session.
+  const [cartWidth, setCartWidth] = useState<number>(() => {
+    if (typeof window === "undefined") return 384;
+    const saved = Number(window.localStorage.getItem("pos_cart_width"));
+    return Number.isFinite(saved) && saved >= 280 && saved <= 720 ? saved : 384;
+  });
+  const isDraggingRef = useRef(false);
+  const handleResizeStart = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    isDraggingRef.current = true;
+    const onMove = (ev: MouseEvent | TouchEvent) => {
+      if (!isDraggingRef.current) return;
+      const clientX = "touches" in ev ? ev.touches[0].clientX : (ev as MouseEvent).clientX;
+      const next = Math.min(720, Math.max(280, window.innerWidth - clientX - 24));
+      setCartWidth(next);
+    };
+    const onEnd = () => {
+      isDraggingRef.current = false;
+      try { window.localStorage.setItem("pos_cart_width", String(cartWidth)); } catch {}
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onEnd);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onEnd);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
+  };
   
   const [orderType, setOrderType] = useState<"dine_in" | "takeaway">("dine_in");
   const [selectedTable, setSelectedTable] = useState<string>("");
@@ -649,8 +678,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return round2((getNetTaxable() * gstPercent) / 100);
   };
 
-  // Final total: round only the final value to the nearest rupee.
-  const getTotal = () => Math.round(getNetTaxable() + getGSTAmount());
+  // Final total: keep two decimal precision, no rupee rounding.
+  const getTotal = () => round2(getNetTaxable() + getGSTAmount());
 
   const getMilestoneMembershipPromoInput = () => {
     const info = getMembershipDiscountInfo();
@@ -923,7 +952,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Authoritative total = recomputed from the already-rounded snapshot parts.
     // This is what we charge, print, and persist — preventing any further drift
     // between POS dialog, receipt PDF, and WhatsApp e-bill.
-    const recomputedTotal = Math.round(
+    const recomputedTotal = round2(
       (snapSubtotal + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward) + snapGst
     );
     const liveTotal = getTotal();
@@ -1267,8 +1296,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
       </div>
 
+      {/* Drag handle to resize cart panel (lg+) */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize cart panel"
+        onMouseDown={handleResizeStart}
+        onTouchStart={handleResizeStart}
+        className="hidden lg:flex items-center justify-center w-1.5 cursor-col-resize group shrink-0"
+      >
+        <div className="h-16 w-1 rounded-full bg-border group-hover:bg-primary transition-colors" />
+      </div>
       {/* Cart Section */}
-      <div className="w-full lg:w-96 lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full">
+      <div
+        style={{ ["--cart-w" as any]: `${cartWidth}px` }}
+        className="w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full"
+      >
         {/* Phone Order Button */}
         <div className="p-4 border-b border-border">
           <Button

@@ -1,0 +1,88 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export type CreditStampStatus =
+  | "credited"
+  | "already_credited_for_order"
+  | "invalid_input"
+  | "error";
+
+export interface CreditStampResult {
+  status: CreditStampStatus;
+  stamps?: number;
+  total_earned?: number;
+  previous_stamps?: number;
+  reward_earned?: boolean;
+  error?: string;
+}
+
+/**
+ * Award a single loyalty stamp to a customer for a given order.
+ * Idempotent per order: calling twice for the same order_id is a no-op.
+ * Used when the cafe admin/counter ACCEPTS a QR-menu order.
+ */
+export async function creditStampForAcceptedOrder(opts: {
+  storeId: string;
+  customerPhone: string | null | undefined;
+  orderId: string;
+  customerName?: string | null;
+  stampsRequired?: number;
+}): Promise<CreditStampResult> {
+  const { storeId, customerPhone, orderId, customerName, stampsRequired } = opts;
+  if (!storeId || !customerPhone || !orderId) {
+    return { status: "invalid_input" };
+  }
+  try {
+    const { data, error } = await (supabase as any).rpc("credit_customer_stamp", {
+      _store_id: storeId,
+      _customer_phone: customerPhone,
+      _order_id: orderId,
+      _customer_name: customerName ?? null,
+      _stamps_required: stampsRequired ?? 10,
+    });
+    if (error) {
+      console.error("credit_customer_stamp RPC error:", error);
+      return { status: "error", error: error.message };
+    }
+    return (data ?? { status: "error" }) as CreditStampResult;
+  } catch (e: any) {
+    console.error("Failed to credit stamp:", e);
+    return { status: "error", error: e?.message ?? String(e) };
+  }
+}
+
+/**
+ * Should we award a stamp on this order-status transition?
+ * Only when an order moves from a non-accepted state INTO accepted,
+ * and the customer is identifiable (has a phone).
+ */
+export function shouldCreditStampOnTransition(opts: {
+  prevStatus: string | null | undefined;
+  nextStatus: string;
+  customerPhone: string | null | undefined;
+  storeId: string | null | undefined;
+}): boolean {
+  return (
+    opts.nextStatus === "accepted" &&
+    opts.prevStatus !== "accepted" &&
+    opts.prevStatus !== "completed" &&
+    !!opts.customerPhone &&
+    !!opts.storeId
+  );
+}
+
+/**
+ * Fetch the configured stamps_required for a store (defaults to 10).
+ */
+export async function getStoreStampsRequired(storeId: string): Promise<number> {
+  try {
+    const { data } = await supabase
+      .from("stamp_settings")
+      .select("is_enabled, stamps_required")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    if (!data || !(data as any).is_enabled) return 0; // 0 means disabled
+    return (data as any).stamps_required ?? 10;
+  } catch {
+    return 10;
+  }
+}

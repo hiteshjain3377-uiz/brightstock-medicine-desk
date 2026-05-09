@@ -29,6 +29,7 @@ import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
+import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampsRequired } from "@/lib/stamp-credit";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
@@ -235,6 +236,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   // Handle accept button - just accept the order without payment
   const handleAcceptOrder = async (order: Order) => {
+    const prevStatus = order.status;
     const { error } = await supabase
       .from("orders")
       .update({ 
@@ -247,7 +249,28 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       toast({ title: "Error accepting order", variant: "destructive" });
       return;
     }
-    
+
+    // Award the loyalty stamp now that the order has been accepted.
+    if (
+      shouldCreditStampOnTransition({
+        prevStatus,
+        nextStatus: "accepted",
+        customerPhone: order.customer_phone,
+        storeId,
+      })
+    ) {
+      const stampsRequired = await getStoreStampsRequired(storeId);
+      if (stampsRequired > 0) {
+        await creditStampForAcceptedOrder({
+          storeId,
+          customerPhone: order.customer_phone!,
+          orderId: order.id,
+          customerName: order.customer_name,
+          stampsRequired,
+        });
+      }
+    }
+
     setOrders(orders.map(o => o.id === order.id ? { ...o, status: "accepted", payment_status: "pending" } : o));
     toast({ title: "Order accepted - Payment pending" });
   };
@@ -293,6 +316,27 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         customerPhone: order!.customer_phone!,
         orderId,
       });
+    }
+
+    // If this is a fresh acceptance, award the loyalty stamp.
+    if (
+      shouldCreditStampOnTransition({
+        prevStatus,
+        nextStatus: newStatus,
+        customerPhone: order?.customer_phone,
+        storeId,
+      })
+    ) {
+      const stampsRequired = await getStoreStampsRequired(storeId);
+      if (stampsRequired > 0) {
+        await creditStampForAcceptedOrder({
+          storeId,
+          customerPhone: order!.customer_phone!,
+          orderId,
+          customerName: order!.customer_name,
+          stampsRequired,
+        });
+      }
     }
 
     setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));

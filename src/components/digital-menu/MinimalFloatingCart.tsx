@@ -24,7 +24,7 @@ const MinimalFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDis
       {hasDiscountMilestones && nextMilestone && (
         <div className="w-full rounded-full px-4 py-2 shadow-sm" style={{ backgroundColor: bg, border: `1px solid ${border}` }}>
           <div className="flex items-center justify-between text-[9px] mb-1" style={{ color: swapped ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)' }}>
-            <span>{currencySymbol}{nextMilestone.remaining.toFixed(0)} more → {nextMilestone.discount}% off</span>
+            <span>{currencySymbol}{nextMilestone.remaining.toFixed(2)} more → {nextMilestone.discount}% off</span>
             <span>{nextMilestone.progress.toFixed(0)}%</span>
           </div>
           <div className="h-0.5 rounded-full overflow-hidden" style={{ backgroundColor: swapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)' }}>
@@ -34,7 +34,7 @@ const MinimalFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDis
       )}
       {hasSaving && (
         <div className="text-[10px] font-medium px-3 py-1 rounded-full" style={{ backgroundColor: '#DCFCE7', border: '1px solid #BBF7D0', color: '#15803D' }}>
-          Saving {currencySymbol}{totalDiscountAmount.toFixed(0)}
+          Saving {currencySymbol}{totalDiscountAmount.toFixed(2)}
         </div>
       )}
       <button onClick={onOpenCart} className="w-full flex items-center justify-between rounded-full px-5 py-3.5 shadow-lg transition-all active:scale-[0.98]"
@@ -43,7 +43,7 @@ const MinimalFloatingCart = ({ cartCount, cartTotal, discountedTotal, currentDis
           <ShoppingBag className="h-4 w-4" />
           <span className="text-xs font-medium">{cartCount} {cartCount === 1 ? 'item' : 'items'}</span>
         </div>
-        <span className="text-sm font-medium">{currencySymbol}{discountedTotal.toFixed(0)}</span>
+        <span className="text-sm font-medium">{currencySymbol}{discountedTotal.toFixed(2)}</span>
       </button>
     </div>
   );

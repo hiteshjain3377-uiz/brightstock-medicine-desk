@@ -63,7 +63,7 @@ const ComicFloatingCart = ({
             }}
           >
             <div className="flex items-center justify-between text-[10px] font-bold mb-1" style={{ fontFamily: "'Bangers', cursive", color: c.fg }}>
-              <span>Add {currencySymbol}{nextMilestone.remaining.toFixed(0)} for {nextMilestone.discount}% OFF!</span>
+              <span>Add {currencySymbol}{nextMilestone.remaining.toFixed(2)} for {nextMilestone.discount}% OFF!</span>
               <span>{nextMilestone.progress.toFixed(0)}%</span>
             </div>
             <div className="h-2 bg-white rounded-full overflow-hidden" style={{ border: `1px solid ${c.border}` }}>
@@ -90,7 +90,7 @@ const ComicFloatingCart = ({
             }}
           >
             <span className="text-xs font-bold" style={{ fontFamily: "'Bangers', cursive", letterSpacing: '1px', color: c.fg }}>
-              💥 SAVING {currencySymbol}{totalDiscountAmount.toFixed(0)}! 💥
+              💥 SAVING {currencySymbol}{totalDiscountAmount.toFixed(2)}! 💥
             </span>
           </div>
         )}
@@ -132,7 +132,7 @@ const ComicFloatingCart = ({
               {hasSaving ? (
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs line-through opacity-50">{currencySymbol}{cartTotal}</span>
-                  <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>{currencySymbol}{discountedTotal.toFixed(0)}</span>
+                  <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>{currencySymbol}{discountedTotal.toFixed(2)}</span>
                 </div>
               ) : (
                 <span className="text-base font-bold" style={{ fontFamily: "'Bangers', cursive" }}>{currencySymbol}{cartTotal}</span>

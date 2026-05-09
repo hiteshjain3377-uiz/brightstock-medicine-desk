@@ -154,6 +154,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  // Resizable cart panel width (lg+ only). Persists per session.
+  const [cartWidth, setCartWidth] = useState<number>(() => {
+    if (typeof window === "undefined") return 384;
+    const saved = Number(window.localStorage.getItem("pos_cart_width"));
+    return Number.isFinite(saved) && saved >= 280 && saved <= 720 ? saved : 384;
+  });
+  const isDraggingRef = useRef(false);
+  const handleResizeStart = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    isDraggingRef.current = true;
+    const onMove = (ev: MouseEvent | TouchEvent) => {
+      if (!isDraggingRef.current) return;
+      const clientX = "touches" in ev ? ev.touches[0].clientX : (ev as MouseEvent).clientX;
+      const next = Math.min(720, Math.max(280, window.innerWidth - clientX - 24));
+      setCartWidth(next);
+    };
+    const onEnd = () => {
+      isDraggingRef.current = false;
+      try { window.localStorage.setItem("pos_cart_width", String(cartWidth)); } catch {}
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onEnd);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onEnd);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
+  };
   
   const [orderType, setOrderType] = useState<"dine_in" | "takeaway">("dine_in");
   const [selectedTable, setSelectedTable] = useState<string>("");

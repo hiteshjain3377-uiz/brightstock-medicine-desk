@@ -318,16 +318,7 @@ const MembershipCard = () => {
     </div>
   );
 };
-            {!data.plan && (
-              <p className="text-sm text-muted-foreground text-center py-4">
-                Show this card at the store to enjoy your member benefits.
-              </p>
-            )}
-          </div>
-        </div>
-      </main>
-    </div>
-  );
-};
+
+export default MembershipCard;
 
 export default MembershipCard;

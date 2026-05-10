@@ -63,6 +63,21 @@ const getDurationMonths = (planType: string): number => {
 const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [gstPercent, setGstPercent] = useState<number>(18);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase
+        .from("store_settings")
+        .select("subscription_gst_percent")
+        .maybeSingle();
+      if (active && data && (data as any).subscription_gst_percent != null) {
+        setGstPercent(Number((data as any).subscription_gst_percent));
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   if (!subscription) return null;
 
@@ -73,7 +88,11 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
   const planLabel = getPlanLabel(subscription.plan_type);
   const tierLabel = getTierLabel(subscription.plan_type);
   const durationMonths = getDurationMonths(subscription.plan_type);
-  const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subscription.amount / durationMonths) : 0;
+  // Stored amount is GST-inclusive grand total. Reverse-compute subtotal & tax.
+  const grandTotal = subscription.amount;
+  const subtotal = isFreeTrial ? 0 : Math.round(grandTotal / (1 + gstPercent / 100));
+  const gstAmount = isFreeTrial ? 0 : grandTotal - subtotal;
+  const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subtotal / durationMonths) : 0;
   const dateStr = format(new Date(subscription.created_at), "dd MMM yyyy");
   const startStr = format(new Date(subscription.start_date), "dd MMM yyyy");
   const endStr = subscription.end_date ? format(new Date(subscription.end_date), "dd MMM yyyy") : "";

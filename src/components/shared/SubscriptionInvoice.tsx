@@ -410,7 +410,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 <div className="text-right">
                   <p className="text-[15px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
                   <p className="text-[34px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
-                    {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                    {isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}
                   </p>
                 </div>
               </div>

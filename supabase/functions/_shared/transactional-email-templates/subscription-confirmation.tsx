@@ -227,7 +227,9 @@ const SubscriptionConfirmationEmail = ({
                 </Text>
               </Column>
               <Column style={{ width: '25%' }} align="right">
-                <Text style={itemAmount}>{totalLabel}</Text>
+                <Text style={itemAmount}>
+                  {isFreeTrial ? 'Free' : fmtAmount(computedSubtotal, currencySymbol)}
+                </Text>
               </Column>
             </Row>
 
@@ -240,16 +242,24 @@ const SubscriptionConfirmationEmail = ({
                   </Column>
                   <Column align="right">
                     <Text style={totalsValue}>
-                      {fmtAmount(amount, currencySymbol)}
+                      {fmtAmount(computedSubtotal, currencySymbol)}
                     </Text>
                   </Column>
                 </Row>
                 <Row>
                   <Column>
-                    <Text style={totalsLabel}>Tax (Inclusive)</Text>
+                    <Text style={totalsLabel}>GST ({gstPercent}%)</Text>
                   </Column>
                   <Column align="right">
-                    <Text style={totalsValue}>{currencySymbol}0</Text>
+                    <Text style={totalsValue}>{fmtAmount(computedGst, currencySymbol)}</Text>
+                  </Column>
+                </Row>
+                <Row>
+                  <Column>
+                    <Text style={{ ...totalsLabel, fontWeight: 700, color: '#111827', fontSize: '14px' }}>Grand Total</Text>
+                  </Column>
+                  <Column align="right">
+                    <Text style={{ ...totalsValue, fontWeight: 800, color: ACCENT, fontSize: '15px' }}>{fmtAmount(amount, currencySymbol)}</Text>
                   </Column>
                 </Row>
               </Section>

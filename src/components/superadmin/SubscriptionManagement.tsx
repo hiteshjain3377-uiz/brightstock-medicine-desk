@@ -754,13 +754,22 @@ const SubscriptionManagement = () => {
                 {ADDON_CATALOG.map((a) => {
                   const checked = a.key in selectedAddons;
                   const plan = addonPlans.find((p) => p.addon_key === a.key);
+                  const isActive = activeAddons.some(
+                    (row) =>
+                      row.addon_key === a.key &&
+                      (!row.end_date || new Date(row.end_date) > new Date())
+                  );
                   return (
-                    <div key={a.key} className="border rounded-md p-3">
-                      <label className="flex items-center justify-between gap-2 cursor-pointer">
+                    <div
+                      key={a.key}
+                      className={`border rounded-md p-3 ${isActive ? "opacity-60 bg-muted/40" : ""}`}
+                    >
+                      <label className={`flex items-center justify-between gap-2 ${isActive ? "cursor-not-allowed" : "cursor-pointer"}`}>
                         <div className="flex items-center gap-2">
                           <Checkbox
-                            checked={checked}
+                            checked={checked && !isActive}
                             onCheckedChange={(v) => {
+                              if (isActive) return;
                               setSelectedAddons((prev) => {
                                 const next = { ...prev };
                                 if (v && plan) next[a.key] = plan.id;
@@ -768,11 +777,16 @@ const SubscriptionManagement = () => {
                                 return next;
                               });
                             }}
-                            disabled={!plan}
+                            disabled={!plan || isActive}
                           />
                           <span className="text-sm font-medium">{a.name}</span>
+                          {isActive && (
+                            <span className="text-[10px] font-medium text-primary border border-primary/40 rounded px-1.5 py-0.5">
+                              Already active
+                            </span>
+                          )}
                         </div>
-                        {plan && (
+                        {plan && !isActive && (
                           <span className="text-xs text-muted-foreground">
                             12 Months — ₹{plan.price.toLocaleString()}
                           </span>

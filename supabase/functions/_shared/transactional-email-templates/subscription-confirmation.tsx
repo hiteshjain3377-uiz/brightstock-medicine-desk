@@ -37,6 +37,9 @@ interface SubscriptionConfirmationProps {
   startDate?: string
   endDate?: string
   amount?: number
+  subtotal?: number
+  gstAmount?: number
+  gstPercent?: number
   currencySymbol?: string
   paymentMethod?: string
   upiTransactionId?: string | null

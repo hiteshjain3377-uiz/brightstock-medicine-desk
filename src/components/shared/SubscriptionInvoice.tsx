@@ -362,19 +362,23 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                     {durationMonths > 0 ? `${durationMonths} mo` : "—"}
                   </div>
                   <div className="col-span-2 text-right font-bold" style={{ color: ACCENT }}>
-                    {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                    {isFreeTrial ? "Free" : `₹${subtotal.toLocaleString("en-IN")}`}
                   </div>
                 </div>
 
                 {!isFreeTrial && (
-                  <div className="mt-6 ml-auto max-w-[280px] space-y-1.5 text-[17px] text-neutral-600">
+                  <div className="mt-6 ml-auto max-w-[320px] space-y-1.5 text-[17px] text-neutral-600">
                     <div className="flex justify-between">
                       <span>Subtotal</span>
-                      <span>₹{subscription.amount.toLocaleString("en-IN")}</span>
+                      <span>₹{subtotal.toLocaleString("en-IN")}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Tax (Inclusive)</span>
-                      <span>₹0</span>
+                      <span>GST ({gstPercent}%)</span>
+                      <span>₹{gstAmount.toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="flex justify-between pt-2 mt-1.5 border-t border-neutral-200 font-bold text-neutral-900 text-[18px]">
+                      <span>Grand Total</span>
+                      <span style={{ color: ACCENT }}>₹{grandTotal.toLocaleString("en-IN")}</span>
                     </div>
                   </div>
                 )}

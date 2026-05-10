@@ -64,6 +64,9 @@ const SubscriptionConfirmationEmail = ({
   startDate = '',
   endDate = '',
   amount = 0,
+  subtotal,
+  gstAmount,
+  gstPercent = 18,
   currencySymbol = '₹',
   paymentMethod = 'Online',
   upiTransactionId,
@@ -72,8 +75,21 @@ const SubscriptionConfirmationEmail = ({
   isFreeTrial = false,
   loginUrl,
 }: SubscriptionConfirmationProps) => {
+  // Reverse-compute breakdown if not provided. Stored amount is GST-inclusive grand total.
+  const computedSubtotal =
+    subtotal !== undefined && subtotal !== null
+      ? subtotal
+      : isFreeTrial
+        ? 0
+        : Math.round(amount / (1 + gstPercent / 100))
+  const computedGst =
+    gstAmount !== undefined && gstAmount !== null
+      ? gstAmount
+      : isFreeTrial
+        ? 0
+        : amount - computedSubtotal
   const monthlyRate =
-    durationMonths > 0 && !isFreeTrial ? Math.round(amount / durationMonths) : 0
+    durationMonths > 0 && !isFreeTrial ? Math.round(computedSubtotal / durationMonths) : 0
   const statusLabel = isFreeTrial ? 'Free Trial' : 'Paid'
   const totalLabel = isFreeTrial ? 'Free' : fmtAmount(amount, currencySymbol)
 

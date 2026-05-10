@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";

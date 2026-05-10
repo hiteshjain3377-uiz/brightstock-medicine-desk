@@ -1642,7 +1642,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-
+        {/* Food Aggregators - moved directly below Change Password */}
+        <FoodAggregatorsCard storeId={storeId} />
 
         <MultiStoreManagement storeId={storeId} />
 

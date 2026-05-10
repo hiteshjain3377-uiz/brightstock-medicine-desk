@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";
@@ -63,6 +63,21 @@ const getDurationMonths = (planType: string): number => {
 const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [gstPercent, setGstPercent] = useState<number>(18);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase
+        .from("store_settings" as any)
+        .select("subscription_gst_percent")
+        .maybeSingle();
+      if (active && data && (data as any).subscription_gst_percent != null) {
+        setGstPercent(Number((data as any).subscription_gst_percent));
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   if (!subscription) return null;
 
@@ -73,7 +88,11 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
   const planLabel = getPlanLabel(subscription.plan_type);
   const tierLabel = getTierLabel(subscription.plan_type);
   const durationMonths = getDurationMonths(subscription.plan_type);
-  const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subscription.amount / durationMonths) : 0;
+  // Stored amount is GST-inclusive grand total. Reverse-compute subtotal & tax.
+  const grandTotal = subscription.amount;
+  const subtotal = isFreeTrial ? 0 : Math.round(grandTotal / (1 + gstPercent / 100));
+  const gstAmount = isFreeTrial ? 0 : grandTotal - subtotal;
+  const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subtotal / durationMonths) : 0;
   const dateStr = format(new Date(subscription.created_at), "dd MMM yyyy");
   const startStr = format(new Date(subscription.start_date), "dd MMM yyyy");
   const endStr = subscription.end_date ? format(new Date(subscription.end_date), "dd MMM yyyy") : "";
@@ -127,17 +146,20 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <div style="color:#111827;font-weight:600;">${planLabel}${monthlyRate > 0 ? `<div style="font-size:16px;color:#9ca3af;font-weight:400;margin-top:2px;">₹${monthlyRate.toLocaleString("en-IN")}/month</div>` : ""}</div>
             <div style="color:#6b7280;font-size:17px;">${startStr}${endStr ? `<div>to ${endStr}</div>` : ""}</div>
             <div style="text-align:right;color:#6b7280;">${durationMonths > 0 ? `${durationMonths} mo` : "—"}</div>
-            <div style="text-align:right;font-weight:700;color:${ACCENT};">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</div>
+            <div style="text-align:right;font-weight:700;color:${ACCENT};">${isFreeTrial ? "Free" : `₹${subtotal.toLocaleString("en-IN")}`}</div>
           </div>
 
           <!-- Sub-totals -->
-          <div style="margin-top:24px;margin-left:auto;max-width:300px;font-size:17px;color:#4b5563;">
+          <div style="margin-top:24px;margin-left:auto;max-width:320px;font-size:17px;color:#4b5563;">
             ${!isFreeTrial ? `
               <div style="display:flex;justify-content:space-between;padding:4px 0;">
-                <span>Subtotal</span><span>₹${subscription.amount.toLocaleString("en-IN")}</span>
+                <span>Subtotal</span><span>₹${subtotal.toLocaleString("en-IN")}</span>
               </div>
               <div style="display:flex;justify-content:space-between;padding:4px 0;">
-                <span>Tax (Inclusive)</span><span>₹0</span>
+                <span>GST (${gstPercent}%)</span><span>₹${gstAmount.toLocaleString("en-IN")}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0 0;margin-top:6px;border-top:1px solid #e5e7eb;font-weight:700;color:#111827;font-size:18px;">
+                <span>Grand Total</span><span style="color:${ACCENT};">₹${grandTotal.toLocaleString("en-IN")}</span>
               </div>
             ` : ""}
           </div>
@@ -159,7 +181,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </div>
           <div style="text-align:right;">
             <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Total Due</p>
-            <p style="font-size:36px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</p>
+            <p style="font-size:36px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}</p>
           </div>
         </div>
 
@@ -340,19 +362,23 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                     {durationMonths > 0 ? `${durationMonths} mo` : "—"}
                   </div>
                   <div className="col-span-2 text-right font-bold" style={{ color: ACCENT }}>
-                    {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                    {isFreeTrial ? "Free" : `₹${subtotal.toLocaleString("en-IN")}`}
                   </div>
                 </div>
 
                 {!isFreeTrial && (
-                  <div className="mt-6 ml-auto max-w-[280px] space-y-1.5 text-[17px] text-neutral-600">
+                  <div className="mt-6 ml-auto max-w-[320px] space-y-1.5 text-[17px] text-neutral-600">
                     <div className="flex justify-between">
                       <span>Subtotal</span>
-                      <span>₹{subscription.amount.toLocaleString("en-IN")}</span>
+                      <span>₹{subtotal.toLocaleString("en-IN")}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Tax (Inclusive)</span>
-                      <span>₹0</span>
+                      <span>GST ({gstPercent}%)</span>
+                      <span>₹{gstAmount.toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="flex justify-between pt-2 mt-1.5 border-t border-neutral-200 font-bold text-neutral-900 text-[18px]">
+                      <span>Grand Total</span>
+                      <span style={{ color: ACCENT }}>₹{grandTotal.toLocaleString("en-IN")}</span>
                     </div>
                   </div>
                 )}
@@ -384,7 +410,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 <div className="text-right">
                   <p className="text-[15px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
                   <p className="text-[34px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
-                    {isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}
+                    {isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}
                   </p>
                 </div>
               </div>

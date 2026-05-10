@@ -37,6 +37,9 @@ interface SubscriptionConfirmationProps {
   startDate?: string
   endDate?: string
   amount?: number
+  subtotal?: number
+  gstAmount?: number
+  gstPercent?: number
   currencySymbol?: string
   paymentMethod?: string
   upiTransactionId?: string | null
@@ -61,6 +64,9 @@ const SubscriptionConfirmationEmail = ({
   startDate = '',
   endDate = '',
   amount = 0,
+  subtotal,
+  gstAmount,
+  gstPercent = 18,
   currencySymbol = '₹',
   paymentMethod = 'Online',
   upiTransactionId,
@@ -69,8 +75,21 @@ const SubscriptionConfirmationEmail = ({
   isFreeTrial = false,
   loginUrl,
 }: SubscriptionConfirmationProps) => {
+  // Reverse-compute breakdown if not provided. Stored amount is GST-inclusive grand total.
+  const computedSubtotal =
+    subtotal !== undefined && subtotal !== null
+      ? subtotal
+      : isFreeTrial
+        ? 0
+        : Math.round(amount / (1 + gstPercent / 100))
+  const computedGst =
+    gstAmount !== undefined && gstAmount !== null
+      ? gstAmount
+      : isFreeTrial
+        ? 0
+        : amount - computedSubtotal
   const monthlyRate =
-    durationMonths > 0 && !isFreeTrial ? Math.round(amount / durationMonths) : 0
+    durationMonths > 0 && !isFreeTrial ? Math.round(computedSubtotal / durationMonths) : 0
   const statusLabel = isFreeTrial ? 'Free Trial' : 'Paid'
   const totalLabel = isFreeTrial ? 'Free' : fmtAmount(amount, currencySymbol)
 
@@ -208,7 +227,9 @@ const SubscriptionConfirmationEmail = ({
                 </Text>
               </Column>
               <Column style={{ width: '25%' }} align="right">
-                <Text style={itemAmount}>{totalLabel}</Text>
+                <Text style={itemAmount}>
+                  {isFreeTrial ? 'Free' : fmtAmount(computedSubtotal, currencySymbol)}
+                </Text>
               </Column>
             </Row>
 
@@ -221,16 +242,24 @@ const SubscriptionConfirmationEmail = ({
                   </Column>
                   <Column align="right">
                     <Text style={totalsValue}>
-                      {fmtAmount(amount, currencySymbol)}
+                      {fmtAmount(computedSubtotal, currencySymbol)}
                     </Text>
                   </Column>
                 </Row>
                 <Row>
                   <Column>
-                    <Text style={totalsLabel}>Tax (Inclusive)</Text>
+                    <Text style={totalsLabel}>GST ({gstPercent}%)</Text>
                   </Column>
                   <Column align="right">
-                    <Text style={totalsValue}>{currencySymbol}0</Text>
+                    <Text style={totalsValue}>{fmtAmount(computedGst, currencySymbol)}</Text>
+                  </Column>
+                </Row>
+                <Row>
+                  <Column>
+                    <Text style={{ ...totalsLabel, fontWeight: 700, color: '#111827', fontSize: '14px' }}>Grand Total</Text>
+                  </Column>
+                  <Column align="right">
+                    <Text style={{ ...totalsValue, fontWeight: 800, color: ACCENT, fontSize: '15px' }}>{fmtAmount(amount, currencySymbol)}</Text>
                   </Column>
                 </Row>
               </Section>
@@ -307,6 +336,9 @@ export const template = {
     startDate: '22 Apr 2026',
     endDate: '22 Apr 2027',
     amount: 5549,
+    subtotal: 4703,
+    gstAmount: 846,
+    gstPercent: 18,
     currencySymbol: '₹',
     paymentMethod: 'UPI',
     upiTransactionId: 'TXN1234567890',

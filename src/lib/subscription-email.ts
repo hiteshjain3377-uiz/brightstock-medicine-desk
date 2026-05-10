@@ -12,6 +12,9 @@ export interface SendSubscriptionEmailArgs {
   startDate: Date | string;
   endDate: Date | string | null;
   amount: number;
+  subtotal?: number;
+  gstAmount?: number;
+  gstPercent?: number;
   currencySymbol?: string;
   paymentMethod?: string;
   upiTransactionId?: string | null;
@@ -36,6 +39,9 @@ export const sendSubscriptionConfirmationEmail = (
     startDate,
     endDate,
     amount,
+    subtotal,
+    gstAmount,
+    gstPercent,
     currencySymbol = "₹",
     paymentMethod = "Online",
     upiTransactionId = null,
@@ -70,6 +76,9 @@ export const sendSubscriptionConfirmationEmail = (
           startDate: format(startDt, "dd MMM yyyy"),
           endDate: endDt ? format(endDt, "dd MMM yyyy") : "",
           amount,
+          subtotal,
+          gstAmount,
+          gstPercent,
           currencySymbol,
           paymentMethod,
           upiTransactionId,

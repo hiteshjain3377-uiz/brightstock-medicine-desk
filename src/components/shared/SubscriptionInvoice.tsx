@@ -146,17 +146,20 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <div style="color:#111827;font-weight:600;">${planLabel}${monthlyRate > 0 ? `<div style="font-size:16px;color:#9ca3af;font-weight:400;margin-top:2px;">₹${monthlyRate.toLocaleString("en-IN")}/month</div>` : ""}</div>
             <div style="color:#6b7280;font-size:17px;">${startStr}${endStr ? `<div>to ${endStr}</div>` : ""}</div>
             <div style="text-align:right;color:#6b7280;">${durationMonths > 0 ? `${durationMonths} mo` : "—"}</div>
-            <div style="text-align:right;font-weight:700;color:${ACCENT};">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</div>
+            <div style="text-align:right;font-weight:700;color:${ACCENT};">${isFreeTrial ? "Free" : `₹${subtotal.toLocaleString("en-IN")}`}</div>
           </div>
 
           <!-- Sub-totals -->
-          <div style="margin-top:24px;margin-left:auto;max-width:300px;font-size:17px;color:#4b5563;">
+          <div style="margin-top:24px;margin-left:auto;max-width:320px;font-size:17px;color:#4b5563;">
             ${!isFreeTrial ? `
               <div style="display:flex;justify-content:space-between;padding:4px 0;">
-                <span>Subtotal</span><span>₹${subscription.amount.toLocaleString("en-IN")}</span>
+                <span>Subtotal</span><span>₹${subtotal.toLocaleString("en-IN")}</span>
               </div>
               <div style="display:flex;justify-content:space-between;padding:4px 0;">
-                <span>Tax (Inclusive)</span><span>₹0</span>
+                <span>GST (${gstPercent}%)</span><span>₹${gstAmount.toLocaleString("en-IN")}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0 0;margin-top:6px;border-top:1px solid #e5e7eb;font-weight:700;color:#111827;font-size:18px;">
+                <span>Grand Total</span><span style="color:${ACCENT};">₹${grandTotal.toLocaleString("en-IN")}</span>
               </div>
             ` : ""}
           </div>
@@ -178,7 +181,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </div>
           <div style="text-align:right;">
             <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Total Due</p>
-            <p style="font-size:36px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${subscription.amount.toLocaleString("en-IN")}`}</p>
+            <p style="font-size:36px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}</p>
           </div>
         </div>
 

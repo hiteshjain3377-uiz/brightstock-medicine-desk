@@ -2136,7 +2136,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 </p>
               </div>
               <Switch
-                checked={stampModuleEnabled}
+                checked={hasLoyaltyAddon && stampModuleEnabled}
                 disabled={stampModuleSaving}
                 onCheckedChange={(checked) => {
                   if (!hasLoyaltyAddon && checked) {

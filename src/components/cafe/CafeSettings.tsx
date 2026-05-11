@@ -2182,7 +2182,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 </p>
               </div>
               <Switch
-                checked={membershipModuleEnabled}
+                checked={hasMembershipAddon && membershipModuleEnabled}
                 disabled={membershipModuleSaving}
                 onCheckedChange={(checked) => {
                   if (!hasMembershipAddon && checked) {

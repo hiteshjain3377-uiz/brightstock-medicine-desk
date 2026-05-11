@@ -210,7 +210,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const { toast } = useToast();
   const { isPro } = useSubscriptionTier(storeId);
-  const { hasAddon } = useStoreAddons(storeId);
+  const { hasAddon, isLoading: addonsLoading } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
   const hasMembershipAddon = hasAddon("membership");

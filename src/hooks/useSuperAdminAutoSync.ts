@@ -156,13 +156,15 @@ export function useSuperAdminAutoSync(configStoreId: string) {
       syncAll();
     }
 
-    // Periodic fallback sync every 60 seconds to recover from silent Realtime disconnections
+    // Periodic fallback sync every 10 minutes — only when tab is visible —
+    // to recover from silent Realtime disconnections without burning Cloud compute.
     intervalRef.current = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       if (getSyncConfig(configStoreId)) {
         console.info("[SuperAdmin Sync] Periodic fallback sync triggered");
         syncAll();
       }
-    }, 60_000);
+    }, 10 * 60_000);
 
     const channel = supabase
       .channel(`auto-sync-to-superadmin-${configStoreId}`)

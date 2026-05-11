@@ -129,3 +129,21 @@ Same as the Addon1 prompt above — paste verbatim. The audit checklist is gener
 
 1. Approve this plan.
 2. After step 4 (outbox) ships, I'll come back with the exact `supabase_realtime` DROP list for you to confirm before running step 5.
+
+---
+
+## Implementation log (applied this round)
+
+- ✅ **Item 2 (debounce + skip-if-recent)** — `useSuperAdminAutoSync.ts`:
+  - Realtime debounce raised from 2s → 5s.
+  - Subscription change now triggers a single combined sub+tx sync (was 2 fan-outs).
+  - Added `lastRunAt` tracker so the 10-min periodic fallback skips any bucket that already synced in the last 5 min.
+- ✅ **Item 3 cron** — `addon-snapshot-tick-5m` rescheduled from every 5 min → every **30 min** (jobid 3).
+- ✅ **Item 6 cron** — `process-email-queue` rescheduled from every **5 seconds** → every **5 min** (jobid 1).
+  This alone removes ~17,000 edge invocations/day. Email send latency increases from ~5s to up to 5min — acceptable for transactional/auth queues.
+- ✅ **Item 7 (counter pollers)** — scanned `src/components/counter/*` and found no `setInterval` to remove. No change needed.
+- ⚠️ **Item 1 (batch 5 sync calls into 1)** — skipped. Endpoint lives on the SuperAdmin Supabase project (`product-sync` edge function); batching needs a receiver-side change. Item 2 already removes most of the overlap.
+- ⏳ **Item 3 watermark** — not done. Snapshot tick still runs the same query every 30 min; if you want to skip empty no-op runs, add a `last_synced_at` column on `installed_addons` and bail early when no source row changed.
+- ⏳ **Item 4 (webhook outbox)** — pending. Lower-priority now that cron volume is way down; revisit if Cloud usage stays high.
+- ⏳ **Item 5 (drop unused realtime tables)** — pending. After ~24h of new data, ask me to "drop unused realtime tables" and I'll list candidates with the exact migration.
+

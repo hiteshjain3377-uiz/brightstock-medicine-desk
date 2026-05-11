@@ -324,6 +324,32 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     }
   }, [stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, storeId]);
 
+  // Auto-disable add-on-gated modules when their add-on is no longer active
+  useEffect(() => {
+    if (!storeId || addonsLoading) return;
+    if (!hasLoyaltyAddon && stampModuleEnabled) {
+      (supabase as any)
+        .from("stamp_settings")
+        .update({ is_enabled: false })
+        .eq("store_id", storeId)
+        .then(() => setStampModuleEnabled(false));
+    }
+    if (!hasMembershipAddon && membershipModuleEnabled) {
+      (supabase as any)
+        .from("membership_settings")
+        .update({ is_enabled: false })
+        .eq("store_id", storeId)
+        .then(() => setMembershipModuleEnabled(false));
+    }
+    if (!hasWhatsAppAddon && settings.whatsapp_bill_enabled) {
+      (supabase as any)
+        .from("stores")
+        .update({ whatsapp_bill_enabled: false })
+        .eq("id", storeId)
+        .then(() => setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: false })));
+    }
+  }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, storeId]);
+
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)
       .from("membership_settings")

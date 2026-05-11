@@ -2228,7 +2228,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 </p>
               </div>
               <Switch
-                checked={settings.whatsapp_bill_enabled}
+                checked={hasWhatsAppAddon && settings.whatsapp_bill_enabled}
                 onCheckedChange={(checked) => {
                   if (!hasWhatsAppAddon && checked) {
                     setAddonDialogKey("whatsapp_bill");

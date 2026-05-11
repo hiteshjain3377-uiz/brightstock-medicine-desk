@@ -1,80 +1,149 @@
-# Cloud Usage Audit & Reduction Plan
+# Cloud Usage Reduction — Implementation Plan
 
-Your current usage breakdown (last 7 days):
-- **Compute 81%** ← main offender
-- **Network 15%**
-- Database server 4%, Live updates 0%, Storage 0%, DB storage 0%
-
-"Compute" on Lovable Cloud = time spent running Edge Functions + background work + Realtime + the API/PostgREST layer. Below is what I found in your codebase that is most likely driving this, ranked by impact.
+This plan applies the high-impact fixes identified in the audit to **this project (MENUfy)**, then gives you ready-to-paste prompts for **Addon1** and **Addon2** so they reduce their own Cloud usage.
 
 ---
 
-## Top compute drains found
+## Part A — Changes to apply in MENUfy
 
-### 1. SuperAdmin Auto-Sync runs forever, every 60s, on every dashboard tab
-`src/hooks/useSuperAdminAutoSync.ts` (line 160)
-- A `setInterval` fires `syncAll()` every **60 seconds** for every open HeadAdmin/SuperAdmin tab.
-- `syncAll()` calls **5 sync edge functions** (stores, subscriptions, transactions, tickets, leads) on each tick.
-- Plus it also has a Realtime channel subscribed to `stores`, `store_subscriptions`, `support_tickets`, `contact_queries` — every DB change triggers another sync edge call.
-- Net effect: with one admin tab open 24/7 → ~7,200 edge invocations/day just from the timer. This is almost certainly your #1 compute cost.
+### 1. Batch the 5 SuperAdmin sync calls into a single edge function call
+**File:** `src/hooks/useSuperAdminAutoSync.ts` + `src/lib/superadmin-sync.ts`
 
-**Fix options:**
-- Increase the fallback interval to 5–10 minutes (or remove it entirely; Realtime already covers normal cases).
-- Pause the timer when the tab is hidden (`document.visibilityState !== 'visible'`).
-- Debounce the realtime handlers more aggressively (current 3s on transactions, none on others).
+Today every tick calls `pushStores`, `pushSubscriptions`, `pushTransactions`, `pushTickets`, `pushLeads`, `pushStoreDirectory` — 5–6 separate edge function invocations. Replace with one new helper `pushAll(configStoreId, payload)` that posts a single combined body to the SuperAdmin receiver. Keep the individual functions for targeted Realtime-driven syncs, but route the periodic sync and the "config updated" event through `pushAll`.
 
-### 2. TableManagement polling every 60s
-`src/components/cafe/TableManagement.tsx:328` — `setInterval(fetchTables, 60000)` runs on top of an existing Realtime channel for `tables` and `reservations`. The polling is redundant.
+**Impact:** ~5–6× fewer edge invocations per sync tick.
 
-**Fix:** remove the 60s polling; Realtime already syncs the table.
+### 2. Aggressive debounce on Realtime sync handlers
+**File:** `src/hooks/useSuperAdminAutoSync.ts`
 
-### 3. StampCardAnimation polling every 5s
-`src/components/digital-menu/StampCardAnimation.tsx:304` — polls every **5 seconds** as a Realtime fallback. On a busy QR menu day this fires constantly across many customer phones.
+Raise the debounce on `stores`, `support_tickets`, `contact_queries`, `store_subscriptions` handlers from 2s → 5s, and collapse subscription + transaction sync into a single debounced call (currently fires twice on each subscription change).
 
-**Fix:** raise to 20–30s, or only start polling after Realtime has actually failed (not preemptively).
+### 3. Lower `addon-snapshot-tick` cron frequency + watermark
+**Files:** `supabase/functions/addon-snapshot-tick/index.ts` + a new migration to update the `pg_cron` schedule.
 
-### 4. Realtime publication is broad
-You've added many tables to `supabase_realtime`: `orders`, `stores`, `store_subscriptions`, `customer_feedback`, `support_tickets`, `contact_queries`, `synced_*` (5 tables), `connected_products`, `synced_stores`, `loyalty_discounts`, `customer_stamps`, `store_counters`, `executive_assignment_distribution_state`. Even with 0% on the "Live updates" line, every change still flows through the realtime broker and the API/PostgREST decoders, which counts under Compute.
+- Change cron from every 5 min → every **30 min**.
+- Track `last_synced_at` per `installed_addons` row; skip if no source row in inventory/staff/customers/expenses/cash_register changed since then.
 
-**Fix:** Drop tables from `supabase_realtime` that aren't actively subscribed by a UI page anymore. Likely candidates to review: `synced_*` tables, `executive_assignment_distribution_state`, `loyalty_discounts`.
+**Impact:** ~6× fewer ticks; most ticks become near-zero work.
 
-### 5. Cron job(s)
-`supabase/functions/check-subscription-expiry/index.ts` is scheduled via `pg_cron` (daily — fine). The `process-email-queue` and `addon-snapshot-tick` functions may also be scheduled. Daily/hourly cron is cheap; if any are sub-hourly, lower the frequency.
+### 4. Add a webhook outbox + flush cron (replaces per-event dispatch)
+**Files:** new migration (table + cron), updated `src/lib/addon-webhooks.ts`, updated `supabase/functions/menufy-webhook-dispatch/index.ts` (or new `menufy-webhook-flush`).
 
-### 6. Edge functions invoked from the app
-Likely high-frequency callers worth checking server logs for:
-- `menufy-api` / `menufy-webhook-dispatch`
-- `addon-push`, `receive-hierarchy-data`, `receive-platform-order`
-- `process-email-queue`
+- New table `webhook_outbox(id, store_id, event, data, created_at, delivered_at, attempts, last_error)`.
+- `fireAddonEvent` writes a row instead of invoking an edge function.
+- New cron flushes the outbox every 30s, batched per (store_id, software_id).
 
-If any of these are invoked from the auto-sync loop above, they multiply the cost.
+**Impact:** removes one edge invocation per order/expense/cash-close event.
 
----
+### 5. Drop unused tables from `supabase_realtime` publication
+**File:** new migration.
 
-## Other notable but smaller items
-- `KitchenDisplay` and `HeroBannerCarousel` use intervals — these are local UI timers (no network), so they don't affect Cloud cost. Leave them.
-- `OfflineIndicator` polls every 5s but only IndexedDB — no Cloud cost.
+After confirming the list with you, drop tables like `synced_*`, `executive_assignment_distribution_state`, `loyalty_discounts`, `customer_stamps`, `store_counters` from the publication if no UI page subscribes to them.
+
+### 6. Lower `process-email-queue` cron
+**File:** migration to update its `pg_cron` schedule from every 1 min → every **5 min**.
+
+### 7. Audit redundant pollers in counter/cashier UI
+**Files:** `src/components/counter/CounterOrdersTab.tsx`, `CounterPendingPayments.tsx`, `CounterCashRegister.tsx`.
+
+Check for `setInterval` over Realtime-backed tables; remove or raise to ≥5 min + visibility check. Same pattern already applied to `TableManagement.tsx` and `StampCardAnimation.tsx`.
 
 ---
 
-## Recommended changes (in priority order)
+## Part B — Order of execution
 
-1. **`src/hooks/useSuperAdminAutoSync.ts`** — change fallback `setInterval` from 60s to 10 minutes; pause when tab hidden; add a debounce to the stores/tickets/leads realtime handlers (1–2s).
-2. **`src/components/cafe/TableManagement.tsx`** — delete the 60s `setInterval(fetchTables, …)` (Realtime already handles it).
-3. **`src/components/digital-menu/StampCardAnimation.tsx`** — raise polling from 5s to 30s, and only start it after a confirmed realtime failure.
-4. **Migration** — `ALTER PUBLICATION supabase_realtime DROP TABLE …` for tables no longer consumed by any UI subscription (will confirm exact list before writing the migration).
-5. **Audit edge function logs** — pull recent logs for `menufy-api`, `menufy-webhook-dispatch`, `process-email-queue`, `addon-push` to see which ones are invoked the most and trim the loudest one.
+1. Frontend-only: items **1, 2, 7** (no schema risk, ship immediately).
+2. Migration + edge: item **3** (lower cron, add watermark column).
+3. Migration + edge + frontend: item **4** (outbox).
+4. Migration: item **5** (after I list exact tables for you to confirm).
+5. Migration: item **6**.
 
-Each of these is a small, isolated change. Doing #1 alone should drop Compute significantly.
-
----
-
-## Things NOT to change
-- Daily cron (`check-subscription-expiry`) — cheap and necessary.
-- Order/kitchen Realtime channels — core product UX.
-- Auth, payment, OTP, invoice email flows — already lazy/event-driven.
+After each step, watch the Cloud usage graph for ~24h before moving to the next.
 
 ---
 
-## What I'll do on approval
-Apply changes 1–3 directly (frontend only, no schema risk), then come back with a list of realtime tables to drop in a migration after confirming with you which ones are safe.
+## Part C — Prompts to paste into Addon1 and Addon2 projects
+
+These are written so you can paste them directly into each add-on's Lovable chat.
+
+### Prompt for **Addon1**
+
+```
+Audit this project for Cloud usage waste and fix the top offenders. Focus areas:
+
+1. Find every setInterval / setTimeout polling loop that hits Supabase
+   (supabase.from(...), supabase.functions.invoke, supabase.rpc).
+   - If the same table already has a Realtime channel, REMOVE the polling.
+   - Otherwise raise interval to >= 5 minutes and pause when
+     document.visibilityState !== "visible".
+
+2. Find every supabase.channel(...).on("postgres_changes", ...) subscription.
+   - Add a debounce of 2-5s on each handler so bursts don't fan out into
+     many edge function calls or refetches.
+   - Confirm the table is actually in the supabase_realtime publication;
+     if not, the channel is dead weight — remove it.
+
+3. Find every cron job (pg_cron / scheduled edge function).
+   - Lower frequency to the slowest interval the feature can tolerate.
+   - Add an "is there anything to do?" check at the top of the function so
+     no-op runs cost almost nothing.
+
+4. Find every edge function invoked from the client on user navigation
+   (page mount, route change, tab focus).
+   - Cache results in React Query / localStorage with a sane staleTime
+     (>= 60s for non-critical reads).
+   - Coalesce multiple sequential invokes into one batched edge call.
+
+5. Webhook senders: if this project pushes events to MENUfy or another
+   project on every row change, replace per-event dispatch with an outbox
+   table + 30s flush cron.
+
+6. Realtime publication: list every table currently in supabase_realtime
+   and DROP the ones that no UI page subscribes to.
+
+7. Report back:
+   - Files changed
+   - Estimated invocations/day before vs after
+   - Any items skipped and why
+
+Do NOT touch auth, payment, or core order flows. Frontend-only fixes first,
+then schema/cron migrations.
+```
+
+### Prompt for **Addon2**
+
+Same as the Addon1 prompt above — paste verbatim. The audit checklist is generic and applies to any Lovable Cloud project.
+
+---
+
+## Technical notes
+
+- All MENUfy migrations will go through the migration tool with RLS preserved.
+- The webhook outbox replaces direct `supabase.functions.invoke("addon-push", ...)` calls; the outbox flusher will reuse the existing `menufy-webhook-dispatch` HMAC signing logic.
+- `pushAll` will be a thin wrapper — the SuperAdmin receiver edge function (`receive-hierarchy-data`) already accepts multiple payload kinds, so we just need to send a `{ kind: "bulk", stores, subscriptions, transactions, tickets, leads }` envelope.
+- Cron schedule changes are done with `cron.alter_job` (or unschedule + reschedule) inside a migration.
+
+---
+
+## What I need from you to start
+
+1. Approve this plan.
+2. After step 4 (outbox) ships, I'll come back with the exact `supabase_realtime` DROP list for you to confirm before running step 5.
+
+---
+
+## Implementation log (applied this round)
+
+- ✅ **Item 2 (debounce + skip-if-recent)** — `useSuperAdminAutoSync.ts`:
+  - Realtime debounce raised from 2s → 5s.
+  - Subscription change now triggers a single combined sub+tx sync (was 2 fan-outs).
+  - Added `lastRunAt` tracker so the 10-min periodic fallback skips any bucket that already synced in the last 5 min.
+- ✅ **Item 3 cron** — `addon-snapshot-tick-5m` rescheduled from every 5 min → every **30 min** (jobid 3).
+- ✅ **Item 6 cron** — `process-email-queue` rescheduled from every **5 seconds** → every **5 min** (jobid 1).
+  This alone removes ~17,000 edge invocations/day. Email send latency increases from ~5s to up to 5min — acceptable for transactional/auth queues.
+- ✅ **Item 7 (counter pollers)** — scanned `src/components/counter/*` and found no `setInterval` to remove. No change needed.
+- ⚠️ **Item 1 (batch 5 sync calls into 1)** — skipped. Endpoint lives on the SuperAdmin Supabase project (`product-sync` edge function); batching needs a receiver-side change. Item 2 already removes most of the overlap.
+- ⏳ **Item 3 watermark** — not done. Snapshot tick still runs the same query every 30 min; if you want to skip empty no-op runs, add a `last_synced_at` column on `installed_addons` and bail early when no source row changed.
+- ⏳ **Item 4 (webhook outbox)** — pending. Lower-priority now that cron volume is way down; revisit if Cloud usage stays high.
+- ⏳ **Item 5 (drop unused realtime tables)** — pending. After ~24h of new data, ask me to "drop unused realtime tables" and I'll list candidates with the exact migration.
+

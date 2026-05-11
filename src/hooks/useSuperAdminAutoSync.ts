@@ -23,11 +23,15 @@ import {
 export function useSuperAdminAutoSync(configStoreId: string) {
   const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const lastRunAt = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    const debouncedSync = (key: string, fn: () => Promise<void>, delay = 2000) => {
+    // Heavier debounce (5s) collapses bursts; tracks lastRunAt so the periodic
+    // fallback can skip when realtime already ran a sync recently.
+    const debouncedSync = (key: string, fn: () => Promise<void>, delay = 5000) => {
       if (debounceTimers.current[key]) clearTimeout(debounceTimers.current[key]);
       debounceTimers.current[key] = setTimeout(() => {
+        lastRunAt.current[key] = Date.now();
         fn().catch(console.warn);
       }, delay);
     };
@@ -128,36 +132,42 @@ export function useSuperAdminAutoSync(configStoreId: string) {
       await pushTransactions(configStoreId, enriched as Record<string, unknown>[]);
     };
 
-    const syncAll = () => {
+    const SKIP_IF_RUN_WITHIN_MS = 5 * 60_000;
+    const recentlyRan = (key: string) =>
+      Date.now() - (lastRunAt.current[key] ?? 0) < SKIP_IF_RUN_WITHIN_MS;
+
+    const syncAll = (opts: { force?: boolean } = {}) => {
       const config = getSyncConfig(configStoreId);
       if (!config) return;
-      console.info("[SuperAdmin Sync] Syncing all data to:", config.superadminUrl);
-      debouncedSync("stores", syncStores, 400);
-      debouncedSync("subscriptions", syncSubscriptions, 600);
-      debouncedSync("transactions", syncTransactions, 800);
-      debouncedSync("tickets", syncTickets, 1000);
-      debouncedSync("leads", syncLeads, 1200);
+      const force = opts.force ?? false;
+      console.info("[SuperAdmin Sync] Syncing all data to:", config.superadminUrl, force ? "(forced)" : "");
+      if (force || !recentlyRan("stores")) debouncedSync("stores", syncStores, 400);
+      if (force || !recentlyRan("subscriptions")) debouncedSync("subscriptions", syncSubscriptions, 600);
+      if (force || !recentlyRan("transactions")) debouncedSync("transactions", syncTransactions, 800);
+      if (force || !recentlyRan("tickets")) debouncedSync("tickets", syncTickets, 1000);
+      if (force || !recentlyRan("leads")) debouncedSync("leads", syncLeads, 1200);
     };
 
     const handleConfigUpdated = (event: Event) => {
       const customEvent = event as CustomEvent<{ storeId?: string }>;
       if (customEvent.detail?.storeId && customEvent.detail.storeId !== configStoreId) return;
-      syncAll();
+      syncAll({ force: true });
     };
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key === `parent_integration_${configStoreId}`) {
-        syncAll();
+        syncAll({ force: true });
       }
     };
 
-    // Initial sync on mount
+    // Initial sync on mount (forced — first run after page load)
     if (getSyncConfig(configStoreId)) {
-      syncAll();
+      syncAll({ force: true });
     }
 
     // Periodic fallback sync every 10 minutes — only when tab is visible —
     // to recover from silent Realtime disconnections without burning Cloud compute.
+    // Per-key skip-if-recent prevents this from re-running buckets realtime just synced.
     intervalRef.current = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       if (getSyncConfig(configStoreId)) {
@@ -166,14 +176,20 @@ export function useSuperAdminAutoSync(configStoreId: string) {
       }
     }, 10 * 60_000);
 
+    // Combined handler: subscription change → one debounced call that syncs both
+    // subscriptions and transactions (was previously two separate fan-outs).
+    const syncSubscriptionsAndTransactions = async () => {
+      await syncSubscriptions();
+      await syncTransactions();
+    };
+
     const channel = supabase
       .channel(`auto-sync-to-superadmin-${configStoreId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "stores" }, () => {
         debouncedSync("stores", syncStores);
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
-        debouncedSync("subscriptions", syncSubscriptions);
-        debouncedSync("transactions", syncTransactions, 3000);
+        debouncedSync("subscriptions", syncSubscriptionsAndTransactions);
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => {
         debouncedSync("tickets", syncTickets);

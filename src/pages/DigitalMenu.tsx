@@ -2547,6 +2547,7 @@ const DigitalMenu = () => {
                 </span>
               )}
             </Button>
+            </div>
           </div>
         </SheetContent>
       </Sheet>

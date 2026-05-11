@@ -1,63 +1,80 @@
-## Goal
-When the Accountancy add-on saves an expense with line items, those items should appear in the MENUfy store's **Inventory** tab (with a "From Accountancy" badge). To make that work, MENUfy must (a) hand the Accountancy app an **inbound key + endpoint** during connection, and (b) accept ingest calls on that endpoint.
+# Cloud Usage Audit & Reduction Plan
 
-## Why your current setup fails
-Your Accountancy add-on connected via the **PULL** flow (it pasted a `mfy_live_` key into MENUfy → row in `store_addon_connections`). That flow only lets the add-on *read* from MENUfy. It never returned an inbound key, so the add-on has nothing to POST back with.
+Your current usage breakdown (last 7 days):
+- **Compute 81%** ← main offender
+- **Network 15%**
+- Database server 4%, Live updates 0%, Storage 0%, DB storage 0%
 
-A separate inbound endpoint already exists (`addon-inbound-inventory`) — but it only works for the **PUSH** flow (`installed_addons` rows with `inbound_key_hash`). We need to bring the same capability to PULL connections.
+"Compute" on Lovable Cloud = time spent running Edge Functions + background work + Realtime + the API/PostgREST layer. Below is what I found in your codebase that is most likely driving this, ranked by impact.
 
-## About the Accountancy Supabase URL
-You **do not** need it. MENUfy never queries Accountancy. The flow is one-way:
-```
-Accountancy (saves expense) → POST → MENUfy /inventory-ingest → inventory_mirror → Inventory UI
-```
-Authentication is just the bearer inbound key MENUfy gave it.
+---
 
-## Plan
+## Top compute drains found
 
-### 1. Database migration
-Add inbound columns to `store_addon_connections` (mirror what `installed_addons` already has):
-- `inbound_key_prefix text`
-- `inbound_key_hash text` (unique)
-- `inbound_permissions text[] default '{}'`
-- `inbound_last_used_at timestamptz`
+### 1. SuperAdmin Auto-Sync runs forever, every 60s, on every dashboard tab
+`src/hooks/useSuperAdminAutoSync.ts` (line 160)
+- A `setInterval` fires `syncAll()` every **60 seconds** for every open HeadAdmin/SuperAdmin tab.
+- `syncAll()` calls **5 sync edge functions** (stores, subscriptions, transactions, tickets, leads) on each tick.
+- Plus it also has a Realtime channel subscribed to `stores`, `store_subscriptions`, `support_tickets`, `contact_queries` — every DB change triggers another sync edge call.
+- Net effect: with one admin tab open 24/7 → ~7,200 edge invocations/day just from the timer. This is almost certainly your #1 compute cost.
 
-(No new `inventory_mirror` table — we'll reuse `menu_items` tagged with `[expense:<id> qty:N ...]` exactly like `addon-inbound-inventory` already does. Inventory UI can show a badge when `description` contains `expense:`.)
+**Fix options:**
+- Increase the fallback interval to 5–10 minutes (or remove it entirely; Realtime already covers normal cases).
+- Pause the timer when the tab is hidden (`document.visibilityState !== 'visible'`).
+- Debounce the realtime handlers more aggressively (current 3s on transactions, none on others).
 
-### 2. Update `menufy-api/verify`
-On every call (idempotent):
-- If the connection row has `inventory.write` in `data_permissions` (or always, your call) AND has no `inbound_key_hash` yet → mint `mfy_inbound_<store8>_<random>`, store the SHA-256 hash + prefix + `inbound_permissions: ['inventory.write']`.
-- Always return:
-```json
-{
-  "verified": true,
-  "store_id": "...",
-  "store_name": "...",
-  "permissions": [...],
-  "inbound_api_key": "mfy_inbound_xxx",        // ONLY on first mint
-  "inbound_api_key_prefix": "mfy_inbound_...",
-  "inbound_endpoint": "https://<project>.supabase.co/functions/v1/menufy-api/inventory-ingest",
-  "inbound_permissions": ["inventory.write"]
-}
-```
-On subsequent verifies the raw key is omitted (only prefix returned). The Accountancy app's "Re-verify" button picks up the key the first time.
+### 2. TableManagement polling every 60s
+`src/components/cafe/TableManagement.tsx:328` — `setInterval(fetchTables, 60000)` runs on top of an existing Realtime channel for `tables` and `reservations`. The polling is redundant.
 
-### 3. New route `menufy-api/inventory-ingest`
-Add a `case "inventory-ingest"` in the existing `menufy-api` function (or a sibling function — same pattern as `addon-inbound-inventory`):
-- Accept `Authorization: Bearer <raw>`, SHA-256 it, look up in `store_addon_connections.inbound_key_hash`.
-- Verify `status='active'` and `'inventory.write'` ∈ `inbound_permissions`.
-- Body: `{ expense_id, expense_date?, vendor_name?, tombstone?, items:[{name,quantity,unit_price,category?,unit?}] }`
-- Reuse the upsert/tombstone logic already proven in `supabase/functions/addon-inbound-inventory/index.ts` (tag `[expense:<id> qty:N ...]` in `menu_items.description`, increment stock, set `cost_price`).
-- Update `inbound_last_used_at`.
+**Fix:** remove the 60s polling; Realtime already syncs the table.
 
-### 4. Inventory UI badge
-In `src/components/cafe/InventoryManagement.tsx`, when an item's `description` matches `/\[expense:/`, render a small "From Accountancy" badge (look up source name via the matching `store_addon_connections` → `platform_softwares` row).
+### 3. StampCardAnimation polling every 5s
+`src/components/digital-menu/StampCardAnimation.tsx:304` — polls every **5 seconds** as a Realtime fallback. On a busy QR menu day this fires constantly across many customer phones.
 
-### 5. Tell the Accountancy project
-After the above ships:
-> Add a "Re-verify connection" button that re-POSTs to `${menufy_base}/functions/v1/menufy-api/verify` with the same `mfy_live_` key. Capture `inbound_api_key`, `inbound_endpoint`, `inbound_permissions` from the response and store them on the connection row. On expense save, if `mirror_expense_items_to_inventory` is true and `inventory.write` is granted, POST line items to `inbound_endpoint` with `Authorization: Bearer <inbound_api_key>`. On expense delete, POST `{ expense_id, tombstone: true }`.
+**Fix:** raise to 20–30s, or only start polling after Realtime has actually failed (not preemptively).
 
-## Result
-Add an expense with items in Accountancy → it POSTs to MENUfy's ingest → those items appear in the MENUfy store's Inventory tab with a source badge. Delete the expense → tombstone reverts the stock.
+### 4. Realtime publication is broad
+You've added many tables to `supabase_realtime`: `orders`, `stores`, `store_subscriptions`, `customer_feedback`, `support_tickets`, `contact_queries`, `synced_*` (5 tables), `connected_products`, `synced_stores`, `loyalty_discounts`, `customer_stamps`, `store_counters`, `executive_assignment_distribution_state`. Even with 0% on the "Live updates" line, every change still flows through the realtime broker and the API/PostgREST decoders, which counts under Compute.
 
-Approve this and I'll run the migration and ship the code.
+**Fix:** Drop tables from `supabase_realtime` that aren't actively subscribed by a UI page anymore. Likely candidates to review: `synced_*` tables, `executive_assignment_distribution_state`, `loyalty_discounts`.
+
+### 5. Cron job(s)
+`supabase/functions/check-subscription-expiry/index.ts` is scheduled via `pg_cron` (daily — fine). The `process-email-queue` and `addon-snapshot-tick` functions may also be scheduled. Daily/hourly cron is cheap; if any are sub-hourly, lower the frequency.
+
+### 6. Edge functions invoked from the app
+Likely high-frequency callers worth checking server logs for:
+- `menufy-api` / `menufy-webhook-dispatch`
+- `addon-push`, `receive-hierarchy-data`, `receive-platform-order`
+- `process-email-queue`
+
+If any of these are invoked from the auto-sync loop above, they multiply the cost.
+
+---
+
+## Other notable but smaller items
+- `KitchenDisplay` and `HeroBannerCarousel` use intervals — these are local UI timers (no network), so they don't affect Cloud cost. Leave them.
+- `OfflineIndicator` polls every 5s but only IndexedDB — no Cloud cost.
+
+---
+
+## Recommended changes (in priority order)
+
+1. **`src/hooks/useSuperAdminAutoSync.ts`** — change fallback `setInterval` from 60s to 10 minutes; pause when tab hidden; add a debounce to the stores/tickets/leads realtime handlers (1–2s).
+2. **`src/components/cafe/TableManagement.tsx`** — delete the 60s `setInterval(fetchTables, …)` (Realtime already handles it).
+3. **`src/components/digital-menu/StampCardAnimation.tsx`** — raise polling from 5s to 30s, and only start it after a confirmed realtime failure.
+4. **Migration** — `ALTER PUBLICATION supabase_realtime DROP TABLE …` for tables no longer consumed by any UI subscription (will confirm exact list before writing the migration).
+5. **Audit edge function logs** — pull recent logs for `menufy-api`, `menufy-webhook-dispatch`, `process-email-queue`, `addon-push` to see which ones are invoked the most and trim the loudest one.
+
+Each of these is a small, isolated change. Doing #1 alone should drop Compute significantly.
+
+---
+
+## Things NOT to change
+- Daily cron (`check-subscription-expiry`) — cheap and necessary.
+- Order/kitchen Realtime channels — core product UX.
+- Auth, payment, OTP, invoice email flows — already lazy/event-driven.
+
+---
+
+## What I'll do on approval
+Apply changes 1–3 directly (frontend only, no schema risk), then come back with a list of realtime tables to drop in a migration after confirming with you which ones are safe.

@@ -2479,6 +2479,20 @@ const DigitalMenu = () => {
               </div>
             </div>
             
+            <div
+              className="sticky bottom-0 -mx-3 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] mt-2 z-10"
+              style={{
+                backgroundColor: isComic ? '#FFFDE7'
+                  : isElegant ? '#FFFDF7'
+                  : isCoffee ? '#ddc4a6'
+                  : isMinimal ? (isSwapped ? '#111111' : '#FFFFFF')
+                  : isFresh ? (isSwapped ? '#fff6d5' : '#134230')
+                  : isCloud ? (isSwapped ? '#E8F4FD' : '#F5F0E8')
+                  : isDefault ? (isSwapped ? '#FFFFFF' : '#001635')
+                  : '#001635',
+                boxShadow: '0 -8px 12px -8px rgba(0,0,0,0.15)',
+              }}
+            >
             <Button
               onClick={submitOrder}
               disabled={isSubmitting}

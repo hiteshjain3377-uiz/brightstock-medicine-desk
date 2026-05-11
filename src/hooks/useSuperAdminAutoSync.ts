@@ -23,11 +23,15 @@ import {
 export function useSuperAdminAutoSync(configStoreId: string) {
   const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const lastRunAt = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    const debouncedSync = (key: string, fn: () => Promise<void>, delay = 2000) => {
+    // Heavier debounce (5s) collapses bursts; tracks lastRunAt so the periodic
+    // fallback can skip when realtime already ran a sync recently.
+    const debouncedSync = (key: string, fn: () => Promise<void>, delay = 5000) => {
       if (debounceTimers.current[key]) clearTimeout(debounceTimers.current[key]);
       debounceTimers.current[key] = setTimeout(() => {
+        lastRunAt.current[key] = Date.now();
         fn().catch(console.warn);
       }, delay);
     };

@@ -1766,7 +1766,7 @@ const DigitalMenu = () => {
             </SheetHeader>
           </div>
           
-          <div className="flex-1 overflow-y-auto p-3">
+          <div className="shrink-0 max-h-[24dvh] md:max-h-[34dvh] overflow-y-auto p-3">
             {/* Cart Items */}
             {cart.map((item) => (
               <div
@@ -1893,7 +1893,7 @@ const DigitalMenu = () => {
           </div>
 
           {/* Bottom Section - Slim */}
-          <div className="p-3 space-y-2"
+          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2 overscroll-contain"
             style={
               isComic ? { backgroundColor: '#FFFDE7', borderTop: '3px solid #000' }
               : isMinimal ? { backgroundColor: isSwapped ? '#1a1a1a' : '#F9FAFB', borderTop: `1px solid ${isSwapped ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)'}` }
@@ -2479,8 +2479,10 @@ const DigitalMenu = () => {
               </div>
             </div>
             
-            <div
-              className="sticky bottom-0 -mx-3 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] mt-2 z-10"
+          </div>
+            
+          <div
+              className="shrink-0 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] z-10"
               style={{
                 backgroundColor: isComic ? '#FFFDE7'
                   : isElegant ? '#FFFDF7'
@@ -2548,7 +2550,6 @@ const DigitalMenu = () => {
               )}
             </Button>
             </div>
-          </div>
         </SheetContent>
       </Sheet>
 

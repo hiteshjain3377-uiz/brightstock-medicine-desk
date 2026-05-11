@@ -303,7 +303,7 @@ const StampCardAnimation = ({
       lastModeSwitchAtRef.current = Date.now();
       pollingRef.current = setInterval(() => {
         if (!realtimeConnectedRef.current) syncFromDb();
-      }, 5000);
+      }, 30000);
     };
 
     const stopPolling = () => {

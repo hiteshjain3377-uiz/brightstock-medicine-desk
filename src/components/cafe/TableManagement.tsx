@@ -324,8 +324,12 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
         filter: `store_id=eq.${storeId}`,
       }, () => { fetchTables(); })
       .subscribe();
-    // Auto-refresh every 60s to update time-based status
-    const interval = setInterval(fetchTables, 60000);
+    // Time-based status refresh — only when tab is visible, every 5 minutes.
+    // Realtime already covers actual data changes; this just re-evaluates time windows.
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      fetchTables();
+    }, 5 * 60_000);
     return () => {
       supabase.removeChannel(channel);
       supabase.removeChannel(resChannel);

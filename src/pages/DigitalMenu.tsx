@@ -2479,8 +2479,10 @@ const DigitalMenu = () => {
               </div>
             </div>
             
-            <div
-              className="sticky bottom-0 -mx-3 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] mt-2 z-10"
+          </div>
+            
+          <div
+              className="shrink-0 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] z-10"
               style={{
                 backgroundColor: isComic ? '#FFFDE7'
                   : isElegant ? '#FFFDF7'
@@ -2548,7 +2550,6 @@ const DigitalMenu = () => {
               )}
             </Button>
             </div>
-          </div>
         </SheetContent>
       </Sheet>
 

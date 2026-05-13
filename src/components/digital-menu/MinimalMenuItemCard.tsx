@@ -77,7 +77,7 @@ const MinimalMenuItemCard = ({
             {item.description}
           </p>
         )}
-        <div className="flex items-center justify-end gap-2 mt-2">
+        <div className="flex items-center justify-end gap-2 mt-auto pt-2">
           {totalQuantity > 0 ? (
             <>
               <button

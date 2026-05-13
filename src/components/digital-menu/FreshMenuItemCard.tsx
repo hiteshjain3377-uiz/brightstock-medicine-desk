@@ -18,8 +18,8 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
   const fgAlpha = (a: number) => swapped ? `rgba(19,66,48,${a})` : `rgba(255,246,213,${a})`;
 
   return (
-    <div className="group animate-fade-in opacity-0" style={{ animationDelay: `${Math.min(index * 0.06, 0.4)}s`, animationFillMode: 'forwards' }}>
-      <div className="rounded-xl p-4 md:p-5 transition-all duration-300 hover:shadow-md" style={{ backgroundColor: bg, border: `1px solid ${fgAlpha(0.25)}` }}>
+    <div className="group animate-fade-in opacity-0 h-full flex" style={{ animationDelay: `${Math.min(index * 0.06, 0.4)}s`, animationFillMode: 'forwards' }}>
+      <div className="rounded-xl p-4 md:p-5 transition-all duration-300 hover:shadow-md w-full flex flex-col" style={{ backgroundColor: bg, border: `1px solid ${fgAlpha(0.25)}` }}>
         <div className="flex items-start justify-between mb-1">
           <div className="flex items-center gap-2 flex-1">
             <div className={`w-2 h-2 rounded-sm border ${item.is_vegetarian ? "border-green-400 bg-green-400" : "border-red-400 bg-red-400"}`} />

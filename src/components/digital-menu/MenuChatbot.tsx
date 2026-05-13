@@ -454,8 +454,8 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
           {messages.map((message) => (
             <div key={message.id} className={cn("flex gap-2", message.type === "user" ? "justify-end" : "justify-start")}>
               {message.type === "bot" && (
-                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: t.botIcon.bg }}>
-                  <Bot className="h-4 w-4" style={{ color: t.botIcon.fg }} />
+                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden" style={{ backgroundColor: t.botIcon.bg }}>
+                  <img src={bisionnAssistantIcon} alt="Bisionn Assistant" className="h-5 w-5 object-contain" />
                 </div>
               )}
               <div

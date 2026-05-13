@@ -54,7 +54,7 @@ const ComicMenuItemCard = ({
 
   return (
     <div
-      className="group relative animate-fade-in opacity-0"
+      className="group relative animate-fade-in opacity-0 h-full flex"
       style={{
         animationDelay: `${animationDelay}s`,
         animationFillMode: 'forwards',
@@ -62,7 +62,7 @@ const ComicMenuItemCard = ({
       }}
     >
       <div
-        className="relative overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+        className="relative overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] w-full flex flex-col"
         style={{
           backgroundColor: c.cardBg,
           border: `3px solid ${c.border}`,

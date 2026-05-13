@@ -44,7 +44,7 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
           )}
         </div>
         {recommendedItems.length > 0 && (
-          <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${fgAlpha(0.15)}` }}>
+          <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${fgAlpha(0.15)}`, marginTop: 'auto' }}>
             <div className="flex items-center justify-between flex-wrap gap-1.5">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="h-3 w-3" style={{ color: fgAlpha(0.5) }} />

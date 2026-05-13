@@ -48,7 +48,7 @@ const MenuItemCard = ({
   
   return (
     <div 
-      className="group relative animate-fade-in opacity-0"
+      className="group relative animate-fade-in opacity-0 h-full flex"
       style={{ 
         animationDelay: `${animationDelay}s`,
         animationFillMode: 'forwards',
@@ -57,7 +57,7 @@ const MenuItemCard = ({
     >
       {/* Card with glow-border like homepage */}
       <div 
-        className="relative border border-primary-foreground/10 rounded-xl md:rounded-2xl overflow-hidden transition-all duration-300 hover:border-primary/50"
+        className="relative border border-primary-foreground/10 rounded-xl md:rounded-2xl overflow-hidden transition-all duration-300 hover:border-primary/50 w-full flex flex-col"
         style={{
           backgroundColor: '#001635',
           transform: 'translateZ(0)',
@@ -68,7 +68,7 @@ const MenuItemCard = ({
         <div className="absolute inset-0 bg-primary/5 rounded-xl md:rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
         
         {/* Content Container */}
-        <div className="relative z-10 p-4 md:p-5">
+        <div className="relative z-10 p-4 md:p-5 flex-1 flex flex-col">
           {/* Top Row - Item Name with Bestseller & Price with Veg Tag */}
           <div className="flex items-start justify-between mb-0">
             <div className="flex items-center gap-2 md:gap-2.5 flex-1">
@@ -112,7 +112,7 @@ const MenuItemCard = ({
           )}
           
           {/* Action Row - Heart & Button */}
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-3 md:gap-4 mt-auto">
             {/* Heart Button */}
             <button className="h-11 w-11 md:h-12 md:w-12 rounded-xl 
               bg-primary-foreground/10

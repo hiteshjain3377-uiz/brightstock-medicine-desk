@@ -54,11 +54,11 @@ const CloudMenuItemCard = ({
 
   return (
     <div
-      className="group relative animate-fade-in opacity-0"
+      className="group relative animate-fade-in opacity-0 h-full flex"
       style={{ animationDelay: `${animationDelay}s`, animationFillMode: 'forwards' }}
     >
       <div
-        className="relative overflow-hidden transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]"
+        className="relative overflow-hidden transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] w-full flex flex-col"
         style={{
           backgroundColor: cardBg,
           border: `1.5px solid ${accent}30`,
@@ -83,7 +83,7 @@ const CloudMenuItemCard = ({
           </div>
         )}
 
-        <div className="relative z-10 p-4">
+        <div className="relative z-10 p-4 flex-1 flex flex-col">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1">
               <h3
@@ -119,7 +119,7 @@ const CloudMenuItemCard = ({
             </p>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mt-auto">
             <button
               className="h-10 w-10 flex items-center justify-center transition-transform active:scale-90"
               style={{ backgroundColor: '#FDEAEA', borderRadius: '12px' }}

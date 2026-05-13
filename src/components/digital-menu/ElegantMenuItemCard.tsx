@@ -46,7 +46,7 @@ const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems,
   const border = swapped ? 'rgba(255,253,247,0.2)' : 'rgba(212, 175, 55, 0.2)';
 
   return (
-    <div className="group relative overflow-hidden transition-all duration-300 hover:translate-y-[-2px]" style={{ backgroundColor: cardBg, border: `1px solid ${border}`, borderRadius: '4px', boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)' }}>
+    <div className="group relative overflow-hidden transition-all duration-300 hover:translate-y-[-2px] h-full flex flex-col" style={{ backgroundColor: cardBg, border: `1px solid ${border}`, borderRadius: '4px', boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)' }}>
       {item.image_url && (
         <div className="relative h-40 md:h-48 overflow-hidden">
           <img src={item.image_url} alt={item.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -58,7 +58,7 @@ const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems,
           )}
         </div>
       )}
-      <div className="p-4">
+      <div className="p-4 flex-1 flex flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1">
             <div className="flex items-center gap-2">
@@ -77,7 +77,7 @@ const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems,
           </div>
         </div>
         {recommendedItems.length > 0 && (
-          <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${border}` }}>
+          <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${border}` }}>
             <p className="text-[9px] tracking-[0.15em] uppercase mb-2" style={{ color: swapped ? 'rgba(255,253,247,0.5)' : '#B8962E', fontFamily: "'Cormorant Garamond', Georgia, serif" }}>Pairs well with</p>
             <div className="flex gap-2">
               {recommendedItems.map((rec) => (

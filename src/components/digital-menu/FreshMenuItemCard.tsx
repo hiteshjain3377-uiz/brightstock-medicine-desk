@@ -18,8 +18,8 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
   const fgAlpha = (a: number) => swapped ? `rgba(19,66,48,${a})` : `rgba(255,246,213,${a})`;
 
   return (
-    <div className="group animate-fade-in opacity-0" style={{ animationDelay: `${Math.min(index * 0.06, 0.4)}s`, animationFillMode: 'forwards' }}>
-      <div className="rounded-xl p-4 md:p-5 transition-all duration-300 hover:shadow-md" style={{ backgroundColor: bg, border: `1px solid ${fgAlpha(0.25)}` }}>
+    <div className="group animate-fade-in opacity-0 h-full flex" style={{ animationDelay: `${Math.min(index * 0.06, 0.4)}s`, animationFillMode: 'forwards' }}>
+      <div className="rounded-xl p-4 md:p-5 transition-all duration-300 hover:shadow-md w-full flex flex-col" style={{ backgroundColor: bg, border: `1px solid ${fgAlpha(0.25)}` }}>
         <div className="flex items-start justify-between mb-1">
           <div className="flex items-center gap-2 flex-1">
             <div className={`w-2 h-2 rounded-sm border ${item.is_vegetarian ? "border-green-400 bg-green-400" : "border-red-400 bg-red-400"}`} />
@@ -33,7 +33,7 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
           <span className="text-sm md:text-base font-medium ml-3" style={{ color: fg }}>{currencySymbol}{item.price}</span>
         </div>
         {item.description && <p className="text-xs leading-relaxed mb-3 ml-4" style={{ color: fgAlpha(0.6) }}>{item.description}</p>}
-        <div className="flex items-center justify-end gap-2 mt-2">
+        <div className="flex items-center justify-end gap-2 mt-auto pt-2">
           {totalQuantity > 0 ? (
             <>
               <button onClick={() => onAddToCart(item)} className="px-4 py-1.5 text-[10px] font-medium tracking-wide uppercase rounded-full transition-all" style={{ border: `1px solid ${fg}`, color: fg, backgroundColor: 'transparent' }}>Add More</button>
@@ -44,7 +44,7 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
           )}
         </div>
         {recommendedItems.length > 0 && (
-          <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${fgAlpha(0.15)}` }}>
+          <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${fgAlpha(0.15)}`, marginTop: 'auto' }}>
             <div className="flex items-center justify-between flex-wrap gap-1.5">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="h-3 w-3" style={{ color: fgAlpha(0.5) }} />

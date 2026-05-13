@@ -146,7 +146,7 @@ const ComicMenuItemCard = ({
             </p>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mt-auto">
             <button
               className="h-11 w-11 flex items-center justify-center transition-transform active:scale-90"
               style={{

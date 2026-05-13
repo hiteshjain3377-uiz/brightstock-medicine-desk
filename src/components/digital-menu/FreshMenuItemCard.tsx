@@ -33,7 +33,7 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
           <span className="text-sm md:text-base font-medium ml-3" style={{ color: fg }}>{currencySymbol}{item.price}</span>
         </div>
         {item.description && <p className="text-xs leading-relaxed mb-3 ml-4" style={{ color: fgAlpha(0.6) }}>{item.description}</p>}
-        <div className="flex items-center justify-end gap-2 mt-2">
+        <div className="flex items-center justify-end gap-2 mt-auto pt-2">
           {totalQuantity > 0 ? (
             <>
               <button onClick={() => onAddToCart(item)} className="px-4 py-1.5 text-[10px] font-medium tracking-wide uppercase rounded-full transition-all" style={{ border: `1px solid ${fg}`, color: fg, backgroundColor: 'transparent' }}>Add More</button>

@@ -77,7 +77,7 @@ const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems,
           </div>
         </div>
         {recommendedItems.length > 0 && (
-          <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${border}` }}>
+          <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${border}` }}>
             <p className="text-[9px] tracking-[0.15em] uppercase mb-2" style={{ color: swapped ? 'rgba(255,253,247,0.5)' : '#B8962E', fontFamily: "'Cormorant Garamond', Georgia, serif" }}>Pairs well with</p>
             <div className="flex gap-2">
               {recommendedItems.map((rec) => (

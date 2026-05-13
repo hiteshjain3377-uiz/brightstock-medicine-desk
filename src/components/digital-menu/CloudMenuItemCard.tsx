@@ -54,11 +54,11 @@ const CloudMenuItemCard = ({
 
   return (
     <div
-      className="group relative animate-fade-in opacity-0"
+      className="group relative animate-fade-in opacity-0 h-full flex"
       style={{ animationDelay: `${animationDelay}s`, animationFillMode: 'forwards' }}
     >
       <div
-        className="relative overflow-hidden transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]"
+        className="relative overflow-hidden transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] w-full flex flex-col"
         style={{
           backgroundColor: cardBg,
           border: `1.5px solid ${accent}30`,

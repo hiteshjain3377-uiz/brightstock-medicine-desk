@@ -32,7 +32,7 @@ const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, 
           )}
         </div>
       )}
-      <div className="p-3.5">
+      <div className="p-3.5 flex-1 flex flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1">
             <div className="flex items-center gap-2">

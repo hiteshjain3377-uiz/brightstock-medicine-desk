@@ -470,7 +470,22 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
             <div key={message.id} className={cn("flex gap-2", message.type === "user" ? "justify-end" : "justify-start")}>
               {message.type === "bot" && (
                 <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden" style={{ backgroundColor: t.botIcon.bg }}>
-                  <img src={bisionnAssistantIcon} alt="Bisionn Assistant" className="h-5 w-5 object-contain" />
+                  <span
+                    role="img"
+                    aria-label="Bisionn Assistant"
+                    className="h-5 w-5 inline-block"
+                    style={{
+                      backgroundColor: t.botIcon.fg,
+                      WebkitMaskImage: `url(${bisionnAssistantIcon})`,
+                      maskImage: `url(${bisionnAssistantIcon})`,
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskPosition: 'center',
+                      maskPosition: 'center',
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                    }}
+                  />
                 </div>
               )}
               <div

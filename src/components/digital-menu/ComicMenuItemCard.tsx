@@ -95,7 +95,7 @@ const ComicMenuItemCard = ({
         )}
 
         {/* Content */}
-        <div className="relative z-10 p-4">
+        <div className="relative z-10 p-4 flex-1 flex flex-col">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1">
               <h3

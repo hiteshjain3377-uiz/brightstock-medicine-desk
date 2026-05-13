@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MessageCircle, X, Send, Bot, User, Sparkles, ShoppingCart, UtensilsCrossed } from "lucide-react";
+import { MessageCircle, X, Send, User, Sparkles, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
+import bisionnAssistantIcon from "@/assets/bisionn-assistant-icon.png";
 
 interface MenuItem {
   id: string;

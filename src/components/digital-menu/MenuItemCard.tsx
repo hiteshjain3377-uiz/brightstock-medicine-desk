@@ -112,7 +112,7 @@ const MenuItemCard = ({
           )}
           
           {/* Action Row - Heart & Button */}
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-3 md:gap-4 mt-auto">
             {/* Heart Button */}
             <button className="h-11 w-11 md:h-12 md:w-12 rounded-xl 
               bg-primary-foreground/10

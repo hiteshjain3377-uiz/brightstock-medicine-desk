@@ -119,7 +119,7 @@ const CloudMenuItemCard = ({
             </p>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 mt-auto">
             <button
               className="h-10 w-10 flex items-center justify-center transition-transform active:scale-90"
               style={{ backgroundColor: '#FDEAEA', borderRadius: '12px' }}

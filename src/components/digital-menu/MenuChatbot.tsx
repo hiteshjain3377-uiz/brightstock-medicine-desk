@@ -430,7 +430,22 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
           }}
         >
           <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ backgroundColor: t.botIcon.bg }}>
-            <img src={bisionnAssistantIcon} alt="Bisionn Assistant" className="h-6 w-6 object-contain" />
+            <span
+              role="img"
+              aria-label="Bisionn Assistant"
+              className="h-6 w-6 inline-block"
+              style={{
+                backgroundColor: t.botIcon.fg,
+                WebkitMaskImage: `url(${bisionnAssistantIcon})`,
+                maskImage: `url(${bisionnAssistantIcon})`,
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+              }}
+            />
           </div>
           <div className="flex-1">
             <h3 className="font-semibold text-sm tracking-wide" style={{ color: t.header.fg, fontFamily: t.font }}>

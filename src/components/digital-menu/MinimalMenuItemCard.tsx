@@ -102,7 +102,7 @@ const MinimalMenuItemCard = ({
           )}
         </div>
         {recommendedItems.length > 0 && (
-          <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${border}` }}>
+          <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${border}` }}>
             <div className="flex items-center justify-between flex-wrap gap-1.5">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="h-3 w-3" style={{ color: fgMuted }} />

@@ -52,7 +52,7 @@ const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, 
           </div>
         </div>
         {recommendedItems.length > 0 && (
-          <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${fgAlpha(0.1)}` }}>
+          <div className="mt-auto pt-3" style={{ borderTop: `1px solid ${fgAlpha(0.1)}` }}>
             <p className="text-[9px] tracking-wider uppercase mb-2 font-semibold" style={{ color: fgAlpha(0.45), fontFamily: "'Cormorant Garamond', Georgia, serif" }}>Goes well with</p>
             <div className="flex gap-2">
               {recommendedItems.map((rec) => (

@@ -20,7 +20,7 @@ const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, 
   const cardBorder = fgAlpha(0.12);
 
   return (
-    <div className="group relative overflow-hidden" style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}`, borderRadius: '10px' }}>
+    <div className="group relative overflow-hidden h-full flex flex-col" style={{ backgroundColor: cardBg, border: `1px solid ${cardBorder}`, borderRadius: '10px' }}>
       {item.image_url && (
         <div className="relative h-40 md:h-48 overflow-hidden" style={{ borderRadius: '10px 10px 0 0' }}>
           <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" style={{ filter: 'saturate(0.85) brightness(0.95)' }} />

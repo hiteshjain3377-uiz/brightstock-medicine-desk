@@ -1244,8 +1244,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
 
         {/* Menu Items Grid */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 pr-4 pb-4">
+        <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4">
             {filteredItems.map(item => {
               const itemVariants = getItemVariants(item.id);
               

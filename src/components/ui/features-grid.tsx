@@ -76,7 +76,7 @@ export const FeaturesGrid = () => {
         <div className="grid grid-cols-1 md:grid-cols-[55%_45%] gap-4 mt-10 md:mt-14 items-center">
           {/* Left: Add-on features list */}
           <div className="space-y-0 sm:space-y-0 md:space-y-0 lg:space-y-2 pl-4 sm:pl-8 md:pl-12 lg:pl-40 pr-0 md:pr-4 -mt-4">
-            <h3 className="text-xl md:text-[1.35rem] lg:text-2xl font-bold text-foreground mb-2 md:mb-3 lg:mb-5">Add-on Features</h3>
+            <h3 className="text-xl md:text-[1.35rem] lg:text-2xl font-bold text-foreground mb-2 md:mb-3 lg:mb-5">More Features</h3>
             {addonFeatures.map((feature) => (
               <div key={feature.title} className="flex items-start gap-3 md:gap-3 lg:gap-4 p-2 sm:p-2 md:p-2.5 lg:p-4 rounded-xl hover:bg-muted/50 transition-colors">
                 <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mt-0.5">

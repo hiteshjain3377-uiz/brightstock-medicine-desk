@@ -1203,7 +1203,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 max-w-full overflow-hidden h-[calc(100dvh-8rem)]">
+    <div className="flex flex-col lg:flex-row gap-4 max-w-full lg:overflow-hidden lg:h-[calc(100dvh-8rem)]">
       {/* Counter selector removed as requested */}
       {/* Menu Section */}
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
@@ -1244,8 +1244,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
 
         {/* Menu Items Grid */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 pr-4 pb-4">
+        <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4">
             {filteredItems.map(item => {
               const itemVariants = getItemVariants(item.id);
               
@@ -1310,7 +1310,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       {/* Cart Section */}
       <div
         style={{ ["--cart-w" as any]: `${cartWidth}px` }}
-        className="w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col h-full max-h-full"
+        className="w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col lg:h-full lg:max-h-full"
       >
         {/* Phone Order Button */}
         <div className="p-4 border-b border-border">

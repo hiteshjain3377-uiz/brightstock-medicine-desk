@@ -2,13 +2,13 @@ import featuresBentoDesktop from "@/assets/features/features-bento-desktop.png";
 import featuresBentoTablet from "@/assets/features/features-bento-tablet.png";
 import featuresBentoMobile from "@/assets/features/features-bento-mobile.webp";
 import S5 from "@/assets/features/S5.png";
-import { FileText, CalendarCheck, Monitor, MapPin, Heart } from "lucide-react";
+import { BarChart3, CalendarCheck, Monitor, MapPin, Wallet } from "lucide-react";
 
 const addonFeatures = [
   {
-    icon: FileText,
-    title: "E-Invoice Sharing",
-    description: "Share digital invoices instantly via WhatsApp or email after every order.",
+    icon: BarChart3,
+    title: "Table-wise Order Analytics",
+    description: "Track sales, orders, and trends per table to optimize seating and revenue.",
   },
   {
     icon: CalendarCheck,
@@ -26,9 +26,9 @@ const addonFeatures = [
     description: "Restrict menu access by location or WiFi network for dine-in exclusivity.",
   },
   {
-    icon: Heart,
-    title: "CRM + Loyalty Programs",
-    description: "Track customers, reward repeat visits, and build lasting relationships.",
+    icon: Wallet,
+    title: "Multiple Cash Counters with Analytics",
+    description: "Run multiple counters with per-counter cash register and detailed analytics.",
   },
 ];
 

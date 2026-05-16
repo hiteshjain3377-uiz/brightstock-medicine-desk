@@ -73,7 +73,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       )
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'ticket_replies' },
+        { event: 'INSERT', schema: 'public', table: 'menufy_ticket_replies' },
         (payload) => {
           if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
             fetchReplies(selectedTicket.id);
@@ -102,7 +102,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const fetchReplies = async (ticketId: string) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
-      .from("ticket_replies")
+      .from("menufy_ticket_replies")
       .select("*")
       .eq("ticket_id", ticketId)
       .order("created_at", { ascending: true });
@@ -150,7 +150,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     const fileName = `${storeId}/${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("bills")
+      .from("menufy_bills")
       .upload(fileName, imageFile);
 
     if (uploadError) {
@@ -236,7 +236,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     if (replyImage) {
       const ext = replyImage.name.split(".").pop();
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("bills")
+        .from("menufy_bills")
         .upload(`ticket-reply-store-${Date.now()}.${ext}`, replyImage);
       if (uploadError) {
         toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
@@ -247,7 +247,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       imageUrl = urlData.publicUrl;
     }
 
-    const { error } = await supabase.from("ticket_replies").insert({
+    const { error } = await supabase.from("menufy_ticket_replies").insert({
       ticket_id: selectedTicket.id,
       message: newReply || "📎 Image attached",
       is_admin_reply: false,

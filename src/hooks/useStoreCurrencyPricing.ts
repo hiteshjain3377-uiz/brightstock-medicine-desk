@@ -35,7 +35,7 @@ export function useStoreCurrencyPricing(storeId: string | undefined | null): Sto
       // If store has a country_code, look up the pricing adjustment
       if (store.country_code) {
         const { data: country } = await supabase
-          .from("supported_countries")
+          .from("menufy_supported_countries")
           .select("price_step_up_percentage, price_step_down_percentage")
           .eq("country_code", store.country_code)
           .eq("is_active", true)

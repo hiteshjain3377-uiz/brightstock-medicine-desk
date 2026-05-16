@@ -229,7 +229,7 @@ export async function syncStoreById(configStoreId: string, storeId: string) {
 export async function syncSubscriptionAndTransactionById(configStoreId: string, subscriptionId: string) {
   try {
     const { data, error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .select("*")
       .eq("id", subscriptionId)
       .maybeSingle();

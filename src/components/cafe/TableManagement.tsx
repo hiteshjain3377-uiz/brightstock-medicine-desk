@@ -320,7 +320,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
     const resChannel = supabase
       .channel("reservations-realtime")
       .on("postgres_changes", {
-        event: "*", schema: "public", table: "table_reservations",
+        event: "*", schema: "public", table: "menufy_table_reservations",
         filter: `store_id=eq.${storeId}`,
       }, () => { fetchTables(); })
       .subscribe();
@@ -349,7 +349,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
       // Fetch today's confirmed reservations to compute dynamic status
       const today = new Date().toISOString().split("T")[0];
       const { data: reservations } = await supabase
-        .from("table_reservations")
+        .from("menufy_table_reservations")
         .select("table_id, reservation_time, duration_minutes, status")
         .eq("store_id", storeId)
         .eq("reservation_date", today)
@@ -916,7 +916,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
                 const [th, tm] = reserveForm.time_to.split(":").map(Number);
                 const duration = (th * 60 + tm) - (fh * 60 + fm);
 
-                const { error } = await supabase.from("table_reservations").insert({
+                const { error } = await supabase.from("menufy_table_reservations").insert({
                   store_id: storeId,
                   table_id: reservingTable.id,
                   customer_name: reserveForm.customer_name,

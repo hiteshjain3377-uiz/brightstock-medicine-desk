@@ -43,7 +43,7 @@ const TransactionHistory = () => {
 
     const channel = supabase
       .channel("transaction-history-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_subscriptions" }, () => {
         fetchTransactions();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_registration_requests" }, () => {
@@ -64,7 +64,7 @@ const TransactionHistory = () => {
       { data: registrations, error: regError },
     ] = await Promise.all([
       supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select("*")
         .order("created_at", { ascending: false }),
       supabase

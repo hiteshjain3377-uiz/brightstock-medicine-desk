@@ -184,7 +184,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Subscriptions",
         endpoint: "sync-subscriptions",
         getData: async () => {
-          const { data: subscriptions } = await supabase.from("store_subscriptions").select("*");
+          const { data: subscriptions } = await supabase.from("menufy_store_subscriptions").select("*");
           if (!subscriptions || subscriptions.length === 0) {
             return { subscriptions: [] };
           }
@@ -229,7 +229,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Transactions",
         endpoint: "sync-transactions",
         getData: async () => {
-          const { data } = await supabase.from("store_subscriptions").select("id, store_id, amount, payment_status, plan_type, created_at");
+          const { data } = await supabase.from("menufy_store_subscriptions").select("id, store_id, amount, payment_status, plan_type, created_at");
           return { transactions: data || [] };
         },
       },

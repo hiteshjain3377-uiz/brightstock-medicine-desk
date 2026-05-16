@@ -675,7 +675,7 @@ const DATA_QUERIES: DataQuery[] = [
           .select("id, table_number, status, capacity, section")
           .eq("store_id", storeId),
         supabase
-          .from("table_reservations")
+          .from("menufy_table_reservations")
           .select("table_id, reservation_time, duration_minutes")
           .eq("store_id", storeId)
           .eq("reservation_date", today)
@@ -1032,7 +1032,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: reservations, error } = await supabase
-        .from("table_reservations")
+        .from("menufy_table_reservations")
         .select("customer_name, customer_phone, party_size, reservation_time, status, notes, table_id")
         .eq("store_id", storeId)
         .eq("reservation_date", today)
@@ -1061,7 +1061,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       // Fetch current subscription
       const { data: subs, error } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select("plan_type, start_date, end_date, payment_status, amount")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })

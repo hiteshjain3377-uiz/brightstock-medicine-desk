@@ -195,7 +195,7 @@ const SubscriptionManagement = () => {
         .select("id, name, owner_name, email, created_at")
         .order("created_at", { ascending: false }),
       supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select("*")
         .order("created_at", { ascending: false }),
     ]);
@@ -258,7 +258,7 @@ const SubscriptionManagement = () => {
     const endDate = addMonths(startDate, plan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .insert({
         store_id: selectedStore.id,
         plan_type: plan.id,
@@ -322,7 +322,7 @@ const SubscriptionManagement = () => {
     if (!currentSub) return;
 
     const { data: updatedSubscription, error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .update({ 
         plan_type: plan.id, 
         amount: plan.price,
@@ -347,7 +347,7 @@ const SubscriptionManagement = () => {
 
   const handleRemoveSubscription = async (storeId: string, storeName: string) => {
     const { data: cancelledSubscriptions, error: subError } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .update({ end_date: new Date().toISOString(), payment_status: "cancelled" })
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid", "pending"])
@@ -386,7 +386,7 @@ const SubscriptionManagement = () => {
     const endDate = addMonths(startDate, plan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .insert({
         store_id: storeId,
         plan_type: plan.id,

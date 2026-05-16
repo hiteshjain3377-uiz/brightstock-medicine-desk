@@ -62,7 +62,7 @@ const TicketManagement = () => {
     const channel = supabase
       .channel('headadmin-tickets')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_support_tickets' }, () => fetchTickets())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_replies' }, (payload) => {
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'menufy_ticket_replies' }, (payload) => {
         if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
           fetchReplies(selectedTicket.id);
         }
@@ -116,7 +116,7 @@ const TicketManagement = () => {
       const fileExt = replyImage.name.split('.').pop();
       const fileName = `ticket-reply-${Date.now()}.${fileExt}`;
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("bills")
+        .from("menufy_bills")
         .upload(fileName, replyImage);
       
       if (uploadError) {

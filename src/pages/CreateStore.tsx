@@ -93,7 +93,7 @@ const CreateStore = () => {
 
   useEffect(() => {
     supabase
-      .from("supported_countries")
+      .from("menufy_supported_countries")
       .select("*")
       .eq("is_active", true)
       .order("country_name")
@@ -378,7 +378,7 @@ const CreateStore = () => {
         endDate.setMonth(endDate.getMonth() + selectedPlan.duration);
 
         const { data: newSub } = await supabase
-          .from("store_subscriptions")
+          .from("menufy_store_subscriptions")
           .insert({
             store_id: newStore.id,
             plan_type: selectedPlan.id,

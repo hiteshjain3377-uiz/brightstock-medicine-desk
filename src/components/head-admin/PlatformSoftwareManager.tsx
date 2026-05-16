@@ -203,7 +203,7 @@ const PlatformSoftwareManager = () => {
 
   const handleDelete = async () => {
     if (!deleteConfirm) return;
-    await supabase.from("store_softwares").delete().eq("platform_software_id", deleteConfirm.id);
+    await supabase.from("menufy_store_softwares").delete().eq("platform_software_id", deleteConfirm.id);
     await supabase.from("menufy_platform_softwares").delete().eq("id", deleteConfirm.id);
     toast({ title: "Software deleted" });
     setDeleteConfirm(null);

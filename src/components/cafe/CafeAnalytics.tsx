@@ -250,7 +250,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       // Calculate top 20 items
       const itemMap = new Map<string, { quantity: number; revenue: number }>();
       filteredOrders.forEach(order => {
-        (order.order_items as any[])?.forEach(item => {
+        ((order.menufy_order_items ?? order.order_items) as any[])?.forEach(item => {
           const existing = itemMap.get(item.item_name) || { quantity: 0, revenue: 0 };
           itemMap.set(item.item_name, {
             quantity: existing.quantity + item.quantity,
@@ -410,7 +410,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       });
 
       filteredOrders.forEach(order => {
-        (order.order_items as any[])?.forEach(item => {
+        ((order.menufy_order_items ?? order.order_items) as any[])?.forEach(item => {
           const menuItem = menuItems.find(m => m.id === item.menu_item_id);
           if (menuItem && menuItem.category_id) {
             const catData = categoryMap.get(menuItem.category_id);

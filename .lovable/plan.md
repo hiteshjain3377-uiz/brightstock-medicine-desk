@@ -1,58 +1,81 @@
-# Migration plan — into new host `anetgvxlfdtyjdtzjmsa`
+# Step 2 — `migrate-menufy-to-host` Edge Function
 
-Secrets now saved in this project:
-- `HOST_SUPABASE_URL` = `https://anetgvxlfdtyjdtzjmsa.supabase.co`
-- `HOST_PUBLISHABLE_KEY` = `sb_publishable_IfaW_N08qG_9Akl0-HK70A_EqBKN20d`
-- `HOST_SERVICE_ROLE_KEY` = (added)
+Goal: one-shot copy of everything in this MENUfy project → new host `anetgvxlfdtyjdtzjmsa`, with table prefix `menufy_`, bucket prefix `menufy-`, and auth emails rewritten to `menufy+<orig>@…` (passwords preserved via password_hash).
 
-Host project must be **empty** (no tables, no users). Confirm before Phase 1.
-
----
-
-## Architecture (unchanged from before)
-
-- One Supabase project hosts all 5 softwares.
-- Per-software table prefix: `menufy_*`, `hub_*`, `addon1_*`, `expense_*`, `crm_*`.
-- Separate auth per software via email-rewrite trick: `john@x.com` in MENUfy stored in `auth.users` as `menufy+john@x.com`. Each software has its own `*-auth-signup`, `*-auth-login`, `*-auth-reset` Edge Functions.
-- Per-software storage buckets (`menufy-*`, `hub-*`, …) and edge function name prefixes.
-- Per-software RLS using `auth.jwt() ->> 'email' LIKE '{software}+%'`.
+Already in place:
+- Host schema applied (54 `menufy_*` tables confirmed).
+- Secrets here: `HOST_SUPABASE_URL`, `HOST_SERVICE_ROLE_KEY`, `HOST_PUBLISHABLE_KEY`, plus source `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_URL`.
 
 ---
 
-## Phase 1 — MENUfy (this project) → new host
+## What the function will do (in order)
 
-This project IS MENUfy's source. I already have its `SUPABASE_SERVICE_ROLE_KEY` (source) and now `HOST_*` (destination).
+### 1. Auth users first (so FK rewrites work)
+- List all `auth.users` from source via Admin API (paginate 1000/page).
+- For each user:
+  - Read raw row from `auth.users` via service-role SQL to get `encrypted_password`, `email_confirmed_at`, `phone`, `raw_user_meta_data`, `raw_app_meta_data`, `created_at`.
+  - Create on host via `POST /auth/v1/admin/users` with:
+    - `email = "menufy+" + original_email`
+    - `password_hash = encrypted_password` (preserves login)
+    - `email_confirm = true` if originally confirmed
+    - copy metadata, store `original_email` and `software = "menufy"` in `app_metadata`.
+  - Record `old_id → new_id` in an in-memory map (also persist to a temp `_migration_user_map` table on host so a re-run is resumable).
 
-Steps:
-1. **Build a one-shot `migrate-to-host` Edge Function** in this project that:
-   - Reads every public table via source service-role client.
-   - Renames each table to `menufy_<orig>` and POSTs rows in batches to host REST API.
-   - Exports `auth.users` via source Admin API; for each user, creates the user in host with email rewritten to `menufy+<orig_email>` and **password hash copied** (Admin API `password_hash` field) so passwords are preserved.
-   - Builds `old_user_id → new_user_id` map and rewrites all FK user_id columns before insert.
-   - Downloads storage objects from `store-logos`, `bills`, `employee-faces`, `software-logos` and re-uploads into renamed buckets `menufy-*` on host.
-2. **Apply host schema first** via a migration file run against the host (tables, RLS, functions, triggers, buckets). I'll generate this from the current MENUfy schema with prefixes added.
-3. **Run migrate-to-host** function. Get row-count diff report.
-4. **Switch this MENUfy project's `.env`** to point at the new host (you do this in Lovable: disconnect current Cloud → connect to host project at `anetgvxlfdtyjdtzjmsa`). `.env` auto-regenerates.
-5. **Rewrite all code references**: every `supabase.from('xxx')` → `from('menufy_xxx')`, every `functions.invoke('yyy')` → `invoke('menufy-yyy')`, every bucket `xxx` → `menufy-xxx`. Replace `signUp` / `signInWithPassword` / `resetPasswordForEmail` calls with calls to new `menufy-auth-*` Edge Functions.
-6. **Deploy & smoke test**: signup new user, login existing user (password preserved), CRUD across orders/menu/customers, storage upload/download, edge functions (Razorpay, OTP, email).
-7. Stop. Do not touch HUB until MENUfy is green for at least 24h.
+### 2. Tables (data copy, in FK-safe order)
+- Hard-coded ordered list of all 54 tables (parents before children).
+- For each `T`:
+  - `SELECT *` from source `public.T` in batches of 500 (keyset-paginated by `id` or `created_at`).
+  - Rewrite every column that references a user id (build a column list once from the host schema introspection: any column ending `_user_id`, `_by`, `owner_id`, `user_id`, `created_by`, etc., explicit allowlist).
+  - POST batch to host REST `…/rest/v1/menufy_T` with `Prefer: resolution=merge-duplicates,return=minimal` so re-runs are idempotent.
+- Disable FK checks? Not needed if order is correct. Use upserts on primary key.
+
+### 3. Storage objects
+For each source bucket → host bucket:
+- `store-logos` → `menufy-store-logos`
+- `bills` → `menufy-bills`
+- `employee-faces` → `menufy-employee-faces`
+- `software-logos` → `menufy-software-logos`
+
+Recursively list, download each object via signed URL (or service role), upload to host with `upsert: true`. Preserve path.
+
+### 4. Verification report
+Return JSON:
+```
+{
+  users: { source, copied, failed },
+  tables: [{ name, source_rows, host_rows, status }],
+  storage: [{ bucket, objects_copied, failed }],
+  duration_ms
+}
+```
 
 ---
 
-## Phase 2-5 — HUB, Addon1, Expense, CRM (one at a time)
+## Operational details
 
-Same recipe per software. When the current one is verified, I'll ask you for:
-- That project's source service-role key (you copy from its Lovable project → Cloud → Secrets).
-- Then I run the same `migrate-to-host` flow remotely (Edge Function deployed *inside* that source project, pushing into our host).
-
-After cutover, the old Supabase project for each software can be deleted.
+- **Where it runs**: deployed in *this* (source) project, because it needs source service-role + source storage read access. It pushes outward to host using `HOST_*` secrets.
+- **Time limit**: edge functions cap ~150s. To stay safe, function accepts a `phase` body param: `"users" | "tables" | "storage" | "verify"`, and `tables` accepts `from_table` to resume. You call it 3–5 times instead of once.
+- **Idempotent**: re-running any phase is safe (upserts + user map table).
+- **No code changes elsewhere yet** — this step only adds the function and runs it. App still points at old backend.
 
 ---
 
-## What I need from you right now to start Phase 1
+## Files to add (Step 2 only)
 
-1. **Confirm host is empty.** Open `anetgvxlfdtyjdtzjmsa` Supabase dashboard → Table editor → confirm no tables in `public`. Auth → Users → confirm 0 users.
-2. **Confirm password-hash preservation is still the choice** (you said yes earlier). Users keep their existing passwords.
-3. **Approve this plan.** On approval, my first concrete deliverable is the host schema migration (the prefixed mirror of MENUfy's current schema + buckets + auth wrapper functions). I'll send it as a single migration you can review before it runs against the host.
+- `supabase/functions/migrate-menufy-to-host/index.ts` — orchestrator + the three phase handlers.
+- `supabase/functions/migrate-menufy-to-host/tables.ts` — ordered table list + per-table user-id column map.
+- (Nothing in `src/` changes.)
 
-Reply "go" + confirmation of #1 and #2, and I'll generate the Phase 1 schema migration.
+---
+
+## What I need from you
+
+Just reply **"go"** and I will:
+1. Generate the function code.
+2. Deploy it.
+3. Run phase `users`, show you the count.
+4. Run phase `tables` (possibly in 2–3 invocations), show diff.
+5. Run phase `storage`, show diff.
+6. Run phase `verify`, hand you the report.
+
+Then we move to Step 3 (switch `.env` + rewrite code references).

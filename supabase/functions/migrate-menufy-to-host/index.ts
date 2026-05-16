@@ -124,8 +124,10 @@ Deno.serve(async (req) => {
     }
 
     if (phase === "storage") {
+      const { bucket: only } = await req.clone().json().catch(() => ({})) as { bucket?: string };
+      const list = only ? BUCKETS.filter((b) => b.src === only) : BUCKETS;
       const results = [];
-      for (const b of BUCKETS) {
+      for (const b of list) {
         results.push(await copyBucket(b.src, b.dst));
         if (Date.now() - started > 120_000) {
           return json({ phase, partial: true, results, duration_ms: Date.now() - started });

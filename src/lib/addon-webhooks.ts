@@ -4,7 +4,6 @@
 import { supabase } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
 
 export type AddonEvent =
   | "order.completed"

@@ -8,7 +8,6 @@ import { Printer, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export interface InvoiceSubscription {

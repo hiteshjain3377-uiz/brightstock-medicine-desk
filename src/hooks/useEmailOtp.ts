@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export type OtpStatus = "idle" | "sent" | "verified";

@@ -7,7 +7,6 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { Camera, Loader2, UserCheck, RefreshCw, Store, Copy, Eye, EyeOff, KeyRound } from "lucide-react";
 
 interface ForgotAccessCodeDialogProps {

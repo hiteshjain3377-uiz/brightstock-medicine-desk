@@ -11,7 +11,6 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,

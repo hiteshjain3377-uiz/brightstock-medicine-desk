@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,7 @@ const TransactionHistory = () => {
       .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
         fetchTransactions();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "store_registration_requests" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_registration_requests" }, () => {
         fetchTransactions();
       })
       .subscribe();
@@ -68,7 +68,7 @@ const TransactionHistory = () => {
         .select("*")
         .order("created_at", { ascending: false }),
       supabase
-        .from("store_registration_requests")
+        .from("menufy_store_registration_requests")
         .select("*")
         .order("created_at", { ascending: false }),
     ]);
@@ -78,7 +78,7 @@ const TransactionHistory = () => {
 
     const subStoreIds = [...new Set((subscriptions || []).map((s) => s.store_id))];
     const { data: stores } = subStoreIds.length > 0
-      ? await supabase.from("stores").select("id, name, email").in("id", subStoreIds)
+      ? await supabase.from("menufy_stores").select("id, name, email").in("id", subStoreIds)
       : { data: [] };
 
     const storeMap = new Map((stores || []).map((s) => [s.id, s]));

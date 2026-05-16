@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -92,7 +95,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const fetchData = async () => {
     const [{ data: platform }, { data: store }] = await Promise.all([
-      supabase.from("platform_softwares").select("*").eq("is_active", true).order("display_order"),
+      supabase.from("menufy_platform_softwares").select("*").eq("is_active", true).order("display_order"),
       supabase.from("store_softwares").select("*").eq("store_id", storeId),
     ]);
     setPlatformSoftwares((platform as any[]) || []);
@@ -115,7 +118,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
     // Look up existing active connection (if any) so we can show its state.
     const { data: existing } = await supabase
-      .from("store_addon_connections")
+      .from("menufy_store_addon_connections")
       .select("id, api_key_prefix, connection_label, connected_at, data_permissions")
       .eq("store_id", storeId)
       .eq("software_id", platformId)
@@ -152,13 +155,13 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     try {
       // Best-effort revoke notification to add-on
       try {
-        await supabase.functions.invoke("addon-revoke", {
+        await edgeClient.functions.invoke("addon-revoke", {
           body: { store_id: storeId, software_id: connectDialog.platformId },
         });
       } catch (_) { /* non-blocking */ }
 
       const { error } = await supabase
-        .from("store_addon_connections")
+        .from("menufy_store_addon_connections")
         .update({ status: "revoked", revoked_at: new Date().toISOString() } as any)
         .eq("id", existingConnection.id);
       if (error) throw error;
@@ -186,7 +189,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     }
     setConnecting(true);
     try {
-      const { data, error } = await supabase.functions.invoke("addon-connect", {
+      const { data, error } = await edgeClient.functions.invoke("addon-connect", {
         body: {
           store_id: storeId,
           software_id: connectDialog.platformId,
@@ -203,7 +206,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       // Best-effort — failures here don't block the legacy connection.
       let inboundInfo: { key?: string; endpoint?: string; permissions?: string[] } = {};
       try {
-        const { data: instData } = await supabase.functions.invoke("addon-install", {
+        const { data: instData } = await edgeClient.functions.invoke("addon-install", {
           body: {
             store_id: storeId,
             software_id: connectDialog.platformId,
@@ -244,7 +247,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     const ps = getPlatformSoftware(platformId);
     if (!ps?.addon_supabase_url) return;
     try {
-      await supabase.functions.invoke("addon-revoke", {
+      await edgeClient.functions.invoke("addon-revoke", {
         body: { store_id: storeId, software_id: platformId },
       });
     } catch (e) {

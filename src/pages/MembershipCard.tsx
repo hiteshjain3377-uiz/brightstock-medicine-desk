@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, MouseEvent } from "react";
 import { useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { Crown, Gift, Percent, Cake, Sparkles, Loader2, AlertCircle, ShieldCheck, Trophy } from "lucide-react";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
@@ -167,9 +167,9 @@ const MembershipCard = () => {
       const { storeId, phone } = decoded;
       try {
         const [storeRes, memRes] = await Promise.all([
-          supabase.from("stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("menufy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
           (supabase as any)
-            .from("customer_memberships")
+            .from("menufy_customer_memberships")
             .select("*")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)
@@ -186,7 +186,7 @@ const MembershipCard = () => {
           return;
         }
         const planRes = await (supabase as any)
-          .from("membership_plans")
+          .from("menufy_membership_plans")
           .select("*")
           .eq("store_id", storeId)
           .eq("tier", memRes.data.tier)

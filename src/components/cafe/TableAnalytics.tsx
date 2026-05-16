@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { Users, TrendingUp, RotateCcw, Utensils, CalendarIcon, Download, FileSpreadsheet, FileText } from "lucide-react";
@@ -228,7 +228,7 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
     setLoading(true);
     try {
       const { data: tables } = await supabase
-        .from("cafe_tables")
+        .from("menufy_cafe_tables")
         .select("*")
         .eq("store_id", storeId);
 
@@ -242,7 +242,7 @@ export const TableAnalytics = ({ storeId, dateRange: externalDateRange, onDateRa
       const daysDiff = differenceInDays(endDate, startDate) || 1;
 
       const { data: orders } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("*")
         .eq("store_id", storeId)
         .not("table_id", "is", null)

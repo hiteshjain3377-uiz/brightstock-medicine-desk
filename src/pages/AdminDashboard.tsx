@@ -38,7 +38,7 @@ import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 import { AccountancyTest } from "@/components/cafe/AccountancyTest";
 import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -95,7 +95,7 @@ const AdminDashboard = () => {
         const store = JSON.parse(stored);
         // Fetch full store data including created_at and status
         const { data: fullStore } = await supabase
-          .from("stores")
+          .from("menufy_stores")
           .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
           .single();
@@ -130,7 +130,7 @@ const AdminDashboard = () => {
 
   const fetchKitchenSetting = async (storeId: string) => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("kitchen_display_enabled")
       .eq("id", storeId)
       .single();
@@ -147,7 +147,7 @@ const AdminDashboard = () => {
     const fetchPendingCount = async () => {
       const today = new Date().toISOString().split('T')[0];
       const { count } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeData.id)
         .eq("status", "pending")
@@ -164,7 +164,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'orders',
+        table: 'menufy_orders',
         filter: `store_id=eq.${storeData.id}`
       }, () => {
         fetchPendingCount();
@@ -185,7 +185,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', {
         event: 'UPDATE',
         schema: 'public',
-        table: 'stores',
+        table: 'menufy_stores',
         filter: `id=eq.${storeData.id}`
       }, (payload) => {
         const newStatus = (payload.new as any)?.status;

@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart3 } from "lucide-react";
@@ -27,7 +27,7 @@ const StoreGrowthChart = ({ title = "Stores Added", subtitle = "Stores created o
     const fetchStores = async () => {
       setLoading(true);
       const { data: localStores } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, created_at");
 
       setStores((localStores || []).map((s) => ({ ...s })));

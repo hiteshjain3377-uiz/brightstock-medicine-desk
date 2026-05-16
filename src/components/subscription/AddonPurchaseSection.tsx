@@ -4,7 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
@@ -56,7 +59,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
     if (!storeId) return;
     (async () => {
       const { data } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("name, email")
         .eq("id", storeId)
         .maybeSingle();
@@ -80,7 +83,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
 
       const amount = adjustPrice(plan.price);
 
-      const { data: orderData, error: orderError } = await supabase.functions.invoke(
+      const { data: orderData, error: orderError } = await edgeClient.functions.invoke(
         "razorpay-create-order",
         {
           body: {
@@ -118,7 +121,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
         },
         handler: async (response: any) => {
           // Verify signature server-side (skip auto subscription insert — we handle add-on row ourselves)
-          const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+          const { data: verifyData, error: verifyError } = await edgeClient.functions.invoke(
             "razorpay-verify-payment",
             {
               body: {

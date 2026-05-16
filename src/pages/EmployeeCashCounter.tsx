@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
 import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
 import { POSBilling } from "@/components/cafe/POSBilling";
@@ -44,7 +44,7 @@ const EmployeeCashCounter = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("name, logo_url")
       .eq("id", storeId!)
       .single();
@@ -62,7 +62,7 @@ const EmployeeCashCounter = () => {
   const checkCounterPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("store_counters")
+      .from("menufy_store_counters")
       .select("password")
       .eq("store_id", storeId!)
       .eq("counter_name", decodedCounterName)
@@ -89,7 +89,7 @@ const EmployeeCashCounter = () => {
     }
 
     const { data } = await supabase
-      .from("store_counters")
+      .from("menufy_store_counters")
       .select("password")
       .eq("store_id", storeId!)
       .eq("counter_name", decodedCounterName)

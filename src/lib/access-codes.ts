@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 const sanitizeLetters = (value: string) => value.replace(/[^A-Za-z]/g, "").toUpperCase();
 

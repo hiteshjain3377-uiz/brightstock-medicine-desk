@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import {
@@ -53,7 +53,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'orders',
+        table: 'menufy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchSales();
@@ -65,7 +65,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
   const loadData = async () => {
     const { data: record } = await supabase
-      .from("cash_register")
+      .from("menufy_cash_register")
       .select("*")
       .eq("store_id", storeId)
       .eq("date", today)
@@ -85,7 +85,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const fetchSales = async () => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data: orders } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("total_amount, payment_method")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
@@ -124,7 +124,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const diff = actualCashNum - expectedCash;
 
     const { error } = await supabase
-      .from("cash_register")
+      .from("menufy_cash_register")
       .upsert({
         store_id: storeId,
         date: today,

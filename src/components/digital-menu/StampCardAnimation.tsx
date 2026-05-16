@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Stamp, Sparkles, Gift, Check } from "lucide-react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
@@ -150,7 +150,7 @@ const StampCardAnimation = ({
 
       try {
         const { data: settings } = await supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, min_order_value")
           .eq("store_id", storeId)
           .maybeSingle();
@@ -175,7 +175,7 @@ const StampCardAnimation = ({
         // stamp count; the realtime subscription below will animate the
         // increment as soon as the admin accepts the order.
         const { data: existing } = await supabase
-          .from("customer_stamps")
+          .from("menufy_customer_stamps")
           .select("stamps")
           .eq("store_id", storeId)
           .eq("customer_phone", customerPhone)
@@ -232,12 +232,12 @@ const StampCardAnimation = ({
       if (cancelled) return;
       const [{ data: settings }, { data: latest }] = await Promise.all([
         supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .select("is_enabled, stamps_required, reward_label, reward_type, reward_value")
           .eq("store_id", storeId)
           .maybeSingle(),
         supabase
-          .from("customer_stamps")
+          .from("menufy_customer_stamps")
           .select("stamps")
           .eq("store_id", storeId)
           .eq("customer_phone", customerPhone)
@@ -356,7 +356,7 @@ const StampCardAnimation = ({
         {
           event: "*",
           schema: "public",
-          table: "customer_stamps",
+          table: "menufy_customer_stamps",
           filter: `store_id=eq.${storeId}`,
         },
         async (payload) => {

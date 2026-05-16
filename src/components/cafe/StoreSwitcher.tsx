@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Store, ChevronDown, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +41,7 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
     try {
       // Fetch stores linked TO this store (where this is primary)
       const { data: linkedToMe, error: error1 } = await supabase
-        .from("linked_stores")
+        .from("menufy_linked_stores")
         .select(`
           id,
           store:linked_store_id (id, name)
@@ -50,7 +50,7 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
 
       // Fetch stores that linked this store (where this is linked)
       const { data: linkedFromMe, error: error2 } = await supabase
-        .from("linked_stores")
+        .from("menufy_linked_stores")
         .select(`
           id,
           store:primary_store_id (id, name)

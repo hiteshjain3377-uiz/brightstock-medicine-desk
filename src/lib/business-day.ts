@@ -53,7 +53,7 @@ export async function fetchStoreOperatingHours(
   storeId: string
 ): Promise<{ menuOpenTime: string | null; menuCloseTime: string | null }> {
   const { data } = await supabase
-    .from("stores")
+    .from("menufy_stores")
     .select("menu_open_time, menu_close_time")
     .eq("id", storeId)
     .single();

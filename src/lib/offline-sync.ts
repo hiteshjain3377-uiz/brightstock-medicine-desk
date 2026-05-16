@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { getUnsyncedOrders, markOrderSynced, addSyncLog } from "./offline-db";
 
 let isSyncing = false;
@@ -24,7 +24,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
 
         // Insert the order
         const { data: order, error: orderError } = await supabase
-          .from("orders")
+          .from("menufy_orders")
           .insert({
             store_id: pending.storeId,
             order_number: orderData.order_number,
@@ -60,7 +60,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
             special_instructions: item.special_instructions || null,
           }));
 
-          const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+          const { error: itemsError } = await supabase.from("menufy_order_items").insert(orderItems);
           if (itemsError) console.error("Failed to sync order items:", itemsError);
         }
 

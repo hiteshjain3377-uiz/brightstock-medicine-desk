@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,12 +56,12 @@ const StoreDirectory = () => {
     setLoading(true);
 
     const { data: allStores } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("id, name, owner_name, email, status, created_at, contact_number, whatsapp_number, owner_email, owner_contact_number, owner_whatsapp_number, second_owner_name, second_owner_email, second_owner_contact_number, second_owner_whatsapp_number")
       .order("created_at", { ascending: false });
 
     const { data: registrations } = await supabase
-      .from("store_registration_requests")
+      .from("menufy_store_registration_requests")
       .select("created_store_id");
 
     const registeredStoreIds = new Set(

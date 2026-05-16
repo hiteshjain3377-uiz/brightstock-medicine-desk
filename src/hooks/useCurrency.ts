@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 export function useCurrency(storeId: string | undefined) {
   const [symbol, setSymbol] = useState("₹");
@@ -8,7 +8,7 @@ export function useCurrency(storeId: string | undefined) {
     if (!storeId) return;
 
     supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("currency_symbol")
       .eq("id", storeId)
       .maybeSingle()

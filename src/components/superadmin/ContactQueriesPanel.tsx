@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { endOfDay, format, isWithinInterval, startOfDay } from "date-fns";
 import { AlertTriangle, CheckCheck, ChevronDown, CirclePause, Clock3, Loader2, Mail, MapPin, MessageSquare, Phone, Search, Send, Workflow } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,14 +83,14 @@ const ContactQueriesPanel = () => {
 
     const queryChannel = supabase
       .channel("superadmin-queries")
-      .on("postgres_changes", { event: "*", schema: "public", table: "contact_queries" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_contact_queries" }, () => {
         void fetchQueries();
       })
       .subscribe();
 
     const commentsChannel = supabase
       .channel("superadmin-query-comments")
-      .on("postgres_changes", { event: "*", schema: "public", table: "contact_query_comments" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_contact_query_comments" }, () => {
         void fetchComments();
         void fetchQueries();
       })
@@ -105,7 +105,7 @@ const ContactQueriesPanel = () => {
   const fetchQueries = async () => {
     setLoading(true);
     const { data: localData, error } = await supabase
-      .from("contact_queries")
+      .from("menufy_contact_queries")
       .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
       .order("created_at", { ascending: false });
 
@@ -151,7 +151,7 @@ const ContactQueriesPanel = () => {
   const handleQueryUpdate = async (queryId: string, patch: Partial<Pick<ContactQuery, "lifecycle_state" | "lead_stage">>) => {
     setUpdatingId(queryId);
     const { data, error } = await supabase
-      .from("contact_queries")
+      .from("menufy_contact_queries")
       .update(patch)
       .eq("id", queryId)
       .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")
@@ -174,7 +174,7 @@ const ContactQueriesPanel = () => {
     setInterestDrafts((current) => ({ ...current, [queryId]: String(parsed) }));
     setSavingInterestId(queryId);
     const { data, error } = await supabase
-      .from("contact_queries")
+      .from("menufy_contact_queries")
       .update({ interest_percentage: parsed } as never)
       .eq("id", queryId)
       .select("id, name, email, phone_number, city, business_name, message, status, lifecycle_state, lead_stage, first_contacted_at, created_at, interest_percentage, last_comment_preview")

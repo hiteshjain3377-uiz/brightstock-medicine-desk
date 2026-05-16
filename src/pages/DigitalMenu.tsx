@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { splitGstFromTaxable } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
 import { Input } from "@/components/ui/input";
@@ -311,7 +311,7 @@ const DigitalMenu = () => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'cafe_tables',
+        table: 'menufy_cafe_tables',
         filter: `store_id=eq.${store.id}`
       }, () => {
         fetchAvailableTables(store.id);
@@ -326,7 +326,7 @@ const DigitalMenu = () => {
   const fetchStoreBySlug = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol, gst_percentage, takeaway_packing_charge")
       .eq("slug", slug)
       .maybeSingle();
@@ -376,7 +376,7 @@ const DigitalMenu = () => {
 
   const fetchMembershipPlans = async (storeId: string) => {
     const { data } = await (supabase as any)
-      .from("membership_plans")
+      .from("menufy_membership_plans")
       .select("tier, special_discount_percentage, birthday_discount_percentage")
       .eq("store_id", storeId);
     if (data) setMembershipPlans(data as MembershipPlanRow[]);
@@ -388,7 +388,7 @@ const DigitalMenu = () => {
       return;
     }
     const { data } = await (supabase as any)
-      .from("customer_memberships")
+      .from("menufy_customer_memberships")
       .select("tier, end_date, birth_date")
       .eq("store_id", store.id)
       .eq("customer_phone", phone)
@@ -405,7 +405,7 @@ const DigitalMenu = () => {
 
   const fetchCategories = async (storeId: string) => {
     const { data } = await supabase
-      .from("menu_categories")
+      .from("menufy_menu_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_active", true)
@@ -415,7 +415,7 @@ const DigitalMenu = () => {
 
   const fetchMenuItems = async (storeId: string) => {
     const { data } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .select("*")
       .eq("store_id", storeId)
       .eq("is_available", true)
@@ -425,7 +425,7 @@ const DigitalMenu = () => {
 
   const fetchModifiers = async (storeId: string) => {
     const { data } = await supabase
-      .from("item_modifiers")
+      .from("menufy_item_modifiers")
       .select("*")
       .eq("store_id", storeId)
       .eq("is_available", true);
@@ -434,7 +434,7 @@ const DigitalMenu = () => {
 
   const fetchDiscountMilestones = async (storeId: string) => {
     const { data } = await supabase
-      .from("discount_milestones")
+      .from("menufy_discount_milestones")
       .select("*")
       .eq("store_id", storeId)
       .order("threshold", { ascending: true });
@@ -443,7 +443,7 @@ const DigitalMenu = () => {
 
   const fetchAvailableTables = async (storeId: string) => {
     const { data } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .select("id, table_number, capacity, section, status")
       .eq("store_id", storeId)
       .order("table_number");
@@ -452,7 +452,7 @@ const DigitalMenu = () => {
 
   const fetchLoyaltyDiscounts = async (storeId: string) => {
     const { data } = await supabase
-      .from("loyalty_discounts")
+      .from("menufy_loyalty_discounts")
       .select("visit_threshold, discount_percentage")
       .eq("store_id", storeId)
       .order("visit_threshold", { ascending: true });
@@ -468,7 +468,7 @@ const DigitalMenu = () => {
     setCheckingLoyalty(true);
     try {
       const { count } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", store.id)
         .eq("customer_phone", phone);
@@ -498,7 +498,7 @@ const DigitalMenu = () => {
     }
     try {
       const { data: settings } = await supabase
-        .from("stamp_settings")
+        .from("menufy_stamp_settings")
         .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
         .eq("store_id", store.id)
         .maybeSingle();
@@ -509,7 +509,7 @@ const DigitalMenu = () => {
       }
 
       const { data: existing } = await supabase
-        .from("customer_stamps")
+        .from("menufy_customer_stamps")
         .select("stamps")
         .eq("store_id", store.id)
         .eq("customer_phone", phone)
@@ -528,7 +528,7 @@ const DigitalMenu = () => {
         rewardItem = menuItems.find((m) => m.id === settings.reward_item_id) || null;
         if (!rewardItem) {
           const { data: itemData } = await supabase
-            .from("menu_items")
+            .from("menufy_menu_items")
             .select("*")
             .eq("id", settings.reward_item_id)
             .maybeSingle();
@@ -802,7 +802,7 @@ const DigitalMenu = () => {
     setApplyingPromo(true);
     try {
       const { data, error } = await supabase
-        .from("promo_codes")
+        .from("menufy_promo_codes")
         .select("*")
         .eq("store_id", store!.id)
         .eq("code", code)
@@ -830,7 +830,7 @@ const DigitalMenu = () => {
       toast.success(`${data.discount_value}% discount applied!`);
 
       await supabase
-        .from("promo_codes")
+        .from("menufy_promo_codes")
         .update({ used_count: (data.used_count || 0) + 1 })
         .eq("id", data.id);
 
@@ -895,7 +895,7 @@ const DigitalMenu = () => {
       selectedTable = availableTables.find(t => t.table_number === customerTableNumber) || null;
       if (!selectedTable && store?.id) {
         const { data: tableRow } = await supabase
-          .from("cafe_tables")
+          .from("menufy_cafe_tables")
           .select("id, table_number, capacity, section, status")
           .eq("store_id", store.id)
           .eq("table_number", customerTableNumber)
@@ -940,7 +940,7 @@ const DigitalMenu = () => {
       // failures that previously made the first attempt fail.
       const insertOrder = async () => {
         return await supabase
-          .from("orders")
+          .from("menufy_orders")
           .insert({
             store_id: store!.id,
             order_number: orderNumber,
@@ -1008,7 +1008,7 @@ const DigitalMenu = () => {
         special_instructions: item.specialInstructions || null
       }));
 
-      const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+      const { error: itemsError } = await supabase.from("menufy_order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
       setLastOrderNumber(orderNumber);

@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 export type CreditStampStatus =
   | "credited"
@@ -76,7 +76,7 @@ export function shouldCreditStampOnTransition(opts: {
 export async function getStoreStampsRequired(storeId: string): Promise<number> {
   try {
     const { data } = await supabase
-      .from("stamp_settings")
+      .from("menufy_stamp_settings")
       .select("is_enabled, stamps_required")
       .eq("store_id", storeId)
       .maybeSingle();

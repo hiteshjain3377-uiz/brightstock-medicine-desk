@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
 
@@ -65,7 +65,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
 
   // Save bill record to database and get the inserted id
   const { data: inserted } = await supabase
-    .from("bill_records")
+    .from("menufy_bill_records")
     .insert({
       store_id: storeId || storeSlug,
       store_slug: storeSlug,

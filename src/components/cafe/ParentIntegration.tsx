@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { notifySyncConfigUpdated } from "@/lib/superadmin-sync";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -168,7 +168,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Stores",
         endpoint: "sync-stores",
         getData: async () => {
-          const { data } = await supabase.from("stores").select("id, name, slug, status, owner_name, email, address, contact_number, created_at");
+          const { data } = await supabase.from("menufy_stores").select("id, name, slug, status, owner_name, email, address, contact_number, created_at");
           return { stores: data || [] };
         },
       },
@@ -176,7 +176,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Store Directory",
         endpoint: "sync-store-directory",
         getData: async () => {
-          const { data } = await supabase.from("stores").select("*");
+          const { data } = await supabase.from("menufy_stores").select("*");
           return { directory: data || [] };
         },
       },
@@ -191,7 +191,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
 
           const storeIds = [...new Set(subscriptions.map((subscription) => subscription.store_id))];
           const { data: stores } = await supabase
-            .from("stores")
+            .from("menufy_stores")
             .select("id, name, email, access_code")
             .in("id", storeIds);
 
@@ -221,7 +221,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Leads",
         endpoint: "sync-leads",
         getData: async () => {
-          const { data } = await supabase.from("contact_queries").select("*");
+          const { data } = await supabase.from("menufy_contact_queries").select("*");
           return { leads: data || [] };
         },
       },

@@ -11,7 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
@@ -52,7 +55,7 @@ const CreateStore = () => {
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
-        .from("head_admin_settings")
+        .from("menufy_head_admin_settings")
         .select("id")
         .limit(1)
         .maybeSingle();
@@ -226,7 +229,7 @@ const CreateStore = () => {
 
   const sendCongratulationsEmail = async (storeId: string, accessCode: string, password: string) => {
     try {
-      await supabase.functions.invoke("send-notification-email", {
+      await edgeClient.functions.invoke("send-notification-email", {
         body: {
           to: storeEmail.trim().toLowerCase(),
           subject: "🎉 Welcome to MENUfy — Your Store is Live!",
@@ -249,7 +252,7 @@ const CreateStore = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("registration_promo_codes")
+      .from("menufy_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -324,7 +327,7 @@ const CreateStore = () => {
       const password = accessCode;
 
       const { data: newStore, error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .insert({
           name: storeName.trim(),
           email: storeEmail.trim().toLowerCase(),
@@ -411,7 +414,7 @@ const CreateStore = () => {
       void syncStoreById("head-admin", newStore.id);
 
       // Send branded welcome email to the store owner (non-blocking)
-      void supabase.functions.invoke("send-transactional-email", {
+      void edgeClient.functions.invoke("send-transactional-email", {
         body: {
           templateName: "welcome",
           recipientEmail: storeEmail.trim().toLowerCase(),
@@ -426,7 +429,7 @@ const CreateStore = () => {
         },
       }).catch((err) => console.error("Welcome email enqueue failed:", err));
 
-      await supabase.from("store_registration_requests").insert({
+      await supabase.from("menufy_store_registration_requests").insert({
         store_name: storeName.trim(),
         owner_name: ownerName.trim(),
         owner_email: ownerEmail.trim().toLowerCase() || storeEmail.trim().toLowerCase(),
@@ -448,13 +451,13 @@ const CreateStore = () => {
 
       if (appliedPromoId) {
         const { data: promoData } = await supabase
-          .from("registration_promo_codes")
+          .from("menufy_registration_promo_codes")
           .select("used_count")
           .eq("id", appliedPromoId)
           .single();
         if (promoData) {
           await supabase
-            .from("registration_promo_codes")
+            .from("menufy_registration_promo_codes")
             .update({ used_count: ((promoData as any).used_count || 0) + 1 })
             .eq("id", appliedPromoId);
         }
@@ -518,7 +521,7 @@ const CreateStore = () => {
       // Use a temporary identifier — the real store is created only after verification
       const tempStoreRef = `pending_${Date.now()}`;
 
-      const { data: orderData, error: orderError } = await supabase.functions.invoke(
+      const { data: orderData, error: orderError } = await edgeClient.functions.invoke(
         "razorpay-create-order",
         {
           body: {
@@ -562,7 +565,7 @@ const CreateStore = () => {
         },
         handler: async (response: any) => {
           try {
-            const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+            const { data: verifyData, error: verifyError } = await edgeClient.functions.invoke(
               "razorpay-verify-payment",
               {
                 body: {

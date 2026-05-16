@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 const ADDON_HIGHLIGHT = "#c12534";
 

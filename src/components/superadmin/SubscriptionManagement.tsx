@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/table";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
 import { syncStoreById, syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
@@ -191,7 +191,7 @@ const SubscriptionManagement = () => {
       { data: subsData },
     ] = await Promise.all([
       supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, name, owner_name, email, created_at")
         .order("created_at", { ascending: false }),
       supabase
@@ -280,7 +280,7 @@ const SubscriptionManagement = () => {
     }
 
     await supabase
-      .from("stores")
+      .from("menufy_stores")
       .update({ status: "active" })
       .eq("id", selectedStore.id);
 
@@ -359,7 +359,7 @@ const SubscriptionManagement = () => {
     }
 
     const { error: storeError } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .update({ status: "frozen" })
       .eq("id", storeId);
 
@@ -408,7 +408,7 @@ const SubscriptionManagement = () => {
     }
 
     await supabase
-      .from("stores")
+      .from("menufy_stores")
       .update({ status: "active" })
       .eq("id", storeId);
 

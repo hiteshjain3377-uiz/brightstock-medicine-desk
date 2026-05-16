@@ -26,7 +26,7 @@ import {
   Ticket,
   CreditCard,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import QuickDateFilter from "./QuickDateFilter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -96,7 +96,7 @@ const SuperAdminAnalytics = () => {
   const fetchTicketLeadData = async () => {
     const [{ data: ticketsData }, { data: queriesData }] = await Promise.all([
       supabase.from("support_tickets" as any).select("id, status, created_at"),
-      supabase.from("contact_queries").select("id, lifecycle_state, lead_stage, created_at, first_contacted_at"),
+      supabase.from("menufy_contact_queries").select("id, lifecycle_state, lead_stage, created_at, first_contacted_at"),
     ]);
     const mappedTickets = (ticketsData as any[] ?? []).map((t: any) => ({
       id: t.id,
@@ -141,7 +141,7 @@ const SuperAdminAnalytics = () => {
       }));
 
       const { data: rawStores, error: storesError } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, created_at, status");
       if (storesError) throw storesError;
 

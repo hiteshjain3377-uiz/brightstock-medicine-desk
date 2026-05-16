@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -316,7 +316,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       onCustomerSettingChange?.(derived);
       if (storeId) {
         (supabase as any)
-          .from("stores")
+          .from("menufy_stores")
           .update({ require_customer_details: derived })
           .eq("id", storeId)
           .then(() => {});
@@ -329,21 +329,21 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     if (!storeId || addonsLoading) return;
     if (!hasLoyaltyAddon && stampModuleEnabled) {
       (supabase as any)
-        .from("stamp_settings")
+        .from("menufy_stamp_settings")
         .update({ is_enabled: false })
         .eq("store_id", storeId)
         .then(() => setStampModuleEnabled(false));
     }
     if (!hasMembershipAddon && membershipModuleEnabled) {
       (supabase as any)
-        .from("membership_settings")
+        .from("menufy_membership_settings")
         .update({ is_enabled: false })
         .eq("store_id", storeId)
         .then(() => setMembershipModuleEnabled(false));
     }
     if (!hasWhatsAppAddon && settings.whatsapp_bill_enabled) {
       (supabase as any)
-        .from("stores")
+        .from("menufy_stores")
         .update({ whatsapp_bill_enabled: false })
         .eq("id", storeId)
         .then(() => setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: false })));
@@ -352,7 +352,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)
-      .from("membership_settings")
+      .from("menufy_membership_settings")
       .select("is_enabled")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -365,20 +365,20 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     setMembershipModuleEnabled(checked);
     try {
       const { data: existing } = await (supabase as any)
-        .from("membership_settings")
+        .from("menufy_membership_settings")
         .select("id")
         .eq("store_id", storeId)
         .maybeSingle();
 
       if (existing?.id) {
         const { error } = await (supabase as any)
-          .from("membership_settings")
+          .from("menufy_membership_settings")
           .update({ is_enabled: checked })
           .eq("id", existing.id);
         if (error) throw error;
       } else {
         const { error } = await (supabase as any)
-          .from("membership_settings")
+          .from("menufy_membership_settings")
           .insert({ store_id: storeId, is_enabled: checked });
         if (error) throw error;
       }
@@ -394,7 +394,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const fetchStampModule = async () => {
     const { data } = await supabase
-      .from("stamp_settings")
+      .from("menufy_stamp_settings")
       .select("is_enabled")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -407,20 +407,20 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     setStampModuleEnabled(checked);
     try {
       const { data: existing } = await supabase
-        .from("stamp_settings")
+        .from("menufy_stamp_settings")
         .select("id")
         .eq("store_id", storeId)
         .maybeSingle();
 
       if (existing?.id) {
         const { error } = await supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .update({ is_enabled: checked })
           .eq("id", existing.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .insert({ store_id: storeId, is_enabled: checked });
         if (error) throw error;
       }
@@ -437,7 +437,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const fetchSettings = async () => {
     try {
       const { data, error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
@@ -534,7 +534,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       }
 
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({
           name: settings.name,
           tagline: settings.tagline,
@@ -673,7 +673,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       // Save to database immediately
       const { error: dbError } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({ logo_url: publicUrl } as any)
         .eq("id", storeId);
 
@@ -706,7 +706,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       // Update database to remove logo_url
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({ logo_url: null } as any)
         .eq("id", storeId);
 
@@ -742,7 +742,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const handleStartPasswordChange = async () => {
     try {
       const { data: storeData, error: fetchError } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("email, owner_name")
         .eq("id", storeId)
         .maybeSingle();
@@ -839,7 +839,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
     try {
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({ admin_password: newPassword })
         .eq("id", storeId);
 
@@ -949,7 +949,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const handleStartFaceChange = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("admin_face_data")
       .eq("id", storeId)
       .maybeSingle();
@@ -984,7 +984,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
     try {
       const { data: storeData } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("admin_face_data, name")
         .eq("id", storeId)
         .maybeSingle();
@@ -1074,7 +1074,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       }
 
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({ admin_face_data: serializeFaceRegistration(nextSamples) })
         .eq("id", storeId);
 

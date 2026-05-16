@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 
@@ -91,7 +91,7 @@ export const ManualPlatformOrder = ({
 
   const fetchAggregators = async () => {
     const { data } = await supabase
-      .from("food_aggregators")
+      .from("menufy_food_aggregators")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_active", true);
@@ -111,7 +111,7 @@ export const ManualPlatformOrder = ({
       .order("display_order");
     
     const { data: itemsData } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .select("id, name, price, category_id")
       .eq("store_id", storeId)
       .eq("is_available", true);
@@ -122,7 +122,7 @@ export const ManualPlatformOrder = ({
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("gst_percentage")
       .eq("id", storeId)
       .single();
@@ -207,7 +207,7 @@ export const ManualPlatformOrder = ({
       // Get today's order count for order number
       const today = new Date().toISOString().split("T")[0];
       const { count } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`);
@@ -216,7 +216,7 @@ export const ManualPlatformOrder = ({
 
       // Create order
       const { data: order, error: orderError } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .insert({
           store_id: storeId,
           order_number: orderNumber,
@@ -250,7 +250,7 @@ export const ManualPlatformOrder = ({
         status: "pending",
       }));
 
-      const { error: itemsError } = await supabase.from("order_items").insert(itemsToInsert);
+      const { error: itemsError } = await supabase.from("menufy_order_items").insert(itemsToInsert);
 
       if (itemsError) throw itemsError;
 

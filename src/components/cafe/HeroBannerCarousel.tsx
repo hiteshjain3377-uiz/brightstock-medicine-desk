@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ const HeroBannerCarousel = () => {
   useEffect(() => {
     const fetchBanners = async () => {
       const { data } = await supabase
-        .from("hero_banners")
+        .from("menufy_hero_banners")
         .select("*")
         .eq("is_active", true)
         .order("display_order", { ascending: true });

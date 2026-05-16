@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, subDays } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import { CashHistoryReport } from "./CashHistoryReport";
@@ -171,7 +171,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .channel(`cash-register-orders-${storeId}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'orders', filter: `store_id=eq.${storeId}` },
+        { event: '*', schema: 'public', table: 'menufy_orders', filter: `store_id=eq.${storeId}` },
         () => {
           fetchPendingOrders();
           fetchReport();
@@ -184,7 +184,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
   const fetchExistingCounters = async () => {
     const { data } = await supabase
-      .from("cash_register")
+      .from("menufy_cash_register")
       .select("id, counter_name, cashier_name, opening_balance, actual_cash, closed_at")
       .eq("store_id", storeId)
       .eq("date", selectedDate)
@@ -209,7 +209,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
   const fetchStoreInfo = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("name, address, slug, whatsapp_bill_enabled, logo_url, contact_number")
       .eq("id", storeId)
       .single();
@@ -229,7 +229,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const fetchPendingOrders = async () => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data: orders } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("id, order_number, customer_name, customer_phone, total_amount, created_at, order_type")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
@@ -248,7 +248,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     
     const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data: orders, error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*")
       .eq("store_id", storeId)
       .gte("created_at", bdStart2)
@@ -315,13 +315,13 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     setProcessingPayment(orderId);
     
     const { data: orderData } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*")
       .eq("id", orderId)
       .single();
     
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update({ payment_status: "paid", payment_method: paymentMethod })
       .eq("id", orderId);
     
@@ -332,7 +332,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
     
     if (orderData?.table_id) {
-      await supabase.from("cafe_tables").update({ status: "available" }).eq("id", orderData.table_id);
+      await supabase.from("menufy_cafe_tables").update({ status: "available" }).eq("id", orderData.table_id);
     }
     
     const paidOrder = pendingOrders.find(o => o.id === orderId);
@@ -381,7 +381,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
 
     const { data: fetchedItems } = await supabase
-      .from("order_items")
+      .from("menufy_order_items")
       .select("item_name, quantity, total_price")
       .eq("order_id", order.id);
 
@@ -390,7 +390,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     })) || [];
 
     const { data: fullOrder } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("subtotal, tax_amount, discount_amount")
       .eq("id", order.id)
       .maybeSingle();
@@ -425,7 +425,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   // Store counters management (persistent config)
   const fetchStoreCounters = async () => {
     const { data } = await supabase
-      .from("store_counters")
+      .from("menufy_store_counters")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at");
@@ -452,7 +452,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       toast({ title: "Counter name already exists", variant: "destructive" });
       return;
     }
-    const { error } = await supabase.from("store_counters").insert({
+    const { error } = await supabase.from("menufy_store_counters").insert({
       store_id: storeId,
       counter_name: newCounterName.trim(),
       cashier_name: newCashierName.trim() || null,
@@ -482,7 +482,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const updateStoreCounter = async () => {
     if (!editingCounter) return;
     const { error } = await supabase
-      .from("store_counters")
+      .from("menufy_store_counters")
       .update({
         cashier_name: editCounterCashier.trim() || null,
         password: editCounterPassword.trim() || null,
@@ -511,14 +511,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     if (!counterToDelete) return;
     // Delete from store_counters table
     await supabase
-      .from("store_counters")
+      .from("menufy_store_counters")
       .delete()
       .eq("id", counterToDelete);
     // Also clean up cash_register entries
     const deletedCounter = storeCounters.find((c: any) => c.id === counterToDelete);
     if (deletedCounter) {
       await supabase
-        .from("cash_register")
+        .from("menufy_cash_register")
         .delete()
         .eq("store_id", storeId)
         .eq("date", selectedDate)
@@ -564,7 +564,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const diff = actualCashNum - expCash;
 
     const { error } = await supabase
-      .from("cash_register")
+      .from("menufy_cash_register")
       .upsert({
         store_id: storeId,
         date: selectedDate,

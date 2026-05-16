@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Calendar, CreditCard, FileText, Loader2 } from "lucide-react";
@@ -45,7 +45,7 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
           .eq("store_id", storeId)
           .order("created_at", { ascending: false }),
         supabase
-          .from("stores")
+          .from("menufy_stores")
           .select("email")
           .eq("id", storeId)
           .maybeSingle(),

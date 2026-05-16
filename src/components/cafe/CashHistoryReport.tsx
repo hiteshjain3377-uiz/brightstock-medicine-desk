@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, subDays, startOfMonth, startOfYear, endOfMonth, endOfYear, subMonths } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
@@ -70,7 +70,7 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
     const toDate = format(dateRange.to, 'yyyy-MM-dd');
     
     const { data, error } = await supabase
-      .from("cash_register")
+      .from("menufy_cash_register")
       .select("id, date, opening_balance, cash_sales, upi_sales, card_sales, actual_cash, difference, closed_at, counter_name, cashier_name")
       .eq("store_id", storeId)
       .gte("date", fromDate)

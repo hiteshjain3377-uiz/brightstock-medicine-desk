@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { Camera, Loader2, UserCheck, RefreshCw, Store, Copy, Eye, EyeOff, KeyRound } from "lucide-react";
 
 interface ForgotAccessCodeDialogProps {
@@ -96,7 +99,7 @@ const ForgotAccessCodeDialog = ({ open, onOpenChange }: ForgotAccessCodeDialogPr
     try {
       // Find stores where owner name matches (case-insensitive)
       const { data: stores, error: fetchError } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, name, access_code, admin_password, admin_face_data, owner_name")
         .or(`owner_name.ilike.%${ownerName.trim()}%,second_owner_name.ilike.%${ownerName.trim()}%`);
 
@@ -117,7 +120,7 @@ const ForgotAccessCodeDialog = ({ open, onOpenChange }: ForgotAccessCodeDialogPr
         if (!store.admin_face_data) continue;
 
         try {
-          const { data: result, error: verifyError } = await supabase.functions.invoke("verify-face", {
+          const { data: result, error: verifyError } = await edgeClient.functions.invoke("verify-face", {
             body: {
               capturedImage,
               storedFaceData: store.admin_face_data,

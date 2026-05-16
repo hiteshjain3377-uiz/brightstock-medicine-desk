@@ -5,7 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 
 interface ForgotPasswordDialogProps {
   open: boolean;
@@ -84,7 +87,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
 
     try {
       const { data: store, error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, name, admin_face_data")
         .eq("access_code", storeCode.toUpperCase())
         .maybeSingle();
@@ -142,7 +145,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
     try {
       // Get stored face data
       const { data: storeData } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("admin_face_data")
         .eq("id", storeId)
         .maybeSingle();
@@ -157,7 +160,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
       }
 
       // Verify face using AI
-      const { data, error } = await supabase.functions.invoke("verify-face", {
+      const { data, error } = await edgeClient.functions.invoke("verify-face", {
         body: {
           capturedImage,
           storedFaceData: storeData.admin_face_data,
@@ -227,7 +230,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
 
     try {
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({ admin_password: newPassword })
         .eq("id", storeId);
 

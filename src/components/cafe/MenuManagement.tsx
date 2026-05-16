@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import * as XLSX from "xlsx";
@@ -129,10 +129,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
 
   const fetchMenuData = async () => {
     const [catRes, itemRes, varRes, modRes] = await Promise.all([
-      supabase.from("menu_categories").select("*").eq("store_id", storeId).order("display_order"),
-      supabase.from("menu_items").select("*").eq("store_id", storeId).order("display_order"),
-      supabase.from("item_variants").select("*").eq("store_id", storeId),
-      supabase.from("item_modifiers").select("*").eq("store_id", storeId),
+      supabase.from("menufy_menu_categories").select("*").eq("store_id", storeId).order("display_order"),
+      supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).order("display_order"),
+      supabase.from("menufy_item_variants").select("*").eq("store_id", storeId),
+      supabase.from("menufy_item_modifiers").select("*").eq("store_id", storeId),
     ]);
     
     setCategories(catRes.data || []);
@@ -153,7 +153,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     }
     
     const { data, error } = await supabase
-      .from("menu_categories")
+      .from("menufy_menu_categories")
       .insert({
         store_id: storeId,
         name: newCategory.name,
@@ -179,7 +179,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     if (!editingCategory) return;
     
     const { error } = await supabase
-      .from("menu_categories")
+      .from("menufy_menu_categories")
       .update({
         name: editingCategory.name,
         description: editingCategory.description,
@@ -204,7 +204,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       return;
     }
     
-    const { error } = await supabase.from("menu_categories").delete().eq("id", id);
+    const { error } = await supabase.from("menufy_menu_categories").delete().eq("id", id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return;
@@ -249,7 +249,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     }
     
     const { data, error } = await supabase
-      .from("menu_categories")
+      .from("menufy_menu_categories")
       .insert({
         store_id: storeId,
         name: inlineNewCategory.name,
@@ -279,7 +279,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     }
     
     const { data, error } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .insert({
         store_id: storeId,
         category_id: selectedCategoryForItem,
@@ -307,7 +307,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     }
     if (pairings.length > 0) {
       await supabase
-        .from("menu_items")
+        .from("menufy_menu_items")
         .update({ recommended_pairing: pairings })
         .eq("id", data.id);
       data.recommended_pairing = pairings;
@@ -324,7 +324,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       }));
       
       const { data: modData, error: modError } = await supabase
-        .from("item_modifiers")
+        .from("menufy_item_modifiers")
         .insert(modifiersToInsert)
         .select();
       
@@ -363,7 +363,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     if (!editingItem) return;
     
     const { error } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .update({
         name: editingItem.name,
         description: editingItem.description,
@@ -391,7 +391,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
   };
 
   const handleDeleteItem = async (id: string) => {
-    const { error } = await supabase.from("menu_items").delete().eq("id", id);
+    const { error } = await supabase.from("menufy_menu_items").delete().eq("id", id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return;
@@ -405,7 +405,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
 
   const toggleItemAvailability = async (item: MenuItem) => {
     const { error } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .update({ is_available: !item.is_available })
       .eq("id", item.id);
     
@@ -419,7 +419,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     if (!managingItemId || !newVariant.name.trim()) return;
     
     const { data, error } = await supabase
-      .from("item_variants")
+      .from("menufy_item_variants")
       .insert({
         store_id: storeId,
         menu_item_id: managingItemId,
@@ -437,7 +437,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
   };
 
   const handleDeleteVariant = async (id: string) => {
-    const { error } = await supabase.from("item_variants").delete().eq("id", id);
+    const { error } = await supabase.from("menufy_item_variants").delete().eq("id", id);
     if (!error) {
       setVariants(variants.filter(v => v.id !== id));
     }
@@ -447,7 +447,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     if (!managingItemId || !newModifier.name.trim()) return;
     
     const { data, error } = await supabase
-      .from("item_modifiers")
+      .from("menufy_item_modifiers")
       .insert({
         store_id: storeId,
         menu_item_id: managingItemId,
@@ -466,7 +466,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
   };
 
   const handleDeleteModifier = async (id: string) => {
-    const { error } = await supabase.from("item_modifiers").delete().eq("id", id);
+    const { error } = await supabase.from("menufy_item_modifiers").delete().eq("id", id);
     if (!error) {
       setModifiers(modifiers.filter(m => m.id !== id));
     }
@@ -726,7 +726,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
 
         if (!category) {
           const { data: newCat, error: catError } = await supabase
-            .from("menu_categories")
+            .from("menufy_menu_categories")
             .insert({
               store_id: storeId,
               name: categoryName,
@@ -748,7 +748,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
 
         // Create menu item
         const { data: newItem, error: itemError } = await supabase
-          .from("menu_items")
+          .from("menufy_menu_items")
           .insert({
             store_id: storeId,
             category_id: category.id,
@@ -769,7 +769,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         const pairings = generateRecommendedPairings(newItem.id, category.id, isVegetarian);
         if (pairings.length > 0) {
           await supabase
-            .from("menu_items")
+            .from("menufy_menu_items")
             .update({ recommended_pairing: pairings })
             .eq("id", newItem.id);
           newItem.recommended_pairing = pairings;
@@ -798,7 +798,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
           }));
 
           const { data: modData, error: modError } = await supabase
-            .from("item_modifiers")
+            .from("menufy_item_modifiers")
             .insert(modifiersToInsert)
             .select();
 

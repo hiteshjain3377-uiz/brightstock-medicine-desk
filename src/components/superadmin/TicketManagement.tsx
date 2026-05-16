@@ -11,7 +11,7 @@ import {
   Loader2, Store, Filter, RefreshCw, AlertTriangle, ImageIcon, Paperclip, X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, differenceInHours } from "date-fns";
 
 interface TicketData {
@@ -61,7 +61,7 @@ const TicketManagement = () => {
     
     const channel = supabase
       .channel('headadmin-tickets')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets' }, () => fetchTickets())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_support_tickets' }, () => fetchTickets())
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_replies' }, (payload) => {
         if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
           fetchReplies(selectedTicket.id);
@@ -125,7 +125,7 @@ const TicketManagement = () => {
         return;
       }
 
-      const { data: urlData } = supabase.storage.from("bills").getPublicUrl(fileName);
+      const { data: urlData } = supabase.storage.from("menufy-bills").getPublicUrl(fileName);
       imageUrl = urlData.publicUrl;
       setUploadingImage(false);
     }

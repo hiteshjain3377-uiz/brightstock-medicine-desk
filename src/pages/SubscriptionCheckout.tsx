@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { addMonths, format, parseISO, isValid } from "date-fns";
 import {

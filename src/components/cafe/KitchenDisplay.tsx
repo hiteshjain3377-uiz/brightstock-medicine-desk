@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, differenceInMinutes } from "date-fns";
 
 interface KitchenDisplayProps {
@@ -50,7 +50,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'orders',
+        table: 'menufy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchOrders();
@@ -58,7 +58,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'order_items'
+        table: 'menufy_order_items'
       }, () => {
         fetchOrders();
       })
@@ -81,7 +81,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
     
     // Fetch accepted/preparing orders for kitchen
     const { data: ordersData, error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*, cafe_tables(table_number)")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready"])
@@ -95,7 +95,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
       const orderIds = ordersData.map(o => o.id);
       if (orderIds.length > 0) {
         const { data: itemsData } = await supabase
-          .from("order_items")
+          .from("menufy_order_items")
           .select("*")
           .in("order_id", orderIds);
         
@@ -116,7 +116,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
 
   const updateOrderStatus = async (orderId: string, newStatus: string) => {
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update({ status: newStatus })
       .eq("id", orderId);
     
@@ -131,7 +131,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
 
   const updateItemStatus = async (itemId: string, orderId: string, newStatus: string) => {
     const { error } = await supabase
-      .from("order_items")
+      .from("menufy_order_items")
       .update({ status: newStatus })
       .eq("id", itemId);
     

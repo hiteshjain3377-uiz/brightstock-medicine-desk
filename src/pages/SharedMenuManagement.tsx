@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { MenuManagement } from "@/components/cafe/MenuManagement";
 import { Lock, UtensilsCrossed } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -32,7 +32,7 @@ const SharedMenuManagement = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("name")
       .eq("id", storeId!)
       .single();
@@ -49,7 +49,7 @@ const SharedMenuManagement = () => {
   const checkPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("menu_link_password")
       .eq("id", storeId!)
       .single();
@@ -73,7 +73,7 @@ const SharedMenuManagement = () => {
     }
 
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("menu_link_password")
       .eq("id", storeId!)
       .single();

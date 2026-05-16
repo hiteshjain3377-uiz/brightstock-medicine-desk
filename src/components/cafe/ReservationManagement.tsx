@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, CalendarIcon, MoreVertical, Edit, Trash2, CheckCircle, XCircle, Clock, Users, Phone, Link2, Copy } from "lucide-react";
 import { format } from "date-fns";
@@ -123,7 +123,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
 
   const fetchStoreSlug = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("slug")
       .eq("id", storeId)
       .single();
@@ -139,7 +139,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
 
   const fetchTables = async () => {
     const { data } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .select("id, table_number, capacity, section")
       .eq("store_id", storeId)
       .order("table_number");

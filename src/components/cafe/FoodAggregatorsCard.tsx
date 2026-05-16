@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
 
   const fetchAggregators = async () => {
     const { data } = await supabase
-      .from("food_aggregators")
+      .from("menufy_food_aggregators")
       .select("id, name, is_active")
       .eq("store_id", storeId)
       .order("created_at");
@@ -43,7 +43,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
     const trimmed = newName.trim();
     if (!trimmed) return;
     const { error } = await supabase
-      .from("food_aggregators")
+      .from("menufy_food_aggregators")
       .insert({ store_id: storeId, name: trimmed } as any);
     if (!error) {
       toast({ title: `"${trimmed}" added` });
@@ -55,7 +55,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
 
   const toggleAggregator = async (agg: Aggregator) => {
     await supabase
-      .from("food_aggregators")
+      .from("menufy_food_aggregators")
       .update({ is_active: !agg.is_active } as any)
       .eq("id", agg.id);
     fetchAggregators();
@@ -63,7 +63,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
-    await supabase.from("food_aggregators").delete().eq("id", deleteTarget.id);
+    await supabase.from("menufy_food_aggregators").delete().eq("id", deleteTarget.id);
     toast({ title: `"${deleteTarget.name}" removed` });
     setDeleteTarget(null);
     fetchAggregators();

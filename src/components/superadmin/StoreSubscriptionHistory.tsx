@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Calendar, CreditCard, FileText, Loader2, Receipt } from "lucide-react";

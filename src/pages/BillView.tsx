@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum, splitGst } from "@/lib/order-math";
@@ -59,7 +59,7 @@ const BillView = () => {
       let data: any[] | null = null;
       if (token) {
         const { data: byToken } = await supabase
-          .from("bill_records")
+          .from("menufy_bill_records")
           .select("*")
           .ilike("id", `${token}%`)
           .limit(1);
@@ -68,7 +68,7 @@ const BillView = () => {
 
       if (!data) {
         const { data: bySlug } = await supabase
-          .from("bill_records")
+          .from("menufy_bill_records")
           .select("*")
           .eq("store_slug", slugParam)
           .eq("order_number", orderParam)
@@ -99,7 +99,7 @@ const BillView = () => {
         };
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
-          .from("stores")
+          .from("menufy_stores")
           .select("currency_symbol, tagline, gst_percentage")
           .eq("id", parsed.store_id)
           .maybeSingle();

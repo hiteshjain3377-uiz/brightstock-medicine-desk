@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import type { AddonKey } from "@/lib/subscription-plans";
 
 export interface ActiveAddon {
@@ -20,7 +20,7 @@ export const useStoreAddons = (storeId: string | null) => {
     let cancelled = false;
     const load = async () => {
       const { data } = await supabase
-        .from("store_addon_subscriptions")
+        .from("menufy_store_addon_subscriptions")
         .select("addon_key, end_date, payment_status")
         .eq("store_id", storeId)
         .in("payment_status", ["completed", "paid"]);

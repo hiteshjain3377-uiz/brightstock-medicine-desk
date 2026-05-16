@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -81,7 +81,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     }
     const channel = supabase
       .channel('orders-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `store_id=eq.${storeId}` }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_orders', filter: `store_id=eq.${storeId}` }, () => {
         fetchDashboardData();
       })
       .subscribe();
@@ -97,11 +97,11 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime);
 
     const [todayRes, yesterdayRes, recentRes, pendingRes, weekRes] = await Promise.all([
-      supabase.from("orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),
-      supabase.from("orders").select("total_amount").eq("store_id", storeId).gte("created_at", yesterdayStart).lt("created_at", yesterdayEnd),
-      supabase.from("orders").select("id, order_number, total_amount, order_type, status, created_at, customer_name").eq("store_id", storeId).order("created_at", { ascending: false }).limit(10),
-      supabase.from("orders").select("status").eq("store_id", storeId).in("status", ["pending", "preparing"]),
-      supabase.from("orders").select("total_amount, created_at, order_type").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
+      supabase.from("menufy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),
+      supabase.from("menufy_orders").select("total_amount").eq("store_id", storeId).gte("created_at", yesterdayStart).lt("created_at", yesterdayEnd),
+      supabase.from("menufy_orders").select("id, order_number, total_amount, order_type, status, created_at, customer_name").eq("store_id", storeId).order("created_at", { ascending: false }).limit(10),
+      supabase.from("menufy_orders").select("status").eq("store_id", storeId).in("status", ["pending", "preparing"]),
+      supabase.from("menufy_orders").select("total_amount, created_at, order_type").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
     ]);
 
     const todayOrders = todayRes.data || [];

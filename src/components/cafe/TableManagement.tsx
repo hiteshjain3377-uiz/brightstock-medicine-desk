@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 
 interface CafeTable {
@@ -312,7 +312,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
     const channel = supabase
       .channel("tables-realtime")
       .on("postgres_changes", {
-        event: "*", schema: "public", table: "cafe_tables",
+        event: "*", schema: "public", table: "menufy_cafe_tables",
         filter: `store_id=eq.${storeId}`,
       }, () => { fetchTables(); })
       .subscribe();
@@ -340,7 +340,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
   const fetchTables = async () => {
     setIsLoading(true);
     const { data, error } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .select("*")
       .eq("store_id", storeId)
       .order("table_number");
@@ -394,7 +394,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
     const nextX = 20 + (sectionTables.length % 4) * 200;
     const nextY = 20 + Math.floor(sectionTables.length / 4) * 150;
     const { data, error } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .insert({
         store_id: storeId,
         table_number: newTable.table_number,
@@ -420,7 +420,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
   const handleUpdateTable = async () => {
     if (!editingTable) return;
     const { error } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .update({
         table_number: editingTable.table_number,
         capacity: editingTable.capacity,
@@ -447,7 +447,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
       return !isNaN(num) && num > max ? num : max;
     }, 0);
     const { data, error } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .insert({
         store_id: storeId,
         table_number: String(maxNum + 1),
@@ -476,7 +476,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
       setDeleteTableId(null);
       return;
     }
-    const { error } = await supabase.from("cafe_tables").delete().eq("id", deleteTableId);
+    const { error } = await supabase.from("menufy_cafe_tables").delete().eq("id", deleteTableId);
     if (error) {
       toast({ title: "Error deleting table", description: error.message, variant: "destructive" });
     } else {
@@ -489,7 +489,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
   const handleDragEnd = useCallback(async (tableId: string, x: number, y: number) => {
     setTables(prev => prev.map(t => t.id === tableId ? { ...t, position_x: x, position_y: y } : t));
     await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .update({ position_x: x, position_y: y })
       .eq("id", tableId);
   }, []);
@@ -497,7 +497,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
   const handleGenerateSampleLayout = async () => {
     setIsLoading(true);
     // Delete all existing tables for this store first
-    await supabase.from("cafe_tables").delete().eq("store_id", storeId);
+    await supabase.from("menufy_cafe_tables").delete().eq("store_id", storeId);
 
     const sampleTables = [
       // === Row 1: Window-side 2-seater cozy tables ===
@@ -552,7 +552,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
       status: "available",
     }));
 
-    const { error } = await supabase.from("cafe_tables").insert(inserts as any);
+    const { error } = await supabase.from("menufy_cafe_tables").insert(inserts as any);
     if (error) {
       toast({ title: "Error generating sample", description: error.message, variant: "destructive" });
     } else {

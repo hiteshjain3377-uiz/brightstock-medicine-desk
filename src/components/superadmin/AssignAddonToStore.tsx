@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 
@@ -59,7 +59,7 @@ const AssignAddonToStore = () => {
 
   const fetchAll = async () => {
     const [s, p, a] = await Promise.all([
-      supabase.from("stores").select("id, name").order("name"),
+      supabase.from("menufy_stores").select("id, name").order("name"),
       supabase.from("addon_plans" as any).select("*").eq("is_active", true),
       supabase
         .from("store_addon_subscriptions" as any)

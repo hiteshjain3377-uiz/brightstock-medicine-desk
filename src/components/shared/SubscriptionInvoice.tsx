@@ -5,7 +5,9 @@ import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Printer, Mail, Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export interface InvoiceSubscription {
@@ -249,7 +251,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     setSendingEmail(true);
     try {
       const invoiceHtml = buildInvoiceHtml();
-      const { error } = await supabase.functions.invoke("send-notification-email", {
+      const { error } = await edgeClient.functions.invoke("send-notification-email", {
         body: {
           to: storeEmail,
           subject: `Subscription Invoice ${invoiceNumber} — MENUfy by Bisionn`,

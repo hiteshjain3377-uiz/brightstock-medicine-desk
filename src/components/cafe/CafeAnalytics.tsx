@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { TrendingUp, TrendingDown, ShoppingBag, Clock, Utensils, CalendarIcon, Download, FileSpreadsheet, Store, Globe } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area } from "recharts";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
@@ -205,7 +205,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
     // Fetch all accepted/completed orders for the year (including accepted, preparing, ready, completed, delivered)
     const { data: orders } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*, order_items(*)")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready", "completed", "delivered"])
@@ -388,12 +388,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
     // Fetch category sales
     const { data: categories } = await supabase
-      .from("menu_categories")
+      .from("menufy_menu_categories")
       .select("id, name")
       .eq("store_id", storeId);
 
     const { data: menuItems } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .select("id, name, category_id")
       .eq("store_id", storeId);
 

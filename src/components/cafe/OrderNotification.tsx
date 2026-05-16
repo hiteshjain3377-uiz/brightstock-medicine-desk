@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Bell, X, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -117,7 +117,7 @@ export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotifica
 
     const orderChannel = supabase
       .channel(`new-orders-${storeId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders", filter: `store_id=eq.${storeId}` }, (payload) => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "menufy_orders", filter: `store_id=eq.${storeId}` }, (payload) => {
         const newOrder = payload.new as Order;
         if (newOrder.status === "pending") handleNewOrder(newOrder);
       })

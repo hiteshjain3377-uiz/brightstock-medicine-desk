@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 
 type Tier = "bronze" | "silver" | "gold";
@@ -96,10 +96,10 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
     };
     let error;
     if (p.id) {
-      ({ error } = await (supabase as any).from("membership_plans").update(payload).eq("id", p.id));
+      ({ error } = await (supabase as any).from("menufy_membership_plans").update(payload).eq("id", p.id));
     } else {
       const res = await (supabase as any)
-        .from("membership_plans")
+        .from("menufy_membership_plans")
         .upsert(payload, { onConflict: "store_id,tier" })
         .select("id")
         .single();

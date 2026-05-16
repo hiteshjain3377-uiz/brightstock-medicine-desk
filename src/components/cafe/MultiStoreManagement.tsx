@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -64,7 +64,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   useEffect(() => {
     const fetchCurrentStoreName = async () => {
       const { data } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("name")
         .eq("id", storeId)
         .single();
@@ -76,7 +76,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   const fetchLinkedStores = async () => {
     try {
       const { data, error } = await supabase
-        .from("linked_stores")
+        .from("menufy_linked_stores")
         .select(`
           id,
           linked_store_id,
@@ -119,7 +119,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
 
     try {
       const { data: store, error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, name, access_code, admin_password")
         .eq("access_code", code)
         .maybeSingle();
@@ -163,7 +163,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
       }
 
       const { error: insertError } = await supabase
-        .from("linked_stores")
+        .from("menufy_linked_stores")
         .insert({
           primary_store_id: storeId,
           linked_store_id: store.id,
@@ -193,7 +193,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   const handleUnlinkStore = async (linkId: string) => {
     try {
       const { error } = await supabase
-        .from("linked_stores")
+        .from("menufy_linked_stores")
         .delete()
         .eq("id", linkId);
 

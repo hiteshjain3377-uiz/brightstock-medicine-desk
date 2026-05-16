@@ -21,7 +21,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
@@ -136,7 +136,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'orders',
+        table: 'menufy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchOrders();
@@ -173,7 +173,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format")
       .eq("id", storeId)
       .single();
@@ -196,8 +196,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchModuleFlags = async () => {
     const [stampRes, memRes] = await Promise.all([
-      supabase.from("stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
-      (supabase as any).from("membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      supabase.from("menufy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
     ]);
     setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
     setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
@@ -207,7 +207,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     setIsLoading(true);
     
     const { data, error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*, cafe_tables(table_number)")
       .eq("store_id", storeId)
       .gte("created_at", dateFrom.toISOString())
@@ -227,7 +227,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchOrderItems = async (orderId: string) => {
     const { data } = await supabase
-      .from("order_items")
+      .from("menufy_order_items")
       .select("*")
       .eq("order_id", orderId);
     
@@ -238,7 +238,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const handleAcceptOrder = async (order: Order) => {
     const prevStatus = order.status;
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update({ 
         status: "accepted",
         payment_status: "pending"
@@ -287,7 +287,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     const prevStatus = order?.status;
 
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update(updates)
       .eq("id", orderId);
     
@@ -298,7 +298,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     
     // Update table status if order is completed and was dine-in
     if (newStatus === "completed" && order?.table_id) {
-      await supabase.from("cafe_tables").update({ status: "available" }).eq("id", order.table_id);
+      await supabase.from("menufy_cafe_tables").update({ status: "available" }).eq("id", order.table_id);
     }
 
     // If this is a fresh rejection (not already rejected), pull back the
@@ -451,7 +451,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
     // Fetch order items for the bill record
     const { data: orderItems } = await supabase
-      .from("order_items")
+      .from("menufy_order_items")
       .select("item_name, quantity, total_price, variant_id")
       .eq("order_id", order.id);
 

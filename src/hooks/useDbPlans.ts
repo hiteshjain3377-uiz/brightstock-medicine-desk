@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import {
   STARTER_PLANS,
   PRO_PLANS,
@@ -17,7 +17,7 @@ export const useDbPlans = () => {
   useEffect(() => {
     const fetchPlans = async () => {
       const { data } = await supabase
-        .from("subscription_plans")
+        .from("menufy_subscription_plans")
         .select("plan_key, name, price, duration_months, plan_tier")
         .eq("is_active", true);
 

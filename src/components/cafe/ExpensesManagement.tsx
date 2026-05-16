@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -63,7 +63,7 @@ export function ExpensesManagement({ storeId }: { storeId: string }) {
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("expenses")
+      .from("menufy_expenses")
       .select("*")
       .eq("store_id", storeId)
       .order("expense_date", { ascending: false })
@@ -114,7 +114,7 @@ export function ExpensesManagement({ storeId }: { storeId: string }) {
     }
     setSubmitting(true);
     const { data, error } = await supabase
-      .from("expenses")
+      .from("menufy_expenses")
       .insert({
         store_id: storeId,
         expense_date: form.expense_date,
@@ -155,7 +155,7 @@ export function ExpensesManagement({ storeId }: { storeId: string }) {
 
   const onDelete = async (id: string) => {
     if (!confirm("Delete this expense?")) return;
-    const { error } = await supabase.from("expenses").delete().eq("id", id);
+    const { error } = await supabase.from("menufy_expenses").delete().eq("id", id);
     if (error) {
       toast({ title: "Failed to delete", description: error.message, variant: "destructive" });
       return;

@@ -13,7 +13,7 @@ import {
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
@@ -189,7 +189,7 @@ export const CreateStoreDialog = ({
       const password = accessCode;
 
       const { data: newStore, error } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .insert({
         name: storeName.trim(),
         email: storeEmail.trim().toLowerCase(),
@@ -271,7 +271,7 @@ export const CreateStoreDialog = ({
 
       // Store face data in the store record
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({ admin_face_data: capturedImage })
         .eq("id", createdStoreId);
 

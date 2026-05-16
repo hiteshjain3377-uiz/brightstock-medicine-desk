@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import {
   getSyncConfig,
   pushStores,
@@ -39,7 +39,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
     const syncStores = async () => {
       // Only sync locally-created stores — hierarchy stores are already in SuperAdmin
       const { data } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, name, slug, status, owner_name, email, address, contact_number, access_code, created_at, created_via")
         .neq("created_via", "hierarchy");
       await Promise.all([
@@ -65,7 +65,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
       const storeIds = [...new Set(subscriptions.map((subscription) => subscription.store_id))];
       const { data: stores } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("id, name, email, access_code")
         .in("id", storeIds);
 
@@ -89,7 +89,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
     };
 
     const syncLeads = async () => {
-      const { data } = await supabase.from("contact_queries").select("*");
+      const { data } = await supabase.from("menufy_contact_queries").select("*");
       await pushLeads(configStoreId, data ?? []);
     };
 
@@ -111,7 +111,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
       }
 
       const storeIds = [...new Set(activeSubscriptions.map(s => s.store_id))];
-      const { data: stores } = await supabase.from("stores").select("id, name, email").in("id", storeIds);
+      const { data: stores } = await supabase.from("menufy_stores").select("id, name, email").in("id", storeIds);
       const storeMap = new Map((stores || []).map(s => [s.id, s]));
       const enriched = activeSubscriptions.map(s => {
         const store = storeMap.get(s.store_id);
@@ -185,16 +185,16 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
     const channel = supabase
       .channel(`auto-sync-to-superadmin-${configStoreId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "stores" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_stores" }, () => {
         debouncedSync("stores", syncStores);
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
         debouncedSync("subscriptions", syncSubscriptionsAndTransactions);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "support_tickets" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_support_tickets" }, () => {
         debouncedSync("tickets", syncTickets);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "contact_queries" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_contact_queries" }, () => {
         debouncedSync("leads", syncLeads);
       })
       .subscribe((status) => {

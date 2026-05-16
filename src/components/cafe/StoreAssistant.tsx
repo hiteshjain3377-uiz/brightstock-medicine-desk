@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import bisionnAssistantIcon from "@/assets/bisionn-assistant-icon.png";
 import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 
 type Msg = { role: "user" | "assistant"; content: string; followUps?: string[] };
@@ -555,7 +555,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("id, total_amount, status, order_type, payment_method")
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`)
@@ -593,7 +593,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
       const { data: items, error } = await supabase
-        .from("order_items")
+        .from("menufy_order_items")
         .select("item_name, quantity, order_id, total_price")
         .gte("created_at", thirtyDaysAgo);
 
@@ -601,7 +601,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       // Filter by store - get order ids for this store
       const { data: storeOrders } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("id")
         .eq("store_id", storeId)
         .gte("created_at", thirtyDaysAgo);
@@ -636,7 +636,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["total customer", "how many customer", "customer count", "customer summary"],
     fetch: async (storeId: string, cs: string) => {
       const { data: customers, error } = await supabase
-        .from("customers")
+        .from("menufy_customers")
         .select("id, name, total_orders, total_spent, is_vip, loyalty_points")
         .eq("store_id", storeId)
         .order("total_spent", { ascending: false });
@@ -671,7 +671,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       const [{ data: tables, error: tablesError }, { data: reservations, error: reservationsError }] = await Promise.all([
         supabase
-          .from("cafe_tables")
+          .from("menufy_cafe_tables")
           .select("id, table_number, status, capacity, section")
           .eq("store_id", storeId),
         supabase
@@ -732,8 +732,8 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["menu count", "how many item", "menu summary", "total item", "menu overview"],
     fetch: async (storeId: string, cs: string) => {
       const [{ data: categories }, { data: items }] = await Promise.all([
-        supabase.from("menu_categories").select("id, name").eq("store_id", storeId),
-        supabase.from("menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
+        supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId),
+        supabase.from("menufy_menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
       ]);
 
       if (!categories || !items) return "❌ Could not fetch menu data. Please try again.";
@@ -768,7 +768,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("order_number, customer_name, total_amount, order_type, created_at, status")
         .eq("store_id", storeId)
         .in("status", ["pending", "preparing"])
@@ -794,7 +794,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: registers, error } = await supabase
-        .from("cash_register")
+        .from("menufy_cash_register")
         .select("*")
         .eq("store_id", storeId)
         .eq("date", today);
@@ -821,7 +821,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["store name", "my store", "store info", "store detail", "what is my store", "which store"],
     fetch: async (storeId: string, cs: string) => {
       const { data: store, error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("name, address, email, contact_number, owner_name, currency, slug, tagline")
         .eq("id", storeId)
         .single();
@@ -849,7 +849,7 @@ const DATA_QUERIES: DataQuery[] = [
       weekStart.setDate(now.getDate() - now.getDay());
       const weekStartStr = weekStart.toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("id, total_amount, status, created_at")
         .eq("store_id", storeId)
         .gte("created_at", `${weekStartStr}T00:00:00`);
@@ -892,7 +892,7 @@ const DATA_QUERIES: DataQuery[] = [
       const monthName = targetMonth.toLocaleString("en-IN", { month: "long", year: "numeric" });
 
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("id, total_amount, status")
         .eq("store_id", storeId)
         .gte("created_at", targetMonth.toISOString())
@@ -915,7 +915,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["recent order", "last order", "last 5 order", "latest order", "show order"],
     fetch: async (storeId: string, cs: string) => {
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("order_number, customer_name, total_amount, order_type, status, payment_method, created_at")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })
@@ -939,7 +939,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("payment_method, total_amount")
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`)
@@ -973,7 +973,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["low stock", "out of stock", "stock alert", "stock warning", "running low"],
     fetch: async (storeId: string, cs: string) => {
       const { data: items, error } = await supabase
-        .from("menu_items")
+        .from("menufy_menu_items")
         .select("name, stock, is_available")
         .eq("store_id", storeId)
         .not("stock", "is", null)
@@ -1007,7 +1007,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["active promo", "active promotion", "promo code", "active coupon", "show promo", "show promotion"],
     fetch: async (storeId: string, cs: string) => {
       const { data: promos, error } = await supabase
-        .from("promo_codes")
+        .from("menufy_promo_codes")
         .select("code, description, discount_type, discount_value, min_order_value, max_discount, usage_limit, used_count, valid_until, is_active")
         .eq("store_id", storeId)
         .eq("is_active", true);
@@ -1069,7 +1069,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       // Fetch dynamic plan prices
       const { data: dbPlans } = await supabase
-        .from("subscription_plans")
+        .from("menufy_subscription_plans")
         .select("plan_key, price, duration_months, plan_tier")
         .eq("is_active", true);
 
@@ -1135,7 +1135,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["active combo", "show combo", "combo list", "my combo"],
     fetch: async (storeId: string, cs: string) => {
       const { data: combos, error } = await supabase
-        .from("combos")
+        .from("menufy_combos")
         .select("name, description, price, original_price, is_active, valid_until")
         .eq("store_id", storeId)
         .eq("is_active", true);
@@ -1158,7 +1158,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
       const { data: orders, error } = await supabase
-        .from("orders")
+        .from("menufy_orders")
         .select("created_at")
         .eq("store_id", storeId)
         .gte("created_at", sevenDaysAgo);

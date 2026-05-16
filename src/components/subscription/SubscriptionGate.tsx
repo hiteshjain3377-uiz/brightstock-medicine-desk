@@ -14,7 +14,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, FREE_TRIAL_MONTHS, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
@@ -69,7 +69,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
       if (activeSub) {
         setSubscription(activeSub);
-        await supabase.from("stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
+        await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
         void syncStoreById("head-admin", storeId);
         setIsLoading(false);
         return;
@@ -96,12 +96,12 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
       if (!error && newSub) {
         setSubscription(newSub);
-        await supabase.from("stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
+        await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
         void syncSubscriptionAndTransactionById("head-admin", newSub.id);
         void syncStoreById("head-admin", storeId);
       }
     } else {
-      await supabase.from("stores").update({ status: "frozen" }).eq("id", storeId).neq("status", "frozen");
+      await supabase.from("menufy_stores").update({ status: "frozen" }).eq("id", storeId).neq("status", "frozen");
       void syncStoreById("head-admin", storeId);
     }
 

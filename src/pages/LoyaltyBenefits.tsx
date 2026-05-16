@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 const stats = [
   { value: "5×", label: "Cheaper to retain than acquire new customers", icon: DollarSign },
@@ -94,7 +94,7 @@ const LoyaltyBenefits = () => {
     }
     setEnabling(true);
     const { error } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .update({ require_customer_details: true, whatsapp_bill_enabled: true } as any)
       .eq("id", storeId);
     setEnabling(false);

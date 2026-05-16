@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -91,9 +91,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchStoreMeta = async () => {
     try {
       const [storeRes, settingsRes] = await Promise.all([
-        supabase.from("stores").select("name").eq("id", storeId).maybeSingle(),
+        supabase.from("menufy_stores").select("name").eq("id", storeId).maybeSingle(),
         supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
@@ -122,31 +122,31 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       // Aggregate customer data from orders + stamps + reminder logs + memberships in parallel
       const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes] = await Promise.all([
         supabase
-          .from("orders")
+          .from("menufy_orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
           .eq("store_id", storeId)
           .not("customer_phone", "is", null)
           .neq("customer_phone", ""),
         supabase
-          .from("customer_stamps")
+          .from("menufy_customer_stamps")
           .select("customer_phone, stamps")
           .eq("store_id", storeId),
         (supabase as any)
-          .from("stamp_reminder_logs")
+          .from("menufy_stamp_reminder_logs")
           .select("customer_phone, channel, sent_at")
           .eq("store_id", storeId)
           .order("sent_at", { ascending: false }),
         (supabase as any)
-          .from("customer_memberships")
+          .from("menufy_customer_memberships")
           .select("customer_phone, tier, end_date, birth_date")
           .eq("store_id", storeId),
         (supabase as any)
-          .from("membership_plans")
+          .from("menufy_membership_plans")
           .select("tier, price, duration_months, is_enabled, birthday_discount_percentage, special_discount_percentage")
           .eq("store_id", storeId)
           .eq("is_enabled", true),
         (supabase as any)
-          .from("membership_settings")
+          .from("menufy_membership_settings")
           .select("is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
@@ -291,7 +291,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
     // Log the reminder before opening WhatsApp
     try {
-      const { error: logError } = await (supabase as any).from("stamp_reminder_logs").insert({
+      const { error: logError } = await (supabase as any).from("menufy_stamp_reminder_logs").insert({
         store_id: storeId,
         customer_phone: c.phone,
         customer_name: c.name,
@@ -372,7 +372,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
     const { error } = await (supabase as any)
-      .from("customer_memberships")
+      .from("menufy_customer_memberships")
       .upsert(
         {
           store_id: storeId,

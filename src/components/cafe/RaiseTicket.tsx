@@ -10,7 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TicketPlus, Send, MessageSquare, Clock, CheckCircle2, AlertCircle, Loader2, ImagePlus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { syncTicketById } from "@/lib/superadmin-sync";
 
@@ -68,7 +68,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       .channel('admin-ticket-updates')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'support_tickets', filter: `store_id=eq.${storeId}` },
+        { event: '*', schema: 'public', table: 'menufy_support_tickets', filter: `store_id=eq.${storeId}` },
         () => fetchTickets()
       )
       .on(
@@ -89,7 +89,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
   const fetchTickets = async () => {
     const { data, error } = await supabase
-      .from("support_tickets")
+      .from("menufy_support_tickets")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
@@ -159,7 +159,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       return null;
     }
 
-    const { data } = supabase.storage.from("bills").getPublicUrl(fileName);
+    const { data } = supabase.storage.from("menufy-bills").getPublicUrl(fileName);
     setIsUploading(false);
     return data.publicUrl;
   };
@@ -181,7 +181,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       imageUrl = await uploadImage();
     }
 
-    const { data: createdTicket, error } = await supabase.from("support_tickets").insert({
+    const { data: createdTicket, error } = await supabase.from("menufy_support_tickets").insert({
       store_id: storeId,
       store_name: storeName,
       subject: newTicket.subject,
@@ -243,7 +243,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
         setIsSendingReply(false);
         return;
       }
-      const { data: urlData } = supabase.storage.from("bills").getPublicUrl(uploadData.path);
+      const { data: urlData } = supabase.storage.from("menufy-bills").getPublicUrl(uploadData.path);
       imageUrl = urlData.publicUrl;
     }
 

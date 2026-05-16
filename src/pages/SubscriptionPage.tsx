@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { addMonths } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
@@ -94,7 +94,7 @@ const SubscriptionPage = () => {
       try {
         const parsed = JSON.parse(storedStore);
         const { data, error } = await supabase
-          .from("stores")
+          .from("menufy_stores")
           .select("id, name, email, status, created_at")
           .eq("id", parsed.id)
           .maybeSingle();
@@ -132,7 +132,7 @@ const SubscriptionPage = () => {
     if (!store?.id) return;
     const channel = supabase
       .channel('store-activation-watch')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'stores', filter: `id=eq.${store.id}` },
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'menufy_stores', filter: `id=eq.${store.id}` },
         (payload: any) => {
           if (payload.new.status === 'active') {
             setStoreActivated(true);

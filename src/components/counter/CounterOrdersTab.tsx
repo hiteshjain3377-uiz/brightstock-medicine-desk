@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -72,7 +72,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'orders',
+        table: 'menufy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchOrders();
@@ -88,7 +88,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     setIsLoading(true);
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*, cafe_tables(table_number)")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
@@ -109,7 +109,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const handleAcceptOrder = async (order: Order) => {
     const prevStatus = order.status;
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update({ status: "accepted" })
       .eq("id", order.id);
 
@@ -148,7 +148,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     const prevStatus = order.status;
 
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update({ status: "rejected" })
       .eq("id", order.id);
 
@@ -181,7 +181,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const viewOrderDetails = async (order: Order) => {
     setSelectedOrder(order);
     const { data } = await supabase
-      .from("order_items")
+      .from("menufy_order_items")
       .select("*")
       .eq("order_id", order.id);
     setOrderItems(data || []);

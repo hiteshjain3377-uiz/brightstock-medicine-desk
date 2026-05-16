@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Check, Copy, ExternalLink, AlertCircle, CheckCircle2, Smartphone, Settings, Link2, Key, Bell, Eye, EyeOff, Save, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 interface PlatformSetupGuideProps {
   storeId: string;
@@ -44,7 +44,7 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
   const fetchSettings = async () => {
     try {
       const { data, error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key")
         .eq("id", storeId)
         .maybeSingle();
@@ -70,7 +70,7 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
     setSaving(true);
     try {
       const { error } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .update({
           zomato_api_key: settings.zomato_api_key || null,
           swiggy_api_key: settings.swiggy_api_key || null,

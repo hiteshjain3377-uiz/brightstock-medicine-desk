@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,9 +44,9 @@ const ConnectionMonitoring = () => {
   const load = async () => {
     setLoading(true);
     const [{ data: conns }, { data: stores }, { data: sws }, { data: webhookLogs }] = await Promise.all([
-      supabase.from("store_addon_connections").select("*").order("connected_at", { ascending: false }),
-      supabase.from("stores").select("id, name"),
-      supabase.from("platform_softwares").select("id, name"),
+      supabase.from("menufy_store_addon_connections").select("*").order("connected_at", { ascending: false }),
+      supabase.from("menufy_stores").select("id, name"),
+      supabase.from("menufy_platform_softwares").select("id, name"),
       supabase.from("webhook_logs" as any).select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     const sMap: Record<string, string> = {};

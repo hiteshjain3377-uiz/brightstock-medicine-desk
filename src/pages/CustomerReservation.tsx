@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -70,7 +70,7 @@ const CustomerReservation = () => {
 
   const loadStore = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("id, name, address, contact_number, logo_url, menu_primary_color")
       .eq("slug", storeSlug!)
       .eq("status", "active")
@@ -92,7 +92,7 @@ const CustomerReservation = () => {
 
     // Get all tables that can fit the party
     const { data: allTables } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .select("id, table_number, capacity, section")
       .eq("store_id", store.id)
       .gte("capacity", size)

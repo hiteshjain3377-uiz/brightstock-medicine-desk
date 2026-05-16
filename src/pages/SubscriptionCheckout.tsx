@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,
@@ -68,7 +70,7 @@ const SubscriptionCheckout = () => {
   useEffect(() => {
     const fetchGst = async () => {
       const { data } = await supabase
-        .from("head_admin_settings")
+        .from("menufy_head_admin_settings")
         .select("subscription_gst_percent")
         .limit(1)
         .single();
@@ -134,7 +136,7 @@ const SubscriptionCheckout = () => {
     }
     const fetchStore = async () => {
       const { data } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("name, email")
         .eq("id", storeId!)
         .single();
@@ -181,7 +183,7 @@ const SubscriptionCheckout = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("registration_promo_codes")
+      .from("menufy_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -299,7 +301,7 @@ const SubscriptionCheckout = () => {
       }
 
       // 1. Create order on server
-      const { data: orderData, error: orderError } = await supabase.functions.invoke(
+      const { data: orderData, error: orderError } = await edgeClient.functions.invoke(
         "razorpay-create-order",
         {
           body: {
@@ -340,7 +342,7 @@ const SubscriptionCheckout = () => {
         },
         handler: async (response: any) => {
           // 3. Verify on server and activate subscription
-          const { data: verifyData, error: verifyError } = await supabase.functions.invoke(
+          const { data: verifyData, error: verifyError } = await edgeClient.functions.invoke(
             "razorpay-verify-payment",
             {
               body: {

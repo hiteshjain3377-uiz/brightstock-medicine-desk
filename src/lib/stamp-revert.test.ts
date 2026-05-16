@@ -6,7 +6,7 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-import * as supabaseClient from "@/integrations/supabase/client";
+import * as supabaseClient from "@/lib/supabase";
 import {
   revertStampForRejectedOrder,
   shouldRevertStampOnTransition,

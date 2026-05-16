@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -115,7 +115,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)
-      .from("membership_settings")
+      .from("menufy_membership_settings")
       .select("is_enabled")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -124,7 +124,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchStampSettings = async () => {
     const { data } = await supabase
-      .from("stamp_settings")
+      .from("menufy_stamp_settings")
       .select("*")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -144,7 +144,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchMenuItemsForReward = async () => {
     const { data } = await supabase
-      .from("menu_items")
+      .from("menufy_menu_items")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_available", true)
@@ -154,7 +154,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("require_customer_details, whatsapp_bill_enabled")
       .eq("id", storeId)
       .single();
@@ -166,7 +166,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchLoyaltyDiscounts = async () => {
     const { data, error } = await supabase
-      .from("loyalty_discounts")
+      .from("menufy_loyalty_discounts")
       .select("*")
       .eq("store_id", storeId)
       .order("visit_threshold", { ascending: true });
@@ -182,7 +182,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchMilestones = async () => {
     const { data, error } = await supabase
-      .from("discount_milestones")
+      .from("menufy_discount_milestones")
       .select("*")
       .eq("store_id", storeId)
       .order("threshold", { ascending: true });
@@ -196,7 +196,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   const fetchPromoCodes = async () => {
     const { data, error } = await supabase
-      .from("promo_codes")
+      .from("menufy_promo_codes")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
@@ -266,7 +266,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     try {
       // First delete existing milestones
       const { error: deleteError } = await supabase
-        .from("discount_milestones")
+        .from("menufy_discount_milestones")
         .delete()
         .eq("store_id", storeId);
 
@@ -280,7 +280,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       }));
 
       const { error: insertError } = await supabase
-        .from("discount_milestones")
+        .from("menufy_discount_milestones")
         .insert(milestonesToInsert)
         .select();
 
@@ -319,7 +319,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     setSavingCode(true);
     try {
       const { error } = await supabase
-        .from("promo_codes")
+        .from("menufy_promo_codes")
         .insert({
           store_id: storeId,
           code,
@@ -355,7 +355,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const togglePromoCodeActive = async (id: string, isActive: boolean) => {
     try {
       const { error } = await supabase
-        .from("promo_codes")
+        .from("menufy_promo_codes")
         .update({ is_active: isActive })
         .eq("id", id);
 
@@ -381,7 +381,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const deletePromoCode = async (id: string) => {
     try {
       const { error } = await supabase
-        .from("promo_codes")
+        .from("menufy_promo_codes")
         .delete()
         .eq("id", id);
 
@@ -415,7 +415,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     setSavingLoyalty(true);
     try {
       const { error } = await supabase
-        .from("loyalty_discounts")
+        .from("menufy_loyalty_discounts")
         .insert({
           store_id: storeId,
           visit_threshold: threshold,
@@ -439,7 +439,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const deleteLoyaltyDiscount = async (id: string) => {
     try {
       const { error } = await supabase
-        .from("loyalty_discounts")
+        .from("menufy_loyalty_discounts")
         .delete()
         .eq("id", id);
 
@@ -517,12 +517,12 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       let error;
       if (stampSettingsId) {
         ({ error } = await supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .update(payload)
           .eq("id", stampSettingsId));
       } else {
         const res = await supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .insert(payload)
           .select("id")
           .single();

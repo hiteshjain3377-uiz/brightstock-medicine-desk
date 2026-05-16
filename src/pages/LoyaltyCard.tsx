@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, MouseEvent } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
 import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
 import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
@@ -83,23 +83,23 @@ const LoyaltyCard = () => {
       try {
         const [storeRes, settingsRes, stampsRes, ordersRes] = await Promise.all([
           supabase
-            .from("stores")
+            .from("menufy_stores")
             .select("name, logo_url, slug, menu_logo_url, menu_theme, menu_colors_swapped, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color")
             .eq("id", storeId)
             .maybeSingle(),
           supabase
-            .from("stamp_settings")
+            .from("menufy_stamp_settings")
             .select("stamps_required, reward_type, reward_value, reward_label")
             .eq("store_id", storeId)
             .maybeSingle(),
           supabase
-            .from("customer_stamps")
+            .from("menufy_customer_stamps")
             .select("stamps, customer_name")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)
             .maybeSingle(),
           supabase
-            .from("orders")
+            .from("menufy_orders")
             .select("customer_name")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
 import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2 } from "lucide-react";
@@ -61,7 +61,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
 
     // Fetch orders with counter_name in the period
     const { data: orders } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("id, total_amount, counter_name, created_at, payment_method")
       .eq("store_id", storeId)
       .gte("created_at", startDate.toISOString())
@@ -119,7 +119,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
 
     // Fetch in batches if needed (max 1000)
     const { data: orderItems } = await supabase
-      .from("order_items")
+      .from("menufy_order_items")
       .select("order_id, item_name, quantity, total_price")
       .in("order_id", orderIds.slice(0, 500));
 

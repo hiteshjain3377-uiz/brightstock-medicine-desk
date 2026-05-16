@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -34,7 +34,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     setSaving(true);
     try {
       const { data: settings, error: fetchError } = await supabase
-        .from("head_admin_settings")
+        .from("menufy_head_admin_settings")
         .select("password")
         .single();
 
@@ -47,7 +47,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
       }
 
       const { error: updateError } = await supabase
-        .from("head_admin_settings")
+        .from("menufy_head_admin_settings")
         .update({ password: newPassword, updated_at: new Date().toISOString() })
         .eq("password", currentPassword);
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +38,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   const fetchStore = async () => {
     const { data } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("id, name, slug")
       .eq("id", storeId)
       .single();
@@ -47,7 +47,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   const fetchTables = async () => {
     const { data } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .select("id, table_number, capacity, section, status")
       .eq("store_id", storeId)
       .order("table_number");

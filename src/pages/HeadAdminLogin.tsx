@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import BrandFooter from "@/components/BrandFooter";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 const HeadAdminLogin = () => {
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ const HeadAdminLogin = () => {
 
     try {
       const { data: settings, error } = await supabase
-        .from("head_admin_settings")
+        .from("menufy_head_admin_settings")
         .select("access_code, password")
         .single();
 

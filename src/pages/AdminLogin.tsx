@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 import { ForgotPasswordDialog } from "@/components/admin/ForgotPasswordDialog";
 
@@ -79,7 +79,7 @@ const AdminLogin = () => {
           const store = JSON.parse(storedStore);
           // Verify store still exists and is active
           const { data, error } = await supabase
-            .from("stores")
+            .from("menufy_stores")
             .select("id, name, status")
             .eq("id", store.id)
             .maybeSingle();
@@ -212,7 +212,7 @@ const AdminLogin = () => {
 
     // Look up store by access code
     const { data: store, error } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("id, name, email, status, access_code, admin_password, created_at")
       .eq("access_code", storeCode.toUpperCase())
       .maybeSingle();

@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import AddonPlanSettings from "@/components/superadmin/AddonPlanSettings";
 
@@ -170,7 +170,7 @@ const PlanSettings = () => {
 
   const fetchPlans = async () => {
     const { data, error } = await supabase
-      .from("subscription_plans")
+      .from("menufy_subscription_plans")
       .select("*")
       .order("duration_months", { ascending: true });
     if (error) {
@@ -183,7 +183,7 @@ const PlanSettings = () => {
 
   const fetchRegistrationFee = async () => {
     const { data } = await supabase
-      .from("head_admin_settings")
+      .from("menufy_head_admin_settings")
       .select("id, registration_fee, subscription_gst_percent")
       .limit(1)
       .single();
@@ -198,7 +198,7 @@ const PlanSettings = () => {
     if (editedGst === null || !adminSettingsId) return;
     setSavingGst(true);
     const { error } = await supabase
-      .from("head_admin_settings")
+      .from("menufy_head_admin_settings")
       .update({ subscription_gst_percent: editedGst, updated_at: new Date().toISOString() } as any)
       .eq("id", adminSettingsId);
     if (error) {
@@ -215,7 +215,7 @@ const PlanSettings = () => {
     if (editedFee === null || !adminSettingsId) return;
     setSavingFee(true);
     const { error } = await supabase
-      .from("head_admin_settings")
+      .from("menufy_head_admin_settings")
       .update({ registration_fee: editedFee, updated_at: new Date().toISOString() } as any)
       .eq("id", adminSettingsId);
     if (error) {
@@ -240,7 +240,7 @@ const PlanSettings = () => {
     if (!changes) return;
     setSaving(plan.id);
     const { error } = await supabase
-      .from("subscription_plans")
+      .from("menufy_subscription_plans")
       .update({ ...changes, updated_at: new Date().toISOString() })
       .eq("id", plan.id);
     if (error) {

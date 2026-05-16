@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 interface StoreCurrencyPricing {
   currencySymbol: string;
@@ -23,7 +23,7 @@ export function useStoreCurrencyPricing(storeId: string | undefined | null): Sto
     const fetch = async () => {
       // Get store's country info
       const { data: store } = await supabase
-        .from("stores")
+        .from("menufy_stores")
         .select("currency_symbol, country_code")
         .eq("id", storeId)
         .maybeSingle();

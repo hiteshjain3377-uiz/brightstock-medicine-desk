@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
 
@@ -28,7 +28,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'orders',
+        table: 'menufy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchPendingPayments();
@@ -40,7 +40,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   const fetchPendingPayments = async () => {
     const { data } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*")
       .eq("store_id", storeId)
       .gte("created_at", `${today}T00:00:00`)
@@ -53,7 +53,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   const handlePayment = async (orderId: string, method: string) => {
     const { error } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .update({ payment_method: method, payment_status: "paid", counter_name: counterName })
       .eq("id", orderId);
     if (error) {

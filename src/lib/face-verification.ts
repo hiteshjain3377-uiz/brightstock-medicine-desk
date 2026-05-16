@@ -1,5 +1,5 @@
 import * as faceapi from "@vladmandic/face-api";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 export const REQUIRED_FACE_SAMPLES = 3;
 
@@ -236,7 +236,7 @@ export const checkFaceUniqueness = async ({
 
   // Fetch all stores that already have face data (except the current store)
   const { data: otherStores, error } = await supabase
-    .from("stores")
+    .from("menufy_stores")
     .select("id, name, admin_face_data")
     .neq("id", excludeStoreId)
     .not("admin_face_data", "is", null);

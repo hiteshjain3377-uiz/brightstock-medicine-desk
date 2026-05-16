@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -104,9 +104,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const fetchData = async () => {
     setLoading(true);
     const [{ data: cats }, { data: menuItems }, { data: allItems }] = await Promise.all([
-      supabase.from("menu_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("menu_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
-      supabase.from("menu_items").select("name").eq("store_id", storeId).order("name"),
+      supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId).order("display_order"),
+      supabase.from("menufy_menu_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
+      supabase.from("menufy_menu_items").select("name").eq("store_id", storeId).order("name"),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
 
@@ -138,7 +138,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
     const stockVal = newStock === "" ? null : parseInt(newStock);
-    const { error } = await supabase.from("menu_items").update({
+    const { error } = await supabase.from("menufy_menu_items").update({
       stock: stockVal,
       is_available: stockVal === null || stockVal > 0
     }).eq("id", itemId);
@@ -155,7 +155,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "Category name is required", variant: "destructive" });
       return;
     }
-    const { data, error } = await supabase.from("menu_categories")
+    const { data, error } = await supabase.from("menufy_menu_categories")
       .insert({ store_id: storeId, name: newCategoryName.trim(), description: newCategoryDesc.trim() || null, display_order: categories.length })
       .select().single();
     if (error) {
@@ -171,13 +171,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const handleToggleAvailable = async (itemId: string, available: boolean) => {
-    await supabase.from("menu_items").update({ is_available: available }).eq("id", itemId);
+    await supabase.from("menufy_menu_items").update({ is_available: available }).eq("id", itemId);
     fetchData();
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const { error } = await supabase.from("menu_items").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("menufy_menu_items").delete().eq("id", deleteTarget.id);
     if (error) {
       toast({ title: "Failed to delete item", variant: "destructive" });
     } else {
@@ -218,11 +218,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     };
 
     if (editItem) {
-      const { error } = await supabase.from("menu_items").update(payload).eq("id", editItem.id);
+      const { error } = await supabase.from("menufy_menu_items").update(payload).eq("id", editItem.id);
       if (error) { toast({ title: "Failed to update", variant: "destructive" }); return; }
       toast({ title: "Item updated" });
     } else {
-      const { error } = await supabase.from("menu_items").insert(payload);
+      const { error } = await supabase.from("menufy_menu_items").insert(payload);
       if (error) { toast({ title: "Failed to add item", variant: "destructive" }); return; }
       toast({ title: "Item added to inventory" });
     }
@@ -419,7 +419,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         let category = categoryByName.get(categoryKey);
 
         if (!category) {
-          const { data: newCat, error: catError } = await supabase.from("menu_categories")
+          const { data: newCat, error: catError } = await supabase.from("menufy_menu_categories")
             .insert({ store_id: storeId, name: validRow.categoryName, display_order: localCategories.length })
             .select().single();
           if (catError) continue;
@@ -429,7 +429,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           categoriesCreated++;
         }
 
-        const { error: itemError } = await supabase.from("menu_items").insert({
+        const { error: itemError } = await supabase.from("menufy_menu_items").insert({
           store_id: storeId,
           category_id: category.id,
           name: validRow.itemName,

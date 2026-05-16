@@ -12,7 +12,7 @@
 import { describe, it, expect, afterAll, beforeEach, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL = "https://lbewsqjhemkaifdfwebu.supabase.co";
+const SUPABASE_URL = "https://anetgvxlfdtyjdtzjmsa.supabase.co";
 const SUPABASE_ANON_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiZXdzcWpoZW1rYWlmZGZ3ZWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTM4NjUsImV4cCI6MjA5MDg4OTg2NX0.sHL9FLRgpF6wIvkO30oKsKFgwTwlN1FVtePmz4YsP60";
 
@@ -26,7 +26,7 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { createClient: cc } = await import("@supabase/supabase-js");
   return {
     supabase: cc(
-      "https://lbewsqjhemkaifdfwebu.supabase.co",
+      "https://anetgvxlfdtyjdtzjmsa.supabase.co",
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxiZXdzcWpoZW1rYWlmZGZ3ZWJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTM4NjUsImV4cCI6MjA5MDg4OTg2NX0.sHL9FLRgpF6wIvkO30oKsKFgwTwlN1FVtePmz4YsP60"
     ),
   };
@@ -54,7 +54,7 @@ function uniquePhone(label: string): string {
 }
 
 async function seedStamps(phone: string, stamps: number, total_earned: number) {
-  const { error } = await realSupabase.from("customer_stamps").insert({
+  const { error } = await realSupabase.from("menufy_customer_stamps").insert({
     store_id: TEST_STORE_ID,
     customer_phone: phone,
     customer_name: "E2E Test Customer",
@@ -66,7 +66,7 @@ async function seedStamps(phone: string, stamps: number, total_earned: number) {
 
 async function readStamps(phone: string) {
   const { data, error } = await realSupabase
-    .from("customer_stamps")
+    .from("menufy_customer_stamps")
     .select("stamps, total_earned")
     .eq("store_id", TEST_STORE_ID)
     .eq("customer_phone", phone)
@@ -77,7 +77,7 @@ async function readStamps(phone: string) {
 
 async function cleanup(phone: string) {
   await realSupabase
-    .from("customer_stamps")
+    .from("menufy_customer_stamps")
     .delete()
     .eq("store_id", TEST_STORE_ID)
     .eq("customer_phone", phone);
@@ -151,7 +151,7 @@ describe("E2E: stamp revert via OrderManagement reject path", () => {
   afterAll(async () => {
     // Best-effort cleanup of any stragglers
     await realSupabase
-      .from("customer_stamps")
+      .from("menufy_customer_stamps")
       .delete()
       .eq("store_id", TEST_STORE_ID)
       .like("customer_phone", "e2e-om-%");
@@ -237,7 +237,7 @@ describe("E2E: stamp revert via CounterOrdersTab reject path", () => {
 
   afterAll(async () => {
     await realSupabase
-      .from("customer_stamps")
+      .from("menufy_customer_stamps")
       .delete()
       .eq("store_id", TEST_STORE_ID)
       .like("customer_phone", "e2e-cnt-%");
@@ -302,14 +302,14 @@ describe("E2E: concurrent rejection of the same order", () => {
 
   afterAll(async () => {
     await realSupabase
-      .from("customer_stamps")
+      .from("menufy_customer_stamps")
       .delete()
       .eq("store_id", TEST_STORE_ID)
       .like("customer_phone", "e2e-cc-%");
     // Best-effort cleanup of dedup log entries
     if (concurrentPhones.length) {
       await realSupabase
-        .from("stamp_revert_log")
+        .from("menufy_stamp_revert_log")
         .delete()
         .in("customer_phone", concurrentPhones);
     }
@@ -349,14 +349,14 @@ describe("E2E: concurrent rejection of the same order", () => {
 
       // Exactly one log row exists for this order.
       const { data: logRows, error: logErr } = await realSupabase
-        .from("stamp_revert_log")
+        .from("menufy_stamp_revert_log")
         .select("order_id")
         .eq("order_id", orderId);
       expect(logErr).toBeNull();
       expect(logRows?.length).toBe(1);
     } finally {
       await realSupabase
-        .from("stamp_revert_log")
+        .from("menufy_stamp_revert_log")
         .delete()
         .eq("order_id", orderId);
       await cleanup(phone);
@@ -391,7 +391,7 @@ describe("E2E: concurrent rejection of the same order", () => {
       expect(await readStamps(phone)).toEqual({ stamps: 9, total_earned: 9 });
     } finally {
       await realSupabase
-        .from("stamp_revert_log")
+        .from("menufy_stamp_revert_log")
         .delete()
         .eq("order_id", orderId);
       await cleanup(phone);
@@ -426,7 +426,7 @@ describe("E2E: concurrent rejection of the same order", () => {
       expect(await readStamps(phone)).toEqual({ stamps: 3, total_earned: 3 });
     } finally {
       await realSupabase
-        .from("stamp_revert_log")
+        .from("menufy_stamp_revert_log")
         .delete()
         .in("order_id", [orderA, orderB]);
       await cleanup(phone);

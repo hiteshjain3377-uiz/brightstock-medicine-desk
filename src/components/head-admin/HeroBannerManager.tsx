@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ const HeroBannerManager = () => {
 
   const fetchBanners = async () => {
     const { data, error } = await supabase
-      .from("hero_banners")
+      .from("menufy_hero_banners")
       .select("*")
       .order("display_order", { ascending: true });
     if (!error) setBanners((data as any[]) || []);
@@ -61,12 +61,12 @@ const HeroBannerManager = () => {
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("store-logos").getPublicUrl(fileName);
+    const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
 
     const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : 0;
 
     const { error: insertError } = await supabase
-      .from("hero_banners")
+      .from("menufy_hero_banners")
       .insert({ image_url: urlData.publicUrl, display_order: nextOrder } as any);
 
     if (insertError) {
@@ -81,7 +81,7 @@ const HeroBannerManager = () => {
 
   const toggleBanner = async (banner: HeroBanner) => {
     const { error } = await supabase
-      .from("hero_banners")
+      .from("menufy_hero_banners")
       .update({ is_active: !banner.is_active } as any)
       .eq("id", banner.id);
     if (!error) {
@@ -92,7 +92,7 @@ const HeroBannerManager = () => {
 
   const deleteBanner = async () => {
     if (!deleteTarget) return;
-    const { error } = await supabase.from("hero_banners").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("menufy_hero_banners").delete().eq("id", deleteTarget.id);
     if (!error) {
       toast({ title: "Banner deleted" });
       fetchBanners();
@@ -114,9 +114,9 @@ const HeroBannerManager = () => {
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("store-logos").getPublicUrl(fileName);
+    const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
     const { error } = await supabase
-      .from("hero_banners")
+      .from("menufy_hero_banners")
       .update({ image_url: urlData.publicUrl } as any)
       .eq("id", banner.id);
 

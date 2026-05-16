@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { round2, moneyEquals } from "@/lib/money";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -251,7 +251,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     (async () => {
       if (!selectedCounter) { setCounterCanSellMembership(true); return; }
       const { data } = await (supabase as any)
-        .from("store_counters")
+        .from("menufy_store_counters")
         .select("can_sell_membership")
         .eq("store_id", storeId)
         .eq("counter_name", selectedCounter)
@@ -269,7 +269,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const fetchCounters = async () => {
     const today = new Date().toISOString().split("T")[0];
     const { data } = await supabase
-      .from("cash_register")
+      .from("menufy_cash_register")
       .select("counter_name")
       .eq("store_id", storeId)
       .eq("date", today);
@@ -284,14 +284,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchData = async () => {
     const [catRes, itemRes, varRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
-      supabase.from("menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
-      supabase.from("menu_items").select("*").eq("store_id", storeId).eq("is_available", true).order("display_order"),
-      supabase.from("item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
-      supabase.from("cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
-      supabase.from("discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
-      supabase.from("promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("stores").select("name, tagline, address, contact_number, gst_percentage, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug").eq("id", storeId).maybeSingle(),
-      supabase.from("loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
+      supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
+      supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+      supabase.from("menufy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
+      supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
+      supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
+      supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
+      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug").eq("id", storeId).maybeSingle(),
+      supabase.from("menufy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
     setCategories(catRes.data || []);
@@ -324,7 +324,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     const { data: plansData } = await (supabase as any)
-      .from("membership_plans")
+      .from("menufy_membership_plans")
       .select("tier, price, duration_months, special_discount_percentage, birthday_discount_percentage, is_enabled")
       .eq("store_id", storeId)
       .eq("is_enabled", true);
@@ -333,7 +333,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchPastCustomers = async () => {
     const { data } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("customer_name, customer_phone")
       .eq("store_id", storeId)
       .not("customer_phone", "is", null)
@@ -394,7 +394,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
     // Count past orders for this phone number at this store
     const { count } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*", { count: "exact", head: true })
       .eq("store_id", storeId)
       .eq("customer_phone", phone);
@@ -418,7 +418,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const checkStampReward = async (phone: string) => {
     try {
       const { data: settings } = await (supabase as any)
-        .from("stamp_settings")
+        .from("menufy_stamp_settings")
         .select("is_enabled, stamps_required, min_order_value, reward_type, reward_value, reward_max_discount, reward_item_id, reward_label")
         .eq("store_id", storeId)
         .maybeSingle();
@@ -428,7 +428,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         return;
       }
       const { data: stampRow } = await supabase
-        .from("customer_stamps")
+        .from("menufy_customer_stamps")
         .select("stamps")
         .eq("store_id", storeId)
         .eq("customer_phone", phone)
@@ -769,7 +769,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
     if (phoneDigits.length === 10) {
       const { data: freshMembership } = await (supabase as any)
-        .from("customer_memberships")
+        .from("menufy_customer_memberships")
         .select("tier, end_date, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
@@ -790,7 +790,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .insert({
         store_id: storeId,
         order_number: orderNumber,
@@ -850,7 +850,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       special_instructions: item.specialInstructions || null,
     }));
     
-    const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+    const { error: itemsError } = await supabase.from("menufy_order_items").insert(orderItems);
     
     if (itemsError) {
       toast({ title: "Error creating order items", description: itemsError.message, variant: "destructive" });
@@ -890,7 +890,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const stampPhone = (customerPhone || "").replace(/[^0-9]/g, "");
       if (stampPhone.length === 10) {
         const { data: stampSettings } = await supabase
-          .from("stamp_settings")
+          .from("menufy_stamp_settings")
           .select("is_enabled, stamps_required, min_order_value")
           .eq("store_id", storeId)
           .maybeSingle();
@@ -901,7 +901,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         ) {
           const stampsRequired = Number(stampSettings.stamps_required) || 10;
           const { data: existingStamp } = await supabase
-            .from("customer_stamps")
+            .from("menufy_customer_stamps")
             .select("id, stamps, total_earned")
             .eq("store_id", storeId)
             .eq("customer_phone", stampPhone)
@@ -911,7 +911,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           const rewardEarned = nextStamps >= stampsRequired;
           if (existingStamp?.id) {
             await supabase
-              .from("customer_stamps")
+              .from("menufy_customer_stamps")
               .update({
                 stamps: rewardEarned ? 0 : nextStamps,
                 customer_name: customerName || null,
@@ -920,7 +920,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               })
               .eq("id", existingStamp.id);
           } else {
-            await supabase.from("customer_stamps").insert({
+            await supabase.from("menufy_customer_stamps").insert({
               store_id: storeId,
               customer_phone: stampPhone,
               customer_name: customerName || null,
@@ -1085,7 +1085,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     let active = true;
     (async () => {
       const { data } = await (supabase as any)
-        .from("customer_memberships")
+        .from("menufy_customer_memberships")
         .select("tier, end_date, customer_name, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
@@ -1117,7 +1117,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCheckoutMembership("loading");
     (async () => {
       const { data } = await (supabase as any)
-        .from("customer_memberships")
+        .from("menufy_customer_memberships")
         .select("tier, end_date, birth_date")
         .eq("store_id", storeId)
         .eq("customer_phone", phoneDigits)
@@ -1154,7 +1154,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
     const { data: upserted, error } = await (supabase as any)
-      .from("customer_memberships")
+      .from("menufy_customer_memberships")
       .upsert(
         {
           store_id: storeId,

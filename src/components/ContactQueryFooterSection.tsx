@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { Loader2, Send } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +71,7 @@ const ContactQueryFooterSection = () => {
 
     setIsSubmitting(true);
 
-    const { data: createdLead, error } = await supabase.from("contact_queries").insert({
+    const { data: createdLead, error } = await supabase.from("menufy_contact_queries").insert({
       name: parsed.data.name,
       email: parsed.data.email,
       phone_number: parsed.data.phoneNumber,

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 import { Users, MapPin, Clock, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -35,7 +35,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
         {
           event: '*',
           schema: 'public',
-          table: 'cafe_tables',
+          table: 'menufy_cafe_tables',
           filter: `store_id=eq.${storeId}`,
         },
         (payload) => {
@@ -64,7 +64,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
   const fetchTables = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .select("*")
       .eq("store_id", storeId)
       .order("table_number");
@@ -78,7 +78,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
 
   const updateTableStatus = async (tableId: string, status: string) => {
     const { error } = await supabase
-      .from("cafe_tables")
+      .from("menufy_cafe_tables")
       .update({ status })
       .eq("id", tableId);
 

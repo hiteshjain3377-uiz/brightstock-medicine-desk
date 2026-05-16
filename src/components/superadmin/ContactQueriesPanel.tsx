@@ -131,7 +131,7 @@ const ContactQueriesPanel = () => {
 
   const fetchComments = async () => {
     const { data, error } = await supabase
-      .from("contact_query_comments" as never)
+      .from("menufy_contact_query_comments" as never)
       .select("id, query_id, comment_text, created_at")
       .order("created_at", { ascending: false });
 
@@ -199,7 +199,7 @@ const ContactQueriesPanel = () => {
 
     setSavingCommentId(queryId);
     const { data, error } = await supabase
-      .from("contact_query_comments" as never)
+      .from("menufy_contact_query_comments" as never)
       .insert({ query_id: queryId, comment_text: commentText } as never)
       .select("id, query_id, comment_text, created_at")
       .single();

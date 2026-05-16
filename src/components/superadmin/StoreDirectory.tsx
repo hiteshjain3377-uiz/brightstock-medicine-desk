@@ -44,7 +44,7 @@ const StoreDirectory = () => {
 
   const fetchRevenue = async () => {
     const { data } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .select("amount, payment_status")
       .in("payment_status", ["completed", "paid"]);
     

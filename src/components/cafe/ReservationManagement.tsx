@@ -111,7 +111,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
       .on("postgres_changes", {
         event: "*",
         schema: "public",
-        table: "table_reservations",
+        table: "menufy_table_reservations",
         filter: `store_id=eq.${storeId}`,
       }, () => {
         fetchReservations();
@@ -150,7 +150,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
     setLoading(true);
     const dateStr = format(filterDate, "yyyy-MM-dd");
     let query = supabase
-      .from("table_reservations")
+      .from("menufy_table_reservations")
       .select("*")
       .eq("store_id", storeId)
       .eq("reservation_date", dateStr)
@@ -228,7 +228,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
 
     if (editingReservation) {
       const { error } = await supabase
-        .from("table_reservations")
+        .from("menufy_table_reservations")
         .update(payload)
         .eq("id", editingReservation.id);
       if (error) {
@@ -238,7 +238,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
       toast({ title: "Reservation updated" });
     } else {
       const { error } = await supabase
-        .from("table_reservations")
+        .from("menufy_table_reservations")
         .insert(payload);
       if (error) {
         toast({ title: "Failed to create reservation", variant: "destructive" });
@@ -254,7 +254,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
 
   const updateStatus = async (id: string, status: string) => {
     const { error } = await supabase
-      .from("table_reservations")
+      .from("menufy_table_reservations")
       .update({ status })
       .eq("id", id);
     if (error) {
@@ -267,7 +267,7 @@ export const ReservationManagement = ({ storeId }: ReservationManagementProps) =
 
   const deleteReservation = async (id: string) => {
     const { error } = await supabase
-      .from("table_reservations")
+      .from("menufy_table_reservations")
       .delete()
       .eq("id", id);
     if (error) {

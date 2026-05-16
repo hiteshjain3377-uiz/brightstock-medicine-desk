@@ -84,7 +84,7 @@ const SubscriptionCheckout = () => {
   useEffect(() => {
     const fetchAddons = async () => {
       const { data } = await supabase
-        .from("addon_plans" as any)
+        .from("menufy_addon_plans" as any)
         .select("*")
         .eq("is_active", true)
         .eq("duration_months", 12);
@@ -383,7 +383,7 @@ const SubscriptionCheckout = () => {
               payment_status: "completed",
               upi_transaction_id: response.razorpay_payment_id,
             }));
-            await supabase.from("store_addon_subscriptions" as any).insert(addonRows);
+            await supabase.from("menufy_store_addon_subscriptions" as any).insert(addonRows);
           }
 
           toast({

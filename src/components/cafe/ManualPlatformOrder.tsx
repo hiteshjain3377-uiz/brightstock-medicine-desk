@@ -105,7 +105,7 @@ export const ManualPlatformOrder = ({
   const fetchMenuData = async () => {
     // Fetch categories - using 'any' to bypass Supabase types issue
     const categoriesResult: { data: Category[] | null } = await (supabase as any)
-      .from("categories")
+      .from("menufy_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .order("display_order");

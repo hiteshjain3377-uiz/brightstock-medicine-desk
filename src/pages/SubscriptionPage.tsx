@@ -66,7 +66,7 @@ const SubscriptionPage = () => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from("addon_plans" as any)
+        .from("menufy_addon_plans" as any)
         .select("addon_key, duration_months, price")
         .eq("is_active", true);
       setAddonPlans((data as any) || []);
@@ -106,7 +106,7 @@ const SubscriptionPage = () => {
         setIsFrozen(data.status === "frozen");
 
         const { data: subs } = await supabase
-          .from("store_subscriptions")
+          .from("menufy_store_subscriptions")
           .select("*")
           .eq("store_id", data.id)
           .in("payment_status", ["completed", "paid"])
@@ -167,7 +167,7 @@ const SubscriptionPage = () => {
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .insert({
         store_id: store.id,
         plan_type: selectedPlan.id,

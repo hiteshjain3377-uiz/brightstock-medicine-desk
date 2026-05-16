@@ -71,7 +71,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     let active = true;
     (async () => {
       const { data } = await supabase
-        .from("store_settings" as any)
+        .from("menufy_store_settings" as any)
         .select("subscription_gst_percent")
         .maybeSingle();
       if (active && data && (data as any).subscription_gst_percent != null) {

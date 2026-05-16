@@ -140,7 +140,7 @@ const HeadAdminDashboard = () => {
     const channel = supabase
       .channel('head-admin-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_stores' }, () => fetchStores())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'store_subscriptions' }, () => { fetchStores(); fetchDashboardUpdates(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_store_subscriptions' }, () => { fetchStores(); fetchDashboardUpdates(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_contact_queries' }, () => fetchDashboardUpdates())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_support_tickets' }, () => fetchDashboardUpdates())
       .subscribe();
@@ -150,7 +150,7 @@ const HeadAdminDashboard = () => {
   const fetchStores = async () => {
     const [{ data: storesData, error }, { data: subsData }] = await Promise.all([
       supabase.from("menufy_stores").select("*").order("created_at", { ascending: false }),
-      supabase.from("store_subscriptions").select("store_id, end_date, created_at, payment_status").order("created_at", { ascending: false }),
+      supabase.from("menufy_store_subscriptions").select("store_id, end_date, created_at, payment_status").order("created_at", { ascending: false }),
     ]);
     if (error) return;
 
@@ -183,7 +183,7 @@ const HeadAdminDashboard = () => {
     const [{ data: q }, { data: t }, { data: s }] = await Promise.all([
       supabase.from("menufy_contact_queries").select("id, status, lifecycle_state, lead_stage, first_contacted_at, created_at").order("created_at", { ascending: false }),
       supabase.from("menufy_support_tickets").select("id, status, created_at, updated_at").order("updated_at", { ascending: false }),
-      supabase.from("store_subscriptions").select("id, store_id, amount, payment_status, created_at, plan_type").order("created_at", { ascending: false }),
+      supabase.from("menufy_store_subscriptions").select("id, store_id, amount, payment_status, created_at, plan_type").order("created_at", { ascending: false }),
     ]);
     setQueryUpdates(q ?? []);
     setTicketUpdates(t ?? []);

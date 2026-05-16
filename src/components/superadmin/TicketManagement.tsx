@@ -62,7 +62,7 @@ const TicketManagement = () => {
     const channel = supabase
       .channel('headadmin-tickets')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_support_tickets' }, () => fetchTickets())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_replies' }, (payload) => {
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'menufy_ticket_replies' }, (payload) => {
         if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
           fetchReplies(selectedTicket.id);
         }
@@ -78,7 +78,7 @@ const TicketManagement = () => {
     setIsLoading(true);
 
     const { data: localData, error: localError } = await supabase
-      .from("support_tickets" as any)
+      .from("menufy_support_tickets" as any)
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -95,7 +95,7 @@ const TicketManagement = () => {
   const fetchReplies = async (ticketId: string) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
-      .from("ticket_replies" as any)
+      .from("menufy_ticket_replies" as any)
       .select("*")
       .eq("ticket_id", ticketId)
       .order("created_at", { ascending: true });
@@ -116,7 +116,7 @@ const TicketManagement = () => {
       const fileExt = replyImage.name.split('.').pop();
       const fileName = `ticket-reply-${Date.now()}.${fileExt}`;
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("bills")
+        .from("menufy_bills")
         .upload(fileName, replyImage);
       
       if (uploadError) {
@@ -131,7 +131,7 @@ const TicketManagement = () => {
     }
 
     const { error } = await supabase
-      .from("ticket_replies" as any)
+      .from("menufy_ticket_replies" as any)
       .insert({
         ticket_id: selectedTicket.id,
         message: newReply.trim() || (imageUrl ? "Image attached" : ""),
@@ -151,7 +151,7 @@ const TicketManagement = () => {
 
   const handleStatusChange = async (ticketId: string, newStatus: string) => {
     const { error } = await supabase
-      .from("support_tickets" as any)
+      .from("menufy_support_tickets" as any)
       .update({ status: newStatus } as any)
       .eq("id", ticketId);
 

@@ -50,7 +50,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
     const syncSubscriptions = async () => {
       const { data: subscriptions, error } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select("*");
 
       if (error) {
@@ -84,7 +84,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
     };
 
     const syncTickets = async () => {
-      const { data } = await supabase.from("support_tickets" as any).select("*");
+      const { data } = await supabase.from("menufy_support_tickets" as any).select("*");
       await pushTickets(configStoreId, (data as any) ?? []);
     };
 
@@ -95,7 +95,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
 
     const syncTransactions = async () => {
       const { data: subs, error } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select("id, store_id, amount, payment_status, plan_type, created_at, start_date, end_date");
 
       if (error) {
@@ -188,7 +188,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_stores" }, () => {
         debouncedSync("stores", syncStores);
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_subscriptions" }, () => {
         debouncedSync("subscriptions", syncSubscriptionsAndTransactions);
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_support_tickets" }, () => {

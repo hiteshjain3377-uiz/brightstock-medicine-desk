@@ -95,7 +95,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
   const fetchData = async () => {
     const [{ data: platform }, { data: store }] = await Promise.all([
       supabase.from("menufy_platform_softwares").select("*").eq("is_active", true).order("display_order"),
-      supabase.from("store_softwares").select("*").eq("store_id", storeId),
+      supabase.from("menufy_store_softwares").select("*").eq("store_id", storeId),
     ]);
     setPlatformSoftwares((platform as any[]) || []);
     setStoreSoftwares((store as any[]) || []);
@@ -262,7 +262,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       await tryRevokeAddon(ss.platform_software_id);
     }
     const { error } = await supabase
-      .from("store_softwares")
+      .from("menufy_store_softwares")
       .update({ is_active: turningOn } as any)
       .eq("id", ssId);
     if (!error) {
@@ -273,7 +273,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const addSoftware = async (platformId: string) => {
     const { error } = await supabase
-      .from("store_softwares")
+      .from("menufy_store_softwares")
       .insert({ store_id: storeId, platform_software_id: platformId, is_active: true } as any)
       .select("id")
       .single();
@@ -292,7 +292,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     const ss = storeSoftwares.find(s => s.id === deleteTarget.id);
     if (ss) await tryRevokeAddon(ss.platform_software_id);
     const { error } = await supabase
-      .from("store_softwares")
+      .from("menufy_store_softwares")
       .delete()
       .eq("id", deleteTarget.id);
     if (!error) {
@@ -304,7 +304,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const saveUrl = async (ssId: string) => {
     await supabase
-      .from("store_softwares")
+      .from("menufy_store_softwares")
       .update({ custom_url: urlInput || null } as any)
       .eq("id", ssId);
     setEditingUrl(null);
@@ -315,7 +315,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
 
   const saveRename = async (ssId: string) => {
     await supabase
-      .from("store_softwares")
+      .from("menufy_store_softwares")
       .update({ custom_name: renameInput || null } as any)
       .eq("id", ssId);
     setRenamingId(null);

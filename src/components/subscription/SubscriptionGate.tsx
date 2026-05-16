@@ -55,7 +55,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     setIsLoading(true);
 
     const { data: subs } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
@@ -82,7 +82,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
     if (now < freeTrialEnd) {
       const { data: newSub, error } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .insert({
           store_id: storeId,
           plan_type: "starter_3",
@@ -137,7 +137,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .insert({
         store_id: storeId,
         plan_type: selectedPlan.id,

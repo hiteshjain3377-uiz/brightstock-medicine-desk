@@ -111,7 +111,7 @@ const AdminLogin = () => {
 
     // Check for existing subscription
     const { data: subs } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .select("*")
       .eq("store_id", store.id)
       .eq("payment_status", "completed")
@@ -150,7 +150,7 @@ const AdminLogin = () => {
     if (now < freeTrialEnd) {
       // Still in free trial period - create free trial subscription
       const { data: newSub, error } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .insert({
           store_id: store.id,
           plan_type: "3_months",
@@ -281,7 +281,7 @@ const AdminLogin = () => {
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { error } = await supabase
-      .from("store_subscriptions")
+      .from("menufy_store_subscriptions")
       .insert({
         store_id: authenticatedStore.id,
         plan_type: selectedPlan.id,

@@ -35,12 +35,12 @@ const SubscriptionHistoryTab = ({ storeId, storeName, storeCreatedAt }: Subscrip
     const fetchData = async () => {
       const [{ data: subData }, { data: addonData }, { data: storeData }] = await Promise.all([
         supabase
-          .from("store_subscriptions")
+          .from("menufy_store_subscriptions")
           .select("*")
           .eq("store_id", storeId)
           .order("created_at", { ascending: false }),
         supabase
-          .from("store_addon_subscriptions" as any)
+          .from("menufy_store_addon_subscriptions" as any)
           .select("id, addon_key, amount, payment_status, start_date, end_date, created_at, upi_transaction_id")
           .eq("store_id", storeId)
           .order("created_at", { ascending: false }),

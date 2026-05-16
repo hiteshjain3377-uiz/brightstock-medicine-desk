@@ -42,7 +42,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
 
     try {
       const { data: localData } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select("*")
         .eq("store_id", store.id)
         .order("created_at", { ascending: false });
@@ -70,7 +70,7 @@ const StoreSubscriptionHistory = ({ store, open, onOpenChange }: StoreSubscripti
 
       const channel = supabase
         .channel(`sub-history-${store.id}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "store_subscriptions" }, () => {
+        .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_subscriptions" }, () => {
           fetchSubscriptions();
         })
         .subscribe();

@@ -511,7 +511,7 @@ Deno.serve(async (req) => {
         // basis: dashboard (all non-cancelled active orders) | paid (financial books)
         const basis = (url.searchParams.get("basis") || "dashboard").toLowerCase() === "paid" ? "paid" : "dashboard";
 
-        let q = admin.from("orders")
+        let q = admin.from("menufy_orders")
           .select("id, total_amount, tax_amount, discount_amount, subtotal, created_at, status, payment_status, is_online_order, online_platform")
           .eq("store_id", ctx.store_id)
           .gte("created_at", range.from_utc)
@@ -605,8 +605,8 @@ Deno.serve(async (req) => {
         const limit = Math.min(Number(url.searchParams.get("limit") ?? 100), 500);
         const offset = Number(url.searchParams.get("offset") ?? 0);
 
-        let q = admin.from("orders")
-          .select("*, order_items(*)", { count: "exact" })
+        let q = admin.from("menufy_orders")
+          .select("*, menufy_order_items(*)", { count: "exact" })
           .eq("store_id", ctx.store_id)
           .gte("created_at", range.from_utc)
           .lt("created_at", range.to_utc_exclusive)

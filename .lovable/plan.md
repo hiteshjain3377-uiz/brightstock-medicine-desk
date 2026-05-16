@@ -1,40 +1,24 @@
-# Why the admin dashboard redirects to /subscription
+Root cause found:
+- The admin Orders tab is reading from the shared backend URL (`anetgvxlfdtyjdtzjmsa`) and `menufy_orders`.
+- The screenshot showing `/admin/dashboard` proves the Orders tab is currently filtering `menufy_orders` only for “Today”; it returns empty for today but shows existing Punjabi Ghar rows when switched to “Last 7 Days”.
+- The remaining dangerous paths are backend functions and API helper code that still use the old unprefixed tables (`orders`, `order_items`) and the default Lovable Cloud environment URL. Any order entering through those function/API paths will land in the old Lovable Cloud tables instead of shared `menufy_orders`, so the dashboard will not see it.
 
-The `SubscriptionGate` component wraps the admin dashboard. On mount it queries `store_subscriptions` to check for an active plan. In the SharedBackend project that table is named `menufy_store_subscriptions`, but the codemod from the last step did **not** prefix it. The query therefore fails (or returns no rows), `SubscriptionGate` concludes "no active subscription", and runs `navigate("/subscription")`.
+Plan:
+1. Update the order webhook/function path
+   - Change `supabase/functions/receive-platform-order/index.ts` to connect to the shared host backend via the existing host secrets.
+   - Replace all order writes/reads there from `stores`, `orders`, `order_items` to `menufy_stores`, `menufy_orders`, `menufy_order_items`.
 
-The same issue affects 13 other tables the codemod missed. Anywhere in the app that touches one of these tables is currently broken against SharedBackend.
+2. Update add-on/API order read paths
+   - Change `supabase/functions/menufy-api/index.ts` sales/orders endpoints from `orders` / `order_items(*)` to `menufy_orders` / `menufy_order_items(*)`.
+   - This keeps add-on/order API data consistent with the same dashboard tables.
 
-## Missed tables (still unprefixed in `src/`)
+3. Fix analytics item mapping bug
+   - `CafeAnalytics` now selects `menufy_order_items(*)`, but the code still reads `order.order_items`.
+   - Update analytics calculations to read `order.menufy_order_items`, so top items/category sales populate correctly.
 
-```
-addon_plans
-bills
-categories
-contact_query_comments
-membership_plans
-store_addon_subscriptions
-store_settings
-store_softwares
-store_subscriptions
-support_tickets
-supported_countries
-table_reservations
-ticket_replies
-webhook_logs
-```
+4. Improve Orders tab date visibility
+   - Keep “Today” available, but make the initial default `Last 7 Days` so recently created/test orders are visible immediately instead of appearing empty because of a date filter.
 
-## Fix
-
-1. Re-run the codemod with these 14 names added to the allow-list, so every `.from("store_subscriptions")` → `.from("menufy_store_subscriptions")` (and same for the others).
-2. Also rewrite any matching `realtime` channel subscriptions on these tables (`{ table: 'store_subscriptions' }` → `'menufy_store_subscriptions'`).
-3. Verify with `rg` that no unprefixed MENUfy table names remain in `src/`.
-4. Reload `/admin/dashboard` — `SubscriptionGate` should find the active subscription and render the dashboard instead of redirecting.
-
-## Assumption to confirm
-
-All 14 tables exist in SharedBackend with the `menufy_` prefix (same convention as the 102 already prefixed). If any of these tables has a different name in SharedBackend (e.g. `bills` might be `menufy-bills` storage bucket but a differently-named table, or `supported_countries` might be a shared/global table without prefix), tell me and I will exclude it from the rewrite.
-
-## Not in scope
-
-- No edge function changes (they still run on the old project).
-- No schema/migration changes — only client-side table-name rewrites.
+5. Verify after changes
+   - Search again for remaining `.from("orders")`, `.from("order_items")`, and unprefixed embedded `order_items(*)` in app/order paths.
+   - Confirm dashboard reads and writes consistently target `menufy_orders` on the shared backend.

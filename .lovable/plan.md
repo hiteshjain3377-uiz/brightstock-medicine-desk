@@ -1,123 +1,70 @@
-## Option B — Manual Edge Function Migration to SharedBackend
+# Step 3 — Switch MENUfy frontend to SharedBackend
 
-You'll copy each function's code into the Supabase dashboard of the host project (`anetgvxlfdtyjdtzjmsa`). No CLI needed.
+Edge functions stay on the old project for now. App will read/write to SharedBackend (`anetgvxlfdtyjdtzjmsa`), but anything that calls an edge function (checkout, OTP, emails) will keep hitting the old project until those functions are migrated later. That's the trade-off you accepted.
 
-### One-time setup on host project
+## What changes
 
-1. Open host Supabase dashboard → **Edge Functions** → **Settings → Secrets**. Add these secrets (most are reused from the old project — copy them from old project's Edge Functions → Secrets page):
+### 1. Env vars (`.env` — auto-managed, will add via secrets/env tool)
+Add two new vars; keep the existing `VITE_SUPABASE_*` untouched so the auto-generated `client.ts` & `types.ts` (still pointing at old project) don't break edge-function calls.
+```
+VITE_HOST_SUPABASE_URL=https://anetgvxlfdtyjdtzjmsa.supabase.co
+VITE_HOST_SUPABASE_PUBLISHABLE_KEY=sb_publishable_IfaW_N08qG_9Akl0-HK70A_EqBKN20d
+```
 
-   **Always required:**
-   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — auto-populated by Supabase, skip
-   - `LOVABLE_API_KEY` — copy from old project (used by email + AI features)
+### 2. New file `src/lib/supabase.ts`
+A second, **untyped** Supabase client that points at SharedBackend. This becomes the default app client for all data work.
+```ts
+import { createClient } from "@supabase/supabase-js";
+export const supabase = createClient(
+  import.meta.env.VITE_HOST_SUPABASE_URL,
+  import.meta.env.VITE_HOST_SUPABASE_PUBLISHABLE_KEY,
+  { auth: { persistSession: true, autoRefreshToken: true, storage: localStorage } }
+);
+```
 
-   **Email stack** (auth-email-hook, send-transactional-email, process-email-queue, preview-transactional-email, handle-email-unsubscribe, handle-email-suppression, send-notification-email):
-   - `RESEND_API_KEY` (or whatever email provider key the old project uses — check old secrets)
-   - `EMAIL_QUEUE_SERVICE_ROLE_KEY` (if present in old)
-   - `SEND_EMAIL_HOOK_SECRET` (for auth-email-hook)
+### 3. Keep `src/integrations/supabase/client.ts` as-is
+That file is auto-generated and points at the old project. It will be used **only** for edge-function calls (`supabase.functions.invoke(...)`) until we migrate functions. We'll import it under an alias:
+```ts
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+```
 
-   **Payments** (razorpay-create-order, razorpay-verify-payment):
-   - `RAZORPAY_KEY_ID`
-   - `RAZORPAY_KEY_SECRET`
+### 4. Codemod across the codebase
+A single script will rewrite the entire `src/` tree:
 
-   **OTP/SMS** (send-store-otp, verify-store-otp):
-   - whatever SMS provider keys old project uses (check old secrets list)
+- **Data-client swap**: every `import { supabase } from "@/integrations/supabase/client"` → `import { supabase } from "@/lib/supabase"`.
+- **Edge-function calls**: any file that calls `supabase.functions.invoke(...)` keeps a second import line `import { supabase as edgeClient } from "@/integrations/supabase/client"` and the `invoke` call is rewritten to `edgeClient.functions.invoke(...)`.
+- **Table prefix**: every `.from("X")` → `.from("menufy_X")` for the 54 MENUfy tables (allow-list driven, not blind replace, to avoid touching `auth.users` etc.).
+- **Storage buckets**: `.storage.from("store-logos")` → `.storage.from("menufy-store-logos")` and same for `bills`, `employee-faces`, `software-logos` (assuming the menufy_-prefixed buckets exist in SharedBackend — see Open Question below).
+- **Hard-coded URLs**: any `lbewsqjhemkaifdfwebu.supabase.co/storage/...` string → `anetgvxlfdtyjdtzjmsa.supabase.co/storage/...` with the new bucket name.
+- **Realtime channels**: `.channel('xyz').on('postgres_changes', { table: 'X' })` → `table: 'menufy_X'`.
 
-### Migration order (deploy in this order — dependencies first)
+### 5. Type safety
+The new `@/lib/supabase` client is **untyped** (no `Database` generic). TypeScript will accept any `.from('menufy_*')` name without complaining. We lose autocomplete on column names but avoid having to regenerate types right now.
 
-**Tier 1 — Core/shared (deploy first, others depend on them):**
-1. `process-email-queue` — pg_cron drains the email queue through this
-2. `auth-email-hook` — Supabase auth calls this for every signup/recovery email
-3. `send-transactional-email` — all app emails go through this
-4. `preview-transactional-email`
-5. `handle-email-unsubscribe`
-6. `handle-email-suppression`
-7. `send-notification-email`
+If you later want types back, we run `supabase gen types` against SharedBackend and rewire.
 
-**Tier 2 — Payments:**
-8. `razorpay-create-order`
-9. `razorpay-verify-payment`
+## Files touched (estimate)
 
-**Tier 3 — OTP / store auth:**
-10. `send-store-otp`
-11. `verify-store-otp`
+- 1 new file: `src/lib/supabase.ts`
+- ~120 files under `src/` rewritten by codemod (every component/page that imports supabase)
+- 0 changes to `supabase/functions/*` (those keep their existing imports — they continue to deploy to old project)
+- 0 changes to `src/integrations/supabase/client.ts` or `types.ts` (auto-managed)
 
-**Tier 4 — Subscription lifecycle:**
-12. `check-subscription-expiry`
+## Verification after the codemod
 
-**Tier 5 — Add-on integration (the API + webhook system):**
-13. `menufy-api`
-14. `menufy-webhook-dispatch`
-15. `addon-connect`
-16. `addon-install`
-17. `addon-revoke`
-18. `addon-push`
-19. `addon-snapshot-tick`
-20. `addon-inbound-inventory`
+1. Login flow — should hit SharedBackend's `auth.users`
+2. Open admin dashboard — should read from `menufy_stores`, `menufy_orders`, etc.
+3. Realtime: place a test order, watch list update live
+4. Storage: upload a store logo, confirm it lands in SharedBackend `menufy-store-logos` bucket
+5. Checkout / OTP / email — these will still work through the OLD project's edge functions (expected, will migrate later)
 
-**Tier 6 — Federation receivers:**
-21. `receive-hierarchy-data`
-22. `receive-platform-order`
+## Open question / risk
 
-**Skip entirely** (not needed on host):
-- `migrate-menufy-to-host` — one-shot migration tool, never re-run on host
+**Storage buckets in SharedBackend.** I can see this project's buckets (`store-logos`, `bills`, `employee-faces`, `software-logos`) but I have no visibility into SharedBackend's buckets. If your migration there created them as `menufy-store-logos`, `menufy-bills`, etc. — codemod just works. If they were created without prefix or with different names, image upload/display will 404 after the switch.
 
-### Per-function deploy procedure (repeat 22 times)
+**Before I run the codemod, confirm one of:**
+- Buckets in SharedBackend are prefixed: `menufy-store-logos`, `menufy-bills`, `menufy-employee-faces`, `menufy-software-logos` → I proceed as planned
+- Buckets are unprefixed (same names as here) → I'll skip the storage rename
+- Different names → tell me the mapping
 
-For each function on the list:
-
-1. **Host dashboard → Edge Functions → Create a new function**
-2. Name it **exactly** as in the list above (case-sensitive — code calls them by name)
-3. Open the source file in this project: `supabase/functions/<name>/index.ts`
-4. Copy entire contents → paste into the dashboard editor
-5. If the function has a `deno.json` (auth-email-hook, preview-transactional-email, send-transactional-email, process-email-queue, handle-email-unsubscribe, handle-email-suppression) → in the dashboard, also create a `deno.json` tab and paste its contents
-6. If the function imports from `_shared/` (most do) → you'll also need to upload the `_shared/` files. The dashboard supports multi-file functions; create the same folder structure (`_shared/addon-integration.ts`, `_shared/transactional-email-templates/*.tsx`, `_shared/email-templates/*.tsx`)
-7. Click **Deploy**
-8. Note the function URL → it'll be `https://anetgvxlfdtyjdtzjmsa.supabase.co/functions/v1/<name>`
-
-### Auth hook wiring (critical, easy to miss)
-
-After deploying `auth-email-hook`:
-- Host dashboard → **Authentication → Hooks → Send email hook**
-- Enable it, point to `auth-email-hook`, paste the `SEND_EMAIL_HOOK_SECRET` value
-- Without this, signup/password-reset emails will use Supabase defaults, not your templates
-
-### pg_cron for email queue (critical)
-
-The `process-email-queue` function only runs because pg_cron polls it every 5s on the **old** project. On host, this cron job doesn't exist yet — emails will queue but never send.
-
-Two options:
-- **Easier:** I can write a migration that recreates the cron job + vault secret on host (run after function is deployed)
-- **Automatic:** Lovable's `setup_email_infra` tool sets this up but requires an email domain be configured on host first
-
-I'll handle this as part of Step 3.
-
-### Verification after deploy
-
-- Host dashboard → Edge Functions → should show all 22 functions
-- Click each → Logs tab → should show "booted" entry
-- Test one: hit `https://anetgvxlfdtyjdtzjmsa.supabase.co/functions/v1/menufy-api/health` (or any GET endpoint)
-
----
-
-## Step 3 — Switch the app to host (after functions are deployed)
-
-Once you confirm all 22 functions are deployed and you've added the secrets, I'll execute Option 1 from earlier:
-
-1. Add `VITE_HOST_SUPABASE_URL` + `VITE_HOST_SUPABASE_ANON_KEY` to your `.env` (you'll paste the anon key)
-2. Create `src/lib/supabase.ts` — new untyped client pointing at host
-3. Global codemod across `src/` and `supabase/functions/`:
-   - Every `import { supabase } from "@/integrations/supabase/client"` → `from "@/lib/supabase"`
-   - Every `.from("X")` → `.from("menufy_X")` (54 tables)
-   - Every `.storage.from("X")` → `.storage.from("menufy-X")` (4 buckets)
-   - Hard-coded storage URLs `lbewsqjhemkaifdfwebu.supabase.co/storage/...` → `anetgvxlfdtyjdtzjmsa.supabase.co/storage/...` with new bucket names
-4. Recreate pg_cron job for email queue on host
-5. Test login flow + a few CRUD pages
-
----
-
-## What I need from you to proceed
-
-Reply with one of:
-- **"start migrating, I'll do tier 1 first"** — I'll wait while you copy-paste; ping me when tier 1 is done so I can give the next batch with any special notes
-- **"give me everything at once"** — I'll dump all 22 function file paths + the exact secret list per function in a single message you can work through
-- **"actually let's do CLI (option A)"** — switch to scripted deploy
+Reply with the bucket naming and I'll execute the codemod.

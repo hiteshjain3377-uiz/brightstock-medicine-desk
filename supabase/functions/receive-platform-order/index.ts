@@ -36,9 +36,10 @@ serve(async (req) => {
   }
 
   try {
+    // Use SharedBackend (host) so orders land in the same project the dashboard reads from.
     const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("HOST_SUPABASE_URL") ?? Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("HOST_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
     // Get platform and API key from headers
@@ -68,7 +69,7 @@ serve(async (req) => {
 
     // Find store by API key
     const { data: store, error: storeError } = await supabase
-      .from("stores")
+      .from("menufy_stores")
       .select("id, name")
       .eq(keyColumn, apiKey)
       .single();
@@ -93,7 +94,7 @@ serve(async (req) => {
     startOfDay.setHours(0, 0, 0, 0);
     
     const { count } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .select("*", { count: "exact", head: true })
       .eq("store_id", store.id)
       .gte("created_at", startOfDay.toISOString());
@@ -102,7 +103,7 @@ serve(async (req) => {
 
     // Create order
     const { data: order, error: orderError } = await supabase
-      .from("orders")
+      .from("menufy_orders")
       .insert({
         store_id: store.id,
         order_number: orderNumber,
@@ -145,7 +146,7 @@ serve(async (req) => {
       }));
 
       const { error: itemsError } = await supabase
-        .from("order_items")
+        .from("menufy_order_items")
         .insert(orderItems);
 
       if (itemsError) {

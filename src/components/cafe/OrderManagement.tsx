@@ -208,7 +208,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     
     const { data, error } = await supabase
       .from("menufy_orders")
-      .select("*, cafe_tables(table_number)")
+      .select("*, menufy_cafe_tables(table_number)")
       .eq("store_id", storeId)
       .gte("created_at", dateFrom.toISOString())
       .lte("created_at", dateTo.toISOString())

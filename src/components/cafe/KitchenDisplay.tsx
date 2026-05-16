@@ -82,7 +82,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
     // Fetch accepted/preparing orders for kitchen
     const { data: ordersData, error } = await supabase
       .from("menufy_orders")
-      .select("*, cafe_tables(table_number)")
+      .select("*, menufy_cafe_tables(table_number)")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready"])
       .gte("created_at", `${today}T00:00:00`)

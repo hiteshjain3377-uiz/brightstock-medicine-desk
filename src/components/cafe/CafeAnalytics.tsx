@@ -206,7 +206,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // Fetch all accepted/completed orders for the year (including accepted, preparing, ready, completed, delivered)
     const { data: orders } = await supabase
       .from("menufy_orders")
-      .select("*, order_items(*)")
+      .select("*, menufy_order_items(*)")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready", "completed", "delivered"])
       .gte("created_at", yearStart);

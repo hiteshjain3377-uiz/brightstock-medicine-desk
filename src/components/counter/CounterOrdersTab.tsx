@@ -89,7 +89,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data } = await supabase
       .from("menufy_orders")
-      .select("*, cafe_tables(table_number)")
+      .select("*, menufy_cafe_tables(table_number)")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
       .lt("created_at", bdEnd)

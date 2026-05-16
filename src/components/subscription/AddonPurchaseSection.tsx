@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";

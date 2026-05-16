@@ -2,7 +2,6 @@
 // Lookup is server-side in the menufy-webhook-dispatch Edge Function — we just need to
 // call it once per (software_id) connection that the store has active for this event.
 import { supabase } from "@/lib/supabase";
-import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 
 export type AddonEvent =

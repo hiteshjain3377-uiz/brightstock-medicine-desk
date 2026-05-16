@@ -95,7 +95,7 @@ const SuperAdminAnalytics = () => {
 
   const fetchTicketLeadData = async () => {
     const [{ data: ticketsData }, { data: queriesData }] = await Promise.all([
-      supabase.from("support_tickets" as any).select("id, status, created_at"),
+      supabase.from("menufy_support_tickets" as any).select("id, status, created_at"),
       supabase.from("menufy_contact_queries").select("id, lifecycle_state, lead_stage, created_at, first_contacted_at"),
     ]);
     const mappedTickets = (ticketsData as any[] ?? []).map((t: any) => ({

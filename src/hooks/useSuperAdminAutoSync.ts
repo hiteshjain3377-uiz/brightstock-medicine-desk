@@ -84,7 +84,7 @@ export function useSuperAdminAutoSync(configStoreId: string) {
     };
 
     const syncTickets = async () => {
-      const { data } = await supabase.from("support_tickets" as any).select("*");
+      const { data } = await supabase.from("menufy_support_tickets" as any).select("*");
       await pushTickets(configStoreId, (data as any) ?? []);
     };
 

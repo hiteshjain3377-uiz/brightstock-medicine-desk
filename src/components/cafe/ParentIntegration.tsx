@@ -213,7 +213,7 @@ const ParentIntegration = ({ storeId }: ParentIntegrationProps) => {
         name: "Tickets",
         endpoint: "sync-tickets",
         getData: async () => {
-          const { data } = await supabase.from("support_tickets" as any).select("*");
+          const { data } = await supabase.from("menufy_support_tickets" as any).select("*");
           return { tickets: data || [] };
         },
       },

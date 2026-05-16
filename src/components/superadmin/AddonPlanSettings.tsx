@@ -29,7 +29,7 @@ const AddonPlanSettings = () => {
 
   const fetchPlans = async () => {
     const { data, error } = await supabase
-      .from("addon_plans" as any)
+      .from("menufy_addon_plans" as any)
       .select("*")
       .order("addon_key", { ascending: true })
       .order("duration_months", { ascending: true });
@@ -52,7 +52,7 @@ const AddonPlanSettings = () => {
     if (!changes) return;
     setSaving(plan.id);
     const { error } = await supabase
-      .from("addon_plans" as any)
+      .from("menufy_addon_plans" as any)
       .update({ ...changes, updated_at: new Date().toISOString() })
       .eq("id", plan.id);
     if (error) {

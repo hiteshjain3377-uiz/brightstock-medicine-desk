@@ -47,7 +47,7 @@ export const MembershipPlansSection = ({ storeId }: { storeId: string }) => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from("membership_plans" as any)
+        .from("menufy_membership_plans" as any)
         .select("*")
         .eq("store_id", storeId);
       if (data) {

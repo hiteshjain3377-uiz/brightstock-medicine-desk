@@ -100,7 +100,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const started = Date.now();
   try {
-    const { phase = "verify", from_table } = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({}));
+    const { phase = "verify", from_table, bucket: only } = body as { phase?: string; from_table?: string; bucket?: string };
 
     if (phase === "tables") {
       const startIdx = from_table ? TABLES.indexOf(from_table) : 0;
@@ -124,7 +125,6 @@ Deno.serve(async (req) => {
     }
 
     if (phase === "storage") {
-      const { bucket: only } = await req.clone().json().catch(() => ({})) as { bucket?: string };
       const list = only ? BUCKETS.filter((b) => b.src === only) : BUCKETS;
       const results = [];
       for (const b of list) {

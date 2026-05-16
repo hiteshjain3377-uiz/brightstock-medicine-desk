@@ -1,81 +1,123 @@
-# Step 2 — `migrate-menufy-to-host` Edge Function
+## Option B — Manual Edge Function Migration to SharedBackend
 
-Goal: one-shot copy of everything in this MENUfy project → new host `anetgvxlfdtyjdtzjmsa`, with table prefix `menufy_`, bucket prefix `menufy-`, and auth emails rewritten to `menufy+<orig>@…` (passwords preserved via password_hash).
+You'll copy each function's code into the Supabase dashboard of the host project (`anetgvxlfdtyjdtzjmsa`). No CLI needed.
 
-Already in place:
-- Host schema applied (54 `menufy_*` tables confirmed).
-- Secrets here: `HOST_SUPABASE_URL`, `HOST_SERVICE_ROLE_KEY`, `HOST_PUBLISHABLE_KEY`, plus source `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_URL`.
+### One-time setup on host project
+
+1. Open host Supabase dashboard → **Edge Functions** → **Settings → Secrets**. Add these secrets (most are reused from the old project — copy them from old project's Edge Functions → Secrets page):
+
+   **Always required:**
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — auto-populated by Supabase, skip
+   - `LOVABLE_API_KEY` — copy from old project (used by email + AI features)
+
+   **Email stack** (auth-email-hook, send-transactional-email, process-email-queue, preview-transactional-email, handle-email-unsubscribe, handle-email-suppression, send-notification-email):
+   - `RESEND_API_KEY` (or whatever email provider key the old project uses — check old secrets)
+   - `EMAIL_QUEUE_SERVICE_ROLE_KEY` (if present in old)
+   - `SEND_EMAIL_HOOK_SECRET` (for auth-email-hook)
+
+   **Payments** (razorpay-create-order, razorpay-verify-payment):
+   - `RAZORPAY_KEY_ID`
+   - `RAZORPAY_KEY_SECRET`
+
+   **OTP/SMS** (send-store-otp, verify-store-otp):
+   - whatever SMS provider keys old project uses (check old secrets list)
+
+### Migration order (deploy in this order — dependencies first)
+
+**Tier 1 — Core/shared (deploy first, others depend on them):**
+1. `process-email-queue` — pg_cron drains the email queue through this
+2. `auth-email-hook` — Supabase auth calls this for every signup/recovery email
+3. `send-transactional-email` — all app emails go through this
+4. `preview-transactional-email`
+5. `handle-email-unsubscribe`
+6. `handle-email-suppression`
+7. `send-notification-email`
+
+**Tier 2 — Payments:**
+8. `razorpay-create-order`
+9. `razorpay-verify-payment`
+
+**Tier 3 — OTP / store auth:**
+10. `send-store-otp`
+11. `verify-store-otp`
+
+**Tier 4 — Subscription lifecycle:**
+12. `check-subscription-expiry`
+
+**Tier 5 — Add-on integration (the API + webhook system):**
+13. `menufy-api`
+14. `menufy-webhook-dispatch`
+15. `addon-connect`
+16. `addon-install`
+17. `addon-revoke`
+18. `addon-push`
+19. `addon-snapshot-tick`
+20. `addon-inbound-inventory`
+
+**Tier 6 — Federation receivers:**
+21. `receive-hierarchy-data`
+22. `receive-platform-order`
+
+**Skip entirely** (not needed on host):
+- `migrate-menufy-to-host` — one-shot migration tool, never re-run on host
+
+### Per-function deploy procedure (repeat 22 times)
+
+For each function on the list:
+
+1. **Host dashboard → Edge Functions → Create a new function**
+2. Name it **exactly** as in the list above (case-sensitive — code calls them by name)
+3. Open the source file in this project: `supabase/functions/<name>/index.ts`
+4. Copy entire contents → paste into the dashboard editor
+5. If the function has a `deno.json` (auth-email-hook, preview-transactional-email, send-transactional-email, process-email-queue, handle-email-unsubscribe, handle-email-suppression) → in the dashboard, also create a `deno.json` tab and paste its contents
+6. If the function imports from `_shared/` (most do) → you'll also need to upload the `_shared/` files. The dashboard supports multi-file functions; create the same folder structure (`_shared/addon-integration.ts`, `_shared/transactional-email-templates/*.tsx`, `_shared/email-templates/*.tsx`)
+7. Click **Deploy**
+8. Note the function URL → it'll be `https://anetgvxlfdtyjdtzjmsa.supabase.co/functions/v1/<name>`
+
+### Auth hook wiring (critical, easy to miss)
+
+After deploying `auth-email-hook`:
+- Host dashboard → **Authentication → Hooks → Send email hook**
+- Enable it, point to `auth-email-hook`, paste the `SEND_EMAIL_HOOK_SECRET` value
+- Without this, signup/password-reset emails will use Supabase defaults, not your templates
+
+### pg_cron for email queue (critical)
+
+The `process-email-queue` function only runs because pg_cron polls it every 5s on the **old** project. On host, this cron job doesn't exist yet — emails will queue but never send.
+
+Two options:
+- **Easier:** I can write a migration that recreates the cron job + vault secret on host (run after function is deployed)
+- **Automatic:** Lovable's `setup_email_infra` tool sets this up but requires an email domain be configured on host first
+
+I'll handle this as part of Step 3.
+
+### Verification after deploy
+
+- Host dashboard → Edge Functions → should show all 22 functions
+- Click each → Logs tab → should show "booted" entry
+- Test one: hit `https://anetgvxlfdtyjdtzjmsa.supabase.co/functions/v1/menufy-api/health` (or any GET endpoint)
 
 ---
 
-## What the function will do (in order)
+## Step 3 — Switch the app to host (after functions are deployed)
 
-### 1. Auth users first (so FK rewrites work)
-- List all `auth.users` from source via Admin API (paginate 1000/page).
-- For each user:
-  - Read raw row from `auth.users` via service-role SQL to get `encrypted_password`, `email_confirmed_at`, `phone`, `raw_user_meta_data`, `raw_app_meta_data`, `created_at`.
-  - Create on host via `POST /auth/v1/admin/users` with:
-    - `email = "menufy+" + original_email`
-    - `password_hash = encrypted_password` (preserves login)
-    - `email_confirm = true` if originally confirmed
-    - copy metadata, store `original_email` and `software = "menufy"` in `app_metadata`.
-  - Record `old_id → new_id` in an in-memory map (also persist to a temp `_migration_user_map` table on host so a re-run is resumable).
+Once you confirm all 22 functions are deployed and you've added the secrets, I'll execute Option 1 from earlier:
 
-### 2. Tables (data copy, in FK-safe order)
-- Hard-coded ordered list of all 54 tables (parents before children).
-- For each `T`:
-  - `SELECT *` from source `public.T` in batches of 500 (keyset-paginated by `id` or `created_at`).
-  - Rewrite every column that references a user id (build a column list once from the host schema introspection: any column ending `_user_id`, `_by`, `owner_id`, `user_id`, `created_by`, etc., explicit allowlist).
-  - POST batch to host REST `…/rest/v1/menufy_T` with `Prefer: resolution=merge-duplicates,return=minimal` so re-runs are idempotent.
-- Disable FK checks? Not needed if order is correct. Use upserts on primary key.
-
-### 3. Storage objects
-For each source bucket → host bucket:
-- `store-logos` → `menufy-store-logos`
-- `bills` → `menufy-bills`
-- `employee-faces` → `menufy-employee-faces`
-- `software-logos` → `menufy-software-logos`
-
-Recursively list, download each object via signed URL (or service role), upload to host with `upsert: true`. Preserve path.
-
-### 4. Verification report
-Return JSON:
-```
-{
-  users: { source, copied, failed },
-  tables: [{ name, source_rows, host_rows, status }],
-  storage: [{ bucket, objects_copied, failed }],
-  duration_ms
-}
-```
+1. Add `VITE_HOST_SUPABASE_URL` + `VITE_HOST_SUPABASE_ANON_KEY` to your `.env` (you'll paste the anon key)
+2. Create `src/lib/supabase.ts` — new untyped client pointing at host
+3. Global codemod across `src/` and `supabase/functions/`:
+   - Every `import { supabase } from "@/integrations/supabase/client"` → `from "@/lib/supabase"`
+   - Every `.from("X")` → `.from("menufy_X")` (54 tables)
+   - Every `.storage.from("X")` → `.storage.from("menufy-X")` (4 buckets)
+   - Hard-coded storage URLs `lbewsqjhemkaifdfwebu.supabase.co/storage/...` → `anetgvxlfdtyjdtzjmsa.supabase.co/storage/...` with new bucket names
+4. Recreate pg_cron job for email queue on host
+5. Test login flow + a few CRUD pages
 
 ---
 
-## Operational details
+## What I need from you to proceed
 
-- **Where it runs**: deployed in *this* (source) project, because it needs source service-role + source storage read access. It pushes outward to host using `HOST_*` secrets.
-- **Time limit**: edge functions cap ~150s. To stay safe, function accepts a `phase` body param: `"users" | "tables" | "storage" | "verify"`, and `tables` accepts `from_table` to resume. You call it 3–5 times instead of once.
-- **Idempotent**: re-running any phase is safe (upserts + user map table).
-- **No code changes elsewhere yet** — this step only adds the function and runs it. App still points at old backend.
-
----
-
-## Files to add (Step 2 only)
-
-- `supabase/functions/migrate-menufy-to-host/index.ts` — orchestrator + the three phase handlers.
-- `supabase/functions/migrate-menufy-to-host/tables.ts` — ordered table list + per-table user-id column map.
-- (Nothing in `src/` changes.)
-
----
-
-## What I need from you
-
-Just reply **"go"** and I will:
-1. Generate the function code.
-2. Deploy it.
-3. Run phase `users`, show you the count.
-4. Run phase `tables` (possibly in 2–3 invocations), show diff.
-5. Run phase `storage`, show diff.
-6. Run phase `verify`, hand you the report.
-
-Then we move to Step 3 (switch `.env` + rewrite code references).
+Reply with one of:
+- **"start migrating, I'll do tier 1 first"** — I'll wait while you copy-paste; ping me when tier 1 is done so I can give the next batch with any special notes
+- **"give me everything at once"** — I'll dump all 22 function file paths + the exact secret list per function in a single message you can work through
+- **"actually let's do CLI (option A)"** — switch to scripted deploy

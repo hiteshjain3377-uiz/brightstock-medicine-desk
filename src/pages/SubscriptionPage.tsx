@@ -310,9 +310,6 @@ const SubscriptionPage = () => {
                           <span className="block text-[11px] mt-0.5">Data stays on your device</span>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full border-amber-500/60 text-amber-700 dark:text-amber-300 shrink-0">
-                        Desktop
-                      </Badge>
                     </div>
                     <Button
                       variant="outline"

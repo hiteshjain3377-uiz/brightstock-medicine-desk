@@ -6,6 +6,7 @@ interface UseSubscriptionTierResult {
   tier: PlanTier;
   isLoading: boolean;
   isPro: boolean;
+  isLocal: boolean;
   planType: string | null;
 }
 
@@ -35,10 +36,12 @@ export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTier
         });
 
         if (activeSub) {
-          if (activeSub.amount === 0) {
+          const resolvedTier = getTierFromPlanType(activeSub.plan_type);
+          // amount === 0 means free starter — but only downgrade non-local plans.
+          if (activeSub.amount === 0 && resolvedTier !== "local") {
             setTier("starter");
           } else {
-            setTier(getTierFromPlanType(activeSub.plan_type));
+            setTier(resolvedTier);
           }
           setPlanType(activeSub.plan_type);
         }
@@ -54,6 +57,7 @@ export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTier
     tier,
     isLoading,
     isPro: tier === "pro",
+    isLocal: tier === "local",
     planType,
   };
 };

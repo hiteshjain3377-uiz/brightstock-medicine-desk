@@ -383,11 +383,32 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (clean.length === 10) {
       checkLoyaltyDiscount(clean);
       checkStampReward(clean);
+      checkPreviousDues(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
       setStampReward(null);
       setCustomerStamps(0);
+      setPreviousDueBalance(0);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
+    }
+  };
+
+  const checkPreviousDues = async (phone: string) => {
+    try {
+      const { data } = await supabase
+        .from("menufy_customer_dues")
+        .select("balance")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phone)
+        .maybeSingle();
+      const bal = Number((data as any)?.balance ?? 0) || 0;
+      setPreviousDueBalance(bal);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
+    } catch {
+      setPreviousDueBalance(0);
     }
   };
 

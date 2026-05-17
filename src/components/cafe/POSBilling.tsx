@@ -1922,7 +1922,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               onClick={handleCheckout}
               disabled={isProcessing}
             >
-              {isProcessing ? "Processing..." : `Pay ${cs}${getTotal().toFixed(2)}`}
+              {isProcessing
+                ? "Processing..."
+                : paymentMethod === "due"
+                  ? `Due ${cs}${getTotal().toFixed(2)}`
+                  : `Pay ${cs}${getTotal().toFixed(2)}`}
             </Button>
           </div>
         </DialogContent>

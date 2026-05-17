@@ -1766,19 +1766,74 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
+                  { value: "due", label: "Mark Due", icon: Clock },
                 ].map(method => (
                   <Button
                     key={method.value}
                     variant={paymentMethod === method.value ? "default" : "outline"}
                     className="flex flex-col gap-1 h-auto py-3"
                     onClick={() => setPaymentMethod(method.value)}
+                    disabled={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10}
+                    title={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10 ? "Enter 10-digit phone to mark as due" : ""}
                   >
                     <method.icon className="w-5 h-5" />
                     <span className="text-xs">{method.label}</span>
                   </Button>
                 ))}
               </div>
+              {paymentMethod === "due" && (
+                <div className="mt-2 p-2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
+                  Entire bill of {cs}{getTotal().toFixed(2)} will be added to this customer's khata.
+                </div>
+              )}
             </div>
+
+            {/* Previous Dues (Khata) panel */}
+            {customerPhone.replace(/[^0-9]/g, "").length === 10 && previousDueBalance > 0 && (
+              <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-medium text-amber-700 dark:text-amber-400">
+                    Previous Dues: {cs}{previousDueBalance.toFixed(2)}
+                  </div>
+                  {clearDuesAmount > 0 && (
+                    <Badge variant="outline" className="text-xs">
+                      Settling {cs}{clearDuesAmount.toFixed(2)}
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    size="sm"
+                    variant={clearDuesAmount === 0 && clearDuesInput === "" ? "default" : "outline"}
+                    onClick={() => { setClearDuesAmount(0); setClearDuesInput(""); }}
+                  >
+                    Skip
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={clearDuesAmount === previousDueBalance ? "default" : "outline"}
+                    onClick={() => { setClearDuesAmount(previousDueBalance); setClearDuesInput(""); }}
+                  >
+                    Clear All
+                  </Button>
+                  <Input
+                    type="number"
+                    placeholder="Partial"
+                    value={clearDuesInput}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setClearDuesInput(v);
+                      const n = Math.max(0, Math.min(previousDueBalance, parseFloat(v) || 0));
+                      setClearDuesAmount(n);
+                    }}
+                    className="h-9"
+                  />
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Outstanding after this bill: {cs}{Math.max(0, round2(previousDueBalance - clearDuesAmount + (paymentMethod === "due" ? getTotal() : 0))).toFixed(2)}
+                </div>
+              </div>
+            )}
 
             {/* Order Summary */}
             <div className="bg-muted rounded-lg p-3 space-y-2">

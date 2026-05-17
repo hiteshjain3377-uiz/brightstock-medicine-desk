@@ -1,111 +1,99 @@
+# Customer Dues (Khata) from POS
 
-## Current state
+Let the admin mark an order (or part of it) as "due" at POS. The unpaid amount sticks to the customer's phone, follows them on their next visit, and can be cleared (fully or partially) on any future bill — with every surface (e-bill, printed receipt, order view, customer tab) showing it.
 
-Edge functions live in the **Lovable Cloud** Supabase project (`lbewsqjhemkaifdfwebu`). Only 2 functions point at the SharedBackend host (`anetgvxlfdtyjdtzjmsa`):
+## User flow
 
-- `receive-platform-order` ✅ uses `HOST_*`
-- `migrate-menufy-to-host` ✅ uses `HOST_*`
+1. **At POS — current order is unpaid**
+   - After building the cart, the cashier picks payment method. New option: **"Mark as Due (Khata)"**.
+   - Customer name + phone become **required** (we need an identity to attach the debt to).
+   - On confirm: order saves with `payment_status = 'due'`, `due_amount = total`, `amount_paid = 0`. A row in `menufy_customer_dues` is upserted (or its `balance` incremented).
 
-All other 19 functions still use `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`, which resolve to the **old Lovable Cloud project**. That means:
+2. **At POS — returning customer with an existing balance**
+   - The moment the cashier enters a phone number that matches a customer with `balance > 0`, a banner appears:
+     > **Previous dues: ₹X,XXX.XX** — [Add to dues] [Clear dues] [Partial clear]
+   - **Add to dues**: today's items go on Khata too → new balance = old + today's total.
+   - **Clear dues (full)**: customer pays today's items + entire previous balance. Bill shows two line groups: "Today's items" and "Previous dues cleared". Final amount = today + dues. Balance → 0.
+   - **Partial clear**: cashier types an amount to settle now; remainder stays on Khata. Bill reflects exactly what was paid vs what rolled forward.
+   - **Skip / pay today only**: pays today's bill normally; previous dues remain untouched (banner stays for next visit).
 
-- `send-store-otp` / `verify-store-otp` write OTPs and enqueue emails into the **old** project's `store_admin_otp` + `pgmq` queues
-- `process-email-queue` (cron-driven) runs in the **old** project
-- `auth-email-hook`, `send-transactional-email`, `handle-email-*`, `send-notification-email` — all old project
-- `razorpay-create-order` / `razorpay-verify-payment` — read/write subscription + payment rows in old project
-- `check-subscription-expiry` (cron) — old project
-- `addon-*`, `menufy-api`, `menufy-webhook-dispatch`, `receive-hierarchy-data` — old project
+3. **Customer tab**
+   - New column **"Dues"** beside **Orders** showing current balance (red chip if > 0, "—" if zero).
+   - Clicking the chip opens a small history panel: every due-add and due-clear event with date, order #, amount, running balance.
 
-## Why your OTPs arrive late
+4. **Bill surfaces** (e-bill, printed receipt, order view, BillView shared page)
+   - When an order touches dues, the bill prints an extra block:
+     ```
+     Today's Total:        ₹450.00
+     Previous Dues:        ₹1,200.00
+     ─────────────────────────────
+     Grand Total Paid:     ₹1,650.00
+     Remaining Dues:       ₹0.00
+     ```
+   - When marked-as-due: shows `Amount Due: ₹450.00`, `Paid: ₹0.00`, balance carried forward.
 
-The frontend now talks to the **host** project for app data, but `send-store-otp` runs on the **old** project and writes the OTP into the **old** `store_admin_otp` table. The verify call (`verify-store-otp`) also runs on the old project — so OTP itself works, but:
+## Technical plan
 
-1. The email is enqueued into the **old** project's `pgmq.auth_emails` queue
-2. The `process-email-queue` cron on the old project is the only thing that drains it
-3. If that cron is paused, throttled, or its Vault service-role secret is stale (key rotation), emails sit in the queue for minutes before being dispatched
+### 1. Schema (host Supabase project `anetgvxlfdtyjdtzjmsa`)
 
-This matches the symptom exactly: OTP eventually arrives, just late. It is a **dispatcher backlog on the old project**, not a code bug.
+Since app tables live on host, I'll produce a SQL script for you to run on the host project (same pattern as prior migrations). New objects:
 
-## Plan — two phases
+- **`menufy_customer_dues`** — one row per (store_id, customer_phone)
+  - `id`, `store_id`, `customer_phone`, `customer_name`, `balance numeric(12,2) default 0`, `last_due_at`, `last_cleared_at`, `created_at`, `updated_at`
+  - Unique index on `(store_id, customer_phone)`
+- **`menufy_customer_due_ledger`** — append-only audit
+  - `id`, `store_id`, `customer_phone`, `order_id`, `event_type` ('add' | 'clear_full' | 'clear_partial'), `amount`, `balance_after`, `created_at`, `created_by`
+- **Columns on `menufy_orders`**:
+  - `due_amount numeric(12,2) default 0` — amount carried forward from this order
+  - `previous_dues_cleared numeric(12,2) default 0` — amount of old dues this order settled
+  - `amount_paid numeric(12,2)` — actual paid today (= total + previous_dues_cleared − due_amount)
+  - `payment_status` already exists; add `'due'` and `'partial'` values to allowed set
+- **RLS**: same pattern as `menufy_orders` (store-scoped via existing helpers)
+- **DB function `apply_customer_due(_store_id, _phone, _name, _order_id, _add, _clear)`** — atomic upsert + ledger insert + balance update inside one transaction so concurrent POS terminals can't race.
 
-### Phase 1 — Immediate fix for slow OTP (no migration needed)
+### 2. Frontend — `src/components/cafe/POSBilling.tsx`
 
-Run on the **old Lovable Cloud project** (`lbewsqjhemkaifdfwebu`):
+- Add `paymentMethod === 'due'` branch in the existing payment selector.
+- New `useEffect` watching `customerPhone` (debounced) → query `menufy_customer_dues` → set `previousDueBalance`.
+- Render the **Previous Dues banner** above checkout with three actions: Add / Clear / Partial.
+- Wire `due_amount`, `previous_dues_cleared`, `amount_paid` into the order insert.
+- After order success, call `apply_customer_due` RPC.
 
-1. Re-run `setup_email_infra` against the old project. This is idempotent and refreshes:
-   - the Vault secret `email_queue_service_role_key`
-   - the `process-email-queue` pg_cron job
-2. Check `email_send_log` for rows stuck in `pending` and confirm the cron is now draining within seconds.
-3. Optionally bump throughput on the old project:
-   ```sql
-   UPDATE email_send_state SET batch_size = 50, send_delay_ms = 50 WHERE id = 1;
-   ```
+### 3. Bill math — `src/lib/order-math.ts`
 
-This alone should fix the late-OTP problem **today**, independent of the longer migration.
+Extend `OrderTotals` with:
+```ts
+previousDuesCleared: number;
+newDueAmount: number;
+grandTotalPaid: number;       // total + previousDuesCleared - newDueAmount
+remainingDues: number;        // balance after this order
+```
+All four bill renderers (`PrintableReceipt.tsx`, `BillView.tsx`, `whatsapp-bill.ts`, OrderView dialog inside `OrderManagement.tsx`) get the same new block — single source of truth.
 
-### Phase 2 — Migrate remaining edge functions to the host project
+### 4. Customer tab — `src/components/cafe/CustomerManagement.tsx`
 
-There are two valid strategies. Pick one:
+- Join `menufy_customer_dues` into the existing customer aggregation by phone.
+- New **Dues** column between Orders and Stamps.
+- Click → dialog reading `menufy_customer_due_ledger` for that phone.
 
-**Option A — Keep edge functions on Lovable Cloud, just point them at the host DB (recommended, low risk)**
+### 5. Order view — `src/components/cafe/OrderManagement.tsx`
 
-For every function in the list below, change `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` to `HOST_SUPABASE_URL` / `HOST_SERVICE_ROLE_KEY` (already configured as secrets), and rename every `.from("X")` to `.from("menufy_X")` for app tables, leaving `pgmq`, `email_send_log`, `email_unsubscribe_tokens`, `suppressed_emails`, `email_send_state`, `cron.*`, `vault.*` on the **host** project as well.
+- Show a **Due** badge on order cards where `due_amount > 0` or `previous_dues_cleared > 0`.
+- Order detail dialog renders the same bill-math block.
 
-This requires running `setup_email_infra` once on the **host** project so the email queue, RPC wrappers, cron job and Vault secret exist there too.
+### 6. Verification (I will run end-to-end after implementation)
 
-**Option B — Actually redeploy functions inside the host Supabase project**
+I'll use the browser to walk the full flow on the live preview:
 
-Not possible from Lovable today — Lovable deploys edge functions only into the Cloud project it manages. So Option A is the realistic path.
+1. Create cash order for "TestKhata / 9999900001" → mark as **Due ₹500** → assert customer row shows Dues ₹500, ledger has 1 'add' entry, printed receipt + e-bill + order view all show "Amount Due ₹500".
+2. Second order ₹300 same phone → banner appears with ₹500 → choose **Add** → assert balance ₹800, ledger 2 entries.
+3. Third order ₹200 → choose **Clear full** → assert paid = ₹1,000, balance = 0, bill prints "Previous Dues ₹800 / Grand Total ₹1,000 / Remaining ₹0".
+4. Fourth order ₹100 → mark Due → balance ₹100. Fifth order ₹50 → **Partial clear ₹80** → assert paid ₹130, balance ₹20.
+5. Refresh Customer tab → Dues column = ₹20, ledger shows all 6 events with correct running balance.
+6. Screenshot each receipt surface (print preview, BillView URL, WhatsApp text) and confirm the dues block renders identically.
 
-### Functions to update (Option A)
+If any step fails I iterate and re-test until all 6 pass.
 
-Email / OTP:
-- `send-store-otp` → host, table `store_admin_otp`, `email_unsubscribe_tokens`, `email_send_log`, RPC `enqueue_email`
-- `verify-store-otp` → host, table `store_admin_otp`
-- `auth-email-hook` → host, RPC `enqueue_email`
-- `send-transactional-email` → host, RPC `enqueue_email`, `email_send_log`, `suppressed_emails`, `email_unsubscribe_tokens`
-- `process-email-queue` → host, RPCs `read_email_queue`, `delete_email_message`, `archive_email_message`, plus `email_send_log` / `email_send_state`
-- `handle-email-suppression` → host, `suppressed_emails`, `email_send_log`
-- `handle-email-unsubscribe` → host, `email_unsubscribe_tokens`, `suppressed_emails`
-- `send-notification-email` → host
-- `preview-transactional-email` → host (read-only)
+## What I need from you before building
 
-Payments / subscriptions:
-- `razorpay-create-order` → host, tables `menufy_subscription_orders`, `menufy_stores`, `menufy_subscriptions`
-- `razorpay-verify-payment` → host, same tables + invoice tables
-- `check-subscription-expiry` (cron) → host
-
-Hierarchy / addons / API:
-- `receive-hierarchy-data` → host
-- `menufy-api` → host (and switch back to `menufy_*` tables)
-- `menufy-webhook-dispatch` → host
-- `addon-connect`, `addon-install`, `addon-revoke`, `addon-push`, `addon-inbound-inventory`, `addon-snapshot-tick` → host
-- `_shared/addon-integration.ts` → host
-
-### Prerequisites on the host project
-
-Run on `anetgvxlfdtyjdtzjmsa` before flipping any function:
-
-1. `setup_email_infra` (creates pgmq queues, RPC wrappers, cron job, Vault secret on host)
-2. Migrate the email/OTP tables that today live only on the old project:
-   - `store_admin_otp`
-   - `email_send_log`, `email_send_state`, `suppressed_emails`, `email_unsubscribe_tokens` (created by step 1)
-3. Migrate Razorpay-related tables: `menufy_subscription_orders`, `menufy_subscription_invoices`, plus any payment-history tables not yet on host.
-4. Confirm secrets exist on host: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `LOVABLE_API_KEY`, `RESEND_API_KEY` (only those that the function actually uses).
-
-### Cutover order (to minimise downtime)
-
-1. Phase 1 (fix old project cron) — do first, ship today.
-2. On host: `setup_email_infra` + create missing tables.
-3. Switch OTP functions (`send-store-otp`, `verify-store-otp`, `auth-email-hook`, `send-transactional-email`, `process-email-queue`, `handle-email-*`) → redeploy → test signup OTP end-to-end.
-4. Switch Razorpay + `check-subscription-expiry` → redeploy → run a sandbox checkout to confirm.
-5. Switch addon + hierarchy + `menufy-api` + `menufy-webhook-dispatch` → redeploy → smoke-test addon push/install.
-6. After 48 h with no regressions, leave the Lovable Cloud project's tables read-only; they are no longer the source of truth.
-
-### Technical notes
-
-- All function-level changes are mechanical: swap two env var names and prefix table names. No business-logic changes.
-- `process-email-queue` is special: it must be re-registered with pg_cron on the host project (handled automatically by `setup_email_infra`).
-- The `_shared/addon-integration.ts` helper is imported by several functions; update it once and redeploy each importer.
-- Do **not** delete the old project's `process-email-queue` cron until all email-sending functions are flipped, otherwise any in-flight queue entries on the old project will never drain.
-
-Shall I proceed with **Phase 1 (fix the OTP delay on the old project)** first, then start the function-by-function migration in the order above?
+**Confirm schema goes on host project.** Since the app data lives on `anetgvxlfdtyjdtzjmsa` (not Lovable Cloud), I'll generate one SQL script you paste into the SuperAdmin/Hub project's agent (the one connected to host) to create the 2 tables + 3 order columns + RPC. Then I implement all frontend + edge-function changes here. Sound good?

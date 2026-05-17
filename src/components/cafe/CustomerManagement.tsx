@@ -221,10 +221,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         }
       });
 
-      // Apply latest stamps + reminder + membership info for existing entries
+      // Apply latest stamps + reminder + membership + dues info for existing entries
       const now = Date.now();
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
+        c.dues_balance = duesMap.get(phone) || 0;
         const r = reminderMap.get(phone);
         if (r) {
           c.last_reminded_at = r.last;

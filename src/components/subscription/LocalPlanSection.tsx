@@ -13,7 +13,7 @@ interface LocalPlanSectionProps {
 }
 
 /**
- * Local (Desktop) plan card. Data stays on the user's own computer (SQLite via Tauri).
+ * Local plan card. Data stays on the user's own computer (SQLite via Tauri).
  * Shown alongside Starter/Pro on the Subscription page.
  */
 export default function LocalPlanSection({
@@ -36,7 +36,7 @@ export default function LocalPlanSection({
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-lg font-bold text-foreground">Local (Desktop)</span>
+                  <span className="text-lg font-bold text-foreground">Local</span>
                   <Badge variant="outline" className="text-[10px] uppercase border-amber-500/60 text-amber-700 dark:text-amber-300">
                     Beta
                   </Badge>

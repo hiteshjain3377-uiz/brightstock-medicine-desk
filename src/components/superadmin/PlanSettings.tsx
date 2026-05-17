@@ -272,9 +272,9 @@ const PlanSettings = () => {
   const seedLocalPlans = async () => {
     setSaving("seed-local");
     const rows = [
-      { plan_key: "local_3",  name: "Local (Desktop)", duration_months: 3,  price: 799,  is_active: true, plan_tier: "local", description: "3-month Local plan — data stays on your device" },
-      { plan_key: "local_6",  name: "Local (Desktop)", duration_months: 6,  price: 1499, is_active: true, plan_tier: "local", description: "6-month Local plan — data stays on your device" },
-      { plan_key: "local_12", name: "Local (Desktop)", duration_months: 12, price: 2799, is_active: true, plan_tier: "local", description: "12-month Local plan — data stays on your device" },
+      { plan_key: "local_3",  name: "Local", duration_months: 3,  price: 799,  is_active: true, plan_tier: "local", description: "3-month Local plan — data stays on your device" },
+      { plan_key: "local_6",  name: "Local", duration_months: 6,  price: 1499, is_active: true, plan_tier: "local", description: "6-month Local plan — data stays on your device" },
+      { plan_key: "local_12", name: "Local", duration_months: 12, price: 2799, is_active: true, plan_tier: "local", description: "12-month Local plan — data stays on your device" },
     ];
     const { error } = await supabase.from("menufy_subscription_plans").upsert(rows as any, { onConflict: "plan_key" });
     if (error) {
@@ -297,7 +297,7 @@ const PlanSettings = () => {
         </div>
         <div className="border border-dashed border-border rounded-md px-4 py-6 text-center">
           <p className="text-sm text-muted-foreground mb-3">
-            Local (Desktop) plans aren't set up yet. Data stays on the customer's device; only license checks go online.
+            Local plans aren't set up yet. Data stays on the customer's device; only license checks go online.
           </p>
           <Button size="sm" onClick={seedLocalPlans} disabled={saving === "seed-local"}>
             {saving === "seed-local" && <Loader2 className="w-3 h-3 animate-spin mr-1" />}

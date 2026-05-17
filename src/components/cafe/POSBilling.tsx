@@ -31,7 +31,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
 
 interface Category {
   id: string;
@@ -833,6 +833,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       ? (amountPaid > 0 ? "partial" : "due")
       : "paid";
 
+    // ── Validate dues math BEFORE we touch the DB ──────────────────────────
+    const duesCheck = validateDuesBlock({
+      billTotal: grandTotalNow,
+      previousDueBalance,
+      previousDuesCleared,
+      newDueAmount: dueAmount,
+      amountPaid,
+    });
+    if (!duesCheck.ok) {
+      console.error("Dues validator failed", duesCheck.errors, duesCheck.normalized);
+      toast({
+        title: "Dues math error — order not placed",
+        description: duesCheck.errors[0],
+        variant: "destructive",
+      });
+      setIsProcessing(false);
+      return;
+    }
+
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase
@@ -925,6 +944,33 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         toast({ title: "Dues sync failed", description: duesErr.message, variant: "destructive" });
       } else if (duesRes && typeof duesRes === "object") {
         remainingDuesAfter = Number((duesRes as any).balance ?? remainingDuesAfter) || 0;
+      }
+
+      // Audit trail (best-effort): every clear-all / partial / mark-due action.
+      // Requires docs/host-migrations/002_dues_audit_log.sql to be applied.
+      try {
+        const action = dueAmount > 0 && previousDuesCleared > 0
+          ? "due_and_clear"
+          : dueAmount > 0 ? "mark_due"
+          : previousDuesCleared >= previousDueBalance && previousDueBalance > 0 ? "clear_all"
+          : "partial_clear";
+        await (supabase as any).from("menufy_dues_audit_log").insert({
+          store_id: storeId,
+          order_id: order.id,
+          order_number: orderNumber,
+          customer_phone: phoneForDues,
+          customer_name: customerName || null,
+          actor_counter: selectedCounter || null,
+          action,
+          bill_total: grandTotalNow,
+          previous_due_balance: previousDueBalance,
+          previous_dues_cleared: previousDuesCleared,
+          new_due_amount: dueAmount,
+          amount_paid: amountPaid,
+          remaining_dues_after: remainingDuesAfter,
+        });
+      } catch (logErr) {
+        console.warn("dues audit log skipped:", logErr);
       }
     } else {
       // No mutation: balance stays unchanged (= previousDueBalance)
@@ -1079,10 +1125,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       },
     });
 
+    // Build a dues-aware confirmation line shown in both due and paid toasts.
+    const duesToastLines: string[] = [`Order #${orderNumber} • Bill ${cs}${snapTotal.toFixed(2)}`];
+    if (previousDuesCleared > 0) duesToastLines.push(`Previous Dues Cleared: ${cs}${previousDuesCleared.toFixed(2)}`);
+    if (dueAmount > 0) duesToastLines.push(`New Due: ${cs}${dueAmount.toFixed(2)}`);
+    duesToastLines.push(`Amount Paid Now: ${cs}${amountPaid.toFixed(2)}`);
+    if (remainingDuesAfter > 0) duesToastLines.push(`Outstanding After This Bill: ${cs}${remainingDuesAfter.toFixed(2)}`);
+    const duesToastDescription = duesToastLines.join("\n");
+
     if (paymentMethod === "due") {
       toast({
         title: "Order marked as due",
-        description: `Order #${orderNumber} — ${cs}${snapTotal.toFixed(2)} added to khata`,
+        description: duesToastDescription,
       });
       setIsCheckoutOpen(false);
       setIsProcessing(false);
@@ -1110,7 +1164,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     toast({
       title: "Order placed successfully!",
-      description: `Order #${orderNumber} - ${cs}${snapTotal.toFixed(2)}`
+      description: duesToastDescription,
     });
 
     // Show receipt dialog

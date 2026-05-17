@@ -9,8 +9,9 @@ import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
 import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
 import { POSBilling } from "@/components/cafe/POSBilling";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
+import { CustomerManagement } from "@/components/cafe/CustomerManagement";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
-import { Clock, ShoppingBag, ListOrdered, Lock } from "lucide-react";
+import { Clock, ShoppingBag, ListOrdered, Lock, Users } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";
@@ -179,6 +180,7 @@ const EmployeeCashCounter = () => {
     { value: "pending", label: "Pending", icon: Clock },
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },
+    { value: "customers", label: "Customers", icon: Users },
   ];
 
   return (
@@ -263,6 +265,15 @@ const EmployeeCashCounter = () => {
               <p className="text-sm text-muted-foreground">Track and manage all incoming orders</p>
             </div>
             <CounterOrdersTab storeId={storeId!} />
+          </div>
+        )}
+        {activeTab === "customers" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Customers</h2>
+              <p className="text-sm text-muted-foreground">Manage customer profiles, dues and loyalty</p>
+            </div>
+            <CustomerManagement storeId={storeId!} />
           </div>
         )}
       </main>

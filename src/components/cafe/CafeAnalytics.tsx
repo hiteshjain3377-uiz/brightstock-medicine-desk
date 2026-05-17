@@ -196,34 +196,40 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
   const fetchDuesAnalytics = async () => {
     try {
-      const now = new Date();
       const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const today0 = startDay(now);
-      const thirtyDaysAgo = new Date(today0.getTime() - 29 * 86400000).toISOString();
+      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+      const fromDay = startDay(dateRange.from);
+      const toDay = endDay(dateRange.to);
+      const dayCount = Math.max(1, Math.round((startDay(dateRange.to).getTime() - fromDay.getTime()) / 86400000) + 1);
 
-      const [duesRes, auditAllRes, audit30Res] = await Promise.all([
+      const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
         (supabase as any).from("menufy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
         (supabase as any)
           .from("menufy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
-          .gte("created_at", thirtyDaysAgo),
+          .gte("created_at", fromDay.toISOString())
+          .lte("created_at", toDay.toISOString()),
+        // Audit entries AFTER the selected range — used to walk back the current outstanding to range-end
+        (supabase as any)
+          .from("menufy_dues_audit_log")
+          .select("previous_dues_cleared, new_due_amount, created_at")
+          .eq("store_id", storeId)
+          .gt("created_at", toDay.toISOString()),
       ]);
 
-      const outstanding = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
+      const outstandingNow = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
       const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
 
-      // Net change per day from audit log
+      // Net change per day within range
       const byDay = new Map<string, { added: number; cleared: number }>();
-      for (let i = 0; i < 30; i++) {
-        const d = new Date(today0.getTime() - i * 86400000);
+      for (let i = 0; i < dayCount; i++) {
+        const d = new Date(fromDay.getTime() + i * 86400000);
         byDay.set(format(d, "yyyy-MM-dd"), { added: 0, cleared: 0 });
       }
-      let recovered7 = 0;
-      let recovered30 = 0;
-      const sevenCutoff = new Date(today0.getTime() - 6 * 86400000).getTime();
-      ((audit30Res.data as any[]) || []).forEach((r) => {
+      let recovered = 0;
+      ((auditRangeRes.data as any[]) || []).forEach((r) => {
         const dt = new Date(r.created_at);
         const key = format(dt, "yyyy-MM-dd");
         const slot = byDay.get(key);
@@ -233,27 +239,29 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           slot.cleared += cleared;
           slot.added += added;
         }
-        recovered30 += cleared;
-        if (dt.getTime() >= sevenCutoff) recovered7 += cleared;
+        recovered += cleared;
       });
 
-      // Walk backward from today's outstanding total
-      const days30: { date: string; outstanding: number; cleared: number; added: number }[] = [];
-      let running = outstanding;
-      for (let i = 0; i < 30; i++) {
-        const d = new Date(today0.getTime() - i * 86400000);
+      // Outstanding at the end of the selected range = current outstanding rolled back by any audit activity AFTER the range
+      let outstandingAtRangeEnd = outstandingNow;
+      ((auditAfterRes.data as any[]) || []).forEach((r) => {
+        outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
+      });
+
+      // Walk backward across the range
+      const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
+      let running = outstandingAtRangeEnd;
+      for (let i = dayCount - 1; i >= 0; i--) {
+        const d = new Date(fromDay.getTime() + i * 86400000);
         const key = format(d, "yyyy-MM-dd");
         const slot = byDay.get(key) || { added: 0, cleared: 0 };
-        days30.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
-        // Previous day's outstanding = today − added + cleared
+        days.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
         running = running - slot.added + slot.cleared;
       }
-      days30.reverse();
-      const days7 = days30.slice(-7);
+      days.reverse();
 
-      setDuesTrend30(days30);
-      setDuesTrend7(days7);
-      setDuesStats({ outstanding, recovered7, recovered30, recoveredAll });
+      setDuesTrend(days);
+      setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
     } catch (e) {
       console.warn("fetchDuesAnalytics failed:", e);
     }

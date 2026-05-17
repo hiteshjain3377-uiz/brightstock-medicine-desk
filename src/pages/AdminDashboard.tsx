@@ -70,7 +70,7 @@ const AdminDashboard = () => {
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "orders", label: "Orders", icon: ClipboardList },
     ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
-    ...(customerDetailsEnabled ? [{ id: "customers", label: "Customers", icon: Users }] : []),
+    { id: "customers", label: "Customers", icon: Users },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     { id: "expenses", label: "Expenses", icon: Receipt },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),

@@ -1,0 +1,11 @@
+# MENUfy Desktop icons go here.
+#
+# Generate via:
+#   npx @tauri-apps/cli icon ./public/icons/menufy-icon-512.png
+#
+# Expected files after generation:
+#   32x32.png
+#   128x128.png
+#   128x128@2x.png
+#   icon.icns
+#   icon.ico

@@ -1,6 +1,6 @@
-// Centralized subscription plan definitions for 2-tier model
+// Centralized subscription plan definitions for 3-tier model (Starter / Pro / Local)
 
-export type PlanTier = "starter" | "pro";
+export type PlanTier = "starter" | "pro" | "local";
 
 export interface SubscriptionPlan {
   id: string;       // plan_key matching DB
@@ -27,7 +27,14 @@ export const PRO_PLANS: SubscriptionPlan[] = [
   { id: "pro_12", tier: "pro", name: "Pro", duration: 12, price: 5549, perMonth: 462, savings: 1439, savingsPercent: 21, popular: true },
 ];
 
-export const ALL_PLANS: SubscriptionPlan[] = [...STARTER_PLANS, ...PRO_PLANS];
+// Local plan: runs as a desktop app, data stays on the user's machine (SQLite via Tauri).
+export const LOCAL_PLANS: SubscriptionPlan[] = [
+  { id: "local_3",  tier: "local", name: "Local (Desktop)", duration: 3,  price: 799,  perMonth: 266, savings: null, savingsPercent: null, popular: false },
+  { id: "local_6",  tier: "local", name: "Local (Desktop)", duration: 6,  price: 1499, perMonth: 250, savings: null, savingsPercent: null, popular: false },
+  { id: "local_12", tier: "local", name: "Local (Desktop)", duration: 12, price: 2799, perMonth: 233, savings: null, savingsPercent: null, popular: false },
+];
+
+export const ALL_PLANS: SubscriptionPlan[] = [...STARTER_PLANS, ...PRO_PLANS, ...LOCAL_PLANS];
 
 export const FREE_TRIAL_MONTHS = 3;
 
@@ -73,7 +80,46 @@ export const PRO_FEATURES = [
   "Advanced Customer Insights",
   "Customer Lifetime Value Tracking",
   "Repeat Customer Analytics",
-  
+];
+
+// Features included in the Local (Desktop) plan — all data stays on the user's PC.
+export const LOCAL_FEATURES = [
+  "POS Billing",
+  "Order Management",
+  "Easy GST Billing",
+  "Analytics Dashboard",
+  "Inventory Management",
+  "Store Assistant (AI)",
+  "Promo Codes & Discounts",
+  "Cash Register",
+  "Customer Dues (Khata) Management",
+  "Settings & Customization",
+  "Offline Mode Support",
+  "Basic Reports & Export",
+  "Combo & Occasion Menus",
+  "Item Variants & Modifiers",
+  "Priority Support",
+];
+
+// Features EXPLICITLY unavailable on the Local plan (require a server / public URL).
+export const LOCAL_EXCLUDED_FEATURES = [
+  "Scan & QR Order",
+  "Digital QR Menu",
+  "Multi-Store Management",
+  "Cloud Backup (default)",
+  "HeadAdmin / SuperAdmin analytics for this store",
+  "WhatsApp Bill Sharing",
+  "E-Invoice Sharing",
+];
+
+// Sidebar tabs hidden when tier === "local" or when running in desktop build.
+export const LOCAL_HIDDEN_TABS = [
+  "qr-menu",
+  "digital-menu",
+  "scan-order",
+  "multi-store",
+  "branches",
+  "headadmin-sync",
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)
@@ -112,13 +158,20 @@ export const buildPlanFromDb = (row: {
   duration_months: number;
   plan_tier: string;
 }): SubscriptionPlan => {
-  const tier: PlanTier = row.plan_tier === "pro" ? "pro" : "starter";
+  const tier: PlanTier =
+    row.plan_tier === "pro" ? "pro" :
+    row.plan_tier === "local" ? "local" :
+    "starter";
   const perMonth = Math.round(row.price / row.duration_months);
-  
+  const displayName =
+    tier === "pro" ? "Pro" :
+    tier === "local" ? "Local (Desktop)" :
+    "Starter";
+
   return {
     id: row.plan_key,
     tier,
-    name: tier === "pro" ? "Pro" : "Starter",
+    name: displayName,
     duration: row.duration_months,
     price: row.price,
     perMonth,
@@ -132,15 +185,19 @@ export const buildPlanFromDb = (row: {
 export const calculateSavings = (plans: SubscriptionPlan[]): SubscriptionPlan[] => {
   const starterBase = plans.find(p => p.tier === "starter" && p.duration === 3);
   const proBase = plans.find(p => p.tier === "pro" && p.duration === 3);
-  
+  const localBase = plans.find(p => p.tier === "local" && p.duration === 3);
+
   return plans.map(plan => {
-    const base = plan.tier === "pro" ? proBase : starterBase;
+    const base =
+      plan.tier === "pro" ? proBase :
+      plan.tier === "local" ? localBase :
+      starterBase;
     if (!base || plan.duration === 3) return plan;
-    
+
     const equivalentCost = base.perMonth * plan.duration;
     const savings = equivalentCost - plan.price;
     const savingsPercent = savings > 0 ? Math.round((savings / equivalentCost) * 100) : null;
-    
+
     return {
       ...plan,
       savings: savings > 0 ? savings : null,
@@ -155,6 +212,7 @@ export const getPlanById = (planId: string): SubscriptionPlan | undefined => {
 
 export const getTierFromPlanType = (planType: string): PlanTier => {
   if (planType.startsWith("pro_")) return "pro";
+  if (planType.startsWith("local_")) return "local";
   if (planType.startsWith("starter_")) return "starter";
   // Legacy plan_type mappings
   if (planType === "12_months") return "starter";

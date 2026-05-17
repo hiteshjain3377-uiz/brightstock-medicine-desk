@@ -156,7 +156,7 @@ const Index = () => {
                            </div>
                          </th>
                          <th className="relative w-[20%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
-                           <Badge className="absolute -top-2 right-1 h-4 rounded-full bg-primary px-1.5 py-0 text-[8px] font-semibold text-primary-foreground shadow-sm">
+                           <Badge className="absolute top-1 right-1 h-4 rounded-full bg-primary px-1.5 py-0 text-[8px] font-semibold text-primary-foreground shadow-sm">
                              Popular
                            </Badge>
                            <div className="space-y-1">

@@ -46,6 +46,16 @@ interface Customer {
   membership_tier?: Tier | null;
   membership_end?: string | null;
   birth_date?: string | null;
+  dues_balance?: number;
+}
+
+interface DueLedgerEntry {
+  id: string;
+  event_type: string;
+  amount: number;
+  balance_after: number;
+  order_number: string | null;
+  created_at: string;
 }
 
 const formatRelative = (iso: string) => {

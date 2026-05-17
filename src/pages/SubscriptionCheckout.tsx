@@ -483,7 +483,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className="border-border shadow-sm">
+              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">

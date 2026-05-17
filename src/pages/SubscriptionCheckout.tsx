@@ -65,6 +65,7 @@ const SubscriptionCheckout = () => {
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
+  const [showLocalAddonNotice, setShowLocalAddonNotice] = useState(false);
   const [gstPercent, setGstPercent] = useState<number>(18);
 
   useEffect(() => {

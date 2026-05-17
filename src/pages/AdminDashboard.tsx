@@ -11,7 +11,7 @@ import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle, applyAdminTheme, getStoredAdminTheme } from "@/components/ThemeToggle";
 
 import { CafeDashboard } from "@/components/cafe/CafeDashboard";
 import { MenuManagement } from "@/components/cafe/MenuManagement";
@@ -57,6 +57,15 @@ const AdminDashboard = () => {
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
+
+  // Dark mode is scoped to Store Admin only. Apply on mount, clear on unmount.
+  useEffect(() => {
+    applyAdminTheme(getStoredAdminTheme());
+    return () => {
+      applyAdminTheme("light");
+    };
+  }, []);
+
 
   const { isPro, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
 

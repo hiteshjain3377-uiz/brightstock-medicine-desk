@@ -42,7 +42,7 @@ const SubscriptionCheckout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { starterPlans, proPlans, getPlanById } = useDbPlans();
+  const { starterPlans, proPlans, localPlans, getPlanById } = useDbPlans();
 
   const planId = searchParams.get("plan");
   const paramStoreId = searchParams.get("storeId");

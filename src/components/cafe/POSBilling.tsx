@@ -945,6 +945,33 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       } else if (duesRes && typeof duesRes === "object") {
         remainingDuesAfter = Number((duesRes as any).balance ?? remainingDuesAfter) || 0;
       }
+
+      // Audit trail (best-effort): every clear-all / partial / mark-due action.
+      // Requires docs/host-migrations/002_dues_audit_log.sql to be applied.
+      try {
+        const action = dueAmount > 0 && previousDuesCleared > 0
+          ? "due_and_clear"
+          : dueAmount > 0 ? "mark_due"
+          : previousDuesCleared >= previousDueBalance && previousDueBalance > 0 ? "clear_all"
+          : "partial_clear";
+        await (supabase as any).from("menufy_dues_audit_log").insert({
+          store_id: storeId,
+          order_id: order.id,
+          order_number: orderNumber,
+          customer_phone: phoneForDues,
+          customer_name: customerName || null,
+          actor_counter: selectedCounter || null,
+          action,
+          bill_total: grandTotalNow,
+          previous_due_balance: previousDueBalance,
+          previous_dues_cleared: previousDuesCleared,
+          new_due_amount: dueAmount,
+          amount_paid: amountPaid,
+          remaining_dues_after: remainingDuesAfter,
+        });
+      } catch (logErr) {
+        console.warn("dues audit log skipped:", logErr);
+      }
     } else {
       // No mutation: balance stays unchanged (= previousDueBalance)
       remainingDuesAfter = previousDueBalance;

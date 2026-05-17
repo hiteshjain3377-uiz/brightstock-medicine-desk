@@ -291,6 +291,22 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <span className="text-lg font-bold">{cs}{order.total_amount.toLocaleString()}</span>
                 </div>
 
+                {/* Khata badges */}
+                {((Number(order.due_amount) || 0) > 0 || (Number(order.previous_dues_cleared) || 0) > 0) && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(Number(order.due_amount) || 0) > 0 && (
+                      <Badge variant="secondary" className="bg-red-100 text-red-700 border border-red-200">
+                        On Khata: {cs}{Number(order.due_amount).toFixed(2)}
+                      </Badge>
+                    )}
+                    {(Number(order.previous_dues_cleared) || 0) > 0 && (
+                      <Badge variant="secondary" className="bg-green-100 text-green-700 border border-green-200">
+                        Cleared: {cs}{Number(order.previous_dues_cleared).toFixed(2)}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex gap-2 pt-1">
                   <Button size="sm" variant="outline" className="flex-1" onClick={() => viewOrderDetails(order)}>

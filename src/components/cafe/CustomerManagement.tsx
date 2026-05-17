@@ -579,6 +579,23 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
+        <Card className={totalDues > 0 ? "border-red-200" : ""}>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-red-600" : ""}`}>
+                  {cs}{totalDues.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Total Dues{duesCustomersCount > 0 ? ` (${duesCustomersCount})` : ""}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Search + Filter */}

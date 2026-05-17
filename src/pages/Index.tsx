@@ -235,13 +235,13 @@ const Index = () => {
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
                   <thead>
                     <tr>
-                      <th className="text-left p-5 w-[40%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[28%] border border-border rounded-t-xl bg-card">
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
                           <p className="text-xs text-muted-foreground mt-1 font-normal">Here are the key features that highlight our plans:</p>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[20%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Local</span>
@@ -259,7 +259,7 @@ const Index = () => {
                           </Button>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[20%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Starter</span>
@@ -279,7 +279,7 @@ const Index = () => {
                           </Button>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[20%] border-2 border-primary rounded-t-xl bg-primary/5">
+                      <th className="text-left p-5 w-[24%] border-2 border-primary rounded-t-xl bg-primary/5">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Pro</span>

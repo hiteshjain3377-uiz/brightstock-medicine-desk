@@ -559,7 +559,7 @@ const SubscriptionCheckout = () => {
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
                               {checked && (
-                                <Badge className="bg-primary text-primary-foreground text-[9px] px-1.5 py-0 h-4">Selected</Badge>
+                                <Badge className="bg-red-500 text-white text-[9px] px-1.5 py-0 h-4 hover:bg-red-500">Selected</Badge>
                               )}
                               {isLocalTier && (
                                 <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Starter/Pro only</Badge>

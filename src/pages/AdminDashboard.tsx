@@ -414,7 +414,7 @@ const AdminDashboard = () => {
       storeName={storeData.name}
       storeCreatedAt={storeData.created_at || new Date().toISOString()}
     >
-      <div className="min-h-screen" style={{ backgroundColor: '#f5f5f5' }}>
+      <div className="min-h-screen bg-background">
         {/* Real-time Order Notifications */}
         <OrderNotification 
           storeId={storeData.id} 

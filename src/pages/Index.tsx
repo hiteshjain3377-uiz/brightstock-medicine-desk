@@ -288,7 +288,7 @@ const Index = () => {
                             </Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            ₹{proPlan?.price.toLocaleString() ?? "1,999"} • ₹{proPlan?.perMonth ?? "666"}/mo
+                            ₹{proPlan?.price.toLocaleString() ?? "1,999"} @₹{proPlan?.perMonth ?? "666"}/mo
                             {proPlan?.savings && (
                               <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
                             )}

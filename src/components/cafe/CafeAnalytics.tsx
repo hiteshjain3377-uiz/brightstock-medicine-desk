@@ -1201,7 +1201,6 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
             </div>
           </CardContent>
         </Card>
-        </Card>
       </div>
 
       {/* Dues Trend Chart */}

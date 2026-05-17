@@ -198,9 +198,20 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     try {
       const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
-      const fromDay = startDay(dateRange.from);
-      const toDay = endDay(dateRange.to);
-      const dayCount = Math.max(1, Math.round((startDay(dateRange.to).getTime() - fromDay.getTime()) / 86400000) + 1);
+
+      // Validation: ensure both ends exist and span at least one full day.
+      const today = new Date();
+      const safeFromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
+      const safeToRaw = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFromRaw;
+      // If user inverted the range, swap so from <= to.
+      const [fromRaw, toRaw] = safeFromRaw.getTime() <= safeToRaw.getTime()
+        ? [safeFromRaw, safeToRaw]
+        : [safeToRaw, safeFromRaw];
+
+      const fromDay = startDay(fromRaw);
+      const toDay = endDay(toRaw);
+      // Guarantee at least one day of data even if from===to.
+      const dayCount = Math.max(1, Math.round((startDay(toRaw).getTime() - fromDay.getTime()) / 86400000) + 1);
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
@@ -248,7 +259,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
       });
 
-      // Walk backward across the range
+      // Walk backward across the range — always emits dayCount rows, even when no audit data exists.
       const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
       let running = outstandingAtRangeEnd;
       for (let i = dayCount - 1; i >= 0; i--) {
@@ -264,6 +275,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
     } catch (e) {
       console.warn("fetchDuesAnalytics failed:", e);
+      // Fail-safe: keep UI usable with an empty single-day point so charts/exports don't crash.
+      const today = format(new Date(), "dd MMM");
+      setDuesTrend([{ date: today, outstanding: 0, cleared: 0, added: 0 }]);
+      setDuesStats({ outstanding: 0, recovered: 0, recoveredAll: 0 });
     }
   };
 
@@ -599,10 +614,15 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
-    // Dues Summary Sheet
-    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} - ${format(dateRange.to, 'dd MMM yyyy')}`;
+    // Dues Summary Sheet — uses the exact selected range (normalized so from <= to).
+    const today = new Date();
+    const safeFrom = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
+    const safeTo = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFrom;
+    const [rngFrom, rngTo] = safeFrom.getTime() <= safeTo.getTime() ? [safeFrom, safeTo] : [safeTo, safeFrom];
+    const rangeLabel = `${format(rngFrom, 'dd MMM yyyy')} - ${format(rngTo, 'dd MMM yyyy')}`;
     const duesSummary = [
       ["Dues Summary"],
+      ["Date Range", rangeLabel],
       ["Metric", "Amount"],
       ["Outstanding Dues (current)", duesStats.outstanding],
       [`Recovered (${rangeLabel})`, duesStats.recovered],
@@ -611,11 +631,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsDuesSummary = XLSX.utils.aoa_to_sheet(duesSummary);
     XLSX.utils.book_append_sheet(wb, wsDuesSummary, "Dues Summary");
 
-    // Dues Trend Sheet (selected date range)
+    // Dues Trend Sheet (selected date range) — always include header + at least one row.
+    const trendRows = duesTrend.length > 0
+      ? duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared])
+      : [[format(rngFrom, 'dd MMM'), 0, 0, 0]];
     const duesTrendData = [
       [`Dues Trend (${rangeLabel})`],
       ["Date", "Outstanding", "Added", "Cleared"],
-      ...duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+      ...trendRows,
     ];
     const wsDuesTrend = XLSX.utils.aoa_to_sheet(duesTrendData);
     XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");
@@ -1208,23 +1231,29 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingDown className="w-5 h-5 text-red-600" />
-            Outstanding Dues — {format(dateRange.from, 'dd MMM')} to {format(dateRange.to, 'dd MMM yyyy')}
+            Outstanding Dues — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={duesTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={duesTrend.length > 14 ? Math.floor(duesTrend.length / 10) : 0} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
-                <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                <Legend />
-                <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
-                <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={false} />
-              </AreaChart>
-            </ResponsiveContainer>
+            {duesTrend.length === 0 ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                No dues activity in the selected date range.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={duesTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={duesTrend.length > 14 ? Math.floor(duesTrend.length / 10) : 0} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                  <Legend />
+                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
+                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </CardContent>
       </Card>

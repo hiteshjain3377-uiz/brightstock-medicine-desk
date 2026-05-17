@@ -799,6 +799,33 @@ const SubscriptionCheckout = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={showLocalAddonNotice} onOpenChange={setShowLocalAddonNotice}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add-ons not available on Local plan</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Optional add-ons like WhatsApp Bill Sharing, Loyalty Card and Membership
+            need a cloud connection to deliver messages, sync customer data and
+            issue digital cards. The Local plan keeps all data on your device, so
+            these add-ons cannot run on it.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            To use add-ons, switch to <strong className="text-foreground">Starter</strong> or
+            <strong className="text-foreground"> Pro</strong>.
+          </p>
+          <div className="flex gap-2 justify-end pt-2">
+            <Button variant="outline" onClick={() => setShowLocalAddonNotice(false)}>
+              Stay on Local
+            </Button>
+            <Button onClick={() => { switchTier("starter"); setShowLocalAddonNotice(false); }}>
+              Switch to Starter
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      </Dialog>
     </div>
   );
 };

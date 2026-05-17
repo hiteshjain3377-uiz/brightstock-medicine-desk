@@ -442,6 +442,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     }
     setDuesLoading(false);
   };
+
+  const totalCustomers = customers.length;
   const repeatCustomers = customers.filter((c) => c.total_orders > 1).length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
 

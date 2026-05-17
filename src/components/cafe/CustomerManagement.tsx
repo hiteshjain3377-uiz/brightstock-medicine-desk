@@ -648,14 +648,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
-        <Card className={totalDues > 0 ? "border-red-200" : ""}>
+        <Card className={totalDues > 0 ? "border-destructive/30" : ""}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
-                <Wallet className="w-5 h-5 text-red-600" />
+              <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-destructive" />
               </div>
               <div>
-                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-red-600" : ""}`}>
+                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-destructive" : ""}`}>
                   {cs}{totalDues.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -669,14 +669,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       {/* Dues Clearance KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <Card className="border-green-200">
+        <Card className="border-green-subtle-foreground/30">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-lg bg-green-subtle flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-subtle-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-2xl font-bold text-green-subtle-foreground">
                   {cs}{duesStats.clearedToday.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">Dues Cleared Today</p>
@@ -684,14 +684,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-green-200">
+        <Card className="border-green-subtle-foreground/30">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-lg bg-green-subtle flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-subtle-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-2xl font-bold text-green-subtle-foreground">
                   {cs}{duesStats.clearedWeek.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">Cleared This Week</p>
@@ -702,8 +702,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                <RefreshCcw className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-blue-subtle flex items-center justify-center">
+                <RefreshCcw className="w-5 h-5 text-blue-subtle-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{duesStats.clearanceRate.toFixed(1)}%</p>

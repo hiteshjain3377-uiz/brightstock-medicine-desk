@@ -468,19 +468,13 @@ const SubscriptionPage = () => {
                 </Card>
               </div>
 
-              <LocalPlanSection
-                plans={localPlans}
-                selectedDuration={selectedDuration}
-                currencySymbol={cs}
-                adjustPrice={adjustPrice}
-              />
-
               <div className="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
-                <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
+                <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[760px]">
                   <colgroup>
-                    <col className="w-[34%]" />
-                    <col className="w-[33%]" />
-                    <col className="w-[33%]" />
+                    <col className="w-[28%]" />
+                    <col className="w-[24%]" />
+                    <col className="w-[24%]" />
+                    <col className="w-[24%]" />
                   </colgroup>
                   <thead>
                     <tr>
@@ -488,6 +482,28 @@ const SubscriptionPage = () => {
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
                           <p className="text-xs text-muted-foreground mt-1 font-normal">Compare plans:</p>
+                        </div>
+                      </th>
+                      <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Local</span>
+                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full border-amber-500/60 text-amber-700 dark:text-amber-300">Desktop</Badge>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            <span className="font-semibold">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>
+                            <span> • {cs}{adjustPrice(localPlan?.perMonth ?? 266).toLocaleString()}/mo</span>
+                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
+                          </div>
+                          <Button
+                            variant="outline"
+                            className="w-full rounded-full"
+                            onClick={() => {
+                              if (localPlan) navigate(`/checkout/subscription?plan=${localPlan.id}`);
+                            }}
+                          >
+                            Choose Local
+                          </Button>
                         </div>
                       </th>
                       <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
@@ -546,6 +562,9 @@ const SubscriptionPage = () => {
                         <tr key={f.name}>
                           <td className="p-4 pl-5 font-medium text-foreground border-x border-border bg-white dark:bg-card">
                             {f.name}
+                          </td>
+                          <td className="p-4 text-center border-x border-border bg-white dark:bg-card">
+                            {f.local ? <Check className="w-5 h-5 text-amber-600 mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
                           <td className="p-4 text-center border-x border-border bg-white dark:bg-card">
                             {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}

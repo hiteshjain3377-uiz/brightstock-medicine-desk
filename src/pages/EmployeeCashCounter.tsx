@@ -267,6 +267,15 @@ const EmployeeCashCounter = () => {
             <CounterOrdersTab storeId={storeId!} />
           </div>
         )}
+        {activeTab === "customers" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Customers</h2>
+              <p className="text-sm text-muted-foreground">Manage customer profiles, dues and loyalty</p>
+            </div>
+            <CustomerManagement storeId={storeId!} />
+          </div>
+        )}
       </main>
     </div>
   );

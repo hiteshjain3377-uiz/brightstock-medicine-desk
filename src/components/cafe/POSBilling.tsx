@@ -1975,6 +1975,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     customerName: lastOrderData.snapshot?.customerName,
                     customerPhone: lastOrderData.snapshot?.customerPhone,
                     tableNumber: lastOrderData.tableNumber,
+                    previousDuesCleared: lastOrderData.snapshot?.previousDuesCleared ?? 0,
+                    newDueAmount: lastOrderData.snapshot?.newDueAmount ?? 0,
+                    amountPaid: lastOrderData.snapshot?.amountPaid ?? 0,
+                    remainingDuesAfter: lastOrderData.snapshot?.remainingDuesAfter ?? 0,
                   }}
                 />
               </div>

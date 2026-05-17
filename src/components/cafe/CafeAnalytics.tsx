@@ -186,9 +186,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     to: new Date()
   });
   const [allOrders, setAllOrders] = useState<any[]>([]);
-  const [duesTrend7, setDuesTrend7] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
-  const [duesTrend30, setDuesTrend30] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
-  const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered7: number; recovered30: number; recoveredAll: number }>({ outstanding: 0, recovered7: 0, recovered30: 0, recoveredAll: 0 });
+  const [duesTrend, setDuesTrend] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
+  const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
 
   useEffect(() => {
     fetchAnalytics();
@@ -197,34 +196,40 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
   const fetchDuesAnalytics = async () => {
     try {
-      const now = new Date();
       const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const today0 = startDay(now);
-      const thirtyDaysAgo = new Date(today0.getTime() - 29 * 86400000).toISOString();
+      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+      const fromDay = startDay(dateRange.from);
+      const toDay = endDay(dateRange.to);
+      const dayCount = Math.max(1, Math.round((startDay(dateRange.to).getTime() - fromDay.getTime()) / 86400000) + 1);
 
-      const [duesRes, auditAllRes, audit30Res] = await Promise.all([
+      const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
         (supabase as any).from("menufy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
         (supabase as any)
           .from("menufy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
-          .gte("created_at", thirtyDaysAgo),
+          .gte("created_at", fromDay.toISOString())
+          .lte("created_at", toDay.toISOString()),
+        // Audit entries AFTER the selected range — used to walk back the current outstanding to range-end
+        (supabase as any)
+          .from("menufy_dues_audit_log")
+          .select("previous_dues_cleared, new_due_amount, created_at")
+          .eq("store_id", storeId)
+          .gt("created_at", toDay.toISOString()),
       ]);
 
-      const outstanding = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
+      const outstandingNow = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
       const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
 
-      // Net change per day from audit log
+      // Net change per day within range
       const byDay = new Map<string, { added: number; cleared: number }>();
-      for (let i = 0; i < 30; i++) {
-        const d = new Date(today0.getTime() - i * 86400000);
+      for (let i = 0; i < dayCount; i++) {
+        const d = new Date(fromDay.getTime() + i * 86400000);
         byDay.set(format(d, "yyyy-MM-dd"), { added: 0, cleared: 0 });
       }
-      let recovered7 = 0;
-      let recovered30 = 0;
-      const sevenCutoff = new Date(today0.getTime() - 6 * 86400000).getTime();
-      ((audit30Res.data as any[]) || []).forEach((r) => {
+      let recovered = 0;
+      ((auditRangeRes.data as any[]) || []).forEach((r) => {
         const dt = new Date(r.created_at);
         const key = format(dt, "yyyy-MM-dd");
         const slot = byDay.get(key);
@@ -234,27 +239,29 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           slot.cleared += cleared;
           slot.added += added;
         }
-        recovered30 += cleared;
-        if (dt.getTime() >= sevenCutoff) recovered7 += cleared;
+        recovered += cleared;
       });
 
-      // Walk backward from today's outstanding total
-      const days30: { date: string; outstanding: number; cleared: number; added: number }[] = [];
-      let running = outstanding;
-      for (let i = 0; i < 30; i++) {
-        const d = new Date(today0.getTime() - i * 86400000);
+      // Outstanding at the end of the selected range = current outstanding rolled back by any audit activity AFTER the range
+      let outstandingAtRangeEnd = outstandingNow;
+      ((auditAfterRes.data as any[]) || []).forEach((r) => {
+        outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
+      });
+
+      // Walk backward across the range
+      const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
+      let running = outstandingAtRangeEnd;
+      for (let i = dayCount - 1; i >= 0; i--) {
+        const d = new Date(fromDay.getTime() + i * 86400000);
         const key = format(d, "yyyy-MM-dd");
         const slot = byDay.get(key) || { added: 0, cleared: 0 };
-        days30.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
-        // Previous day's outstanding = today − added + cleared
+        days.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
         running = running - slot.added + slot.cleared;
       }
-      days30.reverse();
-      const days7 = days30.slice(-7);
+      days.reverse();
 
-      setDuesTrend30(days30);
-      setDuesTrend7(days7);
-      setDuesStats({ outstanding, recovered7, recovered30, recoveredAll });
+      setDuesTrend(days);
+      setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
     } catch (e) {
       console.warn("fetchDuesAnalytics failed:", e);
     }
@@ -593,22 +600,22 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
     // Dues Summary Sheet
+    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} - ${format(dateRange.to, 'dd MMM yyyy')}`;
     const duesSummary = [
       ["Dues Summary"],
       ["Metric", "Amount"],
       ["Outstanding Dues (current)", duesStats.outstanding],
-      ["Recovered (Last 7 Days)", duesStats.recovered7],
-      ["Recovered (Last 30 Days)", duesStats.recovered30],
+      [`Recovered (${rangeLabel})`, duesStats.recovered],
       ["Total Recovered (All-Time)", duesStats.recoveredAll],
     ];
     const wsDuesSummary = XLSX.utils.aoa_to_sheet(duesSummary);
     XLSX.utils.book_append_sheet(wb, wsDuesSummary, "Dues Summary");
 
-    // Dues Trend Sheet (last 30 days)
+    // Dues Trend Sheet (selected date range)
     const duesTrendData = [
-      ["Dues Trend (Last 30 Days)"],
+      [`Dues Trend (${rangeLabel})`],
       ["Date", "Outstanding", "Added", "Cleared"],
-      ...duesTrend30.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+      ...duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
     ];
     const wsDuesTrend = XLSX.utils.aoa_to_sheet(duesTrendData);
     XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");
@@ -747,7 +754,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       </div>
 
       {/* Dues KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="border-red-200">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Outstanding Dues</CardTitle>
@@ -759,20 +766,13 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         </Card>
         <Card className="border-green-200">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Recovered (7d)</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Recovered</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered7)}</div>
-            <div className="text-xs text-muted-foreground">Last 7 days</div>
-          </CardContent>
-        </Card>
-        <Card className="border-green-200">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Recovered (30d)</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered30)}</div>
-            <div className="text-xs text-muted-foreground">Last 30 days</div>
+            <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered)}</div>
+            <div className="text-xs text-muted-foreground">
+              {format(dateRange.from, 'dd MMM')} - {format(dateRange.to, 'dd MMM yyyy')}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -786,57 +786,31 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         </Card>
       </div>
 
-      {/* Dues Trend Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingDown className="w-5 h-5 text-red-600" />
-              Outstanding Dues — Last 7 Days
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={duesTrend7}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
-                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                  <Legend />
-                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
-                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={false} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingDown className="w-5 h-5 text-red-600" />
-              Outstanding Dues — Last 30 Days
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={duesTrend30}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={10} interval={3} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
-                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                  <Legend />
-                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
-                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
+      {/* Dues Trend Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingDown className="w-5 h-5 text-red-600" />
+            Outstanding Dues — {format(dateRange.from, 'dd MMM')} to {format(dateRange.to, 'dd MMM yyyy')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={duesTrend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={duesTrend.length > 14 ? Math.floor(duesTrend.length / 10) : 0} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
+                <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                <Legend />
+                <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
+                <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={false} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
       {/* Trend Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Weekly Trend */}

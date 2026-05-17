@@ -1087,7 +1087,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-red-600" /> Khata Ledger
+              <Wallet className="w-4 h-4 text-destructive dark:text-foreground" /> Khata Ledger
             </DialogTitle>
           </DialogHeader>
           {duesTarget && (

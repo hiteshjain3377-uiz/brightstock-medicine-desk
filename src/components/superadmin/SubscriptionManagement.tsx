@@ -94,7 +94,7 @@ const SUBSCRIPTION_PLANS = [
 
 const SubscriptionManagement = () => {
   const { toast } = useToast();
-  const { starterPlans, proPlans, allPlans } = useDbPlans();
+  const { starterPlans, proPlans, localPlans, allPlans } = useDbPlans();
   const [subscriptions, setSubscriptions] = useState<StoreSubscription[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
   const [searchQuery, setSearchQuery] = useState("");

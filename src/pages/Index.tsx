@@ -265,7 +265,7 @@ const Index = () => {
                             <span className="text-xl font-bold text-foreground">Starter</span>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            ₹{starterPlan?.price.toLocaleString() ?? "999"} • ₹{starterPlan?.perMonth ?? "333"}/mo
+                            ₹{starterPlan?.price.toLocaleString() ?? "999"} @₹{starterPlan?.perMonth ?? "333"}/mo
                             {starterPlan?.savings && (
                               <span className="ml-2 text-green-600 font-semibold">Save ₹{starterPlan.savings.toLocaleString()}</span>
                             )}
@@ -288,7 +288,7 @@ const Index = () => {
                             </Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            ₹{proPlan?.price.toLocaleString() ?? "1,999"} • ₹{proPlan?.perMonth ?? "666"}/mo
+                            ₹{proPlan?.price.toLocaleString() ?? "1,999"} @₹{proPlan?.perMonth ?? "666"}/mo
                             {proPlan?.savings && (
                               <span className="ml-2 text-primary font-semibold">Save ₹{proPlan.savings.toLocaleString()}</span>
                             )}

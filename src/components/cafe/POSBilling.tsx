@@ -481,6 +481,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCustomerPhone(c.phone);
     checkLoyaltyDiscount(c.phone);
     checkStampReward(c.phone);
+    checkPreviousDues(c.phone);
     setShowSuggestions(false);
   };
 

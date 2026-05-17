@@ -519,10 +519,10 @@ const SubscriptionCheckout = () => {
                             isLocalTier
                               ? "border-border bg-muted/30"
                               : checked
-                                ? "border-primary bg-primary/5"
+                                ? "border-red-500 bg-red-50 dark:bg-red-500/10"
                                 : isActive
                               ? "border-emerald-500/40 bg-emerald-500/5"
-                                : "border-border bg-card hover:border-primary/40"
+                                : "border-muted bg-muted/40 hover:border-red-400/40"
                           }`}
                         >
                           {video && (

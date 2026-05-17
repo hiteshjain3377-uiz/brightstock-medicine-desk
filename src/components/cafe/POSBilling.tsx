@@ -1107,6 +1107,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setStampReward(null);
       setCustomerStamps(0);
       setPromoCode("");
+      setPreviousDueBalance(0);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();

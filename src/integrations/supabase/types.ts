@@ -2226,6 +2226,7 @@ export type Database = {
           created_at: string
           end_date: string | null
           id: string
+          install_id: string | null
           payment_status: string
           plan_type: string
           start_date: string
@@ -2238,6 +2239,7 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          install_id?: string | null
           payment_status?: string
           plan_type: string
           start_date?: string
@@ -2250,6 +2252,7 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          install_id?: string | null
           payment_status?: string
           plan_type?: string
           start_date?: string

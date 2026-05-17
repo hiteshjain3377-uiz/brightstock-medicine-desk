@@ -44,12 +44,12 @@ export const STARTER_FEATURES = [
   "Promo Codes & Discounts",
   "Cash Register",
   "Cash Counter (1 Counter)",
+  "Customer Dues (Khata) Management",
   "Settings & Customization",
   "Offline Mode Support",
   "Basic Reports & Export",
   "Combo & Occasion Menus",
   "Item Variants & Modifiers",
-  "Customer Dues (Khata) Management",
   "Priority Support",
 ];
 

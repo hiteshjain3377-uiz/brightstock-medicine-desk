@@ -164,7 +164,10 @@ const SubscriptionCheckout = () => {
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
 
   const isLocalTier = selectedTier === "local";
-  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  // Add-ons are cloud-only — never count them when Local plan is selected.
+  const selectedAddonPlans = isLocalTier
+    ? []
+    : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
   const GST_RATE = gstPercent / 100;
@@ -172,6 +175,10 @@ const SubscriptionCheckout = () => {
   const finalPrice = subtotal + gstAmount;
 
   const toggleAddon = (key: AddonKey) => {
+    if (isLocalTier) {
+      setShowLocalAddonNotice(true);
+      return;
+    }
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
@@ -476,7 +483,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className="border-border shadow-sm">
+              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">
@@ -484,12 +491,17 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
+                  {isLocalTier && (
+                    <div className="rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
+                      Add-ons aren't available on the Local plan. Switch to Starter or Pro to add WhatsApp Bill Sharing, Loyalty Card, or Membership.
+                    </div>
+                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       if (!plan) return null;
                       const owned = hasAddon(addon.key);
-                      const checked = selectedAddons.includes(addon.key);
+                      const checked = !isLocalTier && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div

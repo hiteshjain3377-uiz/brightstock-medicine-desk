@@ -484,11 +484,6 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
-                  {isLocalTier && (
-                    <div className="rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
-                      Add-ons aren't available on the Local plan. Switch to Starter or Pro to add WhatsApp Bill Sharing, Loyalty Card, or Membership.
-                    </div>
-                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);

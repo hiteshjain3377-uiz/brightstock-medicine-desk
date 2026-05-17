@@ -1,79 +1,42 @@
-# Portable Host Migration System
+# Fix "Mark Due" checkout flow in POS
 
-Make every backend change reproducible on any Supabase project (current host, future host, or a fresh one) via versioned, idempotent SQL files committed to the repo.
+## Current behavior (verified in `src/components/cafe/POSBilling.tsx`)
 
-## What gets created
+- Selecting **Mark Due** sets `paymentMethod = "due"` and adds the full grand total to the customer's khata (correct).
+- The bottom CTA always reads `Pay ₹X` regardless of method (line 1925).
+- After checkout, `setShowReceipt(true)` always opens the Receipt dialog (line 1088), even for fully-due sales where no money was collected.
 
-```
-docs/host-migrations/
-  README.md                          ← Run order + instructions
-  000_baseline.sql                   ← All schema that exists on host TODAY
-  000_baseline_buckets.sql           ← Storage buckets (software-logos, store-logos, bills, employee-faces)
-  YYYY-MM-DD_<feature>.sql           ← One file per future change (dated, idempotent)
-```
+The user wants:
+1. When `paymentMethod === "due"`, the CTA should read **`Due ₹X`** instead of `Pay ₹X`.
+2. A due sale should **not** generate any bill / receipt UI (no receipt dialog, no print prompt). The order still saves to DB and the khata still updates — only the bill/receipt surface is suppressed.
 
-## Baseline (one-time, done now)
+## Changes
 
-Consolidate every past host SQL artifact into a single `000_baseline.sql`:
+**File: `src/components/cafe/POSBilling.tsx`**
 
-- Source files scanned: `docs/customer-dues-host-migration.sql`, `docs/customer-dues-bill-records-addendum.sql`, the salon migration prompt, plus any prior `menufy_*` host tables (bill_records, customers, orders, customer_dues, customer_due_ledger, etc.), RPCs (`apply_menufy_customer_due`, etc.), RLS policies, and indexes.
-- All statements rewritten to be **idempotent and re-runnable**:
-  - `CREATE TABLE IF NOT EXISTS`
-  - `ALTER TABLE … ADD COLUMN IF NOT EXISTS`
-  - `CREATE OR REPLACE FUNCTION`
-  - `DROP POLICY IF EXISTS …; CREATE POLICY …`
-  - `DROP TRIGGER IF EXISTS …; CREATE TRIGGER …`
-- Separate `000_baseline_buckets.sql` for storage buckets via `INSERT … ON CONFLICT DO NOTHING` on `storage.buckets` + RLS policies on `storage.objects`.
+1. **Line 1925** — CTA label:
+   - Replace the hardcoded `Pay ${cs}${getTotal()...}` with a conditional that returns `Due ₹X` when `paymentMethod === "due"` and `Pay ₹X` otherwise. Keep the `Processing...` state untouched.
 
-Result: a brand-new Supabase project can be bootstrapped to match the current host by running these two files in order.
+2. **Lines ~1087-1090** — Post-checkout flow for due sales:
+   - If `paymentMethod === "due"`, **skip** `setShowReceipt(true)` and instead run the same reset logic used by `handleSkipPrint` (clear cart, customer fields, table, promo, dues inputs, refetch). Show a toast like `Order #X marked as due — ₹X added to khata`.
+   - For all other payment methods, keep existing behavior (open receipt dialog).
 
-## Going-forward workflow (every future backend change)
+3. No DB / schema / backend changes. The order row is still inserted (so analytics, dues ledger, and the customer's khata history continue to work). Only the on-screen receipt is suppressed for due sales.
 
-Whenever you ask for a feature that touches the database, I will:
+## Verification steps after implementation
 
-1. Apply the change on **Lovable Cloud** via the migration tool (auto-syncs this app).
-2. Write the **equivalent idempotent SQL** to `docs/host-migrations/YYYY-MM-DD_<feature>.sql`.
-3. Append a row to `docs/host-migrations/README.md` (date, file, one-line purpose).
-4. End the reply with a **clear callout**:
+1. Open POS → add items → enter a 10-digit phone → tap **Mark Due**.
+   - CTA should now read `Due ₹573.48` (red button).
+2. Tap the CTA.
+   - No receipt dialog should appear.
+   - Toast confirms the order was marked as due.
+   - Cart and form reset.
+3. Reopen the same customer in the cart — the new due amount should appear in the previous-dues balance.
+4. Repeat with **Cash / UPI / Card** — CTA stays `Pay ₹X` and receipt dialog opens as before (regression check).
+5. Mixed case: enter a "clear old dues" amount and select Cash — should still print receipt (only `payment_method === "due"` suppresses receipt).
 
-   > **Run on host Supabase:** `docs/host-migrations/2026-05-18_xyz.sql`
+## Out of scope
 
-This guarantees that if you ever swap the host project, you just run every file in `README.md` order top-to-bottom and the new project is identical.
-
-## README.md format
-
-```
-# Host Supabase Migrations
-
-Run these files in order on any Supabase project to reproduce the host schema.
-
-| # | File | Date | Purpose |
-|---|------|------|---------|
-| 1 | 000_baseline.sql          | 2026-05-17 | All schema as of baseline |
-| 2 | 000_baseline_buckets.sql  | 2026-05-17 | Storage buckets + policies |
-| 3 | 2026-05-18_<feature>.sql  | …          | … |
-```
-
-## Scope (per your answers)
-
-- ✅ Schema (tables, columns, RLS, functions, triggers, indexes)
-- ✅ Storage buckets + their RLS policies
-- ❌ Edge functions list (skipped)
-- ❌ Seed data (skipped)
-
-## Deliverables in the first implementation pass
-
-1. Create `docs/host-migrations/` folder.
-2. Generate `000_baseline.sql` by consolidating existing host SQL files in the repo.
-3. Generate `000_baseline_buckets.sql` for the 4 known buckets.
-4. Write `README.md` with the table and instructions.
-5. Move the two existing loose files (`customer-dues-host-migration.sql`, `customer-dues-bill-records-addendum.sql`) into the new folder as the baseline source-of-truth (or delete after merging — your call; default = delete after merging into baseline).
-6. Add a final callout telling you to run both baseline files on a fresh project (no need to re-run on the current host since it's already applied).
-
-## What this changes about my behavior
-
-From this plan onward, I will **never** ship a backend change without also producing a dated host-migration file and the callout. No more "remember to run this SQL" without a permanent file backing it.
-
-## Open detail (low-risk default chosen)
-
-The two existing loose SQL files will be **merged into `000_baseline.sql` and deleted** so there's one source of truth. If you want them kept as historical artifacts instead, say so before approving.
+- No change to dues math, RPC, ledger, or analytics.
+- No change to the receipt template itself.
+- No change to other POS variants (cloud/comic/etc. menu themes) — this is the cafe POS billing dialog only.

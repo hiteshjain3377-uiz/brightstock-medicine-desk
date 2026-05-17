@@ -14,6 +14,7 @@ import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,
   PRO_FEATURES,
+  LOCAL_FEATURES,
   ADDON_CATALOG,
   type PlanTier,
   type AddonKey,
@@ -41,7 +42,7 @@ const SubscriptionCheckout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { starterPlans, proPlans, getPlanById } = useDbPlans();
+  const { starterPlans, proPlans, localPlans, getPlanById } = useDbPlans();
 
   const planId = searchParams.get("plan");
   const paramStoreId = searchParams.get("storeId");
@@ -64,6 +65,7 @@ const SubscriptionCheckout = () => {
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
+  const [showLocalAddonNotice, setShowLocalAddonNotice] = useState(false);
   const [gstPercent, setGstPercent] = useState<number>(18);
 
   useEffect(() => {
@@ -89,13 +91,7 @@ const SubscriptionCheckout = () => {
         .eq("duration_months", 12);
       const rows = ((data as any) || []) as AddonPlanRow[];
       setAddonPlans(rows);
-      // Default-select all available add-ons that the store doesn't already own
-      setSelectedAddons((prev) => {
-        if (prev.length > 0) return prev;
-        return rows
-          .map((r) => r.addon_key)
-          .filter((key) => !hasAddon(key));
-      });
+      // No auto-selection — user must explicitly pick add-ons.
     };
     fetchAddons();
   }, []);
@@ -115,7 +111,9 @@ const SubscriptionCheckout = () => {
   const selectedPlan =
     selectedTier === "pro"
       ? proPlans.find((p) => p.duration === selectedDuration)
-      : starterPlans.find((p) => p.duration === selectedDuration);
+      : selectedTier === "local"
+        ? localPlans.find((p) => p.duration === selectedDuration)
+        : starterPlans.find((p) => p.duration === selectedDuration);
 
   useEffect(() => {
     let storeId = paramStoreId;
@@ -165,7 +163,11 @@ const SubscriptionCheckout = () => {
   const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
 
-  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  const isLocalTier = selectedTier === "local";
+  // Add-ons are cloud-only — never count them when Local plan is selected.
+  const selectedAddonPlans = isLocalTier
+    ? []
+    : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
   const GST_RATE = gstPercent / 100;
@@ -173,6 +175,10 @@ const SubscriptionCheckout = () => {
   const finalPrice = subtotal + gstAmount;
 
   const toggleAddon = (key: AddonKey) => {
+    if (isLocalTier) {
+      setShowLocalAddonNotice(true);
+      return;
+    }
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
@@ -420,12 +426,21 @@ const SubscriptionCheckout = () => {
   const features =
     selectedTier === "pro"
       ? [...STARTER_FEATURES, ...PRO_FEATURES]
-      : STARTER_FEATURES;
+      : selectedTier === "local"
+        ? LOCAL_FEATURES
+        : STARTER_FEATURES;
 
-  const tierCycle: PlanTier[] = ["starter", "pro"];
+  const tierCycle: PlanTier[] = ["starter", "pro", "local"];
+  const tierLabel = (t: PlanTier) =>
+    t === "local" ? "Local" : t.charAt(0).toUpperCase() + t.slice(1);
   const nextTier = (): PlanTier => {
     const idx = tierCycle.indexOf(selectedTier);
     return tierCycle[(idx + 1) % tierCycle.length];
+  };
+  const switchTier = (t: PlanTier) => {
+    setSelectedTier(t);
+    handleRemovePromo();
+    if (t === "local") setSelectedAddons([]);
   };
 
   return (
@@ -468,7 +483,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className="border-border shadow-sm">
+              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">
@@ -476,12 +491,17 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
+                  {isLocalTier && (
+                    <div className="rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
+                      Add-ons aren't available on the Local plan. Switch to Starter or Pro to add WhatsApp Bill Sharing, Loyalty Card, or Membership.
+                    </div>
+                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       if (!plan) return null;
                       const owned = hasAddon(addon.key);
-                      const checked = selectedAddons.includes(addon.key);
+                      const checked = !isLocalTier && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div
@@ -558,14 +578,22 @@ const SubscriptionCheckout = () => {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs"
-                    onClick={() => { setSelectedTier(nextTier()); handleRemovePromo(); }}
-                  >
-                    Switch to {nextTier().charAt(0).toUpperCase() + nextTier().slice(1)}
-                  </Button>
+                  <div className="flex items-center gap-1 p-0.5 rounded-full bg-secondary">
+                    {tierCycle.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => switchTier(t)}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                          selectedTier === t
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {tierLabel(t)}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Duration pills */}
@@ -769,6 +797,32 @@ const SubscriptionCheckout = () => {
               className="w-full rounded-lg bg-black"
             />
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showLocalAddonNotice} onOpenChange={setShowLocalAddonNotice}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add-ons not available on Local plan</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Optional add-ons like WhatsApp Bill Sharing, Loyalty Card and Membership
+            need a cloud connection to deliver messages, sync customer data and
+            issue digital cards. The Local plan keeps all data on your device, so
+            these add-ons cannot run on it.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            To use add-ons, switch to <strong className="text-foreground">Starter</strong> or
+            <strong className="text-foreground"> Pro</strong>.
+          </p>
+          <div className="flex gap-2 justify-end pt-2">
+            <Button variant="outline" onClick={() => setShowLocalAddonNotice(false)}>
+              Stay on Local
+            </Button>
+            <Button onClick={() => { switchTier("starter"); setShowLocalAddonNotice(false); }}>
+              Switch to Starter
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

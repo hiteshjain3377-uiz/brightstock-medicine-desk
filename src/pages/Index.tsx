@@ -16,7 +16,7 @@ import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
 
@@ -29,7 +29,7 @@ const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
 
 const Index = () => {
   const navigate = useNavigate();
-  const { starterPlans, proPlans } = useDbPlans();
+  const { starterPlans, proPlans, localPlans } = useDbPlans();
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
@@ -51,10 +51,12 @@ const Index = () => {
 
   const starterPlan = starterPlans.find((p) => p.duration === selectedDuration);
   const proPlan = proPlans.find((p) => p.duration === selectedDuration);
+  const localPlan = localPlans.find((p) => p.duration === selectedDuration);
 
+  const localSet = new Set(LOCAL_FEATURES);
   const allFeatures = [
-    ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true })),
-    ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true })),
+    ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true, local: localSet.has(f) })),
+    ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true, local: false })),
   ];
 
   return (

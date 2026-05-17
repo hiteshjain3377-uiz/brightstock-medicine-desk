@@ -578,14 +578,22 @@ const SubscriptionCheckout = () => {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs"
-                    onClick={() => { setSelectedTier(nextTier()); handleRemovePromo(); }}
-                  >
-                    Switch to {nextTier().charAt(0).toUpperCase() + nextTier().slice(1)}
-                  </Button>
+                  <div className="flex items-center gap-1 p-0.5 rounded-full bg-secondary">
+                    {tierCycle.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => switchTier(t)}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                          selectedTier === t
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {tierLabel(t)}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Duration pills */}

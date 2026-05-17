@@ -91,13 +91,7 @@ const SubscriptionCheckout = () => {
         .eq("duration_months", 12);
       const rows = ((data as any) || []) as AddonPlanRow[];
       setAddonPlans(rows);
-      // Default-select all available add-ons that the store doesn't already own
-      setSelectedAddons((prev) => {
-        if (prev.length > 0) return prev;
-        return rows
-          .map((r) => r.addon_key)
-          .filter((key) => !hasAddon(key));
-      });
+      // No auto-selection — user must explicitly pick add-ons.
     };
     fetchAddons();
   }, []);

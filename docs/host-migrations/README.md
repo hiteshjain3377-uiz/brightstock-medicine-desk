@@ -1,0 +1,50 @@
+# Host Supabase Migrations
+
+This folder is the **source of truth** for the host Supabase project's schema.
+Every backend change Lovable makes from now on lives here as a dated, idempotent
+SQL file. To bring up a fresh Supabase project as a host, run the files in this
+folder **in order, top to bottom**.
+
+All files are **idempotent** — safe to re-run.
+
+## How to run
+
+1. Open the Supabase SQL Editor for the target project.
+2. Paste each file in order and execute.
+3. Done.
+
+## Run order
+
+| # | File | Date | Purpose |
+|---|------|------|---------|
+| 1 | `000_baseline.sql`         | 2026-05-17 | Consolidated schema baseline (customer dues, orders/bill_records dues columns, ledger, RPC). |
+| 2 | `000_baseline_buckets.sql` | 2026-05-17 | Storage buckets + RLS (`store-logos`, `bills`, `software-logos`, `employee-faces`). |
+
+> Add new rows above this line as `YYYY-MM-DD_<feature>.sql` files are added.
+
+## What is NOT in this folder (yet)
+
+The very first host bootstrap (creating `menufy_orders`, `menufy_bill_records`,
+`menufy_customers`, `menufy_software_*`, federation tables, etc.) was done via
+ad-hoc prompts before this folder existed. If you are setting up a **brand-new
+empty Supabase project**, run those original bootstrap prompts first:
+
+- `docs/accountancy-app-bootstrap-prompt.md`
+- The salon / MENUfy host bootstrap prompts you previously ran
+
+Then run everything in this folder.
+
+If/when you ask, the next iteration can include a `00_bootstrap.sql` that
+captures the full original host schema as well — just say the word.
+
+## Lovable's commitment going forward
+
+Every time Lovable makes a backend change:
+
+1. Apply it to Lovable Cloud (auto).
+2. Write an idempotent SQL file here: `YYYY-MM-DD_<feature>.sql`.
+3. Add a row to the table above.
+4. End the chat reply with a clear callout naming the file to run on the host.
+
+This means **at any point** you can swap to a different Supabase project by
+running the files in this folder top-to-bottom.

@@ -1,99 +1,79 @@
-# Customer Dues (Khata) from POS
+# Portable Host Migration System
 
-Let the admin mark an order (or part of it) as "due" at POS. The unpaid amount sticks to the customer's phone, follows them on their next visit, and can be cleared (fully or partially) on any future bill — with every surface (e-bill, printed receipt, order view, customer tab) showing it.
+Make every backend change reproducible on any Supabase project (current host, future host, or a fresh one) via versioned, idempotent SQL files committed to the repo.
 
-## User flow
+## What gets created
 
-1. **At POS — current order is unpaid**
-   - After building the cart, the cashier picks payment method. New option: **"Mark as Due (Khata)"**.
-   - Customer name + phone become **required** (we need an identity to attach the debt to).
-   - On confirm: order saves with `payment_status = 'due'`, `due_amount = total`, `amount_paid = 0`. A row in `menufy_customer_dues` is upserted (or its `balance` incremented).
-
-2. **At POS — returning customer with an existing balance**
-   - The moment the cashier enters a phone number that matches a customer with `balance > 0`, a banner appears:
-     > **Previous dues: ₹X,XXX.XX** — [Add to dues] [Clear dues] [Partial clear]
-   - **Add to dues**: today's items go on Khata too → new balance = old + today's total.
-   - **Clear dues (full)**: customer pays today's items + entire previous balance. Bill shows two line groups: "Today's items" and "Previous dues cleared". Final amount = today + dues. Balance → 0.
-   - **Partial clear**: cashier types an amount to settle now; remainder stays on Khata. Bill reflects exactly what was paid vs what rolled forward.
-   - **Skip / pay today only**: pays today's bill normally; previous dues remain untouched (banner stays for next visit).
-
-3. **Customer tab**
-   - New column **"Dues"** beside **Orders** showing current balance (red chip if > 0, "—" if zero).
-   - Clicking the chip opens a small history panel: every due-add and due-clear event with date, order #, amount, running balance.
-
-4. **Bill surfaces** (e-bill, printed receipt, order view, BillView shared page)
-   - When an order touches dues, the bill prints an extra block:
-     ```
-     Today's Total:        ₹450.00
-     Previous Dues:        ₹1,200.00
-     ─────────────────────────────
-     Grand Total Paid:     ₹1,650.00
-     Remaining Dues:       ₹0.00
-     ```
-   - When marked-as-due: shows `Amount Due: ₹450.00`, `Paid: ₹0.00`, balance carried forward.
-
-## Technical plan
-
-### 1. Schema (host Supabase project `anetgvxlfdtyjdtzjmsa`)
-
-Since app tables live on host, I'll produce a SQL script for you to run on the host project (same pattern as prior migrations). New objects:
-
-- **`menufy_customer_dues`** — one row per (store_id, customer_phone)
-  - `id`, `store_id`, `customer_phone`, `customer_name`, `balance numeric(12,2) default 0`, `last_due_at`, `last_cleared_at`, `created_at`, `updated_at`
-  - Unique index on `(store_id, customer_phone)`
-- **`menufy_customer_due_ledger`** — append-only audit
-  - `id`, `store_id`, `customer_phone`, `order_id`, `event_type` ('add' | 'clear_full' | 'clear_partial'), `amount`, `balance_after`, `created_at`, `created_by`
-- **Columns on `menufy_orders`**:
-  - `due_amount numeric(12,2) default 0` — amount carried forward from this order
-  - `previous_dues_cleared numeric(12,2) default 0` — amount of old dues this order settled
-  - `amount_paid numeric(12,2)` — actual paid today (= total + previous_dues_cleared − due_amount)
-  - `payment_status` already exists; add `'due'` and `'partial'` values to allowed set
-- **RLS**: same pattern as `menufy_orders` (store-scoped via existing helpers)
-- **DB function `apply_customer_due(_store_id, _phone, _name, _order_id, _add, _clear)`** — atomic upsert + ledger insert + balance update inside one transaction so concurrent POS terminals can't race.
-
-### 2. Frontend — `src/components/cafe/POSBilling.tsx`
-
-- Add `paymentMethod === 'due'` branch in the existing payment selector.
-- New `useEffect` watching `customerPhone` (debounced) → query `menufy_customer_dues` → set `previousDueBalance`.
-- Render the **Previous Dues banner** above checkout with three actions: Add / Clear / Partial.
-- Wire `due_amount`, `previous_dues_cleared`, `amount_paid` into the order insert.
-- After order success, call `apply_customer_due` RPC.
-
-### 3. Bill math — `src/lib/order-math.ts`
-
-Extend `OrderTotals` with:
-```ts
-previousDuesCleared: number;
-newDueAmount: number;
-grandTotalPaid: number;       // total + previousDuesCleared - newDueAmount
-remainingDues: number;        // balance after this order
 ```
-All four bill renderers (`PrintableReceipt.tsx`, `BillView.tsx`, `whatsapp-bill.ts`, OrderView dialog inside `OrderManagement.tsx`) get the same new block — single source of truth.
+docs/host-migrations/
+  README.md                          ← Run order + instructions
+  000_baseline.sql                   ← All schema that exists on host TODAY
+  000_baseline_buckets.sql           ← Storage buckets (software-logos, store-logos, bills, employee-faces)
+  YYYY-MM-DD_<feature>.sql           ← One file per future change (dated, idempotent)
+```
 
-### 4. Customer tab — `src/components/cafe/CustomerManagement.tsx`
+## Baseline (one-time, done now)
 
-- Join `menufy_customer_dues` into the existing customer aggregation by phone.
-- New **Dues** column between Orders and Stamps.
-- Click → dialog reading `menufy_customer_due_ledger` for that phone.
+Consolidate every past host SQL artifact into a single `000_baseline.sql`:
 
-### 5. Order view — `src/components/cafe/OrderManagement.tsx`
+- Source files scanned: `docs/customer-dues-host-migration.sql`, `docs/customer-dues-bill-records-addendum.sql`, the salon migration prompt, plus any prior `menufy_*` host tables (bill_records, customers, orders, customer_dues, customer_due_ledger, etc.), RPCs (`apply_menufy_customer_due`, etc.), RLS policies, and indexes.
+- All statements rewritten to be **idempotent and re-runnable**:
+  - `CREATE TABLE IF NOT EXISTS`
+  - `ALTER TABLE … ADD COLUMN IF NOT EXISTS`
+  - `CREATE OR REPLACE FUNCTION`
+  - `DROP POLICY IF EXISTS …; CREATE POLICY …`
+  - `DROP TRIGGER IF EXISTS …; CREATE TRIGGER …`
+- Separate `000_baseline_buckets.sql` for storage buckets via `INSERT … ON CONFLICT DO NOTHING` on `storage.buckets` + RLS policies on `storage.objects`.
 
-- Show a **Due** badge on order cards where `due_amount > 0` or `previous_dues_cleared > 0`.
-- Order detail dialog renders the same bill-math block.
+Result: a brand-new Supabase project can be bootstrapped to match the current host by running these two files in order.
 
-### 6. Verification (I will run end-to-end after implementation)
+## Going-forward workflow (every future backend change)
 
-I'll use the browser to walk the full flow on the live preview:
+Whenever you ask for a feature that touches the database, I will:
 
-1. Create cash order for "TestKhata / 9999900001" → mark as **Due ₹500** → assert customer row shows Dues ₹500, ledger has 1 'add' entry, printed receipt + e-bill + order view all show "Amount Due ₹500".
-2. Second order ₹300 same phone → banner appears with ₹500 → choose **Add** → assert balance ₹800, ledger 2 entries.
-3. Third order ₹200 → choose **Clear full** → assert paid = ₹1,000, balance = 0, bill prints "Previous Dues ₹800 / Grand Total ₹1,000 / Remaining ₹0".
-4. Fourth order ₹100 → mark Due → balance ₹100. Fifth order ₹50 → **Partial clear ₹80** → assert paid ₹130, balance ₹20.
-5. Refresh Customer tab → Dues column = ₹20, ledger shows all 6 events with correct running balance.
-6. Screenshot each receipt surface (print preview, BillView URL, WhatsApp text) and confirm the dues block renders identically.
+1. Apply the change on **Lovable Cloud** via the migration tool (auto-syncs this app).
+2. Write the **equivalent idempotent SQL** to `docs/host-migrations/YYYY-MM-DD_<feature>.sql`.
+3. Append a row to `docs/host-migrations/README.md` (date, file, one-line purpose).
+4. End the reply with a **clear callout**:
 
-If any step fails I iterate and re-test until all 6 pass.
+   > **Run on host Supabase:** `docs/host-migrations/2026-05-18_xyz.sql`
 
-## What I need from you before building
+This guarantees that if you ever swap the host project, you just run every file in `README.md` order top-to-bottom and the new project is identical.
 
-**Confirm schema goes on host project.** Since the app data lives on `anetgvxlfdtyjdtzjmsa` (not Lovable Cloud), I'll generate one SQL script you paste into the SuperAdmin/Hub project's agent (the one connected to host) to create the 2 tables + 3 order columns + RPC. Then I implement all frontend + edge-function changes here. Sound good?
+## README.md format
+
+```
+# Host Supabase Migrations
+
+Run these files in order on any Supabase project to reproduce the host schema.
+
+| # | File | Date | Purpose |
+|---|------|------|---------|
+| 1 | 000_baseline.sql          | 2026-05-17 | All schema as of baseline |
+| 2 | 000_baseline_buckets.sql  | 2026-05-17 | Storage buckets + policies |
+| 3 | 2026-05-18_<feature>.sql  | …          | … |
+```
+
+## Scope (per your answers)
+
+- ✅ Schema (tables, columns, RLS, functions, triggers, indexes)
+- ✅ Storage buckets + their RLS policies
+- ❌ Edge functions list (skipped)
+- ❌ Seed data (skipped)
+
+## Deliverables in the first implementation pass
+
+1. Create `docs/host-migrations/` folder.
+2. Generate `000_baseline.sql` by consolidating existing host SQL files in the repo.
+3. Generate `000_baseline_buckets.sql` for the 4 known buckets.
+4. Write `README.md` with the table and instructions.
+5. Move the two existing loose files (`customer-dues-host-migration.sql`, `customer-dues-bill-records-addendum.sql`) into the new folder as the baseline source-of-truth (or delete after merging — your call; default = delete after merging into baseline).
+6. Add a final callout telling you to run both baseline files on a fresh project (no need to re-run on the current host since it's already applied).
+
+## What this changes about my behavior
+
+From this plan onward, I will **never** ship a backend change without also producing a dated host-migration file and the callout. No more "remember to run this SQL" without a permanent file backing it.
+
+## Open detail (low-risk default chosen)
+
+The two existing loose SQL files will be **merged into `000_baseline.sql` and deleted** so there's one source of truth. If you want them kept as historical artifacts instead, say so before approving.

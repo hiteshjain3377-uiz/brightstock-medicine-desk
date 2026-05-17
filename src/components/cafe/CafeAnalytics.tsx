@@ -186,10 +186,79 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     to: new Date()
   });
   const [allOrders, setAllOrders] = useState<any[]>([]);
+  const [duesTrend7, setDuesTrend7] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
+  const [duesTrend30, setDuesTrend30] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
+  const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered7: number; recovered30: number; recoveredAll: number }>({ outstanding: 0, recovered7: 0, recovered30: 0, recoveredAll: 0 });
 
   useEffect(() => {
     fetchAnalytics();
+    fetchDuesAnalytics();
   }, [storeId, dateRange]);
+
+  const fetchDuesAnalytics = async () => {
+    try {
+      const now = new Date();
+      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const today0 = startDay(now);
+      const thirtyDaysAgo = new Date(today0.getTime() - 29 * 86400000).toISOString();
+
+      const [duesRes, auditAllRes, audit30Res] = await Promise.all([
+        (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
+        (supabase as any).from("menufy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
+        (supabase as any)
+          .from("menufy_dues_audit_log")
+          .select("previous_dues_cleared, new_due_amount, created_at")
+          .eq("store_id", storeId)
+          .gte("created_at", thirtyDaysAgo),
+      ]);
+
+      const outstanding = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
+      const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
+
+      // Net change per day from audit log
+      const byDay = new Map<string, { added: number; cleared: number }>();
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today0.getTime() - i * 86400000);
+        byDay.set(format(d, "yyyy-MM-dd"), { added: 0, cleared: 0 });
+      }
+      let recovered7 = 0;
+      let recovered30 = 0;
+      const sevenCutoff = new Date(today0.getTime() - 6 * 86400000).getTime();
+      ((audit30Res.data as any[]) || []).forEach((r) => {
+        const dt = new Date(r.created_at);
+        const key = format(dt, "yyyy-MM-dd");
+        const slot = byDay.get(key);
+        const cleared = Number(r.previous_dues_cleared || 0);
+        const added = Number(r.new_due_amount || 0);
+        if (slot) {
+          slot.cleared += cleared;
+          slot.added += added;
+        }
+        recovered30 += cleared;
+        if (dt.getTime() >= sevenCutoff) recovered7 += cleared;
+      });
+
+      // Walk backward from today's outstanding total
+      const days30: { date: string; outstanding: number; cleared: number; added: number }[] = [];
+      let running = outstanding;
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today0.getTime() - i * 86400000);
+        const key = format(d, "yyyy-MM-dd");
+        const slot = byDay.get(key) || { added: 0, cleared: 0 };
+        days30.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
+        // Previous day's outstanding = today − added + cleared
+        running = running - slot.added + slot.cleared;
+      }
+      days30.reverse();
+      const days7 = days30.slice(-7);
+
+      setDuesTrend30(days30);
+      setDuesTrend7(days7);
+      setDuesStats({ outstanding, recovered7, recovered30, recoveredAll });
+    } catch (e) {
+      console.warn("fetchDuesAnalytics failed:", e);
+    }
+  };
 
   const fetchAnalytics = async () => {
     setLoading(true);
@@ -523,6 +592,27 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
+    // Dues Summary Sheet
+    const duesSummary = [
+      ["Dues Summary"],
+      ["Metric", "Amount"],
+      ["Outstanding Dues (current)", duesStats.outstanding],
+      ["Recovered (Last 7 Days)", duesStats.recovered7],
+      ["Recovered (Last 30 Days)", duesStats.recovered30],
+      ["Total Recovered (All-Time)", duesStats.recoveredAll],
+    ];
+    const wsDuesSummary = XLSX.utils.aoa_to_sheet(duesSummary);
+    XLSX.utils.book_append_sheet(wb, wsDuesSummary, "Dues Summary");
+
+    // Dues Trend Sheet (last 30 days)
+    const duesTrendData = [
+      ["Dues Trend (Last 30 Days)"],
+      ["Date", "Outstanding", "Added", "Cleared"],
+      ...duesTrend30.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+    ];
+    const wsDuesTrend = XLSX.utils.aoa_to_sheet(duesTrendData);
+    XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");
+
     // Download file
     XLSX.writeFile(wb, `Analytics_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
   };
@@ -652,6 +742,97 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(revenue.year)}</div>
             <div className="text-xs text-muted-foreground">{new Date().getFullYear()}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Dues KPIs */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="border-red-200">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Outstanding Dues</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">{formatCurrency(duesStats.outstanding)}</div>
+            <div className="text-xs text-muted-foreground">Across all customers</div>
+          </CardContent>
+        </Card>
+        <Card className="border-green-200">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Recovered (7d)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered7)}</div>
+            <div className="text-xs text-muted-foreground">Last 7 days</div>
+          </CardContent>
+        </Card>
+        <Card className="border-green-200">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Recovered (30d)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered30)}</div>
+            <div className="text-xs text-muted-foreground">Last 30 days</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Recovered</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(duesStats.recoveredAll)}</div>
+            <div className="text-xs text-muted-foreground">All-time</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Dues Trend Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingDown className="w-5 h-5 text-red-600" />
+              Outstanding Dues — Last 7 Days
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={duesTrend7}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                  <Legend />
+                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
+                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingDown className="w-5 h-5 text-red-600" />
+              Outstanding Dues — Last 30 Days
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={duesTrend30}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={10} interval={3} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                  <Legend />
+                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
+                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </CardContent>
         </Card>
       </div>

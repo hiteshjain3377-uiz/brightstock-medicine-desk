@@ -1079,11 +1079,40 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       },
     });
 
-    toast({ 
-      title: "Order placed successfully!", 
-      description: `Order #${orderNumber} - ${cs}${snapTotal.toFixed(2)}` 
+    if (paymentMethod === "due") {
+      toast({
+        title: "Order marked as due",
+        description: `Order #${orderNumber} — ${cs}${snapTotal.toFixed(2)} added to khata`,
+      });
+      setIsCheckoutOpen(false);
+      setIsProcessing(false);
+      // No receipt/bill for due sales — reset and refetch like skip-print.
+      setCart([]);
+      setCustomerName("");
+      setCustomerPhone("");
+      setDeliveryAddress("");
+      setSpecialInstructions("");
+      setSelectedTable("");
+      setAppliedPromo(null);
+      setPromoCode("");
+      setLoyaltyDiscountPercent(0);
+      setCustomerVisitCount(0);
+      setStampReward(null);
+      setCustomerStamps(0);
+      setPreviousDueBalance(0);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
+      setShowReceipt(false);
+      setLastOrderData(null);
+      fetchData();
+      return;
+    }
+
+    toast({
+      title: "Order placed successfully!",
+      description: `Order #${orderNumber} - ${cs}${snapTotal.toFixed(2)}`
     });
-    
+
     // Show receipt dialog
     setShowReceipt(true);
     setIsCheckoutOpen(false);

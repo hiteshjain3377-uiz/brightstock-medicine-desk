@@ -111,7 +111,9 @@ const SubscriptionCheckout = () => {
   const selectedPlan =
     selectedTier === "pro"
       ? proPlans.find((p) => p.duration === selectedDuration)
-      : starterPlans.find((p) => p.duration === selectedDuration);
+      : selectedTier === "local"
+        ? localPlans.find((p) => p.duration === selectedDuration)
+        : starterPlans.find((p) => p.duration === selectedDuration);
 
   useEffect(() => {
     let storeId = paramStoreId;

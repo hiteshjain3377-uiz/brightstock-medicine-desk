@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -97,12 +97,80 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [clearingDues, setClearingDues] = useState(false);
   const [clearMethod, setClearMethod] = useState<"cash" | "upi" | "card">("cash");
   const [partialAmount, setPartialAmount] = useState<string>("");
+  const [duesStats, setDuesStats] = useState<{
+    clearedToday: number;
+    clearedWeek: number;
+    addedWeek: number;
+    clearanceRate: number;
+    ageing: { b1: number; b2: number; b3: number; b4: number };
+  }>({ clearedToday: 0, clearedWeek: 0, addedWeek: 0, clearanceRate: 0, ageing: { b1: 0, b2: 0, b3: 0, b4: 0 } });
   const membershipEnabled = membershipModuleEnabled && availablePlans.length > 0;
 
   useEffect(() => {
     fetchCustomers();
     fetchStoreMeta();
+    fetchDuesStats();
   }, [storeId]);
+
+  const fetchDuesStats = async () => {
+    try {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
+
+      // Cleared today + week + added this week from audit log
+      const { data: audit } = await (supabase as any)
+        .from("menufy_dues_audit_log")
+        .select("action, amount_paid, previous_dues_cleared, new_due_amount, created_at")
+        .eq("store_id", storeId)
+        .gte("created_at", sevenDaysAgo);
+
+      let clearedToday = 0;
+      let clearedWeek = 0;
+      let addedWeek = 0;
+      (audit || []).forEach((r: any) => {
+        const cleared = Number(r.previous_dues_cleared || 0);
+        const added = Number(r.new_due_amount || 0);
+        clearedWeek += cleared;
+        addedWeek += added;
+        if (r.created_at >= startOfToday) clearedToday += cleared;
+      });
+      const denom = clearedWeek + addedWeek;
+      const clearanceRate = denom > 0 ? (clearedWeek / denom) * 100 : 0;
+
+      // Ageing — for each customer with dues > 0, find oldest event in current debt run
+      const { data: ledger } = await (supabase as any)
+        .from("menufy_customer_due_ledger")
+        .select("customer_phone, balance_after, created_at")
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: true });
+
+      const runStart = new Map<string, string>();
+      (ledger || []).forEach((row: any) => {
+        const phone = row.customer_phone;
+        if (!phone) return;
+        const bal = Number(row.balance_after || 0);
+        if (bal <= 0) {
+          runStart.delete(phone);
+        } else if (!runStart.has(phone)) {
+          runStart.set(phone, row.created_at);
+        }
+      });
+
+      const ageing = { b1: 0, b2: 0, b3: 0, b4: 0 };
+      runStart.forEach((startedAt) => {
+        const days = Math.floor((now.getTime() - new Date(startedAt).getTime()) / 86400000);
+        if (days <= 7) ageing.b1 += 1;
+        else if (days <= 30) ageing.b2 += 1;
+        else if (days <= 60) ageing.b3 += 1;
+        else ageing.b4 += 1;
+      });
+
+      setDuesStats({ clearedToday, clearedWeek, addedWeek, clearanceRate, ageing });
+    } catch (e) {
+      console.warn("fetchDuesStats failed:", e);
+    }
+  };
 
   const fetchStoreMeta = async () => {
     try {

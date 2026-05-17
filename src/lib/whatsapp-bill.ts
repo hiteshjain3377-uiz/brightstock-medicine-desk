@@ -49,6 +49,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     promoDiscount, promoCode,
     stampRewardDiscount, stampRewardLabel,
     orderType,
+    previousDuesCleared, newDueAmount, amountPaid, remainingDuesAfter,
   } = data;
 
   const displayDiscountAmount = getDisplayDiscountAmount({

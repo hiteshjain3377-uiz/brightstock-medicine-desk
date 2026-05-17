@@ -1072,6 +1072,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
+        previousDuesCleared,
+        newDueAmount: dueAmount,
+        amountPaid,
+        remainingDuesAfter,
       },
     });
 

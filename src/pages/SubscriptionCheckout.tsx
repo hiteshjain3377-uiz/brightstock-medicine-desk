@@ -430,7 +430,7 @@ const SubscriptionCheckout = () => {
         ? LOCAL_FEATURES
         : STARTER_FEATURES;
 
-  const tierCycle: PlanTier[] = ["starter", "pro", "local"];
+  const tierCycle: PlanTier[] = ["local", "starter", "pro"];
   const tierLabel = (t: PlanTier) =>
     t === "local" ? "Local" : t.charAt(0).toUpperCase() + t.slice(1);
   const nextTier = (): PlanTier => {

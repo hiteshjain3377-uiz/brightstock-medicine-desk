@@ -471,6 +471,17 @@ const AdminDashboard = () => {
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className="p-6">
+            {isLocal && (
+              <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+                <p className="font-semibold">Local plan — data storage rolling out per feature</p>
+                <p className="mt-1 opacity-90">
+                  Your subscription is active and cloud-only features (QR Menu, Connected Add-ons)
+                  are hidden. While we migrate each module to on-device storage, business data still
+                  syncs to your secure cloud workspace. We'll notify you as each feature flips to
+                  fully local storage.
+                </p>
+              </div>
+            )}
             {renderContent()}
           </div>
         </main>

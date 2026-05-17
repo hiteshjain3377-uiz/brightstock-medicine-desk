@@ -600,22 +600,22 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
     // Dues Summary Sheet
+    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} - ${format(dateRange.to, 'dd MMM yyyy')}`;
     const duesSummary = [
       ["Dues Summary"],
       ["Metric", "Amount"],
       ["Outstanding Dues (current)", duesStats.outstanding],
-      ["Recovered (Last 7 Days)", duesStats.recovered7],
-      ["Recovered (Last 30 Days)", duesStats.recovered30],
+      [`Recovered (${rangeLabel})`, duesStats.recovered],
       ["Total Recovered (All-Time)", duesStats.recoveredAll],
     ];
     const wsDuesSummary = XLSX.utils.aoa_to_sheet(duesSummary);
     XLSX.utils.book_append_sheet(wb, wsDuesSummary, "Dues Summary");
 
-    // Dues Trend Sheet (last 30 days)
+    // Dues Trend Sheet (selected date range)
     const duesTrendData = [
-      ["Dues Trend (Last 30 Days)"],
+      [`Dues Trend (${rangeLabel})`],
       ["Date", "Outstanding", "Added", "Cleared"],
-      ...duesTrend30.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+      ...duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
     ];
     const wsDuesTrend = XLSX.utils.aoa_to_sheet(duesTrendData);
     XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");

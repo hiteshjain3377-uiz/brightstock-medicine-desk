@@ -817,7 +817,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 gap-1 border-red-300 text-red-700 hover:bg-red-50"
+                          className="h-7 gap-1 border-destructive/30 text-destructive hover:bg-destructive/10 dark:hover:bg-muted"
                           onClick={() => openDuesDialog(customer)}
                           title="View khata ledger"
                         >
@@ -1092,14 +1092,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           </DialogHeader>
           {duesTarget && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between border rounded-lg p-3 bg-red-50/60">
+              <div className="flex items-center justify-between border rounded-lg p-3 bg-destructive/10 dark:bg-muted">
                 <div>
                   <div className="text-sm font-semibold">{duesTarget.name}</div>
                   <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Outstanding</div>
-                  <div className="text-lg font-bold text-red-700">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
+                  <div className="text-lg font-bold text-destructive dark:text-foreground">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
                 </div>
               </div>
               {(duesTarget.dues_balance || 0) > 0 && (

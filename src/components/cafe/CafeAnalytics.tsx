@@ -592,6 +592,27 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
+    // Dues Summary Sheet
+    const duesSummary = [
+      ["Dues Summary"],
+      ["Metric", "Amount"],
+      ["Outstanding Dues (current)", duesStats.outstanding],
+      ["Recovered (Last 7 Days)", duesStats.recovered7],
+      ["Recovered (Last 30 Days)", duesStats.recovered30],
+      ["Total Recovered (All-Time)", duesStats.recoveredAll],
+    ];
+    const wsDuesSummary = XLSX.utils.aoa_to_sheet(duesSummary);
+    XLSX.utils.book_append_sheet(wb, wsDuesSummary, "Dues Summary");
+
+    // Dues Trend Sheet (last 30 days)
+    const duesTrendData = [
+      ["Dues Trend (Last 30 Days)"],
+      ["Date", "Outstanding", "Added", "Cleared"],
+      ...duesTrend30.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+    ];
+    const wsDuesTrend = XLSX.utils.aoa_to_sheet(duesTrendData);
+    XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");
+
     // Download file
     XLSX.writeFile(wb, `Analytics_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
   };

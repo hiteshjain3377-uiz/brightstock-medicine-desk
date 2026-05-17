@@ -62,6 +62,7 @@ const SubscriptionPage = () => {
 
   const starterPlan = starterPlans.find(p => p.duration === selectedDuration);
   const proPlan = proPlans.find(p => p.duration === selectedDuration);
+  const localPlan = localPlans.find(p => p.duration === selectedDuration);
   const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
 
   useEffect(() => {

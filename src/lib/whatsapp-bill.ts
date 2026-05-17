@@ -30,6 +30,10 @@ interface BillData {
   stampRewardDiscount?: number;
   stampRewardLabel?: string;
   orderType?: string;
+  previousDuesCleared?: number;
+  newDueAmount?: number;
+  amountPaid?: number;
+  remainingDuesAfter?: number;
 }
 
 const APP_URL = typeof window !== "undefined" ? window.location.origin : "";

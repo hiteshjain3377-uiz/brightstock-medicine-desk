@@ -8,7 +8,7 @@ import {
   ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
-import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
+import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle, applyAdminTheme, getStoredAdminTheme } from "@/components/ThemeToggle";

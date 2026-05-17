@@ -91,10 +91,19 @@ const SubscriptionCheckout = () => {
         .eq("duration_months", 12);
       const rows = ((data as any) || []) as AddonPlanRow[];
       setAddonPlans(rows);
-      // No auto-selection — user must explicitly pick add-ons.
     };
     fetchAddons();
   }, []);
+
+  // Auto-select all add-ons by default for Starter/Pro plans
+  useEffect(() => {
+    if (addonPlans.length === 0) return;
+    if (selectedTier === "local") {
+      setSelectedAddons([]);
+    } else {
+      setSelectedAddons(addonPlans.map((p) => p.addon_key));
+    }
+  }, [addonPlans, selectedTier]);
 
   const initializedFromUrl = useRef(false);
   useEffect(() => {

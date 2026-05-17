@@ -163,7 +163,11 @@ const SubscriptionCheckout = () => {
   const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
 
-  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  const isLocalTier = selectedTier === "local";
+  // Add-ons are cloud-only — never count them when Local plan is selected.
+  const selectedAddonPlans = isLocalTier
+    ? []
+    : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
   const GST_RATE = gstPercent / 100;
@@ -171,6 +175,10 @@ const SubscriptionCheckout = () => {
   const finalPrice = subtotal + gstAmount;
 
   const toggleAddon = (key: AddonKey) => {
+    if (isLocalTier) {
+      setShowLocalAddonNotice(true);
+      return;
+    }
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );

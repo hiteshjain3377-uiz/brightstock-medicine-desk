@@ -218,6 +218,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       paymentMethod: string;
       customerName?: string;
       customerPhone?: string;
+      previousDuesCleared?: number;
+      newDueAmount?: number;
+      amountPaid?: number;
+      remainingDuesAfter?: number;
     };
   } | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);

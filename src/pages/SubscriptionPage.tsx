@@ -486,9 +486,8 @@ const SubscriptionPage = () => {
                       </th>
                       <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between">
+                          <div>
                             <span className="text-xl font-bold text-foreground">Local</span>
-                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full border-amber-500/60 text-amber-700 dark:text-amber-300">Desktop</Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">
                             <span className="font-semibold">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>

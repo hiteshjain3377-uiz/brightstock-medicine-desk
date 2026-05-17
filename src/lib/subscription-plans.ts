@@ -156,8 +156,8 @@ export const buildPlanFromDb = (row: {
   plan_tier: string;
 }): SubscriptionPlan => {
   const tier: PlanTier =
-    row.plan_tier === "pro" ? "pro" :
-    row.plan_tier === "local" ? "local" :
+    row.plan_tier === "pro" || row.plan_key.startsWith("pro_") ? "pro" :
+    row.plan_tier === "local" || row.plan_key.startsWith("local_") ? "local" :
     "starter";
   const perMonth = Math.round(row.price / row.duration_months);
   const displayName =

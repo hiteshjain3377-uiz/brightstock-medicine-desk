@@ -604,7 +604,7 @@ const SubscriptionPage = () => {
                           ))}
                         </div>
                       </td>
-                      <td colSpan={2} className="p-0 pt-2 align-top pl-0">
+                      <td colSpan={3} className="p-0 pt-2 align-top pl-0">
                         <div
                           className="rounded-xl overflow-hidden flex flex-col"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}

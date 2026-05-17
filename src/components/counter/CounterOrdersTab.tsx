@@ -29,6 +29,8 @@ interface Order {
   counter_name: string | null;
   is_online_order: boolean | null;
   online_platform: string | null;
+  due_amount?: number | null;
+  previous_dues_cleared?: number | null;
   cafe_tables?: { table_number: string } | null;
 }
 
@@ -289,6 +291,22 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <span className="text-lg font-bold">{cs}{order.total_amount.toLocaleString()}</span>
                 </div>
 
+                {/* Khata badges */}
+                {((Number(order.due_amount) || 0) > 0 || (Number(order.previous_dues_cleared) || 0) > 0) && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(Number(order.due_amount) || 0) > 0 && (
+                      <Badge variant="secondary" className="bg-red-100 text-red-700 border border-red-200">
+                        On Khata: {cs}{Number(order.due_amount).toFixed(2)}
+                      </Badge>
+                    )}
+                    {(Number(order.previous_dues_cleared) || 0) > 0 && (
+                      <Badge variant="secondary" className="bg-green-100 text-green-700 border border-green-200">
+                        Cleared: {cs}{Number(order.previous_dues_cleared).toFixed(2)}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex gap-2 pt-1">
                   <Button size="sm" variant="outline" className="flex-1" onClick={() => viewOrderDetails(order)}>
@@ -356,6 +374,33 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
               <span>Total</span>
               <span>{cs}{selectedOrder?.total_amount.toLocaleString()}</span>
             </div>
+            {selectedOrder && (() => {
+              const cleared = Number(selectedOrder.previous_dues_cleared || 0);
+              const newDue = Number(selectedOrder.due_amount || 0);
+              const grand = Number(selectedOrder.total_amount || 0);
+              const amountPaid = Math.max(0, grand + cleared - newDue);
+              if (cleared === 0 && newDue === 0) return null;
+              return (
+                <div className="border-t pt-2 mt-1 space-y-1">
+                  {cleared > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Previous Dues Cleared</span>
+                      <span className="tabular-nums">+{cs}{cleared.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {newDue > 0 && (
+                    <div className="flex justify-between text-sm text-amber-600">
+                      <span>New Due (added to khata)</span>
+                      <span className="tabular-nums">-{cs}{newDue.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm font-medium">
+                    <span>Amount Paid</span>
+                    <span className="tabular-nums">{cs}{amountPaid.toFixed(2)}</span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </DialogContent>
       </Dialog>

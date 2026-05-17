@@ -112,14 +112,11 @@ export const LOCAL_EXCLUDED_FEATURES = [
   "E-Invoice Sharing",
 ];
 
-// Sidebar tabs hidden when tier === "local" or when running in desktop build.
+// Sidebar tabs hidden when tier === "local" (cloud-only / require public URL).
+// IDs must match the nav item `id` strings used in AdminDashboard.
 export const LOCAL_HIDDEN_TABS = [
-  "qr-menu",
-  "digital-menu",
-  "scan-order",
-  "multi-store",
-  "branches",
-  "headadmin-sync",
+  "qrcodes",   // Digital QR Menu (needs public URL)
+  "softwares", // Connected add-ons (cloud only)
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)

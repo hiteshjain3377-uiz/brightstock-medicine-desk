@@ -11,6 +11,7 @@ import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 import { CafeDashboard } from "@/components/cafe/CafeDashboard";
 import { MenuManagement } from "@/components/cafe/MenuManagement";
@@ -361,6 +362,9 @@ const AdminDashboard = () => {
       )}>
         {!isMobile && sidebarCollapsed ? (
           <>
+            <div className="flex justify-center">
+              <ThemeToggle />
+            </div>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button 
@@ -377,6 +381,10 @@ const AdminDashboard = () => {
           </>
         ) : (
           <>
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs text-muted-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
             <Button 
               variant="ghost" 
               className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"

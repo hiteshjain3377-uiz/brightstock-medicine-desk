@@ -522,6 +522,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const totalCustomers = customers.length;
   const repeatCustomers = customers.filter((c) => c.total_orders > 1).length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
+  const totalDues = customers.reduce((sum, c) => sum + (c.dues_balance || 0), 0);
+  const duesCustomersCount = customers.filter((c) => (c.dues_balance || 0) > 0).length;
 
   return (
     <div className="space-y-6">
@@ -537,7 +539,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -573,6 +575,23 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <div>
                 <p className="text-2xl font-bold">{cs}{totalRevenue.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Total Revenue</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className={totalDues > 0 ? "border-red-200" : ""}>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-red-600" : ""}`}>
+                  {cs}{totalDues.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Total Dues{duesCustomersCount > 0 ? ` (${duesCustomersCount})` : ""}
+                </p>
               </div>
             </div>
           </CardContent>

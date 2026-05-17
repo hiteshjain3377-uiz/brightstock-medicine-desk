@@ -127,57 +127,69 @@ const Index = () => {
                 <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
                   <table className="w-full table-fixed text-xs">
                     <thead>
-                      <tr className="border-b border-border">
-                        <th className="w-[40%] px-4 py-5 text-left align-top">
-                          <div>
-                            <span className="block text-[1.3rem] font-bold leading-none text-foreground">Key</span>
-                            <span className="mt-1 block text-[1.3rem] font-bold leading-none text-foreground">Features</span>
-                          </div>
-                        </th>
-                        <th className="w-[27%] border-l border-border px-2 py-5 text-center align-top">
-                          <div className="space-y-1">
-                            <span className="block text-base font-bold leading-none text-foreground">Starter</span>
-                            <div className="text-[10px] leading-4 text-muted-foreground">
-                              <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                              <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
-                            </div>
-                          </div>
-                        </th>
-                        <th className="relative w-[33%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
-                          <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
-                            Popular
-                          </Badge>
-                          <div className="space-y-1 pt-4">
-                            <span className="block text-base font-bold leading-none text-foreground">Pro</span>
-                            <div className="text-[10px] leading-4 text-muted-foreground">
-                              <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                              <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
-                            </div>
-                          </div>
-                        </th>
-                      </tr>
+                       <tr className="border-b border-border">
+                         <th className="w-[28%] px-3 py-5 text-left align-top">
+                           <div>
+                             <span className="block text-[1.1rem] font-bold leading-none text-foreground">Key</span>
+                             <span className="mt-1 block text-[1.1rem] font-bold leading-none text-foreground">Features</span>
+                           </div>
+                         </th>
+                         <th className="w-[24%] border-l border-border px-2 py-5 text-center align-top">
+                           <div className="space-y-1">
+                             <span className="block text-base font-bold leading-none text-foreground">Local</span>
+                             <div className="text-[10px] leading-4 text-muted-foreground">
+                               <span className="block font-semibold text-foreground">₹{localPlan?.price.toLocaleString() ?? "799"}</span>
+                               <span className="block">₹{localPlan?.perMonth ?? "266"}/mo</span>
+                             </div>
+                           </div>
+                         </th>
+                         <th className="w-[24%] border-l border-border px-2 py-5 text-center align-top">
+                           <div className="space-y-1">
+                             <span className="block text-base font-bold leading-none text-foreground">Starter</span>
+                             <div className="text-[10px] leading-4 text-muted-foreground">
+                               <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
+                               <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                             </div>
+                           </div>
+                         </th>
+                         <th className="relative w-[24%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
+                           <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
+                             Popular
+                           </Badge>
+                           <div className="space-y-1 pt-4">
+                             <span className="block text-base font-bold leading-none text-foreground">Pro</span>
+                             <div className="text-[10px] leading-4 text-muted-foreground">
+                               <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
+                               <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
+                             </div>
+                           </div>
+                         </th>
+                       </tr>
                     </thead>
                     <tbody>
                       {(showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT)).map((f, i, visibleFeatures) => {
                         const isLast = i === visibleFeatures.length - 1;
 
                         return (
-                          <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
-                            <td className="px-4 py-3 text-left text-[13px] leading-5 text-foreground">{f.name}</td>
-                            <td className="border-l border-border px-2 py-3 text-center">
-                              {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                            </td>
-                            <td className="border-l border-primary/20 bg-primary/5 px-2 py-3 text-center">
-                              {f.pro ? <Check className="mx-auto h-5 w-5 text-primary" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {ADDON_CATALOG.map((addon) => {
-                        const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
-                        return (
-                          <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
-                            <td colSpan={3} className="px-3 py-3">
+                           <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
+                             <td className="px-3 py-3 text-left text-[13px] leading-5 text-foreground">{f.name}</td>
+                             <td className="border-l border-border px-2 py-3 text-center">
+                               {f.local ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                             </td>
+                             <td className="border-l border-border px-2 py-3 text-center">
+                               {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                             </td>
+                             <td className="border-l border-primary/20 bg-primary/5 px-2 py-3 text-center">
+                               {f.pro ? <Check className="mx-auto h-5 w-5 text-primary" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                             </td>
+                           </tr>
+                         );
+                       })}
+                       {ADDON_CATALOG.map((addon) => {
+                         const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                         return (
+                           <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                             <td colSpan={4} className="px-3 py-3">
                               <div className="flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                   {ADDON_VIDEOS[addon.key] && (
@@ -229,6 +241,25 @@ const Index = () => {
                       <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Local</span>
+                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full">Desktop</Badge>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            ₹{localPlan?.price.toLocaleString() ?? "799"} • ₹{localPlan?.perMonth ?? "266"}/mo
+                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
+                          </div>
+                          <Button
+                            variant="outline"
+                            className="w-full rounded-full"
+                            onClick={() => navigate("/admin/login")}
+                          >
+                            Get Started
+                          </Button>
+                        </div>
+                      </th>
+                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Starter</span>
                           </div>
                           <div className="text-xs text-muted-foreground">
@@ -268,25 +299,6 @@ const Index = () => {
                           </Button>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xl font-bold text-foreground">Local</span>
-                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full">Desktop</Badge>
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            ₹{localPlan?.price.toLocaleString() ?? "799"} • ₹{localPlan?.perMonth ?? "266"}/mo
-                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
-                          </div>
-                          <Button
-                            variant="outline"
-                            className="w-full rounded-full"
-                            onClick={() => navigate("/admin/login")}
-                          >
-                            Get Started
-                          </Button>
-                        </div>
-                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -299,13 +311,13 @@ const Index = () => {
                             {f.name}
                           </td>
                           <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.local ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
                             {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
                           <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
                             {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                          </td>
-                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
-                            {f.local ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
                         </tr>
                       );

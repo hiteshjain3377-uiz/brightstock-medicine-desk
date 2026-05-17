@@ -15,12 +15,12 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { addMonths } from "date-fns";
-import { STARTER_FEATURES, PRO_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
-import LocalPlanSection from "@/components/subscription/LocalPlanSection";
+
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 
@@ -62,6 +62,7 @@ const SubscriptionPage = () => {
 
   const starterPlan = starterPlans.find(p => p.duration === selectedDuration);
   const proPlan = proPlans.find(p => p.duration === selectedDuration);
+  const localPlan = localPlans.find(p => p.duration === selectedDuration);
   const [addonPlans, setAddonPlans] = useState<Array<{ addon_key: string; duration_months: number; price: number }>>([]);
 
   useEffect(() => {
@@ -212,9 +213,10 @@ const SubscriptionPage = () => {
   }
 
   // All features combined for the comparison table
+  const localSet = new Set(LOCAL_FEATURES);
   const allFeatures = [
-    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, pro: true })),
-    ...PRO_FEATURES.map(f => ({ name: f, starter: false, pro: true })),
+    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, pro: true, local: localSet.has(f) })),
+    ...PRO_FEATURES.map(f => ({ name: f, starter: false, pro: true, local: false })),
   ];
 
   return (
@@ -294,6 +296,45 @@ const SubscriptionPage = () => {
 
               {/* Comparison Table */}
               <div className="mb-8 sm:hidden space-y-4">
+                <Card className="border-2 border-dashed border-amber-500/40 bg-amber-50/30 dark:bg-amber-900/10 shadow-sm">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-lg font-bold text-foreground">Local</p>
+                        <div className="mt-2 text-sm text-muted-foreground">
+                          <span className="font-semibold text-foreground">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>
+                          <span className="block">{cs}{adjustPrice(localPlan?.perMonth ?? 266).toLocaleString()}/mo</span>
+                          <span className="block text-[11px] mt-0.5">Data stays on your device</span>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full border-amber-500/60 text-amber-700 dark:text-amber-300 shrink-0">
+                        Desktop
+                      </Badge>
+                    </div>
+                    <Button
+                      variant="outline"
+                      className="w-full rounded-full"
+                      onClick={() => {
+                        if (localPlan) navigate(`/checkout/subscription?plan=${localPlan.id}`);
+                      }}
+                    >
+                      Choose Local
+                    </Button>
+                    <div className="space-y-3 border-t border-border pt-4">
+                      {allFeatures.map((f) => (
+                        <div key={`local-${f.name}`} className="flex items-start justify-between gap-3">
+                          <span className="text-sm text-foreground leading-snug">{f.name}</span>
+                          {f.local ? (
+                            <Check className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          ) : (
+                            <X className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-0.5" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
                 <Card className="border-border shadow-sm">
                   <CardContent className="p-5 space-y-4">
                     <div>
@@ -427,19 +468,13 @@ const SubscriptionPage = () => {
                 </Card>
               </div>
 
-              <LocalPlanSection
-                plans={localPlans}
-                selectedDuration={selectedDuration}
-                currencySymbol={cs}
-                adjustPrice={adjustPrice}
-              />
-
               <div className="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
-                <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
+                <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[760px]">
                   <colgroup>
-                    <col className="w-[34%]" />
-                    <col className="w-[33%]" />
-                    <col className="w-[33%]" />
+                    <col className="w-[28%]" />
+                    <col className="w-[24%]" />
+                    <col className="w-[24%]" />
+                    <col className="w-[24%]" />
                   </colgroup>
                   <thead>
                     <tr>
@@ -447,6 +482,28 @@ const SubscriptionPage = () => {
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
                           <p className="text-xs text-muted-foreground mt-1 font-normal">Compare plans:</p>
+                        </div>
+                      </th>
+                      <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Local</span>
+                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full border-amber-500/60 text-amber-700 dark:text-amber-300">Desktop</Badge>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            <span className="font-semibold">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>
+                            <span> • {cs}{adjustPrice(localPlan?.perMonth ?? 266).toLocaleString()}/mo</span>
+                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
+                          </div>
+                          <Button
+                            variant="outline"
+                            className="w-full rounded-full"
+                            onClick={() => {
+                              if (localPlan) navigate(`/checkout/subscription?plan=${localPlan.id}`);
+                            }}
+                          >
+                            Choose Local
+                          </Button>
                         </div>
                       </th>
                       <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
@@ -507,6 +564,9 @@ const SubscriptionPage = () => {
                             {f.name}
                           </td>
                           <td className="p-4 text-center border-x border-border bg-white dark:bg-card">
+                            {f.local ? <Check className="w-5 h-5 text-amber-600 mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
+                          <td className="p-4 text-center border-x border-border bg-white dark:bg-card">
                             {f.starter ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
                           <td className="p-4 text-center border-x border-primary/30 bg-primary/5">
@@ -544,7 +604,7 @@ const SubscriptionPage = () => {
                           ))}
                         </div>
                       </td>
-                      <td colSpan={2} className="p-0 pt-2 align-top pl-0">
+                      <td colSpan={3} className="p-0 pt-2 align-top pl-0">
                         <div
                           className="rounded-xl overflow-hidden flex flex-col"
                           style={{ backgroundColor: ADDON_HIGHLIGHT }}

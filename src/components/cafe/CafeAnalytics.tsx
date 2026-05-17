@@ -614,10 +614,15 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
-    // Dues Summary Sheet
-    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} - ${format(dateRange.to, 'dd MMM yyyy')}`;
+    // Dues Summary Sheet — uses the exact selected range (normalized so from <= to).
+    const today = new Date();
+    const safeFrom = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
+    const safeTo = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFrom;
+    const [rngFrom, rngTo] = safeFrom.getTime() <= safeTo.getTime() ? [safeFrom, safeTo] : [safeTo, safeFrom];
+    const rangeLabel = `${format(rngFrom, 'dd MMM yyyy')} - ${format(rngTo, 'dd MMM yyyy')}`;
     const duesSummary = [
       ["Dues Summary"],
+      ["Date Range", rangeLabel],
       ["Metric", "Amount"],
       ["Outstanding Dues (current)", duesStats.outstanding],
       [`Recovered (${rangeLabel})`, duesStats.recovered],
@@ -626,11 +631,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsDuesSummary = XLSX.utils.aoa_to_sheet(duesSummary);
     XLSX.utils.book_append_sheet(wb, wsDuesSummary, "Dues Summary");
 
-    // Dues Trend Sheet (selected date range)
+    // Dues Trend Sheet (selected date range) — always include header + at least one row.
+    const trendRows = duesTrend.length > 0
+      ? duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared])
+      : [[format(rngFrom, 'dd MMM'), 0, 0, 0]];
     const duesTrendData = [
       [`Dues Trend (${rangeLabel})`],
       ["Date", "Outstanding", "Added", "Cleared"],
-      ...duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]),
+      ...trendRows,
     ];
     const wsDuesTrend = XLSX.utils.aoa_to_sheet(duesTrendData);
     XLSX.utils.book_append_sheet(wb, wsDuesTrend, "Dues Trend");

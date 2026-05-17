@@ -156,10 +156,10 @@ const Index = () => {
                            </div>
                          </th>
                          <th className="relative w-[20%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
-                           <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
+                           <Badge className="absolute -top-2 right-1 h-4 rounded-full bg-primary px-1.5 py-0 text-[8px] font-semibold text-primary-foreground shadow-sm">
                              Popular
                            </Badge>
-                           <div className="space-y-1 pt-4">
+                           <div className="space-y-1">
                              <span className="block text-base font-bold leading-none text-foreground">Pro</span>
                              <div className="text-[10px] leading-4 text-muted-foreground">
                                <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>

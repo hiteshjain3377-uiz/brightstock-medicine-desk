@@ -52,6 +52,18 @@
     --blue-subtle-foreground: 209 75% 35%;
     --orange-subtle: 31 85% 86%;
     --orange-subtle-foreground: 31 70% 38%;
+    --table-shape-square-bg: 25 80% 90%;
+    --table-shape-square-border: 0 70% 70%;
+    --table-shape-square-selected-bg: 25 80% 95%;
+    --table-shape-square-selected-border: 0 70% 60%;
+    --table-shape-circle-bg: 140 50% 92%;
+    --table-shape-circle-border: 145 50% 45%;
+    --table-shape-circle-selected-bg: 140 50% 95%;
+    --table-shape-circle-selected-border: 145 50% 40%;
+    --table-shape-rectangle-bg: 215 70% 92%;
+    --table-shape-rectangle-border: 220 60% 50%;
+    --table-shape-rectangle-selected-bg: 215 70% 95%;
+    --table-shape-rectangle-selected-border: 220 60% 45%;
 
     /* Chart colors */
     --chart-1: 354 68% 45%;
@@ -113,6 +125,18 @@
     --blue-subtle-foreground: 209 75% 80%;
     --orange-subtle: 31 50% 15%;
     --orange-subtle-foreground: 31 85% 75%;
+    --table-shape-square-bg: 0 0% 16%;
+    --table-shape-square-border: 0 0% 38%;
+    --table-shape-square-selected-bg: 0 0% 20%;
+    --table-shape-square-selected-border: 0 0% 55%;
+    --table-shape-circle-bg: 0 0% 15%;
+    --table-shape-circle-border: 0 0% 34%;
+    --table-shape-circle-selected-bg: 0 0% 20%;
+    --table-shape-circle-selected-border: 0 0% 55%;
+    --table-shape-rectangle-bg: 0 0% 17%;
+    --table-shape-rectangle-border: 0 0% 42%;
+    --table-shape-rectangle-selected-bg: 0 0% 21%;
+    --table-shape-rectangle-selected-border: 0 0% 58%;
 
     --chart-1: 354 68% 55%;
     --chart-2: 0 0% 90%;

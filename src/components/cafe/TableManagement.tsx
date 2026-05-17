@@ -67,12 +67,12 @@ const getShapeFromTable = (table: CafeTable): "square" | "circle" | "rectangle" 
 const getShapeStylesFromShape = (shape: string) => {
   switch (shape) {
     case "square":
-      return { border: "2px solid hsl(0,70%,70%)", bg: "hsl(25,80%,90%)", radius: "16px" };
+      return { border: "2px solid hsl(var(--table-shape-square-border))", bg: "hsl(var(--table-shape-square-bg))", radius: "16px" };
     case "circle":
-      return { border: "2px solid hsl(145,50%,45%)", bg: "hsl(140,50%,92%)", radius: "50%" };
+      return { border: "2px solid hsl(var(--table-shape-circle-border))", bg: "hsl(var(--table-shape-circle-bg))", radius: "50%" };
     case "rectangle":
     default:
-      return { border: "2px solid hsl(220,60%,50%)", bg: "hsl(215,70%,92%)", radius: "16px" };
+      return { border: "2px solid hsl(var(--table-shape-rectangle-border))", bg: "hsl(var(--table-shape-rectangle-bg))", radius: "16px" };
   }
 };
 
@@ -616,9 +616,9 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
       {/* Legend */}
       <div className="flex flex-wrap gap-3 text-xs">
         {[
-          { label: "Square", border: "hsl(0,70%,70%)", bg: "hsl(25,80%,90%)", radius: "4px" },
-          { label: "Circle", border: "hsl(145,50%,45%)", bg: "hsl(140,50%,92%)", radius: "50%" },
-          { label: "Rectangle", border: "hsl(220,60%,50%)", bg: "hsl(215,70%,92%)", radius: "4px" },
+          { label: "Square", border: "hsl(var(--table-shape-square-border))", bg: "hsl(var(--table-shape-square-bg))", radius: "4px" },
+          { label: "Circle", border: "hsl(var(--table-shape-circle-border))", bg: "hsl(var(--table-shape-circle-bg))", radius: "50%" },
+          { label: "Rectangle", border: "hsl(var(--table-shape-rectangle-border))", bg: "hsl(var(--table-shape-rectangle-bg))", radius: "4px" },
         ].map(l => (
           <div key={l.label} className="flex items-center gap-1.5">
             <div className="w-4 h-4 shrink-0" style={{ border: `2px solid ${l.border}`, background: l.bg, borderRadius: l.radius }} />
@@ -703,9 +703,9 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
               <Label>Shape</Label>
               <div className="grid grid-cols-3 gap-2 mt-1.5">
                 {([
-                  { value: "square" as const, label: "Square", radius: "4px", border: "hsl(0,70%,70%)", bg: "hsl(25,80%,90%)", selectedBorder: "hsl(0,70%,60%)", selectedBg: "hsl(25,80%,95%)" },
-                  { value: "circle" as const, label: "Circle", radius: "50%", border: "hsl(145,50%,45%)", bg: "hsl(140,50%,92%)", selectedBorder: "hsl(145,50%,40%)", selectedBg: "hsl(140,50%,95%)" },
-                  { value: "rectangle" as const, label: "Rectangle", radius: "4px", border: "hsl(220,60%,50%)", bg: "hsl(215,70%,92%)", selectedBorder: "hsl(220,60%,45%)", selectedBg: "hsl(215,70%,95%)" },
+                  { value: "square" as const, label: "Square", radius: "4px", border: "hsl(var(--table-shape-square-border))", bg: "hsl(var(--table-shape-square-bg))", selectedBorder: "hsl(var(--table-shape-square-selected-border))", selectedBg: "hsl(var(--table-shape-square-selected-bg))" },
+                  { value: "circle" as const, label: "Circle", radius: "50%", border: "hsl(var(--table-shape-circle-border))", bg: "hsl(var(--table-shape-circle-bg))", selectedBorder: "hsl(var(--table-shape-circle-selected-border))", selectedBg: "hsl(var(--table-shape-circle-selected-bg))" },
+                  { value: "rectangle" as const, label: "Rectangle", radius: "4px", border: "hsl(var(--table-shape-rectangle-border))", bg: "hsl(var(--table-shape-rectangle-bg))", selectedBorder: "hsl(var(--table-shape-rectangle-selected-border))", selectedBg: "hsl(var(--table-shape-rectangle-selected-bg))" },
                 ]).map(s => (
                   <button
                     key={s.value}
@@ -778,9 +778,9 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
                 <Label>Shape</Label>
                 <div className="grid grid-cols-3 gap-2 mt-1.5">
                   {([
-                    { value: "square" as const, label: "Square", radius: "4px", border: "hsl(0,70%,70%)", bg: "hsl(25,80%,90%)", selectedBorder: "hsl(0,70%,60%)", selectedBg: "hsl(25,80%,95%)" },
-                    { value: "circle" as const, label: "Circle", radius: "50%", border: "hsl(145,50%,45%)", bg: "hsl(140,50%,92%)", selectedBorder: "hsl(145,50%,40%)", selectedBg: "hsl(140,50%,95%)" },
-                    { value: "rectangle" as const, label: "Rectangle", radius: "4px", border: "hsl(220,60%,50%)", bg: "hsl(215,70%,92%)", selectedBorder: "hsl(220,60%,45%)", selectedBg: "hsl(215,70%,95%)" },
+                    { value: "square" as const, label: "Square", radius: "4px", border: "hsl(var(--table-shape-square-border))", bg: "hsl(var(--table-shape-square-bg))", selectedBorder: "hsl(var(--table-shape-square-selected-border))", selectedBg: "hsl(var(--table-shape-square-selected-bg))" },
+                    { value: "circle" as const, label: "Circle", radius: "50%", border: "hsl(var(--table-shape-circle-border))", bg: "hsl(var(--table-shape-circle-bg))", selectedBorder: "hsl(var(--table-shape-circle-selected-border))", selectedBg: "hsl(var(--table-shape-circle-selected-bg))" },
+                    { value: "rectangle" as const, label: "Rectangle", radius: "4px", border: "hsl(var(--table-shape-rectangle-border))", bg: "hsl(var(--table-shape-rectangle-bg))", selectedBorder: "hsl(var(--table-shape-rectangle-selected-border))", selectedBg: "hsl(var(--table-shape-rectangle-selected-bg))" },
                   ]).map(s => {
                     const currentShape = getShapeFromTable(editingTable);
                     return (

@@ -29,9 +29,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 type Tier = "bronze" | "silver" | "gold";
 const TIER_STYLES: Record<Tier, string> = {
-  bronze: "bg-amber-100 text-amber-800 border-amber-300",
-  silver: "bg-slate-100 text-slate-700 border-slate-300",
-  gold: "bg-yellow-100 text-yellow-800 border-yellow-300",
+  bronze: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border",
+  silver: "bg-muted text-muted-foreground border-border dark:bg-muted dark:text-foreground dark:border-border",
+  gold: "bg-primary/10 text-primary border-primary/30 dark:bg-muted dark:text-foreground dark:border-border",
 };
 
 interface Customer {
@@ -648,14 +648,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
-        <Card className={totalDues > 0 ? "border-red-200" : ""}>
+        <Card className={totalDues > 0 ? "border-destructive/30" : ""}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
-                <Wallet className="w-5 h-5 text-red-600" />
+              <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-destructive" />
               </div>
               <div>
-                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-red-600" : ""}`}>
+                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-destructive" : ""}`}>
                   {cs}{totalDues.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -669,14 +669,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       {/* Dues Clearance KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <Card className="border-green-200">
+        <Card className="border-green-subtle-foreground/30 dark:border-border">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-lg bg-green-subtle dark:bg-muted flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-subtle-foreground dark:text-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-2xl font-bold text-green-subtle-foreground dark:text-foreground">
                   {cs}{duesStats.clearedToday.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">Dues Cleared Today</p>
@@ -684,14 +684,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-green-200">
+        <Card className="border-green-subtle-foreground/30 dark:border-border">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 rounded-lg bg-green-subtle dark:bg-muted flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-subtle-foreground dark:text-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-2xl font-bold text-green-subtle-foreground dark:text-foreground">
                   {cs}{duesStats.clearedWeek.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">Cleared This Week</p>
@@ -702,8 +702,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                <RefreshCcw className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-blue-subtle dark:bg-muted flex items-center justify-center">
+                <RefreshCcw className="w-5 h-5 text-blue-subtle-foreground dark:text-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{duesStats.clearanceRate.toFixed(1)}%</p>
@@ -727,10 +727,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-50 text-green-700 border-green-200" },
-              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-yellow-50 text-yellow-700 border-yellow-200" },
-              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-50 text-orange-700 border-orange-200" },
-              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-red-50 text-red-700 border-red-200" },
+              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-subtle text-green-subtle-foreground border-green-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
+              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
+              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
+              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-destructive/10 text-destructive border-destructive/30 dark:bg-muted dark:text-foreground dark:border-border" },
             ].map((b) => (
               <div key={b.label} className={`rounded-lg border p-3 ${b.tone}`}>
                 <p className="text-2xl font-bold">{b.count}</p>
@@ -817,7 +817,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 gap-1 border-red-300 text-red-700 hover:bg-red-50"
+                          className="h-7 gap-1 border-destructive/30 text-destructive hover:bg-destructive/10 dark:hover:bg-muted"
                           onClick={() => openDuesDialog(customer)}
                           title="View khata ledger"
                         >
@@ -1087,19 +1087,19 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-red-600" /> Khata Ledger
+              <Wallet className="w-4 h-4 text-destructive dark:text-foreground" /> Khata Ledger
             </DialogTitle>
           </DialogHeader>
           {duesTarget && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between border rounded-lg p-3 bg-red-50/60">
+              <div className="flex items-center justify-between border rounded-lg p-3 bg-destructive/10 dark:bg-muted">
                 <div>
                   <div className="text-sm font-semibold">{duesTarget.name}</div>
                   <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Outstanding</div>
-                  <div className="text-lg font-bold text-red-700">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
+                  <div className="text-lg font-bold text-destructive dark:text-foreground">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
                 </div>
               </div>
               {(duesTarget.dues_balance || 0) > 0 && (
@@ -1167,12 +1167,15 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                           <tr key={e.id} className="border-t">
                             <td className="p-2 whitespace-nowrap">{new Date(e.created_at).toLocaleString()}</td>
                             <td className="p-2">
-                              <Badge variant="secondary" className={isAdd ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}>
+                              <Badge
+                                variant="secondary"
+                                className={isAdd ? "bg-destructive/10 text-destructive dark:bg-muted dark:text-foreground" : "bg-green-subtle text-green-subtle-foreground dark:bg-muted dark:text-foreground"}
+                              >
                                 {isAdd ? "Added" : e.event_type === "clear_full" ? "Cleared (Full)" : "Cleared (Partial)"}
                               </Badge>
                               {e.order_number && <div className="text-[10px] text-muted-foreground mt-0.5">#{e.order_number}</div>}
                             </td>
-                            <td className={`p-2 text-right font-medium ${isAdd ? "text-red-700" : "text-green-700"}`}>
+                            <td className={`p-2 text-right font-medium ${isAdd ? "text-destructive dark:text-foreground" : "text-green-subtle-foreground dark:text-foreground"}`}>
                               {isAdd ? "+" : "-"}{cs}{Number(e.amount).toFixed(2)}
                             </td>
                             <td className="p-2 text-right tabular-nums">{cs}{Number(e.balance_after).toFixed(2)}</td>

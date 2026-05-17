@@ -239,6 +239,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [checkoutMembership, setCheckoutMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null } | null | "loading">(null);
   const [membershipMode, setMembershipMode] = useState<"new" | "extend" | "overwrite">("new");
 
+  // Customer dues (khata): balance for the currently entered phone (10-digit) at this store.
+  const [previousDueBalance, setPreviousDueBalance] = useState<number>(0);
+  const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
+  const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
+
   useEffect(() => {
     fetchData();
     fetchPastCustomers();

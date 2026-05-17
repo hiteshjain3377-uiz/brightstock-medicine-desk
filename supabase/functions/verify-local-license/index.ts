@@ -47,10 +47,10 @@ Deno.serve(async (req) => {
     });
 
     // Look up the subscription by license_key. We store the license_key in the
-    // `upi_transaction_id` text field on menufy_store_subscriptions for now
-    // (re-using existing column to avoid schema changes for the scaffold).
+    // `upi_transaction_id` text field on store_subscriptions (re-using existing
+    // column to avoid extra schema churn).
     const { data: sub, error } = await supabase
-      .from("menufy_store_subscriptions")
+      .from("store_subscriptions")
       .select("plan_type, end_date, payment_status, store_id, install_id")
       .eq("upi_transaction_id", license_key)
       .like("plan_type", "local_%")
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     // Bind license to install on first use.
     if (!sub.install_id) {
       await supabase
-        .from("menufy_store_subscriptions")
+        .from("store_subscriptions")
         .update({ install_id })
         .eq("upi_transaction_id", license_key);
     } else if (sub.install_id !== install_id) {

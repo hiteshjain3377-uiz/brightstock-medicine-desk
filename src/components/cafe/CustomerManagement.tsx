@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -97,12 +97,80 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [clearingDues, setClearingDues] = useState(false);
   const [clearMethod, setClearMethod] = useState<"cash" | "upi" | "card">("cash");
   const [partialAmount, setPartialAmount] = useState<string>("");
+  const [duesStats, setDuesStats] = useState<{
+    clearedToday: number;
+    clearedWeek: number;
+    addedWeek: number;
+    clearanceRate: number;
+    ageing: { b1: number; b2: number; b3: number; b4: number };
+  }>({ clearedToday: 0, clearedWeek: 0, addedWeek: 0, clearanceRate: 0, ageing: { b1: 0, b2: 0, b3: 0, b4: 0 } });
   const membershipEnabled = membershipModuleEnabled && availablePlans.length > 0;
 
   useEffect(() => {
     fetchCustomers();
     fetchStoreMeta();
+    fetchDuesStats();
   }, [storeId]);
+
+  const fetchDuesStats = async () => {
+    try {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
+
+      // Cleared today + week + added this week from audit log
+      const { data: audit } = await (supabase as any)
+        .from("menufy_dues_audit_log")
+        .select("action, amount_paid, previous_dues_cleared, new_due_amount, created_at")
+        .eq("store_id", storeId)
+        .gte("created_at", sevenDaysAgo);
+
+      let clearedToday = 0;
+      let clearedWeek = 0;
+      let addedWeek = 0;
+      (audit || []).forEach((r: any) => {
+        const cleared = Number(r.previous_dues_cleared || 0);
+        const added = Number(r.new_due_amount || 0);
+        clearedWeek += cleared;
+        addedWeek += added;
+        if (r.created_at >= startOfToday) clearedToday += cleared;
+      });
+      const denom = clearedWeek + addedWeek;
+      const clearanceRate = denom > 0 ? (clearedWeek / denom) * 100 : 0;
+
+      // Ageing — for each customer with dues > 0, find oldest event in current debt run
+      const { data: ledger } = await (supabase as any)
+        .from("menufy_customer_due_ledger")
+        .select("customer_phone, balance_after, created_at")
+        .eq("store_id", storeId)
+        .order("created_at", { ascending: true });
+
+      const runStart = new Map<string, string>();
+      (ledger || []).forEach((row: any) => {
+        const phone = row.customer_phone;
+        if (!phone) return;
+        const bal = Number(row.balance_after || 0);
+        if (bal <= 0) {
+          runStart.delete(phone);
+        } else if (!runStart.has(phone)) {
+          runStart.set(phone, row.created_at);
+        }
+      });
+
+      const ageing = { b1: 0, b2: 0, b3: 0, b4: 0 };
+      runStart.forEach((startedAt) => {
+        const days = Math.floor((now.getTime() - new Date(startedAt).getTime()) / 86400000);
+        if (days <= 7) ageing.b1 += 1;
+        else if (days <= 30) ageing.b2 += 1;
+        else if (days <= 60) ageing.b3 += 1;
+        else ageing.b4 += 1;
+      });
+
+      setDuesStats({ clearedToday, clearedWeek, addedWeek, clearanceRate, ageing });
+    } catch (e) {
+      console.warn("fetchDuesStats failed:", e);
+    }
+  };
 
   const fetchStoreMeta = async () => {
     try {
@@ -511,6 +579,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       setDuesTarget((t) => (t ? { ...t, dues_balance: newBalance } : t));
       setPartialAmount("");
       await reloadLedger(duesTarget.phone);
+      fetchDuesStats();
     } catch (err: any) {
       console.error("clearDues failed:", err);
       toast({ title: "Failed to clear dues", description: err.message, variant: "destructive" });
@@ -532,7 +601,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           <h2 className="text-2xl font-bold">Customers</h2>
           <p className="text-muted-foreground">Customer data from orders</p>
         </div>
-        <Button variant="outline" size="sm" onClick={fetchCustomers}>
+        <Button variant="outline" size="sm" onClick={() => { fetchCustomers(); fetchDuesStats(); }}>
           <RefreshCcw className="w-4 h-4 mr-2" />
           Refresh
         </Button>
@@ -597,6 +666,83 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Dues Clearance KPIs */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <Card className="border-green-200">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-green-700">
+                  {cs}{duesStats.clearedToday.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Dues Cleared Today</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-green-200">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-green-700">
+                  {cs}{duesStats.clearedWeek.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Cleared This Week</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                <RefreshCcw className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{duesStats.clearanceRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground">
+                  Clearance Rate (7d) · +{cs}{duesStats.addedWeek.toFixed(0)} added
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Dues Ageing Breakdown */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            Dues Ageing Breakdown
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-50 text-green-700 border-green-200" },
+              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-yellow-50 text-yellow-700 border-yellow-200" },
+              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-50 text-orange-700 border-orange-200" },
+              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-red-50 text-red-700 border-red-200" },
+            ].map((b) => (
+              <div key={b.label} className={`rounded-lg border p-3 ${b.tone}`}>
+                <p className="text-2xl font-bold">{b.count}</p>
+                <p className="text-xs opacity-80">{b.label}</p>
+              </div>
+            ))}
+          </div>
+          {duesCustomersCount === 0 && (
+            <p className="text-xs text-muted-foreground mt-3">No customers currently owe dues.</p>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Search + Filter */}
       <div className="flex flex-col sm:flex-row gap-2">

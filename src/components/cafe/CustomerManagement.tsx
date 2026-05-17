@@ -552,6 +552,22 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    <TableCell className="text-center">
+                      {(customer.dues_balance || 0) > 0 ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1 border-red-300 text-red-700 hover:bg-red-50"
+                          onClick={() => openDuesDialog(customer)}
+                          title="View khata ledger"
+                        >
+                          <Wallet className="w-3 h-3" />
+                          <span className="font-semibold">{cs}{(customer.dues_balance || 0).toFixed(2)}</span>
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
                     {stampEnabled && (
                     <TableCell className="text-center">
                       <div className="inline-flex items-center gap-1">

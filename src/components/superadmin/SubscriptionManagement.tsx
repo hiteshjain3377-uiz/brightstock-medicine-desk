@@ -86,15 +86,15 @@ const FREE_TRIAL_PLAN = {
   tier: "starter" as const,
 };
 const SUBSCRIPTION_PLANS = [
-  ...ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
   FREE_TRIAL_PLAN,
+  ...ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
   ...ALL_PLANS.filter(p => p.tier === "starter").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
   ...ALL_PLANS.filter(p => p.tier === "pro").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
 ];
 
 const SubscriptionManagement = () => {
   const { toast } = useToast();
-  const { starterPlans, proPlans, allPlans } = useDbPlans();
+  const { starterPlans, proPlans, localPlans, allPlans } = useDbPlans();
   const [subscriptions, setSubscriptions] = useState<StoreSubscription[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -527,7 +527,22 @@ const SubscriptionManagement = () => {
           <CardTitle>Subscription Plans</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Local */}
+            <div>
+              <h4 className="font-semibold mb-3">Local</h4>
+              <div className="space-y-2">
+                {localPlans.map(plan => (
+                  <div key={plan.id} className="p-3 rounded-lg border bg-muted/50 flex justify-between items-center">
+                    <div>
+                      <span className="font-medium">{plan.duration} months</span>
+                      <span className="text-xs text-muted-foreground ml-2">₹{plan.perMonth}/mo</span>
+                    </div>
+                    <span className="font-bold">₹{plan.price.toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
             {/* Starter */}
             <div>
               <h4 className="font-semibold mb-3">Starter</h4>

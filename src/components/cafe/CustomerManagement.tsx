@@ -1167,12 +1167,15 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                           <tr key={e.id} className="border-t">
                             <td className="p-2 whitespace-nowrap">{new Date(e.created_at).toLocaleString()}</td>
                             <td className="p-2">
-                              <Badge variant="secondary" className={isAdd ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}>
+                              <Badge
+                                variant="secondary"
+                                className={isAdd ? "bg-destructive/10 text-destructive dark:bg-muted dark:text-foreground" : "bg-green-subtle text-green-subtle-foreground dark:bg-muted dark:text-foreground"}
+                              >
                                 {isAdd ? "Added" : e.event_type === "clear_full" ? "Cleared (Full)" : "Cleared (Partial)"}
                               </Badge>
                               {e.order_number && <div className="text-[10px] text-muted-foreground mt-0.5">#{e.order_number}</div>}
                             </td>
-                            <td className={`p-2 text-right font-medium ${isAdd ? "text-red-700" : "text-green-700"}`}>
+                            <td className={`p-2 text-right font-medium ${isAdd ? "text-destructive dark:text-foreground" : "text-green-subtle-foreground dark:text-foreground"}`}>
                               {isAdd ? "+" : "-"}{cs}{Number(e.amount).toFixed(2)}
                             </td>
                             <td className="p-2 text-right tabular-nums">{cs}{Number(e.balance_after).toFixed(2)}</td>

@@ -67,7 +67,7 @@ const AdminDashboard = () => {
   }, []);
 
 
-  const { isPro, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
+  const { isPro, isLocal, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
 
   // Build nav items dynamically based on kitchen setting + tier
   const allNavItems = [
@@ -92,11 +92,13 @@ const AdminDashboard = () => {
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
-  // Filter: show all items but mark locked ones based on tier
-  const navItems = allNavItems.map(item => ({
-    ...item,
-    locked: !isPro && PRO_ONLY_TABS.includes(item.id),
-  }));
+  // Filter: hide cloud-only tabs on Local plan; mark Pro-only tabs as locked otherwise.
+  const navItems = allNavItems
+    .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
+    .map(item => ({
+      ...item,
+      locked: !isPro && PRO_ONLY_TABS.includes(item.id),
+    }));
 
   useEffect(() => {
     const loadStore = async () => {

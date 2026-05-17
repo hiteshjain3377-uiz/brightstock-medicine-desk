@@ -241,6 +241,25 @@ const Index = () => {
                       <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Local</span>
+                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full">Desktop</Badge>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            ₹{localPlan?.price.toLocaleString() ?? "799"} • ₹{localPlan?.perMonth ?? "266"}/mo
+                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
+                          </div>
+                          <Button
+                            variant="outline"
+                            className="w-full rounded-full"
+                            onClick={() => navigate("/admin/login")}
+                          >
+                            Get Started
+                          </Button>
+                        </div>
+                      </th>
+                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Starter</span>
                           </div>
                           <div className="text-xs text-muted-foreground">

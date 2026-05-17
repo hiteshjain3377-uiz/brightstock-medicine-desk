@@ -26,7 +26,7 @@ function notImplemented(name: string): never {
   );
 }
 
-function makeStub<T>(name: string): T {
+function makeStub<T extends object>(name: string): T {
   return new Proxy({} as T, {
     get() {
       notImplemented(name);
@@ -37,33 +37,33 @@ function makeStub<T>(name: string): T {
 let repos: Repos;
 
 if (TARGET === "desktop") {
-  // Eagerly bind the desktop repos. Each one is a tiny module that talks to
-  // Tauri `invoke()`. Importing them in the web bundle would pull in
-  // @tauri-apps/api, so we only do it on the desktop branch.
+  // Desktop build pulls in the SQLite adapters that talk to Tauri `invoke()`.
+  // Vite's __APP_TARGET__ define + tree-shaking drop this whole branch from
+  // the web bundle, so the dynamic import never reaches the browser.
   //
-  // Using require-style dynamic resolution keeps Vite from trying to follow
-  // these imports when building the web bundle. (Vite's tree-shaking + the
-  // __APP_TARGET__ define drops this whole branch on the web build.)
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { sqliteOrdersRepo } = require("./sqlite/orders") as {
+  // We use a sync require via Function constructor to avoid pulling
+  // @tauri-apps/api into the web bundle even at type-resolution time.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const req = (Function("return require") as any)();
+  const { sqliteOrdersRepo } = req("./sqlite/orders") as {
     sqliteOrdersRepo: OrdersRepo;
   };
   repos = {
     orders: sqliteOrdersRepo,
-    menu: makeStub("menu"),
-    inventory: makeStub("inventory"),
-    khata: makeStub("khata"),
-    cashRegister: makeStub("cashRegister"),
-    settings: makeStub("settings"),
+    menu: makeStub<Repos["menu"]>("menu"),
+    inventory: makeStub<Repos["inventory"]>("inventory"),
+    khata: makeStub<Repos["khata"]>("khata"),
+    cashRegister: makeStub<Repos["cashRegister"]>("cashRegister"),
+    settings: makeStub<Repos["settings"]>("settings"),
   };
 } else {
   repos = {
     orders: makeStub<OrdersRepo>("orders"),
-    menu: makeStub("menu"),
-    inventory: makeStub("inventory"),
-    khata: makeStub("khata"),
-    cashRegister: makeStub("cashRegister"),
-    settings: makeStub("settings"),
+    menu: makeStub<Repos["menu"]>("menu"),
+    inventory: makeStub<Repos["inventory"]>("inventory"),
+    khata: makeStub<Repos["khata"]>("khata"),
+    cashRegister: makeStub<Repos["cashRegister"]>("cashRegister"),
+    settings: makeStub<Repos["settings"]>("settings"),
   };
 }
 

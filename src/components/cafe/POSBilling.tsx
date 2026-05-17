@@ -904,7 +904,29 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
 
-    // Push the completed POS order to every connected add-on (Accountancy etc.)
+    // Apply customer dues atomically (server-side RPC handles ledger + balance)
+    let remainingDuesAfter = previousDueBalance;
+    if (phoneForDues.length === 10 && (dueAmount > 0 || previousDuesCleared > 0)) {
+      const { data: duesRes, error: duesErr } = await (supabase as any).rpc("apply_menufy_customer_due", {
+        _store_id: storeId,
+        _customer_phone: phoneForDues,
+        _customer_name: customerName || null,
+        _order_id: order.id,
+        _order_number: orderNumber,
+        _add: dueAmount,
+        _clear: previousDuesCleared,
+      });
+      if (duesErr) {
+        console.error("apply_menufy_customer_due failed:", duesErr);
+        toast({ title: "Dues sync failed", description: duesErr.message, variant: "destructive" });
+      } else if (duesRes && typeof duesRes === "object") {
+        remainingDuesAfter = Number((duesRes as any).balance ?? remainingDuesAfter) || 0;
+      }
+    } else {
+      // No mutation: balance stays unchanged (= previousDueBalance)
+      remainingDuesAfter = previousDueBalance;
+    }
+
     void fireAddonEvent(storeId, "order.completed", {
       order_id: order.id,
       order_number: orderNumber,

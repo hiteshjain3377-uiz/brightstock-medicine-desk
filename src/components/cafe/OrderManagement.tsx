@@ -874,6 +874,22 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   <div className="font-bold text-lg">{cs}{order.total_amount}</div>
                 </div>
 
+                {/* Khata badges */}
+                {((Number(order.due_amount) || 0) > 0 || (Number(order.previous_dues_cleared) || 0) > 0) && (
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {(Number(order.due_amount) || 0) > 0 && (
+                      <Badge variant="secondary" className="bg-red-100 text-red-700 border border-red-200">
+                        On Khata: {cs}{Number(order.due_amount).toFixed(2)}
+                      </Badge>
+                    )}
+                    {(Number(order.previous_dues_cleared) || 0) > 0 && (
+                      <Badge variant="secondary" className="bg-green-100 text-green-700 border border-green-200">
+                        Cleared: {cs}{Number(order.previous_dues_cleared).toFixed(2)}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex gap-2">
                   <Button 

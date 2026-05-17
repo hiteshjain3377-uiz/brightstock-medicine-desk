@@ -296,6 +296,45 @@ const SubscriptionPage = () => {
 
               {/* Comparison Table */}
               <div className="mb-8 sm:hidden space-y-4">
+                <Card className="border-2 border-dashed border-amber-500/40 bg-amber-50/30 dark:bg-amber-900/10 shadow-sm">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-lg font-bold text-foreground">Local</p>
+                        <div className="mt-2 text-sm text-muted-foreground">
+                          <span className="font-semibold text-foreground">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>
+                          <span className="block">{cs}{adjustPrice(localPlan?.perMonth ?? 266).toLocaleString()}/mo</span>
+                          <span className="block text-[11px] mt-0.5">Data stays on your device</span>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full border-amber-500/60 text-amber-700 dark:text-amber-300 shrink-0">
+                        Desktop
+                      </Badge>
+                    </div>
+                    <Button
+                      variant="outline"
+                      className="w-full rounded-full"
+                      onClick={() => {
+                        if (localPlan) navigate(`/checkout/subscription?plan=${localPlan.id}`);
+                      }}
+                    >
+                      Choose Local
+                    </Button>
+                    <div className="space-y-3 border-t border-border pt-4">
+                      {allFeatures.map((f) => (
+                        <div key={`local-${f.name}`} className="flex items-start justify-between gap-3">
+                          <span className="text-sm text-foreground leading-snug">{f.name}</span>
+                          {f.local ? (
+                            <Check className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          ) : (
+                            <X className="w-4 h-4 text-muted-foreground/30 shrink-0 mt-0.5" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
                 <Card className="border-border shadow-sm">
                   <CardContent className="p-5 space-y-4">
                     <div>

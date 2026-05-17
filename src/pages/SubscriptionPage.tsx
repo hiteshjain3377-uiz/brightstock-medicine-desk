@@ -213,9 +213,10 @@ const SubscriptionPage = () => {
   }
 
   // All features combined for the comparison table
+  const localSet = new Set(LOCAL_FEATURES);
   const allFeatures = [
-    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, pro: true })),
-    ...PRO_FEATURES.map(f => ({ name: f, starter: false, pro: true })),
+    ...STARTER_FEATURES.map(f => ({ name: f, starter: true, pro: true, local: localSet.has(f) })),
+    ...PRO_FEATURES.map(f => ({ name: f, starter: false, pro: true, local: false })),
   ];
 
   return (

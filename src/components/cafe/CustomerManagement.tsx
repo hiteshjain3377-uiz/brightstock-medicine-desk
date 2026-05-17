@@ -579,6 +579,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       setDuesTarget((t) => (t ? { ...t, dues_balance: newBalance } : t));
       setPartialAmount("");
       await reloadLedger(duesTarget.phone);
+      fetchDuesStats();
     } catch (err: any) {
       console.error("clearDues failed:", err);
       toast({ title: "Failed to clear dues", description: err.message, variant: "destructive" });
@@ -600,7 +601,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           <h2 className="text-2xl font-bold">Customers</h2>
           <p className="text-muted-foreground">Customer data from orders</p>
         </div>
-        <Button variant="outline" size="sm" onClick={fetchCustomers}>
+        <Button variant="outline" size="sm" onClick={() => { fetchCustomers(); fetchDuesStats(); }}>
           <RefreshCcw className="w-4 h-4 mr-2" />
           Refresh
         </Button>

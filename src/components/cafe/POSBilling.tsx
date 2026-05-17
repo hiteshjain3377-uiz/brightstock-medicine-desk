@@ -778,6 +778,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handleCheckout = async () => {
+    // Hard guard against rapid double-clicks: the React state `isProcessing`
+    // only flips after an `await` below, so a fast second click could enter
+    // this function before the button disables. The ref blocks that window.
+    if (checkoutInFlightRef.current || isProcessing) return;
+    checkoutInFlightRef.current = true;
+    setIsProcessing(true);
+    try {
+      await runCheckout();
+    } finally {
+      checkoutInFlightRef.current = false;
+      setIsProcessing(false);
+    }
+  };
+
+  const runCheckout = async () => {
     if (cart.length === 0) {
       toast({ title: "Cart is empty", variant: "destructive" });
       return;

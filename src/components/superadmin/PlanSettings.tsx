@@ -267,6 +267,45 @@ const PlanSettings = () => {
 
   const starterPlans = plans.filter((p) => p.plan_tier === "starter");
   const proPlans = plans.filter((p) => p.plan_tier === "pro");
+  const localPlans = plans.filter((p) => p.plan_tier === "local");
+
+  const seedLocalPlans = async () => {
+    setSaving("seed-local");
+    const rows = [
+      { plan_key: "local_3",  name: "Local (Desktop)", duration_months: 3,  price: 799,  is_active: true, plan_tier: "local", description: "3-month Local plan — data stays on your device" },
+      { plan_key: "local_6",  name: "Local (Desktop)", duration_months: 6,  price: 1499, is_active: true, plan_tier: "local", description: "6-month Local plan — data stays on your device" },
+      { plan_key: "local_12", name: "Local (Desktop)", duration_months: 12, price: 2799, is_active: true, plan_tier: "local", description: "12-month Local plan — data stays on your device" },
+    ];
+    const { error } = await supabase.from("menufy_subscription_plans").upsert(rows as any, { onConflict: "plan_key" });
+    if (error) {
+      toast({ title: "Could not create Local plans", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Local plans created", description: "3 / 6 / 12-month Local plans are now editable." });
+      fetchPlans();
+    }
+    setSaving(null);
+  };
+
+  const LocalSectionOrSeed = () =>
+    localPlans.length > 0 ? (
+      <TierSection label="Local" plans={localPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+    ) : (
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between border-b border-border pb-2">
+          <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">Local Plans</h3>
+          <p className="text-xs text-muted-foreground">0 plans</p>
+        </div>
+        <div className="border border-dashed border-border rounded-md px-4 py-6 text-center">
+          <p className="text-sm text-muted-foreground mb-3">
+            Local (Desktop) plans aren't set up yet. Data stays on the customer's device; only license checks go online.
+          </p>
+          <Button size="sm" onClick={seedLocalPlans} disabled={saving === "seed-local"}>
+            {saving === "seed-local" && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
+            Create 3 / 6 / 12-month Local plans
+          </Button>
+        </div>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
@@ -349,10 +388,11 @@ const PlanSettings = () => {
 
       {/* Tier Tabs */}
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-4">
+        <TabsList className="grid w-full grid-cols-5 mb-4">
           <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
           <TabsTrigger value="starter" className="text-xs">Starter</TabsTrigger>
           <TabsTrigger value="pro" className="text-xs">Pro</TabsTrigger>
+          <TabsTrigger value="local" className="text-xs">Local</TabsTrigger>
           <TabsTrigger value="addons" className="text-xs">Add-ons</TabsTrigger>
         </TabsList>
 
@@ -363,6 +403,7 @@ const PlanSettings = () => {
           {proPlans.length > 0 && (
             <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
+          <LocalSectionOrSeed />
           <AddonPlanSettings />
         </TabsContent>
 
@@ -371,6 +412,9 @@ const PlanSettings = () => {
         </TabsContent>
         <TabsContent value="pro">
           <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+        </TabsContent>
+        <TabsContent value="local">
+          <LocalSectionOrSeed />
         </TabsContent>
         <TabsContent value="addons">
           <AddonPlanSettings />

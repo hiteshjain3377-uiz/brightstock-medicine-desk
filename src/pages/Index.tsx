@@ -16,7 +16,7 @@ import { Check, Shield, ChevronDown, ChevronUp, X, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
 
@@ -29,7 +29,7 @@ const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
 
 const Index = () => {
   const navigate = useNavigate();
-  const { starterPlans, proPlans } = useDbPlans();
+  const { starterPlans, proPlans, localPlans } = useDbPlans();
   const [selectedDuration, setSelectedDuration] = useState<3 | 6 | 12>(12);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const INITIAL_FEATURES_COUNT = 8;
@@ -51,10 +51,12 @@ const Index = () => {
 
   const starterPlan = starterPlans.find((p) => p.duration === selectedDuration);
   const proPlan = proPlans.find((p) => p.duration === selectedDuration);
+  const localPlan = localPlans.find((p) => p.duration === selectedDuration);
 
+  const localSet = new Set(LOCAL_FEATURES);
   const allFeatures = [
-    ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true })),
-    ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true })),
+    ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true, local: localSet.has(f) })),
+    ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true, local: false })),
   ];
 
   return (
@@ -218,13 +220,13 @@ const Index = () => {
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">
                   <thead>
                     <tr>
-                      <th className="text-left p-5 w-[36%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[28%] border border-border rounded-t-xl bg-card">
                         <div>
                           <span className="text-lg font-bold text-foreground">Key Features</span>
-                          <p className="text-xs text-muted-foreground mt-1 font-normal">Here are the key features that highlight our two plans:</p>
+                          <p className="text-xs text-muted-foreground mt-1 font-normal">Here are the key features that highlight our plans:</p>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[32%] border border-border rounded-t-xl bg-card">
+                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Starter</span>
@@ -244,7 +246,7 @@ const Index = () => {
                           </Button>
                         </div>
                       </th>
-                      <th className="text-left p-5 w-[32%] border-2 border-primary rounded-t-xl bg-primary/5">
+                      <th className="text-left p-5 w-[24%] border-2 border-primary rounded-t-xl bg-primary/5">
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xl font-bold text-foreground">Pro</span>
@@ -259,6 +261,25 @@ const Index = () => {
                             )}
                           </div>
                           <Button
+                            className="w-full rounded-full"
+                            onClick={() => navigate("/admin/login")}
+                          >
+                            Get Started
+                          </Button>
+                        </div>
+                      </th>
+                      <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xl font-bold text-foreground">Local</span>
+                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded-full">Desktop</Badge>
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            ₹{localPlan?.price.toLocaleString() ?? "799"} • ₹{localPlan?.perMonth ?? "266"}/mo
+                            <span className="block mt-0.5 text-[10px]">Data stays on your device</span>
+                          </div>
+                          <Button
+                            variant="outline"
                             className="w-full rounded-full"
                             onClick={() => navigate("/admin/login")}
                           >
@@ -283,11 +304,14 @@ const Index = () => {
                           <td className={`p-4 text-center border-x border-primary/30 ${isLast ? "border-b-2 border-primary rounded-b-xl" : ""} bg-primary/5`}>
                             {f.pro ? <Check className="w-5 h-5 text-primary mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
                           </td>
+                          <td className={`p-4 text-center border-x border-border ${isLast ? "border-b rounded-b-xl" : ""} bg-card`}>
+                            {f.local ? <Check className="w-5 h-5 text-muted-foreground mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
+                          </td>
                         </tr>
                       );
                     })}
                     <tr>
-                      <td colSpan={3} className="p-0 pt-2">
+                      <td colSpan={4} className="p-0 pt-2">
                         <div className="rounded-xl overflow-hidden" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
                           {ADDON_CATALOG.map((addon, i) => {
                             const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;

@@ -825,7 +825,6 @@ const SubscriptionCheckout = () => {
           </div>
         </DialogContent>
       </Dialog>
-      </Dialog>
     </div>
   );
 };

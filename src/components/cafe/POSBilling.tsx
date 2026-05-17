@@ -1929,6 +1929,40 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>Grand Total</span>
                 <span>{cs}{getTotal().toFixed(2)}</span>
               </div>
+              {(() => {
+                const isDue = paymentMethod === "due";
+                const newDue = isDue ? getTotal() : 0;
+                const cleared = clearDuesAmount > 0 ? clearDuesAmount : 0;
+                const amountPaid = round2(Math.max(0, getTotal() + cleared - newDue));
+                const outstanding = Math.max(0, round2(previousDueBalance - cleared + newDue));
+                if (cleared === 0 && newDue === 0 && previousDueBalance === 0) return null;
+                return (
+                  <div className="border-t pt-2 mt-1 space-y-1">
+                    {cleared > 0 && (
+                      <div className="flex justify-between text-sm">
+                        <span>Previous Dues Cleared</span>
+                        <span className="tabular-nums">+{cs}{cleared.toFixed(2)}</span>
+                      </div>
+                    )}
+                    {newDue > 0 && (
+                      <div className="flex justify-between text-sm text-amber-700 dark:text-amber-400">
+                        <span>New Due (added to khata)</span>
+                        <span className="tabular-nums">-{cs}{newDue.toFixed(2)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-sm font-medium">
+                      <span>Amount Paid Now</span>
+                      <span className="tabular-nums">{cs}{amountPaid.toFixed(2)}</span>
+                    </div>
+                    {outstanding > 0 && (
+                      <div className="flex justify-between text-sm text-amber-700 dark:text-amber-400 font-medium">
+                        <span>Outstanding After This Bill</span>
+                        <span className="tabular-nums">{cs}{outstanding.toFixed(2)}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* UPI QR Code with exact amount */}

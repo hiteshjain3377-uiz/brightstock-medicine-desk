@@ -1123,6 +1123,33 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       <span>Grand Total</span>
                       <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
                     </div>
+                    {(() => {
+                      const cleared = Number(selectedOrder.previous_dues_cleared || 0);
+                      const newDue = Number(selectedOrder.due_amount || 0);
+                      const grand = Number(selectedOrder.total_amount || 0);
+                      const amountPaid = Math.max(0, grand + cleared - newDue);
+                      if (cleared === 0 && newDue === 0) return null;
+                      return (
+                        <div className="border-t pt-2 mt-1 space-y-1">
+                          {cleared > 0 && (
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm">
+                              <span className="text-muted-foreground">Previous Dues Cleared</span>
+                              <span className="tabular-nums text-right whitespace-nowrap">+{cs}{cleared.toFixed(2)}</span>
+                            </div>
+                          )}
+                          {newDue > 0 && (
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm text-amber-600">
+                              <span>New Due (added to khata)</span>
+                              <span className="tabular-nums text-right whitespace-nowrap">-{cs}{newDue.toFixed(2)}</span>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm font-medium">
+                            <span>Amount Paid</span>
+                            <span className="tabular-nums text-right whitespace-nowrap">{cs}{amountPaid.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })()}

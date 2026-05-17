@@ -198,9 +198,20 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     try {
       const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
-      const fromDay = startDay(dateRange.from);
-      const toDay = endDay(dateRange.to);
-      const dayCount = Math.max(1, Math.round((startDay(dateRange.to).getTime() - fromDay.getTime()) / 86400000) + 1);
+
+      // Validation: ensure both ends exist and span at least one full day.
+      const today = new Date();
+      const safeFromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
+      const safeToRaw = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFromRaw;
+      // If user inverted the range, swap so from <= to.
+      const [fromRaw, toRaw] = safeFromRaw.getTime() <= safeToRaw.getTime()
+        ? [safeFromRaw, safeToRaw]
+        : [safeToRaw, safeFromRaw];
+
+      const fromDay = startDay(fromRaw);
+      const toDay = endDay(toRaw);
+      // Guarantee at least one day of data even if from===to.
+      const dayCount = Math.max(1, Math.round((startDay(toRaw).getTime() - fromDay.getTime()) / 86400000) + 1);
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
@@ -248,7 +259,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
       });
 
-      // Walk backward across the range
+      // Walk backward across the range — always emits dayCount rows, even when no audit data exists.
       const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
       let running = outstandingAtRangeEnd;
       for (let i = dayCount - 1; i >= 0; i--) {
@@ -264,6 +275,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
     } catch (e) {
       console.warn("fetchDuesAnalytics failed:", e);
+      // Fail-safe: keep UI usable with an empty single-day point so charts/exports don't crash.
+      const today = format(new Date(), "dd MMM");
+      setDuesTrend([{ date: today, outstanding: 0, cleared: 0, added: 0 }]);
+      setDuesStats({ outstanding: 0, recovered: 0, recoveredAll: 0 });
     }
   };
 

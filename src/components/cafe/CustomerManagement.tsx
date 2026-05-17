@@ -424,7 +424,24 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setAssignTarget(null);
   };
 
-  const totalCustomers = customers.length;
+  const openDuesDialog = async (c: Customer) => {
+    setDuesTarget(c);
+    setDuesLedger([]);
+    setDuesLoading(true);
+    const { data, error } = await (supabase as any)
+      .from("menufy_customer_due_ledger")
+      .select("id, event_type, amount, balance_after, order_number, created_at")
+      .eq("store_id", storeId)
+      .eq("customer_phone", c.phone)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) {
+      toast({ title: "Failed to load ledger", description: error.message, variant: "destructive" });
+    } else {
+      setDuesLedger((data || []) as DueLedgerEntry[]);
+    }
+    setDuesLoading(false);
+  };
   const repeatCustomers = customers.filter((c) => c.total_orders > 1).length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
 

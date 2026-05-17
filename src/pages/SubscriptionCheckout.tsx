@@ -14,6 +14,7 @@ import { addMonths, format, parseISO, isValid } from "date-fns";
 import {
   STARTER_FEATURES,
   PRO_FEATURES,
+  LOCAL_FEATURES,
   ADDON_CATALOG,
   type PlanTier,
   type AddonKey,

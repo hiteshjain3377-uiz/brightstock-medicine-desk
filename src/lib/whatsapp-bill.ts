@@ -101,7 +101,6 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       previous_dues_cleared: moneyOrNull(previousDuesCleared),
       due_amount: moneyOrNull(newDueAmount),
       amount_paid: moneyOrNull(amountPaid),
-      remaining_dues_after: moneyOrNull(remainingDuesAfter),
     } as any)
     .select("id")
     .maybeSingle();

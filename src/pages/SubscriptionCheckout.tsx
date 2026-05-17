@@ -91,10 +91,19 @@ const SubscriptionCheckout = () => {
         .eq("duration_months", 12);
       const rows = ((data as any) || []) as AddonPlanRow[];
       setAddonPlans(rows);
-      // No auto-selection — user must explicitly pick add-ons.
     };
     fetchAddons();
   }, []);
+
+  // Auto-select all add-ons by default for Starter/Pro plans
+  useEffect(() => {
+    if (addonPlans.length === 0) return;
+    if (selectedTier === "local") {
+      setSelectedAddons([]);
+    } else {
+      setSelectedAddons(addonPlans.map((p) => p.addon_key));
+    }
+  }, [addonPlans, selectedTier]);
 
   const initializedFromUrl = useRef(false);
   useEffect(() => {
@@ -510,10 +519,10 @@ const SubscriptionCheckout = () => {
                             isLocalTier
                               ? "border-border bg-muted/30"
                               : checked
-                                ? "border-primary bg-primary/5"
+                                ? "border-red-500 bg-red-50 dark:bg-red-500/10"
                                 : isActive
                               ? "border-emerald-500/40 bg-emerald-500/5"
-                                : "border-border bg-card hover:border-primary/40"
+                                : "border-muted bg-muted/40 hover:border-red-400/40"
                           }`}
                         >
                           {video && (
@@ -550,7 +559,7 @@ const SubscriptionCheckout = () => {
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
                               {checked && (
-                                <Badge className="bg-primary text-primary-foreground text-[9px] px-1.5 py-0 h-4">Selected</Badge>
+                                <Badge className="bg-red-500 text-white text-[9px] px-1.5 py-0 h-4 hover:bg-red-500">Selected</Badge>
                               )}
                               {isLocalTier && (
                                 <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Starter/Pro only</Badge>

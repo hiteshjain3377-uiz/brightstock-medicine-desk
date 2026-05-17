@@ -500,14 +500,16 @@ const SubscriptionCheckout = () => {
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       if (!plan) return null;
-                      const owned = hasAddon(addon.key);
+                      const owned = !isLocalTier && hasAddon(addon.key);
                       const checked = !isLocalTier && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div
                           key={addon.key}
                           className={`p-3 rounded-xl border-2 transition-all ${
-                            owned
+                            isLocalTier
+                              ? "border-border bg-muted/30"
+                              : owned
                               ? "border-emerald-500/40 bg-emerald-500/5"
                               : checked
                                 ? "border-primary bg-primary/5"
@@ -517,7 +519,7 @@ const SubscriptionCheckout = () => {
                           {video && (
                             <button
                               type="button"
-                              onClick={() => setVideoAddon(addon.key)}
+                              onClick={() => isLocalTier ? setShowLocalAddonNotice(true) : setVideoAddon(addon.key)}
                               className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted mb-3 group"
                             >
                               <img
@@ -535,12 +537,21 @@ const SubscriptionCheckout = () => {
                           )}
                           <button
                             type="button"
-                            onClick={() => !owned && toggleAddon(addon.key)}
+                            onClick={() => {
+                              if (isLocalTier) {
+                                setShowLocalAddonNotice(true);
+                                return;
+                              }
+                              if (!owned) toggleAddon(addon.key);
+                            }}
                             disabled={owned}
-                            className="w-full text-left"
+                            className={`w-full text-left ${isLocalTier ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
+                              {isLocalTier && (
+                                <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Starter/Pro only</Badge>
+                              )}
                               {owned && (
                                 <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
                               )}

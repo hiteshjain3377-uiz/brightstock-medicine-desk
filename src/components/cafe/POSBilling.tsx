@@ -833,6 +833,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       ? (amountPaid > 0 ? "partial" : "due")
       : "paid";
 
+    // ── Validate dues math BEFORE we touch the DB ──────────────────────────
+    const duesCheck = validateDuesBlock({
+      billTotal: grandTotalNow,
+      previousDueBalance,
+      previousDuesCleared,
+      newDueAmount: dueAmount,
+      amountPaid,
+    });
+    if (!duesCheck.ok) {
+      console.error("Dues validator failed", duesCheck.errors, duesCheck.normalized);
+      toast({
+        title: "Dues math error — order not placed",
+        description: duesCheck.errors[0],
+        variant: "destructive",
+      });
+      setIsProcessing(false);
+      return;
+    }
+
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase

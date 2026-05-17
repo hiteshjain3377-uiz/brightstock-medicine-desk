@@ -73,20 +73,23 @@ interface Store {
 import { ALL_PLANS, FREE_TRIAL_MONTHS, getTierFromPlanType } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 
-// All plans including free trial for assignment
+// All plans including free trial for assignment (order: Local, Starter, Pro)
+const FREE_TRIAL_PLAN = {
+  id: "starter_3",
+  name: "Free Trial (Starter)",
+  duration: FREE_TRIAL_MONTHS,
+  price: 0,
+  perMonth: 0,
+  savings: null,
+  description: "First 3 months free",
+  isTrial: true,
+  tier: "starter" as const,
+};
 const SUBSCRIPTION_PLANS = [
-  { 
-    id: "starter_3", 
-    name: "Free Trial (Starter)", 
-    duration: FREE_TRIAL_MONTHS, 
-    price: 0, 
-    perMonth: 0,
-    savings: null,
-    description: "First 3 months free",
-    isTrial: true,
-    tier: "starter" as const,
-  },
-  ...ALL_PLANS.map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
+  ...ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
+  FREE_TRIAL_PLAN,
+  ...ALL_PLANS.filter(p => p.tier === "starter").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
+  ...ALL_PLANS.filter(p => p.tier === "pro").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
 ];
 
 const SubscriptionManagement = () => {

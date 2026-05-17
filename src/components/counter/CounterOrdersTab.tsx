@@ -29,6 +29,8 @@ interface Order {
   counter_name: string | null;
   is_online_order: boolean | null;
   online_platform: string | null;
+  due_amount?: number | null;
+  previous_dues_cleared?: number | null;
   cafe_tables?: { table_number: string } | null;
 }
 

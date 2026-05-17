@@ -667,6 +667,83 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </Card>
       </div>
 
+      {/* Dues Clearance KPIs */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <Card className="border-green-200">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-green-700">
+                  {cs}{duesStats.clearedToday.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Dues Cleared Today</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-green-200">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-green-700">
+                  {cs}{duesStats.clearedWeek.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">Cleared This Week</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                <RefreshCcw className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{duesStats.clearanceRate.toFixed(1)}%</p>
+                <p className="text-xs text-muted-foreground">
+                  Clearance Rate (7d) · +{cs}{duesStats.addedWeek.toFixed(0)} added
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Dues Ageing Breakdown */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            Dues Ageing Breakdown
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-50 text-green-700 border-green-200" },
+              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-yellow-50 text-yellow-700 border-yellow-200" },
+              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-50 text-orange-700 border-orange-200" },
+              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-red-50 text-red-700 border-red-200" },
+            ].map((b) => (
+              <div key={b.label} className={`rounded-lg border p-3 ${b.tone}`}>
+                <p className="text-2xl font-bold">{b.count}</p>
+                <p className="text-xs opacity-80">{b.label}</p>
+              </div>
+            ))}
+          </div>
+          {duesCustomersCount === 0 && (
+            <p className="text-xs text-muted-foreground mt-3">No customers currently owe dues.</p>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Search + Filter */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">

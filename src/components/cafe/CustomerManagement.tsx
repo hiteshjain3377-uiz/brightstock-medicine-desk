@@ -841,6 +841,71 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!duesTarget} onOpenChange={(open) => !open && setDuesTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-red-600" /> Khata Ledger
+            </DialogTitle>
+          </DialogHeader>
+          {duesTarget && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border rounded-lg p-3 bg-red-50/60">
+                <div>
+                  <div className="text-sm font-semibold">{duesTarget.name}</div>
+                  <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Outstanding</div>
+                  <div className="text-lg font-bold text-red-700">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
+                </div>
+              </div>
+              <div className="max-h-[320px] overflow-y-auto border rounded-lg">
+                {duesLoading ? (
+                  <div className="text-center py-6 text-sm text-muted-foreground">Loading…</div>
+                ) : duesLedger.length === 0 ? (
+                  <div className="text-center py-6 text-sm text-muted-foreground">No ledger entries</div>
+                ) : (
+                  <table className="w-full text-xs">
+                    <thead className="bg-muted/50 sticky top-0">
+                      <tr>
+                        <th className="text-left p-2">When</th>
+                        <th className="text-left p-2">Event</th>
+                        <th className="text-right p-2">Amount</th>
+                        <th className="text-right p-2">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {duesLedger.map((e) => {
+                        const isAdd = e.event_type === "add";
+                        return (
+                          <tr key={e.id} className="border-t">
+                            <td className="p-2 whitespace-nowrap">{new Date(e.created_at).toLocaleString()}</td>
+                            <td className="p-2">
+                              <Badge variant="secondary" className={isAdd ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}>
+                                {isAdd ? "Added" : e.event_type === "clear_full" ? "Cleared (Full)" : "Cleared (Partial)"}
+                              </Badge>
+                              {e.order_number && <div className="text-[10px] text-muted-foreground mt-0.5">#{e.order_number}</div>}
+                            </td>
+                            <td className={`p-2 text-right font-medium ${isAdd ? "text-red-700" : "text-green-700"}`}>
+                              {isAdd ? "+" : "-"}{cs}{Number(e.amount).toFixed(2)}
+                            </td>
+                            <td className="p-2 text-right tabular-nums">{cs}{Number(e.balance_after).toFixed(2)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDuesTarget(null)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -500,7 +500,7 @@ const SubscriptionCheckout = () => {
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       if (!plan) return null;
-                      const owned = !isLocalTier && hasAddon(addon.key);
+                      const isActive = !isLocalTier && hasAddon(addon.key);
                       const checked = !isLocalTier && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
@@ -509,10 +509,10 @@ const SubscriptionCheckout = () => {
                           className={`p-3 rounded-xl border-2 transition-all ${
                             isLocalTier
                               ? "border-border bg-muted/30"
-                              : owned
-                              ? "border-emerald-500/40 bg-emerald-500/5"
                               : checked
                                 ? "border-primary bg-primary/5"
+                                : isActive
+                              ? "border-emerald-500/40 bg-emerald-500/5"
                                 : "border-border bg-card hover:border-primary/40"
                           }`}
                         >
@@ -542,17 +542,20 @@ const SubscriptionCheckout = () => {
                                 setShowLocalAddonNotice(true);
                                 return;
                               }
-                              if (!owned) toggleAddon(addon.key);
+                              toggleAddon(addon.key);
                             }}
-                            disabled={owned}
+                            aria-pressed={checked}
                             className={`w-full text-left ${isLocalTier ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
+                              {checked && (
+                                <Badge className="bg-primary text-primary-foreground text-[9px] px-1.5 py-0 h-4">Selected</Badge>
+                              )}
                               {isLocalTier && (
                                 <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Starter/Pro only</Badge>
                               )}
-                              {owned && (
+                              {isActive && !checked && (
                                 <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
                               )}
                             </div>

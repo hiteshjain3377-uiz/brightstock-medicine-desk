@@ -426,12 +426,21 @@ const SubscriptionCheckout = () => {
   const features =
     selectedTier === "pro"
       ? [...STARTER_FEATURES, ...PRO_FEATURES]
-      : STARTER_FEATURES;
+      : selectedTier === "local"
+        ? LOCAL_FEATURES
+        : STARTER_FEATURES;
 
-  const tierCycle: PlanTier[] = ["starter", "pro"];
+  const tierCycle: PlanTier[] = ["starter", "pro", "local"];
+  const tierLabel = (t: PlanTier) =>
+    t === "local" ? "Local" : t.charAt(0).toUpperCase() + t.slice(1);
   const nextTier = (): PlanTier => {
     const idx = tierCycle.indexOf(selectedTier);
     return tierCycle[(idx + 1) % tierCycle.length];
+  };
+  const switchTier = (t: PlanTier) => {
+    setSelectedTier(t);
+    handleRemovePromo();
+    if (t === "local") setSelectedAddons([]);
   };
 
   return (

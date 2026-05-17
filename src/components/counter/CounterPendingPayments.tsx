@@ -86,16 +86,39 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
         </p>
       </div>
 
-      {pendingOrders.map(order => (
+      {pendingOrders.map(order => {
+        const dueAmt = Number(order.due_amount || 0);
+        const cleared = Number(order.previous_dues_cleared || 0);
+        const isDue = order.payment_status === "due" || order.payment_status === "partial" || dueAmt > 0;
+        return (
         <Card key={order.id}>
           <CardContent className="p-3">
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-sm">{order.order_number}</span>
                 <Badge variant="outline" className="text-xs">{order.order_type?.replace("_", " ")}</Badge>
+                {isDue && (
+                  <Badge className="bg-red-100 text-red-700 border border-red-200 text-xs">
+                    On Khata
+                  </Badge>
+                )}
               </div>
               <span className="text-xs text-muted-foreground">{format(new Date(order.created_at), "h:mm a")}</span>
             </div>
+            {(dueAmt > 0 || cleared > 0) && (
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {dueAmt > 0 && (
+                  <Badge variant="secondary" className="bg-red-50 text-red-700 border border-red-200 text-[10px]">
+                    New Due: {cs}{dueAmt.toFixed(2)}
+                  </Badge>
+                )}
+                {cleared > 0 && (
+                  <Badge variant="secondary" className="bg-green-50 text-green-700 border border-green-200 text-[10px]">
+                    Cleared: {cs}{cleared.toFixed(2)}
+                  </Badge>
+                )}
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <span className="text-lg font-bold">{cs}{(order.total_amount || 0).toLocaleString()}</span>
               <div className="flex gap-1">
@@ -112,7 +135,8 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
             </div>
           </CardContent>
         </Card>
-      ))}
+        );
+      })}
     </div>
   );
 };

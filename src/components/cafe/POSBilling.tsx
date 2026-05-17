@@ -1125,10 +1125,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       },
     });
 
+    // Build a dues-aware confirmation line shown in both due and paid toasts.
+    const duesToastLines: string[] = [`Order #${orderNumber} • Bill ${cs}${snapTotal.toFixed(2)}`];
+    if (previousDuesCleared > 0) duesToastLines.push(`Previous Dues Cleared: ${cs}${previousDuesCleared.toFixed(2)}`);
+    if (dueAmount > 0) duesToastLines.push(`New Due: ${cs}${dueAmount.toFixed(2)}`);
+    duesToastLines.push(`Amount Paid Now: ${cs}${amountPaid.toFixed(2)}`);
+    if (remainingDuesAfter > 0) duesToastLines.push(`Outstanding After This Bill: ${cs}${remainingDuesAfter.toFixed(2)}`);
+    const duesToastDescription = duesToastLines.join("\n");
+
     if (paymentMethod === "due") {
       toast({
         title: "Order marked as due",
-        description: `Order #${orderNumber} — ${cs}${snapTotal.toFixed(2)} added to khata`,
+        description: duesToastDescription,
       });
       setIsCheckoutOpen(false);
       setIsProcessing(false);
@@ -1156,7 +1164,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     toast({
       title: "Order placed successfully!",
-      description: `Order #${orderNumber} - ${cs}${snapTotal.toFixed(2)}`
+      description: duesToastDescription,
     });
 
     // Show receipt dialog

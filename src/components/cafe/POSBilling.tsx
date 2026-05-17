@@ -811,9 +811,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     setIsProcessing(true);
-    
+
     const orderNumber = generateOrderNumber();
-    
+
+    // ── Dues math ────────────────────────────────────────────────────────────
+    // - dueAmount: this bill's grand total carried forward (when payment method is "due")
+    // - previousDuesCleared: old khata being settled with this bill (capped at balance)
+    // - amountPaid: actually collected in cash/upi/card today
+    const phoneForDues = (customerPhone || "").replace(/[^0-9]/g, "");
+    const grandTotalNow = getTotal();
+    const dueAmount = paymentMethod === "due" ? round2(grandTotalNow) : 0;
+    const previousDuesCleared = phoneForDues.length === 10
+      ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
+      : 0;
+    const amountPaid = round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
+    const paymentStatus = dueAmount > 0
+      ? (amountPaid > 0 ? "partial" : "due")
+      : "paid";
+
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase
@@ -831,7 +846,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
         payment_method: paymentMethod,
-        payment_status: "paid",
+        payment_status: paymentStatus,
         special_instructions: specialInstructions || null,
         delivery_address: null,
         completed_at: new Date().toISOString(),
@@ -848,9 +863,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         promo_code: appliedPromo?.code || null,
         stamp_reward_discount: getStampRewardDiscountAmount(),
         stamp_reward_label: getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : null,
+        due_amount: dueAmount,
+        previous_dues_cleared: previousDuesCleared,
+        amount_paid: amountPaid,
       } as any)
       .select()
       .single();
+
     
     if (orderError) {
       toast({ title: "Error creating order", description: orderError.message, variant: "destructive" });

@@ -1,26 +1,36 @@
 # Data adapter layer
 
-This folder exists so that the same React UI can run against two storage backends:
+Goal: same React UI runs against two storage backends.
 
-| Build target          | Adapter        | Storage           |
-| --------------------- | -------------- | ----------------- |
-| `web` (Starter / Pro) | `./supabase/*` | Supabase Postgres |
-| `desktop` (Local plan) | `./sqlite/*`   | SQLite file on the user's PC (via Tauri) |
+| Plan tier        | Adapter         | Storage                       |
+| ---------------- | --------------- | ----------------------------- |
+| Starter / Pro    | `./supabase/*`  | Supabase Postgres (cloud)     |
+| Local            | `./indexeddb/*` | IndexedDB in the browser      |
+| Local (future)   | `./sqlite/*`    | Real `.db` file via Tauri     |
 
-## Status
+## Current status (honest)
 
-- `types.ts` — interfaces are defined.
-- `index.ts` — `repos` is a stub Proxy that throws if used. **No screen has been refactored yet.**
+- `types.ts` — interfaces defined.
+- `index.ts` — `repos` is a **stub Proxy that throws** if called. **No screen is wired through it yet.**
+- Today every screen still calls `supabase.from(...)` directly, regardless of plan tier.
+- The Local plan therefore behaves like Starter at the data layer. UI gating only:
+  - Cloud-only tabs (QR Menu, Connected Add-ons) are hidden via `LOCAL_HIDDEN_TABS`.
+  - A banner on the dashboard tells Local-plan customers that on-device storage is being rolled
+    out per feature, so they're not misled.
 
-This is intentional. The scaffold lets us migrate features one at a time without breaking the live web app.
+## To make Local actually local (per feature)
 
-## How to migrate a screen later
+For each feature (start with Orders as the pilot):
 
-1. Implement `SupabaseOrdersRepo` in `src/data/supabase/orders.ts` by lifting the existing `supabase.from("menufy_orders")` calls into that class.
-2. Replace the stub in `index.ts` with `new SupabaseRepos(...)`.
-3. Change the screen from `supabase.from(...)` to `repos.orders.list(...)`.
-4. When the Tauri build is ready, add `SqliteOrdersRepo` and branch on `appTarget`.
+1. Implement `SupabaseOrdersRepo` in `src/data/supabase/orders.ts` — lift the existing
+   `supabase.from("orders")` calls into it.
+2. Implement `IndexedDbOrdersRepo` in `src/data/indexeddb/orders.ts` using `idb`
+   (already in deps — see `src/lib/offline-db.ts` for the pattern).
+3. In `index.ts`, replace the stub: pick adapter based on `useSubscriptionTier().isLocal`
+   (or a `storage_mode` flag if we add one).
+4. Refactor that feature's screens to call `repos.orders.list(...)` instead of
+   `supabase.from(...)`.
+5. Verify both modes round-trip end-to-end before moving to the next feature.
 
-## Why a stub now
-
-Importing `repos` today throws — that's deliberate. It guarantees nobody half-wires a screen and ships a broken page. Add adapters first, then flip the import.
+Doing all 15 features in one shot is high-risk for the live Starter/Pro app. One at a time keeps
+regressions contained.

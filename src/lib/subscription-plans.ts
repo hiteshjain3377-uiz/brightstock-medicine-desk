@@ -162,7 +162,7 @@ export const buildPlanFromDb = (row: {
   const perMonth = Math.round(row.price / row.duration_months);
   const displayName =
     tier === "pro" ? "Pro" :
-    tier === "local" ? "Local (Desktop)" :
+    tier === "local" ? "Local" :
     "Starter";
 
   return {

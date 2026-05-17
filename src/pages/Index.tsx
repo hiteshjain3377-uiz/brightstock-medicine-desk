@@ -127,35 +127,44 @@ const Index = () => {
                 <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
                   <table className="w-full table-fixed text-xs">
                     <thead>
-                      <tr className="border-b border-border">
-                        <th className="w-[40%] px-4 py-5 text-left align-top">
-                          <div>
-                            <span className="block text-[1.3rem] font-bold leading-none text-foreground">Key</span>
-                            <span className="mt-1 block text-[1.3rem] font-bold leading-none text-foreground">Features</span>
-                          </div>
-                        </th>
-                        <th className="w-[27%] border-l border-border px-2 py-5 text-center align-top">
-                          <div className="space-y-1">
-                            <span className="block text-base font-bold leading-none text-foreground">Starter</span>
-                            <div className="text-[10px] leading-4 text-muted-foreground">
-                              <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
-                              <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
-                            </div>
-                          </div>
-                        </th>
-                        <th className="relative w-[33%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
-                          <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
-                            Popular
-                          </Badge>
-                          <div className="space-y-1 pt-4">
-                            <span className="block text-base font-bold leading-none text-foreground">Pro</span>
-                            <div className="text-[10px] leading-4 text-muted-foreground">
-                              <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
-                              <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
-                            </div>
-                          </div>
-                        </th>
-                      </tr>
+                       <tr className="border-b border-border">
+                         <th className="w-[28%] px-3 py-5 text-left align-top">
+                           <div>
+                             <span className="block text-[1.1rem] font-bold leading-none text-foreground">Key</span>
+                             <span className="mt-1 block text-[1.1rem] font-bold leading-none text-foreground">Features</span>
+                           </div>
+                         </th>
+                         <th className="w-[24%] border-l border-border px-2 py-5 text-center align-top">
+                           <div className="space-y-1">
+                             <span className="block text-base font-bold leading-none text-foreground">Local</span>
+                             <div className="text-[10px] leading-4 text-muted-foreground">
+                               <span className="block font-semibold text-foreground">₹{localPlan?.price.toLocaleString() ?? "799"}</span>
+                               <span className="block">₹{localPlan?.perMonth ?? "266"}/mo</span>
+                             </div>
+                           </div>
+                         </th>
+                         <th className="w-[24%] border-l border-border px-2 py-5 text-center align-top">
+                           <div className="space-y-1">
+                             <span className="block text-base font-bold leading-none text-foreground">Starter</span>
+                             <div className="text-[10px] leading-4 text-muted-foreground">
+                               <span className="block font-semibold text-foreground">₹{starterPlan?.price.toLocaleString() ?? "999"}</span>
+                               <span className="block">₹{starterPlan?.perMonth ?? "333"}/mo</span>
+                             </div>
+                           </div>
+                         </th>
+                         <th className="relative w-[24%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
+                           <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
+                             Popular
+                           </Badge>
+                           <div className="space-y-1 pt-4">
+                             <span className="block text-base font-bold leading-none text-foreground">Pro</span>
+                             <div className="text-[10px] leading-4 text-muted-foreground">
+                               <span className="block font-semibold text-foreground">₹{proPlan?.price.toLocaleString() ?? "1,999"}</span>
+                               <span className="block">₹{proPlan?.perMonth ?? "666"}/mo</span>
+                             </div>
+                           </div>
+                         </th>
+                       </tr>
                     </thead>
                     <tbody>
                       {(showAllFeatures ? allFeatures : allFeatures.slice(0, INITIAL_FEATURES_COUNT)).map((f, i, visibleFeatures) => {

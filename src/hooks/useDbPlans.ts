@@ -36,7 +36,7 @@ export const useDbPlans = () => {
     fetchPlans();
   }, []);
 
-  const allPlans = [...starterPlans, ...proPlans, ...localPlans];
+  const allPlans = [...localPlans, ...starterPlans, ...proPlans];
   const getPlanById = (id: string) => allPlans.find((p) => p.id === id);
 
   return { starterPlans, proPlans, localPlans, allPlans, getPlanById, loading };

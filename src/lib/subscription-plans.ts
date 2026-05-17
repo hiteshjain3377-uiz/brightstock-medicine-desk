@@ -29,12 +29,12 @@ export const PRO_PLANS: SubscriptionPlan[] = [
 
 // Local plan: runs as a desktop app, data stays on the user's machine (SQLite via Tauri).
 export const LOCAL_PLANS: SubscriptionPlan[] = [
-  { id: "local_3",  tier: "local", name: "Local (Desktop)", duration: 3,  price: 799,  perMonth: 266, savings: null, savingsPercent: null, popular: false },
-  { id: "local_6",  tier: "local", name: "Local (Desktop)", duration: 6,  price: 1499, perMonth: 250, savings: null, savingsPercent: null, popular: false },
-  { id: "local_12", tier: "local", name: "Local (Desktop)", duration: 12, price: 2799, perMonth: 233, savings: null, savingsPercent: null, popular: false },
+  { id: "local_3",  tier: "local", name: "Local", duration: 3,  price: 799,  perMonth: 266, savings: null, savingsPercent: null, popular: false },
+  { id: "local_6",  tier: "local", name: "Local", duration: 6,  price: 1499, perMonth: 250, savings: null, savingsPercent: null, popular: false },
+  { id: "local_12", tier: "local", name: "Local", duration: 12, price: 2799, perMonth: 233, savings: null, savingsPercent: null, popular: false },
 ];
 
-export const ALL_PLANS: SubscriptionPlan[] = [...STARTER_PLANS, ...PRO_PLANS, ...LOCAL_PLANS];
+export const ALL_PLANS: SubscriptionPlan[] = [...LOCAL_PLANS, ...STARTER_PLANS, ...PRO_PLANS];
 
 export const FREE_TRIAL_MONTHS = 3;
 

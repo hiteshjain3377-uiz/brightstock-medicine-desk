@@ -390,20 +390,20 @@ const PlanSettings = () => {
       <Tabs defaultValue="all" className="w-full">
         <TabsList className="grid w-full grid-cols-5 mb-4">
           <TabsTrigger value="all" className="text-xs">All Tiers</TabsTrigger>
+          <TabsTrigger value="local" className="text-xs">Local</TabsTrigger>
           <TabsTrigger value="starter" className="text-xs">Starter</TabsTrigger>
           <TabsTrigger value="pro" className="text-xs">Pro</TabsTrigger>
-          <TabsTrigger value="local" className="text-xs">Local</TabsTrigger>
           <TabsTrigger value="addons" className="text-xs">Add-ons</TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-8">
+          <LocalSectionOrSeed />
           {starterPlans.length > 0 && (
             <TierSection label="Starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
           {proPlans.length > 0 && (
             <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
           )}
-          <LocalSectionOrSeed />
           <AddonPlanSettings />
         </TabsContent>
 

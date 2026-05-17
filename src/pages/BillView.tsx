@@ -31,6 +31,9 @@ interface BillRecord {
   items: { name: string; quantity: number; totalPrice: number; variant?: string }[] | null;
   created_at: string;
   order_type?: string | null;
+  due_amount?: number | null;
+  previous_dues_cleared?: number | null;
+  amount_paid?: number | null;
 }
 
 const Divider = ({ char = "-" }: { char?: string }) => (

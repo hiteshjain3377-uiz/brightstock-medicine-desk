@@ -131,13 +131,13 @@ const Index = () => {
                   <table className="w-full table-fixed text-xs">
                     <thead>
                        <tr className="border-b border-border">
-                         <th className="w-[28%] px-3 py-5 text-left align-top">
+                         <th className="w-[40%] px-3 py-5 text-left align-top">
                            <div>
                              <span className="block text-[1.1rem] font-bold leading-none text-foreground">Key</span>
                              <span className="mt-1 block text-[1.1rem] font-bold leading-none text-foreground">Features</span>
                            </div>
                          </th>
-                         <th className="w-[24%] border-l border-border px-2 py-5 text-center align-top">
+                         <th className="w-[20%] border-l border-border px-2 py-5 text-center align-top">
                            <div className="space-y-1">
                              <span className="block text-base font-bold leading-none text-foreground">Local</span>
                              <div className="text-[10px] leading-4 text-muted-foreground">
@@ -146,7 +146,7 @@ const Index = () => {
                              </div>
                            </div>
                          </th>
-                         <th className="w-[24%] border-l border-border px-2 py-5 text-center align-top">
+                         <th className="w-[20%] border-l border-border px-2 py-5 text-center align-top">
                            <div className="space-y-1">
                              <span className="block text-base font-bold leading-none text-foreground">Starter</span>
                              <div className="text-[10px] leading-4 text-muted-foreground">
@@ -155,7 +155,7 @@ const Index = () => {
                              </div>
                            </div>
                          </th>
-                         <th className="relative w-[24%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
+                         <th className="relative w-[20%] border-l border-primary/20 bg-primary/5 px-2 py-5 text-center align-top">
                            <Badge className="absolute left-1/2 top-2 h-5 -translate-x-1/2 rounded-full bg-primary px-2 py-0 text-[9px] font-semibold text-primary-foreground">
                              Popular
                            </Badge>

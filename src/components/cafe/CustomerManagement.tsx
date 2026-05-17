@@ -716,34 +716,6 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </Card>
       </div>
 
-      {/* Dues Ageing Breakdown */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
-            Dues Ageing Breakdown
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[
-              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-subtle text-green-subtle-foreground border-green-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
-              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
-              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
-              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-destructive/10 text-destructive border-destructive/30 dark:bg-muted dark:text-foreground dark:border-border" },
-            ].map((b) => (
-              <div key={b.label} className={`rounded-lg border p-3 ${b.tone}`}>
-                <p className="text-2xl font-bold">{b.count}</p>
-                <p className="text-xs opacity-80">{b.label}</p>
-              </div>
-            ))}
-          </div>
-          {duesCustomersCount === 0 && (
-            <p className="text-xs text-muted-foreground mt-3">No customers currently owe dues.</p>
-          )}
-        </CardContent>
-      </Card>
-
       {/* Search + Filter */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">

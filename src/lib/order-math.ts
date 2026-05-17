@@ -112,6 +112,42 @@ export function getDisplayDiscountAmount(input: DiscountBreakdownInput): number 
   return breakdownTotal > 0 ? breakdownTotal : round2(safeNum(input.discountAmount));
 }
 
+// ── Customer dues (khata) helpers ───────────────────────────────────────────
+// Used by every bill renderer (POS dialog, printed receipt, BillView, WhatsApp
+// bill) so the "Previous Dues / New Dues / Paid / Outstanding" block stays
+// identical everywhere.
+export interface DuesBlockInput {
+  billTotal: unknown;            // this order's grand total (after discounts + GST)
+  previousDuesCleared?: unknown; // old khata amount settled with this bill
+  newDueAmount?: unknown;        // amount of THIS bill put on khata
+  remainingDuesAfter?: unknown;  // outstanding khata balance AFTER this bill
+}
+
+export interface DuesBlockLines {
+  billTotal: number;
+  previousDuesCleared: number;
+  newDueAmount: number;
+  amountPaid: number;            // collected today in cash/upi/card
+  remainingDuesAfter: number;    // outstanding after this bill
+  hasAnyDuesActivity: boolean;
+}
+
+export function getDuesBlock(input: DuesBlockInput): DuesBlockLines {
+  const billTotal = round2(safeNum(input.billTotal));
+  const previousDuesCleared = round2(safeNum(input.previousDuesCleared));
+  const newDueAmount = round2(safeNum(input.newDueAmount));
+  const amountPaid = round2(Math.max(0, billTotal + previousDuesCleared - newDueAmount));
+  const remainingDuesAfter = round2(safeNum(input.remainingDuesAfter));
+  return {
+    billTotal,
+    previousDuesCleared,
+    newDueAmount,
+    amountPaid,
+    remainingDuesAfter,
+    hasAnyDuesActivity: previousDuesCleared > 0 || newDueAmount > 0 || remainingDuesAfter > 0,
+  };
+}
+
 export function splitGstFromTaxable(netTaxableValue: unknown, totalGstPercent: unknown) {
   const taxable = round2(safeNum(netTaxableValue));
   const percent = safeNum(totalGstPercent);

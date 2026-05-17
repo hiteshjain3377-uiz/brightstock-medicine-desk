@@ -31,7 +31,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, splitGst, splitGstFromTaxable } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable } from "@/lib/order-math";
 
 interface Category {
   id: string;
@@ -218,6 +218,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       paymentMethod: string;
       customerName?: string;
       customerPhone?: string;
+      previousDuesCleared?: number;
+      newDueAmount?: number;
+      amountPaid?: number;
+      remainingDuesAfter?: number;
     };
   } | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
@@ -238,6 +242,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [membershipBirthDate, setMembershipBirthDate] = useState("");
   const [checkoutMembership, setCheckoutMembership] = useState<{ tier: "bronze" | "silver" | "gold"; end_date: string | null; birth_date?: string | null } | null | "loading">(null);
   const [membershipMode, setMembershipMode] = useState<"new" | "extend" | "overwrite">("new");
+
+  // Customer dues (khata): balance for the currently entered phone (10-digit) at this store.
+  const [previousDueBalance, setPreviousDueBalance] = useState<number>(0);
+  const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
+  const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
 
   useEffect(() => {
     fetchData();
@@ -378,11 +387,32 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (clean.length === 10) {
       checkLoyaltyDiscount(clean);
       checkStampReward(clean);
+      checkPreviousDues(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
       setStampReward(null);
       setCustomerStamps(0);
+      setPreviousDueBalance(0);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
+    }
+  };
+
+  const checkPreviousDues = async (phone: string) => {
+    try {
+      const { data } = await supabase
+        .from("menufy_customer_dues")
+        .select("balance")
+        .eq("store_id", storeId)
+        .eq("customer_phone", phone)
+        .maybeSingle();
+      const bal = Number((data as any)?.balance ?? 0) || 0;
+      setPreviousDueBalance(bal);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
+    } catch {
+      setPreviousDueBalance(0);
     }
   };
 
@@ -455,6 +485,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCustomerPhone(c.phone);
     checkLoyaltyDiscount(c.phone);
     checkStampReward(c.phone);
+    checkPreviousDues(c.phone);
     setShowSuggestions(false);
   };
 
@@ -784,9 +815,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     setIsProcessing(true);
-    
+
     const orderNumber = generateOrderNumber();
-    
+
+    // ── Dues math ────────────────────────────────────────────────────────────
+    // - dueAmount: this bill's grand total carried forward (when payment method is "due")
+    // - previousDuesCleared: old khata being settled with this bill (capped at balance)
+    // - amountPaid: actually collected in cash/upi/card today
+    const phoneForDues = (customerPhone || "").replace(/[^0-9]/g, "");
+    const grandTotalNow = getTotal();
+    const dueAmount = paymentMethod === "due" ? round2(grandTotalNow) : 0;
+    const previousDuesCleared = phoneForDues.length === 10
+      ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
+      : 0;
+    const amountPaid = round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
+    const paymentStatus = dueAmount > 0
+      ? (amountPaid > 0 ? "partial" : "due")
+      : "paid";
+
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
     const { data: order, error: orderError } = await supabase
@@ -804,7 +850,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
         payment_method: paymentMethod,
-        payment_status: "paid",
+        payment_status: paymentStatus,
         special_instructions: specialInstructions || null,
         delivery_address: null,
         completed_at: new Date().toISOString(),
@@ -821,9 +867,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         promo_code: appliedPromo?.code || null,
         stamp_reward_discount: getStampRewardDiscountAmount(),
         stamp_reward_label: getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : null,
+        due_amount: dueAmount,
+        previous_dues_cleared: previousDuesCleared,
+        amount_paid: amountPaid,
       } as any)
       .select()
       .single();
+
     
     if (orderError) {
       toast({ title: "Error creating order", description: orderError.message, variant: "destructive" });
@@ -858,7 +908,29 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
 
-    // Push the completed POS order to every connected add-on (Accountancy etc.)
+    // Apply customer dues atomically (server-side RPC handles ledger + balance)
+    let remainingDuesAfter = previousDueBalance;
+    if (phoneForDues.length === 10 && (dueAmount > 0 || previousDuesCleared > 0)) {
+      const { data: duesRes, error: duesErr } = await (supabase as any).rpc("apply_menufy_customer_due", {
+        _store_id: storeId,
+        _customer_phone: phoneForDues,
+        _customer_name: customerName || null,
+        _order_id: order.id,
+        _order_number: orderNumber,
+        _add: dueAmount,
+        _clear: previousDuesCleared,
+      });
+      if (duesErr) {
+        console.error("apply_menufy_customer_due failed:", duesErr);
+        toast({ title: "Dues sync failed", description: duesErr.message, variant: "destructive" });
+      } else if (duesRes && typeof duesRes === "object") {
+        remainingDuesAfter = Number((duesRes as any).balance ?? remainingDuesAfter) || 0;
+      }
+    } else {
+      // No mutation: balance stays unchanged (= previousDueBalance)
+      remainingDuesAfter = previousDueBalance;
+    }
+
     void fireAddonEvent(storeId, "order.completed", {
       order_id: order.id,
       order_number: orderNumber,
@@ -1000,6 +1072,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
+        previousDuesCleared,
+        newDueAmount: dueAmount,
+        amountPaid,
+        remainingDuesAfter,
       },
     });
 
@@ -1031,6 +1107,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setStampReward(null);
       setCustomerStamps(0);
       setPromoCode("");
+      setPreviousDueBalance(0);
+      setClearDuesAmount(0);
+      setClearDuesInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();
@@ -1690,19 +1769,74 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
+                  { value: "due", label: "Mark Due", icon: Clock },
                 ].map(method => (
                   <Button
                     key={method.value}
                     variant={paymentMethod === method.value ? "default" : "outline"}
                     className="flex flex-col gap-1 h-auto py-3"
                     onClick={() => setPaymentMethod(method.value)}
+                    disabled={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10}
+                    title={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10 ? "Enter 10-digit phone to mark as due" : ""}
                   >
                     <method.icon className="w-5 h-5" />
                     <span className="text-xs">{method.label}</span>
                   </Button>
                 ))}
               </div>
+              {paymentMethod === "due" && (
+                <div className="mt-2 p-2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
+                  Entire bill of {cs}{getTotal().toFixed(2)} will be added to this customer's khata.
+                </div>
+              )}
             </div>
+
+            {/* Previous Dues (Khata) panel */}
+            {customerPhone.replace(/[^0-9]/g, "").length === 10 && previousDueBalance > 0 && (
+              <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-medium text-amber-700 dark:text-amber-400">
+                    Previous Dues: {cs}{previousDueBalance.toFixed(2)}
+                  </div>
+                  {clearDuesAmount > 0 && (
+                    <Badge variant="outline" className="text-xs">
+                      Settling {cs}{clearDuesAmount.toFixed(2)}
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    size="sm"
+                    variant={clearDuesAmount === 0 && clearDuesInput === "" ? "default" : "outline"}
+                    onClick={() => { setClearDuesAmount(0); setClearDuesInput(""); }}
+                  >
+                    Skip
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={clearDuesAmount === previousDueBalance ? "default" : "outline"}
+                    onClick={() => { setClearDuesAmount(previousDueBalance); setClearDuesInput(""); }}
+                  >
+                    Clear All
+                  </Button>
+                  <Input
+                    type="number"
+                    placeholder="Partial"
+                    value={clearDuesInput}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setClearDuesInput(v);
+                      const n = Math.max(0, Math.min(previousDueBalance, parseFloat(v) || 0));
+                      setClearDuesAmount(n);
+                    }}
+                    className="h-9"
+                  />
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Outstanding after this bill: {cs}{Math.max(0, round2(previousDueBalance - clearDuesAmount + (paymentMethod === "due" ? getTotal() : 0))).toFixed(2)}
+                </div>
+              </div>
+            )}
 
             {/* Order Summary */}
             <div className="bg-muted rounded-lg p-3 space-y-2">

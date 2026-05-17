@@ -374,6 +374,33 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
               <span>Total</span>
               <span>{cs}{selectedOrder?.total_amount.toLocaleString()}</span>
             </div>
+            {selectedOrder && (() => {
+              const cleared = Number(selectedOrder.previous_dues_cleared || 0);
+              const newDue = Number(selectedOrder.due_amount || 0);
+              const grand = Number(selectedOrder.total_amount || 0);
+              const amountPaid = Math.max(0, grand + cleared - newDue);
+              if (cleared === 0 && newDue === 0) return null;
+              return (
+                <div className="border-t pt-2 mt-1 space-y-1">
+                  {cleared > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Previous Dues Cleared</span>
+                      <span className="tabular-nums">+{cs}{cleared.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {newDue > 0 && (
+                    <div className="flex justify-between text-sm text-amber-600">
+                      <span>New Due (added to khata)</span>
+                      <span className="tabular-nums">-{cs}{newDue.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm font-medium">
+                    <span>Amount Paid</span>
+                    <span className="tabular-nums">{cs}{amountPaid.toFixed(2)}</span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </DialogContent>
       </Dialog>

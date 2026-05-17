@@ -501,7 +501,7 @@ const SubscriptionCheckout = () => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       if (!plan) return null;
                       const owned = hasAddon(addon.key);
-                      const checked = selectedAddons.includes(addon.key);
+                      const checked = !isLocalTier && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div

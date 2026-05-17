@@ -196,6 +196,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [promoCode, setPromoCode] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const checkoutInFlightRef = useRef(false);
   const [lastOrderData, setLastOrderData] = useState<{
     orderNumber: string;
     tableNumber?: string;

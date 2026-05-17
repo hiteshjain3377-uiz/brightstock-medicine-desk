@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import {
   STARTER_PLANS,
   PRO_PLANS,
+  LOCAL_PLANS,
   buildPlanFromDb,
   calculateSavings,
   type SubscriptionPlan,
@@ -12,6 +13,7 @@ import {
 export const useDbPlans = () => {
   const [starterPlans, setStarterPlans] = useState<SubscriptionPlan[]>(STARTER_PLANS);
   const [proPlans, setProPlans] = useState<SubscriptionPlan[]>(PRO_PLANS);
+  const [localPlans, setLocalPlans] = useState<SubscriptionPlan[]>(LOCAL_PLANS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,14 +28,16 @@ export const useDbPlans = () => {
         const withSavings = calculateSavings(built);
         setStarterPlans(withSavings.filter((p) => p.tier === "starter"));
         setProPlans(withSavings.filter((p) => p.tier === "pro"));
+        const dbLocal = withSavings.filter((p) => p.tier === "local");
+        if (dbLocal.length > 0) setLocalPlans(dbLocal);
       }
       setLoading(false);
     };
     fetchPlans();
   }, []);
 
-  const allPlans = [...starterPlans, ...proPlans];
+  const allPlans = [...starterPlans, ...proPlans, ...localPlans];
   const getPlanById = (id: string) => allPlans.find((p) => p.id === id);
 
-  return { starterPlans, proPlans, allPlans, getPlanById, loading };
+  return { starterPlans, proPlans, localPlans, allPlans, getPlanById, loading };
 };

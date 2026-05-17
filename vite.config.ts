@@ -5,7 +5,18 @@ import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  // "desktop" mode (set via `vite build --mode desktop`) produces the bundle
+  // packaged inside the Tauri shell. Everything else is the normal web build.
+  const isDesktop = mode === "desktop";
+
+  return {
+  // Tauri loads files via file:// — relative base is required for the desktop
+  // build, "/" is correct for the hosted web build.
+  base: isDesktop ? "./" : "/",
+  define: {
+    __APP_TARGET__: JSON.stringify(isDesktop ? "desktop" : "web"),
+  },
   server: {
     host: "::",
     port: 8080,
@@ -91,4 +102,6 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-}));
+  };
+});
+

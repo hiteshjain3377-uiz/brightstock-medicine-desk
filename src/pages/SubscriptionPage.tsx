@@ -20,6 +20,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
+import LocalPlanSection from "@/components/subscription/LocalPlanSection";
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 
@@ -43,7 +44,7 @@ const SubscriptionPage = () => {
   const [searchParams] = useSearchParams();
   const isUpgrade = searchParams.get("upgrade") === "true";
   const { toast } = useToast();
-  const { starterPlans, proPlans } = useDbPlans();
+  const { starterPlans, proPlans, localPlans } = useDbPlans();
   const [storeId, setStoreId] = useState<string | null>(null);
   const { currencySymbol: cs, adjustPrice } = useStoreCurrencyPricing(storeId);
   const [store, setStore] = useState<StoreData | null>(null);
@@ -425,6 +426,13 @@ const SubscriptionPage = () => {
                   </CardContent>
                 </Card>
               </div>
+
+              <LocalPlanSection
+                plans={localPlans}
+                selectedDuration={selectedDuration}
+                currencySymbol={cs}
+                adjustPrice={adjustPrice}
+              />
 
               <div className="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
                 <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">

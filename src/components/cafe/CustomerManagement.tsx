@@ -94,6 +94,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [duesTarget, setDuesTarget] = useState<Customer | null>(null);
   const [duesLedger, setDuesLedger] = useState<DueLedgerEntry[]>([]);
   const [duesLoading, setDuesLoading] = useState(false);
+  const [clearingDues, setClearingDues] = useState(false);
+  const [clearMethod, setClearMethod] = useState<"cash" | "upi" | "card">("cash");
+  const [partialAmount, setPartialAmount] = useState<string>("");
   const membershipEnabled = membershipModuleEnabled && availablePlans.length > 0;
 
   useEffect(() => {

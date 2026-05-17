@@ -148,6 +148,64 @@ export function getDuesBlock(input: DuesBlockInput): DuesBlockLines {
   };
 }
 
+// ── Dues validator ──────────────────────────────────────────────────────────
+// Cross-checks billTotal / previousDuesCleared / newDueAmount / outstanding
+// so a malformed bill (negative values, paid mismatch, cleared > balance)
+// is caught BEFORE we hit the DB. Used by POS handleCheckout.
+export interface DuesValidatorInput {
+  billTotal: unknown;
+  previousDueBalance?: unknown;   // balance BEFORE this bill (server snapshot)
+  previousDuesCleared?: unknown;
+  newDueAmount?: unknown;
+  amountPaid?: unknown;            // optional: if omitted we recompute
+  remainingDuesAfter?: unknown;    // optional: if omitted we recompute
+}
+export interface DuesValidatorResult {
+  ok: boolean;
+  errors: string[];
+  normalized: {
+    billTotal: number;
+    previousDueBalance: number;
+    previousDuesCleared: number;
+    newDueAmount: number;
+    amountPaid: number;
+    remainingDuesAfter: number;
+  };
+}
+export function validateDuesBlock(input: DuesValidatorInput): DuesValidatorResult {
+  const billTotal = round2(safeNum(input.billTotal));
+  const previousDueBalance = round2(safeNum(input.previousDueBalance));
+  const previousDuesCleared = round2(safeNum(input.previousDuesCleared));
+  const newDueAmount = round2(safeNum(input.newDueAmount));
+  const expectedPaid = round2(Math.max(0, billTotal + previousDuesCleared - newDueAmount));
+  const expectedOutstanding = round2(Math.max(0, previousDueBalance - previousDuesCleared + newDueAmount));
+  const amountPaid = input.amountPaid == null ? expectedPaid : round2(safeNum(input.amountPaid));
+  const remainingDuesAfter = input.remainingDuesAfter == null ? expectedOutstanding : round2(safeNum(input.remainingDuesAfter));
+  const errors: string[] = [];
+  const EPS = 0.01;
+  const eq = (a: number, b: number) => Math.abs(a - b) <= EPS;
+  if (billTotal < 0) errors.push("Bill total cannot be negative");
+  if (previousDuesCleared < 0) errors.push("Cleared amount cannot be negative");
+  if (newDueAmount < 0) errors.push("New due cannot be negative");
+  if (amountPaid < 0) errors.push("Amount paid cannot be negative");
+  if (remainingDuesAfter < 0) errors.push("Outstanding cannot be negative");
+  if (newDueAmount > billTotal + EPS) errors.push(`New due (${newDueAmount}) exceeds bill total (${billTotal})`);
+  if (input.previousDueBalance != null && previousDuesCleared > previousDueBalance + EPS) {
+    errors.push(`Cleared (${previousDuesCleared}) exceeds previous balance (${previousDueBalance})`);
+  }
+  if (!eq(amountPaid, expectedPaid)) {
+    errors.push(`Amount paid mismatch: got ${amountPaid}, expected ${expectedPaid}`);
+  }
+  if (input.remainingDuesAfter != null && !eq(remainingDuesAfter, expectedOutstanding)) {
+    errors.push(`Outstanding mismatch: got ${remainingDuesAfter}, expected ${expectedOutstanding}`);
+  }
+  return {
+    ok: errors.length === 0,
+    errors,
+    normalized: { billTotal, previousDueBalance, previousDuesCleared, newDueAmount, amountPaid, remainingDuesAfter },
+  };
+}
+
 export function splitGstFromTaxable(netTaxableValue: unknown, totalGstPercent: unknown) {
   const taxable = round2(safeNum(netTaxableValue));
   const percent = safeNum(totalGstPercent);

@@ -186,9 +186,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     to: new Date()
   });
   const [allOrders, setAllOrders] = useState<any[]>([]);
-  const [duesTrend7, setDuesTrend7] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
-  const [duesTrend30, setDuesTrend30] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
-  const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered7: number; recovered30: number; recoveredAll: number }>({ outstanding: 0, recovered7: 0, recovered30: 0, recoveredAll: 0 });
+  const [duesTrend, setDuesTrend] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
+  const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
 
   useEffect(() => {
     fetchAnalytics();

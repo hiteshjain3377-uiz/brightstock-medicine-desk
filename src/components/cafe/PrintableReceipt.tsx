@@ -32,6 +32,10 @@ interface ReceiptData {
   customerName?: string;
   customerPhone?: string;
   tableNumber?: string;
+  previousDuesCleared?: number | null;
+  newDueAmount?: number | null;
+  amountPaid?: number | null;
+  remainingDuesAfter?: number | null;
 }
 
 interface StoreInfo {

@@ -427,6 +427,13 @@ const SubscriptionPage = () => {
                 </Card>
               </div>
 
+              <LocalPlanSection
+                plans={localPlans}
+                selectedDuration={selectedDuration}
+                currencySymbol={cs}
+                adjustPrice={adjustPrice}
+              />
+
               <div className="hidden sm:block overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-8">
                 <table className="w-full table-fixed text-sm border-separate border-spacing-x-3 border-spacing-y-0 min-w-[640px]">
                   <colgroup>

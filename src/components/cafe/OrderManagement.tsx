@@ -66,6 +66,9 @@ interface Order {
   packing_charge?: number | null;
   stamp_reward_discount?: number | null;
   stamp_reward_label?: string | null;
+  due_amount?: number | null;
+  previous_dues_cleared?: number | null;
+  amount_paid?: number | null;
 }
 
 interface OrderItem {

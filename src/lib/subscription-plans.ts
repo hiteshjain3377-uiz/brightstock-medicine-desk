@@ -49,6 +49,7 @@ export const STARTER_FEATURES = [
   "Basic Reports & Export",
   "Combo & Occasion Menus",
   "Item Variants & Modifiers",
+  "Customer Dues (Khata) Management",
   "Priority Support",
 ];
 

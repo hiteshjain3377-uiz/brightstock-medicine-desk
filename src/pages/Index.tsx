@@ -311,7 +311,7 @@ const Index = () => {
                       );
                     })}
                     <tr>
-                      <td colSpan={3} className="p-0 pt-2">
+                      <td colSpan={4} className="p-0 pt-2">
                         <div className="rounded-xl overflow-hidden" style={{ backgroundColor: ADDON_HIGHLIGHT }}>
                           {ADDON_CATALOG.map((addon, i) => {
                             const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;

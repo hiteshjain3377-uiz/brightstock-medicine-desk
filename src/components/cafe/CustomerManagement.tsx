@@ -29,9 +29,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 type Tier = "bronze" | "silver" | "gold";
 const TIER_STYLES: Record<Tier, string> = {
-  bronze: "bg-amber-100 text-amber-800 border-amber-300",
-  silver: "bg-slate-100 text-slate-700 border-slate-300",
-  gold: "bg-yellow-100 text-yellow-800 border-yellow-300",
+  bronze: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border",
+  silver: "bg-muted text-muted-foreground border-border dark:bg-muted dark:text-foreground dark:border-border",
+  gold: "bg-primary/10 text-primary border-primary/30 dark:bg-muted dark:text-foreground dark:border-border",
 };
 
 interface Customer {

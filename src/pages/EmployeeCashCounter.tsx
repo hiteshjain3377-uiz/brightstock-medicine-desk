@@ -180,6 +180,7 @@ const EmployeeCashCounter = () => {
     { value: "pending", label: "Pending", icon: Clock },
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },
+    { value: "customers", label: "Customers", icon: Users },
   ];
 
   return (

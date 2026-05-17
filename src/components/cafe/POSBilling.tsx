@@ -2020,6 +2020,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         stampRewardDiscount: snap?.stampRewardDiscount ?? getStampRewardDiscountAmount(),
                         stampRewardLabel: snap?.stampRewardLabel ?? (getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : undefined),
                         orderType: orderType,
+                        previousDuesCleared: snap?.previousDuesCleared ?? 0,
+                        newDueAmount: snap?.newDueAmount ?? 0,
+                        amountPaid: snap?.amountPaid ?? 0,
+                        remainingDuesAfter: snap?.remainingDuesAfter ?? 0,
                       });
                     }}
                   >

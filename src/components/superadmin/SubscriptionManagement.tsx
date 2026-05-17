@@ -86,8 +86,8 @@ const FREE_TRIAL_PLAN = {
   tier: "starter" as const,
 };
 const SUBSCRIPTION_PLANS = [
-  ...ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
   FREE_TRIAL_PLAN,
+  ...ALL_PLANS.filter(p => p.tier === "local").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
   ...ALL_PLANS.filter(p => p.tier === "starter").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
   ...ALL_PLANS.filter(p => p.tier === "pro").map(p => ({ ...p, description: `${p.name} - ${p.duration}mo`, isTrial: false })),
 ];

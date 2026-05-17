@@ -357,8 +357,13 @@
 
 /* Dark-mode native scrollbar theming (admin dashboard scoped via .dark on <html>) */
 .dark {
-  scrollbar-color: hsl(var(--primary) / 0.5) hsl(var(--muted));
+  scrollbar-color: hsl(0 0% 30%) hsl(0 0% 8%);
   scrollbar-width: thin;
+}
+
+.dark *,
+.dark .scrollbar-thin {
+  scrollbar-color: hsl(0 0% 30%) hsl(0 0% 8%);
 }
 
 .dark *::-webkit-scrollbar {
@@ -368,17 +373,17 @@
 
 .dark *::-webkit-scrollbar-track,
 .dark *::-webkit-scrollbar-corner {
-  background: hsl(var(--background));
+  background: hsl(0 0% 8%);
 }
 
 .dark *::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border: 2px solid hsl(var(--background));
+  background: hsl(0 0% 28%);
+  border: 2px solid hsl(0 0% 8%);
   border-radius: 8px;
 }
 
 .dark *::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary) / 0.7);
+  background: hsl(0 0% 40%);
 }
 
 /* Royal Floral Pattern for Elegant Theme */

@@ -186,10 +186,79 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     to: new Date()
   });
   const [allOrders, setAllOrders] = useState<any[]>([]);
+  const [duesTrend7, setDuesTrend7] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
+  const [duesTrend30, setDuesTrend30] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
+  const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered7: number; recovered30: number; recoveredAll: number }>({ outstanding: 0, recovered7: 0, recovered30: 0, recoveredAll: 0 });
 
   useEffect(() => {
     fetchAnalytics();
+    fetchDuesAnalytics();
   }, [storeId, dateRange]);
+
+  const fetchDuesAnalytics = async () => {
+    try {
+      const now = new Date();
+      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const today0 = startDay(now);
+      const thirtyDaysAgo = new Date(today0.getTime() - 29 * 86400000).toISOString();
+
+      const [duesRes, auditAllRes, audit30Res] = await Promise.all([
+        (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
+        (supabase as any).from("menufy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
+        (supabase as any)
+          .from("menufy_dues_audit_log")
+          .select("previous_dues_cleared, new_due_amount, created_at")
+          .eq("store_id", storeId)
+          .gte("created_at", thirtyDaysAgo),
+      ]);
+
+      const outstanding = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
+      const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
+
+      // Net change per day from audit log
+      const byDay = new Map<string, { added: number; cleared: number }>();
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today0.getTime() - i * 86400000);
+        byDay.set(format(d, "yyyy-MM-dd"), { added: 0, cleared: 0 });
+      }
+      let recovered7 = 0;
+      let recovered30 = 0;
+      const sevenCutoff = new Date(today0.getTime() - 6 * 86400000).getTime();
+      ((audit30Res.data as any[]) || []).forEach((r) => {
+        const dt = new Date(r.created_at);
+        const key = format(dt, "yyyy-MM-dd");
+        const slot = byDay.get(key);
+        const cleared = Number(r.previous_dues_cleared || 0);
+        const added = Number(r.new_due_amount || 0);
+        if (slot) {
+          slot.cleared += cleared;
+          slot.added += added;
+        }
+        recovered30 += cleared;
+        if (dt.getTime() >= sevenCutoff) recovered7 += cleared;
+      });
+
+      // Walk backward from today's outstanding total
+      const days30: { date: string; outstanding: number; cleared: number; added: number }[] = [];
+      let running = outstanding;
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(today0.getTime() - i * 86400000);
+        const key = format(d, "yyyy-MM-dd");
+        const slot = byDay.get(key) || { added: 0, cleared: 0 };
+        days30.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
+        // Previous day's outstanding = today − added + cleared
+        running = running - slot.added + slot.cleared;
+      }
+      days30.reverse();
+      const days7 = days30.slice(-7);
+
+      setDuesTrend30(days30);
+      setDuesTrend7(days7);
+      setDuesStats({ outstanding, recovered7, recovered30, recoveredAll });
+    } catch (e) {
+      console.warn("fetchDuesAnalytics failed:", e);
+    }
+  };
 
   const fetchAnalytics = async () => {
     setLoading(true);

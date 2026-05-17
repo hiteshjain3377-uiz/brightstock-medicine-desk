@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { getDiscountBreakdownLines, safeNum, splitGst } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface ReceiptItem {
   name: string;
@@ -32,6 +32,10 @@ interface ReceiptData {
   customerName?: string;
   customerPhone?: string;
   tableNumber?: string;
+  previousDuesCleared?: number | null;
+  newDueAmount?: number | null;
+  amountPaid?: number | null;
+  remainingDuesAfter?: number | null;
 }
 
 interface StoreInfo {
@@ -237,6 +241,42 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
                 <span>GRAND TOTAL:</span>
                 <span>{currencySymbol}{total.toFixed(2)}</span>
               </div>
+
+              {(() => {
+                const dues = getDuesBlock({
+                  billTotal: total,
+                  previousDuesCleared: receipt.previousDuesCleared,
+                  newDueAmount: receipt.newDueAmount,
+                  remainingDuesAfter: receipt.remainingDuesAfter,
+                });
+                if (!dues.hasAnyDuesActivity) return null;
+                return (
+                  <div style={{ marginTop: "3px", borderTop: "1px dashed #000", paddingTop: "2px" }}>
+                    {dues.previousDuesCleared > 0 && (
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <span>Previous Dues Cleared:</span>
+                        <span>+{currencySymbol}{dues.previousDuesCleared.toFixed(2)}</span>
+                      </div>
+                    )}
+                    {dues.newDueAmount > 0 && (
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <span>On Khata (Due):</span>
+                        <span>-{currencySymbol}{dues.newDueAmount.toFixed(2)}</span>
+                      </div>
+                    )}
+                    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold" }}>
+                      <span>Paid Today:</span>
+                      <span>{currencySymbol}{dues.amountPaid.toFixed(2)}</span>
+                    </div>
+                    {dues.remainingDuesAfter > 0 && (
+                      <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", color: "#b91c1c" }}>
+                        <span>Outstanding Dues:</span>
+                        <span>{currencySymbol}{dues.remainingDuesAfter.toFixed(2)}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           );
         })()}

@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, safeNum, splitGst } from "@/lib/order-math";
+import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {
   id: string;
@@ -31,6 +31,9 @@ interface BillRecord {
   items: { name: string; quantity: number; totalPrice: number; variant?: string }[] | null;
   created_at: string;
   order_type?: string | null;
+  due_amount?: number | null;
+  previous_dues_cleared?: number | null;
+  amount_paid?: number | null;
 }
 
 const Divider = ({ char = "-" }: { char?: string }) => (
@@ -345,6 +348,38 @@ const BillView = () => {
                 <span className="text-[12px] font-medium uppercase tracking-wider">Grand Total</span>
                 <span className="text-[18px] font-bold">{fmt(safeNum(bill.order_total))}</span>
               </div>
+
+              {(() => {
+                const dues = getDuesBlock({
+                  billTotal: bill.order_total,
+                  previousDuesCleared: bill.previous_dues_cleared,
+                  newDueAmount: bill.due_amount,
+                });
+                if (!dues.hasAnyDuesActivity) return null;
+                return (
+                  <div className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50/80 px-4 py-3 text-[12px] space-y-1.5 text-left">
+                    <div className="text-[10px] uppercase tracking-[0.18em] font-semibold text-center" style={{ color: GREEN_DARK }}>
+                      Khata Summary
+                    </div>
+                    {dues.previousDuesCleared > 0 && (
+                      <div className="flex justify-between text-neutral-700">
+                        <span>Previous Dues Cleared</span>
+                        <span className="font-medium">+{fmt(dues.previousDuesCleared)}</span>
+                      </div>
+                    )}
+                    {dues.newDueAmount > 0 && (
+                      <div className="flex justify-between" style={{ color: "#b91c1c" }}>
+                        <span>On Khata (this bill)</span>
+                        <span className="font-medium">-{fmt(dues.newDueAmount)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between font-semibold text-neutral-900 border-t border-neutral-200 pt-1.5">
+                      <span>Paid Today</span>
+                      <span>{fmt(bill.amount_paid != null ? safeNum(bill.amount_paid) : dues.amountPaid)}</span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Payment method */}
               <div className="mt-3 text-[11px] text-neutral-500">

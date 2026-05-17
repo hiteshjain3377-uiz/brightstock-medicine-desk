@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -46,6 +46,16 @@ interface Customer {
   membership_tier?: Tier | null;
   membership_end?: string | null;
   birth_date?: string | null;
+  dues_balance?: number;
+}
+
+interface DueLedgerEntry {
+  id: string;
+  event_type: string;
+  amount: number;
+  balance_after: number;
+  order_number: string | null;
+  created_at: string;
 }
 
 const formatRelative = (iso: string) => {
@@ -81,6 +91,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
   const [stampEnabled, setStampEnabled] = useState<boolean>(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState<boolean>(false);
+  const [duesTarget, setDuesTarget] = useState<Customer | null>(null);
+  const [duesLedger, setDuesLedger] = useState<DueLedgerEntry[]>([]);
+  const [duesLoading, setDuesLoading] = useState(false);
   const membershipEnabled = membershipModuleEnabled && availablePlans.length > 0;
 
   useEffect(() => {
@@ -119,8 +132,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      // Aggregate customer data from orders + stamps + reminder logs + memberships in parallel
-      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes] = await Promise.all([
+      // Aggregate customer data from orders + stamps + reminder logs + memberships + dues in parallel
+      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes] = await Promise.all([
         supabase
           .from("menufy_orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -150,6 +163,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .select("is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
+        (supabase as any)
+          .from("menufy_customer_dues")
+          .select("customer_phone, balance")
+          .eq("store_id", storeId),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
@@ -157,6 +174,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       setMembershipModuleEnabled(!!(membershipModuleRes as any)?.data?.is_enabled);
       setAvailablePlans((plansRes?.data || []) as any);
+
+      const duesMap = new Map<string, number>();
+      ((duesRes as any)?.data || []).forEach((d: any) => {
+        if (d.customer_phone) duesMap.set(d.customer_phone, Number(d.balance) || 0);
+      });
 
       const membershipMap = new Map<string, { tier: Tier; end: string | null; birth_date: string | null }>();
       ((membershipsRes as any)?.data || []).forEach((m: any) => {
@@ -202,10 +224,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         }
       });
 
-      // Apply latest stamps + reminder + membership info for existing entries
+      // Apply latest stamps + reminder + membership + dues info for existing entries
       const now = Date.now();
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
+        c.dues_balance = duesMap.get(phone) || 0;
         const r = reminderMap.get(phone);
         if (r) {
           c.last_reminded_at = r.last;
@@ -401,6 +424,25 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setAssignTarget(null);
   };
 
+  const openDuesDialog = async (c: Customer) => {
+    setDuesTarget(c);
+    setDuesLedger([]);
+    setDuesLoading(true);
+    const { data, error } = await (supabase as any)
+      .from("menufy_customer_due_ledger")
+      .select("id, event_type, amount, balance_after, order_number, created_at")
+      .eq("store_id", storeId)
+      .eq("customer_phone", c.phone)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) {
+      toast({ title: "Failed to load ledger", description: error.message, variant: "destructive" });
+    } else {
+      setDuesLedger((data || []) as DueLedgerEntry[]);
+    }
+    setDuesLoading(false);
+  };
+
   const totalCustomers = customers.length;
   const repeatCustomers = customers.filter((c) => c.total_orders > 1).length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
@@ -507,6 +549,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Phone Number</TableHead>
                   <TableHead className="text-center">Orders</TableHead>
+                  <TableHead className="text-center">Dues</TableHead>
                   {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   {stampEnabled && <TableHead>Stamp Link</TableHead>}
                   <TableHead className="text-right">Total Spent</TableHead>
@@ -528,6 +571,22 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    <TableCell className="text-center">
+                      {(customer.dues_balance || 0) > 0 ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1 border-red-300 text-red-700 hover:bg-red-50"
+                          onClick={() => openDuesDialog(customer)}
+                          title="View khata ledger"
+                        >
+                          <Wallet className="w-3 h-3" />
+                          <span className="font-semibold">{cs}{(customer.dues_balance || 0).toFixed(2)}</span>
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
                     {stampEnabled && (
                     <TableCell className="text-center">
                       <div className="inline-flex items-center gap-1">
@@ -779,6 +838,71 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             <Button onClick={confirmAssignMembership} disabled={assigning}>
               {assigning ? "Assigning..." : "Confirm & Assign"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!duesTarget} onOpenChange={(open) => !open && setDuesTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-red-600" /> Khata Ledger
+            </DialogTitle>
+          </DialogHeader>
+          {duesTarget && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border rounded-lg p-3 bg-red-50/60">
+                <div>
+                  <div className="text-sm font-semibold">{duesTarget.name}</div>
+                  <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Outstanding</div>
+                  <div className="text-lg font-bold text-red-700">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
+                </div>
+              </div>
+              <div className="max-h-[320px] overflow-y-auto border rounded-lg">
+                {duesLoading ? (
+                  <div className="text-center py-6 text-sm text-muted-foreground">Loading…</div>
+                ) : duesLedger.length === 0 ? (
+                  <div className="text-center py-6 text-sm text-muted-foreground">No ledger entries</div>
+                ) : (
+                  <table className="w-full text-xs">
+                    <thead className="bg-muted/50 sticky top-0">
+                      <tr>
+                        <th className="text-left p-2">When</th>
+                        <th className="text-left p-2">Event</th>
+                        <th className="text-right p-2">Amount</th>
+                        <th className="text-right p-2">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {duesLedger.map((e) => {
+                        const isAdd = e.event_type === "add";
+                        return (
+                          <tr key={e.id} className="border-t">
+                            <td className="p-2 whitespace-nowrap">{new Date(e.created_at).toLocaleString()}</td>
+                            <td className="p-2">
+                              <Badge variant="secondary" className={isAdd ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}>
+                                {isAdd ? "Added" : e.event_type === "clear_full" ? "Cleared (Full)" : "Cleared (Partial)"}
+                              </Badge>
+                              {e.order_number && <div className="text-[10px] text-muted-foreground mt-0.5">#{e.order_number}</div>}
+                            </td>
+                            <td className={`p-2 text-right font-medium ${isAdd ? "text-red-700" : "text-green-700"}`}>
+                              {isAdd ? "+" : "-"}{cs}{Number(e.amount).toFixed(2)}
+                            </td>
+                            <td className="p-2 text-right tabular-nums">{cs}{Number(e.balance_after).toFixed(2)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDuesTarget(null)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

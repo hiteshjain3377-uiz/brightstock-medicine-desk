@@ -1975,6 +1975,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     customerName: lastOrderData.snapshot?.customerName,
                     customerPhone: lastOrderData.snapshot?.customerPhone,
                     tableNumber: lastOrderData.tableNumber,
+                    previousDuesCleared: lastOrderData.snapshot?.previousDuesCleared ?? 0,
+                    newDueAmount: lastOrderData.snapshot?.newDueAmount ?? 0,
+                    amountPaid: lastOrderData.snapshot?.amountPaid ?? 0,
+                    remainingDuesAfter: lastOrderData.snapshot?.remainingDuesAfter ?? 0,
                   }}
                 />
               </div>
@@ -2016,6 +2020,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         stampRewardDiscount: snap?.stampRewardDiscount ?? getStampRewardDiscountAmount(),
                         stampRewardLabel: snap?.stampRewardLabel ?? (getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : undefined),
                         orderType: orderType,
+                        previousDuesCleared: snap?.previousDuesCleared ?? 0,
+                        newDueAmount: snap?.newDueAmount ?? 0,
+                        amountPaid: snap?.amountPaid ?? 0,
+                        remainingDuesAfter: snap?.remainingDuesAfter ?? 0,
                       });
                     }}
                   >

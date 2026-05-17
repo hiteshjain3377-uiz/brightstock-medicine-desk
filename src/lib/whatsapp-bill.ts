@@ -30,6 +30,10 @@ interface BillData {
   stampRewardDiscount?: number;
   stampRewardLabel?: string;
   orderType?: string;
+  previousDuesCleared?: number;
+  newDueAmount?: number;
+  amountPaid?: number;
+  remainingDuesAfter?: number;
 }
 
 const APP_URL = typeof window !== "undefined" ? window.location.origin : "";
@@ -45,6 +49,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
     promoDiscount, promoCode,
     stampRewardDiscount, stampRewardLabel,
     orderType,
+    previousDuesCleared, newDueAmount, amountPaid, remainingDuesAfter,
   } = data;
 
   const displayDiscountAmount = getDisplayDiscountAmount({
@@ -93,6 +98,9 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       order_type: orderType ?? null,
       payment_method: paymentMethod || null,
       items: items ? JSON.parse(JSON.stringify(items)) : null,
+      previous_dues_cleared: moneyOrNull(previousDuesCleared),
+      due_amount: moneyOrNull(newDueAmount),
+      amount_paid: moneyOrNull(amountPaid),
     } as any)
     .select("id")
     .maybeSingle();

@@ -171,22 +171,25 @@ const Index = () => {
                         const isLast = i === visibleFeatures.length - 1;
 
                         return (
-                          <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
-                            <td className="px-4 py-3 text-left text-[13px] leading-5 text-foreground">{f.name}</td>
-                            <td className="border-l border-border px-2 py-3 text-center">
-                              {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                            </td>
-                            <td className="border-l border-primary/20 bg-primary/5 px-2 py-3 text-center">
-                              {f.pro ? <Check className="mx-auto h-5 w-5 text-primary" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {ADDON_CATALOG.map((addon) => {
-                        const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
-                        return (
-                          <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
-                            <td colSpan={3} className="px-3 py-3">
+                           <tr key={f.name} className={isLast ? "" : "border-b border-border"}>
+                             <td className="px-3 py-3 text-left text-[13px] leading-5 text-foreground">{f.name}</td>
+                             <td className="border-l border-border px-2 py-3 text-center">
+                               {f.local ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                             </td>
+                             <td className="border-l border-border px-2 py-3 text-center">
+                               {f.starter ? <Check className="mx-auto h-5 w-5 text-foreground" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                             </td>
+                             <td className="border-l border-primary/20 bg-primary/5 px-2 py-3 text-center">
+                               {f.pro ? <Check className="mx-auto h-5 w-5 text-primary" /> : <X className="mx-auto h-4 w-4 text-muted-foreground/40" />}
+                             </td>
+                           </tr>
+                         );
+                       })}
+                       {ADDON_CATALOG.map((addon) => {
+                         const price = getAddonPrice(addon.key) ?? addonPlans.find((p) => p.addon_key === addon.key && p.duration_months === 12)?.price ?? null;
+                         return (
+                           <tr key={`m-addon-${addon.key}`} style={{ backgroundColor: ADDON_HIGHLIGHT }}>
+                             <td colSpan={4} className="px-3 py-3">
                               <div className="flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                   {ADDON_VIDEOS[addon.key] && (

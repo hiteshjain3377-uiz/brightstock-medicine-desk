@@ -94,6 +94,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [duesTarget, setDuesTarget] = useState<Customer | null>(null);
   const [duesLedger, setDuesLedger] = useState<DueLedgerEntry[]>([]);
   const [duesLoading, setDuesLoading] = useState(false);
+  const [clearingDues, setClearingDues] = useState(false);
+  const [clearMethod, setClearMethod] = useState<"cash" | "upi" | "card">("cash");
+  const [partialAmount, setPartialAmount] = useState<string>("");
   const membershipEnabled = membershipModuleEnabled && availablePlans.length > 0;
 
   useEffect(() => {
@@ -424,23 +427,96 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setAssignTarget(null);
   };
 
-  const openDuesDialog = async (c: Customer) => {
-    setDuesTarget(c);
-    setDuesLedger([]);
-    setDuesLoading(true);
-    const { data, error } = await (supabase as any)
+  const reloadLedger = async (phone: string) => {
+    const { data } = await (supabase as any)
       .from("menufy_customer_due_ledger")
       .select("id, event_type, amount, balance_after, order_number, created_at")
       .eq("store_id", storeId)
-      .eq("customer_phone", c.phone)
+      .eq("customer_phone", phone)
       .order("created_at", { ascending: false })
       .limit(100);
-    if (error) {
-      toast({ title: "Failed to load ledger", description: error.message, variant: "destructive" });
-    } else {
-      setDuesLedger((data || []) as DueLedgerEntry[]);
-    }
+    setDuesLedger((data || []) as DueLedgerEntry[]);
+  };
+
+  const openDuesDialog = async (c: Customer) => {
+    setDuesTarget(c);
+    setDuesLedger([]);
+    setPartialAmount("");
+    setClearMethod("cash");
+    setDuesLoading(true);
+    await reloadLedger(c.phone);
     setDuesLoading(false);
+  };
+
+  const clearDues = async (mode: "all" | "partial") => {
+    if (!duesTarget) return;
+    const balance = Number(duesTarget.dues_balance || 0);
+    if (balance <= 0) {
+      toast({ title: "No dues to clear", variant: "destructive" });
+      return;
+    }
+    let amount = balance;
+    if (mode === "partial") {
+      const parsed = Number(partialAmount);
+      if (!parsed || parsed <= 0) {
+        toast({ title: "Enter a valid amount", variant: "destructive" });
+        return;
+      }
+      if (parsed > balance) {
+        toast({ title: "Amount exceeds outstanding", variant: "destructive" });
+        return;
+      }
+      amount = parsed;
+    }
+    setClearingDues(true);
+    try {
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+      const { data, error } = await (supabase as any).rpc("apply_menufy_customer_due", {
+        _store_id: storeId,
+        _customer_phone: duesTarget.phone,
+        _customer_name: duesTarget.name,
+        _order_id: null,
+        _order_number: `KHATA-${clearMethod.toUpperCase()}-${stamp}`,
+        _add: 0,
+        _clear: amount,
+      });
+      if (error) throw error;
+      try {
+        await (supabase as any).from("menufy_dues_audit_log").insert({
+          store_id: storeId,
+          order_id: null,
+          order_number: null,
+          customer_phone: duesTarget.phone,
+          customer_name: duesTarget.name,
+          actor_counter: "admin-customers-tab",
+          action: mode === "all" ? "clear_all" : "partial_clear",
+          bill_total: 0,
+          previous_due_balance: balance,
+          previous_dues_cleared: amount,
+          new_due_amount: 0,
+          amount_paid: amount,
+          remaining_dues_after: Math.max(0, balance - amount),
+        });
+      } catch (e) {
+        console.warn("dues audit log skipped:", e);
+      }
+      const newBalance = Number((data as any)?.balance ?? Math.max(0, balance - amount));
+      toast({
+        title: mode === "all" ? "All dues cleared" : "Partial dues cleared",
+        description: `${duesTarget.name}: ${cs}${amount.toFixed(2)} via ${clearMethod.toUpperCase()} • Outstanding: ${cs}${newBalance.toFixed(2)}`,
+      });
+      setCustomers((prev) =>
+        prev.map((c) => (c.phone === duesTarget!.phone ? { ...c, dues_balance: newBalance } : c))
+      );
+      setDuesTarget((t) => (t ? { ...t, dues_balance: newBalance } : t));
+      setPartialAmount("");
+      await reloadLedger(duesTarget.phone);
+    } catch (err: any) {
+      console.error("clearDues failed:", err);
+      toast({ title: "Failed to clear dues", description: err.message, variant: "destructive" });
+    } finally {
+      setClearingDues(false);
+    }
   };
 
   const totalCustomers = customers.length;
@@ -861,6 +937,49 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <div className="text-lg font-bold text-red-700">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
                 </div>
               </div>
+              {(duesTarget.dues_balance || 0) > 0 && (
+                <div className="border rounded-lg p-3 space-y-3 bg-muted/30">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Collect Payment</span>
+                    <Select value={clearMethod} onValueChange={(v) => setClearMethod(v as any)}>
+                      <SelectTrigger className="w-32 h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cash">Cash</SelectItem>
+                        <SelectItem value="upi">UPI</SelectItem>
+                        <SelectItem value="card">Card</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder={`Partial (max ${cs}${(duesTarget.dues_balance || 0).toFixed(2)})`}
+                      value={partialAmount}
+                      onChange={(e) => setPartialAmount(e.target.value)}
+                      className="h-9"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={clearingDues || !partialAmount}
+                      onClick={() => clearDues("partial")}
+                    >
+                      Clear Partial
+                    </Button>
+                  </div>
+                  <Button
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                    disabled={clearingDues}
+                    onClick={() => clearDues("all")}
+                  >
+                    {clearingDues ? "Processing…" : `Clear All Dues (${cs}${(duesTarget.dues_balance || 0).toFixed(2)})`}
+                  </Button>
+                </div>
+              )}
               <div className="max-h-[320px] overflow-y-auto border rounded-lg">
                 {duesLoading ? (
                   <div className="text-center py-6 text-sm text-muted-foreground">Loading…</div>

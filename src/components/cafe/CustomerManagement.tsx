@@ -727,10 +727,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-50 text-green-700 border-green-200" },
-              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-yellow-50 text-yellow-700 border-yellow-200" },
-              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-50 text-orange-700 border-orange-200" },
-              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-red-50 text-red-700 border-red-200" },
+              { label: "0–7 days", count: duesStats.ageing.b1, tone: "bg-green-subtle text-green-subtle-foreground border-green-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
+              { label: "8–30 days", count: duesStats.ageing.b2, tone: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
+              { label: "31–60 days", count: duesStats.ageing.b3, tone: "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle-foreground/30 dark:bg-muted dark:text-foreground dark:border-border" },
+              { label: "60+ days", count: duesStats.ageing.b4, tone: "bg-destructive/10 text-destructive border-destructive/30 dark:bg-muted dark:text-foreground dark:border-border" },
             ].map((b) => (
               <div key={b.label} className={`rounded-lg border p-3 ${b.tone}`}>
                 <p className="text-2xl font-bold">{b.count}</p>

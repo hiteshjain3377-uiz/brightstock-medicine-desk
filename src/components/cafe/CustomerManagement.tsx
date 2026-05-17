@@ -937,6 +937,49 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <div className="text-lg font-bold text-red-700">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
                 </div>
               </div>
+              {(duesTarget.dues_balance || 0) > 0 && (
+                <div className="border rounded-lg p-3 space-y-3 bg-muted/30">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Collect Payment</span>
+                    <Select value={clearMethod} onValueChange={(v) => setClearMethod(v as any)}>
+                      <SelectTrigger className="w-32 h-8">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cash">Cash</SelectItem>
+                        <SelectItem value="upi">UPI</SelectItem>
+                        <SelectItem value="card">Card</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder={`Partial (max ${cs}${(duesTarget.dues_balance || 0).toFixed(2)})`}
+                      value={partialAmount}
+                      onChange={(e) => setPartialAmount(e.target.value)}
+                      className="h-9"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={clearingDues || !partialAmount}
+                      onClick={() => clearDues("partial")}
+                    >
+                      Clear Partial
+                    </Button>
+                  </div>
+                  <Button
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                    disabled={clearingDues}
+                    onClick={() => clearDues("all")}
+                  >
+                    {clearingDues ? "Processing…" : `Clear All Dues (${cs}${(duesTarget.dues_balance || 0).toFixed(2)})`}
+                  </Button>
+                </div>
+              )}
               <div className="max-h-[320px] overflow-y-auto border rounded-lg">
                 {duesLoading ? (
                   <div className="text-center py-6 text-sm text-muted-foreground">Loading…</div>

@@ -20,7 +20,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
-import LocalPlanSection from "@/components/subscription/LocalPlanSection";
+
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 

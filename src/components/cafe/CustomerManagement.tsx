@@ -1277,6 +1277,85 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!walletTarget} onOpenChange={(open) => !open && setWalletTarget(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-primary" />
+              Wallet Transactions
+              {walletTarget ? (
+                <span className="text-sm font-normal text-muted-foreground">
+                  · {walletTarget.name || "Customer"} · {walletTarget.phone}
+                </span>
+              ) : null}
+            </DialogTitle>
+          </DialogHeader>
+          {walletTarget && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-2">
+                <span className="text-sm text-muted-foreground">Current balance</span>
+                <span className="text-lg font-semibold tabular-nums">
+                  {currencySymbol}{(walletTarget.wallet_balance || 0).toFixed(2)}
+                </span>
+              </div>
+              <div className="max-h-[420px] overflow-auto rounded-lg border">
+                {walletTxnsLoading ? (
+                  <div className="p-6 text-center text-sm text-muted-foreground">Loading…</div>
+                ) : walletTxns.length === 0 ? (
+                  <div className="p-6 text-center text-sm text-muted-foreground">No transactions yet.</div>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/50 sticky top-0">
+                      <tr className="text-left">
+                        <th className="p-2">Date</th>
+                        <th className="p-2">Type</th>
+                        <th className="p-2">Method / Note</th>
+                        <th className="p-2 text-right">Amount</th>
+                        <th className="p-2 text-right">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {walletTxns.map((t) => {
+                        const isAdd = t.type === "recharge" || t.type === "refund";
+                        return (
+                          <tr key={t.id} className="border-t">
+                            <td className="p-2 whitespace-nowrap text-muted-foreground">
+                              {new Date(t.created_at).toLocaleString()}
+                            </td>
+                            <td className="p-2">
+                              <span className="inline-flex items-center gap-1 capitalize">
+                                {isAdd ? (
+                                  <ArrowUpCircle className="w-4 h-4 text-green-600" />
+                                ) : (
+                                  <ArrowDownCircle className="w-4 h-4 text-red-500" />
+                                )}
+                                {t.type === "recharge" ? "Top-up" : t.type === "deduct" ? "Payment" : "Refund"}
+                              </span>
+                            </td>
+                            <td className="p-2 text-muted-foreground">
+                              {[t.payment_method, t.note].filter(Boolean).join(" · ") || "—"}
+                            </td>
+                            <td className={`p-2 text-right font-medium tabular-nums ${isAdd ? "text-green-600" : "text-red-600"}`}>
+                              {isAdd ? "+" : "-"}{currencySymbol}{Number(t.amount).toFixed(2)}
+                            </td>
+                            <td className="p-2 text-right tabular-nums">
+                              {currencySymbol}{Number(t.balance_after).toFixed(2)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWalletTarget(null)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

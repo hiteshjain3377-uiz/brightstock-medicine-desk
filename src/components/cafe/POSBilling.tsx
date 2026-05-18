@@ -2249,6 +2249,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 return `Pay ${cs}${(total + (clearDuesAmount > 0 ? clearDuesAmount : 0)).toFixed(2)}`;
               })()}
             </Button>
+              );
+            })()}
             </div>
           </div>
         </DialogContent>

@@ -20,11 +20,18 @@ interface AddonPlan {
   is_active: boolean;
 }
 
+const DEFAULT_TIERS: Array<{ duration_months: number; price: number }> = [
+  { duration_months: 3, price: 599 },
+  { duration_months: 6, price: 999 },
+  { duration_months: 12, price: 1799 },
+];
+
 const AddonPlanSettings = () => {
   const { toast } = useToast();
   const [plans, setPlans] = useState<AddonPlan[]>([]);
   const [edited, setEdited] = useState<Record<string, Partial<AddonPlan>>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchPlans = async () => {

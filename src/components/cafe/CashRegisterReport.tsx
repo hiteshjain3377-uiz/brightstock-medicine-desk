@@ -55,10 +55,12 @@ interface DailySummary {
   cashSales: number;
   upiSales: number;
   cardSales: number;
+  walletSales: number;
   otherSales: number;
   cashOrderCount: number;
   upiOrderCount: number;
   cardOrderCount: number;
+  walletOrderCount: number;
   dineInSales: number;
   takeawaySales: number;
   deliverySales: number;
@@ -72,9 +74,11 @@ interface CounterSummary {
   cashSales: number;
   upiSales: number;
   cardSales: number;
+  walletSales: number;
   cashOrderCount: number;
   upiOrderCount: number;
   cardOrderCount: number;
+  walletOrderCount: number;
 }
 
 interface PendingOrder {

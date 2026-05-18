@@ -184,7 +184,7 @@ const AddonPlanSettings = () => {
                         onClick={() => onCreateTiers(addon)}
                       >
                         {seeding === addon.key && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
-                        Create 3 / 6 / 12 month tiers
+                        Create 12-month tier
                       </Button>
                     </CardContent>
                   </Card>

@@ -104,12 +104,26 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="relative mb-4">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search features, steps, or keywords (e.g. wallet, dues, membership)..."
+                  className="pl-9"
+                />
+              </div>
+              {filteredSections.length === 0 ? (
+                <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+                  No guides match "{searchQuery}". Try a different keyword.
+                </div>
+              ) : (
               <Accordion
                 type="multiple"
                 className="w-full"
                 defaultValue={selectedGuide ? [selectedGuide] : []}
               >
-                {guideSections.map((section) => {
+                {filteredSections.map((section) => {
                   const Icon = section.icon;
                   const activeSubGuide = selectedSubGuide[section.id] ?? section.subGuides[0]?.tab;
 

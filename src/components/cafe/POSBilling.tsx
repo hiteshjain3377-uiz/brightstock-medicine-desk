@@ -2058,7 +2058,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   />
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Outstanding after this bill: {cs}{Math.max(0, round2(previousDueBalance - clearDuesAmount + (paymentMethod === "due" ? getTotal() : 0))).toFixed(2)}
+                  Outstanding after this bill: {cs}{Math.max(0, round2(previousDueBalance - clearDuesAmount + (paymentMethod === "due" ? round2(Math.min(Math.max(0, parseFloat(markDueInput) || 0) > 0 ? Math.max(0, parseFloat(markDueInput) || 0) : getTotal(), getTotal())) : 0))).toFixed(2)}
                 </div>
               </div>
             )}

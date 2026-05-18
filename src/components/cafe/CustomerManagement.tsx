@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -609,6 +609,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
   const totalDues = customers.reduce((sum, c) => sum + (c.dues_balance || 0), 0);
   const duesCustomersCount = customers.filter((c) => (c.dues_balance || 0) > 0).length;
+  const totalWalletBalance = customers.reduce((sum, c) => sum + (c.wallet_balance || 0), 0);
+  const walletCustomersCount = customers.filter((c) => (c.wallet_balance || 0) > 0).length;
 
   return (
     <div className="space-y-6">
@@ -624,7 +626,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -676,6 +678,23 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Total Dues{duesCustomersCount > 0 ? ` (${duesCustomersCount})` : ""}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-amber-500/30">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                <Coins className="w-5 h-5 text-amber-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-amber-600">
+                  {cs}{totalWalletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Total Wallet Balance{walletCustomersCount > 0 ? ` (${walletCustomersCount})` : ""}
                 </p>
               </div>
             </div>

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
 import { buildLoyaltyCardUrl, encodeCustomerId } from "@/lib/customer-id";
-import { buildWalletUrl, encodeWalletId } from "@/lib/customer-wallet";
+import { buildWalletUrl, encodeWalletId, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import {
   Dialog,
   DialogContent,

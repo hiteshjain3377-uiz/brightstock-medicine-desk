@@ -874,7 +874,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // - amountPaid: actually collected in cash/upi/card today
     const phoneForDues = (customerPhone || "").replace(/[^0-9]/g, "");
     const grandTotalNow = getTotal();
-    const dueAmount = paymentMethod === "due" ? round2(grandTotalNow) : 0;
+    const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
+    const dueAmount = paymentMethod === "due"
+      ? round2(Math.min(requestedDue > 0 ? requestedDue : grandTotalNow, grandTotalNow))
+      : 0;
     const previousDuesCleared = phoneForDues.length === 10
       ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
       : 0;

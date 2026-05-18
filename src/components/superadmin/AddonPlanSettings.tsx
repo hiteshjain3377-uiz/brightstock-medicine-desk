@@ -84,7 +84,7 @@ const AddonPlanSettings = () => {
     if (error) {
       toast({ title: "Failed to create pricing tiers", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Pricing tiers created", description: `${addon.name}: 3 / 6 / 12 months added.` });
+      toast({ title: "Pricing tier created", description: `${addon.name}: 12 months added.` });
       fetchPlans();
     }
     setSeeding(null);

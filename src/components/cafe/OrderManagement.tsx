@@ -1004,6 +1004,17 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       <Crown className="w-4 h-4" />
                     </Button>
                   )}
+                  {walletModuleEnabled && order.customer_phone && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10"
+                      onClick={() => handleShareWalletLink(order)}
+                      title="Share wallet link on WhatsApp"
+                    >
+                      <WalletIcon className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
             ))

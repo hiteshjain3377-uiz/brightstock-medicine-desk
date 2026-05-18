@@ -1,173 +1,121 @@
-# Phase 2 — MENUfy Desktop (Tauri + SQLite) for the Local Plan
+## Goal
 
-Goal: ship the same MENUfy UI as a real installable Windows/Mac app (`MENUfy-Setup.exe`, `MENUfy.dmg`) that writes to a real `.db` file on the user's disk, while Starter/Pro continue to use Supabase unchanged.
+Make the **Local plan** run the same MENUfy UI in the **browser**, but route all shop data (orders, menu, inventory, khata, customers, cash register, settings) to **IndexedDB on the user's device** instead of Supabase. Supabase is still used only for **login + subscription/license validation**. Server-only features get **hidden** for Local-plan stores. This is the Phase 1 browser-IndexedDB path described in the screenshot — the existing Tauri/SQLite path stays untouched as Phase 2.
 
----
-
-## 1. High-level architecture
+## Architecture
 
 ```text
-┌─────────────────────────────────────────────────────┐
-│  MENUfy React app (same codebase as web)            │
-│  ─────────────────────────────────────────────────  │
-│  UI components → data adapter layer                 │
-│                    │                                │
-│        ┌───────────┴────────────┐                   │
-│        ▼                        ▼                   │
-│   SupabaseAdapter          LocalSqliteAdapter       │
-│   (Starter/Pro,             (Local plan,            │
-│    web build)                desktop build only)    │
-│        │                        │                   │
-│        ▼                        ▼                   │
-│   supabase-js            Tauri invoke() → Rust      │
-│        │                        │                   │
-│        ▼                        ▼                   │
-│   Supabase cloud           SQLite file on disk      │
-│                            (e.g. C:\MENUfy\shop.db) │
-└─────────────────────────────────────────────────────┘
+                ┌────────────────────────────┐
+                │   React UI (unchanged)     │
+                └─────────────┬──────────────┘
+                              │ repos.orders.list(...)
+                              ▼
+                ┌────────────────────────────┐
+                │  Data adapter (src/data)   │
+                │  picks impl per store      │
+                └──────┬──────────────┬──────┘
+                       │              │
+              storage_mode='cloud'    storage_mode='local'
+                       │              │
+                       ▼              ▼
+              Supabase Postgres   IndexedDB (idb)
+              (Starter / Pro)     (Local plan, this device)
 ```
 
-Two build targets from one repo:
-- `web` build → current behavior (Starter/Pro on Supabase).
-- `desktop` build → Tauri shell, ships with `LocalSqliteAdapter` wired in, Supabase calls disabled except license check.
+Login + subscription checks always go to Supabase. Only domain data is forked.
 
----
+## Scope of work
 
-## 2. Scope: what runs locally vs stays online
+### 1. Store flag
 
-Local on the desktop app, written to the local `.db`:
-- POS Billing, Order Management, GST Billing
-- Inventory, Promo Codes, Cash Register
-- Customer Dues (Khata), Settings
-- Reports & Export, Combos, Variants/Modifiers
-- Offline Mode (trivially "always offline" for data)
+- Add `storage_mode` column to `stores` (`'cloud' | 'local'`, default `'cloud'`).
+- When a Local-plan subscription is activated for a store, set `storage_mode = 'local'`. When it expires/downgrades back to Starter/Pro, set it back to `'cloud'`.
 
-Stays online (calls Supabase / Lovable AI from the desktop app):
-- License / subscription check (is this install still paid?)
-- Store Assistant (AI) — prompts go to Lovable AI Gateway, data stays local
-- Optional: opt-in cloud backup of the `.db` file
+### 2. Storage-mode resolver
 
-Hidden in Local plan (require server/public URL):
-- Digital QR Menu, Scan & QR Order
-- Multi-Store Management, HeadAdmin analytics for this store
-- WhatsApp Bill / E-Invoice add-ons (unless we route through a local print/share flow)
+- New `src/lib/storage-mode.ts`:
+  - `getStorageMode(storeId)` — reads `stores.storage_mode` once, caches in memory + `localStorage` (`menufy:storage-mode:<storeId>`).
+  - `useStorageMode(storeId)` React hook.
+- New `src/data/index.ts` returns repos based on `getStorageMode()` instead of `__APP_TARGET__`:
+  - `'cloud'` → `supabase/*` adapters
+  - `'local'` → `indexeddb/*` adapters (new)
+  - `__APP_TARGET__ === 'desktop'` keeps using `sqlite/*` (Phase 2, unchanged)
 
----
+### 3. Data adapters (browser IndexedDB)
 
-## 3. Workstreams & milestones
+Extend the existing `idb`-based `src/lib/offline-db.ts` into a full per-store local database (`menufy-local-<storeId>`) with object stores for:
 
-### M1 — Repo + Tauri shell (week 1)
-- Add `src-tauri/` (Rust) to the repo, keep React app untouched.
-- Configure `tauri.conf.json`: app id `in.bisionn.menufy`, window 1280×800, icons, updater endpoint.
-- Vite config: add `desktop` mode with `base: './'` and `define: { __APP_TARGET__: '"desktop"' }`.
-- Verify `npm run tauri dev` boots MENUfy UI inside the desktop window.
+`orders`, `order_items`, `menu_items`, `menu_categories`, `inventory_items`, `inventory_movements`, `customers`, `khata_entries`, `cash_register_sessions`, `cash_register_movements`, `store_settings`.
 
-### M2 — SQLite layer in Rust (week 1–2)
-- Add `rusqlite` + `tauri-plugin-sql` (SQLite feature).
-- Define DB location via Tauri `path` API: `%APPDATA%\MENUfy\shop.db` on Windows, `~/Library/Application Support/MENUfy/shop.db` on Mac. Allow user override in Settings → "Database location".
-- Write migration runner in Rust that runs versioned `.sql` files at app start (mirrors current Supabase schema for the 15 features, minus auth/multi-tenant columns).
-- Expose Tauri commands: `db_query`, `db_execute`, `db_transaction`, `db_backup_to`, `db_restore_from`.
+Create matching adapters under `src/data/indexeddb/`:
 
-### M3 — Data adapter layer in React (week 2–3)
-- New folder `src/data/`:
-  - `types.ts` — shared interfaces (`OrdersRepo`, `MenuRepo`, `InventoryRepo`, `KhataRepo`, `CashRegisterRepo`, etc.).
-  - `supabase/*.ts` — current Supabase calls refactored behind these interfaces.
-  - `sqlite/*.ts` — same interfaces, implemented via `@tauri-apps/api/core` `invoke('db_query', …)`.
-  - `index.ts` — picks adapter at build/runtime: `__APP_TARGET__ === 'desktop' ? sqlite : supabase`.
-- Refactor existing screens to call `repos.orders.create(...)` instead of `supabase.from('menufy_orders').insert(...)`. Done feature-by-feature so web build stays green.
+- `orders.ts`, `menu.ts`, `inventory.ts`, `khata.ts`, `customers.ts`, `cashRegister.ts`, `settings.ts`
 
-### M4 — Feature gating + plan model (week 3)
-- Extend `PlanTier` to `"starter" | "pro" | "local"` in `src/lib/subscription-plans.ts`.
-- Add `LOCAL_PLANS` (local_3 / local_6 / local_12) and pricing.
-- Add `LOCAL_HIDDEN_TABS` (QR Menu, Multi-Store, HeadAdmin sync) — hide in sidebar when `tier === 'local'` OR `__APP_TARGET__ === 'desktop'`.
-- Subscription page: show Local plan card only when opened from desktop build (or always, with "Download desktop app" CTA on web).
+Each adapter exposes the same interface as the corresponding Supabase adapter (mirror what `src/data/types.ts` already defines for orders; add the rest).
 
-### M5 — Licensing / online check (week 3–4)
-- Keep `menufy_store_subscriptions` for Local installs too. Desktop app calls a new edge function `verify-local-license` on launch + once a day:
-  - Input: `install_id` (UUID generated at first run, stored in `shop.db`) + `license_key` (entered after purchase).
-  - Output: `{ valid, expires_at, plan_key }`.
-- Cache last successful check; allow N days grace offline before locking write operations.
+### 4. Refactor existing Supabase calls behind repos
 
-### M6 — Backup / restore / export (week 4)
-- Settings → Backup tab:
-  - "Backup now" → copies `shop.db` to user-chosen folder (Tauri `dialog.save`).
-  - "Schedule daily backup" → writes to chosen folder via Rust scheduler (`tokio` interval).
-  - "Restore from .db" → replaces current DB after confirmation.
-  - Optional: "Upload backup to my Google Drive" via standard OAuth (phase 2.1).
-- Keep existing Excel/PDF export untouched — already file-based.
+For the screens used by the Local plan, replace direct `supabase.from('orders')` etc. with `repos.orders.*`, etc. Done feature-by-feature:
 
-### M7 — Installers, signing, auto-update (week 5)
-- Tauri bundler targets:
-  - Windows: `.msi` + `.exe` via NSIS, code-signed with EV cert.
-  - macOS: `.dmg`, signed + notarized with Apple Developer ID.
-- Auto-update: Tauri updater pointed at a JSON manifest hosted on the existing site (or Supabase storage bucket `desktop-releases/`).
-- CI: GitHub Actions matrix (windows-latest, macos-latest) builds + signs + uploads artifacts.
+1. Orders (already partly wired) — finish UI migration.
+2. Menu management.
+3. Inventory.
+4. Khata / customers.
+5. Cash register.
+6. Store settings.
 
-### M8 — QA, pilot, rollout (week 6)
-- Internal QA on Win10, Win11, macOS 13+.
-- Pilot with 3–5 friendly shops on Local plan.
-- Add crash/telemetry opt-in (Sentry) — store identifiers only, no business data.
+Auth, subscription, store profile, and admin login keep going to Supabase directly (they must, for license enforcement).
 
-Total realistic timeline: **5–6 weeks of focused work**, plus ongoing maintenance for signing certs and OS updates.
+### 5. Hide server-only features for Local plan
 
----
+Already partially handled by `LOCAL_HIDDEN_TABS` in `src/lib/subscription-plans.ts`. Add a runtime guard `useIsLocalStore(storeId)` and hide/disable: Scan & QR Order, Digital QR Menu, Multi-Store Management, HeadAdmin/SuperAdmin store-level analytics, WhatsApp Bill, E-Invoice — for any store whose `storage_mode === 'local'`, regardless of which build is running.
 
-## 4. Technical details
+### 6. License check still online
 
-**Why Tauri over Electron**
-- Bundle size ~5–10 MB vs Electron's ~120 MB.
-- Uses OS native webview (WebView2 on Windows, WKWebView on Mac), so the UI matches the browser build closely.
-- Rust backend gives us a clean place to own the SQLite file, file dialogs, scheduler, updater.
+Keep the existing `verify-local-license` edge function. Add a lightweight browser-side daily check: on app boot for a Local-mode store, call the edge function with the store id + license key from `store_subscriptions`. On success → cache `{ valid, expires_at }` in `localStorage` for 24h. On failure for more than 7 days → switch the store into a read-only "license expired" state (block writes in the IndexedDB adapters).
 
-**Schema parity**
-- Take current Supabase tables for the 15 in-scope features and generate a single `001_init.sql` SQLite schema.
-- Drop multi-tenant columns (`store_id` becomes implicit — single store per install). Keep `id`, timestamps, and all business fields.
-- RLS is irrelevant locally; access control is "you own the machine".
+### 7. Backup / restore (browser)
 
-**Adapter contract example**
-```ts
-export interface OrdersRepo {
-  list(filter: OrderFilter): Promise<Order[]>;
-  create(input: NewOrder): Promise<Order>;
-  update(id: string, patch: Partial<Order>): Promise<void>;
-  void(id: string, reason: string): Promise<void>;
-}
-```
-Both `SupabaseOrdersRepo` and `SqliteOrdersRepo` implement this. Screens import via `useRepos()` hook — no `supabase.from(...)` calls remain in feature code.
+Add Settings → "Export local data" (downloads a JSON dump of all object stores for that store) and "Import local data" (re-imports a JSON dump). This is the browser-equivalent of the SQLite `.db` file the user mentioned as an honest caveat.
 
-**AI on desktop**
-- Store Assistant calls Lovable AI Gateway from the desktop app using the same fetch path; only the prompt text leaves the machine, never DB rows unless the user pastes them.
+## Out of scope (explicitly)
 
-**Build commands**
-- `npm run build:web` → existing Vite build, deploys to Lovable hosting (Starter/Pro).
-- `npm run tauri build` → produces signed installers per OS.
+- No changes to Tauri/SQLite path (`src/data/sqlite/*`, `src-tauri/*`).
+- No changes to Starter/Pro behavior — they keep writing to Supabase exactly as today.
+- No new pricing/UI on the Subscription page (already done).
+- No sync between IndexedDB and Supabase — Local plan is truly local. (If we ever want optional cloud-backup, that's a separate phase.)
 
-**What stays unchanged**
-- Web app, Supabase schema, Starter/Pro flows, HeadAdmin, SuperAdmin, add-ons.
-- Only addition on the server side: `verify-local-license` edge function + a `desktop-releases/` storage bucket.
+## Migration order (one PR-sized step each)
 
----
+1. `storage_mode` column + resolver + repo picker rewire (no behavior change yet; cloud stores keep working).
+2. IndexedDB schema + orders adapter end-to-end + migrate Orders screen to `repos.orders.*`.
+3. Menu adapter + migrate Menu Management.
+4. Inventory adapter + migrate Inventory.
+5. Khata + Customers adapters + migrate those screens.
+6. Cash register adapter + migrate Cash Register.
+7. Settings adapter + migrate Store Settings.
+8. License daily-check + 7-day grace + read-only lockout.
+9. Export / Import JSON backup in Settings.
+10. Server-only feature guards (`useIsLocalStore`) across sidebar + page entry points.
 
-## 5. Risks & mitigations
+Each step is independently shippable and verifiable in the browser before moving on.
 
-| Risk | Mitigation |
-|---|---|
-| Schema drift between web (Postgres) and desktop (SQLite) | Single source of truth = TypeScript repo interfaces; CI test that runs the same suite against both adapters |
-| Code-signing cost & renewal (EV cert ~$300/yr, Apple $99/yr) | Budget upfront; without signing, Windows SmartScreen scares users |
-| Data loss on disk failure | Default-on daily backup to a second folder; loud nag if no backup in 7 days |
-| Piracy / license sharing | `install_id` bound license, online check every N days, lock writes after grace period |
-| Support burden ("my .db is corrupted") | Ship "Repair DB" tool (SQLite `PRAGMA integrity_check` + auto-restore from latest backup) |
-| Multi-device in one shop wants sync | Sell as upsell: "Local + Sync" tier that mirrors local DB to Supabase nightly |
+## Technical notes
 
----
+- Reuse the existing `idb` package already in `src/lib/offline-db.ts` — no new deps.
+- Per-store DB name (`menufy-local-<storeId>`) keeps multi-tenant data cleanly separated if the same browser logs into more than one store.
+- All UUIDs generated client-side via `crypto.randomUUID()` so IDs stay compatible with the Supabase schema shape.
+- Timestamps stored as ISO strings, matching Supabase row shape, so the same UI types work.
+- Adapters MUST be pure (no React imports) so they can be unit-tested with `fake-indexeddb` later.
 
-## 6. Deliverables at the end of Phase 2
+## Deliverable for this first PR
 
-- `MENUfy-Setup-x.y.z.exe` (signed, auto-updating)
-- `MENUfy-x.y.z.dmg` (signed + notarized)
-- Real `shop.db` on user's disk, backup/restore UI, schedulable
-- Local plan visible on Subscription page with 3/6/12-month durations
-- `verify-local-license` edge function + license key issuance flow in SuperAdmin
-- Docs: install guide, backup guide, license activation guide
+Step 1 + Step 2 only:
 
-Ready to start with M1 (Tauri shell + repo scaffolding) whenever you approve.
+- Migration: add `storage_mode` to `stores`.
+- `src/lib/storage-mode.ts` + resolver wiring in `src/data/index.ts`.
+- `src/data/indexeddb/db.ts` (schema) + `src/data/indexeddb/orders.ts`.
+- Orders screen reads/writes through `repos.orders.*` for Local-mode stores; Cloud stores unchanged.
+- Smoke test: flip one test store to `storage_mode = 'local'`, place an order in the browser, confirm it lands in IndexedDB and **not** in Supabase.
+
+I'll come back for steps 3–10 in follow-up PRs so each one stays reviewable.

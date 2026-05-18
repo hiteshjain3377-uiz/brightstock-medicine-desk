@@ -1152,6 +1152,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>

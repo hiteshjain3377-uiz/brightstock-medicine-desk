@@ -538,6 +538,38 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     openWhatsAppWithLink(order.customer_phone, order.customer_name, "Membership Card", url);
   };
 
+  const handleShareWalletLink = async (order: Order) => {
+    if (!order.customer_phone) {
+      toast({ title: "Customer phone is missing", variant: "destructive" });
+      return;
+    }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    try {
+      const { data, error } = await (supabase as any)
+        .from("menufy_customers")
+        .select("id, name, wallet_balance")
+        .eq("store_id", storeId)
+        .eq("phone", order.customer_phone)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.id) {
+        toast({ title: "Customer not found in wallet records", variant: "destructive" });
+        return;
+      }
+      const url = buildWalletUrl(storeId, data.id);
+      const msg = buildWalletWhatsAppMessage(
+        storeSettings?.name || "our store",
+        order.customer_name || data.name || null,
+        Number(data.wallet_balance) || 0,
+        url,
+        cs,
+      );
+      window.open(`https://wa.me/${phoneDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+    } catch (e: any) {
+      toast({ title: "Failed to share wallet link", description: e.message, variant: "destructive" });
+    }
+  };
+
   // Accepted statuses include all processing states
   const acceptedStatuses = ["accepted", "preparing", "ready", "served"];
   

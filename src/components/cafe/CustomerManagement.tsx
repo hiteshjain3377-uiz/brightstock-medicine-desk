@@ -609,6 +609,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const totalRevenue = customers.reduce((sum, c) => sum + c.total_spent, 0);
   const totalDues = customers.reduce((sum, c) => sum + (c.dues_balance || 0), 0);
   const duesCustomersCount = customers.filter((c) => (c.dues_balance || 0) > 0).length;
+  const totalWalletBalance = customers.reduce((sum, c) => sum + (c.wallet_balance || 0), 0);
+  const walletCustomersCount = customers.filter((c) => (c.wallet_balance || 0) > 0).length;
 
   return (
     <div className="space-y-6">

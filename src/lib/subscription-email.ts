@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 
 export interface SendSubscriptionEmailArgs {

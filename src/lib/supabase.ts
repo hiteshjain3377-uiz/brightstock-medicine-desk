@@ -47,6 +47,7 @@ export const supabase: typeof cloudClient = new Proxy(cloudClient, {
         return target.from(table as never);
       };
     }
-    return Reflect.get(target, prop, receiver);
+    const value = Reflect.get(target, prop);
+    return typeof value === "function" ? value.bind(target) : value;
   },
-}) as typeof cloudClient;
+});

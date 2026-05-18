@@ -96,10 +96,12 @@ export function makeIndexedDbOrdersRepo(storeId: string): OrdersRepo {
         "special_instructions",
         "counter_name",
       ];
-      const next = { ...row } as StoredOrder;
+      const next = { ...row } as unknown as Record<string, unknown>;
       for (const k of allowed) {
-        if (k in patch) (next as Record<string, unknown>)[k] = patch[k] ?? null;
+        if (k in patch) next[k] = (patch as Record<string, unknown>)[k] ?? null;
       }
+      await db.put("orders", next as unknown as StoredOrder);
+      return;
       await db.put("orders", next);
     },
 

@@ -19,6 +19,7 @@ All files are **idempotent** — safe to re-run.
 |---|------|------|---------|
 | 1 | `000_baseline.sql`         | 2026-05-17 | Consolidated schema baseline (customer dues, orders/bill_records dues columns, ledger, RPC). |
 | 2 | `000_baseline_buckets.sql` | 2026-05-17 | Storage buckets + RLS (`store-logos`, `bills`, `software-logos`, `employee-faces`). |
+| 3 | `2026-05-18_local_plan_types.sql` | 2026-05-18 | Allow `local_3` / `local_6` / `local_12` in `menufy_store_subscriptions.plan_type`. |
 
 > Add new rows above this line as `YYYY-MM-DD_<feature>.sql` files are added.
 

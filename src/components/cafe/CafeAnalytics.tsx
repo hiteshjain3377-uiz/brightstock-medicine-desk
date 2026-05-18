@@ -1306,6 +1306,38 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Wallet Transaction Trend */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-amber-600" />
+            Virtual Wallet Transactions — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64">
+            {walletTrend.length === 0 || walletTrend.every(d => d.recharged === 0 && d.spent === 0) ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                No wallet activity in the selected date range.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={walletTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={walletTrend.length > 14 ? Math.floor(walletTrend.length / 10) : 0} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                  <Legend />
+                  <Line type="monotone" dataKey="recharged" name="Recharged" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="spent" name="Spent" stroke="hsl(0 75% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="net" name="Net Flow" stroke="hsl(40 90% 50%)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

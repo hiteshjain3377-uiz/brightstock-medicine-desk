@@ -1765,11 +1765,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Checkout Dialog */}
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
             {/* Order Type */}
             <div className="space-y-2">
               <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>

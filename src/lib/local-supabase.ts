@@ -54,6 +54,7 @@ const TABLE_MAP: Record<string, string> = {
   menufy_settings: "settings",
   menufy_inventory_movements: "inventory_movements",
   menufy_bill_records: "bill_records",
+  menufy_customer_wallet_transactions: "customer_wallet_transactions",
 };
 
 const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));

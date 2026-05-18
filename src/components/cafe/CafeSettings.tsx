@@ -209,7 +209,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const cs = useCurrency(storeId);
 
   const { toast } = useToast();
-  const { isPro } = useSubscriptionTier(storeId);
+  const { isPro, isLocal } = useSubscriptionTier(storeId);
   const { hasAddon, isLoading: addonsLoading } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");

@@ -100,6 +100,7 @@ const App = () => (
               <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />
               <Route path="/shared/kitchen/:storeId" element={<SharedKitchenDisplay />} />
+              <Route path="/shared/order-display/:storeId" element={<SharedOrderDisplay />} />
               <Route path="/shared/reservations/:storeId" element={<SharedReservationManagement />} />
               <Route path="/shared/customers/:storeId" element={<SharedCustomerManagement />} />
               <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />

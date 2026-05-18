@@ -101,6 +101,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [clearingDues, setClearingDues] = useState(false);
   const [clearMethod, setClearMethod] = useState<"cash" | "upi" | "card">("cash");
   const [partialAmount, setPartialAmount] = useState<string>("");
+  const [walletTarget, setWalletTarget] = useState<Customer | null>(null);
+  const [walletTxns, setWalletTxns] = useState<Array<{ id: string; type: string; amount: number; balance_after: number; payment_method: string | null; note: string | null; created_at: string }>>([]);
+  const [walletTxnsLoading, setWalletTxnsLoading] = useState(false);
   const [duesStats, setDuesStats] = useState<{
     clearedToday: number;
     clearedWeek: number;

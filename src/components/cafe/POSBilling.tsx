@@ -1749,9 +1749,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">
-                <Label>Customer Name {storeSettings?.require_customer_details && <span className="text-destructive">*</span>}</Label>
+                <Label>Customer Name {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
                 <Input 
-                  placeholder={storeSettings?.require_customer_details ? "Required" : "Optional"}
+                  placeholder={requireCustomerDetails ? "Required" : "Optional"}
                   value={customerName}
                   onChange={e => handleCustomerNameChange(e.target.value)}
                   onFocus={() => {

@@ -83,6 +83,7 @@ interface StoreSettings {
   inventory_link_password: string;
   orders_link_password: string;
   kitchen_link_password: string;
+  order_display_link_password: string;
   reservation_link_password: string;
   customer_link_password: string;
   menu_primary_color: string;
@@ -281,6 +282,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     inventory_link_password: "",
     orders_link_password: "",
     kitchen_link_password: "",
+    order_display_link_password: "",
     reservation_link_password: "",
     customer_link_password: "",
     menu_primary_color: "#c12534",
@@ -448,7 +450,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("menufy_stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -488,6 +490,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           inventory_link_password: (data as any).inventory_link_password || "",
           orders_link_password: (data as any).orders_link_password || "",
           kitchen_link_password: (data as any).kitchen_link_password || "",
+          order_display_link_password: (data as any).order_display_link_password || "",
           reservation_link_password: (data as any).reservation_link_password || "",
           customer_link_password: (data as any).customer_link_password || "",
           menu_primary_color: (data as any).menu_primary_color || "#c12534",
@@ -579,6 +582,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           inventory_link_password: settings.inventory_link_password || null,
           orders_link_password: settings.orders_link_password || null,
           kitchen_link_password: settings.kitchen_link_password || null,
+          order_display_link_password: settings.order_display_link_password || null,
           reservation_link_password: settings.reservation_link_password || null,
           customer_link_password: settings.customer_link_password || null,
           menu_primary_color: settings.menu_primary_color || null,
@@ -2409,6 +2413,16 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 </div>
               </div>
             )}
+
+            <SharedLinkBlock
+              icon={<Monitor className="w-4 h-4 text-primary" />}
+              label="Order Display Link"
+              passwordField="order_display_link_password"
+              password={settings.order_display_link_password}
+              onChange={handleChange}
+              linkPath={`/shared/order-display/${storeId}`}
+              toast={toast}
+            />
 
             <div className="relative">
               {!isPro && (

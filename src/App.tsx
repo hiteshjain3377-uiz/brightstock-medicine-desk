@@ -54,6 +54,7 @@ const SharedMenuManagement = lazyWithRetry(() => import("./pages/SharedMenuManag
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
 const SharedOrderManagement = lazyWithRetry(() => import("./pages/SharedOrderManagement"));
 const SharedKitchenDisplay = lazyWithRetry(() => import("./pages/SharedKitchenDisplay"));
+const SharedOrderDisplay = lazyWithRetry(() => import("./pages/SharedOrderDisplay"));
 const SharedReservationManagement = lazyWithRetry(() => import("./pages/SharedReservationManagement"));
 const SharedCustomerManagement = lazyWithRetry(() => import("./pages/SharedCustomerManagement"));
 const CustomerReservation = lazyWithRetry(() => import("./pages/CustomerReservation"));
@@ -99,6 +100,7 @@ const App = () => (
               <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />
               <Route path="/shared/kitchen/:storeId" element={<SharedKitchenDisplay />} />
+              <Route path="/shared/order-display/:storeId" element={<SharedOrderDisplay />} />
               <Route path="/shared/reservations/:storeId" element={<SharedReservationManagement />} />
               <Route path="/shared/customers/:storeId" element={<SharedCustomerManagement />} />
               <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />

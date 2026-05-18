@@ -144,6 +144,38 @@ const AddonPlanSettings = () => {
         </p>
       </div>
 
+      {/* Combo bundle pricing */}
+      <Card className="border border-border bg-background">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold">All-Add-ons Combo Price (12-month)</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0 space-y-2">
+          <p className="text-xs text-muted-foreground">
+            When a customer selects <strong>all 4 add-ons</strong> at checkout, this single combo
+            price replaces the sum of individual add-on prices. The difference is shown as
+            <em> Combo Discount</em> in the order summary. Leave 0 to disable.
+          </p>
+          <div className="flex items-end gap-3 max-w-md">
+            <div className="space-y-1.5 flex-1">
+              <Label className="text-xs text-muted-foreground">Combo Price (₹)</Label>
+              <Input
+                type="number"
+                className="h-8 text-sm"
+                value={editedCombo !== null ? editedCombo : comboPrice}
+                onChange={(e) => setEditedCombo(parseFloat(e.target.value) || 0)}
+              />
+            </div>
+            {editedCombo !== null && editedCombo !== comboPrice && (
+              <Button onClick={saveCombo} disabled={savingCombo} size="sm" variant="outline" className="h-8">
+                {savingCombo && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
+                Save
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {ADDON_CATALOG.map((addon) => {
           const addonPlans = plans

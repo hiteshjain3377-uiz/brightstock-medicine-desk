@@ -54,7 +54,11 @@ const Coin = ({ delay, x, y, rotate, scale }: CoinProps) => (
   </motion.div>
 );
 
-export const InteractiveWallet = () => {
+interface InteractiveWalletProps {
+  compact?: boolean;
+}
+
+export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +84,11 @@ export const InteractiveWallet = () => {
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative flex items-end justify-center w-full pt-40 sm:pt-56 lg:pt-72 pb-4 sm:pb-8 lg:pb-12 scale-[0.7] sm:scale-100 lg:scale-[1.4] origin-bottom"
+      className={
+        compact
+          ? "relative flex items-end justify-center w-full pt-20 sm:pt-24 pb-2 scale-[0.5] sm:scale-[0.58] lg:scale-[0.62] origin-bottom"
+          : "relative flex items-end justify-center w-full pt-40 sm:pt-56 lg:pt-72 pb-4 sm:pb-8 lg:pb-12 scale-[0.7] sm:scale-100 lg:scale-[1.4] origin-bottom"
+      }
       style={{ perspective: "1200px" }}
     >
       <motion.div
@@ -113,7 +121,7 @@ export const InteractiveWallet = () => {
           )}
         </AnimatePresence>
 
-        <div className="relative w-72 h-56 sm:w-80 sm:h-60">
+        <div className={compact ? "relative w-64 h-48" : "relative w-72 h-56 sm:w-80 sm:h-60"}>
           <div className="absolute inset-0 bg-zinc-800 rounded-lg shadow-inner" />
 
           <motion.div

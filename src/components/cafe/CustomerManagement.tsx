@@ -209,7 +209,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setLoading(true);
     try {
       // Aggregate customer data from orders + stamps + reminder logs + memberships + dues in parallel
-      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes] = await Promise.all([
+      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes, walletsRes] = await Promise.all([
         supabase
           .from("menufy_orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -242,6 +242,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         (supabase as any)
           .from("menufy_customer_dues")
           .select("customer_phone, balance")
+          .eq("store_id", storeId),
+        (supabase as any)
+          .from("menufy_customers")
+          .select("id, phone, wallet_balance")
           .eq("store_id", storeId),
       ]);
 

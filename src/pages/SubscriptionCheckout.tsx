@@ -182,7 +182,19 @@ const SubscriptionCheckout = () => {
     ? []
     : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
-  const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
+
+  // Combo discount: applies only when ALL active add-ons (4) are selected and a combo price is configured.
+  const allAddonsSelected =
+    !isLocalTier &&
+    addonPlans.length > 0 &&
+    selectedAddonPlans.length === addonPlans.length;
+  const adjustedComboPrice = comboPrice > 0 ? adjustPrice(comboPrice) : 0;
+  const comboDiscount =
+    allAddonsSelected && adjustedComboPrice > 0 && adjustedComboPrice < addonsTotal
+      ? addonsTotal - adjustedComboPrice
+      : 0;
+
+  const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - comboDiscount - promoDiscount);
   const GST_RATE = gstPercent / 100;
   const gstAmount = Math.round(subtotal * GST_RATE);
   const finalPrice = subtotal + gstAmount;

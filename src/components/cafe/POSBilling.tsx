@@ -1781,11 +1781,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 )}
               </div>
               <div>
-                <Label>Phone Number {storeSettings?.require_customer_details && <span className="text-destructive">*</span>}</Label>
+                <Label>Phone Number {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
                 <div className="flex gap-2">
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
-                    placeholder={storeSettings?.require_customer_details ? "10 digit number" : "Optional"}
+                    placeholder={requireCustomerDetails ? "10 digit number" : "Optional"}
                     value={customerPhone}
                     onChange={e => handleCustomerPhoneChange(e.target.value)}
                     maxLength={10}

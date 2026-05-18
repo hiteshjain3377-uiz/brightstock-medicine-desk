@@ -67,19 +67,23 @@ const SubscriptionCheckout = () => {
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
   const [showLocalAddonNotice, setShowLocalAddonNotice] = useState(false);
   const [gstPercent, setGstPercent] = useState<number>(18);
+  const [comboPrice, setComboPrice] = useState<number>(0);
 
   useEffect(() => {
-    const fetchGst = async () => {
+    const fetchSettings = async () => {
       const { data } = await supabase
         .from("menufy_head_admin_settings")
-        .select("subscription_gst_percent")
+        .select("subscription_gst_percent, addon_combo_price")
         .limit(1)
         .single();
-      if (data && (data as any).subscription_gst_percent != null) {
-        setGstPercent(Number((data as any).subscription_gst_percent));
+      if (data) {
+        if ((data as any).subscription_gst_percent != null) {
+          setGstPercent(Number((data as any).subscription_gst_percent));
+        }
+        setComboPrice(Number((data as any).addon_combo_price ?? 0));
       }
     };
-    fetchGst();
+    fetchSettings();
   }, []);
 
   useEffect(() => {
@@ -178,7 +182,19 @@ const SubscriptionCheckout = () => {
     ? []
     : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
-  const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - promoDiscount);
+
+  // Combo discount: applies only when ALL active add-ons (4) are selected and a combo price is configured.
+  const allAddonsSelected =
+    !isLocalTier &&
+    addonPlans.length > 0 &&
+    selectedAddonPlans.length === addonPlans.length;
+  const adjustedComboPrice = comboPrice > 0 ? adjustPrice(comboPrice) : 0;
+  const comboDiscount =
+    allAddonsSelected && adjustedComboPrice > 0 && adjustedComboPrice < addonsTotal
+      ? addonsTotal - adjustedComboPrice
+      : 0;
+
+  const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - comboDiscount - promoDiscount);
   const GST_RATE = gstPercent / 100;
   const gstAmount = Math.round(subtotal * GST_RATE);
   const finalPrice = subtotal + gstAmount;
@@ -737,6 +753,12 @@ const SubscriptionCheckout = () => {
                         </div>
                       );
                     })}
+                    {comboDiscount > 0 && (
+                      <div className="flex justify-between text-green-600 font-medium">
+                        <span>Combo Discount (all 4 add-ons)</span>
+                        <span>-{cs}{comboDiscount.toLocaleString()}</span>
+                      </div>
+                    )}
                     {promoDiscount > 0 && (
                       <div className="flex justify-between text-green-600 font-medium">
                         <span>Promo Discount</span>

@@ -188,10 +188,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const [allOrders, setAllOrders] = useState<any[]>([]);
   const [duesTrend, setDuesTrend] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
   const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
+  const [walletTrend, setWalletTrend] = useState<{ date: string; recharged: number; spent: number; net: number }[]>([]);
 
   useEffect(() => {
     fetchAnalytics();
     fetchDuesAnalytics();
+    fetchWalletAnalytics();
   }, [storeId, dateRange]);
 
   const fetchDuesAnalytics = async () => {
@@ -279,6 +281,53 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const today = format(new Date(), "dd MMM");
       setDuesTrend([{ date: today, outstanding: 0, cleared: 0, added: 0 }]);
       setDuesStats({ outstanding: 0, recovered: 0, recoveredAll: 0 });
+    }
+  };
+
+  const fetchWalletAnalytics = async () => {
+    try {
+      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+      const today = new Date();
+      const fromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
+      const toRaw = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : fromRaw;
+      const [a, b] = fromRaw.getTime() <= toRaw.getTime() ? [fromRaw, toRaw] : [toRaw, fromRaw];
+      const fromDay = startDay(a);
+      const toDay = endDay(b);
+      const dayCount = Math.max(1, Math.round((startDay(b).getTime() - fromDay.getTime()) / 86400000) + 1);
+
+      const { data } = await (supabase as any)
+        .from("menufy_customer_wallet_transactions")
+        .select("type, amount, created_at")
+        .eq("store_id", storeId)
+        .gte("created_at", fromDay.toISOString())
+        .lte("created_at", toDay.toISOString());
+
+      const byDay = new Map<string, { recharged: number; spent: number }>();
+      for (let i = 0; i < dayCount; i++) {
+        const d = new Date(fromDay.getTime() + i * 86400000);
+        byDay.set(format(d, "yyyy-MM-dd"), { recharged: 0, spent: 0 });
+      }
+      ((data as any[]) || []).forEach((r) => {
+        const key = format(new Date(r.created_at), "yyyy-MM-dd");
+        const slot = byDay.get(key);
+        if (!slot) return;
+        const amt = Number(r.amount || 0);
+        if (r.type === "deduct") slot.spent += amt;
+        else slot.recharged += amt; // recharge or refund
+      });
+
+      const rows: { date: string; recharged: number; spent: number; net: number }[] = [];
+      for (let i = 0; i < dayCount; i++) {
+        const d = new Date(fromDay.getTime() + i * 86400000);
+        const key = format(d, "yyyy-MM-dd");
+        const slot = byDay.get(key) || { recharged: 0, spent: 0 };
+        rows.push({ date: format(d, "dd MMM"), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
+      }
+      setWalletTrend(rows);
+    } catch (e) {
+      console.warn("fetchWalletAnalytics failed:", e);
+      setWalletTrend([]);
     }
   };
 
@@ -1252,6 +1301,38 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                   <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={false} />
                   <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={false} />
                 </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Wallet Transaction Trend */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-amber-600" />
+            Virtual Wallet Transactions — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64">
+            {walletTrend.length === 0 || walletTrend.every(d => d.recharged === 0 && d.spent === 0) ? (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                No wallet activity in the selected date range.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={walletTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={walletTrend.length > 14 ? Math.floor(walletTrend.length / 10) : 0} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                  <Legend />
+                  <Line type="monotone" dataKey="recharged" name="Recharged" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="spent" name="Spent" stroke="hsl(0 75% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="net" name="Net Flow" stroke="hsl(40 90% 50%)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                </LineChart>
               </ResponsiveContainer>
             )}
           </div>

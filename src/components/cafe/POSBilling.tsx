@@ -1554,8 +1554,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           >
             <Globe className="w-4 h-4 mr-2" />
             Platform Phone Order
-          </Button>
-        </div>
+            </Button>
+            </div>
+          </div>
 
         {/* Cart Items */}
         <ScrollArea className="flex-1 min-h-0 p-4">

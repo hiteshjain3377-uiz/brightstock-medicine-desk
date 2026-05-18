@@ -16,6 +16,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -258,6 +268,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
   const [markDueInput, setMarkDueInput] = useState<string>(""); // user-entered portion of THIS bill to mark as due
+  const [confirmDueOpen, setConfirmDueOpen] = useState(false);
 
   // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
   const [walletBalance, setWalletBalance] = useState<number>(0);
@@ -1961,7 +1972,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
               {paymentMethod === "due" && (() => {
                 const total = getTotal();
-                const requested = Math.max(0, parseFloat(markDueInput) || 0);
+                const rawInput = parseFloat(markDueInput);
+                const requested = Math.max(0, isNaN(rawInput) ? 0 : rawInput);
+                const exceeds = !isNaN(rawInput) && rawInput > total;
+                const isNegative = !isNaN(rawInput) && rawInput < 0;
                 const effectiveDue = round2(Math.min(requested > 0 ? requested : total, total));
                 const payNow = round2(Math.max(0, total - effectiveDue));
                 return (
@@ -1979,7 +1993,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           placeholder={`Max ${cs}${total.toFixed(2)}`}
                           value={markDueInput}
                           onChange={(e) => setMarkDueInput(e.target.value)}
-                          className="h-9"
+                          className={`h-9 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                          aria-invalid={exceeds || isNegative}
                         />
                         <Button
                           type="button"
@@ -1992,9 +2007,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         </Button>
                       </div>
                     </div>
-                    <div className="text-xs text-amber-700 dark:text-amber-400">
-                      {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
-                    </div>
+                    {exceeds && (
+                      <div className="text-xs font-medium text-destructive">
+                        Due amount cannot exceed bill total of {cs}{total.toFixed(2)}.
+                      </div>
+                    )}
+                    {isNegative && (
+                      <div className="text-xs font-medium text-destructive">
+                        Due amount must be zero or more.
+                      </div>
+                    )}
+                    {!exceeds && !isNegative && (
+                      <div className="text-xs text-amber-700 dark:text-amber-400">
+                        {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
+                      </div>
+                    )}
                   </div>
                 );
               })()}
@@ -2179,12 +2206,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
 
-            <Button 
-              className="w-full" 
-              size="lg" 
-              onClick={handleCheckout}
-              disabled={isProcessing}
-            >
+            {(() => {
+              const total = getTotal();
+              const rawInput = parseFloat(markDueInput);
+              const dueExceeds = paymentMethod === "due" && !isNaN(rawInput) && rawInput > total;
+              const dueNegative = paymentMethod === "due" && !isNaN(rawInput) && rawInput < 0;
+              const dueInvalid = dueExceeds || dueNegative;
+              return (
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={() => {
+                    if (dueInvalid) {
+                      toast({
+                        title: "Invalid due amount",
+                        description: dueExceeds
+                          ? `Due amount cannot exceed bill total of ${cs}${total.toFixed(2)}.`
+                          : "Due amount must be zero or more.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    if (paymentMethod === "due") {
+                      setConfirmDueOpen(true);
+                      return;
+                    }
+                    handleCheckout();
+                  }}
+                  disabled={isProcessing || dueInvalid}
+                >
               {(() => {
                 if (isProcessing) return "Processing...";
                 const total = getTotal();
@@ -2199,10 +2249,54 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 return `Pay ${cs}${(total + (clearDuesAmount > 0 ? clearDuesAmount : 0)).toFixed(2)}`;
               })()}
             </Button>
+              );
+            })()}
             </div>
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Confirm Due Amount Dialog */}
+      <AlertDialog open={confirmDueOpen} onOpenChange={setConfirmDueOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm due amount</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm">
+                {(() => {
+                  const total = getTotal();
+                  const requested = Math.max(0, parseFloat(markDueInput) || 0);
+                  const dueNow = round2(Math.min(requested > 0 ? requested : total, total));
+                  const payNow = round2(Math.max(0, total - dueNow));
+                  return (
+                    <>
+                      <div>You are about to register the following on the customer's khata:</div>
+                      <div className="rounded border p-3 space-y-1 bg-muted/40">
+                        <div className="flex justify-between"><span>Bill total</span><span>{cs}{total.toFixed(2)}</span></div>
+                        <div className="flex justify-between font-semibold text-amber-700 dark:text-amber-400"><span>Due (added to khata)</span><span>{cs}{dueNow.toFixed(2)}</span></div>
+                        <div className="flex justify-between"><span>Paying now</span><span>{cs}{payNow.toFixed(2)}</span></div>
+                      </div>
+                      <div className="text-xs text-muted-foreground">Only this due amount will be recorded against the customer.</div>
+                    </>
+                  );
+                })()}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setConfirmDueOpen(false);
+                handleCheckout();
+              }}
+            >
+              Confirm &amp; Place Order
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       {/* Receipt Dialog */}
       <Dialog open={showReceipt} onOpenChange={setShowReceipt}>

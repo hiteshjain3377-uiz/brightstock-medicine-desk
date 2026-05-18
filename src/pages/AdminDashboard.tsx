@@ -219,6 +219,7 @@ const AdminDashboard = () => {
   }, [storeData?.id, navigate, toast]);
   const handleLogout = () => {
     localStorage.removeItem("currentStore");
+    setCurrentLocalStoreId(null);
     toast({ title: "Logged out successfully" });
     navigate("/admin/login");
   };

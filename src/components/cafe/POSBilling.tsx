@@ -2206,12 +2206,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
 
-            <Button 
-              className="w-full" 
-              size="lg" 
-              onClick={handleCheckout}
-              disabled={isProcessing}
-            >
+            {(() => {
+              const total = getTotal();
+              const rawInput = parseFloat(markDueInput);
+              const dueExceeds = paymentMethod === "due" && !isNaN(rawInput) && rawInput > total;
+              const dueNegative = paymentMethod === "due" && !isNaN(rawInput) && rawInput < 0;
+              const dueInvalid = dueExceeds || dueNegative;
+              return (
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={() => {
+                    if (dueInvalid) {
+                      toast({
+                        title: "Invalid due amount",
+                        description: dueExceeds
+                          ? `Due amount cannot exceed bill total of ${cs}${total.toFixed(2)}.`
+                          : "Due amount must be zero or more.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    if (paymentMethod === "due") {
+                      setConfirmDueOpen(true);
+                      return;
+                    }
+                    handleCheckout();
+                  }}
+                  disabled={isProcessing || dueInvalid}
+                >
               {(() => {
                 if (isProcessing) return "Processing...";
                 const total = getTotal();

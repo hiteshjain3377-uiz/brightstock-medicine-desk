@@ -189,11 +189,18 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const [duesTrend, setDuesTrend] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
   const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
   const [walletTrend, setWalletTrend] = useState<{ date: string; recharged: number; spent: number; net: number }[]>([]);
+  const [walletEnabled, setWalletEnabled] = useState<boolean>(false);
 
   useEffect(() => {
     fetchAnalytics();
     fetchDuesAnalytics();
     fetchWalletAnalytics();
+    (async () => {
+      try {
+        const { data } = await (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle();
+        setWalletEnabled(!!(data as any)?.wallet_enabled);
+      } catch { setWalletEnabled(false); }
+    })();
   }, [storeId, dateRange]);
 
   const fetchDuesAnalytics = async () => {

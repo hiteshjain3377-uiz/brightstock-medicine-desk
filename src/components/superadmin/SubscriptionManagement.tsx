@@ -70,7 +70,14 @@ interface Store {
   created_at: string;
 }
 
-import { ALL_PLANS, FREE_TRIAL_MONTHS, getTierFromPlanType } from "@/lib/subscription-plans";
+import {
+  ALL_PLANS,
+  FREE_TRIAL_MONTHS,
+  getEffectivePlanType,
+  getStorageSafePlanType,
+  getTierFromSubscription,
+  toLocalPlanMarker,
+} from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 
 // All plans including free trial for assignment (order: Local, Starter, Pro)
@@ -259,16 +266,18 @@ const SubscriptionManagement = () => {
 
     const startDate = new Date();
     const endDate = addMonths(startDate, plan.duration);
+    const isLocalPlan = plan.id.startsWith("local_");
 
     const { data: newSubscription, error } = await supabase
       .from("menufy_store_subscriptions")
       .insert({
         store_id: selectedStore.id,
-        plan_type: plan.id,
+        plan_type: getStorageSafePlanType(plan.id),
         amount: plan.price,
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
         payment_status: "completed",
+        upi_transaction_id: isLocalPlan ? toLocalPlanMarker(plan.id) : null,
       })
       .select("id")
       .single();
@@ -612,7 +621,8 @@ const SubscriptionManagement = () => {
             const sub = getStoreSubscription(store.id);
             const status = sub ? getSubscriptionStatus(sub) : null;
             const effectiveStatus = getStoreEffectiveStatus(store);
-            const tier = sub ? getTierFromPlanType(sub.plan_type) : null;
+            const tier = sub ? getTierFromSubscription(sub.plan_type, sub.upi_transaction_id) : null;
+            const effectivePlanType = sub ? getEffectivePlanType(sub.plan_type, sub.upi_transaction_id) : null;
 
             return (
               <Card key={store.id} className="hover:border-primary/30 transition-colors">
@@ -627,7 +637,7 @@ const SubscriptionManagement = () => {
                         )}
                         {tier && (
                           <Badge variant="outline" className="text-[10px]">
-                            {tier === "starter" ? "🟢" : "🟣"} {tier}
+                            {tier === "local" ? "💾" : tier === "starter" ? "🟢" : "🟣"} {tier}
                           </Badge>
                         )}
                       </div>
@@ -636,7 +646,7 @@ const SubscriptionManagement = () => {
                       </p>
                       {sub && (
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {sub.plan_type} • ₹{sub.amount.toLocaleString()} • 
+                          {effectivePlanType} • ₹{sub.amount.toLocaleString()} • 
                           {sub.end_date ? ` Expires ${format(new Date(sub.end_date), "dd MMM yyyy")}` : " No expiry"}
                         </p>
                       )}

@@ -126,6 +126,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const cs = useCurrency(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
+  const hasLoyaltyAddon = hasAddon("loyalty_card");
+  const hasMembershipAddon = hasAddon("membership");
+  // Customer name + phone are only mandatory when at least one add-on that
+  // depends on customer identity is active (WhatsApp Bill, Loyalty, Membership).
+  // Otherwise they remain fully optional, regardless of the store setting.
+  const requireCustomerDetails = hasWhatsAppAddon || hasLoyaltyAddon || hasMembershipAddon;
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -798,8 +804,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
 
-    // Validate customer details if required
-    if (storeSettings?.require_customer_details) {
+    // Validate customer details only when an add-on requires them
+    if (requireCustomerDetails) {
       if (!customerName.trim()) {
         toast({ title: "Customer name is required", variant: "destructive" });
         return;
@@ -1743,9 +1749,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">
-                <Label>Customer Name {storeSettings?.require_customer_details && <span className="text-destructive">*</span>}</Label>
+                <Label>Customer Name {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
                 <Input 
-                  placeholder={storeSettings?.require_customer_details ? "Required" : "Optional"}
+                  placeholder={requireCustomerDetails ? "Required" : "Optional"}
                   value={customerName}
                   onChange={e => handleCustomerNameChange(e.target.value)}
                   onFocus={() => {
@@ -1775,11 +1781,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 )}
               </div>
               <div>
-                <Label>Phone Number {storeSettings?.require_customer_details && <span className="text-destructive">*</span>}</Label>
+                <Label>Phone Number {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
                 <div className="flex gap-2">
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
-                    placeholder={storeSettings?.require_customer_details ? "10 digit number" : "Optional"}
+                    placeholder={requireCustomerDetails ? "10 digit number" : "Optional"}
                     value={customerPhone}
                     onChange={e => handleCustomerPhoneChange(e.target.value)}
                     maxLength={10}

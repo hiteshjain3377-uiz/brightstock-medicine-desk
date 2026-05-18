@@ -1012,7 +1012,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                                 {customer.membership_tier}
                               </Badge>
                               {customer.membership_end && (
-                                <span className="text-[10px] text-muted-foreground">
+                                <span className="text-xs text-muted-foreground">
                                   Valid till {new Date(customer.membership_end).toLocaleDateString()}
                                 </span>
                               )}
@@ -1021,7 +1021,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                                   href={`/membership-card/${encodeCustomerId(storeId, customer.phone)}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[10px] text-primary hover:underline inline-flex items-center gap-0.5"
+                                  className="text-xs text-primary hover:underline inline-flex items-center gap-0.5"
                                 >
                                   <IdCard className="w-3 h-3" />
                                   View
@@ -1087,7 +1087,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             <div className={`inline-flex items-center gap-1 text-xs ${isToday ? "text-primary font-semibold" : "text-foreground"}`}>
                               <Cake className={`w-3 h-3 ${isToday ? "text-primary" : "text-muted-foreground"}`} />
                               {dateLabel}
-                              {isToday && <Badge className="bg-primary/10 text-primary border-0 text-[10px] px-1 py-0">Today</Badge>}
+                              {isToday && <Badge className="bg-primary/10 text-primary border-0 text-xs px-1 py-0">Today</Badge>}
                             </div>
                             <Button
                               size="sm"
@@ -1097,7 +1097,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                               title={isToday ? "Send birthday wish & invite to claim discount" : "Send birthday wish"}
                             >
                               <Gift className="w-3 h-3" />
-                              <span className="hidden sm:inline text-[11px]">
+                              <span className="hidden sm:inline text-xs">
                                 {discount > 0 && customer.membership_tier ? `Wish (${discount}% off)` : "Wish"}
                               </span>
                             </Button>
@@ -1118,7 +1118,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             {formatRelative(customer.last_reminded_at)}
                           </div>
                           {customer.reminder_count && customer.reminder_count > 1 ? (
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {customer.reminder_count}× sent
                             </span>
                           ) : null}
@@ -1208,7 +1208,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Outstanding</div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Outstanding</div>
                   <div className="text-lg font-bold text-destructive dark:text-foreground">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
                 </div>
               </div>
@@ -1283,7 +1283,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                               >
                                 {isAdd ? "Added" : e.event_type === "clear_full" ? "Cleared (Full)" : "Cleared (Partial)"}
                               </Badge>
-                              {e.order_number && <div className="text-[10px] text-muted-foreground mt-0.5">#{e.order_number}</div>}
+                              {e.order_number && <div className="text-xs text-muted-foreground mt-0.5">#{e.order_number}</div>}
                             </td>
                             <td className={`p-2 text-right font-medium ${isAdd ? "text-destructive dark:text-foreground" : "text-green-subtle-foreground dark:text-foreground"}`}>
                               {isAdd ? "+" : "-"}{cs}{Number(e.amount).toFixed(2)}

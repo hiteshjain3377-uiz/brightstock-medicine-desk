@@ -197,6 +197,7 @@ const CustomerWallet = () => {
           This wallet is held with {data.storeName}. Visit the store to recharge or pay from your balance.
         </p>
       </div>
+      <BrandFooter />
     </div>
   );
 };

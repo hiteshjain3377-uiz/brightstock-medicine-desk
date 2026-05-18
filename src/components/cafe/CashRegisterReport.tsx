@@ -19,6 +19,7 @@ import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
 import {
   AlertDialog,
   AlertDialogAction,

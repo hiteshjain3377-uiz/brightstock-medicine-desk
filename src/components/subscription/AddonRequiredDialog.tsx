@@ -5,6 +5,7 @@ import type { AddonKey } from "@/lib/subscription-plans";
 import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
 import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
 import MembershipShowcase from "@/components/MembershipShowcase";
+import VirtualWalletShowcase from "@/components/VirtualWalletShowcase";
 
 interface AddonInfo {
   tagline: string;

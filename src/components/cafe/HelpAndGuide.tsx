@@ -30,6 +30,22 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
   const [activeTab, setActiveTab] = useState("guide");
   const [selectedGuide, setSelectedGuide] = useState<string | null>(null);
   const [selectedSubGuide, setSelectedSubGuide] = useState<Record<string, string>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredSections = normalizedQuery
+    ? guideSections.filter((section) => {
+        if (
+          section.title.toLowerCase().includes(normalizedQuery) ||
+          section.description.toLowerCase().includes(normalizedQuery)
+        ) return true;
+        return section.subGuides.some(
+          (sg) =>
+            sg.tab.toLowerCase().includes(normalizedQuery) ||
+            sg.steps.some((s) => s.toLowerCase().includes(normalizedQuery))
+        );
+      })
+    : guideSections;
 
   useEffect(() => {
     const rawHash = window.location.hash.replace("#guide-", "");

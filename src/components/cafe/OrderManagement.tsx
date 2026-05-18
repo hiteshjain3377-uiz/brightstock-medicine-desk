@@ -1271,6 +1271,16 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     Membership Card
                   </Button>
                 )}
+                {walletModuleEnabled && selectedOrder.customer_phone && (
+                  <Button
+                    variant="outline"
+                    className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10"
+                    onClick={() => handleShareWalletLink(selectedOrder)}
+                  >
+                    <WalletIcon className="w-4 h-4 mr-1" />
+                    Wallet Link
+                  </Button>
+                )}
               </div>
             </div>
           )}

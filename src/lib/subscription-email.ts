@@ -60,7 +60,7 @@ export const sendSubscriptionConfirmationEmail = (
   const isFreeTrial = !amount || amount === 0;
   const invoiceNumber = `MFB-${subscriptionId.slice(0, 8).toUpperCase()}`;
 
-  void supabase.functions
+  void edgeClient.functions
     .invoke("send-transactional-email", {
       body: {
         templateName: "subscription-confirmation",

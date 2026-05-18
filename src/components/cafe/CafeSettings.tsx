@@ -215,6 +215,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
   const hasMembershipAddon = hasAddon("membership");
+  const hasWalletAddon = hasAddon("virtual_wallet");
   const [addonDialogKey, setAddonDialogKey] = useState<import("@/lib/subscription-plans").AddonKey | null>(null);
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);

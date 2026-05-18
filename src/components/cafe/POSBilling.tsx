@@ -402,6 +402,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       checkLoyaltyDiscount(clean);
       checkStampReward(clean);
       checkPreviousDues(clean);
+      if (hasWalletAddon) loadWalletForPhone(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
@@ -410,6 +411,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
       setClearDuesInput("");
+      setWalletBalance(0);
+      setWalletCustomerId(null);
+    }
+  };
+
+  const loadWalletForPhone = async (phone: string) => {
+    try {
+      const { data } = await supabase
+        .from("menufy_customers")
+        .select("id, wallet_balance")
+        .eq("store_id", storeId)
+        .eq("phone", phone)
+        .maybeSingle();
+      setWalletCustomerId((data as any)?.id ?? null);
+      setWalletBalance(Number((data as any)?.wallet_balance ?? 0) || 0);
+    } catch {
+      setWalletBalance(0);
+      setWalletCustomerId(null);
     }
   };
 

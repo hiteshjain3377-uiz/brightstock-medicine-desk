@@ -508,9 +508,9 @@ const SubscriptionCheckout = () => {
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
-                      if (!plan) return null;
+                      const hasPricing = !!plan;
                       const isActive = !isLocalTier && hasAddon(addon.key);
-                      const checked = !isLocalTier && selectedAddons.includes(addon.key);
+                      const checked = !isLocalTier && hasPricing && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div
@@ -551,10 +551,12 @@ const SubscriptionCheckout = () => {
                                 setShowLocalAddonNotice(true);
                                 return;
                               }
+                              if (!hasPricing) return;
                               toggleAddon(addon.key);
                             }}
                             aria-pressed={checked}
-                            className={`w-full text-left ${isLocalTier ? "cursor-not-allowed" : ""}`}
+                            disabled={!hasPricing && !isLocalTier}
+                            className={`w-full text-left ${isLocalTier || !hasPricing ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
@@ -567,14 +569,25 @@ const SubscriptionCheckout = () => {
                               {isActive && !checked && (
                                 <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
                               )}
+                              {!hasPricing && !isLocalTier && (
+                                <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Pricing pending</Badge>
+                              )}
                             </div>
                             <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
                               {addon.description}
                             </p>
                             <div className="flex items-center justify-between mt-2">
                               <span className="text-sm font-bold text-foreground">
-                                {cs}{adjustPrice(plan.price).toLocaleString()}
-                                <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
+                                {hasPricing ? (
+                                  <>
+                                    {cs}{adjustPrice(plan!.price).toLocaleString()}
+                                    <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
+                                  </>
+                                ) : (
+                                  <span className="text-[11px] font-normal text-muted-foreground">
+                                    Ask admin to set price
+                                  </span>
+                                )}
                               </span>
                             </div>
                           </button>

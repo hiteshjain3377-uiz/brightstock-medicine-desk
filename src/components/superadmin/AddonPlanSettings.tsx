@@ -74,13 +74,12 @@ const AddonPlanSettings = () => {
 
   const onCreateTiers = async (addon: { key: string; name: string; description: string }) => {
     setSeeding(addon.key);
-    const rows = DEFAULT_TIERS.map((t, idx) => ({
+    const rows = DEFAULT_TIERS.map((t) => ({
       addon_key: addon.key,
       name: addon.name,
       description: addon.description,
       duration_months: t.duration_months,
       price: t.price,
-      display_order: 100 + idx,
       is_active: true,
     }));
     const { error } = await supabase.from("menufy_addon_plans" as any).insert(rows);

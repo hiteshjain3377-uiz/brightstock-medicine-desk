@@ -81,19 +81,22 @@ type Filter =
 function applyFilters(rows: Record<string, unknown>[], filters: Filter[]): Record<string, unknown>[] {
   return rows.filter((r) =>
     filters.every((f) => {
+      const current = (f.val === true && (f.col === "is_available" || f.col === "is_active") && (r[f.col] === undefined || r[f.col] === null))
+        ? true
+        : r[f.col];
       switch (f.kind) {
-        case "eq": return r[f.col] === f.val;
-        case "neq": return r[f.col] !== f.val;
-        case "gt": return (r[f.col] as number) > (f.val as number);
-        case "gte": return (r[f.col] as number) >= (f.val as number);
-        case "lt": return (r[f.col] as number) < (f.val as number);
-        case "lte": return (r[f.col] as number) <= (f.val as number);
-        case "is": return r[f.col] === f.val;
-        case "in": return f.val.includes(r[f.col]);
-        case "not": return r[f.col] !== f.val;
+        case "eq": return current === f.val;
+        case "neq": return current !== f.val;
+        case "gt": return (current as number) > (f.val as number);
+        case "gte": return (current as number) >= (f.val as number);
+        case "lt": return (current as number) < (f.val as number);
+        case "lte": return (current as number) <= (f.val as number);
+        case "is": return current === f.val;
+        case "in": return f.val.includes(current);
+        case "not": return current !== f.val;
         case "like":
         case "ilike": {
-          const v = String(r[f.col] ?? "");
+          const v = String(current ?? "");
           const pat = String(f.val).replace(/%/g, ".*").replace(/_/g, ".");
           const re = new RegExp("^" + pat + "$", f.kind === "ilike" ? "i" : "");
           return re.test(v);

@@ -1554,8 +1554,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           >
             <Globe className="w-4 h-4 mr-2" />
             Platform Phone Order
-          </Button>
-        </div>
+            </Button>
+          </div>
 
         {/* Cart Items */}
         <ScrollArea className="flex-1 min-h-0 p-4">
@@ -1765,11 +1765,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Checkout Dialog */}
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
             {/* Order Type */}
             <div className="space-y-2">
               <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>
@@ -2023,7 +2024,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </div>
               </div>
             )}
+            </div>
 
+            <div className="space-y-4">
             {/* Order Summary */}
             <div className="bg-muted rounded-lg p-3 space-y-2">
               <div className="flex justify-between text-sm">
@@ -2148,6 +2151,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   ? `Due ${cs}${getTotal().toFixed(2)}`
                   : `Pay ${cs}${getTotal().toFixed(2)}`}
             </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

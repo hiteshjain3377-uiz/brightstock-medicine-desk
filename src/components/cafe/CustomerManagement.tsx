@@ -48,6 +48,8 @@ interface Customer {
   membership_end?: string | null;
   birth_date?: string | null;
   dues_balance?: number;
+  wallet_balance?: number;
+  wallet_customer_id?: string | null;
 }
 
 interface DueLedgerEntry {

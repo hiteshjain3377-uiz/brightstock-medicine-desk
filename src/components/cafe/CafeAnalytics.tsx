@@ -188,10 +188,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const [allOrders, setAllOrders] = useState<any[]>([]);
   const [duesTrend, setDuesTrend] = useState<{ date: string; outstanding: number; cleared: number; added: number }[]>([]);
   const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
+  const [walletTrend, setWalletTrend] = useState<{ date: string; recharged: number; spent: number; net: number }[]>([]);
 
   useEffect(() => {
     fetchAnalytics();
     fetchDuesAnalytics();
+    fetchWalletAnalytics();
   }, [storeId, dateRange]);
 
   const fetchDuesAnalytics = async () => {

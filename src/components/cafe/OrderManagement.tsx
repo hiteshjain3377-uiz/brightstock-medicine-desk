@@ -34,7 +34,8 @@ import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreSta
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { Gift, Crown } from "lucide-react";
+import { Gift, Crown, Wallet as WalletIcon } from "lucide-react";
+import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
 
 interface Order {
@@ -128,6 +129,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   // Module enable flags (for sharing loyalty / membership card links)
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+  const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
 
   useEffect(() => {
@@ -200,12 +202,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   };
 
   const fetchModuleFlags = async () => {
-    const [stampRes, memRes] = await Promise.all([
+    const [stampRes, memRes, storeRes] = await Promise.all([
       supabase.from("menufy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
       (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
     ]);
     setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
     setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
+    setWalletModuleEnabled(!!(storeRes as any)?.data?.wallet_enabled);
   };
 
   const fetchOrders = async () => {
@@ -532,6 +536,38 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
     const url = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
     openWhatsAppWithLink(order.customer_phone, order.customer_name, "Membership Card", url);
+  };
+
+  const handleShareWalletLink = async (order: Order) => {
+    if (!order.customer_phone) {
+      toast({ title: "Customer phone is missing", variant: "destructive" });
+      return;
+    }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    try {
+      const { data, error } = await (supabase as any)
+        .from("menufy_customers")
+        .select("id, name, wallet_balance")
+        .eq("store_id", storeId)
+        .eq("phone", order.customer_phone)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.id) {
+        toast({ title: "Customer not found in wallet records", variant: "destructive" });
+        return;
+      }
+      const url = buildWalletUrl(storeId, data.id);
+      const msg = buildWalletWhatsAppMessage(
+        storeSettings?.name || "our store",
+        order.customer_name || data.name || null,
+        Number(data.wallet_balance) || 0,
+        url,
+        cs,
+      );
+      window.open(`https://wa.me/${phoneDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+    } catch (e: any) {
+      toast({ title: "Failed to share wallet link", description: e.message, variant: "destructive" });
+    }
   };
 
   // Accepted statuses include all processing states
@@ -968,6 +1004,17 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       <Crown className="w-4 h-4" />
                     </Button>
                   )}
+                  {walletModuleEnabled && order.customer_phone && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10"
+                      onClick={() => handleShareWalletLink(order)}
+                      title="Share wallet link on WhatsApp"
+                    >
+                      <WalletIcon className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
             ))
@@ -1222,6 +1269,16 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   >
                     <Crown className="w-4 h-4 mr-1" />
                     Membership Card
+                  </Button>
+                )}
+                {walletModuleEnabled && selectedOrder.customer_phone && (
+                  <Button
+                    variant="outline"
+                    className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10"
+                    onClick={() => handleShareWalletLink(selectedOrder)}
+                  >
+                    <WalletIcon className="w-4 h-4 mr-1" />
+                    Wallet Link
                   </Button>
                 )}
               </div>

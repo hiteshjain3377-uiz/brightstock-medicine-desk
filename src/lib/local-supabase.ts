@@ -52,20 +52,8 @@ export function isLocalRoutable(table: string): boolean {
   return table in TABLE_MAP;
 }
 
-// Lazy auto-create stores on demand so we don't need migrations as new tables show up.
 async function ensureStore(storeId: string, name: string) {
-  const db = await getLocalDb(storeId);
-  if (db.objectStoreNames.contains(name)) return db;
-  const version = db.version + 1;
-  db.close();
-  const { openDB } = await import("idb");
-  return openDB(`menufy-local-${storeId}`, version, {
-    upgrade(udb) {
-      if (!udb.objectStoreNames.contains(name)) {
-        udb.createObjectStore(name, { keyPath: "id" });
-      }
-    },
-  });
+  return ensureLocalStore(storeId, name);
 }
 
 // ---------- Filter primitives ----------

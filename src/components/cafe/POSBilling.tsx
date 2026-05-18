@@ -1081,7 +1081,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       total_amount: getTotal(),
       is_online_order: false,
       online_platform: null,
-      counter_name: selectedCounter || null,
+      counter_name: hideCounterSelector ? (selectedCounter || null) : null,
       customer_name: customerName || null,
       customer_phone: customerPhone || null,
       created_at: order.created_at,

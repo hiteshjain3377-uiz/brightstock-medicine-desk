@@ -260,6 +260,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         if (d.customer_phone) duesMap.set(d.customer_phone, Number(d.balance) || 0);
       });
 
+      const walletMap = new Map<string, { id: string; balance: number }>();
+      ((walletsRes as any)?.data || []).forEach((w: any) => {
+        if (w.phone) walletMap.set(w.phone, { id: w.id, balance: Number(w.wallet_balance) || 0 });
+      });
       const membershipMap = new Map<string, { tier: Tier; end: string | null; birth_date: string | null }>();
       ((membershipsRes as any)?.data || []).forEach((m: any) => {
         if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date, birth_date: m.birth_date });

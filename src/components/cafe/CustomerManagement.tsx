@@ -817,8 +817,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <p>No customers found</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-            <Table className="w-full text-xs [&_th]:px-2 [&_th]:py-2 [&_th]:text-[11px] [&_th]:font-semibold [&_th]:whitespace-nowrap [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle">
+            <div className="overflow-x-auto rounded-md border border-border">
+            <Table className="w-full text-xs border-collapse [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-semibold [&_th]:whitespace-nowrap [&_th]:border-r [&_th]:border-border [&_th]:last:border-r-0 [&_th]:bg-muted/40 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-middle [&_td]:text-xs [&_td]:border-r [&_td]:border-border [&_td]:last:border-r-0 [&_td]:whitespace-nowrap">
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer Name</TableHead>

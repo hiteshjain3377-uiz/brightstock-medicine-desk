@@ -301,8 +301,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         case "delivery": calcSummary.deliverySales += amount; break;
       }
 
-      // Per-counter tracking
-      const cn = (order as any).counter_name || "Unassigned";
+      // Per-counter tracking — ONLY for orders that actually originated from
+      // a counter's external link. Admin POS / wallet recharges / settlements
+      // must never appear under any counter bucket.
+      if (!(order as any).is_counter_origin) return;
+      const cn = (order as any).counter_name;
+      if (!cn) return;
       if (!perCounter.has(cn)) {
         perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
       }

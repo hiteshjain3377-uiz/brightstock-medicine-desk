@@ -193,11 +193,22 @@ const CustomerWallet = () => {
           )}
         </div>
 
-        <p className="text-xs text-muted-foreground text-center pb-6">
+        <p className="text-xs text-muted-foreground text-center pb-2">
           This wallet is held with {data.storeName}. Visit the store to recharge or pay from your balance.
         </p>
+
+        <div className="flex justify-center pt-2 pb-6">
+          <a
+            href="http://bleuaiofficial.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-col items-center justify-center gap-1.5 opacity-80 hover:opacity-100 transition-opacity text-muted-foreground"
+          >
+            <img src={bisionnLogoDark} alt="BISIONN" className="h-5 w-auto object-contain" />
+            <span className="text-[10px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
+          </a>
+        </div>
       </div>
-      <BrandFooter />
     </div>
   );
 };

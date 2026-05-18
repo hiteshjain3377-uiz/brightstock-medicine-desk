@@ -34,7 +34,8 @@ import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreSta
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
-import { Gift, Crown } from "lucide-react";
+import { Gift, Crown, Wallet as WalletIcon } from "lucide-react";
+import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
 
 interface Order {

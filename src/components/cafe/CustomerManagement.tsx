@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";

@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins
 } from "lucide-react";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,8 @@ interface CounterCashRegisterProps {
 export const CounterCashRegister = ({ storeId, counterName, storeName }: CounterCashRegisterProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWalletAddon = hasAddon("virtual_wallet");
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
@@ -36,13 +39,17 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [openingBalance, setOpeningBalance] = useState(0);
   const [actualCash, setActualCash] = useState("");
   const [existingRecord, setExistingRecord] = useState<any>(null);
-  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 });
+  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [walletEnabled, setWalletEnabled] = useState(false);
+  const walletActive = walletEnabled && hasWalletAddon;
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+    supabase.from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
+      .then(({ data }) => setWalletEnabled(!!(data as any)?.wallet_enabled));
   }, [storeId]);
 
   useEffect(() => {
@@ -94,7 +101,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .eq("payment_status", "paid")
       .eq("counter_name", counterName);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 };
     orders?.forEach(o => {
       const amt = o.total_amount || 0;
       s.totalSales += amt;
@@ -102,6 +109,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         case "cash": s.cashSales += amt; s.cashOrderCount++; break;
         case "upi": s.upiSales += amt; s.upiOrderCount++; break;
         case "card": s.cardSales += amt; s.cardOrderCount++; break;
+        case "wallet": s.walletSales += amt; s.walletOrderCount++; break;
       }
     });
     setSummary(s);
@@ -164,7 +172,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       </div>
 
       {/* Sales Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-2 ${walletActive ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
           <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
@@ -185,7 +193,38 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <p className="text-xl font-bold mt-1 text-purple-600">{cs}{summary.cardSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.cardOrderCount} card</p>
         </CardContent></Card>
+        {walletActive && (
+          <Card><CardContent className="pt-4 pb-3 text-center">
+            <Coins className="w-4 h-4 mx-auto text-amber-600" />
+            <p className="text-xl font-bold mt-1 text-amber-600">{cs}{summary.walletSales.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground">{summary.walletOrderCount} wallet</p>
+          </CardContent></Card>
+        )}
       </div>
+
+      {walletActive && (
+        <Card>
+          <CardHeader><CardTitle className="text-base">Payment Method Breakdown</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-green-500/10">
+              <div className="flex items-center gap-2"><Wallet className="w-4 h-4 text-green-600" /><div><p className="text-sm font-medium">Cash</p><p className="text-xs text-muted-foreground">{summary.cashOrderCount} orders</p></div></div>
+              <span className="font-bold">{cs}{summary.cashSales.toLocaleString()}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 rounded-lg bg-blue-500/10">
+              <div className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-blue-600" /><div><p className="text-sm font-medium">UPI</p><p className="text-xs text-muted-foreground">{summary.upiOrderCount} orders</p></div></div>
+              <span className="font-bold">{cs}{summary.upiSales.toLocaleString()}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 rounded-lg bg-purple-500/10">
+              <div className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-purple-600" /><div><p className="text-sm font-medium">Card</p><p className="text-xs text-muted-foreground">{summary.cardOrderCount} orders</p></div></div>
+              <span className="font-bold">{cs}{summary.cardSales.toLocaleString()}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10">
+              <div className="flex items-center gap-2"><Coins className="w-4 h-4 text-amber-600" /><div><p className="text-sm font-medium">Wallet</p><p className="text-xs text-muted-foreground">{summary.walletOrderCount} orders</p></div></div>
+              <span className="font-bold">{cs}{summary.walletSales.toLocaleString()}</span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Reconciliation Form */}
       <Card>

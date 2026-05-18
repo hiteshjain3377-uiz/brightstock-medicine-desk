@@ -101,7 +101,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .eq("payment_status", "paid")
       .eq("counter_name", counterName);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 };
     orders?.forEach(o => {
       const amt = o.total_amount || 0;
       s.totalSales += amt;
@@ -109,6 +109,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         case "cash": s.cashSales += amt; s.cashOrderCount++; break;
         case "upi": s.upiSales += amt; s.upiOrderCount++; break;
         case "card": s.cardSales += amt; s.cardOrderCount++; break;
+        case "wallet": s.walletSales += amt; s.walletOrderCount++; break;
       }
     });
     setSummary(s);

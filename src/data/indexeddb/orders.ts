@@ -101,8 +101,6 @@ export function makeIndexedDbOrdersRepo(storeId: string): OrdersRepo {
         if (k in patch) next[k] = (patch as Record<string, unknown>)[k] ?? null;
       }
       await db.put("orders", next as unknown as StoredOrder);
-      return;
-      await db.put("orders", next);
     },
 
     async void(id: Id, reason: string): Promise<void> {

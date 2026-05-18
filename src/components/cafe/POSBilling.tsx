@@ -1025,6 +1025,28 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       remainingDuesAfter = previousDueBalance;
     }
 
+    // Wallet deduction: if paid from the customer's virtual wallet, atomically
+    // debit their balance via the server RPC (writes a ledger row + updates customer).
+    if (paymentMethod === "wallet" && customerPhone.length === 10) {
+      const { data: wRes, error: wErr } = await (supabase as any).rpc("apply_menufy_wallet_transaction", {
+        _store_id: storeId,
+        _customer_phone: customerPhone,
+        _customer_name: customerName || null,
+        _type: "deduct",
+        _amount: getTotal(),
+        _payment_method: "wallet",
+        _note: `Order ${orderNumber}`,
+        _counter_name: selectedCounter || null,
+        _order_id: order.id,
+        _order_number: orderNumber,
+      });
+      if (wErr) {
+        toast({ title: "Wallet debit failed", description: wErr.message, variant: "destructive" });
+      } else if (wRes && typeof wRes === "object") {
+        setWalletBalance(Number((wRes as any).balance ?? 0) || 0);
+      }
+    }
+
     void fireAddonEvent(storeId, "order.completed", {
       order_id: order.id,
       order_number: orderNumber,

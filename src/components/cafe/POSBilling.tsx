@@ -412,7 +412,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCustomerStamps(0);
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput("");
+      setClearDuesInput(""); setMarkDueInput("");
       setWalletBalance(0);
       setWalletCustomerId(null);
     }
@@ -445,7 +445,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const bal = Number((data as any)?.balance ?? 0) || 0;
       setPreviousDueBalance(bal);
       setClearDuesAmount(0);
-      setClearDuesInput("");
+      setClearDuesInput(""); setMarkDueInput("");
     } catch {
       setPreviousDueBalance(0);
     }
@@ -1230,7 +1230,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCustomerStamps(0);
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput("");
+      setClearDuesInput(""); setMarkDueInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();
@@ -1267,7 +1267,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setPromoCode("");
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput("");
+      setClearDuesInput(""); setMarkDueInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();
@@ -2033,14 +2033,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <Button
                     size="sm"
                     variant={clearDuesAmount === 0 && clearDuesInput === "" ? "default" : "outline"}
-                    onClick={() => { setClearDuesAmount(0); setClearDuesInput(""); }}
+                    onClick={() => { setClearDuesAmount(0); setClearDuesInput(""); setMarkDueInput(""); }}
                   >
                     Skip
                   </Button>
                   <Button
                     size="sm"
                     variant={clearDuesAmount === previousDueBalance ? "default" : "outline"}
-                    onClick={() => { setClearDuesAmount(previousDueBalance); setClearDuesInput(""); }}
+                    onClick={() => { setClearDuesAmount(previousDueBalance); setClearDuesInput(""); setMarkDueInput(""); }}
                   >
                     Clear All
                   </Button>

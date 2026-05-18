@@ -1895,29 +1895,61 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Payment Method */}
             <div>
               <Label className="mb-2 block">Payment Method</Label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}>
                 {[
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
                   { value: "due", label: "Mark Due", icon: Clock },
-                ].map(method => (
-                  <Button
-                    key={method.value}
-                    variant={paymentMethod === method.value ? "default" : "outline"}
-                    className="flex flex-col gap-1 h-auto py-3"
-                    onClick={() => setPaymentMethod(method.value)}
-                    disabled={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10}
-                    title={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10 ? "Enter 10-digit phone to mark as due" : ""}
-                  >
-                    <method.icon className="w-5 h-5" />
-                    <span className="text-xs">{method.label}</span>
-                  </Button>
-                ))}
+                  ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
+                ].map(method => {
+                  const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
+                  const insufficient = method.value === "wallet" && walletBalance < getTotal();
+                  const disabled =
+                    (method.value === "due" && !phone10) ||
+                    (method.value === "wallet" && (!phone10 || insufficient));
+                  return (
+                    <Button
+                      key={method.value}
+                      variant={paymentMethod === method.value ? "default" : "outline"}
+                      className="flex flex-col gap-1 h-auto py-3"
+                      onClick={() => setPaymentMethod(method.value)}
+                      disabled={disabled}
+                      title={
+                        method.value === "due" && !phone10
+                          ? "Enter 10-digit phone to mark as due"
+                          : method.value === "wallet" && !phone10
+                            ? "Enter 10-digit phone to pay from wallet"
+                            : method.value === "wallet" && insufficient
+                              ? `Insufficient wallet balance (${cs}${walletBalance.toFixed(2)})`
+                              : ""
+                      }
+                    >
+                      <method.icon className="w-5 h-5" />
+                      <span className="text-xs">{method.label}</span>
+                    </Button>
+                  );
+                })}
               </div>
               {paymentMethod === "due" && (
                 <div className="mt-2 p-2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
                   Entire bill of {cs}{getTotal().toFixed(2)} will be added to this customer's khata.
+                </div>
+              )}
+              {hasWalletAddon && customerPhone.replace(/[^0-9]/g, "").length === 10 && (
+                <div className="mt-2 flex items-center justify-between text-xs bg-primary/5 border border-primary/20 rounded px-2 py-1.5">
+                  <span className="flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-primary" />
+                    Wallet balance: <span className="font-semibold">{cs}{walletBalance.toFixed(2)}</span>
+                  </span>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setWalletRechargeOpen(true)}>
+                    Recharge
+                  </Button>
+                </div>
+              )}
+              {paymentMethod === "wallet" && (
+                <div className="mt-2 p-2 rounded bg-primary/10 text-primary text-xs">
+                  {cs}{getTotal().toFixed(2)} will be deducted from this customer's wallet.
                 </div>
               )}
             </div>

@@ -2024,7 +2024,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </div>
               </div>
             )}
+            </div>
 
+            <div className="space-y-4">
             {/* Order Summary */}
             <div className="bg-muted rounded-lg p-3 space-y-2">
               <div className="flex justify-between text-sm">

@@ -94,8 +94,11 @@ export const sendSubscriptionConfirmationEmail = (
     );
 };
 
-const planTierLabel = (planType: string): string =>
-  planType.startsWith("pro_") ? "Pro" : "Starter";
+const planTierLabel = (planType: string): string => {
+  if (planType.startsWith("pro_")) return "Pro";
+  if (planType.startsWith("local_")) return "Local";
+  return "Starter";
+};
 
 const planDuration = (planType: string): number => {
   const m = planType.match(/(\d+)/);

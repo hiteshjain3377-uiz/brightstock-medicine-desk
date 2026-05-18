@@ -203,6 +203,36 @@ export const calculateSavings = (plans: SubscriptionPlan[]): SubscriptionPlan[] 
   });
 };
 
+export const LOCAL_PLAN_MARKER_PREFIX = "LOCAL_PLAN:";
+
+export const isLocalPlanMarker = (value?: string | null): boolean =>
+  typeof value === "string" && value.startsWith(LOCAL_PLAN_MARKER_PREFIX);
+
+export const getLocalPlanFromMarker = (value?: string | null): string | null => {
+  if (!isLocalPlanMarker(value)) return null;
+  const planType = value.slice(LOCAL_PLAN_MARKER_PREFIX.length);
+  return planType.startsWith("local_") ? planType : null;
+};
+
+export const toLocalPlanMarker = (planType: string): string =>
+  `${LOCAL_PLAN_MARKER_PREFIX}${planType}`;
+
+/**
+ * The host subscription table currently rejects local_* in its CHECK constraint.
+ * Store an allowed duration-equivalent plan_type and keep the real Local plan in
+ * upi_transaction_id via LOCAL_PLAN_MARKER_PREFIX until the host schema is updated.
+ */
+export const getStorageSafePlanType = (planType: string): string => {
+  if (!planType.startsWith("local_")) return planType;
+  const duration = planType.match(/(\d+)/)?.[1] || "3";
+  return `starter_${duration}`;
+};
+
+export const getEffectivePlanType = (
+  planType: string,
+  marker?: string | null,
+): string => getLocalPlanFromMarker(marker) || planType;
+
 export const getPlanById = (planId: string): SubscriptionPlan | undefined => {
   return ALL_PLANS.find(p => p.id === planId);
 };
@@ -217,6 +247,16 @@ export const getTierFromPlanType = (planType: string): PlanTier => {
   if (planType === "3_months") return "starter";
   return "starter";
 };
+
+export const getTierFromSubscription = (
+  planType: string,
+  marker?: string | null,
+): PlanTier => getTierFromPlanType(getEffectivePlanType(planType, marker));
+
+export const isEffectiveLocalPlan = (
+  planType: string,
+  marker?: string | null,
+): boolean => getTierFromSubscription(planType, marker) === "local";
 
 // Sidebar nav items that require Pro tier
 export const PRO_ONLY_TABS = [

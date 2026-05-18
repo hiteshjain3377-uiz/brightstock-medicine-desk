@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { getTierFromPlanType, type PlanTier } from "@/lib/subscription-plans";
+import { getEffectivePlanType, getTierFromSubscription, type PlanTier } from "@/lib/subscription-plans";
 
 interface UseSubscriptionTierResult {
   tier: PlanTier;
@@ -24,7 +24,7 @@ export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTier
     const fetchTier = async () => {
       const { data: subs } = await supabase
         .from("menufy_store_subscriptions")
-        .select("plan_type, end_date, payment_status, amount")
+        .select("plan_type, upi_transaction_id, end_date, payment_status, amount")
         .eq("store_id", storeId)
         .in("payment_status", ["completed", "paid"])
         .order("created_at", { ascending: false });
@@ -36,14 +36,15 @@ export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTier
         });
 
         if (activeSub) {
-          const resolvedTier = getTierFromPlanType(activeSub.plan_type);
+          const resolvedPlanType = getEffectivePlanType(activeSub.plan_type, activeSub.upi_transaction_id);
+          const resolvedTier = getTierFromSubscription(activeSub.plan_type, activeSub.upi_transaction_id);
           // amount === 0 means free starter — but only downgrade non-local plans.
           if (activeSub.amount === 0 && resolvedTier !== "local") {
             setTier("starter");
           } else {
             setTier(resolvedTier);
           }
-          setPlanType(activeSub.plan_type);
+          setPlanType(resolvedPlanType);
         }
       }
 

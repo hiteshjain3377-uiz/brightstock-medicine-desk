@@ -13,7 +13,8 @@
  * await a Supabase round-trip on every render.
  */
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { sharedBackendClient } from "@/lib/shared-backend";
+import { isEffectiveLocalPlan } from "@/lib/subscription-plans";
 
 export type StorageMode = "cloud" | "local";
 
@@ -57,13 +58,21 @@ export async function getStorageMode(storeId: string): Promise<StorageMode> {
 
 export async function refreshStorageMode(storeId: string): Promise<StorageMode> {
   try {
-    const { data, error } = await supabase
-      .from("stores")
-      .select("storage_mode")
-      .eq("id", storeId)
-      .maybeSingle();
+    const { data, error } = await sharedBackendClient
+      .from("menufy_store_subscriptions")
+      .select("plan_type, upi_transaction_id, end_date, payment_status, created_at")
+      .eq("store_id", storeId)
+      .in("payment_status", ["completed", "paid"])
+      .order("created_at", { ascending: false });
     if (error) throw error;
-    const mode: StorageMode = data?.storage_mode === "local" ? "local" : "cloud";
+
+    const activeSub = (data || []).find((sub) => {
+      if (!sub.end_date) return true;
+      return new Date(sub.end_date) > new Date();
+    });
+    const mode: StorageMode = activeSub && isEffectiveLocalPlan(activeSub.plan_type, activeSub.upi_transaction_id)
+      ? "local"
+      : "cloud";
     memCache.set(storeId, mode);
     writeLs(storeId, mode);
     return mode;

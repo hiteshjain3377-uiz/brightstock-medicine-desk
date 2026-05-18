@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { decodeWalletId } from "@/lib/customer-wallet";
 import { fmtMoney } from "@/lib/money";
 import { Wallet, Loader2, AlertCircle, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
+import { InteractiveWallet } from "@/components/VirtualWalletShowcase";
 
 interface WalletTxn {
   id: string;
@@ -133,6 +134,11 @@ const CustomerWallet = () => {
             <div className="text-sm text-muted-foreground">Wallet at</div>
             <div className="font-semibold text-base">{data.storeName}</div>
           </div>
+        </div>
+
+        {/* Interactive wallet visual */}
+        <div className="overflow-x-clip -mx-2">
+          <InteractiveWallet />
         </div>
 
         {/* Balance card */}

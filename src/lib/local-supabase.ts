@@ -159,8 +159,8 @@ async function seedLocalMenuFromCloudIfNeeded(storeId: string) {
     const now = new Date().toISOString();
     for (const rawTable of MENU_SEED_TABLES) {
       const mapped = TABLE_MAP[rawTable];
-      const { data, error } = await sharedBackendClient
-        .from(rawTable as never)
+      const { data, error } = await (sharedBackendClient as any)
+        .from(rawTable)
         .select("*")
         .eq("store_id", storeId);
       if (error || !data?.length) continue;
@@ -206,6 +206,9 @@ function makeBuilder(state: BuilderState): LocalBuilder {
   const exec = async (): Promise<{ data: unknown; error: unknown; count?: number }> => {
     try {
       const db = await ensureStore(state.storeId, state.table);
+      if (state.op === "select" && ["menu_items", "menu_categories", "item_variants", "item_modifiers"].includes(state.table)) {
+        await seedLocalMenuFromCloudIfNeeded(state.storeId);
+      }
 
       if (state.op === "insert" || state.op === "upsert") {
         const rows = Array.isArray(state.payload) ? state.payload : [state.payload!];

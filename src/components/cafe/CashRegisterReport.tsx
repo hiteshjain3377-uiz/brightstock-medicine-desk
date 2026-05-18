@@ -271,8 +271,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     const calcSummary: DailySummary = {
       totalSales: 0, totalOrders: orders?.length || 0,
-      cashSales: 0, upiSales: 0, cardSales: 0, otherSales: 0,
-      cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0,
+      cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, otherSales: 0,
+      cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0,
       dineInSales: 0, takeawaySales: 0, deliverySales: 0,
       taxCollected: 0, discountsGiven: 0,
     };
@@ -289,6 +289,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         case "cash": calcSummary.cashSales += amount; calcSummary.cashOrderCount++; break;
         case "upi": calcSummary.upiSales += amount; calcSummary.upiOrderCount++; break;
         case "card": calcSummary.cardSales += amount; calcSummary.cardOrderCount++; break;
+        case "wallet": calcSummary.walletSales += amount; calcSummary.walletOrderCount++; break;
         default: calcSummary.otherSales += amount;
       }
 
@@ -301,7 +302,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       // Per-counter tracking
       const cn = (order as any).counter_name || "Unassigned";
       if (!perCounter.has(cn)) {
-        perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 });
+        perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
       }
       const cs = perCounter.get(cn)!;
       cs.totalSales += amount;
@@ -310,6 +311,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         case "cash": cs.cashSales += amount; cs.cashOrderCount++; break;
         case "upi": cs.upiSales += amount; cs.upiOrderCount++; break;
         case "card": cs.cardSales += amount; cs.cardOrderCount++; break;
+        case "wallet": cs.walletSales += amount; cs.walletOrderCount++; break;
       }
     });
 

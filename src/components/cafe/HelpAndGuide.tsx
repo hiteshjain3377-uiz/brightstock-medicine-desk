@@ -8,8 +8,9 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import {
-  BookOpen, TicketPlus, HelpCircle
+  BookOpen, TicketPlus, HelpCircle, Search
 } from "lucide-react";
 import RaiseTicket from "./RaiseTicket";
 import { guideSections } from "@/lib/guide-sections";

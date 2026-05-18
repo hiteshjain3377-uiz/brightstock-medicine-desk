@@ -179,10 +179,10 @@ const VirtualWalletShowcase = () => {
             Virtual Wallet
           </span>
           <h2 className="text-3xl md:text-5xl font-extrabold mb-3 text-foreground leading-tight">
-            Let Customers Prepay & Pay From Their Wallet
+            A Digital Wallet Your Customers Recharge Once & Spend On Every Visit
           </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base">
-            Offer a digital wallet your customers can recharge once and spend on every visit — boost repeat orders, lock in cashflow and reward loyalty automatically.
+          <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
+            Let customers prepay and pay from a digital wallet balance on every visit. Your counter can recharge a customer's wallet from POS and deduct from the balance on future purchases — and each customer gets their own shareable wallet link.
           </p>
           <button
             onClick={() => setShowVideo(true)}

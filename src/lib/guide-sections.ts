@@ -3,7 +3,7 @@ import {
   ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
   CalendarDays, BookOpen, BarChart3, Monitor, Store, KeyRound,
   Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
-  Bot, Blocks, Download, Bike, Stamp
+  Bot, Blocks, Download, Bike, Stamp, Crown
 } from "lucide-react";
 
 
@@ -1648,6 +1648,82 @@ export const guideSections: GuideSection[] = [
       "Combine with Membership for the ultimate VIP tier: member discount + wallet bonus.",
       "Print the wallet QR on receipts so customers can self-check their balance.",
       "Every recharge / deduction is row-locked at the database — no double-spend, ever."
+    ]
+  },
+  {
+    id: "membership",
+    title: "Membership (VIP Tiers)",
+    icon: Crown,
+    description: "Sell paid membership plans that unlock perks, discounts, and priority service for your most loyal customers.",
+    subGuides: [
+      {
+        tab: "What is Membership?",
+        steps: [
+          "A paid loyalty tier — customer pays a one-time or recurring fee to become a member.",
+          "Members get exclusive perks: % discount on every bill, priority orders, special menu items, birthday rewards.",
+          "Tracked by customer phone number — perks auto-apply at POS once recognized.",
+          "Different from Stamp Card (visit-based free reward) and Wallet (prepaid balance).",
+          "Best for restaurants with daily regulars, office crowds, and premium positioning."
+        ]
+      },
+      {
+        tab: "Create a Membership Plan",
+        steps: [
+          "Go to Settings → Membership Plans → Add Plan.",
+          "Set name (e.g. 'Gold Member'), price, duration (1 / 3 / 6 / 12 months).",
+          "Define perks: discount %, free items, priority flag, custom note.",
+          "Optionally upload a member card design (shown on customer's digital card).",
+          "Save — plan appears on customer profiles and the public membership page."
+        ]
+      },
+      {
+        tab: "Enroll a Customer",
+        steps: [
+          "Open POS or Customers tab → find/create customer with name + phone.",
+          "Click 'Add Membership' → pick a plan.",
+          "Collect payment (Cash / UPI / Card) — flows into your Cash Register.",
+          "Membership activates instantly with expiry date set.",
+          "Customer gets a shareable digital member card link (e.g. /membership/{id})."
+        ]
+      },
+      {
+        tab: "Apply Perks at POS",
+        steps: [
+          "Enter the customer's phone — a 'MEMBER' badge appears next to their name.",
+          "Member discount auto-applies to the bill subtotal.",
+          "Free / priority items unlock in the cart if the plan includes them.",
+          "Receipt prints 'Member Discount ₹X • Plan: Gold • Expires: dd/mm/yyyy'.",
+          "Expired membership? Badge turns grey and discount stops auto-applying."
+        ]
+      },
+      {
+        tab: "Renew & Manage",
+        steps: [
+          "Customer profile shows active plan, days remaining, and renewal button.",
+          "Click 'Renew' before/after expiry — pick same or different plan.",
+          "Cancel a membership anytime — perks stop at the end of the current term.",
+          "Send WhatsApp reminders to members expiring this week (Customers → filter).",
+          "View revenue from memberships in Analytics → Membership tab."
+        ]
+      },
+      {
+        tab: "Use Cases & Advantages",
+        steps: [
+          "Premium positioning — 'Member-only' menu items justify higher prices.",
+          "Upfront revenue — collect 6/12 months of value on day one.",
+          "Lock-in regulars — they keep coming back to use their discount.",
+          "Birthday & festival perks build emotional loyalty.",
+          "Combine with Wallet: members get bonus % on every recharge.",
+          "Combine with Stamp Card: members earn stamps faster (2x rate)."
+        ]
+      }
+    ],
+    tips: [
+      "Start with one plan (e.g. ₹999 / 6 months / 10% off) — add tiers later.",
+      "Pitch membership at billing time when the customer just had a great meal.",
+      "Show the savings on the receipt: 'You saved ₹X this visit as a Gold Member'.",
+      "Auto-renewal reminders via WhatsApp drive 30–40% renewal rates.",
+      "Member badge at POS also speeds up service — staff knows to prioritize."
     ]
   }
 ];

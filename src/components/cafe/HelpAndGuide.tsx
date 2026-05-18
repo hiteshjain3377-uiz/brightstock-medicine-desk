@@ -8,8 +8,9 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import {
-  BookOpen, TicketPlus, HelpCircle
+  BookOpen, TicketPlus, HelpCircle, Search
 } from "lucide-react";
 import RaiseTicket from "./RaiseTicket";
 import { guideSections } from "@/lib/guide-sections";
@@ -29,6 +30,22 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
   const [activeTab, setActiveTab] = useState("guide");
   const [selectedGuide, setSelectedGuide] = useState<string | null>(null);
   const [selectedSubGuide, setSelectedSubGuide] = useState<Record<string, string>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredSections = normalizedQuery
+    ? guideSections.filter((section) => {
+        if (
+          section.title.toLowerCase().includes(normalizedQuery) ||
+          section.description.toLowerCase().includes(normalizedQuery)
+        ) return true;
+        return section.subGuides.some(
+          (sg) =>
+            sg.tab.toLowerCase().includes(normalizedQuery) ||
+            sg.steps.some((s) => s.toLowerCase().includes(normalizedQuery))
+        );
+      })
+    : guideSections;
 
   useEffect(() => {
     const rawHash = window.location.hash.replace("#guide-", "");
@@ -87,12 +104,26 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="relative mb-4">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search features, steps, or keywords (e.g. wallet, dues, membership)..."
+                  className="pl-9"
+                />
+              </div>
+              {filteredSections.length === 0 ? (
+                <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+                  No guides match "{searchQuery}". Try a different keyword.
+                </div>
+              ) : (
               <Accordion
                 type="multiple"
                 className="w-full"
                 defaultValue={selectedGuide ? [selectedGuide] : []}
               >
-                {guideSections.map((section) => {
+                {filteredSections.map((section) => {
                   const Icon = section.icon;
                   const activeSubGuide = selectedSubGuide[section.id] ?? section.subGuides[0]?.tab;
 
@@ -166,6 +197,7 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
                   );
                 })}
               </Accordion>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

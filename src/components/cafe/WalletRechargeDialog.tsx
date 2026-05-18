@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabase";
+import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
 import { Loader2, Wallet } from "lucide-react";
 
 interface Props {
@@ -54,26 +54,21 @@ export const WalletRechargeDialog = ({
     }
     setBusy(true);
     try {
-      const { data, error } = await (supabase as any).rpc("apply_menufy_wallet_transaction", {
-        _store_id: storeId,
-        _customer_phone: customerPhone,
-        _customer_name: customerName || null,
-        _type: "recharge",
-        _amount: amt,
-        _payment_method: method,
-        _note: note || null,
-        _counter_name: counterName || null,
-        _order_id: null,
-        _order_number: null,
+      const result = await applyMenufyWalletTransaction({
+        storeId,
+        customerPhone,
+        customerName: customerName || null,
+        type: "recharge",
+        amount: amt,
+        paymentMethod: method,
+        note: note || null,
+        counterName: counterName || null,
       });
-      if (error) throw error;
-      const newBalance = Number((data as any)?.balance ?? 0);
-      const customerId = String((data as any)?.customer_id ?? "");
       toast({
         title: "Wallet recharged",
-        description: `New balance: ${currencySymbol}${newBalance.toFixed(2)}`,
+        description: `New balance: ${currencySymbol}${result.balance.toFixed(2)}`,
       });
-      onSuccess?.(newBalance, customerId);
+      onSuccess?.(result.balance, result.customerId);
       reset();
       onOpenChange(false);
     } catch (e: any) {

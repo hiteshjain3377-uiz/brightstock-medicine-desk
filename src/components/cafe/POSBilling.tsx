@@ -32,6 +32,7 @@ import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
+import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
 
 interface Category {
@@ -1028,22 +1029,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Wallet deduction: if paid from the customer's virtual wallet, atomically
     // debit their balance via the server RPC (writes a ledger row + updates customer).
     if (paymentMethod === "wallet" && customerPhone.length === 10) {
-      const { data: wRes, error: wErr } = await (supabase as any).rpc("apply_menufy_wallet_transaction", {
-        _store_id: storeId,
-        _customer_phone: customerPhone,
-        _customer_name: customerName || null,
-        _type: "deduct",
-        _amount: getTotal(),
-        _payment_method: "wallet",
-        _note: `Order ${orderNumber}`,
-        _counter_name: selectedCounter || null,
-        _order_id: order.id,
-        _order_number: orderNumber,
-      });
-      if (wErr) {
-        toast({ title: "Wallet debit failed", description: wErr.message, variant: "destructive" });
-      } else if (wRes && typeof wRes === "object") {
-        setWalletBalance(Number((wRes as any).balance ?? 0) || 0);
+      try {
+        const wRes = await applyMenufyWalletTransaction({
+          storeId,
+          customerPhone,
+          customerName: customerName || null,
+          type: "deduct",
+          amount: getTotal(),
+          paymentMethod: "wallet",
+          note: `Order ${orderNumber}`,
+          counterName: selectedCounter || null,
+          orderId: order.id,
+          orderNumber,
+        });
+        setWalletBalance(Number(wRes.balance ?? 0) || 0);
+      } catch (wErr: any) {
+        toast({ title: "Wallet debit failed", description: wErr?.message || "Try again", variant: "destructive" });
       }
     }
 

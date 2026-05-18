@@ -20,11 +20,18 @@ interface AddonPlan {
   is_active: boolean;
 }
 
+const DEFAULT_TIERS: Array<{ duration_months: number; price: number }> = [
+  { duration_months: 3, price: 599 },
+  { duration_months: 6, price: 999 },
+  { duration_months: 12, price: 1799 },
+];
+
 const AddonPlanSettings = () => {
   const { toast } = useToast();
   const [plans, setPlans] = useState<AddonPlan[]>([]);
   const [edited, setEdited] = useState<Record<string, Partial<AddonPlan>>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchPlans = async () => {
@@ -63,6 +70,27 @@ const AddonPlanSettings = () => {
       fetchPlans();
     }
     setSaving(null);
+  };
+
+  const onCreateTiers = async (addon: { key: string; name: string; description: string }) => {
+    setSeeding(addon.key);
+    const rows = DEFAULT_TIERS.map((t, idx) => ({
+      addon_key: addon.key,
+      name: addon.name,
+      description: addon.description,
+      duration_months: t.duration_months,
+      price: t.price,
+      display_order: 100 + idx,
+      is_active: true,
+    }));
+    const { error } = await supabase.from("menufy_addon_plans" as any).insert(rows);
+    if (error) {
+      toast({ title: "Failed to create pricing tiers", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Pricing tiers created", description: `${addon.name}: 3 / 6 / 12 months added.` });
+      fetchPlans();
+    }
+    setSeeding(null);
   };
 
   if (loading) {
@@ -149,8 +177,18 @@ const AddonPlanSettings = () => {
                 })}
                 {addonPlans.length === 0 && (
                   <Card className="border-dashed">
-                    <CardContent className="py-6 text-center text-sm text-muted-foreground">
-                      No pricing tiers found.
+                    <CardContent className="py-6 text-center space-y-3">
+                      <p className="text-sm text-muted-foreground">No pricing tiers found.</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-xs"
+                        disabled={seeding === addon.key}
+                        onClick={() => onCreateTiers(addon)}
+                      >
+                        {seeding === addon.key && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
+                        Create 3 / 6 / 12 month tiers
+                      </Button>
                     </CardContent>
                   </Card>
                 )}

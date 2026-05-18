@@ -861,6 +861,48 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       })()}
                     </TableCell>
                     )}
+                    {walletEnabled && (
+                    <TableCell>
+                      {customer.wallet_customer_id ? (() => {
+                        const wid = encodeWalletId(storeId, customer.wallet_customer_id!);
+                        const wUrl = buildWalletUrl(storeId, customer.wallet_customer_id!);
+                        const short = `${wid.slice(0, 6)}…${wid.slice(-4)}`;
+                        return (
+                          <div className="inline-flex items-center gap-1.5">
+                            <Wallet className="w-3 h-3 text-primary" />
+                            <a
+                              href={`/wallet/${wid}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-xs text-primary hover:underline"
+                              title={wid}
+                            >
+                              {short}
+                            </a>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              title="Copy wallet link"
+                              onClick={() => {
+                                navigator.clipboard.writeText(wUrl);
+                                toast({ title: "Copied", description: "Wallet link copied" });
+                              }}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        );
+                      })() : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    )}
+                    {walletEnabled && (
+                    <TableCell className="text-right font-medium">
+                      {cs}{(customer.wallet_balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </TableCell>
+                    )}
                     <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>
                     {stampEnabled && (
                     <TableCell className="text-center">

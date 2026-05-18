@@ -943,6 +943,28 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             >
                               <Eye className="w-3 h-3" />
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              title="Share wallet on WhatsApp"
+                              onClick={() => {
+                                const phone = customer.phone.replace(/[^0-9]/g, "");
+                                const msg = buildWalletWhatsAppMessage(
+                                  storeName || "our store",
+                                  customer.name,
+                                  customer.wallet_balance || 0,
+                                  wUrl,
+                                  cs,
+                                );
+                                window.open(
+                                  `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+                                  "_blank",
+                                );
+                              }}
+                            >
+                              <MessageCircle className="w-3 h-3 text-primary" />
+                            </Button>
                           </div>
                         );
                       })() : (

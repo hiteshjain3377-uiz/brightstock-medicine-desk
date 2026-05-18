@@ -80,7 +80,7 @@ export const InteractiveWallet = () => {
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative flex items-center justify-center w-full pt-16 sm:pt-32 pb-4 sm:pb-8 scale-[0.7] sm:scale-100 origin-center"
+      className="relative flex items-end justify-center w-full pt-40 sm:pt-56 pb-4 sm:pb-8 scale-[0.7] sm:scale-100 origin-bottom"
       style={{ perspective: "1200px" }}
     >
       <motion.div

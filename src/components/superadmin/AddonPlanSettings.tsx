@@ -21,8 +21,6 @@ interface AddonPlan {
 }
 
 const DEFAULT_TIERS: Array<{ duration_months: number; price: number }> = [
-  { duration_months: 3, price: 599 },
-  { duration_months: 6, price: 999 },
   { duration_months: 12, price: 1799 },
 ];
 

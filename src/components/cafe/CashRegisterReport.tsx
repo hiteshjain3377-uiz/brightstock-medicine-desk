@@ -982,6 +982,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                           <div><p className="font-medium">Card</p><p className="text-sm text-muted-foreground">{summary.cardOrderCount} orders</p></div>
                         </div>
                         <span className="text-xl font-bold">{cs}{summary.cardSales.toLocaleString()}</span>
+                      </div>
                       {walletActive && (
                         <div className="flex justify-between items-center p-3 bg-amber-500/10 rounded-lg">
                           <div className="flex items-center gap-3">
@@ -991,7 +992,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                           <span className="text-xl font-bold">{cs}{summary.walletSales.toLocaleString()}</span>
                         </div>
                       )}
-                    </div>
                     </div>
                     <Separator />
                     <div className="space-y-2">

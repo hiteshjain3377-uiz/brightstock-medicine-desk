@@ -330,7 +330,33 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .select("*")
       .eq("id", orderId)
       .single();
-    
+
+    if (paymentMethod === "wallet") {
+      const phone = (orderData as any)?.customer_phone?.toString().trim();
+      if (!phone) {
+        toast({ title: "Customer phone required for wallet payment", variant: "destructive" });
+        setProcessingPayment(null);
+        return;
+      }
+      try {
+        await applyMenufyWalletTransaction({
+          storeId: storeId!,
+          customerPhone: phone,
+          customerName: (orderData as any)?.customer_name || null,
+          type: "deduct",
+          amount: Number((orderData as any)?.total_amount || 0),
+          paymentMethod: "wallet",
+          note: `Order ${(orderData as any)?.order_number || ""}`.trim(),
+          orderId,
+          orderNumber: (orderData as any)?.order_number || null,
+        });
+      } catch (e: any) {
+        toast({ title: e?.message || "Wallet deduction failed", variant: "destructive" });
+        setProcessingPayment(null);
+        return;
+      }
+    }
+
     const { error } = await supabase
       .from("menufy_orders")
       .update({ payment_status: "paid", payment_method: paymentMethod })

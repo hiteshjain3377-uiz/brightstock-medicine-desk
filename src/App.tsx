@@ -54,6 +54,7 @@ const SharedMenuManagement = lazyWithRetry(() => import("./pages/SharedMenuManag
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
 const SharedOrderManagement = lazyWithRetry(() => import("./pages/SharedOrderManagement"));
 const SharedKitchenDisplay = lazyWithRetry(() => import("./pages/SharedKitchenDisplay"));
+const SharedOrderDisplay = lazyWithRetry(() => import("./pages/SharedOrderDisplay"));
 const SharedReservationManagement = lazyWithRetry(() => import("./pages/SharedReservationManagement"));
 const SharedCustomerManagement = lazyWithRetry(() => import("./pages/SharedCustomerManagement"));
 const CustomerReservation = lazyWithRetry(() => import("./pages/CustomerReservation"));

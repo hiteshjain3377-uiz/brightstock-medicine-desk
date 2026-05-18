@@ -81,6 +81,7 @@ type Filter =
 function applyFilters(rows: Record<string, unknown>[], filters: Filter[]): Record<string, unknown>[] {
   return rows.filter((r) =>
     filters.every((f) => {
+      if (f.kind === "match") return Object.entries(f.obj).every(([k, v]) => r[k] === v);
       const current = (f.val === true && (f.col === "is_available" || f.col === "is_active") && (r[f.col] === undefined || r[f.col] === null))
         ? true
         : r[f.col];
@@ -107,8 +108,6 @@ function applyFilters(rows: Record<string, unknown>[], filters: Filter[]): Recor
           if (!Array.isArray(arr) || !Array.isArray(needle)) return false;
           return needle.every((n) => arr.includes(n));
         }
-        case "match":
-          return Object.entries(f.obj).every(([k, v]) => r[k] === v);
       }
     }),
   );

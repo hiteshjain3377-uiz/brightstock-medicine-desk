@@ -3,7 +3,7 @@ import {
   ChefHat, Armchair, Package, Users, Wallet, Gift, QrCode, Settings,
   CalendarDays, BookOpen, BarChart3, Monitor, Store, KeyRound,
   Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
-  Bot, Blocks, Download, Bike, Stamp
+  Bot, Blocks, Download, Bike, Stamp, Crown
 } from "lucide-react";
 
 

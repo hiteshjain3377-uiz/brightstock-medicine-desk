@@ -26,7 +26,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [walletBusy, setWalletBusy] = useState<string | null>(null);
 
-  const walletActive = walletEnabled && hasWalletAddon;
+  const walletActive = walletEnabled;
 
   useEffect(() => {
     fetchPendingPayments();

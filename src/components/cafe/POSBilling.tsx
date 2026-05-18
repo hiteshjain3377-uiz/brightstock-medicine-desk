@@ -2256,6 +2256,48 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </DialogContent>
       </Dialog>
 
+      {/* Confirm Due Amount Dialog */}
+      <AlertDialog open={confirmDueOpen} onOpenChange={setConfirmDueOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm due amount</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm">
+                {(() => {
+                  const total = getTotal();
+                  const requested = Math.max(0, parseFloat(markDueInput) || 0);
+                  const dueNow = round2(Math.min(requested > 0 ? requested : total, total));
+                  const payNow = round2(Math.max(0, total - dueNow));
+                  return (
+                    <>
+                      <div>You are about to register the following on the customer's khata:</div>
+                      <div className="rounded border p-3 space-y-1 bg-muted/40">
+                        <div className="flex justify-between"><span>Bill total</span><span>{cs}{total.toFixed(2)}</span></div>
+                        <div className="flex justify-between font-semibold text-amber-700 dark:text-amber-400"><span>Due (added to khata)</span><span>{cs}{dueNow.toFixed(2)}</span></div>
+                        <div className="flex justify-between"><span>Paying now</span><span>{cs}{payNow.toFixed(2)}</span></div>
+                      </div>
+                      <div className="text-xs text-muted-foreground">Only this due amount will be recorded against the customer.</div>
+                    </>
+                  );
+                })()}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setConfirmDueOpen(false);
+                handleCheckout();
+              }}
+            >
+              Confirm &amp; Place Order
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+
       {/* Receipt Dialog */}
       <Dialog open={showReceipt} onOpenChange={setShowReceipt}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-auto">

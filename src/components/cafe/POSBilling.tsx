@@ -2400,6 +2400,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         onOpenChange={setShowManualOrder}
         onOrderCreated={fetchData}
       />
+
+      {/* Wallet Recharge Dialog */}
+      {hasWalletAddon && (
+        <WalletRechargeDialog
+          open={walletRechargeOpen}
+          onOpenChange={setWalletRechargeOpen}
+          storeId={storeId}
+          customerName={customerName}
+          customerPhone={customerPhone.replace(/[^0-9]/g, "")}
+          currencySymbol={cs}
+          counterName={selectedCounter}
+          onSuccess={(newBalance, customerId) => {
+            setWalletBalance(newBalance);
+            if (customerId) setWalletCustomerId(customerId);
+          }}
+        />
+      )}
     </div>
   );
 };

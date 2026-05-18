@@ -364,16 +364,25 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const updatePayload: any = { payment_status: "paid", payment_method: paymentMethod };
     // Admin-side settlements must not appear under any counter bucket.
     updatePayload.counter_name = null;
-    updatePayload.is_counter_origin = false;
     const { error } = await supabase
       .from("menufy_orders")
       .update(updatePayload)
       .eq("id", orderId);
-    
+
     if (error) {
       toast({ title: "Error updating payment", variant: "destructive" });
       setProcessingPayment(null);
       return;
+    }
+
+    // Clear counter-origin flag too (best-effort if column not migrated yet).
+    try {
+      await (supabase as any)
+        .from("menufy_orders")
+        .update({ is_counter_origin: false })
+        .eq("id", orderId);
+    } catch (e) {
+      console.warn("is_counter_origin clear skipped:", e);
     }
     
     if (orderData?.table_id) {

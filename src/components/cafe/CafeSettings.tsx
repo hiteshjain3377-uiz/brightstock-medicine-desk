@@ -75,6 +75,7 @@ interface StoreSettings {
   logo_url: string;
   require_customer_details: boolean;
   whatsapp_bill_enabled: boolean;
+  wallet_enabled: boolean;
   business_whatsapp_number: string;
   currency: string;
   cash_counters_enabled: boolean;

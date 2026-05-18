@@ -538,6 +538,56 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          note: string | null
+          order_id: string | null
+          payment_method: string | null
+          store_id: string
+          type: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          note?: string | null
+          order_id?: string | null
+          payment_method?: string | null
+          store_id: string
+          type: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          note?: string | null
+          order_id?: string | null
+          payment_method?: string | null
+          store_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_wallet_transactions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           address: string | null
@@ -553,6 +603,8 @@ export type Database = {
           total_orders: number | null
           total_spent: number | null
           updated_at: string
+          wallet_balance: number
+          wallet_link: string | null
         }
         Insert: {
           address?: string | null
@@ -568,6 +620,8 @@ export type Database = {
           total_orders?: number | null
           total_spent?: number | null
           updated_at?: string
+          wallet_balance?: number
+          wallet_link?: string | null
         }
         Update: {
           address?: string | null
@@ -583,6 +637,8 @@ export type Database = {
           total_orders?: number | null
           total_spent?: number | null
           updated_at?: string
+          wallet_balance?: number
+          wallet_link?: string | null
         }
         Relationships: [
           {
@@ -2807,6 +2863,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_wallet_transaction: {
+        Args: {
+          _amount: number
+          _created_by?: string
+          _customer_id: string
+          _note?: string
+          _order_id?: string
+          _payment_method?: string
+          _type: string
+        }
+        Returns: Json
+      }
       credit_customer_stamp: {
         Args: {
           _customer_name?: string

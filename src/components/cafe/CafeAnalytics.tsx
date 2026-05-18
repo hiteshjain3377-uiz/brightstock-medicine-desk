@@ -331,6 +331,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     }
   };
 
+  const fetchAnalytics = async () => {
     setLoading(true);
     
     const now = new Date();

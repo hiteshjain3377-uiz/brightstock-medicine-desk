@@ -862,7 +862,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           {summary && (
             <>
               {/* Summary Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className={`grid grid-cols-1 md:grid-cols-2 ${walletActive ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-4`}>
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -907,6 +907,19 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     <p className="text-sm text-muted-foreground">{summary.cardOrderCount} orders</p>
                   </CardContent>
                 </Card>
+                {walletActive && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                        <Coins className="w-4 h-4" />Wallet Sales
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-amber-600">{cs}{summary.walletSales.toLocaleString()}</div>
+                      <p className="text-sm text-muted-foreground">{summary.walletOrderCount} orders</p>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
 
               {/* Payment & Order Breakdown */}

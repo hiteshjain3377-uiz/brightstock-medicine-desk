@@ -28,6 +28,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
 import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampsRequired } from "@/lib/stamp-credit";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
@@ -101,6 +102,7 @@ interface OrderManagementProps {
 
 export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const cs = useCurrency(storeId);
+  const { isLocal } = useSubscriptionTier(storeId);
 
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -1192,7 +1194,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     </Button>
                   </>
                 )}
-                {acceptedStatuses.includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (
+                {!isLocal && acceptedStatuses.includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (
                   <Button 
                     variant="outline"
                     className="text-green-600 border-green-500/40 hover:bg-green-500/10"

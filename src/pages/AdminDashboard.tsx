@@ -99,7 +99,7 @@ const AdminDashboard = () => {
     .filter(item => !(isLocal && LOCAL_HIDDEN_TABS.includes(item.id)))
     .map(item => ({
       ...item,
-      locked: !isPro && PRO_ONLY_TABS.includes(item.id),
+      locked: !isPro && PRO_ONLY_TABS.includes(item.id) && !(isLocal && item.id === "customers"),
     }));
 
   useEffect(() => {

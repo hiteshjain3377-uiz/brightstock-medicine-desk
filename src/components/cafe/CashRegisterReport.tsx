@@ -113,6 +113,9 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const cs = useCurrency(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
+  const hasWalletAddon = hasAddon("virtual_wallet");
+  const [walletEnabled, setWalletEnabled] = useState(false);
+  const walletActive = walletEnabled && hasWalletAddon;
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();

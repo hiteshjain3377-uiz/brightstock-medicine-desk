@@ -29,6 +29,8 @@ interface CounterCashRegisterProps {
 export const CounterCashRegister = ({ storeId, counterName, storeName }: CounterCashRegisterProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWalletAddon = hasAddon("virtual_wallet");
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
@@ -37,13 +39,17 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [openingBalance, setOpeningBalance] = useState(0);
   const [actualCash, setActualCash] = useState("");
   const [existingRecord, setExistingRecord] = useState<any>(null);
-  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 });
+  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [walletEnabled, setWalletEnabled] = useState(false);
+  const walletActive = walletEnabled && hasWalletAddon;
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+    supabase.from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
+      .then(({ data }) => setWalletEnabled(!!(data as any)?.wallet_enabled));
   }, [storeId]);
 
   useEffect(() => {

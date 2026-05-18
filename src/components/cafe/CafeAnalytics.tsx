@@ -1315,6 +1315,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       </Card>
 
       {/* Wallet Transaction Trend */}
+      {walletEnabled && (
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -1345,6 +1346,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }

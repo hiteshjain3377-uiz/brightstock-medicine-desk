@@ -177,8 +177,18 @@ const AddonPlanSettings = () => {
                 })}
                 {addonPlans.length === 0 && (
                   <Card className="border-dashed">
-                    <CardContent className="py-6 text-center text-sm text-muted-foreground">
-                      No pricing tiers found.
+                    <CardContent className="py-6 text-center space-y-3">
+                      <p className="text-sm text-muted-foreground">No pricing tiers found.</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-xs"
+                        disabled={seeding === addon.key}
+                        onClick={() => onCreateTiers(addon)}
+                      >
+                        {seeding === addon.key && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
+                        Create 3 / 6 / 12 month tiers
+                      </Button>
                     </CardContent>
                   </Card>
                 )}

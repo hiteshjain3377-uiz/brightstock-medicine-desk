@@ -781,6 +781,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-center">Dues</TableHead>
                   {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   {stampEnabled && <TableHead>Stamp Link</TableHead>}
+                  {walletEnabled && <TableHead>Wallet Link</TableHead>}
+                  {walletEnabled && <TableHead className="text-right">Balance</TableHead>}
                   <TableHead className="text-right">Total Spent</TableHead>
                   {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}

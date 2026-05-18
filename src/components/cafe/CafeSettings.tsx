@@ -1135,7 +1135,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
-          <TabsList className={`inline-flex w-max sm:grid sm:w-full ${isLocal ? "sm:grid-cols-3" : "sm:grid-cols-6"}`}>
+          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
             <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Settings2 className="w-3.5 h-3.5 hidden sm:inline" />
               General
@@ -1144,22 +1144,51 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <IdCard className="w-3.5 h-3.5 hidden sm:inline" />
               Your Details
             </TabsTrigger>
-            {!isLocal && (
-              <>
-                <TabsTrigger value="digital-menu" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
-                  <Smartphone className="w-3.5 h-3.5 hidden sm:inline" />
-                  Digital Menu
-                </TabsTrigger>
-                <TabsTrigger value="modules" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
-                  <ToggleLeft className="w-3.5 h-3.5 hidden sm:inline" />
-                  Modules
-                </TabsTrigger>
-                <TabsTrigger value="shared-links" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
-                  <Link2 className="w-3.5 h-3.5 hidden sm:inline" />
-                  Shared Links
-                </TabsTrigger>
-              </>
-            )}
+            <TabsTrigger
+              value="digital-menu"
+              disabled={isLocal}
+              onClick={(e) => {
+                if (isLocal) {
+                  e.preventDefault();
+                  toast({ title: "Not available on Local plan", description: "Digital Menu requires a cloud plan.", variant: "destructive" });
+                }
+              }}
+              className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
+            >
+              <Smartphone className="w-3.5 h-3.5 hidden sm:inline" />
+              Digital Menu
+              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
+            </TabsTrigger>
+            <TabsTrigger
+              value="modules"
+              disabled={isLocal}
+              onClick={(e) => {
+                if (isLocal) {
+                  e.preventDefault();
+                  toast({ title: "Not available on Local plan", description: "Modules require a cloud plan.", variant: "destructive" });
+                }
+              }}
+              className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
+            >
+              <ToggleLeft className="w-3.5 h-3.5 hidden sm:inline" />
+              Modules
+              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
+            </TabsTrigger>
+            <TabsTrigger
+              value="shared-links"
+              disabled={isLocal}
+              onClick={(e) => {
+                if (isLocal) {
+                  e.preventDefault();
+                  toast({ title: "Not available on Local plan", description: "Shared Links require a cloud plan.", variant: "destructive" });
+                }
+              }}
+              className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
+            >
+              <Link2 className="w-3.5 h-3.5 hidden sm:inline" />
+              Shared Links
+              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
+            </TabsTrigger>
             <TabsTrigger value="subscription" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Receipt className="w-3.5 h-3.5 hidden sm:inline" />
               Subscription

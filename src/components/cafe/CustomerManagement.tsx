@@ -179,7 +179,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchStoreMeta = async () => {
     try {
       const [storeRes, settingsRes] = await Promise.all([
-        supabase.from("menufy_stores").select("name").eq("id", storeId).maybeSingle(),
+        (supabase as any).from("menufy_stores").select("name, wallet_enabled").eq("id", storeId).maybeSingle(),
         supabase
           .from("menufy_stamp_settings")
           .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
@@ -187,6 +187,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .maybeSingle(),
       ]);
       if (storeRes.data?.name) setStoreName(storeRes.data.name);
+      setWalletEnabled(!!(storeRes.data as any)?.wallet_enabled);
       if (settingsRes.data) {
         setStampEnabled(!!(settingsRes.data as any).is_enabled);
         setStampsRequired(Number(settingsRes.data.stamps_required) || 10);

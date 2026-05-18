@@ -313,7 +313,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const names = data?.map(d => (d as any).counter_name) || [];
     if (names.length === 0) names.push("Counter 1");
     setAvailableCounters([...new Set(names)]);
-    if (!selectedCounter && names.length > 0) {
+    // Only auto-assign a counter when this POS instance was opened from a
+    // counter's external link (counterName prop). Admin-side POS must leave
+    // counter_name empty so per-counter reports only reflect sales taken
+    // through that counter's own external link.
+    if (counterName && !selectedCounter && names.length > 0) {
       setSelectedCounter(names[0]);
     }
   };

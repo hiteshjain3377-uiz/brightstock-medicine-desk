@@ -942,7 +942,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         delivery_address: null,
         completed_at: new Date().toISOString(),
         counter_name: hideCounterSelector ? (selectedCounter || null) : null,
-        is_counter_origin: !!hideCounterSelector,
         membership_tier: membershipLine?.membershipTier || null,
         membership_id: membershipLine?.membershipId || null,
         packing_charge: getPackingCharge(),

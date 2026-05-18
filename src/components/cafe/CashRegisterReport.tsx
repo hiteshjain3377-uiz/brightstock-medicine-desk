@@ -878,6 +878,11 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                         <Button size="sm" variant="outline" className="bg-purple-500/10 border-purple-500/30 hover:bg-purple-500/20" onClick={() => markAsPaid(order.id, "card")} disabled={processingPayment === order.id}>
                           <CreditCard className="w-3 h-3 mr-1" />Card
                         </Button>
+                        {walletActive && (
+                          <Button size="sm" variant="outline" className="bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20" onClick={() => markAsPaid(order.id, "wallet")} disabled={processingPayment === order.id || !order.customer_phone} title={!order.customer_phone ? "Customer phone required" : "Pay from wallet"}>
+                            <Coins className="w-3 h-3 mr-1" />Wallet
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ))}

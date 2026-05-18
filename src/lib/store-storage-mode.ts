@@ -1,11 +1,9 @@
 /**
  * Helpers for flipping a store between cloud and local storage modes.
  *
- * Call `setStoreToLocal(storeId)` right after activating a Local-plan
- * subscription, and `setStoreToCloud(storeId)` when the Local plan expires or
- * the store upgrades back to Starter / Pro.
+ * Storage mode is now derived from the active subscription instead of a store
+ * column, so these helpers only clear/reload the local cache after plan changes.
  */
-import { supabase } from "@/integrations/supabase/client";
 import {
   clearStorageModeCache,
   refreshStorageMode,
@@ -14,11 +12,6 @@ import {
 
 async function setStorageMode(storeId: string, mode: StorageMode): Promise<void> {
   if (!storeId) throw new Error("setStorageMode: storeId required");
-  const { error } = await supabase
-    .from("stores")
-    .update({ storage_mode: mode })
-    .eq("id", storeId);
-  if (error) throw error;
   clearStorageModeCache(storeId);
   await refreshStorageMode(storeId);
 }

@@ -5,7 +5,7 @@ import { decodeWalletId } from "@/lib/customer-wallet";
 import { fmtMoney } from "@/lib/money";
 import { Wallet, Loader2, AlertCircle, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
 import { InteractiveWallet } from "@/components/VirtualWalletShowcase";
-import BrandFooter from "@/components/BrandFooter";
+import bisionnLogoDark from "@/assets/bisionn-logo.png";
 
 interface WalletTxn {
   id: string;

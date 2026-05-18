@@ -40,6 +40,8 @@ import { AccountancyTest } from "@/components/cafe/AccountancyTest";
 import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
+import { setCurrentLocalStoreId } from "@/lib/current-local-store";
+import { refreshStorageMode } from "@/lib/storage-mode";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -125,6 +127,10 @@ const AdminDashboard = () => {
             return;
           }
           setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
+          // Seed local-routing context: every operational supabase.from(...) call
+          // in cafe screens uses this store id to decide cloud vs IndexedDB.
+          setCurrentLocalStoreId(fullStore.id);
+          await refreshStorageMode(fullStore.id);
           setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
@@ -213,6 +219,7 @@ const AdminDashboard = () => {
   }, [storeData?.id, navigate, toast]);
   const handleLogout = () => {
     localStorage.removeItem("currentStore");
+    setCurrentLocalStoreId(null);
     toast({ title: "Logged out successfully" });
     navigate("/admin/login");
   };

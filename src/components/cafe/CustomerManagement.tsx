@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/table";
 import { useCurrency } from "@/hooks/useCurrency";
 import { buildLoyaltyCardUrl, encodeCustomerId } from "@/lib/customer-id";
+import { buildWalletUrl, encodeWalletId } from "@/lib/customer-wallet";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +48,8 @@ interface Customer {
   membership_end?: string | null;
   birth_date?: string | null;
   dues_balance?: number;
+  wallet_balance?: number;
+  wallet_customer_id?: string | null;
 }
 
 interface DueLedgerEntry {
@@ -90,6 +93,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assigning, setAssigning] = useState(false);
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
   const [stampEnabled, setStampEnabled] = useState<boolean>(false);
+  const [walletEnabled, setWalletEnabled] = useState<boolean>(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState<boolean>(false);
   const [duesTarget, setDuesTarget] = useState<Customer | null>(null);
   const [duesLedger, setDuesLedger] = useState<DueLedgerEntry[]>([]);
@@ -175,7 +179,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchStoreMeta = async () => {
     try {
       const [storeRes, settingsRes] = await Promise.all([
-        supabase.from("menufy_stores").select("name").eq("id", storeId).maybeSingle(),
+        (supabase as any).from("menufy_stores").select("name, wallet_enabled").eq("id", storeId).maybeSingle(),
         supabase
           .from("menufy_stamp_settings")
           .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
@@ -183,6 +187,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .maybeSingle(),
       ]);
       if (storeRes.data?.name) setStoreName(storeRes.data.name);
+      setWalletEnabled(!!(storeRes.data as any)?.wallet_enabled);
       if (settingsRes.data) {
         setStampEnabled(!!(settingsRes.data as any).is_enabled);
         setStampsRequired(Number(settingsRes.data.stamps_required) || 10);
@@ -204,7 +209,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setLoading(true);
     try {
       // Aggregate customer data from orders + stamps + reminder logs + memberships + dues in parallel
-      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes] = await Promise.all([
+      const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes, walletsRes] = await Promise.all([
         supabase
           .from("menufy_orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
@@ -238,6 +243,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .from("menufy_customer_dues")
           .select("customer_phone, balance")
           .eq("store_id", storeId),
+        (supabase as any)
+          .from("menufy_customers")
+          .select("id, phone, wallet_balance")
+          .eq("store_id", storeId),
       ]);
 
       if (ordersRes.error) throw ordersRes.error;
@@ -251,6 +260,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         if (d.customer_phone) duesMap.set(d.customer_phone, Number(d.balance) || 0);
       });
 
+      const walletMap = new Map<string, { id: string; balance: number }>();
+      ((walletsRes as any)?.data || []).forEach((w: any) => {
+        if (w.phone) walletMap.set(w.phone, { id: w.id, balance: Number(w.wallet_balance) || 0 });
+      });
       const membershipMap = new Map<string, { tier: Tier; end: string | null; birth_date: string | null }>();
       ((membershipsRes as any)?.data || []).forEach((m: any) => {
         if (m.customer_phone) membershipMap.set(m.customer_phone, { tier: m.tier, end: m.end_date, birth_date: m.birth_date });
@@ -300,6 +313,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
         c.dues_balance = duesMap.get(phone) || 0;
+        const w = walletMap.get(phone);
+        c.wallet_balance = w?.balance || 0;
+        c.wallet_customer_id = w?.id || null;
         const r = reminderMap.get(phone);
         if (r) {
           c.last_reminded_at = r.last;
@@ -765,6 +781,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   <TableHead className="text-center">Dues</TableHead>
                   {stampEnabled && <TableHead className="text-center">Stamps</TableHead>}
                   {stampEnabled && <TableHead>Stamp Link</TableHead>}
+                  {walletEnabled && <TableHead>Wallet Link</TableHead>}
+                  {walletEnabled && <TableHead className="text-right">Balance</TableHead>}
                   <TableHead className="text-right">Total Spent</TableHead>
                   {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}
@@ -841,6 +859,48 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                           </div>
                         );
                       })()}
+                    </TableCell>
+                    )}
+                    {walletEnabled && (
+                    <TableCell>
+                      {customer.wallet_customer_id ? (() => {
+                        const wid = encodeWalletId(storeId, customer.wallet_customer_id!);
+                        const wUrl = buildWalletUrl(storeId, customer.wallet_customer_id!);
+                        const short = `${wid.slice(0, 6)}…${wid.slice(-4)}`;
+                        return (
+                          <div className="inline-flex items-center gap-1.5">
+                            <Wallet className="w-3 h-3 text-primary" />
+                            <a
+                              href={`/wallet/${wid}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-xs text-primary hover:underline"
+                              title={wid}
+                            >
+                              {short}
+                            </a>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              title="Copy wallet link"
+                              onClick={() => {
+                                navigator.clipboard.writeText(wUrl);
+                                toast({ title: "Copied", description: "Wallet link copied" });
+                              }}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        );
+                      })() : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    )}
+                    {walletEnabled && (
+                    <TableCell className="text-right font-medium">
+                      {cs}{(customer.wallet_balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </TableCell>
                     )}
                     <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>

@@ -72,6 +72,27 @@ const AddonPlanSettings = () => {
     setSaving(null);
   };
 
+  const onCreateTiers = async (addon: { key: string; name: string; description: string }) => {
+    setSeeding(addon.key);
+    const rows = DEFAULT_TIERS.map((t, idx) => ({
+      addon_key: addon.key,
+      name: addon.name,
+      description: addon.description,
+      duration_months: t.duration_months,
+      price: t.price,
+      display_order: 100 + idx,
+      is_active: true,
+    }));
+    const { error } = await supabase.from("menufy_addon_plans" as any).insert(rows);
+    if (error) {
+      toast({ title: "Failed to create pricing tiers", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Pricing tiers created", description: `${addon.name}: 3 / 6 / 12 months added.` });
+      fetchPlans();
+    }
+    setSeeding(null);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-10">

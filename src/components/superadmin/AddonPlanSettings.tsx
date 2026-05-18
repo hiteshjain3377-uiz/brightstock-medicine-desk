@@ -32,6 +32,12 @@ const AddonPlanSettings = () => {
   const [seeding, setSeeding] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Combo bundle pricing (all 4 add-ons together)
+  const [comboSettingsId, setComboSettingsId] = useState<string | null>(null);
+  const [comboPrice, setComboPrice] = useState<number>(0);
+  const [editedCombo, setEditedCombo] = useState<number | null>(null);
+  const [savingCombo, setSavingCombo] = useState(false);
+
   const fetchPlans = async () => {
     const { data, error } = await supabase
       .from("menufy_addon_plans" as any)
@@ -46,7 +52,36 @@ const AddonPlanSettings = () => {
     setLoading(false);
   };
 
-  useEffect(() => { fetchPlans(); }, []);
+  const fetchCombo = async () => {
+    const { data } = await supabase
+      .from("menufy_head_admin_settings")
+      .select("id, addon_combo_price")
+      .limit(1)
+      .single();
+    if (data) {
+      setComboSettingsId((data as any).id);
+      setComboPrice(Number((data as any).addon_combo_price ?? 0));
+    }
+  };
+
+  useEffect(() => { fetchPlans(); fetchCombo(); }, []);
+
+  const saveCombo = async () => {
+    if (editedCombo === null || !comboSettingsId) return;
+    setSavingCombo(true);
+    const { error } = await supabase
+      .from("menufy_head_admin_settings")
+      .update({ addon_combo_price: editedCombo, updated_at: new Date().toISOString() } as any)
+      .eq("id", comboSettingsId);
+    if (error) {
+      toast({ title: "Error saving combo price", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Combo price updated", description: `New combo price: ₹${editedCombo}` });
+      setComboPrice(editedCombo);
+      setEditedCombo(null);
+    }
+    setSavingCombo(false);
+  };
 
   const onChange = (id: string, field: keyof AddonPlan, value: any) => {
     setEdited((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));

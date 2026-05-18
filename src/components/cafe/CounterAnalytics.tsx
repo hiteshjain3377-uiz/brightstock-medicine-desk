@@ -59,13 +59,16 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     setIsLoading(true);
     const startDate = subDays(new Date(), parseInt(period));
 
-    // Fetch orders with counter_name in the period
+    // Only orders that actually originated from a counter's external link.
+    // Admin POS / wallet recharges / settlements must NOT appear here even
+    // if they have a counter_name set (legacy data).
     const { data: orders } = await supabase
       .from("menufy_orders")
-      .select("id, total_amount, counter_name, created_at, payment_method")
+      .select("id, total_amount, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
       .gte("created_at", startDate.toISOString())
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .eq("is_counter_origin", true)
       .not("counter_name", "is", null);
 
     if (!orders || orders.length === 0) {

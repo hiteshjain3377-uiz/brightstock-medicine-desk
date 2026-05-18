@@ -1296,7 +1296,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-2">
                 <span className="text-sm text-muted-foreground">Current balance</span>
                 <span className="text-lg font-semibold tabular-nums">
-                  {currencySymbol}{(walletTarget.wallet_balance || 0).toFixed(2)}
+                  {cs}{(walletTarget.wallet_balance || 0).toFixed(2)}
                 </span>
               </div>
               <div className="max-h-[420px] overflow-auto rounded-lg border">
@@ -1337,10 +1337,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                               {[t.payment_method, t.note].filter(Boolean).join(" · ") || "—"}
                             </td>
                             <td className={`p-2 text-right font-medium tabular-nums ${isAdd ? "text-green-600" : "text-red-600"}`}>
-                              {isAdd ? "+" : "-"}{currencySymbol}{Number(t.amount).toFixed(2)}
+                              {isAdd ? "+" : "-"}{cs}{Number(t.amount).toFixed(2)}
                             </td>
                             <td className="p-2 text-right tabular-nums">
-                              {currencySymbol}{Number(t.balance_after).toFixed(2)}
+                              {cs}{Number(t.balance_after).toFixed(2)}
                             </td>
                           </tr>
                         );

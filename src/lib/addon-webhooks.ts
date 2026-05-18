@@ -1,8 +1,8 @@
 // Fire-and-forget webhook dispatch to all connected add-ons that subscribe to a given event.
 // Lookup is server-side in the menufy-webhook-dispatch Edge Function — we just need to
 // call it once per (software_id) connection that the store has active for this event.
-import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { getStorageModeSync } from "@/lib/storage-mode";
 
 export type AddonEvent =
   | "order.completed"
@@ -27,6 +27,7 @@ export async function fireAddonEvent(
   data: Record<string, any>,
 ): Promise<void> {
   if (!storeId) return;
+  if (getStorageModeSync(storeId) === "local") return;
   try {
     // New generic dispatcher reads installed_addons itself, so we just fire once per store.
     await edgeClient.functions.invoke("addon-push", {

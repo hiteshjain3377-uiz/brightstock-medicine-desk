@@ -18,7 +18,8 @@
  * NOT supported: realtime channels, RPC functions, storage. Calls that need
  * those keep using the cloud client unconditionally.
  */
-import { ensureLocalStore, getLocalDb, uuid } from "@/data/indexeddb/db";
+import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
+import { sharedBackendClient } from "@/lib/shared-backend";
 
 // ---------- Table-name mapping (menufy_* → IndexedDB store) ----------
 
@@ -27,6 +28,7 @@ const TABLE_MAP: Record<string, string> = {
   menufy_order_items: "order_items",
   menufy_menu_items: "menu_items",
   menufy_menu_categories: "menu_categories",
+  menufy_categories: "menu_categories",
   menufy_item_variants: "item_variants",
   menufy_item_modifiers: "item_modifiers",
   menufy_store_counters: "store_counters",
@@ -41,11 +43,22 @@ const TABLE_MAP: Record<string, string> = {
   menufy_food_aggregators: "food_aggregators",
   menufy_cash_register: "cash_register",
   menufy_customers: "customers",
+  menufy_customer_dues: "customer_dues",
+  menufy_customer_due_ledger: "customer_due_ledger",
+  menufy_dues_audit_log: "dues_audit_log",
+  menufy_customer_memberships: "customer_memberships",
+  menufy_membership_plans: "membership_plans",
+  menufy_membership_settings: "membership_settings",
+  menufy_stamp_reminder_logs: "stamp_reminder_logs",
   menufy_khata_entries: "khata_entries",
   menufy_settings: "settings",
   menufy_inventory_movements: "inventory_movements",
   menufy_bill_records: "bill_records",
 };
+
+const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));
+const MENU_SEED_TABLES = ["menufy_menu_categories", "menufy_menu_items", "menufy_item_variants", "menufy_item_modifiers"];
+const menuSeedLocks = new Map<string, Promise<void>>();
 
 /** Returns true if this table should be stored locally for Local-plan stores. */
 export function isLocalRoutable(table: string): boolean {
@@ -53,7 +66,7 @@ export function isLocalRoutable(table: string): boolean {
 }
 
 async function ensureStore(storeId: string, name: string) {
-  return ensureLocalStore(storeId, name);
+  return ensureLocalStore(storeId, name, BOOTSTRAP_STORES);
 }
 
 // ---------- Filter primitives ----------
@@ -98,6 +111,77 @@ function applyFilters(rows: Record<string, unknown>[], filters: Filter[]): Recor
   );
 }
 
+function normalizeRowForLocal(raw: Record<string, unknown>, state: BuilderState, now: string): Record<string, unknown> {
+  const row = { ...raw };
+  if (!row.id) row.id = uuid();
+  if (!row.created_at) row.created_at = now;
+  if (!row.updated_at) row.updated_at = now;
+  if (!row.store_id) row.store_id = state.storeId;
+  if (state.table === "menu_items") {
+    if (row.is_available === undefined || row.is_available === null) row.is_available = true;
+    if (row.is_vegetarian === undefined || row.is_vegetarian === null) row.is_vegetarian = false;
+    if (row.is_bestseller === undefined || row.is_bestseller === null) row.is_bestseller = false;
+    if (row.tax_percentage === undefined || row.tax_percentage === null) row.tax_percentage = 0;
+    if (row.display_order === undefined || row.display_order === null) row.display_order = 0;
+  }
+  if (state.table === "menu_categories") {
+    if (row.is_active === undefined || row.is_active === null) row.is_active = true;
+    if (row.display_order === undefined || row.display_order === null) row.display_order = 0;
+  }
+  if ((state.table === "item_variants" || state.table === "item_modifiers") && (row.is_available === undefined || row.is_available === null)) {
+    row.is_available = true;
+  }
+  return row;
+}
+
+async function seedLocalMenuFromCloudIfNeeded(storeId: string) {
+  const key = `menufy:local-menu-seeded:${storeId}`;
+  try {
+    if (localStorage.getItem(key) === "1") return;
+  } catch {
+    // ignore storage access errors
+  }
+
+  const existing = menuSeedLocks.get(storeId);
+  if (existing) return existing;
+
+  const seed = (async () => {
+    const db = await ensureStore(storeId, "menu_items");
+    const [localItems, localCategories] = await Promise.all([
+      db.getAll("menu_items"),
+      db.getAll("menu_categories"),
+    ]);
+    if (localItems.length > 0 || localCategories.length > 0) {
+      try { localStorage.setItem(key, "1"); } catch {}
+      return;
+    }
+
+    const now = new Date().toISOString();
+    for (const rawTable of MENU_SEED_TABLES) {
+      const mapped = TABLE_MAP[rawTable];
+      const { data, error } = await sharedBackendClient
+        .from(rawTable as never)
+        .select("*")
+        .eq("store_id", storeId);
+      if (error || !data?.length) continue;
+      const state: BuilderState = { storeId, table: mapped, rawTable, op: "insert", selectCols: null, filters: [] };
+      const tx = db.transaction(mapped, "readwrite");
+      for (const raw of data as Record<string, unknown>[]) {
+        await tx.store.put(normalizeRowForLocal(raw, state, now));
+      }
+      await tx.done;
+    }
+    try { localStorage.setItem(key, "1"); } catch {}
+  })();
+
+  menuSeedLocks.set(storeId, seed);
+  try {
+    await seed;
+  } finally {
+    if (menuSeedLocks.get(storeId) === seed) menuSeedLocks.delete(storeId);
+  }
+}
+
 // ---------- Builder ----------
 
 type Op = "select" | "insert" | "update" | "delete" | "upsert";
@@ -129,11 +213,7 @@ function makeBuilder(state: BuilderState): LocalBuilder {
         const tx = db.transaction(state.table, "readwrite");
         const inserted: Record<string, unknown>[] = [];
         for (const raw of rows) {
-          const row = { ...raw };
-          if (!row.id) row.id = uuid();
-          if (!row.created_at) row.created_at = now;
-          if (!row.updated_at) row.updated_at = now;
-          if (!row.store_id) row.store_id = state.storeId;
+          const row = normalizeRowForLocal(raw, state, now);
           await tx.store.put(row);
           inserted.push(row);
         }
@@ -202,7 +282,7 @@ function makeBuilder(state: BuilderState): LocalBuilder {
         }
       }
 
-      if (state.single) return { data: rows[0] ?? null, error: rows[0] ? null : { message: "No rows" } };
+      if (state.single) return { data: rows[0] ?? null, error: rows[0] ? null : { message: "No rows" }, count: rows.length };
       if (state.maybeSingle) return { data: rows[0] ?? null, error: null };
       return { data: rows, error: null, count: rows.length };
     } catch (e) {
@@ -242,7 +322,7 @@ function makeBuilder(state: BuilderState): LocalBuilder {
     range(from: number, to: number) { state.range = { from, to }; return builder; },
     single() { state.single = true; return builder; },
     maybeSingle() { state.maybeSingle = true; return builder; },
-    then(onFulfilled: (v: { data: unknown; error: unknown }) => unknown, onRejected?: (e: unknown) => unknown) {
+    then(onFulfilled: (v: { data: unknown; error: unknown; count?: number }) => unknown, onRejected?: (e: unknown) => unknown) {
       return exec().then(onFulfilled, onRejected);
     },
   };
@@ -274,7 +354,7 @@ export interface LocalBuilder {
   range: (from: number, to: number) => LocalBuilder;
   single: () => LocalBuilder;
   maybeSingle: () => LocalBuilder;
-  then: (onFulfilled: (v: { data: unknown; error: unknown }) => unknown, onRejected?: (e: unknown) => unknown) => Promise<unknown>;
+  then: (onFulfilled: (v: { data: unknown; error: unknown; count?: number }) => unknown, onRejected?: (e: unknown) => unknown) => Promise<unknown>;
 }
 
 export function localFrom(storeId: string, rawTable: string): LocalBuilder {
@@ -288,4 +368,73 @@ export function localFrom(storeId: string, rawTable: string): LocalBuilder {
     selectCols: null,
     filters: [],
   });
+}
+
+export async function localRpc(storeId: string, fn: string, args: Record<string, unknown> = {}) {
+  if (fn !== "apply_menufy_customer_due") {
+    return { data: null, error: { message: `[local-supabase] rpc ${fn} not mapped for local routing` } };
+  }
+
+  try {
+    const now = new Date().toISOString();
+    const phone = String(args._customer_phone ?? "").trim();
+    if (!storeId || !phone) return { data: { status: "invalid_input" }, error: null };
+    const addAmt = Math.max(0, Number(args._add ?? 0) || 0);
+    const clearAmtInput = Math.max(0, Number(args._clear ?? 0) || 0);
+    const customerName = (args._customer_name as string | null) || null;
+    const orderId = (args._order_id as string | null) || null;
+    const orderNumber = (args._order_number as string | null) || null;
+    const db = await ensureStore(storeId, "customer_dues");
+    const dues = ((await db.getAll("customer_dues")) as Record<string, unknown>[])
+      .find((row) => row.store_id === storeId && row.customer_phone === phone);
+    const previousBalance = Number(dues?.balance ?? 0) || 0;
+    const clearAmt = Math.min(clearAmtInput, previousBalance);
+    const newBalance = Math.max(previousBalance - clearAmt + addAmt, 0);
+    const dueRow = {
+      ...(dues || {}),
+      id: (dues?.id as string) || uuid(),
+      store_id: storeId,
+      customer_phone: phone,
+      customer_name: customerName || dues?.customer_name || null,
+      balance: newBalance,
+      last_due_at: addAmt > 0 ? now : dues?.last_due_at || null,
+      last_cleared_at: clearAmt > 0 ? now : dues?.last_cleared_at || null,
+      created_at: dues?.created_at || now,
+      updated_at: now,
+    };
+    const tx = db.transaction(["customer_dues", "customer_due_ledger"], "readwrite");
+    await tx.objectStore("customer_dues").put(dueRow);
+    if (clearAmt > 0) {
+      await tx.objectStore("customer_due_ledger").put({
+        id: uuid(),
+        store_id: storeId,
+        customer_phone: phone,
+        customer_name: customerName,
+        order_id: orderId,
+        order_number: orderNumber,
+        event_type: newBalance === 0 && addAmt === 0 ? "clear_full" : "clear_partial",
+        amount: clearAmt,
+        balance_after: Math.max(previousBalance - clearAmt, 0),
+        created_at: now,
+      });
+    }
+    if (addAmt > 0) {
+      await tx.objectStore("customer_due_ledger").put({
+        id: uuid(),
+        store_id: storeId,
+        customer_phone: phone,
+        customer_name: customerName,
+        order_id: orderId,
+        order_number: orderNumber,
+        event_type: "add",
+        amount: addAmt,
+        balance_after: newBalance,
+        created_at: now,
+      });
+    }
+    await tx.done;
+    return { data: { status: "ok", previous_balance: previousBalance, balance: newBalance }, error: null };
+  } catch (e) {
+    return { data: null, error: { message: (e as Error).message } };
+  }
 }

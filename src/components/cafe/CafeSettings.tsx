@@ -2414,6 +2414,16 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               </div>
             )}
 
+            <SharedLinkBlock
+              icon={<Monitor className="w-4 h-4 text-primary" />}
+              label="Order Display Link"
+              passwordField="order_display_link_password"
+              password={settings.order_display_link_password}
+              onChange={handleChange}
+              linkPath={`/shared/order-display/${storeId}`}
+              toast={toast}
+            />
+
             <div className="relative">
               {!isPro && (
                 <div className="absolute inset-0 z-10 bg-background/60 backdrop-blur-[1px] rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer" onClick={() => {

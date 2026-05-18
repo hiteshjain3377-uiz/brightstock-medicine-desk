@@ -138,8 +138,8 @@ const CustomerWallet = () => {
         </div>
 
         {/* Interactive wallet visual */}
-        <div className="mx-auto w-full max-w-[240px] sm:max-w-[260px]">
-          <InteractiveWallet />
+        <div className="mx-auto w-full max-w-[150px] sm:max-w-[170px]">
+          <InteractiveWallet compact />
         </div>
 
         {/* Balance card */}

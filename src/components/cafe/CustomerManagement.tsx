@@ -817,7 +817,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <p>No customers found</p>
             </div>
           ) : (
-            <Table className="w-auto min-w-full">
+            <div className="overflow-x-auto">
+            <Table className="w-full text-xs [&_th]:px-2 [&_th]:py-2 [&_th]:text-[11px] [&_th]:font-semibold [&_th]:whitespace-nowrap [&_td]:px-2 [&_td]:py-2 [&_td]:align-middle">
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer Name</TableHead>

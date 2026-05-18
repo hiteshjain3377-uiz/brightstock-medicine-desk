@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { decodeWalletId } from "@/lib/customer-wallet";
 import { fmtMoney } from "@/lib/money";
 import { Wallet, Loader2, AlertCircle, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
+import { InteractiveWallet } from "@/components/VirtualWalletShowcase";
 
 interface WalletTxn {
   id: string;

@@ -67,19 +67,23 @@ const SubscriptionCheckout = () => {
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
   const [showLocalAddonNotice, setShowLocalAddonNotice] = useState(false);
   const [gstPercent, setGstPercent] = useState<number>(18);
+  const [comboPrice, setComboPrice] = useState<number>(0);
 
   useEffect(() => {
-    const fetchGst = async () => {
+    const fetchSettings = async () => {
       const { data } = await supabase
         .from("menufy_head_admin_settings")
-        .select("subscription_gst_percent")
+        .select("subscription_gst_percent, addon_combo_price")
         .limit(1)
         .single();
-      if (data && (data as any).subscription_gst_percent != null) {
-        setGstPercent(Number((data as any).subscription_gst_percent));
+      if (data) {
+        if ((data as any).subscription_gst_percent != null) {
+          setGstPercent(Number((data as any).subscription_gst_percent));
+        }
+        setComboPrice(Number((data as any).addon_combo_price ?? 0));
       }
     };
-    fetchGst();
+    fetchSettings();
   }, []);
 
   useEffect(() => {

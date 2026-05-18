@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins
 } from "lucide-react";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

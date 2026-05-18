@@ -16,38 +16,125 @@ export type LocalStoreName =
   | "order_items"
   | "menu_items"
   | "menu_categories"
+  | "item_variants"
+  | "item_modifiers"
+  | "store_counters"
+  | "cafe_tables"
+  | "table_reservations"
+  | "customer_stamps"
+  | "stamp_settings"
+  | "promo_codes"
+  | "loyalty_discounts"
+  | "discount_milestones"
+  | "expenses"
+  | "food_aggregators"
   | "inventory_movements"
   | "customers"
+  | "customer_dues"
+  | "customer_due_ledger"
+  | "dues_audit_log"
+  | "customer_memberships"
+  | "membership_plans"
+  | "membership_settings"
+  | "stamp_reminder_logs"
   | "khata_entries"
   | "cash_register"
-  | "settings";
+  | "settings"
+  | "bill_records";
 
 const handles = new Map<string, Promise<IDBPDatabase>>();
+const upgradeLocks = new Map<string, Promise<IDBPDatabase>>();
+
+function createLocalObjectStore(db: IDBPDatabase, name: string) {
+  if (db.objectStoreNames.contains(name)) return;
+  if (name === "orders") {
+    const s = db.createObjectStore("orders", { keyPath: "id" });
+    s.createIndex("byCreatedAt", "created_at");
+    s.createIndex("byStatus", "status");
+    s.createIndex("byOrderNumber", "order_number", { unique: false });
+    return;
+  }
+  if (name === "order_items") {
+    const s = db.createObjectStore("order_items", { keyPath: "id" });
+    s.createIndex("byOrder", "order_id");
+    return;
+  }
+  if (name === "menu_items") {
+    const s = db.createObjectStore("menu_items", { keyPath: "id" });
+    s.createIndex("byCategory", "category_id");
+    return;
+  }
+  if (name === "inventory_movements") {
+    const s = db.createObjectStore("inventory_movements", { keyPath: "id" });
+    s.createIndex("byItem", "menu_item_id");
+    return;
+  }
+  if (name === "customers") {
+    const s = db.createObjectStore("customers", { keyPath: "id" });
+    s.createIndex("byPhone", "phone");
+    return;
+  }
+  if (name === "khata_entries") {
+    const s = db.createObjectStore("khata_entries", { keyPath: "id" });
+    s.createIndex("byPhone", "customer_phone");
+    s.createIndex("byCreatedAt", "created_at");
+    return;
+  }
+  if (name === "cash_register") {
+    const s = db.createObjectStore("cash_register", { keyPath: "id" });
+    s.createIndex("byDate", "date");
+    s.createIndex("byCreatedAt", "created_at");
+    return;
+  }
+  if (name === "settings") {
+    db.createObjectStore("settings", { keyPath: "key" });
+    return;
+  }
+  db.createObjectStore(name, { keyPath: "id" });
+}
 
 /**
  * Ensure the given object store exists in the per-store IndexedDB.
  * Reopens the database with a bumped version if the store is missing,
  * and refreshes the cached handle so callers don't reuse a closing db.
  */
-export async function ensureLocalStore(storeId: string, name: string): Promise<IDBPDatabase> {
-  let db = await getLocalDb(storeId);
-  if (db.objectStoreNames.contains(name)) return db;
-  const nextVersion = db.version + 1;
-  db.close();
-  handles.delete(storeId);
-  const p = openDB(localDbName(storeId), nextVersion, {
-    upgrade(udb) {
-      if (!udb.objectStoreNames.contains(name)) {
-        udb.createObjectStore(name, { keyPath: "id" });
-      }
-    },
-    blocked() {
-      // another tab is holding the old version open
-      console.warn(`[local-db] upgrade blocked for ${storeId} -> v${nextVersion}`);
-    },
-  });
-  handles.set(storeId, p);
-  return p;
+export async function ensureLocalStore(storeId: string, name: string, peerStores: string[] = [name]): Promise<IDBPDatabase> {
+  const wanted = Array.from(new Set([name, ...peerStores]));
+  const locked = upgradeLocks.get(storeId);
+  if (locked) await locked;
+
+  const db = await getLocalDb(storeId);
+  const pending = upgradeLocks.get(storeId);
+  if (pending) {
+    const upgraded = await pending;
+    if (wanted.every((storeName) => upgraded.objectStoreNames.contains(storeName))) return upgraded;
+  }
+  if (wanted.every((storeName) => db.objectStoreNames.contains(storeName))) return db;
+
+  const upgrade = (async () => {
+    db.close();
+    handles.delete(storeId);
+    const latest = await openDB(localDbName(storeId));
+    const nextVersion = latest.version + 1;
+    latest.close();
+    const p = openDB(localDbName(storeId), nextVersion, {
+      upgrade(udb) {
+        for (const storeName of wanted) createLocalObjectStore(udb, storeName);
+      },
+      blocked() {
+        console.warn(`[local-db] upgrade blocked for ${storeId} -> v${nextVersion}`);
+      },
+    });
+    handles.set(storeId, p);
+    return p;
+  })();
+
+  upgradeLocks.set(storeId, upgrade);
+  try {
+    return await upgrade;
+  } finally {
+    if (upgradeLocks.get(storeId) === upgrade) upgradeLocks.delete(storeId);
+  }
 }
 
 export function localDbName(storeId: string): string {
@@ -62,56 +149,27 @@ export function getLocalDb(storeId: string): Promise<IDBPDatabase> {
   const p = openDB(localDbName(storeId), undefined, {
     upgrade(db) {
       // Orders + items
-      if (!db.objectStoreNames.contains("orders")) {
-        const s = db.createObjectStore("orders", { keyPath: "id" });
-        s.createIndex("byCreatedAt", "created_at");
-        s.createIndex("byStatus", "status");
-        s.createIndex("byOrderNumber", "order_number", { unique: false });
-      }
-      if (!db.objectStoreNames.contains("order_items")) {
-        const s = db.createObjectStore("order_items", { keyPath: "id" });
-        s.createIndex("byOrder", "order_id");
-      }
+      createLocalObjectStore(db, "orders");
+      createLocalObjectStore(db, "order_items");
 
       // Menu
-      if (!db.objectStoreNames.contains("menu_items")) {
-        const s = db.createObjectStore("menu_items", { keyPath: "id" });
-        s.createIndex("byCategory", "category_id");
-      }
-      if (!db.objectStoreNames.contains("menu_categories")) {
-        db.createObjectStore("menu_categories", { keyPath: "id" });
-      }
+      createLocalObjectStore(db, "menu_items");
+      createLocalObjectStore(db, "menu_categories");
 
       // Inventory movements (stock log)
-      if (!db.objectStoreNames.contains("inventory_movements")) {
-        const s = db.createObjectStore("inventory_movements", { keyPath: "id" });
-        s.createIndex("byItem", "menu_item_id");
-      }
+      createLocalObjectStore(db, "inventory_movements");
 
       // Customers
-      if (!db.objectStoreNames.contains("customers")) {
-        const s = db.createObjectStore("customers", { keyPath: "id" });
-        s.createIndex("byPhone", "phone");
-      }
+      createLocalObjectStore(db, "customers");
 
       // Khata
-      if (!db.objectStoreNames.contains("khata_entries")) {
-        const s = db.createObjectStore("khata_entries", { keyPath: "id" });
-        s.createIndex("byPhone", "customer_phone");
-        s.createIndex("byCreatedAt", "created_at");
-      }
+      createLocalObjectStore(db, "khata_entries");
 
       // Cash register
-      if (!db.objectStoreNames.contains("cash_register")) {
-        const s = db.createObjectStore("cash_register", { keyPath: "id" });
-        s.createIndex("byDate", "date");
-        s.createIndex("byCreatedAt", "created_at");
-      }
+      createLocalObjectStore(db, "cash_register");
 
       // Settings (key/value)
-      if (!db.objectStoreNames.contains("settings")) {
-        db.createObjectStore("settings", { keyPath: "key" });
-      }
+      createLocalObjectStore(db, "settings");
     },
   });
 

@@ -13,7 +13,7 @@ import { sharedBackendClient as cloudClient } from "@/lib/shared-backend";
 // For every other case (auth, RPC, storage, realtime, cloud stores, system
 // tables) calls pass straight through to the real Supabase client and behave
 // identically to before.
-import { localFrom, isLocalRoutable } from "./local-supabase";
+import { localFrom, localRpc, isLocalRoutable } from "./local-supabase";
 import { shouldRouteLocal, getCurrentLocalStoreId } from "./current-local-store";
 
 export const supabase: typeof cloudClient = new Proxy(cloudClient, {
@@ -28,6 +28,17 @@ export const supabase: typeof cloudClient = new Proxy(cloudClient, {
           }
         }
         return target.from(table as never);
+      };
+    }
+    if (prop === "rpc") {
+      return (fn: string, args?: Record<string, unknown>) => {
+        if (shouldRouteLocal()) {
+          const sid = getCurrentLocalStoreId();
+          if (sid && fn === "apply_menufy_customer_due") {
+            return localRpc(sid, fn, args);
+          }
+        }
+        return target.rpc(fn as never, args as never);
       };
     }
     const value = Reflect.get(target, prop);

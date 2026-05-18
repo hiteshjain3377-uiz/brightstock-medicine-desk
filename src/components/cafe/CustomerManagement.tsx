@@ -93,6 +93,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [assigning, setAssigning] = useState(false);
   const [birthdayFilter, setBirthdayFilter] = useState<"all" | "yesterday" | "today" | "tomorrow">("all");
   const [stampEnabled, setStampEnabled] = useState<boolean>(false);
+  const [walletEnabled, setWalletEnabled] = useState<boolean>(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState<boolean>(false);
   const [duesTarget, setDuesTarget] = useState<Customer | null>(null);
   const [duesLedger, setDuesLedger] = useState<DueLedgerEntry[]>([]);

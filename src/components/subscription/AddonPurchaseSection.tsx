@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown } from "lucide-react";
+import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown, Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +25,7 @@ const ICONS: Record<AddonKey, React.ElementType> = {
   whatsapp_bill: MessageSquare,
   loyalty_card: Gift,
   membership: Crown,
+  virtual_wallet: Wallet,
 };
 
 interface Props {

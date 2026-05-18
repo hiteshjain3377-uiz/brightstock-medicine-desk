@@ -31,6 +31,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
+import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
 
 interface Category {
@@ -128,10 +129,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
   const hasMembershipAddon = hasAddon("membership");
+  const hasWalletAddon = hasAddon("virtual_wallet");
   // Customer name + phone are only mandatory when at least one add-on that
-  // depends on customer identity is active (WhatsApp Bill, Loyalty, Membership).
+  // depends on customer identity is active (WhatsApp Bill, Loyalty, Membership, Wallet).
   // Otherwise they remain fully optional, regardless of the store setting.
-  const requireCustomerDetails = hasWhatsAppAddon || hasLoyaltyAddon || hasMembershipAddon;
+  const requireCustomerDetails = hasWhatsAppAddon || hasLoyaltyAddon || hasMembershipAddon || hasWalletAddon;
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -254,6 +256,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [previousDueBalance, setPreviousDueBalance] = useState<number>(0);
   const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
+
+  // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
+  const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [walletCustomerId, setWalletCustomerId] = useState<string | null>(null);
+  const [walletRechargeOpen, setWalletRechargeOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -395,6 +402,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       checkLoyaltyDiscount(clean);
       checkStampReward(clean);
       checkPreviousDues(clean);
+      if (hasWalletAddon) loadWalletForPhone(clean);
     } else {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
@@ -403,6 +411,24 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
       setClearDuesInput("");
+      setWalletBalance(0);
+      setWalletCustomerId(null);
+    }
+  };
+
+  const loadWalletForPhone = async (phone: string) => {
+    try {
+      const { data } = await supabase
+        .from("menufy_customers")
+        .select("id, wallet_balance")
+        .eq("store_id", storeId)
+        .eq("phone", phone)
+        .maybeSingle();
+      setWalletCustomerId((data as any)?.id ?? null);
+      setWalletBalance(Number((data as any)?.wallet_balance ?? 0) || 0);
+    } catch {
+      setWalletBalance(0);
+      setWalletCustomerId(null);
     }
   };
 
@@ -997,6 +1023,28 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     } else {
       // No mutation: balance stays unchanged (= previousDueBalance)
       remainingDuesAfter = previousDueBalance;
+    }
+
+    // Wallet deduction: if paid from the customer's virtual wallet, atomically
+    // debit their balance via the server RPC (writes a ledger row + updates customer).
+    if (paymentMethod === "wallet" && customerPhone.length === 10) {
+      const { data: wRes, error: wErr } = await (supabase as any).rpc("apply_menufy_wallet_transaction", {
+        _store_id: storeId,
+        _customer_phone: customerPhone,
+        _customer_name: customerName || null,
+        _type: "deduct",
+        _amount: getTotal(),
+        _payment_method: "wallet",
+        _note: `Order ${orderNumber}`,
+        _counter_name: selectedCounter || null,
+        _order_id: order.id,
+        _order_number: orderNumber,
+      });
+      if (wErr) {
+        toast({ title: "Wallet debit failed", description: wErr.message, variant: "destructive" });
+      } else if (wRes && typeof wRes === "object") {
+        setWalletBalance(Number((wRes as any).balance ?? 0) || 0);
+      }
     }
 
     void fireAddonEvent(storeId, "order.completed", {
@@ -1869,29 +1917,61 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Payment Method */}
             <div>
               <Label className="mb-2 block">Payment Method</Label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}>
                 {[
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
                   { value: "due", label: "Mark Due", icon: Clock },
-                ].map(method => (
-                  <Button
-                    key={method.value}
-                    variant={paymentMethod === method.value ? "default" : "outline"}
-                    className="flex flex-col gap-1 h-auto py-3"
-                    onClick={() => setPaymentMethod(method.value)}
-                    disabled={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10}
-                    title={method.value === "due" && customerPhone.replace(/[^0-9]/g, "").length !== 10 ? "Enter 10-digit phone to mark as due" : ""}
-                  >
-                    <method.icon className="w-5 h-5" />
-                    <span className="text-xs">{method.label}</span>
-                  </Button>
-                ))}
+                  ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
+                ].map(method => {
+                  const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
+                  const insufficient = method.value === "wallet" && walletBalance < getTotal();
+                  const disabled =
+                    (method.value === "due" && !phone10) ||
+                    (method.value === "wallet" && (!phone10 || insufficient));
+                  return (
+                    <Button
+                      key={method.value}
+                      variant={paymentMethod === method.value ? "default" : "outline"}
+                      className="flex flex-col gap-1 h-auto py-3"
+                      onClick={() => setPaymentMethod(method.value)}
+                      disabled={disabled}
+                      title={
+                        method.value === "due" && !phone10
+                          ? "Enter 10-digit phone to mark as due"
+                          : method.value === "wallet" && !phone10
+                            ? "Enter 10-digit phone to pay from wallet"
+                            : method.value === "wallet" && insufficient
+                              ? `Insufficient wallet balance (${cs}${walletBalance.toFixed(2)})`
+                              : ""
+                      }
+                    >
+                      <method.icon className="w-5 h-5" />
+                      <span className="text-xs">{method.label}</span>
+                    </Button>
+                  );
+                })}
               </div>
               {paymentMethod === "due" && (
                 <div className="mt-2 p-2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
                   Entire bill of {cs}{getTotal().toFixed(2)} will be added to this customer's khata.
+                </div>
+              )}
+              {hasWalletAddon && customerPhone.replace(/[^0-9]/g, "").length === 10 && (
+                <div className="mt-2 flex items-center justify-between text-xs bg-primary/5 border border-primary/20 rounded px-2 py-1.5">
+                  <span className="flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-primary" />
+                    Wallet balance: <span className="font-semibold">{cs}{walletBalance.toFixed(2)}</span>
+                  </span>
+                  <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setWalletRechargeOpen(true)}>
+                    Recharge
+                  </Button>
+                </div>
+              )}
+              {paymentMethod === "wallet" && (
+                <div className="mt-2 p-2 rounded bg-primary/10 text-primary text-xs">
+                  {cs}{getTotal().toFixed(2)} will be deducted from this customer's wallet.
                 </div>
               )}
             </div>
@@ -2320,6 +2400,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         onOpenChange={setShowManualOrder}
         onOrderCreated={fetchData}
       />
+
+      {/* Wallet Recharge Dialog */}
+      {hasWalletAddon && (
+        <WalletRechargeDialog
+          open={walletRechargeOpen}
+          onOpenChange={setWalletRechargeOpen}
+          storeId={storeId}
+          customerName={customerName}
+          customerPhone={customerPhone.replace(/[^0-9]/g, "")}
+          currencySymbol={cs}
+          counterName={selectedCounter}
+          onSuccess={(newBalance, customerId) => {
+            setWalletBalance(newBalance);
+            if (customerId) setWalletCustomerId(customerId);
+          }}
+        />
+      )}
     </div>
   );
 };

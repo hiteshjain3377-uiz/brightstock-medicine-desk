@@ -120,7 +120,7 @@ export const LOCAL_HIDDEN_TABS = [
 ];
 
 // Optional add-ons (sold separately from Starter / Pro)
-export type AddonKey = "whatsapp_bill" | "loyalty_card" | "membership";
+export type AddonKey = "whatsapp_bill" | "loyalty_card" | "membership" | "virtual_wallet";
 
 export interface AddonDefinition {
   key: AddonKey;
@@ -143,6 +143,11 @@ export const ADDON_CATALOG: AddonDefinition[] = [
     key: "membership",
     name: "Membership",
     description: "Offer Bronze, Silver, and Gold tiered membership cards with store branding.",
+  },
+  {
+    key: "virtual_wallet",
+    name: "Virtual Wallet",
+    description: "Let customers prepay and pay from a digital wallet on every visit. Each customer gets a shareable wallet link.",
   },
 ];
 

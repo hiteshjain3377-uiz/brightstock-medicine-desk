@@ -54,6 +54,7 @@ const TABLE_MAP: Record<string, string> = {
   menufy_settings: "settings",
   menufy_inventory_movements: "inventory_movements",
   menufy_bill_records: "bill_records",
+  menufy_customer_wallet_transactions: "customer_wallet_transactions",
 };
 
 const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));
@@ -376,6 +377,9 @@ export function localFrom(storeId: string, rawTable: string): LocalBuilder {
 }
 
 export async function localRpc(storeId: string, fn: string, args: Record<string, unknown> = {}) {
+  if (fn === "apply_menufy_wallet_transaction") {
+    return localApplyWalletTransaction(storeId, args);
+  }
   if (fn !== "apply_menufy_customer_due") {
     return { data: null, error: { message: `[local-supabase] rpc ${fn} not mapped for local routing` } };
   }
@@ -439,6 +443,77 @@ export async function localRpc(storeId: string, fn: string, args: Record<string,
     }
     await tx.done;
     return { data: { status: "ok", previous_balance: previousBalance, balance: newBalance }, error: null };
+  } catch (e) {
+    return { data: null, error: { message: (e as Error).message } };
+  }
+}
+
+// Local mirror of apply_menufy_wallet_transaction: maintains per-customer
+// wallet balance + ledger entirely in the device's IndexedDB.
+async function localApplyWalletTransaction(storeId: string, args: Record<string, unknown>) {
+  try {
+    const now = new Date().toISOString();
+    const phone = String(args._customer_phone ?? "").trim();
+    const type = String(args._type ?? "recharge");
+    const amount = Math.max(0, Number(args._amount ?? 0) || 0);
+    if (!storeId || !phone || !amount) {
+      return { data: { status: "invalid_input" }, error: null };
+    }
+    const db = await ensureStore(storeId, "customers");
+    await ensureStore(storeId, "customer_wallet_transactions");
+
+    const customers = ((await db.getAll("customers")) as Record<string, unknown>[]) || [];
+    let cust = customers.find((c) => c.store_id === storeId && c.phone === phone);
+    if (!cust) {
+      cust = {
+        id: uuid(),
+        store_id: storeId,
+        phone,
+        name: (args._customer_name as string | null) || null,
+        wallet_balance: 0,
+        created_at: now,
+        updated_at: now,
+      };
+    } else if (args._customer_name && !cust.name) {
+      cust.name = args._customer_name;
+    }
+
+    const prev = Number(cust.wallet_balance ?? 0) || 0;
+    let next = prev;
+    if (type === "recharge" || type === "refund") next = prev + amount;
+    else if (type === "deduct") {
+      if (prev < amount) {
+        return { data: null, error: { message: "Insufficient wallet balance" } };
+      }
+      next = prev - amount;
+    }
+    cust.wallet_balance = next;
+    cust.updated_at = now;
+
+    const tx = db.transaction(["customers", "customer_wallet_transactions"], "readwrite");
+    await tx.objectStore("customers").put(cust);
+    await tx.objectStore("customer_wallet_transactions").put({
+      id: uuid(),
+      store_id: storeId,
+      customer_id: cust.id,
+      customer_phone: phone,
+      customer_name: cust.name,
+      type,
+      amount,
+      balance_after: next,
+      payment_method: (args._payment_method as string | null) || null,
+      note: (args._note as string | null) || null,
+      counter_name: (args._counter_name as string | null) || null,
+      order_id: (args._order_id as string | null) || null,
+      order_number: (args._order_number as string | null) || null,
+      created_at: now,
+    });
+    await tx.done;
+
+    return {
+      data: { status: "ok", balance: next, previous_balance: prev, customer_id: cust.id },
+      error: null,
+    };
   } catch (e) {
     return { data: null, error: { message: (e as Error).message } };
   }

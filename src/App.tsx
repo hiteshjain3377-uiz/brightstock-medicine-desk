@@ -48,6 +48,7 @@ const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
 const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
+const CustomerWallet = lazyWithRetry(() => import("./pages/CustomerWallet"));
 const EmployeeCashCounter = lazyWithRetry(() => import("./pages/EmployeeCashCounter"));
 const SharedMenuManagement = lazyWithRetry(() => import("./pages/SharedMenuManagement"));
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
@@ -93,6 +94,7 @@ const App = () => (
               <Route path="/loyality-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyality-card/*" element={<LoyaltyCard />} />
               <Route path="/membership-card/:customerId" element={<MembershipCard />} />
+              <Route path="/wallet/:walletId" element={<CustomerWallet />} />
               <Route path="/shared/menu/:storeId" element={<SharedMenuManagement />} />
               <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />

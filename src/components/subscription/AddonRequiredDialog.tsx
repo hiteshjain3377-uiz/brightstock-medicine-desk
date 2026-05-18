@@ -62,6 +62,22 @@ const ADDON_INFO: Record<AddonKey, AddonInfo> = {
     ],
     Hero: MembershipShowcase,
   },
+  virtual_wallet: {
+    tagline: "Virtual Wallet",
+    useCases: [
+      "Let customers prepay any amount into a digital wallet",
+      "Deduct future bills directly from the wallet balance at POS",
+      "Share a unique wallet link with each customer over WhatsApp",
+      "Encourage larger top-ups with cashback or bonus offers",
+    ],
+    benefits: [
+      "Upfront cash flow — customers pay before they consume",
+      "Faster billing — no payment step for wallet-paying customers",
+      "Strong retention — customers come back to use their balance",
+      "Each customer sees their balance live on a private link",
+    ],
+    Hero: MembershipShowcase,
+  },
 };
 
 interface Props {

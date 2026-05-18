@@ -1,74 +1,64 @@
-# Local Plan = 100% On-Device Data
 
 ## Goal
-For stores on the **Local plan**, every feature on this list saves and reads from the browser's IndexedDB on the user's own device — nothing goes to Supabase except login + license check:
+Introduce a 4th optional add-on, **Virtual Wallet**, with the same purchase / gating model as WhatsApp Bill Sharing, Loyalty Card, and Membership. Counter staff can recharge a customer's wallet from POS, deduct from the wallet on future orders, and share a unique wallet link with the customer over WhatsApp. Each customer has a wallet balance + link visible on the Customer tab.
 
-POS Billing · Order Management · Easy GST Billing · Analytics Dashboard · Inventory Management · Promo Codes & Discounts · Cash Register · Customer Dues (Khata) · Settings & Customization · Offline Mode · Basic Reports & Export · Combo & Occasion Menus · Item Variants & Modifiers
+## 1. Database
+Add 2 new columns to `public.customers`:
+- `wallet_balance numeric(10,2) NOT NULL DEFAULT 0`
+- `wallet_link text` (auto-generated, base64url of `storeId:customerId` similar to loyalty-card link)
 
-(Store Assistant AI + Priority Support stay server-side — AI needs the model gateway, support is a human channel. Both will be shown as "online-only" badges on Local plan.)
+New table `public.customer_wallet_transactions`:
+- `id`, `store_id`, `customer_id`, `type` ('recharge' | 'deduct' | 'refund'), `amount`, `balance_after`, `order_id` (nullable FK to orders), `note`, `created_by`, `created_at`.
+- RLS: public access (consistent with existing customer / order tables).
 
-Starter / Pro stores are **not touched** — they keep using Supabase exactly as today.
+Add `virtual_wallet` to addon catalog. Insert default plan rows in `addon_plans` for `virtual_wallet` (3/6/12 mo) so HeadAdmin Plan Settings → Add-ons shows it.
 
-## Approach
+## 2. Shared catalog
+`src/lib/subscription-plans.ts`:
+- Extend `AddonKey` with `"virtual_wallet"`.
+- Add catalog entry: name "Virtual Wallet", description "Let customers prepay and pay from a digital wallet on every visit."
 
-Extend the existing `src/data/` adapter pattern (already used for Orders) to every feature, then migrate each screen to call the adapter instead of `supabase.from(...)` directly. Adapter picks IndexedDB or Supabase per-store based on `storage_mode`.
+`useStoreAddons` automatically picks it up (gating works via `hasAddon("virtual_wallet")`).
 
-```text
-UI screen ──► getReposFor(storeId) ──► { cloud: supabase } OR { local: indexeddb }
-```
+## 3. UI surfaces
 
-## Phases (each phase = one shippable, testable unit)
+**HeadAdmin / SuperAdmin (`AddonPlanSettings.tsx`)** — already iterates `ADDON_CATALOG`, so the new add-on appears with editable 3/6/12 mo pricing.
 
-**Phase 1 — Foundation (already done, verify only)**
-- `storage_mode` column on `stores`
-- IndexedDB schema in `src/data/indexeddb/db.ts`
-- Orders adapter wired
+**Subscription page (`AddonPurchaseSection.tsx`)** — auto-renders the new card. Add a `Wallet` icon mapping.
 
-**Phase 2 — POS / Billing / Orders / GST**
-- Adapters: `menu_items`, `menu_categories`, `variants`, `modifiers`, `combos`, `bill_records`
-- Migrate: POS screen, Bill view, GST billing, Order Management, Kitchen Display
-- Outcome: ringing a bill on Local plan writes only to IndexedDB
+**Landing page add-on showcase (`src/components/ui/addon-features.tsx`)** — add the 4th card. Also list in the marketing comparison section that already shows the 3 add-ons (matches the screenshot the user shared).
 
-**Phase 3 — Inventory + Stock**
-- Adapter: `inventory_movements`, stock field on `menu_items`
-- Migrate: Inventory Management page, auto-deduct on order
+**POSBilling.tsx**:
+- When customer phone is entered and `hasAddon("virtual_wallet")` is active, fetch the customer's wallet balance and show it next to the customer field.
+- Add a **"Recharge Wallet"** button (opens dialog: amount + payment mode) that inserts a `recharge` transaction and bumps `customers.wallet_balance`.
+- Add a **"Pay from Wallet"** toggle / payment mode at checkout. When chosen, deduct from balance (capped at balance), creates a `deduct` transaction tied to the order, and reduces the amount due. Remaining due falls back to selected payment mode.
+- Validation: cannot pay more than current balance.
+- Add `virtual_wallet` to the `requireCustomerDetails` derived flag so name + phone become mandatory when the wallet add-on is active.
 
-**Phase 4 — Customers + Khata (Dues)**
-- Adapters: `customers`, `khata_entries`
-- Migrate: Customer Management, Dues screens
+**CustomerManagement.tsx** (Customer tab):
+- New columns **Wallet Balance** and **Wallet Link** (copy button + WhatsApp share button using existing whatsapp helper).
+- Detail drawer: show wallet transaction history.
+- Gated behind `hasAddon("virtual_wallet")` — column hidden otherwise.
 
-**Phase 5 — Cash Register**
-- Adapter: `cash_register`
-- Migrate: Cash Register pages (admin + counter)
+**Public wallet page** `src/pages/CustomerWallet.tsx` at route `/wallet/:walletId`:
+- Decodes wallet link, shows store branding, current balance, last N transactions.
+- Read-only; no auth (link is the secret, same model as `/loyalty-card/:customerId`).
+- Add route in `App.tsx`.
 
-**Phase 6 — Promo Codes + Settings**
-- Adapters: `promo_codes`, `settings` (key/value)
-- Migrate: Promo management, Store Settings/Customization
+## 4. Sharing helper
+`src/lib/customer-wallet.ts` — `buildWalletUrl(storeId, customerId)`, encode/decode using the same base64url scheme as `customer-id.ts`. WhatsApp share message: "Hi {name}, your {store} wallet balance is ₹{balance}. View: {link}".
 
-**Phase 7 — Analytics + Reports + Export**
-- Local analytics read directly from IndexedDB (orders, bills, cash)
-- Excel/CSV export reads from IndexedDB
-- Offline mode is automatic since there's no server dependency
+## 5. Local plan
+Wallet add-on is cloud-only (needs public link) → exclude from Local plan UI just like WhatsApp Bill (already filtered in POS / settings for `isLocal`).
 
-**Phase 8 — UX guards**
-- Hide/disable server-only tiles for Local stores (AI assistant, multi-store sync, SuperAdmin pushes)
-- Settings → "Export local data" (JSON backup) + "Import local data"
-- Banner on Local plan: "Data stored on this device only"
+## Technical details
+- All money math uses `round2` from `src/lib/money.ts`.
+- Wallet recharge & deduct go through a Postgres function `apply_wallet_transaction(_customer_id, _type, _amount, _order_id, _note)` that locks the row (`FOR UPDATE`), validates non-negative balance for deduct, inserts the transaction, returns `{ balance_after }`. Prevents race conditions across two terminals.
+- `customers.wallet_link` is computed on insert via trigger so existing rows backfill on first read (or we backfill in migration with an UPDATE).
+- Realtime: add `customers` and `customer_wallet_transactions` to `supabase_realtime` so POS and Customer tab stay live.
 
-## Verification per phase
-For each phase I'll:
-1. Flip a test store to `storage_mode='local'`
-2. Perform the feature action (create order, add stock, settle khata, etc.)
-3. Open DevTools → Application → IndexedDB → `menufy-local-<storeId>` and confirm the row exists
-4. Confirm Supabase table for that store got **no new row**
+## Out of scope
+- Wallet top-up via online payment gateway from the customer link (only counter recharge for now).
+- Cross-store shared wallet (each wallet is store-scoped).
 
-## Technical notes
-- Same TypeScript types on both sides → no UI rewrites, only call-site swap (`supabase.from('x')` → `repos.x.list()`)
-- IDs are client-generated UUIDs on Local plan
-- Realtime subscriptions are no-ops on Local (single-device)
-- Server-only features (AI, multi-store sync) check `storage_mode` and render a "requires cloud" state
-
-## Scope of this single approval
-Big. Roughly 6 new adapter files + edits to ~15–20 screens. I will do it **phase by phase** and report back after each phase so you can verify before I move on. I will not start Phase 3 until Phase 2 is confirmed working by you.
-
-**Reply "go" and I'll start Phase 2 (POS / Orders / GST).**
+Ready to implement on approval.

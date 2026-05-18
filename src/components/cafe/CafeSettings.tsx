@@ -311,9 +311,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     fetchMembershipModule();
   }, [storeId]);
 
-  // Auto-enable Require Customer Details when any of Stamp Card, Membership, or WhatsApp Billing is on
+  // Auto-enable Require Customer Details when any customer add-on module is on
   useEffect(() => {
-    const derived = stampModuleEnabled || membershipModuleEnabled || settings.whatsapp_bill_enabled;
+    const derived = stampModuleEnabled || membershipModuleEnabled || settings.whatsapp_bill_enabled || settings.wallet_enabled;
     if (derived !== settings.require_customer_details) {
       setSettings((prev) => ({ ...prev, require_customer_details: derived }));
       onCustomerSettingChange?.(derived);
@@ -325,7 +325,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           .then(() => {});
       }
     }
-  }, [stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, storeId]);
+  }, [stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
 
   // Auto-disable add-on-gated modules when their add-on is no longer active
   useEffect(() => {
@@ -351,7 +351,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         .eq("id", storeId)
         .then(() => setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: false })));
     }
-  }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, storeId]);
+    if (!hasWalletAddon && settings.wallet_enabled) {
+      (supabase as any)
+        .from("menufy_stores")
+        .update({ wallet_enabled: false })
+        .eq("id", storeId)
+        .then(() => setSettings((prev) => ({ ...prev, wallet_enabled: false })));
+    }
+  }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, hasWalletAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
 
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)

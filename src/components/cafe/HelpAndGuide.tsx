@@ -197,6 +197,7 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
                   );
                 })}
               </Accordion>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

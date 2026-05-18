@@ -508,9 +508,9 @@ const SubscriptionCheckout = () => {
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
-                      if (!plan) return null;
+                      const hasPricing = !!plan;
                       const isActive = !isLocalTier && hasAddon(addon.key);
-                      const checked = !isLocalTier && selectedAddons.includes(addon.key);
+                      const checked = !isLocalTier && hasPricing && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div

@@ -257,6 +257,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
 
+  // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
+  const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [walletCustomerId, setWalletCustomerId] = useState<string | null>(null);
+  const [walletRechargeOpen, setWalletRechargeOpen] = useState(false);
+
   useEffect(() => {
     fetchData();
     fetchPastCustomers();

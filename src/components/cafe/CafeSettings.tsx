@@ -2240,6 +2240,51 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
+        {/* Virtual Wallet */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Wallet className="w-5 h-5" />
+              Virtual Wallet
+            </CardTitle>
+            <CardDescription>Let customers prepay and pay from a digital wallet balance on every visit</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium flex items-center gap-2">
+                  Enable Virtual Wallet
+                  {!hasWalletAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the counter can recharge a customer's wallet from POS and deduct from the balance on future purchases. Each customer gets a shareable wallet link.
+                  {!hasWalletAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the Virtual Wallet add-on.
+                    </span>
+                  )}
+                </p>
+              </div>
+              <Switch
+                checked={hasWalletAddon && settings.wallet_enabled}
+                onCheckedChange={(checked) => {
+                  if (!hasWalletAddon && checked) {
+                    setAddonDialogKey("virtual_wallet");
+                    return;
+                  }
+                  handleChange("wallet_enabled", checked);
+                }}
+              />
+            </div>
+            {settings.wallet_enabled && hasWalletAddon && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Virtual Wallet is active. Recharge wallets and deduct from balance via POS billing.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* WhatsApp Billing */}
         <Card className="md:col-span-2">
           <CardHeader>
@@ -2292,51 +2337,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <p className="text-xs text-muted-foreground">
                   This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.
                 </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Virtual Wallet */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wallet className="w-5 h-5" />
-              Virtual Wallet
-            </CardTitle>
-            <CardDescription>Let customers prepay and pay from a digital wallet balance on every visit</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium flex items-center gap-2">
-                  Enable Virtual Wallet
-                  {!hasWalletAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, the counter can recharge a customer's wallet from POS and deduct from the balance on future purchases. Each customer gets a shareable wallet link.
-                  {!hasWalletAddon && (
-                    <span className="block mt-1 text-blue-600 font-medium">
-                      Requires the Virtual Wallet add-on.
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Switch
-                checked={hasWalletAddon && settings.wallet_enabled}
-                onCheckedChange={(checked) => {
-                  if (!hasWalletAddon && checked) {
-                    setAddonDialogKey("virtual_wallet");
-                    return;
-                  }
-                  handleChange("wallet_enabled", checked);
-                }}
-              />
-            </div>
-            {settings.wallet_enabled && hasWalletAddon && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Virtual Wallet is active. Recharge wallets and deduct from balance via POS billing.</span>
               </div>
             )}
           </CardContent>

@@ -357,9 +357,13 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       }
     }
 
+    const updatePayload: any = { payment_status: "paid", payment_method: paymentMethod };
+    // Reassign to Admin bucket so per-counter totals only reflect payments taken
+    // through the counter's own external link, not admin-side settlements.
+    updatePayload.counter_name = "Admin";
     const { error } = await supabase
       .from("menufy_orders")
-      .update({ payment_status: "paid", payment_method: paymentMethod })
+      .update(updatePayload)
       .eq("id", orderId);
     
     if (error) {

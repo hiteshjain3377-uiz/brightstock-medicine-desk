@@ -941,7 +941,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         special_instructions: specialInstructions || null,
         delivery_address: null,
         completed_at: new Date().toISOString(),
-        counter_name: selectedCounter || null,
+        counter_name: hideCounterSelector ? (selectedCounter || null) : null,
         membership_tier: membershipLine?.membershipTier || null,
         membership_id: membershipLine?.membershipId || null,
         packing_charge: getPackingCharge(),
@@ -966,6 +966,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       toast({ title: "Error creating order", description: orderError.message, variant: "destructive" });
       setIsProcessing(false);
       return;
+    }
+
+    // Tag the order with counter-origin flag (best-effort: silently ignored if
+    // the column hasn't been migrated yet). Only counter-link orders are tagged
+    // so admin POS never appears in per-counter analytics.
+    if (hideCounterSelector) {
+      try {
+        await (supabase as any)
+          .from("menufy_orders")
+          .update({ is_counter_origin: true })
+          .eq("id", order.id);
+      } catch (e) {
+        console.warn("is_counter_origin tag skipped:", e);
+      }
     }
 
     // Create order items
@@ -1080,7 +1094,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       total_amount: getTotal(),
       is_online_order: false,
       online_platform: null,
-      counter_name: selectedCounter || null,
+      counter_name: hideCounterSelector ? (selectedCounter || null) : null,
       customer_name: customerName || null,
       customer_phone: customerPhone || null,
       created_at: order.created_at,

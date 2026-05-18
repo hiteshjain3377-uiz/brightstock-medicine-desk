@@ -375,8 +375,8 @@ const AdminDashboard = () => {
 
       {/* Footer with Theme & Logout */}
       <div className={cn(
-        "p-4 border-t border-border space-y-2",
-        !isMobile && sidebarCollapsed && "p-2"
+        "px-3 py-2 border-t border-border space-y-1",
+        !isMobile && sidebarCollapsed && "px-2 py-1.5"
       )}>
         {!isMobile && sidebarCollapsed ? (
           <>
@@ -388,7 +388,7 @@ const AdminDashboard = () => {
                 <Button 
                   variant="ghost" 
                   size="icon"
-                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="w-full h-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={handleLogout}
                 >
                   <LogOut className="w-4 h-4" />
@@ -399,13 +399,14 @@ const AdminDashboard = () => {
           </>
         ) : (
           <>
-            <div className="flex items-center justify-between px-1">
+            <div className="flex items-center justify-between px-1 h-7">
               <span className="text-xs text-muted-foreground">Theme</span>
               <ThemeToggle />
             </div>
             <Button 
               variant="ghost" 
-              className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+              size="sm"
+              className="w-full h-8 justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
               onClick={handleLogout}
             >
               <LogOut className="w-4 h-4 mr-2" />

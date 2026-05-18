@@ -934,6 +934,15 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             >
                               <Copy className="w-3 h-3" />
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              title="View wallet transactions"
+                              onClick={() => openWalletDialog(customer)}
+                            >
+                              <Eye className="w-3 h-3" />
+                            </Button>
                           </div>
                         );
                       })() : (

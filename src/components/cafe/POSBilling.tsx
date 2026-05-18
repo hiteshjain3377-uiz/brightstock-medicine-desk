@@ -126,6 +126,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const cs = useCurrency(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
+  const hasLoyaltyAddon = hasAddon("loyalty_card");
+  const hasMembershipAddon = hasAddon("membership");
+  // Customer name + phone are only mandatory when at least one add-on that
+  // depends on customer identity is active (WhatsApp Bill, Loyalty, Membership).
+  // Otherwise they remain fully optional, regardless of the store setting.
+  const requireCustomerDetails = hasWhatsAppAddon || hasLoyaltyAddon || hasMembershipAddon;
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);

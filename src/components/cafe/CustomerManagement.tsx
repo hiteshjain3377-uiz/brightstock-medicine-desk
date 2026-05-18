@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -101,6 +101,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [clearingDues, setClearingDues] = useState(false);
   const [clearMethod, setClearMethod] = useState<"cash" | "upi" | "card">("cash");
   const [partialAmount, setPartialAmount] = useState<string>("");
+  const [walletTarget, setWalletTarget] = useState<Customer | null>(null);
+  const [walletTxns, setWalletTxns] = useState<Array<{ id: string; type: string; amount: number; balance_after: number; payment_method: string | null; note: string | null; created_at: string }>>([]);
+  const [walletTxnsLoading, setWalletTxnsLoading] = useState(false);
   const [duesStats, setDuesStats] = useState<{
     clearedToday: number;
     clearedWeek: number;
@@ -532,6 +535,27 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setDuesLoading(false);
   };
 
+  const openWalletDialog = async (c: Customer) => {
+    if (!c.wallet_customer_id) return;
+    setWalletTarget(c);
+    setWalletTxns([]);
+    setWalletTxnsLoading(true);
+    try {
+      const { data } = await (supabase as any)
+        .from("menufy_customer_wallet_transactions")
+        .select("id, type, amount, balance_after, payment_method, note, created_at")
+        .eq("store_id", storeId)
+        .eq("customer_id", c.wallet_customer_id)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      setWalletTxns((data as any[]) || []);
+    } catch (e) {
+      toast({ title: "Could not load wallet transactions", variant: "destructive" });
+    } finally {
+      setWalletTxnsLoading(false);
+    }
+  };
+
   const clearDues = async (mode: "all" | "partial") => {
     if (!duesTarget) return;
     const balance = Number(duesTarget.dues_balance || 0);
@@ -910,6 +934,15 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             >
                               <Copy className="w-3 h-3" />
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              title="View wallet transactions"
+                              onClick={() => openWalletDialog(customer)}
+                            >
+                              <Eye className="w-3 h-3" />
+                            </Button>
                           </div>
                         );
                       })() : (
@@ -1241,6 +1274,85 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDuesTarget(null)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!walletTarget} onOpenChange={(open) => !open && setWalletTarget(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-primary" />
+              Wallet Transactions
+              {walletTarget ? (
+                <span className="text-sm font-normal text-muted-foreground">
+                  · {walletTarget.name || "Customer"} · {walletTarget.phone}
+                </span>
+              ) : null}
+            </DialogTitle>
+          </DialogHeader>
+          {walletTarget && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-4 py-2">
+                <span className="text-sm text-muted-foreground">Current balance</span>
+                <span className="text-lg font-semibold tabular-nums">
+                  {cs}{(walletTarget.wallet_balance || 0).toFixed(2)}
+                </span>
+              </div>
+              <div className="max-h-[420px] overflow-auto rounded-lg border">
+                {walletTxnsLoading ? (
+                  <div className="p-6 text-center text-sm text-muted-foreground">Loading…</div>
+                ) : walletTxns.length === 0 ? (
+                  <div className="p-6 text-center text-sm text-muted-foreground">No transactions yet.</div>
+                ) : (
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/50 sticky top-0">
+                      <tr className="text-left">
+                        <th className="p-2">Date</th>
+                        <th className="p-2">Type</th>
+                        <th className="p-2">Method / Note</th>
+                        <th className="p-2 text-right">Amount</th>
+                        <th className="p-2 text-right">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {walletTxns.map((t) => {
+                        const isAdd = t.type === "recharge" || t.type === "refund";
+                        return (
+                          <tr key={t.id} className="border-t">
+                            <td className="p-2 whitespace-nowrap text-muted-foreground">
+                              {new Date(t.created_at).toLocaleString()}
+                            </td>
+                            <td className="p-2">
+                              <span className="inline-flex items-center gap-1 capitalize">
+                                {isAdd ? (
+                                  <ArrowUpCircle className="w-4 h-4 text-green-600" />
+                                ) : (
+                                  <ArrowDownCircle className="w-4 h-4 text-red-500" />
+                                )}
+                                {t.type === "recharge" ? "Top-up" : t.type === "deduct" ? "Payment" : "Refund"}
+                              </span>
+                            </td>
+                            <td className="p-2 text-muted-foreground">
+                              {[t.payment_method, t.note].filter(Boolean).join(" · ") || "—"}
+                            </td>
+                            <td className={`p-2 text-right font-medium tabular-nums ${isAdd ? "text-green-600" : "text-red-600"}`}>
+                              {isAdd ? "+" : "-"}{cs}{Number(t.amount).toFixed(2)}
+                            </td>
+                            <td className="p-2 text-right tabular-nums">
+                              {cs}{Number(t.balance_after).toFixed(2)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWalletTarget(null)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

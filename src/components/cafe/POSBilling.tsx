@@ -2151,6 +2151,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   ? `Due ${cs}${getTotal().toFixed(2)}`
                   : `Pay ${cs}${getTotal().toFixed(2)}`}
             </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

@@ -1018,7 +1018,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             <span className="text-2xl font-bold">{cs}{summary.totalSales.toLocaleString()}</span>
                           </div>
                         </div>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className={`grid ${walletActive ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"} gap-3`}>
                           <div className="p-2 bg-green-500/10 rounded-lg text-center">
                             <p className="text-xs text-muted-foreground">Cash</p>
                             <p className="font-bold text-green-600">{cs}{summary.cashSales.toLocaleString()}</p>
@@ -1034,6 +1034,13 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             <p className="font-bold text-purple-600">{cs}{summary.cardSales.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">{summary.cardOrderCount} orders</p>
                           </div>
+                          {walletActive && (
+                            <div className="p-2 bg-amber-500/10 rounded-lg text-center">
+                              <p className="text-xs text-muted-foreground">Wallet</p>
+                              <p className="font-bold text-amber-600">{cs}{summary.walletSales.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground">{summary.walletOrderCount} orders</p>
+                            </div>
+                          )}
                         </div>
                       </div>
 

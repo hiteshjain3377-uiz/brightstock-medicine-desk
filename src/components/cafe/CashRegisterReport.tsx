@@ -550,7 +550,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   };
 
   const currentCounter = counters.find(c => c.counter_name === activeCounter) || counters[0];
-  const getCounterSales = (counterName: string) => counterSummaries.get(counterName) || { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0 };
+  const getCounterSales = (counterName: string) => counterSummaries.get(counterName) || { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 };
   const currentCounterSales = getCounterSales(currentCounter?.counter_name || "");
   const expectedCash = (currentCounter?.opening_balance || 0) + currentCounterSales.cashSales;
   const difference = (parseFloat(currentCounter?.actual_cash || "0") || 0) - expectedCash;

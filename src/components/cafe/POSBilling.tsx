@@ -1959,11 +1959,45 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   );
                 })}
               </div>
-              {paymentMethod === "due" && (
-                <div className="mt-2 p-2 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
-                  Entire bill of {cs}{getTotal().toFixed(2)} will be added to this customer's khata.
-                </div>
-              )}
+              {paymentMethod === "due" && (() => {
+                const total = getTotal();
+                const requested = Math.max(0, parseFloat(markDueInput) || 0);
+                const effectiveDue = round2(Math.min(requested > 0 ? requested : total, total));
+                const payNow = round2(Math.max(0, total - effectiveDue));
+                return (
+                  <div className="mt-2 space-y-2 p-2 rounded bg-amber-500/10 border border-amber-500/30">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-amber-700 dark:text-amber-400">
+                        Due Amount (ask the customer how much to put on khata)
+                      </Label>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          min={0}
+                          max={total}
+                          step="0.01"
+                          placeholder={`Max ${cs}${total.toFixed(2)}`}
+                          value={markDueInput}
+                          onChange={(e) => setMarkDueInput(e.target.value)}
+                          className="h-9"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-9 whitespace-nowrap"
+                          onClick={() => setMarkDueInput(total.toFixed(2))}
+                        >
+                          Full bill
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="text-xs text-amber-700 dark:text-amber-400">
+                      {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
+                    </div>
+                  </div>
+                );
+              })()}
               {hasWalletAddon && customerPhone.replace(/[^0-9]/g, "").length === 10 && (
                 <div className="mt-2 flex items-center justify-between text-xs bg-primary/5 border border-primary/20 rounded px-2 py-1.5">
                   <span className="flex items-center gap-1.5">

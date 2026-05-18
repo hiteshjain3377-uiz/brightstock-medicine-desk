@@ -54,7 +54,7 @@ const Coin = ({ delay, x, y, rotate, scale }: CoinProps) => (
   </motion.div>
 );
 
-const InteractiveWallet = () => {
+export const InteractiveWallet = () => {
   const [isHovered, setIsHovered] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

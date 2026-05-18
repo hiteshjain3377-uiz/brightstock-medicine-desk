@@ -136,6 +136,11 @@ const CustomerWallet = () => {
           </div>
         </div>
 
+        {/* Interactive wallet visual */}
+        <div className="overflow-x-clip -mx-2">
+          <InteractiveWallet />
+        </div>
+
         {/* Balance card */}
         <div className="rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground p-6 shadow-lg">
           <div className="flex items-center gap-2 text-sm opacity-80">

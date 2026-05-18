@@ -5,6 +5,7 @@ import { decodeWalletId } from "@/lib/customer-wallet";
 import { fmtMoney } from "@/lib/money";
 import { Wallet, Loader2, AlertCircle, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
 import { InteractiveWallet } from "@/components/VirtualWalletShowcase";
+import BrandFooter from "@/components/BrandFooter";
 
 interface WalletTxn {
   id: string;
@@ -196,6 +197,7 @@ const CustomerWallet = () => {
           This wallet is held with {data.storeName}. Visit the store to recharge or pay from your balance.
         </p>
       </div>
+      <BrandFooter />
     </div>
   );
 };

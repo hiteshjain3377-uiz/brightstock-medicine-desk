@@ -753,6 +753,12 @@ const SubscriptionCheckout = () => {
                         </div>
                       );
                     })}
+                    {comboDiscount > 0 && (
+                      <div className="flex justify-between text-green-600 font-medium">
+                        <span>Combo Discount (all 4 add-ons)</span>
+                        <span>-{cs}{comboDiscount.toLocaleString()}</span>
+                      </div>
+                    )}
                     {promoDiscount > 0 && (
                       <div className="flex justify-between text-green-600 font-medium">
                         <span>Promo Discount</span>

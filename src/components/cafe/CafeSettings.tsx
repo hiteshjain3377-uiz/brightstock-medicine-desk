@@ -83,6 +83,7 @@ interface StoreSettings {
   inventory_link_password: string;
   orders_link_password: string;
   kitchen_link_password: string;
+  order_display_link_password: string;
   reservation_link_password: string;
   customer_link_password: string;
   menu_primary_color: string;

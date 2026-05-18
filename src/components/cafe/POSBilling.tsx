@@ -1972,7 +1972,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
               {paymentMethod === "due" && (() => {
                 const total = getTotal();
-                const requested = Math.max(0, parseFloat(markDueInput) || 0);
+                const rawInput = parseFloat(markDueInput);
+                const requested = Math.max(0, isNaN(rawInput) ? 0 : rawInput);
+                const exceeds = !isNaN(rawInput) && rawInput > total;
+                const isNegative = !isNaN(rawInput) && rawInput < 0;
                 const effectiveDue = round2(Math.min(requested > 0 ? requested : total, total));
                 const payNow = round2(Math.max(0, total - effectiveDue));
                 return (
@@ -1990,7 +1993,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           placeholder={`Max ${cs}${total.toFixed(2)}`}
                           value={markDueInput}
                           onChange={(e) => setMarkDueInput(e.target.value)}
-                          className="h-9"
+                          className={`h-9 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                          aria-invalid={exceeds || isNegative}
                         />
                         <Button
                           type="button"
@@ -2003,9 +2007,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         </Button>
                       </div>
                     </div>
-                    <div className="text-xs text-amber-700 dark:text-amber-400">
-                      {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
-                    </div>
+                    {exceeds && (
+                      <div className="text-xs font-medium text-destructive">
+                        Due amount cannot exceed bill total of {cs}{total.toFixed(2)}.
+                      </div>
+                    )}
+                    {isNegative && (
+                      <div className="text-xs font-medium text-destructive">
+                        Due amount must be zero or more.
+                      </div>
+                    )}
+                    {!exceeds && !isNegative && (
+                      <div className="text-xs text-amber-700 dark:text-amber-400">
+                        {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
+                      </div>
+                    )}
                   </div>
                 );
               })()}

@@ -1498,5 +1498,156 @@ export const guideSections: GuideSection[] = [
       "On iOS, you must use Safari — other browsers don't support 'Add to Home Screen'.",
       "The installed app updates automatically, so you always have the latest features."
     ]
+  },
+  {
+    id: "dues-khata",
+    title: "Dues / Khata (Pay Later)",
+    icon: FileText,
+    description: "Track pay-later bills, partial payments, and customer outstanding balances across POS, receipts, and WhatsApp.",
+    subGuides: [
+      {
+        tab: "What is Dues / Khata?",
+        steps: [
+          "Dues = digital khata / udhaar ledger for trusted customers who pay later.",
+          "Tracked by customer phone number — every order updates the running balance.",
+          "Use it for regulars, office tiffins, corporate accounts, or walk-ins short on cash.",
+          "Replaces paper khata books with an auditable, real-time ledger.",
+          "Works on top of any payment method — Cash, UPI, Card."
+        ]
+      },
+      {
+        tab: "Register a New Due",
+        steps: [
+          "Open the POS tab and add items to the cart.",
+          "Enter the customer's 10-digit phone number — Previous Dues panel appears.",
+          "Select 'Mark Due' in the dues block — CTA flips to red 'Due ₹(bill total)'.",
+          "Click Confirm — the full bill amount is added to the customer's outstanding.",
+          "No payment is taken now. The order saves with an 'On-Khata' badge.",
+          "Toast confirms: Previous Dues, Amount Paid Now (₹0), New Due, Outstanding After."
+        ]
+      },
+      {
+        tab: "Clear Previous Dues",
+        steps: [
+          "Enter the customer's phone in POS — Previous Dues balance shows automatically.",
+          "Tap 'Clear All' to collect this bill + the entire previous outstanding in one go.",
+          "Or tap 'Partial Clear' and type the amount you want to collect from the old balance.",
+          "Pick payment method (Cash / UPI / Card) for the amount being paid now.",
+          "Confirm — remaining outstanding (if any) carries forward to the next visit."
+        ]
+      },
+      {
+        tab: "Where Dues Show Up",
+        steps: [
+          "POS receipt dialog — printed at billing time.",
+          "Printable receipt — paper / thermal copy for the customer.",
+          "WhatsApp e-bill at /bill/{slug}/{order} — customer can re-open anytime.",
+          "Order Management → order detail dialog — for your records.",
+          "All four surfaces show identical numbers: Previous Cleared, Paid Now, New Due, Outstanding After."
+        ]
+      },
+      {
+        tab: "Follow Up & Audit",
+        steps: [
+          "Open the Customers tab — every customer shows their current outstanding balance.",
+          "Filter Orders by the 'On-Khata' badge to see all due-marked bills.",
+          "Every dues action (clear / partial / mark / due_and_clear) is timestamped in the audit log.",
+          "Send the WhatsApp bill link — customer sees their own outstanding instantly.",
+          "Reconcile end-of-day: total bills - total dues = collected revenue."
+        ]
+      }
+    ],
+    tips: [
+      "Always capture the customer's phone — dues are tracked by phone, not by name.",
+      "Use Partial Clear to keep cash flowing — collect what they have, carry rest.",
+      "POS blocks the order if the dues math doesn't balance — no bad data ever saves.",
+      "Combine with Virtual Wallet for the opposite flow: prepaid balance instead of owed."
+    ]
+  },
+  {
+    id: "virtual-wallet",
+    title: "Virtual Wallet (Prepaid)",
+    icon: Wallet,
+    description: "Let customers prepay into a digital wallet and pay every visit from their balance — better cash flow, faster checkout.",
+    subGuides: [
+      {
+        tab: "What is Virtual Wallet?",
+        steps: [
+          "A prepaid balance attached to each customer's phone number.",
+          "Customers recharge any amount once, then pay from it on every visit.",
+          "You get cash upfront, customer gets faster checkout and a shareable balance link.",
+          "Perfect for offices, tiffin plans, meal subscriptions, and loyal regulars.",
+          "Sold as a paid add-on — separate from your main subscription plan."
+        ]
+      },
+      {
+        tab: "Subscribe & Enable",
+        steps: [
+          "Go to Settings → Add-ons (or click the Virtual Wallet toggle anywhere it's locked).",
+          "Pick a duration: 3 months ₹599 • 6 months ₹999 • 12 months ₹1,799.",
+          "Pay via Razorpay — the add-on unlocks instantly.",
+          "Go to Settings → Modules and toggle 'Virtual Wallet' ON.",
+          "Save — wallet controls now appear on every customer profile and inside POS."
+        ]
+      },
+      {
+        tab: "Recharge a Wallet",
+        steps: [
+          "Open POS or the Customers tab — find or create the customer with name + phone.",
+          "Click 'Recharge Wallet' and enter the amount.",
+          "Pick payment method (Cash / UPI / Card) — flows into your daily Cash Register.",
+          "Optionally add a note (e.g. 'Diwali cashback offer').",
+          "Confirm — balance updates instantly and is logged as a recharge transaction."
+        ]
+      },
+      {
+        tab: "Pay From Wallet",
+        steps: [
+          "Add items to the cart in POS and enter the customer's phone.",
+          "If wallet balance is enough, 'Pay From Wallet' appears as a payment method.",
+          "Click it — the bill total is deducted from the wallet in real time.",
+          "Receipt prints 'Paid via Wallet ₹X • Wallet Balance After ₹Y'.",
+          "Insufficient balance? POS blocks the deduction and asks for top-up or another method."
+        ]
+      },
+      {
+        tab: "Share Wallet Link",
+        steps: [
+          "Every customer gets a unique wallet URL (e.g. /wallet/{customer-id}).",
+          "Customer sees live balance, recharge history, and deduction history — no login.",
+          "Share via WhatsApp — they can re-open anytime to check their balance.",
+          "Print the link or QR on receipts so customers can self-check.",
+          "Link is private per customer — safe to share individually."
+        ]
+      },
+      {
+        tab: "Refunds & History",
+        steps: [
+          "Cancelling a wallet-paid order? Click 'Refund to Wallet' — amount is credited back instantly.",
+          "Customer closing their account? Use the Refund button to return remaining balance.",
+          "Every transaction (recharge / deduct / refund) stores amount, balance_after, order, method, note, and staff name.",
+          "Open the customer profile to see full wallet timeline.",
+          "Realtime sync — balance updates on every device the moment a transaction writes."
+        ]
+      },
+      {
+        tab: "Use Cases & Advantages",
+        steps: [
+          "Office accounts pre-load ₹5,000 once and spend over the month.",
+          "Run cashback promos: 'Recharge ₹1,000, get ₹1,100' to drive bigger top-ups.",
+          "Faster billing — no payment step for wallet-paying customers.",
+          "Upfront cash flow — you're paid before the meal, not after.",
+          "Customer feels invested — comes back to use their balance.",
+          "Better than dues: no follow-ups, no collection calls, no bad debt."
+        ]
+      }
+    ],
+    tips: [
+      "Pair Wallet with a cashback promo to drive top-ups (5–10% bonus works well).",
+      "Pitch recharges during slow hours — staff has time to explain the offer.",
+      "Combine with Membership for the ultimate VIP tier: member discount + wallet bonus.",
+      "Print the wallet QR on receipts so customers can self-check their balance.",
+      "Every recharge / deduction is row-locked at the database — no double-spend, ever."
+    ]
   }
 ];

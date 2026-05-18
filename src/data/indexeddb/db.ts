@@ -59,7 +59,7 @@ export function getLocalDb(storeId: string): Promise<IDBPDatabase> {
   const existing = handles.get(storeId);
   if (existing) return existing;
 
-  const p = openDB(localDbName(storeId), LOCAL_DB_VERSION, {
+  const p = openDB(localDbName(storeId), undefined, {
     upgrade(db) {
       // Orders + items
       if (!db.objectStoreNames.contains("orders")) {

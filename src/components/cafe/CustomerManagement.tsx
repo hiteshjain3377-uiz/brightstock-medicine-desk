@@ -313,6 +313,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       customerMap.forEach((c, phone) => {
         c.stamps = stampsMap.get(phone) || 0;
         c.dues_balance = duesMap.get(phone) || 0;
+        const w = walletMap.get(phone);
+        c.wallet_balance = w?.balance || 0;
+        c.wallet_customer_id = w?.id || null;
         const r = reminderMap.get(phone);
         if (r) {
           c.last_reminded_at = r.last;

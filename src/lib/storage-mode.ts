@@ -13,7 +13,7 @@
  * await a Supabase round-trip on every render.
  */
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { sharedBackendClient } from "@/lib/shared-backend";
 import { isEffectiveLocalPlan } from "@/lib/subscription-plans";
 
 export type StorageMode = "cloud" | "local";
@@ -58,10 +58,10 @@ export async function getStorageMode(storeId: string): Promise<StorageMode> {
 
 export async function refreshStorageMode(storeId: string): Promise<StorageMode> {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await sharedBackendClient
       .from("menufy_store_subscriptions")
       .select("plan_type, upi_transaction_id, end_date, payment_status, created_at")
-      .eq("id", storeId)
+      .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid"])
       .order("created_at", { ascending: false });
     if (error) throw error;

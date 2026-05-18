@@ -77,7 +77,7 @@ const ADDON_INFO: Record<AddonKey, AddonInfo> = {
       "Strong retention — customers come back to use their balance",
       "Each customer sees their balance live on a private link",
     ],
-    Hero: MembershipShowcase,
+    Hero: VirtualWalletShowcase,
   },
 };
 

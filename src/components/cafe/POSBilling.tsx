@@ -2129,9 +2129,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
               {(() => {
                 const isDue = paymentMethod === "due";
-                const newDue = isDue ? getTotal() : 0;
+                const total = getTotal();
+                const requestedDue = Math.max(0, parseFloat(markDueInput) || 0);
+                const newDue = isDue ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total)) : 0;
                 const cleared = clearDuesAmount > 0 ? clearDuesAmount : 0;
-                const amountPaid = round2(Math.max(0, getTotal() + cleared - newDue));
+                const amountPaid = round2(Math.max(0, total + cleared - newDue));
                 const outstanding = Math.max(0, round2(previousDueBalance - cleared + newDue));
                 if (cleared === 0 && newDue === 0 && previousDueBalance === 0) return null;
                 return (

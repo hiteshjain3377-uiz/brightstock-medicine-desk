@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users, Crown } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -75,6 +75,7 @@ interface StoreSettings {
   logo_url: string;
   require_customer_details: boolean;
   whatsapp_bill_enabled: boolean;
+  wallet_enabled: boolean;
   business_whatsapp_number: string;
   currency: string;
   cash_counters_enabled: boolean;
@@ -214,6 +215,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
   const hasMembershipAddon = hasAddon("membership");
+  const hasWalletAddon = hasAddon("virtual_wallet");
   const [addonDialogKey, setAddonDialogKey] = useState<import("@/lib/subscription-plans").AddonKey | null>(null);
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
@@ -271,6 +273,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     logo_url: "",
     require_customer_details: false,
     whatsapp_bill_enabled: false,
+    wallet_enabled: false,
     business_whatsapp_number: "",
     currency: "INR",
     cash_counters_enabled: false,
@@ -438,7 +441,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("menufy_stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -470,6 +473,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           logo_url: (data as any).logo_url || "",
           require_customer_details: (data as any).require_customer_details || false,
           whatsapp_bill_enabled: (data as any).whatsapp_bill_enabled || false,
+          wallet_enabled: (data as any).wallet_enabled || false,
           business_whatsapp_number: (data as any).business_whatsapp_number || "",
           currency: (data as any).currency || "INR",
           cash_counters_enabled: (data as any).cash_counters_enabled || false,
@@ -560,6 +564,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           logo_url: settings.logo_url || null,
           require_customer_details: settings.require_customer_details,
           whatsapp_bill_enabled: settings.whatsapp_bill_enabled,
+          wallet_enabled: settings.wallet_enabled,
           business_whatsapp_number: settings.business_whatsapp_number || null,
           currency: settings.currency,
           cash_counters_enabled: settings.cash_counters_enabled,
@@ -2287,6 +2292,51 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <p className="text-xs text-muted-foreground">
                   This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.
                 </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Virtual Wallet */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Wallet className="w-5 h-5" />
+              Virtual Wallet
+            </CardTitle>
+            <CardDescription>Let customers prepay and pay from a digital wallet balance on every visit</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium flex items-center gap-2">
+                  Enable Virtual Wallet
+                  {!hasWalletAddon && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the counter can recharge a customer's wallet from POS and deduct from the balance on future purchases. Each customer gets a shareable wallet link.
+                  {!hasWalletAddon && (
+                    <span className="block mt-1 text-blue-600 font-medium">
+                      Requires the Virtual Wallet add-on.
+                    </span>
+                  )}
+                </p>
+              </div>
+              <Switch
+                checked={hasWalletAddon && settings.wallet_enabled}
+                onCheckedChange={(checked) => {
+                  if (!hasWalletAddon && checked) {
+                    setAddonDialogKey("virtual_wallet");
+                    return;
+                  }
+                  handleChange("wallet_enabled", checked);
+                }}
+              />
+            </div>
+            {settings.wallet_enabled && hasWalletAddon && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Virtual Wallet is active. Recharge wallets and deduct from balance via POS billing.</span>
               </div>
             )}
           </CardContent>

@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
-import { Wallet, Smartphone, CreditCard, Clock } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, Clock, Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useStoreAddons } from "@/hooks/useStoreAddons";
+import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
 
 interface CounterPendingPaymentsProps {
   storeId: string;
@@ -15,13 +17,20 @@ interface CounterPendingPaymentsProps {
 
 export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingPaymentsProps) => {
   const cs = useCurrency(storeId);
+  const { hasAddon } = useStoreAddons(storeId);
+  const hasWalletAddon = hasAddon("virtual_wallet");
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
   const [pendingOrders, setPendingOrders] = useState<any[]>([]);
+  const [walletEnabled, setWalletEnabled] = useState(false);
+  const [walletBusy, setWalletBusy] = useState<string | null>(null);
+
+  const walletActive = walletEnabled && hasWalletAddon;
 
   useEffect(() => {
     fetchPendingPayments();
+    loadStoreFlag();
 
     const channel = supabase
       .channel(`counter-pending-${counterName}`)
@@ -37,6 +46,15 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
     return () => { supabase.removeChannel(channel); };
   }, [storeId, counterName]);
+
+  const loadStoreFlag = async () => {
+    const { data } = await supabase
+      .from("menufy_stores")
+      .select("wallet_enabled")
+      .eq("id", storeId)
+      .maybeSingle();
+    setWalletEnabled(!!(data as any)?.wallet_enabled);
+  };
 
   const fetchPendingPayments = async () => {
     const { data } = await supabase
@@ -60,6 +78,44 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
       toast({ title: "Error updating payment", variant: "destructive" });
     } else {
       toast({ title: `Payment recorded as ${method}` });
+    }
+  };
+
+  const handleWalletPayment = async (order: any) => {
+    const phone = String(order.customer_phone || "").replace(/\D/g, "").slice(-10);
+    if (phone.length !== 10) {
+      toast({ title: "Wallet needs a 10-digit customer phone", variant: "destructive" });
+      return;
+    }
+    const amount = Number(order.total_amount || 0);
+    if (!amount || amount <= 0) {
+      toast({ title: "Invalid amount", variant: "destructive" });
+      return;
+    }
+    setWalletBusy(order.id);
+    try {
+      await applyMenufyWalletTransaction({
+        storeId,
+        customerPhone: phone,
+        customerName: order.customer_name || null,
+        type: "deduct",
+        amount,
+        paymentMethod: "wallet",
+        counterName,
+        orderId: order.id,
+        orderNumber: order.order_number || null,
+        note: "Pending payment cleared from wallet",
+      });
+      const { error } = await supabase
+        .from("menufy_orders")
+        .update({ payment_method: "wallet", payment_status: "paid", counter_name: counterName })
+        .eq("id", order.id);
+      if (error) throw error;
+      toast({ title: "Paid from wallet" });
+    } catch (e: any) {
+      toast({ title: "Wallet payment failed", description: e?.message || "Try again", variant: "destructive" });
+    } finally {
+      setWalletBusy(null);
     }
   };
 
@@ -90,6 +146,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
         const dueAmt = Number(order.due_amount || 0);
         const cleared = Number(order.previous_dues_cleared || 0);
         const isDue = order.payment_status === "due" || order.payment_status === "partial" || dueAmt > 0;
+        const phone10 = String(order.customer_phone || "").replace(/\D/g, "").slice(-10).length === 10;
         return (
         <Card key={order.id}>
           <CardContent className="p-3">
@@ -119,9 +176,9 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
                 )}
               </div>
             )}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-lg font-bold">{cs}{(order.total_amount || 0).toLocaleString()}</span>
-              <div className="flex gap-1">
+              <div className="flex gap-1 flex-wrap justify-end">
                 <Button size="sm" variant="outline" onClick={() => handlePayment(order.id, "cash")}>
                   <Wallet className="w-3 h-3 mr-1" /> Cash
                 </Button>
@@ -131,6 +188,17 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
                 <Button size="sm" variant="outline" onClick={() => handlePayment(order.id, "card")}>
                   <CreditCard className="w-3 h-3 mr-1" /> Card
                 </Button>
+                {walletActive && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!phone10 || walletBusy === order.id}
+                    title={!phone10 ? "Needs 10-digit customer phone" : "Pay from customer wallet"}
+                    onClick={() => handleWalletPayment(order)}
+                  >
+                    <Coins className="w-3 h-3 mr-1" /> {walletBusy === order.id ? "..." : "Wallet"}
+                  </Button>
+                )}
               </div>
             </div>
           </CardContent>

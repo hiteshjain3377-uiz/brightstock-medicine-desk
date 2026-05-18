@@ -804,8 +804,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
 
-    // Validate customer details if required
-    if (storeSettings?.require_customer_details) {
+    // Validate customer details only when an add-on requires them
+    if (requireCustomerDetails) {
       if (!customerName.trim()) {
         toast({ title: "Customer name is required", variant: "destructive" });
         return;

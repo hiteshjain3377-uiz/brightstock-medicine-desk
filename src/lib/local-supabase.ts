@@ -377,6 +377,9 @@ export function localFrom(storeId: string, rawTable: string): LocalBuilder {
 }
 
 export async function localRpc(storeId: string, fn: string, args: Record<string, unknown> = {}) {
+  if (fn === "apply_menufy_wallet_transaction") {
+    return localApplyWalletTransaction(storeId, args);
+  }
   if (fn !== "apply_menufy_customer_due") {
     return { data: null, error: { message: `[local-supabase] rpc ${fn} not mapped for local routing` } };
   }

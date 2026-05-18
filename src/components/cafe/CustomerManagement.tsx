@@ -535,6 +535,27 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setDuesLoading(false);
   };
 
+  const openWalletDialog = async (c: Customer) => {
+    if (!c.wallet_customer_id) return;
+    setWalletTarget(c);
+    setWalletTxns([]);
+    setWalletTxnsLoading(true);
+    try {
+      const { data } = await (supabase as any)
+        .from("menufy_customer_wallet_transactions")
+        .select("id, type, amount, balance_after, payment_method, note, created_at")
+        .eq("store_id", storeId)
+        .eq("customer_id", c.wallet_customer_id)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      setWalletTxns((data as any[]) || []);
+    } catch (e) {
+      toast({ title: "Could not load wallet transactions", variant: "destructive" });
+    } finally {
+      setWalletTxnsLoading(false);
+    }
+  };
+
   const clearDues = async (mode: "all" | "partial") => {
     if (!duesTarget) return;
     const balance = Number(duesTarget.dues_balance || 0);

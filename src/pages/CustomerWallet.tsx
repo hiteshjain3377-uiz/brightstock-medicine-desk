@@ -138,7 +138,7 @@ const CustomerWallet = () => {
         </div>
 
         {/* Interactive wallet visual */}
-        <div className="px-8 sm:px-16">
+        <div className="mx-auto w-full max-w-[240px] sm:max-w-[260px]">
           <InteractiveWallet />
         </div>
 

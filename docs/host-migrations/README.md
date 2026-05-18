@@ -21,6 +21,7 @@ All files are **idempotent** — safe to re-run.
 | 2 | `000_baseline_buckets.sql` | 2026-05-17 | Storage buckets + RLS (`store-logos`, `bills`, `software-logos`, `employee-faces`). |
 | 3 | `2026-05-18_local_plan_types.sql` | 2026-05-18 | Allow `local_3` / `local_6` / `local_12` in `menufy_store_subscriptions.plan_type`. |
 | 4 | `2026-05-18_virtual_wallet.sql` | 2026-05-18 | Virtual Wallet add-on: `wallet_balance` + `wallet_link` on `menufy_customers`, `menufy_customer_wallet_transactions` table, `apply_menufy_wallet_transaction` RPC, seeded plans. |
+| 5 | `2026-05-18_addon_combo_price.sql` | 2026-05-18 | Add `addon_combo_price` to `menufy_head_admin_settings` — combo bundle price applied when customer selects all 4 add-ons at checkout. |
 
 > Add new rows above this line as `YYYY-MM-DD_<feature>.sql` files are added.
 

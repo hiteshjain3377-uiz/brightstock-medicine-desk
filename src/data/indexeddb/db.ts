@@ -24,6 +24,32 @@ export type LocalStoreName =
 
 const handles = new Map<string, Promise<IDBPDatabase>>();
 
+/**
+ * Ensure the given object store exists in the per-store IndexedDB.
+ * Reopens the database with a bumped version if the store is missing,
+ * and refreshes the cached handle so callers don't reuse a closing db.
+ */
+export async function ensureLocalStore(storeId: string, name: string): Promise<IDBPDatabase> {
+  let db = await getLocalDb(storeId);
+  if (db.objectStoreNames.contains(name)) return db;
+  const nextVersion = db.version + 1;
+  db.close();
+  handles.delete(storeId);
+  const p = openDB(localDbName(storeId), nextVersion, {
+    upgrade(udb) {
+      if (!udb.objectStoreNames.contains(name)) {
+        udb.createObjectStore(name, { keyPath: "id" });
+      }
+    },
+    blocked() {
+      // another tab is holding the old version open
+      console.warn(`[local-db] upgrade blocked for ${storeId} -> v${nextVersion}`);
+    },
+  });
+  handles.set(storeId, p);
+  return p;
+}
+
 export function localDbName(storeId: string): string {
   return `menufy-local-${storeId}`;
 }

@@ -18,7 +18,7 @@
  * NOT supported: realtime channels, RPC functions, storage. Calls that need
  * those keep using the cloud client unconditionally.
  */
-import { getLocalDb, uuid } from "@/data/indexeddb/db";
+import { ensureLocalStore, getLocalDb, uuid } from "@/data/indexeddb/db";
 
 // ---------- Table-name mapping (menufy_* → IndexedDB store) ----------
 

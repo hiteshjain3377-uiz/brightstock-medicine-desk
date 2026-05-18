@@ -2330,6 +2330,7 @@ export type Database = {
           second_owner_whatsapp_number: string | null
           slug: string | null
           status: string
+          storage_mode: string
           swiggy_api_key: string | null
           tagline: string | null
           takeaway_packing_charge: number | null
@@ -2400,6 +2401,7 @@ export type Database = {
           second_owner_whatsapp_number?: string | null
           slug?: string | null
           status?: string
+          storage_mode?: string
           swiggy_api_key?: string | null
           tagline?: string | null
           takeaway_packing_charge?: number | null
@@ -2470,6 +2472,7 @@ export type Database = {
           second_owner_whatsapp_number?: string | null
           slug?: string | null
           status?: string
+          storage_mode?: string
           swiggy_api_key?: string | null
           tagline?: string | null
           takeaway_packing_charge?: number | null

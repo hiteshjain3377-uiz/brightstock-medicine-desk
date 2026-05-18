@@ -129,6 +129,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   // Module enable flags (for sharing loyalty / membership card links)
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+  const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
 
   useEffect(() => {

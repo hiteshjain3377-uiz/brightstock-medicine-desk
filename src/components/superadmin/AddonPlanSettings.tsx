@@ -21,8 +21,6 @@ interface AddonPlan {
 }
 
 const DEFAULT_TIERS: Array<{ duration_months: number; price: number }> = [
-  { duration_months: 3, price: 599 },
-  { duration_months: 6, price: 999 },
   { duration_months: 12, price: 1799 },
 ];
 
@@ -86,7 +84,7 @@ const AddonPlanSettings = () => {
     if (error) {
       toast({ title: "Failed to create pricing tiers", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Pricing tiers created", description: `${addon.name}: 3 / 6 / 12 months added.` });
+      toast({ title: "Pricing tier created", description: `${addon.name}: 12 months added.` });
       fetchPlans();
     }
     setSeeding(null);
@@ -114,7 +112,7 @@ const AddonPlanSettings = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {ADDON_CATALOG.map((addon) => {
           const addonPlans = plans
-            .filter((p) => p.addon_key === addon.key)
+            .filter((p) => p.addon_key === addon.key && p.duration_months === 12)
             .sort((a, b) => a.duration_months - b.duration_months);
 
           return (
@@ -186,7 +184,7 @@ const AddonPlanSettings = () => {
                         onClick={() => onCreateTiers(addon)}
                       >
                         {seeding === addon.key && <Loader2 className="w-3 h-3 animate-spin mr-1" />}
-                        Create 3 / 6 / 12 month tiers
+                        Create 12-month tier
                       </Button>
                     </CardContent>
                   </Card>

@@ -5,6 +5,7 @@ import type { AddonKey } from "@/lib/subscription-plans";
 import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
 import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
 import MembershipShowcase from "@/components/MembershipShowcase";
+import VirtualWalletShowcase from "@/components/VirtualWalletShowcase";
 
 interface AddonInfo {
   tagline: string;
@@ -76,7 +77,7 @@ const ADDON_INFO: Record<AddonKey, AddonInfo> = {
       "Strong retention — customers come back to use their balance",
       "Each customer sees their balance live on a private link",
     ],
-    Hero: MembershipShowcase,
+    Hero: VirtualWalletShowcase,
   },
 };
 

@@ -980,18 +980,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     <CardTitle className="text-lg">Sales by Order Type</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="p-4 bg-muted rounded-lg text-center">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="p-3 bg-muted rounded-lg text-center">
                         <p className="text-sm text-muted-foreground">Dine-In</p>
                         <p className="text-2xl font-bold">{cs}{summary.dineInSales.toLocaleString()}</p>
                       </div>
-                      <div className="p-4 bg-muted rounded-lg text-center">
+                      <div className="p-3 bg-muted rounded-lg text-center">
                         <p className="text-sm text-muted-foreground">Takeaway</p>
                         <p className="text-2xl font-bold">{cs}{summary.takeawaySales.toLocaleString()}</p>
-                      </div>
-                      <div className="p-4 bg-muted rounded-lg text-center">
-                        <p className="text-sm text-muted-foreground">Delivery</p>
-                        <p className="text-2xl font-bold">{cs}{summary.deliverySales.toLocaleString()}</p>
                       </div>
                     </div>
                   </CardContent>

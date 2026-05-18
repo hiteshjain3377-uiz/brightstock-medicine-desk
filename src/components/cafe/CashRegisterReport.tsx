@@ -217,7 +217,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const fetchStoreInfo = async () => {
     const { data } = await supabase
       .from("menufy_stores")
-      .select("name, address, slug, whatsapp_bill_enabled, logo_url, contact_number")
+      .select("name, address, slug, whatsapp_bill_enabled, wallet_enabled, logo_url, contact_number")
       .eq("id", storeId)
       .single();
     
@@ -230,6 +230,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         logo_url: (data as any).logo_url || null,
         contact_number: data.contact_number || null,
       });
+      setWalletEnabled(!!(data as any).wallet_enabled);
     }
   };
 

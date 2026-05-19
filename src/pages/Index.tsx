@@ -71,13 +71,21 @@ const Index = () => {
           <FeaturesGrid />
           <TemplateCarousel />
 
-          <LoyaltyCardShowcase />
+          <div className="relative">
+            <div className="sticky top-0 bg-background">
+              <LoyaltyCardShowcase />
+            </div>
+            <div className="sticky top-0 bg-background">
+              <WhatsAppBillShowcase />
+            </div>
+            <div className="sticky top-0 bg-background">
+              <MembershipShowcase />
+            </div>
+            <div className="sticky top-0 bg-background">
+              <VirtualWalletShowcase />
+            </div>
+          </div>
 
-          <WhatsAppBillShowcase />
-
-          <MembershipShowcase />
-
-          <VirtualWalletShowcase />
 
           <section className="w-full md:-mx-4 lg:mx-0">
             <img

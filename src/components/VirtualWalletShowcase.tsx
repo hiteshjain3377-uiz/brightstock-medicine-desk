@@ -86,7 +86,7 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
       onMouseMove={handleMouseMove}
       className={
         compact
-          ? "relative flex items-end justify-center w-full pt-20 sm:pt-24 pb-2 scale-[0.5] sm:scale-[0.58] lg:scale-[0.62] origin-bottom"
+          ? "relative flex items-end justify-center w-full pt-12 sm:pt-16 lg:pt-20 pb-4 sm:pb-6 lg:pb-8 scale-[0.5] sm:scale-[0.58] lg:scale-[0.62] origin-bottom"
           : "relative flex items-end justify-center w-full pt-8 sm:pt-56 lg:pt-72 pb-4 sm:pb-8 lg:pb-12 scale-[0.7] sm:scale-100 lg:scale-[1.4] origin-bottom"
       }
       style={{ perspective: "1200px" }}

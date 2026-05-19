@@ -254,10 +254,10 @@ const LoyaltyCard = () => {
           ) : (
             <>
               <Stamp className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
-              <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
+              <p className="font-semibold" style={{ fontFamily: p.displayFont, color: p.fg }}>
                 {remaining} more {remaining === 1 ? "stamp" : "stamps"} to go!
               </p>
-              <p className="text-sm" style={{ color: p.fgMuted }}>
+              <p className="text-sm" style={{ color: p.fg, opacity: 0.75 }}>
                 Reward: <span className="font-medium">{data.rewardLabel}</span>
               </p>
             </>

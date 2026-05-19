@@ -244,10 +244,10 @@ const LoyaltyCard = () => {
           ) : data.stamps === 0 ? (
             <>
               <Sparkles className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
-              <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
+              <p className="font-semibold" style={{ fontFamily: p.displayFont, color: p.fg }}>
                 Start Earning Stamps
               </p>
-              <p className="text-sm" style={{ color: p.fgMuted }}>
+              <p className="text-sm" style={{ color: p.fg, opacity: 0.75 }}>
                 Collect {data.stampsRequired} stamps to unlock {data.rewardLabel}
               </p>
             </>

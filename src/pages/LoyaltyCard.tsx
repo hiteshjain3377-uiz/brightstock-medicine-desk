@@ -225,7 +225,7 @@ const LoyaltyCard = () => {
         <div
           className="p-4 text-center space-y-1"
           style={{
-            backgroundColor: ready ? `${p.accent}26` : p.surfaceAlt,
+            backgroundColor: ready ? `${p.accent}26` : p.surface,
             border: `1px solid ${ready ? p.accent : p.border}`,
             borderRadius: p.rounded,
             color: p.fg,
@@ -244,20 +244,20 @@ const LoyaltyCard = () => {
           ) : data.stamps === 0 ? (
             <>
               <Sparkles className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
-              <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
+              <p className="font-semibold" style={{ fontFamily: p.displayFont, color: p.fg }}>
                 Start Earning Stamps
               </p>
-              <p className="text-sm" style={{ color: p.fgMuted }}>
+              <p className="text-sm" style={{ color: p.fg, opacity: 0.75 }}>
                 Collect {data.stampsRequired} stamps to unlock {data.rewardLabel}
               </p>
             </>
           ) : (
             <>
               <Stamp className="w-6 h-6 mx-auto" style={{ color: p.primary }} />
-              <p className="font-semibold" style={{ fontFamily: p.displayFont }}>
+              <p className="font-semibold" style={{ fontFamily: p.displayFont, color: p.fg }}>
                 {remaining} more {remaining === 1 ? "stamp" : "stamps"} to go!
               </p>
-              <p className="text-sm" style={{ color: p.fgMuted }}>
+              <p className="text-sm" style={{ color: p.fg, opacity: 0.75 }}>
                 Reward: <span className="font-medium">{data.rewardLabel}</span>
               </p>
             </>

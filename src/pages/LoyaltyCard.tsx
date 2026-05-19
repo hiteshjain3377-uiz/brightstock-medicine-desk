@@ -225,7 +225,7 @@ const LoyaltyCard = () => {
         <div
           className="p-4 text-center space-y-1"
           style={{
-            backgroundColor: ready ? `${p.accent}26` : p.surfaceAlt,
+            backgroundColor: ready ? `${p.accent}26` : p.surface,
             border: `1px solid ${ready ? p.accent : p.border}`,
             borderRadius: p.rounded,
             color: p.fg,

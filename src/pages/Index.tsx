@@ -81,7 +81,7 @@ const Index = () => {
             <div className="sticky top-0 bg-background">
               <MembershipShowcase />
             </div>
-            <div className="sticky top-0 bg-background">
+            <div className="sticky top-0 bg-background overflow-hidden">
               <VirtualWalletShowcase />
             </div>
           </div>

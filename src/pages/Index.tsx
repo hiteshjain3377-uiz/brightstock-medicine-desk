@@ -81,13 +81,13 @@ const Index = () => {
             <div className="sticky top-0 bg-background">
               <MembershipShowcase />
             </div>
-            <div className="sticky top-0 bg-background overflow-hidden">
+            <div className="sticky top-0 bg-transparent relative z-20">
               <VirtualWalletShowcase />
             </div>
           </div>
 
 
-          <section className="relative z-20 w-full md:-mx-4 lg:mx-0 bg-background mt-16 md:-mt-px overflow-hidden">
+          <section className="relative z-10 w-full md:-mx-4 lg:mx-0 bg-background -mt-24 sm:-mt-32 md:-mt-40 lg:-mt-48 overflow-hidden pointer-events-none">
             <div className="block md:hidden bg-background">
               <img
                 src={whyChooseUsMobileImage}

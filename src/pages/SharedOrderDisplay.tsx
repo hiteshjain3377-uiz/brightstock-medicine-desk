@@ -7,15 +7,25 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { Lock, MonitorPlay, ChefHat, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { getMenuThemePalette } from "@/lib/menu-theme-palette";
+import BrandFooter from "@/components/BrandFooter";
+
+// Neutral MENUfy brand palette (does NOT follow store menu theme)
+const MF = {
+  brand: "#C62828",       // MENUfy red
+  brandFg: "#FFFFFF",
+  shellBg: "#F6F7F9",     // neutral page background
+  surface: "#FFFFFF",
+  surfaceAlt: "#F1F2F5",
+  fg: "#0F172A",
+  fgMuted: "#64748B",
+  border: "#E5E7EB",
+  accent: "#16A34A",      // ready / success green
+  accentFg: "#FFFFFF",
+};
 
 interface StoreRow {
   name: string;
   tagline: string | null;
-  menu_theme: string | null;
-  menu_colors_swapped: boolean | null;
-  menu_primary_color: string | null;
-  menu_bg_color: string | null;
   order_display_link_password?: string | null;
 }
 
@@ -70,9 +80,7 @@ const SharedOrderDisplay = () => {
   const loadStore = async () => {
     const { data } = await supabase
       .from("menufy_stores")
-      .select(
-        "name, tagline, menu_theme, menu_colors_swapped, menu_primary_color, menu_bg_color, order_display_link_password"
-      )
+      .select("name, tagline, order_display_link_password")
       .eq("id", storeId!)
       .single();
 
@@ -129,26 +137,17 @@ const SharedOrderDisplay = () => {
     }
   };
 
-  const palette = getMenuThemePalette(
-    store?.menu_theme,
-    store?.menu_colors_swapped,
-    {
-      primary: store?.menu_primary_color,
-      bg: store?.menu_bg_color,
-    }
-  );
-
   if (isLoading || checkingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: MF.shellBg }}>
+        <div className="animate-spin w-8 h-8 border-4 rounded-full" style={{ borderColor: MF.brand, borderTopColor: "transparent" }} />
       </div>
     );
   }
 
   if (notFound) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: MF.shellBg }}>
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
             <p className="text-xl font-bold text-destructive">Store not found</p>
@@ -161,12 +160,15 @@ const SharedOrderDisplay = () => {
 
   if (requiresPassword && !isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: MF.shellBg }}>
         <Card className="max-w-sm w-full">
           <CardContent className="pt-6 space-y-6">
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <Lock className="w-8 h-8 text-primary" />
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ backgroundColor: `${MF.brand}1A` }}
+              >
+                <Lock className="w-8 h-8" style={{ color: MF.brand }} />
               </div>
               <h2 className="text-xl font-bold">{store?.name}</h2>
               <p className="text-sm text-muted-foreground mt-1">Order Display</p>
@@ -189,7 +191,11 @@ const SharedOrderDisplay = () => {
                 />
                 {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
               </div>
-              <Button className="w-full" onClick={handlePasswordSubmit}>
+              <Button
+                className="w-full"
+                onClick={handlePasswordSubmit}
+                style={{ backgroundColor: MF.brand, color: MF.brandFg }}
+              >
                 <Lock className="w-4 h-4 mr-2" />
                 Unlock Order Display
               </Button>
@@ -206,26 +212,24 @@ const SharedOrderDisplay = () => {
   const renderOrderTile = (o: OrderRow, highlight = false) => (
     <div
       key={o.id}
-      className="flex flex-col items-center justify-center px-4 py-6 md:py-8 transition-transform"
+      className="flex flex-col items-center justify-center px-4 py-6 md:py-8 rounded-xl transition-transform"
       style={{
-        backgroundColor: highlight ? palette.accent : palette.surface,
-        color: highlight ? palette.accentFg : palette.fg,
-        border: `2px solid ${highlight ? palette.accent : palette.border}`,
-        borderRadius: palette.rounded,
-        boxShadow: highlight ? palette.shadow : "none",
-        fontFamily: palette.displayFont,
+        backgroundColor: highlight ? MF.accent : MF.surface,
+        color: highlight ? MF.accentFg : MF.fg,
+        border: `2px solid ${highlight ? MF.accent : MF.border}`,
+        boxShadow: highlight ? "0 6px 18px rgba(22,163,74,0.25)" : "0 1px 2px rgba(0,0,0,0.04)",
       }}
     >
       <span
         className="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight tabular-nums"
-        style={{ color: highlight ? palette.accentFg : palette.primary }}
+        style={{ color: highlight ? MF.accentFg : MF.brand }}
       >
         {o.order_number}
       </span>
       {o.cafe_tables?.table_number && (
         <span
           className="mt-2 text-xs md:text-sm uppercase tracking-wider"
-          style={{ color: highlight ? palette.accentFg : palette.fgMuted, fontFamily: palette.bodyFont }}
+          style={{ color: highlight ? MF.accentFg : MF.fgMuted }}
         >
           Table {o.cafe_tables.table_number}
         </span>
@@ -233,20 +237,20 @@ const SharedOrderDisplay = () => {
     </div>
   );
 
-  const sectionTitle = (icon: React.ReactNode, label: string, count: number) => (
+  const sectionTitle = (
+    icon: React.ReactNode,
+    label: string,
+    count: number,
+    accentColor: string
+  ) => (
     <div
-      className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4 mb-4"
-      style={{
-        backgroundColor: palette.surfaceAlt,
-        borderRadius: palette.rounded,
-        color: palette.fg,
-        fontFamily: palette.displayFont,
-      }}
+      className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4 mb-4 rounded-xl"
+      style={{ backgroundColor: MF.surfaceAlt, color: MF.fg }}
     >
       <div className="flex items-center gap-3">
         <span
           className="w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center"
-          style={{ backgroundColor: palette.primary, color: palette.primaryFg }}
+          style={{ backgroundColor: accentColor, color: "#FFFFFF" }}
         >
           {icon}
         </span>
@@ -254,7 +258,7 @@ const SharedOrderDisplay = () => {
       </div>
       <span
         className="text-2xl md:text-3xl font-extrabold tabular-nums"
-        style={{ color: palette.primary }}
+        style={{ color: accentColor }}
       >
         {count}
       </span>
@@ -262,51 +266,34 @@ const SharedOrderDisplay = () => {
   );
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        backgroundColor: palette.shellBg,
-        color: palette.fg,
-        fontFamily: palette.bodyFont,
-      }}
-    >
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: MF.shellBg, color: MF.fg }}>
       {/* Header */}
       <div
-        className="px-4 md:px-8 py-5 md:py-7 border-b"
-        style={{
-          backgroundColor: palette.primary,
-          color: palette.primaryFg,
-          borderColor: palette.border,
-        }}
+        className="px-4 md:px-8 py-5 md:py-7"
+        style={{ backgroundColor: MF.brand, color: MF.brandFg }}
       >
         <div className="flex items-center justify-between gap-4 max-w-7xl mx-auto">
           <div className="flex items-center gap-3 md:gap-4">
             <div
               className="w-11 h-11 md:w-14 md:h-14 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: `${palette.primaryFg}22` }}
+              style={{ backgroundColor: "rgba(255,255,255,0.18)" }}
             >
               <MonitorPlay className="w-6 h-6 md:w-7 md:h-7" />
             </div>
             <div>
-              <h1
-                className="text-xl md:text-3xl font-extrabold tracking-tight uppercase"
-                style={{ fontFamily: palette.displayFont }}
-              >
+              <h1 className="text-xl md:text-3xl font-extrabold tracking-tight uppercase">
                 {store?.name}
               </h1>
-              <p className="text-xs md:text-sm opacity-80 uppercase tracking-widest">
+              <p className="text-xs md:text-sm opacity-90 uppercase tracking-widest">
                 Order Display
               </p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[10px] md:text-xs uppercase tracking-widest opacity-70">
+            <p className="text-[10px] md:text-xs uppercase tracking-widest opacity-80">
               Current Time
             </p>
-            <p
-              className="text-2xl md:text-4xl font-extrabold tabular-nums"
-              style={{ fontFamily: palette.displayFont }}
-            >
+            <p className="text-2xl md:text-4xl font-extrabold tabular-nums">
               {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </p>
           </div>
@@ -314,18 +301,14 @@ const SharedOrderDisplay = () => {
       </div>
 
       {/* Body */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-10 grid gap-6 md:gap-10 md:grid-cols-2">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 md:px-8 py-6 md:py-10 grid gap-6 md:gap-10 md:grid-cols-2">
         {/* Preparing */}
         <section>
-          {sectionTitle(<ChefHat className="w-5 h-5" />, "Preparing", preparing.length)}
+          {sectionTitle(<ChefHat className="w-5 h-5" />, "Preparing", preparing.length, MF.brand)}
           {preparing.length === 0 ? (
             <div
-              className="text-center py-12 md:py-16 text-sm md:text-base"
-              style={{
-                color: palette.fgMuted,
-                border: `1px dashed ${palette.border}`,
-                borderRadius: palette.rounded,
-              }}
+              className="text-center py-12 md:py-16 text-sm md:text-base rounded-xl"
+              style={{ color: MF.fgMuted, border: `1px dashed ${MF.border}` }}
             >
               No orders being prepared
             </div>
@@ -338,15 +321,11 @@ const SharedOrderDisplay = () => {
 
         {/* Ready */}
         <section>
-          {sectionTitle(<CheckCircle2 className="w-5 h-5" />, "Ready to Collect", ready.length)}
+          {sectionTitle(<CheckCircle2 className="w-5 h-5" />, "Ready to Collect", ready.length, MF.accent)}
           {ready.length === 0 ? (
             <div
-              className="text-center py-12 md:py-16 text-sm md:text-base"
-              style={{
-                color: palette.fgMuted,
-                border: `1px dashed ${palette.border}`,
-                borderRadius: palette.rounded,
-              }}
+              className="text-center py-12 md:py-16 text-sm md:text-base rounded-xl"
+              style={{ color: MF.fgMuted, border: `1px dashed ${MF.border}` }}
             >
               No orders ready yet
             </div>
@@ -358,13 +337,14 @@ const SharedOrderDisplay = () => {
         </section>
       </div>
 
-      {/* Footer */}
       <div
-        className="text-center py-4 text-[10px] md:text-xs uppercase tracking-widest"
-        style={{ color: palette.fgMuted }}
+        className="text-center py-3 text-[10px] md:text-xs uppercase tracking-widest"
+        style={{ color: MF.fgMuted }}
       >
         Auto-refreshes in real time
       </div>
+
+      <BrandFooter />
     </div>
   );
 };

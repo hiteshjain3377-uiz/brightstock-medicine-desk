@@ -71,7 +71,7 @@ const Index = () => {
           <FeaturesGrid />
           <TemplateCarousel />
 
-          <div className="relative">
+          <div className="relative bg-background">
             <div className="sticky top-0 bg-background">
               <LoyaltyCardShowcase />
             </div>
@@ -87,20 +87,21 @@ const Index = () => {
           </div>
 
 
-          <section className="w-full md:-mx-4 lg:mx-0">
+          <section className="w-full md:-mx-4 lg:mx-0 bg-background -mt-px">
             <img
               src={whyChooseUsMobileImage}
               alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
-              className="w-full h-auto md:hidden"
+              className="block w-full h-auto md:hidden align-bottom"
               loading="lazy"
             />
             <img
               src={whyChooseUsImage}
               alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
-              className="w-full h-auto hidden md:block"
+              className="w-full h-auto hidden md:block align-bottom"
               loading="lazy"
             />
           </section>
+
 
           <section className="py-8 md:py-12">
             <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">

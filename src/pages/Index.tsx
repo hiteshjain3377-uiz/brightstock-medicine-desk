@@ -87,7 +87,7 @@ const Index = () => {
           </div>
 
 
-          <section className="relative z-10 w-full md:-mx-4 lg:mx-0 bg-background -mt-8 sm:-mt-12 md:-mt-16 lg:-mt-20 overflow-hidden pointer-events-none">
+          <section className="relative z-10 w-full md:-mx-4 lg:mx-0 bg-background mt-0 pt-4 sm:pt-6 md:pt-8 lg:pt-10 overflow-hidden pointer-events-none">
             <div className="block md:hidden bg-background">
               <img
                 src={whyChooseUsMobileImage}

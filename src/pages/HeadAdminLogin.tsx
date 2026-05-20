@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import BrandFooter from "@/components/BrandFooter";
-import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { HeadAdminForgotPasswordDialog } from "@/components/admin/HeadAdminForgotPasswordDialog";
 
 const HeadAdminLogin = () => {
@@ -23,10 +23,12 @@ const HeadAdminLogin = () => {
     setIsLoading(true);
 
     try {
-      const { data: settings, error } = await supabase
-        .from("menufy_head_admin_settings")
-        .select("access_code, password")
-        .single();
+      const { data, error } = await edgeClient.functions.invoke("verify-head-admin-login", {
+        body: {
+          accessCode: accessCode.trim(),
+          password: password.trim(),
+        },
+      });
 
       if (error) {
         toast({ title: "Error", description: "Could not verify credentials.", variant: "destructive" });
@@ -34,14 +36,20 @@ const HeadAdminLogin = () => {
         return;
       }
 
-      if (accessCode !== settings.access_code) {
+      if (!data?.valid && data?.reason === "access_code") {
         toast({ title: "Invalid Access Code", description: "The access code is incorrect.", variant: "destructive" });
         setIsLoading(false);
         return;
       }
 
-      if (password !== settings.password) {
+      if (!data?.valid && data?.reason === "password") {
         toast({ title: "Invalid Password", description: "The password is incorrect.", variant: "destructive" });
+        setIsLoading(false);
+        return;
+      }
+
+      if (!data?.valid) {
+        toast({ title: "Error", description: "Could not verify credentials.", variant: "destructive" });
         setIsLoading(false);
         return;
       }

@@ -1,0 +1,69 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders })
+  }
+
+  let accessCode = ''
+  let password = ''
+
+  try {
+    const body = await req.json()
+    accessCode = String(body.accessCode || '').trim()
+    password = String(body.password || '').trim()
+  } catch {
+    return new Response(JSON.stringify({ valid: false }), {
+      status: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const hostUrl = Deno.env.get('HOST_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL')
+  const hostKey = Deno.env.get('HOST_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+
+  if (!hostUrl || !hostKey) {
+    return new Response(JSON.stringify({ valid: false }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const supabase = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
+  const { data: settings, error } = await supabase
+    .from('menufy_head_admin_settings')
+    .select('access_code, password')
+    .limit(1)
+    .maybeSingle()
+
+  if (error || !settings) {
+    return new Response(JSON.stringify({ valid: false }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  if (accessCode !== settings.access_code) {
+    return new Response(JSON.stringify({ valid: false, reason: 'access_code' }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  if (password !== settings.password) {
+    return new Response(JSON.stringify({ valid: false, reason: 'password' }), {
+      status: 200,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  return new Response(JSON.stringify({ valid: true }), {
+    status: 200,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+})

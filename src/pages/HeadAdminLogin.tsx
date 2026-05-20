@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import BrandFooter from "@/components/BrandFooter";
 import { supabase } from "@/lib/supabase";
+import { HeadAdminForgotPasswordDialog } from "@/components/admin/HeadAdminForgotPasswordDialog";
 
 const HeadAdminLogin = () => {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ const HeadAdminLogin = () => {
   const [accessCode, setAccessCode] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,10 +102,21 @@ const HeadAdminLogin = () => {
             <Button type="submit" variant="hero" className="w-full h-12" disabled={isLoading}>
               {isLoading ? "Verifying..." : "Continue"}
             </Button>
+
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
+              >
+                Forgot password?
+              </button>
+            </div>
           </form>
         </div>
       </main>
 
+      <HeadAdminForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
       <BrandFooter />
     </div>
   );

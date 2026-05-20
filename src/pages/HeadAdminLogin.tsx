@@ -102,10 +102,21 @@ const HeadAdminLogin = () => {
             <Button type="submit" variant="hero" className="w-full h-12" disabled={isLoading}>
               {isLoading ? "Verifying..." : "Continue"}
             </Button>
+
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="text-sm text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
+              >
+                Forgot password?
+              </button>
+            </div>
           </form>
         </div>
       </main>
 
+      <HeadAdminForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
       <BrandFooter />
     </div>
   );

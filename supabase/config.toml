@@ -35,3 +35,5 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.verify-head-admin-login]
     verify_jwt = false
+  [functions.get-head-admin-access-code]
+    verify_jwt = false

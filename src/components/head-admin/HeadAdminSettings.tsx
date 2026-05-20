@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Save, Loader2, Eye, EyeOff, Shield } from "lucide-react";
+import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check } from "lucide-react";
 import ParentIntegration from "@/components/cafe/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
 
@@ -20,6 +20,40 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [showPasswords, setShowPasswords] = useState(false);
+
+  const [accessCode, setAccessCode] = useState<string>("");
+  const [loadingAccessCode, setLoadingAccessCode] = useState(true);
+  const [showAccessCode, setShowAccessCode] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("menufy_head_admin_settings")
+          .select("access_code")
+          .maybeSingle();
+        if (error) throw error;
+        setAccessCode(data?.access_code || "");
+      } catch {
+        setAccessCode("");
+      } finally {
+        setLoadingAccessCode(false);
+      }
+    })();
+  }, []);
+
+  const handleCopyAccessCode = async () => {
+    if (!accessCode) return;
+    try {
+      await navigator.clipboard.writeText(accessCode);
+      setCopied(true);
+      toast({ title: "Copied", description: "Access code copied to clipboard." });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Copy failed", description: "Could not copy to clipboard.", variant: "destructive" });
+    }
+  };
 
   const handleChangePassword = async () => {
     if (!newPassword || !confirmPassword) {

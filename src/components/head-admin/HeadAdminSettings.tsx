@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Save, Loader2, Eye, EyeOff, Shield } from "lucide-react";
+import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check } from "lucide-react";
 import ParentIntegration from "@/components/cafe/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
 
@@ -20,6 +20,40 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [showPasswords, setShowPasswords] = useState(false);
+
+  const [accessCode, setAccessCode] = useState<string>("");
+  const [loadingAccessCode, setLoadingAccessCode] = useState(true);
+  const [showAccessCode, setShowAccessCode] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("menufy_head_admin_settings")
+          .select("access_code")
+          .maybeSingle();
+        if (error) throw error;
+        setAccessCode(data?.access_code || "");
+      } catch {
+        setAccessCode("");
+      } finally {
+        setLoadingAccessCode(false);
+      }
+    })();
+  }, []);
+
+  const handleCopyAccessCode = async () => {
+    if (!accessCode) return;
+    try {
+      await navigator.clipboard.writeText(accessCode);
+      setCopied(true);
+      toast({ title: "Copied", description: "Access code copied to clipboard." });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Copy failed", description: "Could not copy to clipboard.", variant: "destructive" });
+    }
+  };
 
   const handleChangePassword = async () => {
     if (!newPassword || !confirmPassword) {
@@ -65,6 +99,53 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Access Code Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5" />
+            Head Admin Access Code
+          </CardTitle>
+          <CardDescription>
+            Use this access code along with your password to log in to the Head Admin portal.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Label>Access Code</Label>
+          <div className="relative">
+            <Input
+              type={showAccessCode ? "text" : "password"}
+              value={loadingAccessCode ? "Loading..." : accessCode || "Not set"}
+              readOnly
+              className="pr-20 font-mono"
+            />
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={() => setShowAccessCode(!showAccessCode)}
+                disabled={!accessCode}
+              >
+                {showAccessCode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={handleCopyAccessCode}
+                disabled={!accessCode}
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+              </Button>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Keep this code private. Anyone with the access code and password can sign in as Head Admin.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Change Password Card */}
       <Card>
         <CardHeader>

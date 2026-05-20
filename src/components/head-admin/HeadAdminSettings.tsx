@@ -99,6 +99,53 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
 
   return (
     <div className="space-y-6">
+      {/* Access Code Card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5" />
+            Head Admin Access Code
+          </CardTitle>
+          <CardDescription>
+            Use this access code along with your password to log in to the Head Admin portal.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Label>Access Code</Label>
+          <div className="relative">
+            <Input
+              type={showAccessCode ? "text" : "password"}
+              value={loadingAccessCode ? "Loading..." : accessCode || "Not set"}
+              readOnly
+              className="pr-20 font-mono"
+            />
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={() => setShowAccessCode(!showAccessCode)}
+                disabled={!accessCode}
+              >
+                {showAccessCode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={handleCopyAccessCode}
+                disabled={!accessCode}
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+              </Button>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Keep this code private. Anyone with the access code and password can sign in as Head Admin.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Change Password Card */}
       <Card>
         <CardHeader>

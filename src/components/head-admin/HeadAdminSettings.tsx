@@ -30,12 +30,9 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   useEffect(() => {
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from("menufy_head_admin_settings")
-          .select("access_code")
-          .maybeSingle();
+        const { data, error } = await edgeClient.functions.invoke("get-head-admin-access-code");
         if (error) throw error;
-        setAccessCode(data?.access_code || "");
+        setAccessCode((data as { accessCode?: string })?.accessCode || "");
       } catch {
         setAccessCode("");
       } finally {

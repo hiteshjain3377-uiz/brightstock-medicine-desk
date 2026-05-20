@@ -64,23 +64,17 @@ export const STARTER_FEATURES = [
 export const PRO_FEATURES = [
   "Menu Scheduling (Open/Close)",
   "Table Management",
-  "Live Table Status Tracking",
   "Table-wise Order Analytics",
   "Reservations System",
   "Customer Reservation Portal",
   "Kitchen Display (KDS)",
   "Order Display Link",
-  "Multi-Station KDS Routing",
-  "Order Preparation Time Tracking",
   "Cash Counters (Multiple)",
-  "Counter-wise Cash Register",
   "Counter Analytics",
-  "Counter Pending Payments",
   "Multiple Digital Menu Themes",
   "Menu Geo-Fencing & WiFi Lock",
   "Advanced Customer Insights",
   "Customer Lifetime Value Tracking",
-  "Repeat Customer Analytics",
 ];
 
 // Features included in the Local (Desktop) plan — all data stays on the user's PC.

@@ -33,3 +33,5 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.addon-inbound-inventory]
     verify_jwt = false
+  [functions.verify-head-admin-login]
+    verify_jwt = false

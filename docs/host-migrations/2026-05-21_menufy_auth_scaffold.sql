@@ -37,6 +37,18 @@ BEGIN
   END IF;
 END$$;
 
+-- 1b. updated_at helper (create if missing — new host project may not have it)
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
 -- 2. Profiles -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.menufy_profiles (
   user_id      uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,

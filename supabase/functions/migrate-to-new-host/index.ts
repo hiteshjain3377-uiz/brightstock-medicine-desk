@@ -26,9 +26,18 @@ function json(body: unknown, status = 200) {
   });
 }
 
+// For tables whose host has additional UNIQUE constraints beyond `id`,
+// upsert on the natural key so source rows replace any seed/test rows.
+const CONFLICT_KEYS: Record<string, string> = {
+  stores: "slug",
+  addon_plans: "addon_key,duration_months",
+  subscription_plans: "plan_key",
+};
+
 async function copyTable(name: string) {
   const src = createClient(SRC_URL, SRC_KEY, { auth: { persistSession: false } });
   const dst = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
+  const onConflict = CONFLICT_KEYS[name] ?? "id";
   let from = 0;
   let copied = 0;
   while (true) {
@@ -40,13 +49,13 @@ async function copyTable(name: string) {
     if (!data || data.length === 0) break;
     const { error: insErr } = await dst
       .from(`menufy_${name}`)
-      .upsert(data, { onConflict: "id", ignoreDuplicates: false });
+      .upsert(data, { onConflict, ignoreDuplicates: false });
     if (insErr) return { name, copied, error: insErr.message };
     copied += data.length;
     if (data.length < BATCH) break;
     from += BATCH;
   }
-  return { name, copied };
+  return { name, copied, onConflict };
 }
 
 async function copyBucket(src: string, dst: string) {

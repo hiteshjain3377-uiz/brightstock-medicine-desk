@@ -172,32 +172,45 @@ should not place orders.
 
 ---
 
-## Phase 4 — Per-software auth isolation (LOVABLE, after Phase 3)
+## Phase 4 — Per-software auth isolation (LOVABLE — scaffold ready)
 
 A single Supabase project has **one** `auth.users` table. To make each
-software behave like it has its own user base, after cutover I'll add:
+software behave like it has its own user base, the scaffold lives in
+**`docs/host-migrations/2026-05-21_menufy_auth_scaffold.sql`** and is
+idempotent — run it in the new project's SQL editor after Phase 3.
 
-```sql
-CREATE TABLE menufy_profiles (
-  user_id uuid PRIMARY KEY REFERENCES auth.users ON DELETE CASCADE,
-  ...
-);
-CREATE TABLE menufy_user_roles (
-  user_id uuid REFERENCES auth.users ON DELETE CASCADE,
-  role menufy_app_role NOT NULL,
-  UNIQUE(user_id, role)
-);
--- + has_menufy_role(uid, role) security-definer function
--- + RLS policies that require EXISTS (SELECT 1 FROM menufy_profiles WHERE user_id = auth.uid())
-```
+What it creates:
 
-Same pattern for `superadmin_*`, `addon1_*`, `expense_*`, `crm_*`. A user
-signed up in MENUfy will not be able to read SuperAdmin data unless an admin
-also adds them to `superadmin_profiles`.
+- `menufy_app_role` enum — values: `head_admin`, `store_admin`, `employee`.
+- `menufy_profiles` — 1:1 with `auth.users` for MENUfy members
+  (`user_id`, `display_name`, `email`, `store_id`).
+- `menufy_user_roles` — many-to-many; the **only** source of truth for
+  roles (never store roles on profiles — that's a privilege-escalation
+  footgun).
+- `public.has_menufy_role(uuid, menufy_app_role)` security-definer function
+  (+ `has_menufy_role_for_store` and `is_menufy_member` helpers). Use these
+  in every menufy_* RLS policy to avoid recursion.
+- `on_auth_user_created_menufy` trigger — auto-creates a
+  `menufy_profiles` row when `auth.users` is inserted with
+  `raw_user_meta_data->>'app' = 'menufy'`. Signups from other softwares
+  are ignored.
+- RLS on the two new tables (self-read/update + head_admin-all).
 
-When you build (or re-point) the SuperAdmin / Addon / Expense / CRM Lovable
-projects to this same new shared backend, they each follow the same
-prefixed-table + own-profile-table pattern.
+What it intentionally does NOT do:
+
+- Does NOT rewrite existing `menufy_*` table RLS to require a
+  `menufy_profiles` row. Today MENUfy login still uses `access_code +
+  admin_password` via `verify-head-admin-login`; no rows exist in
+  `auth.users` for store admins. Tightening RLS now would lock everyone
+  out. That's a separate opt-in migration once admins/employees actually
+  sign in through Supabase Auth.
+
+Same pattern for sibling softwares: each gets its own
+`superadmin_app_role` / `addon1_app_role` / `expense_app_role` /
+`crm_app_role` enum, `*_profiles`, `*_user_roles`, and `has_*_role()`
+function. A user signed up in MENUfy cannot read SuperAdmin data unless
+an admin also inserts them into `superadmin_profiles` + `superadmin_user_roles`.
+
 
 ---
 

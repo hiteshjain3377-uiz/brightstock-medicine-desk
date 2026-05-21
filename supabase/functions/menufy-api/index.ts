@@ -15,9 +15,14 @@
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders, jsonResponse, sha256Hex } from "../_shared/addon-integration.ts";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
+// SUPABASE_URL is kept ONLY to build externally-callable function endpoints
+// (which still live on the Lovable Cloud project). All `menufy_*` DB reads/writes
+// go through the host helper, which targets NEW_HOST_*.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const HOST_URL = getHostUrl();
+const HOST_KEY = getHostServiceRoleKey();
 
 const DEFAULT_TZ = "Asia/Kolkata";
 const DASHBOARD_STATUSES = ["accepted", "preparing", "ready", "served", "completed", "delivered"];

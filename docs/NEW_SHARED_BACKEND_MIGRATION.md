@@ -53,6 +53,12 @@ storage buckets (`menufy-store-logos`, `menufy-bills`,
 `menufy-software-logos`, `menufy-employee-faces`), RLS policies, and DB
 functions.
 
+> ⚠️ If you ran an older version of `000_baseline_buckets.sql` that created
+> unprefixed buckets (`store-logos`, `bills`, `software-logos`,
+> `employee-faces`), re-run the updated file, then open the new project's
+> Storage dashboard and **delete those four unprefixed buckets manually**.
+> They are not used by anything — the migrator writes only to `menufy-*`.
+
 ---
 
 ## Phase 2 — Copy data from current Lovable Cloud → new project (YOU, one curl per phase)

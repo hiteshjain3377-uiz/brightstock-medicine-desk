@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,10 +34,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Generating store OTP for email:", normalizedEmailLookup, "storeId:", storeId);
 
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    // Initialize Supabase client against the host (menufy_* data) project.
+    const supabase = createClient(getHostUrl(), getHostServiceRoleKey());
 
     // ---- Rate limiting ----
     const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();

@@ -11,8 +11,14 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SUPABASE_URL =
+  Deno.env.get("NEW_HOST_SUPABASE_URL") ||
+  Deno.env.get("HOST_SUPABASE_URL") ||
+  Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY =
+  Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
+  Deno.env.get("HOST_SERVICE_ROLE_KEY") ||
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const APP_URL = "https://menufy.bisionn.in";
 
 const REMINDER_DAYS = [7, 3, 1, 0, -1]; // -1 means "expired yesterday"

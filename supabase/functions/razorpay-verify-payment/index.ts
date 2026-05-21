@@ -33,8 +33,14 @@ Deno.serve(async (req) => {
 
   try {
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const SUPABASE_URL =
+      Deno.env.get("NEW_HOST_SUPABASE_URL") ||
+      Deno.env.get("HOST_SUPABASE_URL") ||
+      Deno.env.get("SUPABASE_URL");
+    const SERVICE_KEY =
+      Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
+      Deno.env.get("HOST_SERVICE_ROLE_KEY") ||
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!RAZORPAY_KEY_SECRET || !SUPABASE_URL || !SERVICE_KEY) {
       return new Response(

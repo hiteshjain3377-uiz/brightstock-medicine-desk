@@ -15,6 +15,62 @@ Prefix convention in the new project (already baked into the existing
 
 ---
 
+## Architecture split (current, intentional — option A)
+
+After Phase 3 cutover the system runs as a **clean two-project split**:
+
+**New Supabase project (`tgvnfnsrmbupoginoyqm`) — DATA**
+- All `menufy_*` tables (and `superadmin_*`, `addon1_*`, … as those ship)
+- All `menufy-*` storage buckets
+- `auth.users` (the only auth source of truth for the frontend)
+- Frontend (`src/integrations/supabase/client.ts`) talks directly here for
+  reads / writes / auth / storage / realtime.
+
+**Lovable Cloud project (`lbewsqjhemkaifdfwebu`) — COMPUTE**
+- All 28 edge functions (Razorpay, OTP, webhooks, add-on integration,
+  hierarchy sync, email pipeline, migration helpers, etc.)
+- `pgmq` email queues + `pg_cron` ticker that drives `process-email-queue`
+- `email_send_log`, `email_send_state`, `suppressed_emails`,
+  `email_unsubscribe_tokens` tables (queue / observability only — no
+  business data)
+- Secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RESEND_API_KEY`,
+  `LOVABLE_API_KEY`, plus `NEW_HOST_SUPABASE_URL` +
+  `NEW_HOST_SERVICE_ROLE_KEY` so functions can reach the data project.
+
+**How they talk:** every edge function that needs business data builds a
+service-role client via `supabase/functions/_shared/host-client.ts`, which
+reads `NEW_HOST_*` and points at the new project. The frontend calls
+`supabase.functions.invoke(...)` against the Lovable Cloud client
+(`src/integrations/supabase/client.ts`); functions then write back to the
+new project via the host client.
+
+### Why this is fine (and the chosen end state)
+
+- Lovable's agent is hard-wired to the Lovable Cloud project, so keeping
+  functions here preserves the in-chat deploy/edit workflow.
+- Email queue + `pg_cron` already work here; moving them would require
+  re-verifying the Resend domain on a new subdomain.
+- All *business data* (orders, stores, subscriptions, payments, faces,
+  bills, hierarchy) already lives on the new project — the goal of
+  unifying data across softwares is achieved.
+- Cost of the split: two dashboards, ~50–150 ms extra latency on
+  function → DB calls, dependency on Lovable Cloud staying enabled.
+
+### Only move functions off Lovable Cloud if
+
+- You are dropping the Lovable subscription, **or**
+- A regulatory requirement forbids the cross-project hop, **or**
+- You want to eliminate the function-to-DB latency.
+
+If/when that happens, the migration is: copy each
+`supabase/functions/<name>/index.ts` to a standalone repo, deploy with the
+Supabase CLI on the new project, port every secret, and change every
+frontend `supabase.functions.invoke(...)` to use a client pointed at the
+new project. Until then, **do not touch the edge functions** — they are
+correct as-is.
+
+---
+
 ## Phase 0 — One-time setup in the new project (YOU)
 
 1. New Supabase project is already created. ✅

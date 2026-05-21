@@ -234,5 +234,5 @@ After 1–2 weeks of stable running on the new backend, you can:
 - [ ] Phase 1 — DDL run on new project
 - [ ] Phase 2 — Data copied + verified
 - [ ] Phase 3 — Frontend cutover
-- [ ] Phase 4 — Per-software auth tables
+- [x] Phase 4 — Per-software auth scaffold written (`2026-05-21_menufy_auth_scaffold.sql`)
 - [ ] Phase 5 — Old project decommissioned

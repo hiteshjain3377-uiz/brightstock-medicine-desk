@@ -452,20 +452,16 @@ const PlanSettings = () => {
 
         <TabsContent value="all" className="space-y-8">
           <LocalSectionOrSeed />
-          {starterPlans.length > 0 && (
-            <TierSection label="Starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
-          )}
-          {proPlans.length > 0 && (
-            <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
-          )}
+          <StarterSectionOrSeed />
+          <ProSectionOrSeed />
           <AddonPlanSettings />
         </TabsContent>
 
         <TabsContent value="starter">
-          <TierSection label="Starter" plans={starterPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <StarterSectionOrSeed />
         </TabsContent>
         <TabsContent value="pro">
-          <TierSection label="Pro" plans={proPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
+          <ProSectionOrSeed />
         </TabsContent>
         <TabsContent value="local">
           <LocalSectionOrSeed />

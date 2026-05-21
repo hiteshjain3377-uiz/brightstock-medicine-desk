@@ -1,42 +1,64 @@
-## Problem
+## Goal
+Copy every row from this project's database tables and every file from its storage buckets into the **new host** Supabase project, then verify nothing was lost.
 
-`docs/host-migrations/000_baseline_buckets.sql` creates buckets named `store-logos`, `bills`, `software-logos`, `employee-faces` (no prefix). But:
+## What we already have
+The edge function `migrate-to-new-host` is already deployed and wired to the right secrets:
+- Source: `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (current project)
+- Destination: `NEW_HOST_SUPABASE_URL` + `NEW_HOST_SERVICE_ROLE_KEY` (new host)
 
-- The `migrate-to-new-host` edge function copies into `menufy-store-logos`, `menufy-bills`, `menufy-software-logos`, `menufy-employee-faces` (see `BUCKETS` mapping in `supabase/functions/migrate-to-new-host/tables.ts`).
-- The old SharedBackend project you previously migrated to uses the same `menufy-*` convention (your screenshot confirms it), so other softwares (`addon1-*`, `salon-*`, etc.) stay isolated.
+It knows about **57 tables** (parents → children order to respect FKs on the host side) and **4 storage buckets**:
+- `store-logos` → `menufy-store-logos`
+- `bills` → `menufy-bills`
+- `employee-faces` → `menufy-employee-faces` (private)
+- `software-logos` → `menufy-software-logos`
 
-The new project right now has unprefixed buckets, which breaks the migrator and pollutes the shared namespace.
+On the host side, tables are written as `menufy_<name>` and rows are upserted by `id`, so the migration is **idempotent** — safe to re-run, safe to resume.
 
-## Fix
+## Migration plan
 
-Rewrite `docs/host-migrations/000_baseline_buckets.sql` so it:
+### Step 1 — Pre-flight checks
+1. Confirm the host migrations (already in `docs/host-migrations/`) have all been run on the new host so every `menufy_*` table + RLS + triggers exist. Without them, inserts fail with "relation does not exist" or RLS errors.
+2. Quickly hit the function in `verify` mode first to see baseline row counts on both sides.
 
-1. Creates the four buckets with the `menufy-` prefix:
-   - `menufy-store-logos` (public)
-   - `menufy-bills` (public)
-   - `menufy-software-logos` (public)
-   - `menufy-employee-faces` (private)
-2. Creates matching storage RLS policies using the new bucket names (public read + public write for the three public buckets, authenticated read/write for `menufy-employee-faces`).
-3. Stays idempotent (`ON CONFLICT DO NOTHING`, `DROP POLICY IF EXISTS` then `CREATE POLICY`).
+### Step 2 — Copy all tables
+Call `migrate-to-new-host` with `{ "phase": "tables" }`.
 
-I'll also drop the four unprefixed buckets you already created in the new project, in the same file, guarded so it only runs if they're empty (so re-running on the old shared project is safe — those buckets don't exist there).
+- The function streams 500 rows at a time, upserting on `id`.
+- It has a 120-second self-stop. If it returns `partial: true` with a `next_from_table`, call it again with `{ "phase": "tables", "from_table": "<that name>" }` until it finishes without `partial`.
+- Any per-table error is reported in `results[]` so we can re-run just the failing one with `from_table`.
 
-Actually safer: I will **not** auto-drop. Instead the file will just create the `menufy-*` ones, and I'll add a short comment at the top telling you to manually delete the unprefixed `store-logos` / `bills` / `software-logos` / `employee-faces` buckets from the new project's dashboard since they were created by the previous (wrong) version of this file.
+### Step 3 — Copy all storage buckets
+Call `migrate-to-new-host` with `{ "phase": "storage" }`.
 
-## What you'll do after I write the file
+- Walks every bucket recursively, downloads each file from source, uploads to host with `upsert: true` (so re-running won't duplicate).
+- Creates the destination bucket if missing (private only for `employee-faces`).
+- If any single bucket is huge and times out, re-run with `{ "phase": "storage", "bucket": "<name>" }` to do one bucket at a time.
 
-1. Re-run `docs/host-migrations/000_baseline_buckets.sql` on the new project — creates the `menufy-*` buckets + policies.
-2. In the new project's Storage UI, delete the four unprefixed buckets (`store-logos`, `bills`, `software-logos`, `employee-faces`).
-3. Re-run Phase 2 step 2 (`{"phase":"storage"}` curl) — files now land in `menufy-*`.
-4. Continue with verify.
+### Step 4 — Verify
+Call `migrate-to-new-host` with `{ "phase": "verify" }`.
 
-## Frontend impact (Phase 3 — later, not now)
+- Returns a row-count comparison `source` vs `host` for every table plus a `mismatches[]` list. We re-run table copy for any mismatch (`from_table` cursor).
 
-When we do the cutover, every `supabase.storage.from("store-logos" | "bills" | "software-logos" | "employee-faces")` in the codebase must be renamed to the `menufy-` prefix. That's already on the Phase 3 checklist in the runbook; I'll handle it then. No frontend changes in this step.
+### Step 5 — Spot checks
+- Open the new host's Database view and confirm a few `menufy_stores`, `menufy_orders`, `menufy_order_items` rows look right.
+- Open new host Storage and confirm `menufy-store-logos` etc. have files.
 
-## Files I'll touch
+## What is NOT migrated (and why)
+- **Auth users (`auth.users`)** — the old project has 0 signups, so nothing to move. The new host already has its own `menufy_*` custom-auth tables via the auth scaffold migration.
+- **Database functions / triggers / RLS** — already created on the host by the `docs/host-migrations/*.sql` files you've already run.
+- **Edge functions / secrets** — these belong to the current project and stay; the new host is purely a data backend.
 
-- Rewrite: `docs/host-migrations/000_baseline_buckets.sql`
-- Update: `docs/NEW_SHARED_BACKEND_MIGRATION.md` — small note in Phase 1 about deleting the stale unprefixed buckets if you ran the old version of the file.
+## How I'll run it (technical)
+For each step I'll use the edge-function tester:
+```
+POST /functions/v1/migrate-to-new-host
+body: { "phase": "tables" }     → repeat with from_table until done
+body: { "phase": "storage" }    → optionally per-bucket
+body: { "phase": "verify" }     → must show empty mismatches[]
+```
+Then I'll paste the verify output back to you so you can confirm before we cut anything over.
 
-No code or edge-function changes in this step.
+## Risks / things to watch
+- If a host table is missing a column the source has, the upsert will fail for that table only — fix is a small schema patch migration on the host, then re-run with `from_table`.
+- If a host table has stricter NOT NULL / CHECK constraints than the source, some rows may be rejected; surfaced in the per-table error.
+- Storage bucket size: very large buckets may need multiple `storage` calls; the upsert flag makes that safe.

@@ -3,9 +3,10 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders, jsonResponse } from "../_shared/addon-integration.ts";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const HOST_URL = getHostUrl();
+const HOST_KEY = getHostServiceRoleKey();
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -16,7 +17,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "store_id and software_id are required" }, 400);
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+    const admin = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
 
     const { data: conn } = await admin
       .from("store_addon_connections")

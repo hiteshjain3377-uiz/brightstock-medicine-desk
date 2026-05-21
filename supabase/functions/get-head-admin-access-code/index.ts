@@ -9,8 +9,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const hostUrl = Deno.env.get("HOST_SUPABASE_URL")!;
-    const hostKey = Deno.env.get("HOST_SERVICE_ROLE_KEY")!;
+    const hostUrl =
+      Deno.env.get("NEW_HOST_SUPABASE_URL") ||
+      Deno.env.get("HOST_SUPABASE_URL")!;
+    const hostKey =
+      Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
+      Deno.env.get("HOST_SERVICE_ROLE_KEY")!;
     const client = createClient(hostUrl, hostKey);
 
     const { data, error } = await client

@@ -12,9 +12,10 @@ import {
   jsonResponse,
   decryptApiKey,
 } from "../_shared/addon-integration.ts";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const HOST_URL = getHostUrl();
+const HOST_KEY = getHostServiceRoleKey();
 
 // event → permission needed on the add-on side
 const EVENT_PERMISSION: Record<string, string> = {
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "store_id and event are required" }, 400);
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+    const admin = createClient(HOST_URL, HOST_KEY, {
       auth: { persistSession: false },
     });
 

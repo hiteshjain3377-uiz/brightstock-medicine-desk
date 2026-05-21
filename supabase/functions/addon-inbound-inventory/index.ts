@@ -27,9 +27,10 @@
 // Tombstone: deletes only menu_items rows whose expense_id == expense_id.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const HOST_URL = getHostUrl();
+const HOST_KEY = getHostServiceRoleKey();
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

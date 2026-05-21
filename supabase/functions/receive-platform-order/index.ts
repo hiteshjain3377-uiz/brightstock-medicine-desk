@@ -38,8 +38,14 @@ serve(async (req) => {
   try {
     // Use SharedBackend (host) so orders land in the same project the dashboard reads from.
     const supabase = createClient(
-      Deno.env.get("HOST_SUPABASE_URL") ?? Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("HOST_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("NEW_HOST_SUPABASE_URL") ??
+        Deno.env.get("HOST_SUPABASE_URL") ??
+        Deno.env.get("SUPABASE_URL") ??
+        "",
+      Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ??
+        Deno.env.get("HOST_SERVICE_ROLE_KEY") ??
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+        ""
     );
 
     // Get platform and API key from headers

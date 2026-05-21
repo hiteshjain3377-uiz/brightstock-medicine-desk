@@ -10,14 +10,19 @@
 //   cash_register.snapshot   (perm: cash_register)    — last 90 days
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// SUPABASE_URL/SERVICE_ROLE_KEY are kept for invoking the addon-push function
+// which lives on Lovable Cloud. DB reads go through the host helper.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const HOST_URL = getHostUrl();
+const HOST_KEY = getHostServiceRoleKey();
 
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {

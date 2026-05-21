@@ -24,8 +24,14 @@ Deno.serve(async (req) => {
     })
   }
 
-  const hostUrl = Deno.env.get('HOST_SUPABASE_URL') ?? Deno.env.get('SUPABASE_URL')
-  const hostKey = Deno.env.get('HOST_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const hostUrl =
+    Deno.env.get('NEW_HOST_SUPABASE_URL') ??
+    Deno.env.get('HOST_SUPABASE_URL') ??
+    Deno.env.get('SUPABASE_URL')
+  const hostKey =
+    Deno.env.get('NEW_HOST_SERVICE_ROLE_KEY') ??
+    Deno.env.get('HOST_SERVICE_ROLE_KEY') ??
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 
   if (!hostUrl || !hostKey) {
     return new Response(JSON.stringify({ valid: false }), {

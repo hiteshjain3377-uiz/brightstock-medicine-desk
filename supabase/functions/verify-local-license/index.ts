@@ -36,8 +36,14 @@ Deno.serve(async (req) => {
       return json({ error: "input too long" }, 400);
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const supabaseUrl =
+      Deno.env.get("NEW_HOST_SUPABASE_URL") ||
+      Deno.env.get("HOST_SUPABASE_URL") ||
+      Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey =
+      Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
+      Deno.env.get("HOST_SERVICE_ROLE_KEY") ||
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceRoleKey) {
       return json({ error: "server misconfigured" }, 500);
     }

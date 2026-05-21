@@ -15,9 +15,11 @@ import {
   sha256Hex,
   encryptApiKey,
 } from "../_shared/addon-integration.ts";
+import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const HOST_URL = getHostUrl();
+const HOST_KEY = getHostServiceRoleKey();
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

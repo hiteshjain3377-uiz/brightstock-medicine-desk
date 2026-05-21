@@ -445,7 +445,7 @@ Deno.serve(async (req) => {
   const segments = url.pathname.split("/").filter(Boolean);
   const route = segments[segments.length - 1] || "";
 
-  const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const admin = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
 
   // Inbound ingest uses a different bearer key (mfy_inbound_*); handle before mfy_live_ auth.
   if (route === "inventory-ingest") {

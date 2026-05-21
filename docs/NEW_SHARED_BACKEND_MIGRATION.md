@@ -1,0 +1,162 @@
+# Migrate MENUfy → New Shared Supabase Backend
+
+This is the end-to-end runbook. Follow it top-to-bottom. Anywhere it says
+"**YOU**" you do it manually; "**LOVABLE**" means I do it from chat.
+
+Prefix convention in the new project (already baked into the existing
+`docs/host-migrations/*.sql`):
+
+- `menufy_*`     — this MENUfy app
+- `superadmin_*` — the SuperAdmin Hub
+- `addon1_*`     — Addon1
+- `expense_*`    — Expense
+- `crm_*`        — CRM
+- `shared_*`     — only for things truly shared across all softwares
+
+---
+
+## Phase 0 — One-time setup in the new project (YOU)
+
+1. New Supabase project is already created. ✅
+2. Secrets `NEW_HOST_SUPABASE_URL`, `NEW_HOST_SERVICE_ROLE_KEY`,
+   `NEW_HOST_PUBLISHABLE_KEY` are already saved in this project. ✅
+3. In the **new** project's dashboard → Authentication → Providers:
+   - Enable **Email** (no email confirmation if you want auto-login;
+     up to you).
+   - Enable **Google** (paste your existing Google OAuth client ID + secret;
+     same credentials work).
+4. (Optional) In the new project's Authentication settings, set
+   "Site URL" to your production domain (e.g. `https://menufy.bisionn.in`).
+
+---
+
+## Phase 1 — Create schema in the new project (YOU, in new project's SQL editor)
+
+Run each file from `docs/host-migrations/` **in order, top to bottom**:
+
+```
+docs/host-migrations/
+├── 000_baseline.sql
+├── 000_baseline_buckets.sql
+├── 002_dues_audit_log.sql
+├── 2026-05-18_local_plan_types.sql
+├── 2026-05-18_virtual_wallet.sql
+├── 2026-05-18_addon_combo_price.sql
+├── 2026-05-18_wallet_module_toggle.sql
+├── 2026-05-18_wallet_rpc_v2.sql
+├── 2026-05-18_counter_origin_flag.sql
+└── 2026-05-18_order_display_link.sql
+```
+
+Each file is idempotent — safe to re-run. They create the `menufy_*` tables,
+storage buckets (`menufy-store-logos`, `menufy-bills`,
+`menufy-software-logos`, `menufy-employee-faces`), RLS policies, and DB
+functions.
+
+---
+
+## Phase 2 — Copy data from current Lovable Cloud → new project (YOU, one curl per phase)
+
+The edge function `migrate-to-new-host` has been deployed in this project. It
+reads from this project's DB and writes into the new project (via the
+`NEW_HOST_*` secrets).
+
+Invoke it three times from any terminal:
+
+```bash
+# 1. Copy all table rows
+curl -X POST 'https://lbewsqjhemkaifdfwebu.supabase.co/functions/v1/migrate-to-new-host' \
+  -H 'content-type: application/json' \
+  -d '{"phase":"tables"}'
+
+# If it returns `"partial": true`, re-run with the next cursor:
+# -d '{"phase":"tables","from_table":"<value of next_from_table>"}'
+
+# 2. Copy all storage buckets
+curl -X POST 'https://lbewsqjhemkaifdfwebu.supabase.co/functions/v1/migrate-to-new-host' \
+  -H 'content-type: application/json' \
+  -d '{"phase":"storage"}'
+
+# 3. Verify row counts match
+curl -X POST 'https://lbewsqjhemkaifdfwebu.supabase.co/functions/v1/migrate-to-new-host' \
+  -H 'content-type: application/json' \
+  -d '{"phase":"verify"}'
+```
+
+The verify call returns `{ mismatches: [...] }`. It must be empty before
+proceeding.
+
+---
+
+## Phase 3 — Cutover the MENUfy frontend (LOVABLE)
+
+Once you confirm Phase 2 verified clean, tell me **"data verified, do the
+cutover"** and I will:
+
+1. Rewrite `src/integrations/supabase/client.ts` (and the .env values) to
+   point at `NEW_HOST_*`.
+2. Run a project-wide rename of every `supabase.from("X")` → `supabase.from("menufy_X")` for the 50+ tables in `tables.ts`.
+3. Update every edge function that references tables (`razorpay-*`,
+   `verify-head-admin-login`, `check-subscription-expiry`, `send-store-otp`,
+   `verify-store-otp`, etc.) to use `menufy_*` names.
+4. Delete `src/lib/shared-backend.ts` and inline its usages.
+5. Re-add runtime secrets in the new project that edge functions need
+   (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RESEND_API_KEY`,
+   `LOVABLE_API_KEY` is auto-provisioned).
+
+This is the "big-bang" switch — there will be a brief window where you
+should not place orders.
+
+---
+
+## Phase 4 — Per-software auth isolation (LOVABLE, after Phase 3)
+
+A single Supabase project has **one** `auth.users` table. To make each
+software behave like it has its own user base, after cutover I'll add:
+
+```sql
+CREATE TABLE menufy_profiles (
+  user_id uuid PRIMARY KEY REFERENCES auth.users ON DELETE CASCADE,
+  ...
+);
+CREATE TABLE menufy_user_roles (
+  user_id uuid REFERENCES auth.users ON DELETE CASCADE,
+  role menufy_app_role NOT NULL,
+  UNIQUE(user_id, role)
+);
+-- + has_menufy_role(uid, role) security-definer function
+-- + RLS policies that require EXISTS (SELECT 1 FROM menufy_profiles WHERE user_id = auth.uid())
+```
+
+Same pattern for `superadmin_*`, `addon1_*`, `expense_*`, `crm_*`. A user
+signed up in MENUfy will not be able to read SuperAdmin data unless an admin
+also adds them to `superadmin_profiles`.
+
+When you build (or re-point) the SuperAdmin / Addon / Expense / CRM Lovable
+projects to this same new shared backend, they each follow the same
+prefixed-table + own-profile-table pattern.
+
+---
+
+## Phase 5 — Decommission (YOU, ~2 weeks later)
+
+After 1–2 weeks of stable running on the new backend, you can:
+
+- Disable / delete the current Lovable Cloud project (the old MENUfy DB).
+- Delete the old `anetgvxlfdtyjdtzjmsa` shared backend if it's no longer
+  used.
+- Rotate the `HOST_*` secrets out (we'll only keep `NEW_HOST_*` or rename
+  them).
+
+---
+
+## Status checklist
+
+- [x] New Supabase project created
+- [x] `NEW_HOST_*` secrets stored
+- [x] `migrate-to-new-host` edge function deployed
+- [ ] Phase 1 — DDL run on new project
+- [ ] Phase 2 — Data copied + verified
+- [ ] Phase 3 — Frontend cutover
+- [ ] Phase 4 — Per-software auth tables
+- [ ] Phase 5 — Old project decommissioned

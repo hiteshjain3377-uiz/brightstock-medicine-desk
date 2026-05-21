@@ -101,7 +101,8 @@ docs/host-migrations/
 ├── 2026-05-18_wallet_module_toggle.sql
 ├── 2026-05-18_wallet_rpc_v2.sql
 ├── 2026-05-18_counter_origin_flag.sql
-└── 2026-05-18_order_display_link.sql
+├── 2026-05-18_order_display_link.sql
+└── 2026-05-21_menufy_auth_scaffold.sql   ← Phase 4 (run after Phase 3 cutover)
 ```
 
 Each file is idempotent — safe to re-run. They create the `menufy_*` tables,

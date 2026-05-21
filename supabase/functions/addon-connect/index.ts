@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "api_key is too long" }, 400);
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+    const admin = createClient(HOST_URL, HOST_KEY, {
       auth: { persistSession: false },
     });
 

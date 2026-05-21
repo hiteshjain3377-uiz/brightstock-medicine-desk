@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "store_id and software_id are required" }, 400);
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+    const admin = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
 
     const { data: conn } = await admin
       .from("store_addon_connections")

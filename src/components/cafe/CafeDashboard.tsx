@@ -310,7 +310,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Revenue Trend - 7 Days */}
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2 flex flex-col h-full">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <div>
@@ -322,18 +322,16 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-0">
-            <div className="h-[220px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={last7DaysData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
-                  <XAxis dataKey="day" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
-                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" tickFormatter={(v) => `${cs}${v}`} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Area type="monotone" dataKey="revenue" name="revenue" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.18)" strokeWidth={2.5} dot={{ r: 3, fill: "hsl(var(--primary))" }} />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+          <CardContent className="pt-0 flex-1 min-h-[220px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={last7DaysData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
+                <XAxis dataKey="day" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
+                <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" tickFormatter={(v) => `${cs}${v}`} />
+                <Tooltip content={<CustomTooltip />} />
+                <Area type="monotone" dataKey="revenue" name="revenue" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.18)" strokeWidth={2.5} dot={{ r: 3, fill: "hsl(var(--primary))" }} />
+              </AreaChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
 

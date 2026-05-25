@@ -3,16 +3,15 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Trash2, Image, Loader2, GripVertical } from "lucide-react";
+import { Plus, Trash2, Image, Loader2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-interface HeroBanner {
+interface Banner {
   id: string;
   image_url: string;
   display_order: number;
@@ -20,20 +19,33 @@ interface HeroBanner {
   created_at: string;
 }
 
-const HeroBannerManager = () => {
+interface BannerSectionProps {
+  title: string;
+  description: string;
+  tableName: string;
+  filePrefix: string;
+  aspectClass: string; // tailwind aspect class for preview thumb
+  previewWidthClass: string;
+}
+
+const BannerSection = ({
+  title, description, tableName, filePrefix, aspectClass, previewWidthClass,
+}: BannerSectionProps) => {
   const { toast } = useToast();
-  const [banners, setBanners] = useState<HeroBanner[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<HeroBanner | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Banner | null>(null);
 
   useEffect(() => {
     fetchBanners();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchBanners = async () => {
+    setLoading(true);
     const { data, error } = await supabase
-      .from("menufy_hero_banners")
+      .from(tableName as any)
       .select("*")
       .order("display_order", { ascending: true });
     if (!error) setBanners((data as any[]) || []);
@@ -50,8 +62,8 @@ const HeroBannerManager = () => {
     }
 
     setUploading(true);
-    const fileName = `hero-banner-${Date.now()}.${file.name.split('.').pop()}`;
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
+    const { error: uploadError } = await supabase.storage
       .from("store-logos")
       .upload(fileName, file, { upsert: true });
 
@@ -66,22 +78,22 @@ const HeroBannerManager = () => {
     const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : 0;
 
     const { error: insertError } = await supabase
-      .from("menufy_hero_banners")
+      .from(tableName as any)
       .insert({ image_url: urlData.publicUrl, display_order: nextOrder } as any);
 
     if (insertError) {
       toast({ title: "Error", description: "Could not save banner.", variant: "destructive" });
     } else {
-      toast({ title: "Banner added", description: "Hero banner has been uploaded." });
+      toast({ title: "Banner added" });
       fetchBanners();
     }
     setUploading(false);
     e.target.value = "";
   };
 
-  const toggleBanner = async (banner: HeroBanner) => {
+  const toggleBanner = async (banner: Banner) => {
     const { error } = await supabase
-      .from("menufy_hero_banners")
+      .from(tableName as any)
       .update({ is_active: !banner.is_active } as any)
       .eq("id", banner.id);
     if (!error) {
@@ -92,7 +104,7 @@ const HeroBannerManager = () => {
 
   const deleteBanner = async () => {
     if (!deleteTarget) return;
-    const { error } = await supabase.from("menufy_hero_banners").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from(tableName as any).delete().eq("id", deleteTarget.id);
     if (!error) {
       toast({ title: "Banner deleted" });
       fetchBanners();
@@ -100,11 +112,11 @@ const HeroBannerManager = () => {
     setDeleteTarget(null);
   };
 
-  const updateImage = async (banner: HeroBanner, e: React.ChangeEvent<HTMLInputElement>) => {
+  const updateImage = async (banner: Banner, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const fileName = `hero-banner-${Date.now()}.${file.name.split('.').pop()}`;
+    const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
     const { error: uploadError } = await supabase.storage
       .from("store-logos")
       .upload(fileName, file, { upsert: true });
@@ -116,7 +128,7 @@ const HeroBannerManager = () => {
 
     const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
     const { error } = await supabase
-      .from("menufy_hero_banners")
+      .from(tableName as any)
       .update({ image_url: urlData.publicUrl } as any)
       .eq("id", banner.id);
 
@@ -127,30 +139,22 @@ const HeroBannerManager = () => {
     e.target.value = "";
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+  const inputId = `upload-${tableName}`;
 
   return (
-    <div className="space-y-6">
+    <>
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Image className="w-5 h-5" />
-                Hero Banners
+                {title}
               </CardTitle>
-              <CardDescription>
-                Manage hero banner images displayed on all store admin software tabs. Recommended ratio: 16:6.
-              </CardDescription>
+              <CardDescription>{description}</CardDescription>
             </div>
             <div>
-              <Label htmlFor="banner-upload" className="cursor-pointer">
+              <Label htmlFor={inputId} className="cursor-pointer">
                 <Button asChild disabled={uploading}>
                   <span>
                     {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
@@ -159,7 +163,7 @@ const HeroBannerManager = () => {
                 </Button>
               </Label>
               <input
-                id="banner-upload"
+                id={inputId}
                 type="file"
                 accept="image/*"
                 className="hidden"
@@ -170,16 +174,20 @@ const HeroBannerManager = () => {
           </div>
         </CardHeader>
         <CardContent>
-          {banners.length === 0 ? (
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : banners.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Image className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p className="text-sm">No banners added yet. Upload your first hero banner.</p>
+              <p className="text-sm">No banners added yet. Upload your first banner.</p>
             </div>
           ) : (
             <div className="space-y-4">
               {banners.map((banner, index) => (
                 <div key={banner.id} className="flex items-center gap-4 p-3 rounded-xl border bg-background">
-                  <div className="flex-shrink-0 w-48 aspect-[16/6] rounded-lg overflow-hidden bg-muted">
+                  <div className={`flex-shrink-0 ${previewWidthClass} ${aspectClass} rounded-lg overflow-hidden bg-muted`}>
                     <img src={banner.image_url} alt={`Banner ${index + 1}`} className="w-full h-full object-cover" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -189,13 +197,13 @@ const HeroBannerManager = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Label htmlFor={`update-${banner.id}`} className="cursor-pointer">
+                    <Label htmlFor={`update-${tableName}-${banner.id}`} className="cursor-pointer">
                       <Button variant="outline" size="sm" asChild>
                         <span>Replace</span>
                       </Button>
                     </Label>
                     <input
-                      id={`update-${banner.id}`}
+                      id={`update-${tableName}-${banner.id}`}
                       type="file"
                       accept="image/*"
                       className="hidden"
@@ -225,6 +233,29 @@ const HeroBannerManager = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </>
+  );
+};
+
+const HeroBannerManager = () => {
+  return (
+    <div className="space-y-6">
+      <BannerSection
+        title="Hero Banners (16:6)"
+        description="Hero banner images shown on the My Softwares tab. Recommended ratio: 16:6."
+        tableName="menufy_hero_banners"
+        filePrefix="hero-banner"
+        aspectClass="aspect-[16/6]"
+        previewWidthClass="w-48"
+      />
+      <BannerSection
+        title="Dashboard Slider (3:4)"
+        description="Portrait images shown in the admin dashboard side slider. Recommended ratio: 3:4."
+        tableName="menufy_dashboard_banners"
+        filePrefix="dashboard-banner"
+        aspectClass="aspect-[3/4]"
+        previewWidthClass="w-24"
+      />
     </div>
   );
 };

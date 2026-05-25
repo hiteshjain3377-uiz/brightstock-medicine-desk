@@ -16,6 +16,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
+import DashboardBannerCarousel from "@/components/cafe/DashboardBannerCarousel";
 
 interface DashboardStats {
   todaySales: number;
@@ -336,7 +337,39 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
           </CardContent>
         </Card>
 
-        {/* Order Type Breakdown */}
+        {/* Dashboard Banner Slider (3:4) */}
+        <div className="lg:col-span-1">
+          <DashboardBannerCarousel />
+        </div>
+      </div>
+
+      {/* Second Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Hourly Orders Chart */}
+        <Card className="lg:col-span-2">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              Hourly Distribution
+            </CardTitle>
+            <CardDescription className="text-xs">Today's order flow by hour</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="h-[220px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={hourlyData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
+                  <XAxis dataKey="hour" tick={{ fontSize: 10 }} className="fill-muted-foreground" interval={1} />
+                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" allowDecimals={false} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="orders" name="orders" fill="hsl(354, 68%, 45%)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Order Type Breakdown (moved here from row 1) */}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -369,33 +402,8 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
         </Card>
       </div>
 
-      {/* Second Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Hourly Orders Chart */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-primary" />
-              Hourly Distribution
-            </CardTitle>
-            <CardDescription className="text-xs">Today's order flow by hour</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="h-[220px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={hourlyData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" />
-                  <XAxis dataKey="hour" tick={{ fontSize: 10 }} className="fill-muted-foreground" interval={1} />
-                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" allowDecimals={false} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="orders" name="orders" fill="hsl(354, 68%, 45%)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Recent Orders */}
+      {/* Recent Orders - full width */}
+      <div className="grid grid-cols-1 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
@@ -404,9 +412,9 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
             </div>
           </CardHeader>
           <CardContent className="pt-0">
-            <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
+            <div className="space-y-1.5 max-h-[280px] overflow-y-auto pr-1">
               {recentOrders.length > 0 ? (
-                recentOrders.slice(0, 8).map(order => (
+                recentOrders.slice(0, 10).map(order => (
                   <div key={order.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors group">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
@@ -434,6 +442,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
           </CardContent>
         </Card>
       </div>
+
 
       {/* Payment Split Bar */}
       {stats.todaySales > 0 && (

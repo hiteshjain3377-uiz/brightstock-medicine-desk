@@ -16,6 +16,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
+import DashboardBannerCarousel from "@/components/cafe/DashboardBannerCarousel";
 
 interface DashboardStats {
   todaySales: number;

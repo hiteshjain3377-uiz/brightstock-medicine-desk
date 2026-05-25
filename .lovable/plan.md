@@ -1,64 +1,60 @@
-## Goal
-Copy every row from this project's database tables and every file from its storage buckets into the **new host** Supabase project, then verify nothing was lost.
+# Add Dashboard Image Slider & Reposition Order Types
 
-## What we already have
-The edge function `migrate-to-new-host` is already deployed and wired to the right secrets:
-- Source: `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (current project)
-- Destination: `NEW_HOST_SUPABASE_URL` + `NEW_HOST_SERVICE_ROLE_KEY` (new host)
+## What changes
 
-It knows about **57 tables** (parents → children order to respect FKs on the host side) and **4 storage buckets**:
-- `store-logos` → `menufy-store-logos`
-- `bills` → `menufy-bills`
-- `employee-faces` → `menufy-employee-faces` (private)
-- `software-logos` → `menufy-software-logos`
+**Admin Dashboard (`src/components/cafe/CafeDashboard.tsx`)**
+- In the current "Order Types" slot (right column of the first charts row, next to Revenue Trend), replace the Pie chart card with a new **Dashboard Banner Carousel** in **3:4 aspect ratio**.
+- The "Order Types" pie chart card is NOT removed — it's relocated to the next row, taking the place that "Recent Orders" occupied (right column of the Hourly Distribution row). "Recent Orders" then becomes its own full-width row below.
 
-On the host side, tables are written as `menufy_<name>` and rows are upserted by `id`, so the migration is **idempotent** — safe to re-run, safe to resume.
-
-## Migration plan
-
-### Step 1 — Pre-flight checks
-1. Confirm the host migrations (already in `docs/host-migrations/`) have all been run on the new host so every `menufy_*` table + RLS + triggers exist. Without them, inserts fail with "relation does not exist" or RLS errors.
-2. Quickly hit the function in `verify` mode first to see baseline row counts on both sides.
-
-### Step 2 — Copy all tables
-Call `migrate-to-new-host` with `{ "phase": "tables" }`.
-
-- The function streams 500 rows at a time, upserting on `id`.
-- It has a 120-second self-stop. If it returns `partial: true` with a `next_from_table`, call it again with `{ "phase": "tables", "from_table": "<that name>" }` until it finishes without `partial`.
-- Any per-table error is reported in `results[]` so we can re-run just the failing one with `from_table`.
-
-### Step 3 — Copy all storage buckets
-Call `migrate-to-new-host` with `{ "phase": "storage" }`.
-
-- Walks every bucket recursively, downloads each file from source, uploads to host with `upsert: true` (so re-running won't duplicate).
-- Creates the destination bucket if missing (private only for `employee-faces`).
-- If any single bucket is huge and times out, re-run with `{ "phase": "storage", "bucket": "<name>" }` to do one bucket at a time.
-
-### Step 4 — Verify
-Call `migrate-to-new-host` with `{ "phase": "verify" }`.
-
-- Returns a row-count comparison `source` vs `host` for every table plus a `mismatches[]` list. We re-run table copy for any mismatch (`from_table` cursor).
-
-### Step 5 — Spot checks
-- Open the new host's Database view and confirm a few `menufy_stores`, `menufy_orders`, `menufy_order_items` rows look right.
-- Open new host Storage and confirm `menufy-store-logos` etc. have files.
-
-## What is NOT migrated (and why)
-- **Auth users (`auth.users`)** — the old project has 0 signups, so nothing to move. The new host already has its own `menufy_*` custom-auth tables via the auth scaffold migration.
-- **Database functions / triggers / RLS** — already created on the host by the `docs/host-migrations/*.sql` files you've already run.
-- **Edge functions / secrets** — these belong to the current project and stay; the new host is purely a data backend.
-
-## How I'll run it (technical)
-For each step I'll use the edge-function tester:
+Resulting dashboard order:
+```text
+[ KPI cards row (Revenue / Orders / Avg / Cash) ]
+[ Revenue Trend (2/3)        | Dashboard Banner Slider (1/3, 3:4) ]
+[ Hourly Distribution (2/3)  | Order Types pie (1/3) ]
+[ Recent Orders (full width) ]
 ```
-POST /functions/v1/migrate-to-new-host
-body: { "phase": "tables" }     → repeat with from_table until done
-body: { "phase": "storage" }    → optionally per-bucket
-body: { "phase": "verify" }     → must show empty mismatches[]
-```
-Then I'll paste the verify output back to you so you can confirm before we cut anything over.
 
-## Risks / things to watch
-- If a host table is missing a column the source has, the upsert will fail for that table only — fix is a small schema patch migration on the host, then re-run with `from_table`.
-- If a host table has stricter NOT NULL / CHECK constraints than the source, some rows may be rejected; surfaced in the per-table error.
-- Storage bucket size: very large buckets may need multiple `storage` calls; the upsert flag makes that safe.
+## Carousel behavior
+
+Reuses the exact logic of `HeroBannerCarousel` (auto-slide every 4s, arrows on hover, dot indicators, fades). Only differences:
+- Reads from a separate dataset (so the existing top hero banner on My Softwares tab stays independent).
+- Container is `aspect-[3/4]` instead of `16:6`.
+
+New file: `src/components/cafe/DashboardBannerCarousel.tsx`.
+
+## HeadAdmin management
+
+Under the existing **Hero Banners** tab in HeadAdmin (`HeroBannerManager.tsx`), add a second section card titled **"Dashboard Slider (3:4)"** below the existing "Hero Banners" card. Same upload/replace/toggle/delete/reorder UI as the existing one, but writes to the new dataset and recommends a 3:4 image.
+
+No new tab is added — both sliders live on the same Hero Banner tab as separate sections.
+
+## Backend
+
+New table `menufy_dashboard_banners` mirroring `menufy_hero_banners`:
+- `image_url text not null`
+- `display_order int not null default 0`
+- `is_active bool not null default true`
+- standard id / created_at
+- RLS: public read of active rows; HeadAdmin-only insert/update/delete (same policies pattern already used for `menufy_hero_banners`).
+
+Images upload to the existing `menufy-store-logos` bucket with filename prefix `dashboard-banner-<timestamp>` (matches what HeroBannerManager already does — no new bucket needed).
+
+A migration SQL file will be added under `docs/host-migrations/` and the migration will be run on the shared host (Cloud).
+
+## Files touched
+
+- New: `src/components/cafe/DashboardBannerCarousel.tsx`
+- Edit: `src/components/cafe/CafeDashboard.tsx` (reorder rows, swap card)
+- Edit: `src/components/head-admin/HeroBannerManager.tsx` (add a second manager section for dashboard banners)
+- New: `docs/host-migrations/2026-05-25_menufy_dashboard_banners.sql`
+- Migration via `supabase--migration` to create the table + RLS on the host
+
+## Out of scope
+
+- No change to the existing top hero banner shown on the My Softwares tab.
+- No change to other dashboard cards (KPIs, charts) beyond repositioning.
+- No design system / color token changes.
+
+## Note on aspect ratio
+
+You wrote "3:4" (portrait). I'll use `aspect-[3/4]`. If you meant landscape `4:3`, say the word before I build and I'll flip it.

@@ -28,6 +28,34 @@ const EmployeeCashCounter = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [activeTab, setActiveTab] = useState("register");
+  const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
+  const activeTabRef = useRef(activeTab);
+
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+    if (activeTab === "orders") setNewOrderAlertCount(0);
+  }, [activeTab]);
+
+  // Realtime subscription: bump alert badge on the Orders tab when a new
+  // order arrives while the user is on a different tab.
+  useEffect(() => {
+    if (!storeId) return;
+    const channel = supabase
+      .channel(`counter-new-order-alert-${storeId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "menufy_orders", filter: `store_id=eq.${storeId}` },
+        () => {
+          if (activeTabRef.current !== "orders") {
+            setNewOrderAlertCount((c) => c + 1);
+          }
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId]);
 
   // Password gate state
   const [isAuthenticated, setIsAuthenticated] = useState(false);

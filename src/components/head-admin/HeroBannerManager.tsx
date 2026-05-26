@@ -64,8 +64,9 @@ const BannerSection = ({
     setUploading(true);
     const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
     const { error: uploadError } = await supabase.storage
-      .from("store-logos")
+      .from("menufy-store-logos")
       .upload(fileName, file, { upsert: true });
+
 
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
@@ -118,7 +119,7 @@ const BannerSection = ({
 
     const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
     const { error: uploadError } = await supabase.storage
-      .from("store-logos")
+      .from("menufy-store-logos")
       .upload(fileName, file, { upsert: true });
 
     if (uploadError) {

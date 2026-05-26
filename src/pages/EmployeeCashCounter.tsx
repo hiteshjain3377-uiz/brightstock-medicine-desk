@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,34 @@ const EmployeeCashCounter = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [activeTab, setActiveTab] = useState("register");
+  const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
+  const activeTabRef = useRef(activeTab);
+
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+    if (activeTab === "orders") setNewOrderAlertCount(0);
+  }, [activeTab]);
+
+  // Realtime subscription: bump alert badge on the Orders tab when a new
+  // order arrives while the user is on a different tab.
+  useEffect(() => {
+    if (!storeId) return;
+    const channel = supabase
+      .channel(`counter-new-order-alert-${storeId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "menufy_orders", filter: `store_id=eq.${storeId}` },
+        () => {
+          if (activeTabRef.current !== "orders") {
+            setNewOrderAlertCount((c) => c + 1);
+          }
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId]);
 
   // Password gate state
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -217,7 +245,12 @@ const EmployeeCashCounter = () => {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                {item.label}
+                <span className="flex-1 text-left">{item.label}</span>
+                {item.value === "orders" && newOrderAlertCount > 0 && !isActive && (
+                  <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold animate-pulse ring-2 ring-destructive/40">
+                    {newOrderAlertCount}
+                  </span>
+                )}
               </button>
             );
           })}

@@ -185,8 +185,11 @@ const AdminDashboard = () => {
         schema: 'public', 
         table: 'menufy_orders',
         filter: `store_id=eq.${storeData.id}`
-      }, () => {
+      }, (payload) => {
         fetchPendingCount();
+        if (payload.eventType === 'INSERT' && activeTabRef.current !== 'orders') {
+          setNewOrderAlertCount((c) => c + 1);
+        }
       })
       .subscribe();
 

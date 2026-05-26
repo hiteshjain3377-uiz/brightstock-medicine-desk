@@ -1,0 +1,76 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+const ALLOWED_TABLES = new Set(['menufy_hero_banners', 'menufy_dashboard_banners'])
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
+
+  const hostUrl =
+    Deno.env.get('NEW_HOST_SUPABASE_URL') ??
+    Deno.env.get('HOST_SUPABASE_URL') ??
+    Deno.env.get('SUPABASE_URL')!
+  const hostKey =
+    Deno.env.get('NEW_HOST_SERVICE_ROLE_KEY') ??
+    Deno.env.get('HOST_SERVICE_ROLE_KEY') ??
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+
+  const supabase = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
+
+  let body: any
+  try { body = await req.json() } catch {
+    return json({ error: 'invalid_json' }, 400)
+  }
+
+  const { accessCode, password, action, table, payload, id } = body ?? {}
+
+  if (!ALLOWED_TABLES.has(String(table))) return json({ error: 'invalid_table' }, 400)
+  if (!accessCode || !password) return json({ error: 'missing_credentials' }, 401)
+
+  const { data: settings } = await supabase
+    .from('menufy_head_admin_settings')
+    .select('access_code, password')
+    .limit(1)
+    .maybeSingle()
+
+  if (!settings || settings.access_code !== accessCode || settings.password !== password) {
+    return json({ error: 'unauthorized' }, 401)
+  }
+
+  try {
+    if (action === 'list') {
+      const { data, error } = await supabase.from(table).select('*').order('display_order', { ascending: true })
+      if (error) throw error
+      return json({ data })
+    }
+    if (action === 'insert') {
+      const { error } = await supabase.from(table).insert(payload)
+      if (error) throw error
+      return json({ ok: true })
+    }
+    if (action === 'update') {
+      const { error } = await supabase.from(table).update(payload).eq('id', id)
+      if (error) throw error
+      return json({ ok: true })
+    }
+    if (action === 'delete') {
+      const { error } = await supabase.from(table).delete().eq('id', id)
+      if (error) throw error
+      return json({ ok: true })
+    }
+    return json({ error: 'unknown_action' }, 400)
+  } catch (e) {
+    return json({ error: String((e as Error).message ?? e) }, 500)
+  }
+})
+
+function json(b: unknown, status = 200) {
+  return new Response(JSON.stringify(b), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+}

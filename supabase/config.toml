@@ -39,3 +39,5 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.migrate-to-new-host]
     verify_jwt = false
+  [functions.manage-banners]
+    verify_jwt = false

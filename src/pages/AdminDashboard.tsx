@@ -357,10 +357,16 @@ const AdminDashboard = () => {
               {item.id === "orders" && pendingOrderCount > 0 && !isLocked && (
                 <Badge className={cn(
                   "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground",
+                  newOrderAlertCount > 0 && "animate-pulse ring-2 ring-destructive/40",
                   !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
                 )}>
                   {pendingOrderCount}
                 </Badge>
+              )}
+              {item.id === "orders" && newOrderAlertCount > 0 && !isLocked && (isMobile || !sidebarCollapsed) && (
+                <span className="text-[10px] font-bold uppercase tracking-wide text-destructive animate-pulse ml-1">
+                  New
+                </span>
               )}
             </button>
           );

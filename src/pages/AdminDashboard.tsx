@@ -53,6 +53,7 @@ const AdminDashboard = () => {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [storeData, setStoreData] = useState<{ id: string; name: string; created_at?: string } | null>(null);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
+  const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [kitchenDisplayEnabled, setKitchenDisplayEnabled] = useState(false);

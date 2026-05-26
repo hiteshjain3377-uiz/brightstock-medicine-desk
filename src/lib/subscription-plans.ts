@@ -57,6 +57,7 @@ export const STARTER_FEATURES = [
   "Basic Reports & Export",
   "Combo & Occasion Menus",
   "Item Variants & Modifiers",
+  "Captain App",
   "Priority Support",
 ];
 

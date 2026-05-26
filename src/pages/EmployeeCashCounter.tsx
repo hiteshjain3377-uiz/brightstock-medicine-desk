@@ -245,7 +245,12 @@ const EmployeeCashCounter = () => {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                {item.label}
+                <span className="flex-1 text-left">{item.label}</span>
+                {item.value === "orders" && newOrderAlertCount > 0 && !isActive && (
+                  <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold animate-pulse ring-2 ring-destructive/40">
+                    {newOrderAlertCount}
+                  </span>
+                )}
               </button>
             );
           })}

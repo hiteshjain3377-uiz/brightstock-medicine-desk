@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import menufyIcon from "@/assets/menufy-icon.png";
 import { useNavigate } from "react-router-dom";
@@ -53,12 +53,18 @@ const AdminDashboard = () => {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [storeData, setStoreData] = useState<{ id: string; name: string; created_at?: string } | null>(null);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
+  const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [kitchenDisplayEnabled, setKitchenDisplayEnabled] = useState(false);
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
+  const activeTabRef = useRef(activeTab);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+    if (activeTab === 'orders') setNewOrderAlertCount(0);
+  }, [activeTab]);
 
   // Dark mode is scoped to Store Admin only. Apply on mount, clear on unmount.
   useEffect(() => {
@@ -184,8 +190,11 @@ const AdminDashboard = () => {
         schema: 'public', 
         table: 'menufy_orders',
         filter: `store_id=eq.${storeData.id}`
-      }, () => {
+      }, (payload) => {
         fetchPendingCount();
+        if (payload.eventType === 'INSERT' && activeTabRef.current !== 'orders') {
+          setNewOrderAlertCount((c) => c + 1);
+        }
       })
       .subscribe();
 
@@ -348,10 +357,16 @@ const AdminDashboard = () => {
               {item.id === "orders" && pendingOrderCount > 0 && !isLocked && (
                 <Badge className={cn(
                   "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground",
+                  newOrderAlertCount > 0 && "animate-pulse ring-2 ring-destructive/40",
                   !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
                 )}>
                   {pendingOrderCount}
                 </Badge>
+              )}
+              {item.id === "orders" && newOrderAlertCount > 0 && !isLocked && (isMobile || !sidebarCollapsed) && (
+                <span className="text-[10px] font-bold uppercase tracking-wide text-destructive animate-pulse ml-1">
+                  New
+                </span>
               )}
             </button>
           );

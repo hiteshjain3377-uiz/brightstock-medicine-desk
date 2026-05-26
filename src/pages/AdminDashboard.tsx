@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import menufyIcon from "@/assets/menufy-icon.png";
 import { useNavigate } from "react-router-dom";

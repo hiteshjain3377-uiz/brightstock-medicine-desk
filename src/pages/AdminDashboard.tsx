@@ -60,6 +60,11 @@ const AdminDashboard = () => {
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
+  const activeTabRef = useRef(activeTab);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+    if (activeTab === 'orders') setNewOrderAlertCount(0);
+  }, [activeTab]);
 
   // Dark mode is scoped to Store Admin only. Apply on mount, clear on unmount.
   useEffect(() => {

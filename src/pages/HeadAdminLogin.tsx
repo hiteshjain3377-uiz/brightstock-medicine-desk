@@ -54,6 +54,12 @@ const HeadAdminLogin = () => {
         return;
       }
 
+      try {
+        sessionStorage.setItem(
+          "headAdminCreds",
+          JSON.stringify({ accessCode: accessCode.trim(), password: password.trim() }),
+        );
+      } catch {}
       toast({ title: "Access Granted", description: "Redirecting to dashboard..." });
       setTimeout(() => navigate("/head-admin/dashboard"), 500);
     } catch {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,27 @@ interface BannerSectionProps {
   previewWidthClass: string;
 }
 
+function getCreds(): { accessCode: string; password: string } | null {
+  try {
+    const raw = sessionStorage.getItem("headAdminCreds");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.accessCode || !parsed?.password) return null;
+    return parsed;
+  } catch { return null; }
+}
+
+async function callManage(action: string, table: string, extras: Record<string, unknown> = {}) {
+  const creds = getCreds();
+  if (!creds) return { data: null, error: { message: "Session expired. Please log in again." } };
+  const { data, error } = await edgeClient.functions.invoke("manage-banners", {
+    body: { action, table, ...creds, ...extras },
+  });
+  if (error) return { data: null, error: { message: error.message } };
+  if ((data as any)?.error) return { data: null, error: { message: (data as any).error } };
+  return { data, error: null };
+}
+
 const BannerSection = ({
   title, description, tableName, filePrefix, aspectClass, previewWidthClass,
 }: BannerSectionProps) => {
@@ -44,11 +66,8 @@ const BannerSection = ({
 
   const fetchBanners = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from(tableName as any)
-      .select("*")
-      .order("display_order", { ascending: true });
-    if (!error) setBanners((data as any[]) || []);
+    const { data, error } = await callManage("list", tableName);
+    if (!error) setBanners(((data as any)?.data as Banner[]) || []);
     setLoading(false);
   };
 
@@ -67,7 +86,6 @@ const BannerSection = ({
       .from("menufy-store-logos")
       .upload(fileName, file, { upsert: true });
 
-
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       setUploading(false);
@@ -75,15 +93,14 @@ const BannerSection = ({
     }
 
     const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
-
     const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : 0;
 
-    const { error: insertError } = await supabase
-      .from(tableName as any)
-      .insert({ image_url: urlData.publicUrl, display_order: nextOrder } as any);
+    const { error: insertError } = await callManage("insert", tableName, {
+      payload: { image_url: urlData.publicUrl, display_order: nextOrder },
+    });
 
     if (insertError) {
-      toast({ title: "Error", description: "Could not save banner.", variant: "destructive" });
+      toast({ title: "Error", description: insertError.message || "Could not save banner.", variant: "destructive" });
     } else {
       toast({ title: "Banner added" });
       fetchBanners();
@@ -93,10 +110,10 @@ const BannerSection = ({
   };
 
   const toggleBanner = async (banner: Banner) => {
-    const { error } = await supabase
-      .from(tableName as any)
-      .update({ is_active: !banner.is_active } as any)
-      .eq("id", banner.id);
+    const { error } = await callManage("update", tableName, {
+      id: banner.id,
+      payload: { is_active: !banner.is_active },
+    });
     if (!error) {
       toast({ title: banner.is_active ? "Banner disabled" : "Banner enabled" });
       fetchBanners();
@@ -105,7 +122,7 @@ const BannerSection = ({
 
   const deleteBanner = async () => {
     if (!deleteTarget) return;
-    const { error } = await supabase.from(tableName as any).delete().eq("id", deleteTarget.id);
+    const { error } = await callManage("delete", tableName, { id: deleteTarget.id });
     if (!error) {
       toast({ title: "Banner deleted" });
       fetchBanners();
@@ -128,10 +145,10 @@ const BannerSection = ({
     }
 
     const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
-    const { error } = await supabase
-      .from(tableName as any)
-      .update({ image_url: urlData.publicUrl } as any)
-      .eq("id", banner.id);
+    const { error } = await callManage("update", tableName, {
+      id: banner.id,
+      payload: { image_url: urlData.publicUrl },
+    });
 
     if (!error) {
       toast({ title: "Banner updated" });

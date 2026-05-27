@@ -182,7 +182,7 @@ const VirtualWalletShowcase = () => {
   return (
     <section className="py-12 md:py-20 bg-background">
       <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
-        <div className="text-center mb-10 md:mb-14">
+        <div className="relative z-30 text-center mb-10 md:mb-14">
           <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-4">
             Virtual Wallet
           </span>

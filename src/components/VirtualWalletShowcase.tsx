@@ -1,7 +1,6 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "motion/react";
-import { Play, Wallet, Coins, TrendingUp, Sparkles } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Play, X } from "lucide-react";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
 import walletBrandLogo from "@/assets/wallet-brand-logo.png";
 
@@ -178,6 +177,17 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
 
 const VirtualWalletShowcase = () => {
   const [showVideo, setShowVideo] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (!showVideo || !videoRef.current) return;
+
+    videoRef.current.currentTime = 0;
+    const playPromise = videoRef.current.play();
+    playPromise?.catch(() => {
+      videoRef.current?.setAttribute("controls", "true");
+    });
+  }, [showVideo]);
 
   return (
     <section className="py-12 md:py-20 bg-background">
@@ -203,16 +213,29 @@ const VirtualWalletShowcase = () => {
           </button>
         </div>
 
-        <Dialog open={showVideo} onOpenChange={setShowVideo}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Virtual Wallet — Demo</DialogTitle>
-            </DialogHeader>
-            {showVideo && (
-              <video src={`/videos/virtual-wallet.mp4?v=2`} controls autoPlay playsInline muted preload="auto" className="w-full rounded-lg bg-black" />
-            )}
-          </DialogContent>
-        </Dialog>
+        {showVideo && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 p-4 backdrop-blur-sm">
+            <div className="relative w-full max-w-4xl">
+              <button
+                type="button"
+                onClick={() => setShowVideo(false)}
+                className="absolute -right-2 -top-12 inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-lg transition-colors hover:bg-muted"
+                aria-label="Close virtual wallet demo video"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <video
+                ref={videoRef}
+                src="/videos/virtual-wallet.mp4?v=3"
+                controls
+                autoPlay
+                playsInline
+                preload="auto"
+                className="aspect-video w-full rounded-lg bg-black shadow-2xl"
+              />
+            </div>
+          </div>
+        )}
 
         <div className="overflow-x-clip">
           <InteractiveWallet />

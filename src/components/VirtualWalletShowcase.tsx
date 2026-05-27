@@ -209,7 +209,7 @@ const VirtualWalletShowcase = () => {
               <DialogTitle>Virtual Wallet — Demo</DialogTitle>
             </DialogHeader>
             {showVideo && (
-              <video src="/videos/virtual-wallet.mp4" controls autoPlay playsInline className="w-full rounded-lg bg-black" />
+              <video src={`/videos/virtual-wallet.mp4?v=2`} controls autoPlay playsInline muted preload="auto" className="w-full rounded-lg bg-black" />
             )}
           </DialogContent>
         </Dialog>

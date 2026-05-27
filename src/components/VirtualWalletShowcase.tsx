@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "motion/react";
-import { Play, X } from "lucide-react";
+import { Play } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
 import walletBrandLogo from "@/assets/wallet-brand-logo.png";
 

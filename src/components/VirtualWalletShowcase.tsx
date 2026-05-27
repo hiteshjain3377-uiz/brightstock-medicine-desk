@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Play, X } from "lucide-react";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
@@ -179,6 +180,8 @@ const VirtualWalletShowcase = () => {
   const [showVideo, setShowVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const openVideo = () => setShowVideo(true);
+
   useEffect(() => {
     if (!showVideo || !videoRef.current) return;
 
@@ -202,22 +205,20 @@ const VirtualWalletShowcase = () => {
           <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
             Let customers prepay and pay from a digital wallet balance on every visit. Your counter can recharge a customer's wallet from POS and deduct from the balance on future purchases — and each customer gets their own shareable wallet link.
           </p>
-          <a
-            href="/videos/virtual-wallet.mp4?v=4"
-            onClick={(event) => {
-              event.preventDefault();
-              setShowVideo(true);
-            }}
-            className="mt-5 inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-destructive"
+          <button
+            type="button"
+            onPointerDown={openVideo}
+            onClick={openVideo}
+            className="relative z-30 mt-5 inline-flex pointer-events-auto items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-destructive"
           >
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-white">
               <Play className="w-3 h-3 fill-white" />
             </span>
             Watch Demo
-          </a>
+          </button>
         </div>
 
-        {showVideo && (
+        {showVideo && typeof document !== "undefined" && createPortal(
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 p-4 backdrop-blur-sm">
             <div className="relative w-full max-w-4xl">
               <button
@@ -234,11 +235,13 @@ const VirtualWalletShowcase = () => {
                 controls
                 autoPlay
                 playsInline
+                muted
                 preload="auto"
                 className="aspect-video w-full rounded-lg bg-black shadow-2xl"
               />
             </div>
-          </div>
+          </div>,
+          document.body,
         )}
 
         <div className="overflow-x-clip">

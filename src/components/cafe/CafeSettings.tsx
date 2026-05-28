@@ -23,6 +23,7 @@ import ThemePreview from "./ThemePreview";
 import ThemePreviewDialog from "./ThemePreviewDialog";
 import { SubscriptionStatus } from "./SubscriptionStatus";
 import { AddonExpiryStatus } from "./AddonExpiryStatus";
+import { ExpiryAlertBanner } from "./ExpiryAlertBanner";
 import BillFormatPreview from "./BillFormatPreview";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
@@ -1144,6 +1145,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         <h2 className="text-2xl font-bold">Business Settings</h2>
         <p className="text-muted-foreground">Configure your restaurant details for digital menu and billing</p>
       </div>
+
+      {/* Expiry alert banner (also rendered on Dashboard). Use ?demoExpiry=1 to preview. */}
+      <ExpiryAlertBanner
+        storeId={storeId}
+        demo={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demoExpiry") === "1"}
+      />
 
       {/* Subscription Status - Show at top */}
       {storeCreatedAt && (

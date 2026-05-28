@@ -175,16 +175,16 @@ function getFollowUps(query: string): string[] {
 // configured by HeadAdmin (subscriptions + add-ons + combo bundle).
 async function fetchLivePricing(cs: string) {
   const [plansRes, addonsRes, settingsRes] = await Promise.all([
-    supabase
-      .from("menufy_subscription_plans")
+    (supabase as any)
+      .from("subscription_plans")
       .select("plan_key, plan_tier, duration_months, price, is_active")
       .eq("is_active", true),
     (supabase as any)
-      .from("menufy_addon_plans")
+      .from("addon_plans")
       .select("addon_key, duration_months, price, is_active")
       .eq("is_active", true),
     (supabase as any)
-      .from("menufy_head_admin_settings")
+      .from("head_admin_settings")
       .select("addon_combo_price")
       .limit(1)
       .maybeSingle(),

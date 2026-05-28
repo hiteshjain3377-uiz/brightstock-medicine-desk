@@ -23,11 +23,21 @@ interface ExpiringItem {
 const nameFor = (key: string) =>
   ADDON_CATALOG.find((a) => a.key === (key as AddonKey))?.name || key;
 
-export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30 }: Props) => {
+export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }: Props) => {
   const navigate = useNavigate();
   const [items, setItems] = useState<ExpiringItem[]>([]);
 
   useEffect(() => {
+    if (demo) {
+      const today = new Date();
+      const plus = (d: number) => new Date(today.getTime() + d * 86400000).toISOString();
+      setItems([
+        { label: "Subscription Plan", daysLeft: 22, endDate: plus(22), kind: "subscription" },
+        { label: "WhatsApp Billing", daysLeft: 9, endDate: plus(9), kind: "addon" },
+        { label: "Loyalty Card", daysLeft: 0, endDate: plus(0), kind: "addon" },
+      ]);
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       const now = new Date();

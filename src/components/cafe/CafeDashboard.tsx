@@ -42,6 +42,8 @@ interface RecentOrder {
   customer_name: string | null;
 }
 
+import { ExpiryAlertBanner } from "@/components/cafe/ExpiryAlertBanner";
+
 interface CafeDashboardProps {
   storeId: string;
   storeName?: string;

@@ -1244,83 +1244,95 @@ export const guideSections: GuideSection[] = [
     id: "subscription",
     title: "Subscription & Plans",
     icon: CreditCard,
-    description: "Understand plan tiers, features, pricing, and renewal.",
+    description: "Understand plan tiers, features, pricing, add-ons, and renewal.",
     subGuides: [
       {
         tab: "Plan Overview",
         steps: [
-          "MENUfy offers two subscription tiers: Starter and Pro.",
-          "Starter includes all core POS features needed to run your store.",
-          "Pro includes everything in Starter PLUS advanced features like Tables, KDS, CRM, and more.",
-          "Each tier is available in 3-month, 6-month, and 12-month durations.",
-          "Longer durations offer better per-month pricing and savings.",
-          "We recommend the Pro 12-month plan for the best value and full feature access."
+          "MENUfy offers three subscription tiers: Starter, Pro, and Local (Desktop).",
+          "Starter includes core POS, inventory, analytics, and digital menu (1 theme).",
+          "Pro includes everything in Starter PLUS Tables, Reservations, Kitchen Display (KDS), multiple counters, multiple menu themes, geo-fencing, and advanced customer insights.",
+          "Local is a desktop-only plan — all data stays on your PC via SQLite (no cloud).",
+          "Each tier comes in 3-month, 6-month, and 12-month durations. Longer = cheaper per month.",
+          "Starter: ₹999 (3mo) • ₹1,799 (6mo) • ₹3,349 (12mo).",
+          "Pro: ₹1,999 (3mo) • ₹3,499 (6mo) • ₹5,549 (12mo) — Pro 12mo is the most popular.",
+          "Local: ₹799 (3mo) • ₹1,499 (6mo) • ₹2,799 (12mo).",
+          "Free trial: 3 months of Starter features for new stores."
         ]
       },
       {
         tab: "Starter Features",
         steps: [
-          "POS Billing — Full point-of-sale with cart, discounts, and receipts.",
-          "Order Management — Track orders from pending to completed.",
-          "Scan & QR Order — Let customers scan and order digitally.",
-          "Digital QR Menu (1 Theme) — One beautiful digital menu theme.",
-          "Easy GST Billing — Auto GST calculation on all bills.",
-          "Analytics Dashboard — Sales, revenue, and item performance.",
-          "Inventory Management — Stock tracking with auto-deduction.",
-          "Store Assistant (AI) — This chatbot to help you anytime.",
-          "Multi-Store Management — Link and manage multiple stores.",
-          "Promo Codes & Discounts — Create offers and loyalty rewards.",
-          "Cash Register (1 Counter) — Daily cash reconciliation.",
-          "Offline Mode — Keep billing even without internet.",
-          "Combo & Occasion Menus — Special menus and meal deals.",
-          "Item Variants & Modifiers — Sizes, add-ons, and customizations.",
-          "Menu Scheduling — Set open/close times for your digital menu.",
-          "Priority Support — Get help via support tickets."
+          "POS Billing, Order Management, Scan & QR Order, Digital QR Menu (1 Theme).",
+          "Easy GST Billing, Analytics Dashboard, Inventory Management.",
+          "Store Assistant (AI), Multi-Store Management, Promo Codes & Discounts.",
+          "Cash Register (1 Counter), Customer Dues (Khata) Management.",
+          "Offline Mode, Basic Reports & Export, Combo & Occasion Menus.",
+          "Item Variants & Modifiers, Captain App, Priority Support."
         ]
       },
       {
-        tab: "Pro Features",
+        tab: "Pro Features (adds to Starter)",
         steps: [
-          "E-Invoice Sharing — Send digital invoices to customers.",
-          "WhatsApp Bill Sharing — One-tap bill sharing via WhatsApp.",
-          "Table Management — Add tables, sections, and track live status.",
-          "Reservations System — Let customers book tables in advance.",
-          "Kitchen Display (KDS) — Real-time order display for kitchen staff.",
-          "CRM + Loyalty Programs — Customer profiles, VIP tagging, and loyalty points.",
-          "Multiple Cash Counters — Run multiple billing points simultaneously.",
-          "Counter Analytics — Performance tracking per counter.",
-          "Multiple Digital Menu Themes — 6 beautiful themes to choose from.",
-          "Menu Geo-Fencing & WiFi Lock — Restrict menu access by location or password.",
-          "Advanced Customer Insights — Spending patterns and order history."
+          "Menu Scheduling (Open/Close times).",
+          "Table Management + Table-wise Order Analytics.",
+          "Reservations System + Customer Reservation Portal.",
+          "Kitchen Display (KDS) + Order Display Link.",
+          "Multiple Cash Counters + Counter Analytics.",
+          "Multiple Digital Menu Themes (6 themes).",
+          "Menu Geo-Fencing & WiFi Lock.",
+          "Advanced Customer Insights + Customer Lifetime Value tracking."
+        ]
+      },
+      {
+        tab: "Optional Add-ons (sold separately)",
+        steps: [
+          "Add-ons are NOT included in Starter or Pro — they are purchased separately for any plan.",
+          "WhatsApp Bill Sharing — ₹299 (3mo) • ₹549 (6mo) • ₹999 (12mo).",
+          "Virtual Wallet — ₹599 (3mo) • ₹999 (6mo) • ₹1,799 (12mo). Customers prepay & pay from a digital wallet.",
+          "Loyalty Card — points, tiers, and digital loyalty cards (pricing set by HeadAdmin).",
+          "Membership — Bronze/Silver/Gold paid memberships with discounts (pricing set by HeadAdmin).",
+          "Combo Bundle — buy all 4 add-ons together at a discounted combo price (when enabled).",
+          "Buy add-ons from Subscription page → Add-ons section, or from Settings → Add-ons.",
+          "Each add-on unlocks instantly after Razorpay payment."
+        ]
+      },
+      {
+        tab: "Local (Desktop) Plan",
+        steps: [
+          "Runs as a desktop app — all data is stored locally on your PC (SQLite).",
+          "Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants.",
+          "Excluded (cloud-only): Scan & QR Order, Digital QR Menu, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics.",
+          "Best for single-store owners who want offline-first, private, low-cost operation."
         ]
       },
       {
         tab: "Check Status",
         steps: [
           "Your current plan and expiry date are shown on the Dashboard under 'Subscription Status'.",
-          "You can also ask the MENUfy Assistant: 'What is my current plan?'",
-          "If your plan is expiring within 28 days, you'll see a warning badge.",
-          "If expired, your store will be frozen and you'll be redirected to the subscription page.",
-          "All your data is preserved even when frozen — nothing is deleted."
+          "Ask the MENUfy Assistant: 'What is my current plan?'",
+          "If expiring within 28 days, you'll see a warning badge.",
+          "If expired, the store is frozen and redirected to the subscription page — no data is deleted."
         ]
       },
       {
         tab: "Renew / Upgrade",
         steps: [
-          "Go to the Subscription page from the dashboard or sidebar.",
-          "Choose your desired plan tier (Starter or Pro) and duration.",
-          "Make payment via UPI and enter the UPI Transaction ID.",
-          "Your subscription activates after payment verification.",
-          "To upgrade from Starter to Pro, simply purchase a Pro plan — it replaces your current plan.",
-          "We recommend the Pro 12-month plan for maximum savings and all features unlocked."
+          "Open the Subscription page from the dashboard or sidebar.",
+          "Choose a tier (Starter / Pro / Local) and a duration (3 / 6 / 12 months).",
+          "Pay via UPI/Razorpay and enter the transaction ID if asked.",
+          "Subscription activates after payment verification.",
+          "Upgrading Starter → Pro? Just purchase a Pro plan — it replaces the current one.",
+          "Need an add-on (WhatsApp / Wallet / Loyalty / Membership)? Purchase it from the same page — it's billed separately."
         ]
       }
     ],
     tips: [
-      "The Pro 12-month plan offers the best per-month rate and unlocks every feature.",
-      "Renew at least a week before expiry to avoid any service interruption.",
-      "Free trial includes 3 months of Starter features to get you started.",
-      "You can upgrade from Starter to Pro anytime without losing data."
+      "Pro 12-month plan = best per-month rate + every feature unlocked.",
+      "Add-ons (WhatsApp Bill, Virtual Wallet, Loyalty, Membership) are NOT part of Pro — they are sold separately.",
+      "Buying all 4 add-ons together? Ask HeadAdmin about the Combo Bundle discount.",
+      "Renew at least a week before expiry to avoid service interruption.",
+      "Local plan = your data stays on your PC. No internet needed for billing."
     ]
   },
   {

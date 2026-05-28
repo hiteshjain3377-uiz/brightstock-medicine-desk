@@ -239,10 +239,18 @@ async function buildSubscriptionAnswer(cs: string): Promise<string> {
 
 async function buildAddonAnswer(cs: string): Promise<string> {
   const d = await fetchLivePricing(cs);
-  const addonLine = (a: { p3: any; p6: any; p12: any; any: boolean }) =>
-    a.any
-      ? `${d.fmt(a.p3)} / 3 months • ${d.fmt(a.p6)} / 6 months • ${d.fmt(a.p12)} / 12 months`
-      : `Pricing set by HeadAdmin (visible on the Subscription → Add-ons page)`;
+  const joinDurations = (a: { p3: any; p6: any; p12: any }) => {
+    const parts: string[] = [];
+    if (a.p3 != null) parts.push(`${d.fmt(a.p3)} / 3 months`);
+    if (a.p6 != null) parts.push(`${d.fmt(a.p6)} / 6 months`);
+    if (a.p12 != null) parts.push(`${d.fmt(a.p12)} / 12 months`);
+    return parts.join(" • ");
+  };
+  const addonLine = (a: { p3: any; p6: any; p12: any; any: boolean }) => {
+    if (!a.any) return `Pricing set by HeadAdmin (visible on the Subscription → Add-ons page)`;
+    return joinDurations(a) || `Pricing set by HeadAdmin (visible on the Subscription → Add-ons page)`;
+  };
+
   return `**MENUfy Add-on Features (Optional, Sold Separately — live pricing):**\n\nAdd-ons are **NOT included in Starter, Pro, or Local plans** — they unlock advanced revenue & retention tools and are purchased separately on top of any plan.\n\n---\n\n**1️⃣ WhatsApp Bill Sharing**\n💰 **${addonLine(d.whatsapp)}**\n• Send every bill straight to the customer's WhatsApp with one tap\n• Customer keeps a digital receipt — no lost paper bills, no reprint requests\n• Doubles as a free marketing channel — your store name lands in their chat list\n• **How it grows your business:** higher repeat visits, fewer support queries, and a record customers can re-share with friends.\n\n---\n\n**2️⃣ Virtual Wallet (Prepaid Customer Wallets)**\n💰 **${addonLine(d.wallet)}**\n• Customers prepay money into a digital wallet and pay from it on every visit\n• Each customer gets a private shareable wallet link (live balance + history)\n• Run cashback offers: "Recharge ${cs}1,000 → get ${cs}1,100"\n• **How it grows your business:** upfront cash flow, faster checkout, locks customers in.\n\n---\n\n**3️⃣ Loyalty Card (Stamps, Points & Tiers)**\n💰 **${addonLine(d.loyalty)}**\n• Digital stamp / points card — earn on every visit, redeem on milestones\n• Shareable customer link, no app install needed\n• **How it grows your business:** turns one-time customers into repeat regulars, boosts average visit frequency.\n\n---\n\n**4️⃣ Membership (Bronze / Silver / Gold)**\n💰 **${addonLine(d.membership)}**\n• Sell paid memberships with auto-applied member discount + birthday discount\n• Membership fee is collected upfront at POS — instant revenue\n• Shareable digital member card link\n• **How it grows your business:** upfront membership revenue + locks in your top customers.\n\n---\n\n**💼 Combo Bundle (all 4 add-ons):**\n💰 **${d.combo ? d.fmt(d.combo) : "set by HeadAdmin"}** — buy all 4 add-ons together at a discounted combo price.\n\n---\n\n**How to buy:**\n1. Go to **Subscription page → Add-ons section** (or **Settings → Add-ons**)\n2. Pick the add-on and duration\n3. Pay via Razorpay / UPI\n4. The add-on unlocks **instantly** across POS, Customers, and shared links`;
 }
 

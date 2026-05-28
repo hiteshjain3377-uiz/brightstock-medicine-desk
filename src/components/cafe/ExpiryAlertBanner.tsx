@@ -10,6 +10,7 @@ import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 interface Props {
   storeId: string;
   thresholdDays?: number;
+  demo?: boolean;
 }
 
 interface ExpiringItem {

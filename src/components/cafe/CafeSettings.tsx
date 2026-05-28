@@ -1145,6 +1145,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         <p className="text-muted-foreground">Configure your restaurant details for digital menu and billing</p>
       </div>
 
+      {/* Expiry alert banner (also rendered on Dashboard). Use ?demoExpiry=1 to preview. */}
+      <ExpiryAlertBanner
+        storeId={storeId}
+        demo={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demoExpiry") === "1"}
+      />
+
       {/* Subscription Status - Show at top */}
       {storeCreatedAt && (
         <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />

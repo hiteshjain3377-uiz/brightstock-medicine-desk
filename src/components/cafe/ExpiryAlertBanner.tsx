@@ -99,7 +99,7 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
     return () => {
       cancelled = true;
     };
-  }, [storeId, thresholdDays]);
+  }, [storeId, thresholdDays, demo]);
 
   if (items.length === 0) return null;
 

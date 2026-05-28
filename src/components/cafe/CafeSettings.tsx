@@ -23,6 +23,7 @@ import ThemePreview from "./ThemePreview";
 import ThemePreviewDialog from "./ThemePreviewDialog";
 import { SubscriptionStatus } from "./SubscriptionStatus";
 import { AddonExpiryStatus } from "./AddonExpiryStatus";
+import { ExpiryAlertBanner } from "./ExpiryAlertBanner";
 import BillFormatPreview from "./BillFormatPreview";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { useStoreAddons } from "@/hooks/useStoreAddons";

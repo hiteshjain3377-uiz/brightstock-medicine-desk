@@ -1317,10 +1317,15 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     return { bestDataIdx, bestDataScore };
   };
 
+  const resolveKnowledge = async (idx: number) => {
+    const a = KNOWLEDGE_BASE[idx].answer;
+    return typeof a === "function" ? await a(cs) : a;
+  };
+
   if (isGuidanceIntent) {
     // Try knowledge base first for guidance questions
     const { bestIdx, bestScore } = findBestKnowledge();
-    if (bestIdx >= 0 && bestScore >= 1) return KNOWLEDGE_BASE[bestIdx].answer;
+    if (bestIdx >= 0 && bestScore >= 1) return await resolveKnowledge(bestIdx);
     // Fall through to data if no knowledge match
     const { bestDataIdx, bestDataScore } = findBestData();
     if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
@@ -1330,7 +1335,7 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
     // Fall through to knowledge
     const { bestIdx } = findBestKnowledge();
-    if (bestIdx >= 0) return KNOWLEDGE_BASE[bestIdx].answer;
+    if (bestIdx >= 0) return await resolveKnowledge(bestIdx);
   }
 
   return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Menu, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Kitchen Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• Food Aggregators (Zomato, Swiggy)\n• QR Code & Digital Menu Setup\n• Menu Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• KOT & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Menu summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;

@@ -34,8 +34,10 @@ interface AddonPlanRow {
 }
 
 const ADDON_VIDEOS: Record<string, { src: string; title: string; poster: string }> = {
-  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo", poster: "/videos/whatsapp-bill-sharing-thumb.png" },
-  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo",          poster: "/videos/loyalty-card-thumb.png" },
+  whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo", poster: "/videos/whatsapp-bill-sharing-thumb.jpg" },
+  loyalty_card:   { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo",          poster: "/videos/loyalty-card-thumb.jpg" },
+  membership:     { src: "/videos/membership-card.mp4",       title: "Membership — Demo",            poster: "/videos/membership-thumb.jpg" },
+  virtual_wallet: { src: "/videos/virtual-wallet.mp4",        title: "Virtual Wallet — Demo",        poster: "/videos/virtual-wallet-thumb.jpg" },
 };
 
 const SubscriptionCheckout = () => {

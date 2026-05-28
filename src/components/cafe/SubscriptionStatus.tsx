@@ -102,7 +102,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
       progress,
       daysLeft: Math.max(0, daysLeft),
       totalDays,
-      isExpiringSoon: daysLeft <= 28 && daysLeft > 0,
+      isExpiringSoon: daysLeft <= 30 && daysLeft > 0,
       isExpired: daysLeft <= 0,
     };
   };

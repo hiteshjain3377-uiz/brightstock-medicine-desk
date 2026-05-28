@@ -219,7 +219,10 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
 
   return (
     <div className="space-y-6">
-      <ExpiryAlertBanner storeId={storeId} />
+      <ExpiryAlertBanner
+        storeId={storeId}
+        demo={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demoExpiry") === "1"}
+      />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>

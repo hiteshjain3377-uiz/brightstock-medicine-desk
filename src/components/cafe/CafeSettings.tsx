@@ -22,6 +22,7 @@ import { MultiStoreManagement } from "./MultiStoreManagement";
 import ThemePreview from "./ThemePreview";
 import ThemePreviewDialog from "./ThemePreviewDialog";
 import { SubscriptionStatus } from "./SubscriptionStatus";
+import { AddonExpiryStatus } from "./AddonExpiryStatus";
 import BillFormatPreview from "./BillFormatPreview";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
@@ -1148,6 +1149,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       {storeCreatedAt && (
         <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
       )}
+
+      {/* Add-on Expiry Overview */}
+      <AddonExpiryStatus storeId={storeId} />
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">

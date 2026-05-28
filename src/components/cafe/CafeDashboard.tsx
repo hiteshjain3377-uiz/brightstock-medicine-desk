@@ -42,6 +42,8 @@ interface RecentOrder {
   customer_name: string | null;
 }
 
+import { ExpiryAlertBanner } from "@/components/cafe/ExpiryAlertBanner";
+
 interface CafeDashboardProps {
   storeId: string;
   storeName?: string;
@@ -217,6 +219,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
 
   return (
     <div className="space-y-6">
+      <ExpiryAlertBanner storeId={storeId} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>

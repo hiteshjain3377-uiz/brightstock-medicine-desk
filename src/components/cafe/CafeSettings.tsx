@@ -222,6 +222,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [addonDialogKey, setAddonDialogKey] = useState<import("@/lib/subscription-plans").AddonKey | null>(null);
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
+  const [previewExpiryAlert, setPreviewExpiryAlert] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("general");

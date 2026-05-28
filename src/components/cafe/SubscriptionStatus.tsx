@@ -202,7 +202,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                 </div>
               </div>
 
-              {progressInfo.isExpiringSoon && progressInfo.daysLeft <= 28 && (
+              {progressInfo.isExpiringSoon && progressInfo.daysLeft <= 30 && (
                 <div className="flex items-start gap-3 p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
                   <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
                   <div className="space-y-1">

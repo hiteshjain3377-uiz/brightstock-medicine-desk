@@ -24,8 +24,10 @@ import { supabase } from "@/lib/supabase";
 const ADDON_HIGHLIGHT = "#c12534";
 
 const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
-  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
-  loyalty_card:  { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
+  whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
+  loyalty_card:   { src: "/videos/loyalty-card.mp4",          title: "Loyalty Card — Demo" },
+  membership:     { src: "/videos/membership-card.mp4",       title: "Membership — Demo" },
+  virtual_wallet: { src: "/videos/virtual-wallet.mp4",        title: "Virtual Wallet — Demo" },
 };
 
 const Index = () => {

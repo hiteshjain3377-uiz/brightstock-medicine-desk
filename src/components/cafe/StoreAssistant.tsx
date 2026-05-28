@@ -171,8 +171,78 @@ function getFollowUps(query: string): string[] {
   return ["Show me today's orders", "How do I add a menu item?", "How to configure settings?"];
 }
 
+// Live pricing fetched from DB so the assistant always shows the CURRENT prices
+// configured by HeadAdmin (subscriptions + add-ons + combo bundle).
+async function fetchLivePricing(cs: string) {
+  const [plansRes, addonsRes, settingsRes] = await Promise.all([
+    supabase
+      .from("menufy_subscription_plans")
+      .select("plan_key, plan_tier, duration_months, price, is_active")
+      .eq("is_active", true),
+    (supabase as any)
+      .from("menufy_addon_plans")
+      .select("addon_key, duration_months, price, is_active")
+      .eq("is_active", true),
+    (supabase as any)
+      .from("menufy_head_admin_settings")
+      .select("addon_combo_price")
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const plans = plansRes.data ?? [];
+  const addons = addonsRes.data ?? [];
+  const settings = settingsRes.data ?? null;
+
+  const fmt = (n: any) =>
+    n == null || isNaN(Number(n)) ? "—" : `${cs}${Number(n).toLocaleString("en-IN")}`;
+
+  const pickTier = (tier: string) => {
+    const rows = (plans as any[]).filter((p) => p.plan_tier === tier);
+    const by = (d: number) => rows.find((r) => r.duration_months === d)?.price;
+    return { p3: by(3), p6: by(6), p12: by(12) };
+  };
+
+  const pickAddon = (key: string) => {
+    const rows = (addons as any[]).filter((a) => a.addon_key === key);
+    const by = (d: number) => rows.find((r) => r.duration_months === d)?.price;
+    return { p3: by(3), p6: by(6), p12: by(12), any: rows.length > 0 };
+  };
+
+  return {
+    starter: pickTier("starter"),
+    pro: pickTier("pro"),
+    local: pickTier("local"),
+    whatsapp: pickAddon("whatsapp_bill"),
+    wallet: pickAddon("virtual_wallet"),
+    loyalty: pickAddon("loyalty_card"),
+    membership: pickAddon("membership"),
+    combo: settings?.addon_combo_price,
+    fmt,
+  };
+}
+
+async function buildSubscriptionAnswer(cs: string): Promise<string> {
+  const d = await fetchLivePricing(cs);
+  const line = (t: { p3: any; p6: any; p12: any }) =>
+    `${d.fmt(t.p3)} / 3mo • ${d.fmt(t.p6)} / 6mo • ${d.fmt(t.p12)} / 12mo`;
+  const addonLine = (a: { p3: any; p6: any; p12: any; any: boolean }, fallback: string) =>
+    a.any
+      ? `${d.fmt(a.p3)} / 3mo • ${d.fmt(a.p6)} / 6mo • ${d.fmt(a.p12)} / 12mo`
+      : fallback;
+  return `**Subscription & Plans (live pricing):**\n\nYour store requires an active subscription to operate. MENUfy offers **three tiers** — Starter, Pro, and Local (Desktop). Optional **Add-ons** are sold separately and work on top of any plan.\n\n---\n\n**🟢 Starter Plan — Cloud, Core POS**\n💰 **${line(d.starter)}**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register + 1 Cash Counter\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo / Occasion Menus, Item Variants & Modifiers\n• Captain App, Customer Dues (Khata)\n• Priority Support\n\n---\n\n**🟣 Pro Plan — Everything in Starter PLUS**\n💰 **${line(d.pro)}** *(Most Popular)*\n• Menu Scheduling (Open / Close Times)\n• Table Management + Table-wise Order Analytics\n• Reservations System + Customer Reservation Portal\n• Kitchen Display (KDS) + Order Display Link\n• Multiple Cash Counters + Counter Analytics\n• Multiple Digital Menu Themes (6 themes)\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights + Customer Lifetime Value tracking\n\n---\n\n**🖥️ Local Plan — Desktop App (data stays on your PC)**\n💰 **${line(d.local)}**\n• Runs as a desktop app (Tauri + local SQLite)\n• Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants, AI Assistant\n• **Excluded (cloud-only):** Scan & QR Order, Digital QR Menu, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics\n\n---\n\n**➕ Optional Add-ons (NOT included in any plan):**\n• **WhatsApp Bill Sharing** — ${addonLine(d.whatsapp, "pricing set by HeadAdmin")}\n• **Virtual Wallet** — ${addonLine(d.wallet, "pricing set by HeadAdmin")}\n• **Loyalty Card** — ${addonLine(d.loyalty, "pricing set by HeadAdmin")}\n• **Membership (Bronze/Silver/Gold)** — ${addonLine(d.membership, "pricing set by HeadAdmin")}\n• **Combo Bundle (all 4 add-ons)** — ${d.combo ? d.fmt(d.combo) : "set by HeadAdmin"}\n\nAsk: *"What are addon features?"* for full business benefits.\n\n---\n\n**Check Subscription Status:**\n• Your current plan and expiry date are shown on the Dashboard under "Subscription Status"\n• If your subscription expires, your store is **frozen** and redirected to the subscription page — no data is deleted\n\n**Renew / Upgrade:**\n1. Open the **Subscription page** from the dashboard\n2. Choose a tier and a duration (3 / 6 / 12 months)\n3. Pay via UPI / Razorpay\n4. Subscription activates after payment verification\n5. Need an add-on? Buy it from the same page — billed separately\n\n💡 Renew at least a week before expiry to avoid service interruption.`;
+}
+
+async function buildAddonAnswer(cs: string): Promise<string> {
+  const d = await fetchLivePricing(cs);
+  const addonLine = (a: { p3: any; p6: any; p12: any; any: boolean }) =>
+    a.any
+      ? `${d.fmt(a.p3)} / 3 months • ${d.fmt(a.p6)} / 6 months • ${d.fmt(a.p12)} / 12 months`
+      : `Pricing set by HeadAdmin (visible on the Subscription → Add-ons page)`;
+  return `**MENUfy Add-on Features (Optional, Sold Separately — live pricing):**\n\nAdd-ons are **NOT included in Starter, Pro, or Local plans** — they unlock advanced revenue & retention tools and are purchased separately on top of any plan.\n\n---\n\n**1️⃣ WhatsApp Bill Sharing**\n💰 **${addonLine(d.whatsapp)}**\n• Send every bill straight to the customer's WhatsApp with one tap\n• Customer keeps a digital receipt — no lost paper bills, no reprint requests\n• Doubles as a free marketing channel — your store name lands in their chat list\n• **How it grows your business:** higher repeat visits, fewer support queries, and a record customers can re-share with friends.\n\n---\n\n**2️⃣ Virtual Wallet (Prepaid Customer Wallets)**\n💰 **${addonLine(d.wallet)}**\n• Customers prepay money into a digital wallet and pay from it on every visit\n• Each customer gets a private shareable wallet link (live balance + history)\n• Run cashback offers: "Recharge ${cs}1,000 → get ${cs}1,100"\n• **How it grows your business:** upfront cash flow, faster checkout, locks customers in.\n\n---\n\n**3️⃣ Loyalty Card (Stamps, Points & Tiers)**\n💰 **${addonLine(d.loyalty)}**\n• Digital stamp / points card — earn on every visit, redeem on milestones\n• Shareable customer link, no app install needed\n• **How it grows your business:** turns one-time customers into repeat regulars, boosts average visit frequency.\n\n---\n\n**4️⃣ Membership (Bronze / Silver / Gold)**\n💰 **${addonLine(d.membership)}**\n• Sell paid memberships with auto-applied member discount + birthday discount\n• Membership fee is collected upfront at POS — instant revenue\n• Shareable digital member card link\n• **How it grows your business:** upfront membership revenue + locks in your top customers.\n\n---\n\n**💼 Combo Bundle (all 4 add-ons):**\n💰 **${d.combo ? d.fmt(d.combo) : "set by HeadAdmin"}** — buy all 4 add-ons together at a discounted combo price.\n\n---\n\n**How to buy:**\n1. Go to **Subscription page → Add-ons section** (or **Settings → Add-ons**)\n2. Pick the add-on and duration\n3. Pay via Razorpay / UPI\n4. The add-on unlocks **instantly** across POS, Customers, and shared links`;
+}
+
 // Static knowledge base for how-to questions
-const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
+const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Promise<string>) }[] = [
   {
     keywords: ["menu", "add item", "new item", "menu item", "add food", "create item"],
     answer: `**Adding a Menu Item:**\n\n1. Go to the **Menu** tab in the sidebar\n2. Select a category (or create one first)\n3. Click **"Add Item"**\n4. Fill in the item name, price, description\n5. Mark as Veg/Non-Veg and set availability\n6. Optionally add modifiers, variants, or stock tracking\n7. Click **Save**\n\n💡 Tip: Mark popular items as "Bestseller" to highlight them on your digital menu!`
@@ -267,11 +337,11 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   },
   {
     keywords: ["addon features", "add-on features", "add on features", "what are addon", "what are add-on", "what are add on", "addon list", "add-on list", "addons", "add-ons", "paid addon", "paid add-on", "addon pricing", "add-on pricing", "addon price", "add-on price", "addon benefit", "add-on benefit", "optional addon", "optional add-on", "combo bundle", "addon plan"],
-    answer: `**MENUfy Add-on Features (Optional, Sold Separately):**\n\nAdd-ons are **NOT included in Starter, Pro, or Local plans** — they unlock advanced revenue & retention tools and are purchased separately on top of any plan.\n\n---\n\n**1️⃣ WhatsApp Bill Sharing**\n💰 **₹299 / 3 months • ₹549 / 6 months • ₹999 / 12 months**\n• Send every bill straight to the customer's WhatsApp with one tap\n• Customer keeps a digital receipt — no lost paper bills, no reprint requests\n• Doubles as a free marketing channel — your store name lands in their chat list\n• **How it grows your business:** higher repeat visits, fewer support queries, and a record customers can re-share with friends.\n\n---\n\n**2️⃣ Virtual Wallet (Prepaid Customer Wallets)**\n💰 **₹599 / 3 months • ₹999 / 6 months • ₹1,799 / 12 months**\n• Customers prepay money into a digital wallet and pay from it on every visit\n• Each customer gets a private shareable wallet link (live balance + history)\n• Run cashback offers: "Recharge ₹1,000 → get ₹1,100"\n• **How it grows your business:** upfront cash flow, faster checkout, locks customers in (they come back to use their balance), perfect for tiffin/corporate/office accounts.\n\n---\n\n**3️⃣ Loyalty Card (Stamps, Points & Tiers)**\n💰 **Pricing set by HeadAdmin** (visible on the Subscription → Add-ons page)\n• Digital stamp / points card — earn on every visit, redeem on milestones\n• Shareable customer link, no app install needed\n• **How it grows your business:** turns one-time customers into repeat regulars, increases average visit frequency, and gives a measurable retention metric you can track in Analytics.\n\n---\n\n**4️⃣ Membership (Bronze / Silver / Gold)**\n💰 **Pricing set by HeadAdmin** (visible on the Subscription → Add-ons page)\n• Sell paid memberships with auto-applied member discount + birthday discount\n• Membership fee is collected upfront at POS — instant revenue\n• Shareable digital member card link\n• **How it grows your business:** earns you upfront membership revenue, locks in your top customers, and gives them a reason to choose you over competitors (their discount only works at your store).\n\n---\n\n**💼 Combo Bundle (when enabled):**\nBuy all 4 add-ons together at a discounted combo price — check the Subscription → Add-ons page for the live combo rate set by HeadAdmin.\n\n---\n\n**How to buy:**\n1. Go to **Subscription page → Add-ons section** (or **Settings → Add-ons**)\n2. Pick the add-on and duration\n3. Pay via Razorpay / UPI\n4. The add-on unlocks **instantly** across POS, Customers, and shared links\n\n💡 **Recommended combo for most restaurants:** WhatsApp Bill + Loyalty Card — low cost, fastest payback in repeat visits.\n💡 **Best ROI for high-ticket / corporate customers:** Virtual Wallet + Membership — both bring in cash *before* the customer eats.`
+    answer: (cs: string) => buildAddonAnswer(cs),
   },
   {
     keywords: ["subscription", "plan", "renew", "subscription plan", "expire", "frozen", "subscription status", "active plan", "what plan", "which plan", "plan feature", "feature", "pro plan", "starter plan", "local plan", "desktop plan", "pro feature", "starter feature", "local feature"],
-    answer: `**Subscription & Plans:**\n\nYour store requires an active subscription to operate. MENUfy offers **three tiers** — Starter, Pro, and Local (Desktop). Optional **Add-ons** (WhatsApp Bill, Virtual Wallet, Loyalty, Membership) are sold separately and work on top of any plan.\n\n---\n\n**🟢 Starter Plan — Cloud, Core POS**\n💰 **₹999 / 3mo • ₹1,799 / 6mo • ₹3,349 / 12mo**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register + 1 Cash Counter\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo / Occasion Menus, Item Variants & Modifiers\n• Captain App, Customer Dues (Khata)\n• Priority Support\n\n---\n\n**🟣 Pro Plan — Everything in Starter PLUS**\n💰 **₹1,999 / 3mo • ₹3,499 / 6mo • ₹5,549 / 12mo** *(Most Popular)*\n• Menu Scheduling (Open / Close Times)\n• Table Management + Table-wise Order Analytics\n• Reservations System + Customer Reservation Portal\n• Kitchen Display (KDS) + Order Display Link\n• Multiple Cash Counters + Counter Analytics\n• Multiple Digital Menu Themes (6 themes)\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights + Customer Lifetime Value tracking\n\n---\n\n**🖥️ Local Plan — Desktop App (data stays on your PC)**\n💰 **₹799 / 3mo • ₹1,499 / 6mo • ₹2,799 / 12mo**\n• Runs as a desktop app (Tauri + local SQLite)\n• Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants, AI Assistant\n• **Excluded (cloud-only):** Scan & QR Order, Digital QR Menu, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics\n• Best for single-store owners who want offline-first, private, low-cost operation\n\n---\n\n**➕ Optional Add-ons (NOT included in any plan):**\n• **WhatsApp Bill Sharing** — ₹299 / ₹549 / ₹999\n• **Virtual Wallet** — ₹599 / ₹999 / ₹1,799\n• **Loyalty Card** — pricing set by HeadAdmin\n• **Membership (Bronze/Silver/Gold)** — pricing set by HeadAdmin\n• **Combo Bundle** — buy all 4 together at a discount (when enabled)\n\nAsk: *"What are addon features?"* for a full add-on breakdown with business benefits.\n\n---\n\n**Check Subscription Status:**\n• Your current plan and expiry date are shown on the Dashboard under "Subscription Status"\n• If your subscription expires, your store is **frozen** and redirected to the subscription page — no data is deleted\n\n**Renew / Upgrade:**\n1. Open the **Subscription page** from the dashboard\n2. Choose a tier (Starter / Pro / Local) and a duration (3 / 6 / 12 months)\n3. Pay via UPI / Razorpay\n4. Subscription activates after payment verification\n5. Need an add-on? Buy it from the same page — billed separately\n\n💡 **Best value:** Pro 12-month — every cloud feature unlocked at the lowest per-month rate.\n💡 **Best for offline-only stores:** Local 12-month — your data never leaves your PC.\n💡 Renew at least a week before expiry to avoid service interruption.`
+    answer: (cs: string) => buildSubscriptionAnswer(cs),
   },
   {
     keywords: ["upi", "upi setup", "upi id", "upi qr", "payment setup", "upi payment", "payment qr"],
@@ -1247,10 +1317,15 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     return { bestDataIdx, bestDataScore };
   };
 
+  const resolveKnowledge = async (idx: number) => {
+    const a = KNOWLEDGE_BASE[idx].answer;
+    return typeof a === "function" ? await a(cs) : a;
+  };
+
   if (isGuidanceIntent) {
     // Try knowledge base first for guidance questions
     const { bestIdx, bestScore } = findBestKnowledge();
-    if (bestIdx >= 0 && bestScore >= 1) return KNOWLEDGE_BASE[bestIdx].answer;
+    if (bestIdx >= 0 && bestScore >= 1) return await resolveKnowledge(bestIdx);
     // Fall through to data if no knowledge match
     const { bestDataIdx, bestDataScore } = findBestData();
     if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
@@ -1260,7 +1335,7 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     if (bestDataIdx >= 0 && bestDataScore >= 2) return await DATA_QUERIES[bestDataIdx].fetch(storeId, cs);
     // Fall through to knowledge
     const { bestIdx } = findBestKnowledge();
-    if (bestIdx >= 0) return KNOWLEDGE_BASE[bestIdx].answer;
+    if (bestIdx >= 0) return await resolveKnowledge(bestIdx);
   }
 
   return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Menu, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Kitchen Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• Food Aggregators (Zomato, Swiggy)\n• QR Code & Digital Menu Setup\n• Menu Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• KOT & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Menu summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;

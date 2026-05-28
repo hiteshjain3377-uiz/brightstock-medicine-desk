@@ -294,7 +294,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
     answer: `**Packing / Takeaway Charges:**\n\n1. Go to **Settings → General**\n2. Find the **Takeaway Packing Charge** field\n3. Enter the amount (e.g., ₹20)\n4. Click **Save Settings**\n\nThis charge is automatically added to all takeaway orders in POS billing.\n\n💡 Set to ₹0 if you don't charge for packing.`
   },
   {
-    keywords: ["modifier", "addon", "add-on", "extra topping", "customization", "item modifier"],
+    keywords: ["modifier", "item modifier", "extra topping", "item customization", "menu item addon", "menu item add-on"],
     answer: `**Item Modifiers (Add-ons):**\n\n1. Go to **Menu** tab\n2. Click **Edit** on any menu item\n3. Scroll to the **Modifiers** section\n4. Click **Add Modifier**\n5. Enter name (e.g., "Extra Cheese") and price\n6. Save the item\n\nModifiers appear during POS billing and on the digital menu, allowing customers to customize their order.\n\n💡 You can also set modifiers as unavailable without deleting them.`
   },
   {

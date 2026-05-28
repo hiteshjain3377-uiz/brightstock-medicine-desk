@@ -86,7 +86,7 @@ export const AddonExpiryStatus = ({ storeId }: AddonExpiryStatusProps) => {
           const daysLeft = differenceInDays(end, now);
           let status: ChartRow["status"] = "active";
           if (daysLeft <= 0) status = "expired";
-          else if (daysLeft <= 28) status = "expiring";
+          else if (daysLeft <= 30) status = "expiring";
           return {
             key: s.addon_key,
             name: nameFor(s.addon_key),

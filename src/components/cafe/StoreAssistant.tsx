@@ -223,12 +223,17 @@ async function fetchLivePricing(cs: string) {
 
 async function buildSubscriptionAnswer(cs: string): Promise<string> {
   const d = await fetchLivePricing(cs);
-  const line = (t: { p3: any; p6: any; p12: any }) =>
-    `${d.fmt(t.p3)} / 3mo • ${d.fmt(t.p6)} / 6mo • ${d.fmt(t.p12)} / 12mo`;
+  const joinDurations = (t: { p3: any; p6: any; p12: any }, unit: "mo" | "months") => {
+    const parts: string[] = [];
+    if (t.p3 != null) parts.push(`${d.fmt(t.p3)} / 3 ${unit}`);
+    if (t.p6 != null) parts.push(`${d.fmt(t.p6)} / 6 ${unit}`);
+    if (t.p12 != null) parts.push(`${d.fmt(t.p12)} / 12 ${unit}`);
+    return parts.join(" • ");
+  };
+  const line = (t: { p3: any; p6: any; p12: any }) => joinDurations(t, "mo") || "—";
   const addonLine = (a: { p3: any; p6: any; p12: any; any: boolean }, fallback: string) =>
-    a.any
-      ? `${d.fmt(a.p3)} / 3mo • ${d.fmt(a.p6)} / 6mo • ${d.fmt(a.p12)} / 12mo`
-      : fallback;
+    a.any ? (joinDurations(a, "mo") || fallback) : fallback;
+
   return `**Subscription & Plans (live pricing):**\n\nYour store requires an active subscription to operate. MENUfy offers **three tiers** — Starter, Pro, and Local (Desktop). Optional **Add-ons** are sold separately and work on top of any plan.\n\n---\n\n**🟢 Starter Plan — Cloud, Core POS**\n💰 **${line(d.starter)}**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register + 1 Cash Counter\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo / Occasion Menus, Item Variants & Modifiers\n• Captain App, Customer Dues (Khata)\n• Priority Support\n\n---\n\n**🟣 Pro Plan — Everything in Starter PLUS**\n💰 **${line(d.pro)}** *(Most Popular)*\n• Menu Scheduling (Open / Close Times)\n• Table Management + Table-wise Order Analytics\n• Reservations System + Customer Reservation Portal\n• Kitchen Display (KDS) + Order Display Link\n• Multiple Cash Counters + Counter Analytics\n• Multiple Digital Menu Themes (6 themes)\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights + Customer Lifetime Value tracking\n\n---\n\n**🖥️ Local Plan — Desktop App (data stays on your PC)**\n💰 **${line(d.local)}**\n• Runs as a desktop app (Tauri + local SQLite)\n• Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants, AI Assistant\n• **Excluded (cloud-only):** Scan & QR Order, Digital QR Menu, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics\n\n---\n\n**➕ Optional Add-ons (NOT included in any plan):**\n• **WhatsApp Bill Sharing** — ${addonLine(d.whatsapp, "pricing set by HeadAdmin")}\n• **Virtual Wallet** — ${addonLine(d.wallet, "pricing set by HeadAdmin")}\n• **Loyalty Card** — ${addonLine(d.loyalty, "pricing set by HeadAdmin")}\n• **Membership (Bronze/Silver/Gold)** — ${addonLine(d.membership, "pricing set by HeadAdmin")}\n• **Combo Bundle (all 4 add-ons)** — ${d.combo ? d.fmt(d.combo) : "set by HeadAdmin"}\n\nAsk: *"What are addon features?"* for full business benefits.\n\n---\n\n**Check Subscription Status:**\n• Your current plan and expiry date are shown on the Dashboard under "Subscription Status"\n• If your subscription expires, your store is **frozen** and redirected to the subscription page — no data is deleted\n\n**Renew / Upgrade:**\n1. Open the **Subscription page** from the dashboard\n2. Choose a tier and a duration (3 / 6 / 12 months)\n3. Pay via UPI / Razorpay\n4. Subscription activates after payment verification\n5. Need an add-on? Buy it from the same page — billed separately\n\n💡 Renew at least a week before expiry to avoid service interruption.`;
 }
 

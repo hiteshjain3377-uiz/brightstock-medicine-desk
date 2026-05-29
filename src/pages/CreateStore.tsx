@@ -433,6 +433,29 @@ const CreateStore = () => {
         }
       }
 
+      // Activate selected optional add-ons for the new store
+      if (selectedAddonPlans.length > 0) {
+        const addonStart = new Date();
+        const addonRows = selectedAddonPlans.map((p) => {
+          const addonEnd = new Date(addonStart);
+          addonEnd.setMonth(addonEnd.getMonth() + p.duration_months);
+          return {
+            store_id: newStore.id,
+            addon_key: p.addon_key,
+            addon_plan_id: p.id,
+            amount: adjustPrice(p.price),
+            start_date: addonStart.toISOString(),
+            end_date: addonEnd.toISOString(),
+            payment_status: "completed",
+            upi_transaction_id: paymentInfo?.paymentId ?? null,
+          };
+        });
+        const { error: addonErr } = await supabase
+          .from("menufy_store_addon_subscriptions" as any)
+          .insert(addonRows);
+        if (addonErr) console.error("Add-on activation failed:", addonErr);
+      }
+
       void syncStoreById("head-admin", newStore.id);
 
       // Send branded welcome email to the store owner (non-blocking)

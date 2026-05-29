@@ -74,15 +74,32 @@ export function shouldCreditStampOnTransition(opts: {
  * Fetch the configured stamps_required for a store (defaults to 10).
  */
 export async function getStoreStampsRequired(storeId: string): Promise<number> {
+  const cfg = await getStoreStampConfig(storeId);
+  return cfg.stampsRequired;
+}
+
+/**
+ * Fetch the full stamp config (enabled flag, stamps required, min order value).
+ * stampsRequired = 0 means the program is disabled (do not credit).
+ */
+export async function getStoreStampConfig(storeId: string): Promise<{
+  stampsRequired: number;
+  minOrderValue: number;
+  isEnabled: boolean;
+}> {
   try {
     const { data } = await supabase
       .from("menufy_stamp_settings")
-      .select("is_enabled, stamps_required")
+      .select("is_enabled, stamps_required, min_order_value")
       .eq("store_id", storeId)
       .maybeSingle();
-    if (!data || !(data as any).is_enabled) return 0; // 0 means disabled
-    return (data as any).stamps_required ?? 10;
+    const enabled = !!(data as any)?.is_enabled;
+    return {
+      isEnabled: enabled,
+      stampsRequired: enabled ? ((data as any)?.stamps_required ?? 10) : 0,
+      minOrderValue: Number((data as any)?.min_order_value) || 0,
+    };
   } catch {
-    return 10;
+    return { isEnabled: true, stampsRequired: 10, minOrderValue: 0 };
   }
 }

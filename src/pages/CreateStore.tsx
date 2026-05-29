@@ -1028,6 +1028,77 @@ const CreateStore = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* LEFT — plan options */}
                 <div className="lg:col-span-2 space-y-5">
+                  {/* Optional Add-ons (moved above plan) */}
+                  {addonPlans.length > 0 && (
+                    <Card className="border border-border">
+                      <CardContent className="p-6 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-semibold text-foreground">Optional Add-ons</p>
+                          <span className="text-xs text-muted-foreground">12-month plan</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Sold separately — power up your store with these add-ons.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {ADDON_CATALOG.map((addon) => {
+                            const plan = addonPlans.find((p) => p.addon_key === addon.key);
+                            if (!plan) return null;
+                            const isSelected = selectedAddons.has(addon.key);
+                            const video = ADDON_VIDEOS[addon.key];
+                            return (
+                              <div
+                                key={addon.key}
+                                className={`p-3 rounded-xl border-2 transition-all ${
+                                  isSelected
+                                    ? "border-primary bg-primary/5"
+                                    : "border-border bg-background hover:border-primary/40"
+                                }`}
+                              >
+                                {video && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setVideoAddon(addon.key)}
+                                    className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted mb-3 group"
+                                  >
+                                    <img
+                                      src={video.poster}
+                                      alt={addon.name}
+                                      className="w-full h-full object-cover"
+                                      loading="lazy"
+                                    />
+                                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition">
+                                      <div className="w-9 h-9 rounded-full bg-background/90 flex items-center justify-center shadow">
+                                        <Play className="w-4 h-4 text-primary fill-primary ml-0.5" />
+                                      </div>
+                                    </div>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAddon(addon.key)}
+                                  aria-pressed={isSelected}
+                                  className="w-full text-left"
+                                >
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
+                                    {isSelected && (
+                                      <Badge className="bg-primary text-primary-foreground text-[9px] px-1.5 py-0 h-4 hover:bg-primary">Selected</Badge>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2">{addon.description}</p>
+                                  <p className="text-sm font-bold text-foreground mt-2">
+                                    {cs}{adjustPrice(plan.price).toLocaleString()}
+                                    <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
+                                  </p>
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
                   <Card className="border border-border">
                     <CardContent className="p-6 space-y-5">
                       {/* Starter Plans */}
@@ -1106,69 +1177,46 @@ const CreateStore = () => {
                           ))}
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
 
-                  {/* Optional Add-ons */}
-                  {addonPlans.length > 0 && (
-                    <Card className="border border-border">
-                      <CardContent className="p-6 space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Puzzle className="w-4 h-4 text-primary" />
-                            <p className="text-sm font-semibold text-foreground">Optional Add-ons</p>
-                          </div>
-                          <span className="text-xs text-muted-foreground">12-month plan</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Sold separately — power up your store with these add-ons.
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {ADDON_CATALOG.map((addon) => {
-                            const Icon = ({
-                              whatsapp_bill: MessageSquare,
-                              loyalty_card: Gift,
-                              membership: Crown,
-                              virtual_wallet: Wallet,
-                            } as Record<AddonKey, React.ElementType>)[addon.key];
-                            const plan = addonPlans.find((p) => p.addon_key === addon.key);
-                            if (!plan) return null;
-                            const isSelected = selectedAddons.has(addon.key);
-                            return (
+                      {/* Local Plans */}
+                      {localPlans.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Local Plans</p>
+                          <div className="grid gap-2">
+                            {localPlans.map((plan) => (
                               <button
-                                key={addon.key}
-                                type="button"
-                                onClick={() => toggleAddon(addon.key)}
-                                className={`text-left p-3 rounded-xl border-2 transition-all ${
-                                  isSelected
-                                    ? "border-primary bg-primary/5"
-                                    : "border-border bg-background hover:border-primary/40"
+                                key={plan.id}
+                                onClick={() => setSelectedPlanId(plan.id)}
+                                className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
+                                  selectedPlanId === plan.id
+                                    ? "border-blue-500 bg-blue-500/10"
+                                    : "border-border bg-background hover:border-blue-500/40"
                                 }`}
                               >
-                                <div className="flex items-start gap-3">
-                                  <div className={`w-4 h-4 mt-0.5 rounded border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? "border-primary bg-primary" : "border-border"}`}>
-                                    {isSelected && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === plan.id ? "border-blue-500 bg-blue-500" : "border-border"}`}>
+                                    {selectedPlanId === plan.id && <Check className="w-2.5 h-2.5 text-white" />}
                                   </div>
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <Icon className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                                      <span className="text-sm font-semibold text-foreground truncate">{addon.name}</span>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{addon.description}</p>
-                                    <p className="text-sm font-bold text-foreground mt-2">
-                                      {cs}{adjustPrice(plan.price).toLocaleString()}
-                                      <span className="text-xs font-normal text-muted-foreground"> /12mo</span>
-                                    </p>
+                                  <div>
+                                    <span className="text-sm font-semibold text-foreground">Local — {plan.duration} Months</span>
+                                    <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo • Desktop app</p>
                                   </div>
                                 </div>
+                                <div className="text-right">
+                                  <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
+                                  {plan.savingsPercent && (
+                                    <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
+                                  )}
+                                </div>
                               </button>
-                            );
-                          })}
+                            ))}
+                          </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  )}
+                      )}
+                    </CardContent>
+                  </Card>
                 </div>
+
 
                 {/* RIGHT — sticky summary */}
                 <div className="lg:col-span-1">

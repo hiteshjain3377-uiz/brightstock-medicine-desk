@@ -30,7 +30,7 @@ import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
-import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampsRequired } from "@/lib/stamp-credit";
+import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampConfig } from "@/lib/stamp-credit";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
@@ -288,8 +288,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         storeId,
       })
     ) {
-      const stampsRequired = await getStoreStampsRequired(storeId);
-      if (stampsRequired > 0) {
+      const { stampsRequired, minOrderValue } = await getStoreStampConfig(storeId);
+      const orderTotal = Number(order.total_amount) || 0;
+      if (stampsRequired > 0 && orderTotal >= minOrderValue) {
         await creditStampForAcceptedOrder({
           storeId,
           customerPhone: order.customer_phone!,
@@ -356,8 +357,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         storeId,
       })
     ) {
-      const stampsRequired = await getStoreStampsRequired(storeId);
-      if (stampsRequired > 0) {
+      const { stampsRequired, minOrderValue } = await getStoreStampConfig(storeId);
+      const orderTotal = Number(order!.total_amount) || 0;
+      if (stampsRequired > 0 && orderTotal >= minOrderValue) {
         await creditStampForAcceptedOrder({
           storeId,
           customerPhone: order!.customer_phone!,

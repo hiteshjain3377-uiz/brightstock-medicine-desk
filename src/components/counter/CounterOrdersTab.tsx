@@ -121,7 +121,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     }
 
     // Award the loyalty stamp now that the order has been accepted.
-    const { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampsRequired } =
+    const { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampConfig } =
       await import("@/lib/stamp-credit");
     if (
       shouldCreditStampOnTransition({
@@ -131,8 +131,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         storeId,
       })
     ) {
-      const stampsRequired = await getStoreStampsRequired(storeId);
-      if (stampsRequired > 0) {
+      const { stampsRequired, minOrderValue } = await getStoreStampConfig(storeId);
+      const orderTotal = Number(order.total_amount) || 0;
+      if (stampsRequired > 0 && orderTotal >= minOrderValue) {
         await creditStampForAcceptedOrder({
           storeId,
           customerPhone: order.customer_phone!,

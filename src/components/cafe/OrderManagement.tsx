@@ -214,21 +214,41 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    
+
     const { data, error } = await supabase
       .from("menufy_orders")
-      .select("*, menufy_cafe_tables(table_number)")
+      .select("*")
       .eq("store_id", storeId)
       .gte("created_at", dateFrom.toISOString())
       .lte("created_at", dateTo.toISOString())
       .order("created_at", { ascending: false })
       .limit(500);
-    
-    if (!error && data) {
-      setOrders(data.map(o => ({
+
+    if (error) {
+      console.error("fetchOrders error", error);
+      setIsLoading(false);
+      return;
+    }
+
+    if (data) {
+      // Fetch table numbers separately (no FK between menufy_orders.table_id and menufy_cafe_tables.id)
+      const tableIds = Array.from(new Set(data.map((o: any) => o.table_id).filter(Boolean)));
+      let tableMap: Record<string, string> = {};
+      if (tableIds.length > 0) {
+        const { data: tables } = await supabase
+          .from("menufy_cafe_tables")
+          .select("id, table_number")
+          .in("id", tableIds as string[]);
+        (tables || []).forEach((t: any) => { tableMap[t.id] = t.table_number; });
+      }
+
+      setOrders(data.map((o: any) => ({
         ...o,
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
+        cafe_tables: o.table_id && tableMap[o.table_id]
+          ? { table_number: tableMap[o.table_id] }
+          : null,
       })));
     }
     setIsLoading(false);

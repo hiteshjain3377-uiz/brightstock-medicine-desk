@@ -136,7 +136,9 @@ const CreateStore = () => {
 
   const planPrice = isFreeTrial ? 0 : adjustPrice(selectedPlan?.price || 0);
   const adjustedRegistrationFee = adjustPrice(registrationFee);
-  const subtotal = adjustedRegistrationFee + planPrice;
+  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.has(p.addon_key));
+  const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
+  const subtotal = adjustedRegistrationFee + planPrice + addonsTotal;
   const totalAmount = Math.max(0, subtotal - promoDiscount);
 
   const validateForm = () => {

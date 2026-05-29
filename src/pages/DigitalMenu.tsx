@@ -250,9 +250,13 @@ const DigitalMenu = () => {
   // Auto-add the FREE reward item to the cart on the qualifying order, and remove it
   // automatically if the customer becomes ineligible (cleared phone, less than required, etc.)
   useEffect(() => {
+    if (stampReward && stampReward.minOrderValue > 0 && !isStampRewardEligible()) {
+      rewardToastShownRef.current = false;
+    }
+
     const shouldHaveFreeItem =
       !!stampReward &&
-      stampReward.earnsRewardThisOrder &&
+      isStampRewardEligible() &&
       stampReward.rewardType === "free_item" &&
       !!stampReward.rewardItem;
 
@@ -293,7 +297,7 @@ const DigitalMenu = () => {
 
       return deduped;
     });
-  }, [stampReward]);
+  }, [stampReward, cart, orderType, store?.takeaway_packing_charge, discountMilestones, loyaltyDiscountPercent, customerMembership, membershipPlans]);
 
   useEffect(() => {
     if (slug) {
@@ -937,12 +941,13 @@ const DigitalMenu = () => {
       const gstAmount = getGstAmount();
 
       const memInfo = getMembershipDiscountInfo();
+      const stampRewardEligible = isStampRewardEligible();
       const discountNotes = [
         getCurrentDiscount() > 0 ? `Milestone: ${getCurrentDiscount()}%` : null,
         appliedPromoCode ? `Promo ${appliedPromoCode.code}: ${appliedPromoCode.discount_value}%` : null,
         loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null,
         memInfo.percent > 0 ? `${memInfo.label}: ${memInfo.percent}%` : null,
-        stampReward?.earnsRewardThisOrder ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
+        stampRewardEligible ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
       ].filter(Boolean).join(', ');
 
       const orderHeader = orderType === "takeaway"
@@ -977,7 +982,7 @@ const DigitalMenu = () => {
             promo_discount: getPromoDiscountAmount() || 0,
             promo_code: appliedPromoCode?.code || null,
             stamp_reward_discount: getStampRewardDiscountAmount() || 0,
-            stamp_reward_label: stampReward?.earnsRewardThisOrder ? (stampReward.rewardLabel || null) : null,
+            stamp_reward_label: stampRewardEligible ? (stampReward?.rewardLabel || null) : null,
           })
           .select()
           .single();

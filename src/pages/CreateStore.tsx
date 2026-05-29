@@ -2,7 +2,7 @@ import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet, Play } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet, Play, Info, ShieldAlert, Users, Server, Headphones, Ban } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const ADDON_VIDEOS: Record<AddonKey, { src: string; title: string; poster: string }> = {
@@ -57,6 +57,7 @@ const CreateStore = () => {
 
   const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
+  const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
 
   useEffect(() => {
     const fetchFee = async () => {
@@ -1243,7 +1244,17 @@ const CreateStore = () => {
                       {/* Mini order summary */}
                       <div className="border-t border-border pt-4 space-y-1.5 text-sm">
                         <div className="flex justify-between text-muted-foreground">
-                          <span>Registration</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            Registration
+                            <button
+                              type="button"
+                              onClick={() => setShowRegFeeInfo(true)}
+                              className="text-muted-foreground hover:text-primary transition-colors"
+                              aria-label="Why is there a registration fee?"
+                            >
+                              <Info className="h-3.5 w-3.5" />
+                            </button>
+                          </span>
                           <span>{cs}{adjustedRegistrationFee}</span>
                         </div>
                         {selectedPlan && (
@@ -1355,7 +1366,17 @@ const CreateStore = () => {
                         <h4 className="font-semibold text-foreground text-sm mb-3">Order Summary</h4>
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between text-muted-foreground">
-                            <span>Store Registration Fee</span>
+                            <span className="inline-flex items-center gap-1.5">
+                              Store Registration Fee
+                              <button
+                                type="button"
+                                onClick={() => setShowRegFeeInfo(true)}
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                                aria-label="Why is there a registration fee?"
+                              >
+                                <Info className="h-3.5 w-3.5" />
+                              </button>
+                            </span>
                             <span>{cs}{adjustedRegistrationFee}</span>
                           </div>
                           {selectedPlan && (
@@ -1554,6 +1575,98 @@ const CreateStore = () => {
               className="w-full rounded-lg bg-black"
             />
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Registration Fee Info Dialog */}
+      <Dialog open={showRegFeeInfo} onOpenChange={setShowRegFeeInfo}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-primary" />
+              Why is there a Registration Fee?
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-sm">
+            <p className="text-muted-foreground">
+              MENUfy charges a small one-time registration fee to keep the platform safe, reliable
+              and sustainable for genuine restaurant owners. Here's exactly where it goes and why
+              it matters:
+            </p>
+
+            <div className="space-y-3">
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <ShieldAlert className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Prevents Free-Plan Abuse</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Without a small barrier, bad actors create unlimited free trial accounts to
+                    bypass plan limits. The fee ensures only serious businesses sign up.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Users className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Stops Duplicate / Fake Stores</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Blocks the same person from spinning up multiple identical stores to game
+                    referral bonuses, promo codes, or trial extensions.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Ban className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Discourages Spam & Malicious Use</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Protects the platform from bots, phishing attempts, fraudulent menus and any
+                    kind of misuse or violent / illegal content being uploaded.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Server className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Covers Onboarding Infrastructure</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Provisions your dedicated store database, secure storage, SMS / email
+                    verification, QR codes and digital menu hosting on day one.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Headphones className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Funds Setup Support</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Helps us provide free onboarding assistance, KYC verification and live chat
+                    support so your store is up and running quickly.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">One-Time Only</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    This fee is charged only once per store at signup. It is never repeated on
+                    plan renewals or add-on purchases.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground border-t border-border pt-3">
+              Accounts found violating our fair-use policy (duplicate stores, fake KYC, abusive
+              content, etc.) may be suspended without refund as per our Terms of Service.
+            </p>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

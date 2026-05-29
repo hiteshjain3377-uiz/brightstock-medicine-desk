@@ -30,7 +30,7 @@ import { maskPhoneNumber } from "@/lib/phone-mask";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { revertStampForRejectedOrder, shouldRevertStampOnTransition } from "@/lib/stamp-revert";
-import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampsRequired } from "@/lib/stamp-credit";
+import { creditStampForAcceptedOrder, shouldCreditStampOnTransition, getStoreStampConfig } from "@/lib/stamp-credit";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";

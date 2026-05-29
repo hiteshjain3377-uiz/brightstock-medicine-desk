@@ -1577,6 +1577,98 @@ const CreateStore = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Registration Fee Info Dialog */}
+      <Dialog open={showRegFeeInfo} onOpenChange={setShowRegFeeInfo}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-primary" />
+              Why is there a Registration Fee?
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 text-sm">
+            <p className="text-muted-foreground">
+              MENUfy charges a small one-time registration fee to keep the platform safe, reliable
+              and sustainable for genuine restaurant owners. Here's exactly where it goes and why
+              it matters:
+            </p>
+
+            <div className="space-y-3">
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <ShieldAlert className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Prevents Free-Plan Abuse</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Without a small barrier, bad actors create unlimited free trial accounts to
+                    bypass plan limits. The fee ensures only serious businesses sign up.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Users className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Stops Duplicate / Fake Stores</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Blocks the same person from spinning up multiple identical stores to game
+                    referral bonuses, promo codes, or trial extensions.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Ban className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Discourages Spam & Malicious Use</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Protects the platform from bots, phishing attempts, fraudulent menus and any
+                    kind of misuse or violent / illegal content being uploaded.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Server className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Covers Onboarding Infrastructure</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Provisions your dedicated store database, secure storage, SMS / email
+                    verification, QR codes and digital menu hosting on day one.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Headphones className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">Funds Setup Support</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    Helps us provide free onboarding assistance, KYC verification and live chat
+                    support so your store is up and running quickly.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground">One-Time Only</p>
+                  <p className="text-muted-foreground text-xs mt-1">
+                    This fee is charged only once per store at signup. It is never repeated on
+                    plan renewals or add-on purchases.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground border-t border-border pt-3">
+              Accounts found violating our fair-use policy (duplicate stores, fake KYC, abusive
+              content, etc.) may be suspended without refund as per our Terms of Service.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

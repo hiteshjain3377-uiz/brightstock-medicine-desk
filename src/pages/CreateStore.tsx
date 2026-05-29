@@ -1076,6 +1076,66 @@ const CreateStore = () => {
                       </div>
                     </CardContent>
                   </Card>
+
+                  {/* Optional Add-ons */}
+                  {addonPlans.length > 0 && (
+                    <Card className="border border-border">
+                      <CardContent className="p-6 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Puzzle className="w-4 h-4 text-primary" />
+                            <p className="text-sm font-semibold text-foreground">Optional Add-ons</p>
+                          </div>
+                          <span className="text-xs text-muted-foreground">12-month plan</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Sold separately — power up your store with these add-ons.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {ADDON_CATALOG.map((addon) => {
+                            const Icon = ({
+                              whatsapp_bill: MessageSquare,
+                              loyalty_card: Gift,
+                              membership: Crown,
+                              virtual_wallet: Wallet,
+                            } as Record<AddonKey, React.ElementType>)[addon.key];
+                            const plan = addonPlans.find((p) => p.addon_key === addon.key);
+                            if (!plan) return null;
+                            const isSelected = selectedAddons.has(addon.key);
+                            return (
+                              <button
+                                key={addon.key}
+                                type="button"
+                                onClick={() => toggleAddon(addon.key)}
+                                className={`text-left p-3 rounded-xl border-2 transition-all ${
+                                  isSelected
+                                    ? "border-primary bg-primary/5"
+                                    : "border-border bg-background hover:border-primary/40"
+                                }`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className={`w-4 h-4 mt-0.5 rounded border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? "border-primary bg-primary" : "border-border"}`}>
+                                    {isSelected && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <Icon className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                      <span className="text-sm font-semibold text-foreground truncate">{addon.name}</span>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{addon.description}</p>
+                                    <p className="text-sm font-bold text-foreground mt-2">
+                                      {cs}{adjustPrice(plan.price).toLocaleString()}
+                                      <span className="text-xs font-normal text-muted-foreground"> /12mo</span>
+                                    </p>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
 
                 {/* RIGHT — sticky summary */}

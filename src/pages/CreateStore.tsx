@@ -15,7 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 

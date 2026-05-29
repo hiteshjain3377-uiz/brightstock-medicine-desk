@@ -147,7 +147,8 @@ const CreateStore = () => {
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
   const [appliedPromoId, setAppliedPromoId] = useState<string | null>(null);
 
-  const { starterPlans, proPlans, getPlanById } = useDbPlans();
+  const { starterPlans, proPlans, localPlans, getPlanById } = useDbPlans();
+  const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
   const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
   const isFreeTrial = selectedPlan?.id === "starter_3";
 

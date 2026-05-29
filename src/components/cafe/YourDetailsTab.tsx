@@ -129,7 +129,7 @@ export const YourDetailsTab = ({ storeId }: YourDetailsTabProps) => {
     // Push to Hub (HeadAdmin) so the store directory reflects the new details
     void syncStoreById("head-admin", storeId);
 
-    toast({ title: "Your details updated", description: "Changes are reflected in the Head Admin dashboard." });
+    toast({ title: "✓ Your details have been updated successfully" });
   };
 
   if (loading) {

@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { splitGstFromTaxable } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
+import { canApplyStampReward, getStampRewardMinimumBase } from "@/lib/stamp-reward-eligibility";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -213,6 +214,7 @@ const DigitalMenu = () => {
   // Stamp reward auto-apply state
   interface StampRewardInfo {
     stampsRequired: number;
+    minOrderValue: number;
     rewardType: "flat" | "percentage" | "free_item";
     rewardValue: number;
     rewardMaxDiscount: number | null;
@@ -499,7 +501,7 @@ const DigitalMenu = () => {
     try {
       const { data: settings } = await supabase
         .from("menufy_stamp_settings")
-        .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
+        .select("is_enabled, stamps_required, min_order_value, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
         .eq("store_id", store.id)
         .maybeSingle();
 
@@ -517,6 +519,7 @@ const DigitalMenu = () => {
 
       const currentStamps = existing?.stamps ?? 0;
       const stampsRequired = settings.stamps_required ?? 10;
+      const minOrderValue = Number(settings.min_order_value) || 0;
       // Reward triggers ONLY on the exact required order (e.g., the 10th order on a 10-stamp card).
       // Not on the 9th, and not after redemption (when stamps reset to 0 and start over).
       const earnsRewardThisOrder = currentStamps + 1 === stampsRequired;
@@ -548,6 +551,7 @@ const DigitalMenu = () => {
 
       setStampReward({
         stampsRequired,
+        minOrderValue,
         rewardType,
         rewardValue,
         rewardMaxDiscount: settings.reward_max_discount ?? null,

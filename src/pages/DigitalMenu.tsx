@@ -2404,7 +2404,7 @@ const DigitalMenu = () => {
                   <span>-{cs}{money(getMembershipDiscountAmount())}</span>
                 </div>
               )}
-              {stampReward?.earnsRewardThisOrder && (
+              {isStampRewardEligible() && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
                   style={
                     isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }

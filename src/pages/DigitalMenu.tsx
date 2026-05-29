@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { splitGstFromTaxable } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
+import { canApplyStampReward, getStampRewardMinimumBase } from "@/lib/stamp-reward-eligibility";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -213,6 +214,7 @@ const DigitalMenu = () => {
   // Stamp reward auto-apply state
   interface StampRewardInfo {
     stampsRequired: number;
+    minOrderValue: number;
     rewardType: "flat" | "percentage" | "free_item";
     rewardValue: number;
     rewardMaxDiscount: number | null;
@@ -248,9 +250,13 @@ const DigitalMenu = () => {
   // Auto-add the FREE reward item to the cart on the qualifying order, and remove it
   // automatically if the customer becomes ineligible (cleared phone, less than required, etc.)
   useEffect(() => {
+    if (stampReward && stampReward.minOrderValue > 0 && !isStampRewardEligible()) {
+      rewardToastShownRef.current = false;
+    }
+
     const shouldHaveFreeItem =
       !!stampReward &&
-      stampReward.earnsRewardThisOrder &&
+      isStampRewardEligible() &&
       stampReward.rewardType === "free_item" &&
       !!stampReward.rewardItem;
 
@@ -291,7 +297,7 @@ const DigitalMenu = () => {
 
       return deduped;
     });
-  }, [stampReward]);
+  }, [stampReward, cart, orderType, store?.takeaway_packing_charge, discountMilestones, loyaltyDiscountPercent, customerMembership, membershipPlans]);
 
   useEffect(() => {
     if (slug) {
@@ -499,7 +505,7 @@ const DigitalMenu = () => {
     try {
       const { data: settings } = await supabase
         .from("menufy_stamp_settings")
-        .select("is_enabled, stamps_required, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
+        .select("is_enabled, stamps_required, min_order_value, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
         .eq("store_id", store.id)
         .maybeSingle();
 
@@ -517,6 +523,7 @@ const DigitalMenu = () => {
 
       const currentStamps = existing?.stamps ?? 0;
       const stampsRequired = settings.stamps_required ?? 10;
+      const minOrderValue = Number(settings.min_order_value) || 0;
       // Reward triggers ONLY on the exact required order (e.g., the 10th order on a 10-stamp card).
       // Not on the 9th, and not after redemption (when stamps reset to 0 and start over).
       const earnsRewardThisOrder = currentStamps + 1 === stampsRequired;
@@ -548,6 +555,7 @@ const DigitalMenu = () => {
 
       setStampReward({
         stampsRequired,
+        minOrderValue,
         rewardType,
         rewardValue,
         rewardMaxDiscount: settings.reward_max_discount ?? null,
@@ -744,15 +752,24 @@ const DigitalMenu = () => {
     return r2(base * loyaltyDiscountPercent / 100);
   };
 
+  const getStampRewardBase = () => getStampRewardMinimumBase({
+    preDiscountTaxableBase: getPreDiscountTaxableBase(),
+    milestoneDiscount: getMilestoneDiscountAmount(),
+    membershipDiscount: getMembershipDiscountAmount(),
+    loyaltyDiscount: getLoyaltyDiscountAmount(),
+  });
+
+  const isStampRewardEligible = () =>
+    !!stampReward && canApplyStampReward({
+      earnsRewardThisOrder: stampReward.earnsRewardThisOrder,
+      minOrderValue: stampReward.minOrderValue,
+      minimumBase: getStampRewardBase(),
+    });
+
   const getStampRewardDiscountAmount = () => {
-    if (!stampReward || !stampReward.earnsRewardThisOrder) return 0;
+    if (!stampReward || !isStampRewardEligible()) return 0;
     if (stampReward.rewardType === "free_item") return 0;
-    const base = Math.max(0, r2(
-      getPreDiscountTaxableBase()
-        - getMilestoneDiscountAmount()
-        - getMembershipDiscountAmount()
-        - getLoyaltyDiscountAmount()
-    ));
+    const base = getStampRewardBase();
     if (stampReward.rewardType === "flat") {
       return r2(Math.min(stampReward.rewardValue, base));
     }
@@ -924,12 +941,13 @@ const DigitalMenu = () => {
       const gstAmount = getGstAmount();
 
       const memInfo = getMembershipDiscountInfo();
+      const stampRewardEligible = isStampRewardEligible();
       const discountNotes = [
         getCurrentDiscount() > 0 ? `Milestone: ${getCurrentDiscount()}%` : null,
         appliedPromoCode ? `Promo ${appliedPromoCode.code}: ${appliedPromoCode.discount_value}%` : null,
         loyaltyDiscountPercent > 0 ? `Loyalty: ${loyaltyDiscountPercent}% (${loyaltyVisitCount} visits)` : null,
         memInfo.percent > 0 ? `${memInfo.label}: ${memInfo.percent}%` : null,
-        stampReward?.earnsRewardThisOrder ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
+        stampRewardEligible ? `Stamp Reward: ${stampReward.rewardLabel}` : null,
       ].filter(Boolean).join(', ');
 
       const orderHeader = orderType === "takeaway"
@@ -964,7 +982,7 @@ const DigitalMenu = () => {
             promo_discount: getPromoDiscountAmount() || 0,
             promo_code: appliedPromoCode?.code || null,
             stamp_reward_discount: getStampRewardDiscountAmount() || 0,
-            stamp_reward_label: stampReward?.earnsRewardThisOrder ? (stampReward.rewardLabel || null) : null,
+            stamp_reward_label: stampRewardEligible ? (stampReward?.rewardLabel || null) : null,
           })
           .select()
           .single();
@@ -2386,7 +2404,7 @@ const DigitalMenu = () => {
                   <span>-{cs}{money(getMembershipDiscountAmount())}</span>
                 </div>
               )}
-              {stampReward?.earnsRewardThisOrder && (
+              {isStampRewardEligible() && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
                   style={
                     isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }

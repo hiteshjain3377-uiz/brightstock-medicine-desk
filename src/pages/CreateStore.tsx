@@ -1283,7 +1283,15 @@ const CreateStore = () => {
                               <span>{isFreeTrial ? "Starter (3 mo — Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>
                               <span>{isFreeTrial ? <span className="text-emerald-600">Free</span> : `${cs}${planPrice}`}</span>
                             </div>
-                          )}
+                          {selectedAddonPlans.map((p) => {
+                            const def = ADDON_CATALOG.find((a) => a.key === p.addon_key);
+                            return (
+                              <div key={p.addon_key} className="flex justify-between text-muted-foreground">
+                                <span>+ {def?.name || p.addon_key}</span>
+                                <span>{cs}{adjustPrice(p.price)}</span>
+                              </div>
+                            );
+                          })}
                           {promoDiscount > 0 && (
                             <div className="flex justify-between text-emerald-600 font-medium">
                               <span>Promo Discount</span>

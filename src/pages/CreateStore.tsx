@@ -1538,6 +1538,24 @@ const CreateStore = () => {
           </a>
         </div>
       </footer>
+
+      <Dialog open={!!videoAddon} onOpenChange={(o) => !o && setVideoAddon(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{videoAddon ? ADDON_VIDEOS[videoAddon].title : ""}</DialogTitle>
+          </DialogHeader>
+          {videoAddon && (
+            <video
+              src={ADDON_VIDEOS[videoAddon].src}
+              poster={ADDON_VIDEOS[videoAddon].poster}
+              controls
+              autoPlay
+              playsInline
+              className="w-full rounded-lg bg-black"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

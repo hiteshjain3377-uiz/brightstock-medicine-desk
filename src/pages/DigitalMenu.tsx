@@ -748,15 +748,24 @@ const DigitalMenu = () => {
     return r2(base * loyaltyDiscountPercent / 100);
   };
 
+  const getStampRewardBase = () => getStampRewardMinimumBase({
+    preDiscountTaxableBase: getPreDiscountTaxableBase(),
+    milestoneDiscount: getMilestoneDiscountAmount(),
+    membershipDiscount: getMembershipDiscountAmount(),
+    loyaltyDiscount: getLoyaltyDiscountAmount(),
+  });
+
+  const isStampRewardEligible = () =>
+    !!stampReward && canApplyStampReward({
+      earnsRewardThisOrder: stampReward.earnsRewardThisOrder,
+      minOrderValue: stampReward.minOrderValue,
+      minimumBase: getStampRewardBase(),
+    });
+
   const getStampRewardDiscountAmount = () => {
-    if (!stampReward || !stampReward.earnsRewardThisOrder) return 0;
+    if (!stampReward || !isStampRewardEligible()) return 0;
     if (stampReward.rewardType === "free_item") return 0;
-    const base = Math.max(0, r2(
-      getPreDiscountTaxableBase()
-        - getMilestoneDiscountAmount()
-        - getMembershipDiscountAmount()
-        - getLoyaltyDiscountAmount()
-    ));
+    const base = getStampRewardBase();
     if (stampReward.rewardType === "flat") {
       return r2(Math.min(stampReward.rewardValue, base));
     }

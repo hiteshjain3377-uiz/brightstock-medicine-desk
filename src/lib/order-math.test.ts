@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { round2, moneyEquals, fmtMoney } from "./money";
 import { computeOrderTotals, getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount } from "./order-math";
+import { canApplyStampReward, getStampRewardMinimumBase } from "./stamp-reward-eligibility";
 
 // Mirrors the safe coercer used in PrintableReceipt and BillView.
 const safeNum = (v: unknown): number => {
@@ -121,6 +122,30 @@ describe("computeOrderTotals — POS / receipt / e-bill parity", () => {
     expect(fmtMoney(t.gstAmount)).toBe("₹72.90");
     expect(fmtMoney(t.milestoneDiscount)).toBe("₹50.00");
     expect(fmtMoney(t.membershipDiscount)).toBe("₹45.00");
+  });
+});
+
+describe("stamp reward minimum order gate", () => {
+  it("blocks the screenshot case: ₹54 after member discount is below ₹190 minimum", () => {
+    const minimumBase = getStampRewardMinimumBase({
+      preDiscountTaxableBase: 54,
+      membershipDiscount: 5.4,
+    });
+
+    expect(minimumBase).toBe(48.6);
+    expect(canApplyStampReward({
+      earnsRewardThisOrder: true,
+      minOrderValue: 190,
+      minimumBase,
+    })).toBe(false);
+  });
+
+  it("allows the reward when the qualifying base meets the minimum", () => {
+    expect(canApplyStampReward({
+      earnsRewardThisOrder: true,
+      minOrderValue: 190,
+      minimumBase: 190,
+    })).toBe(true);
   });
 });
 

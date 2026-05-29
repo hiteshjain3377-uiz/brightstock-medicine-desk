@@ -2,7 +2,7 @@ import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { STARTER_FEATURES, PRO_FEATURES } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 
@@ -111,6 +111,28 @@ const CreateStore = () => {
   // Synchronous lock — guards against rapid double-clicks before React flushes state
   const paymentLockRef = useRef(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");
+  const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; price: number; duration_months: number }>>([]);
+  const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    supabase
+      .from("menufy_addon_plans" as any)
+      .select("id, addon_key, price, duration_months, is_active")
+      .eq("is_active", true)
+      .eq("duration_months", 12)
+      .then(({ data }) => {
+        if (data) setAddonPlans(data as any);
+      });
+  }, []);
+
+  const toggleAddon = (key: string) => {
+    setSelectedAddons((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);
@@ -136,7 +158,9 @@ const CreateStore = () => {
 
   const planPrice = isFreeTrial ? 0 : adjustPrice(selectedPlan?.price || 0);
   const adjustedRegistrationFee = adjustPrice(registrationFee);
-  const subtotal = adjustedRegistrationFee + planPrice;
+  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.has(p.addon_key));
+  const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
+  const subtotal = adjustedRegistrationFee + planPrice + addonsTotal;
   const totalAmount = Math.max(0, subtotal - promoDiscount);
 
   const validateForm = () => {
@@ -407,6 +431,29 @@ const CreateStore = () => {
             loginUrl: `${window.location.origin}/admin/login`,
           });
         }
+      }
+
+      // Activate selected optional add-ons for the new store
+      if (selectedAddonPlans.length > 0) {
+        const addonStart = new Date();
+        const addonRows = selectedAddonPlans.map((p) => {
+          const addonEnd = new Date(addonStart);
+          addonEnd.setMonth(addonEnd.getMonth() + p.duration_months);
+          return {
+            store_id: newStore.id,
+            addon_key: p.addon_key,
+            addon_plan_id: p.id,
+            amount: adjustPrice(p.price),
+            start_date: addonStart.toISOString(),
+            end_date: addonEnd.toISOString(),
+            payment_status: "completed",
+            upi_transaction_id: paymentInfo?.paymentId ?? null,
+          };
+        });
+        const { error: addonErr } = await supabase
+          .from("menufy_store_addon_subscriptions" as any)
+          .insert(addonRows);
+        if (addonErr) console.error("Add-on activation failed:", addonErr);
       }
 
       void syncStoreById("head-admin", newStore.id);
@@ -1052,6 +1099,66 @@ const CreateStore = () => {
                       </div>
                     </CardContent>
                   </Card>
+
+                  {/* Optional Add-ons */}
+                  {addonPlans.length > 0 && (
+                    <Card className="border border-border">
+                      <CardContent className="p-6 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Puzzle className="w-4 h-4 text-primary" />
+                            <p className="text-sm font-semibold text-foreground">Optional Add-ons</p>
+                          </div>
+                          <span className="text-xs text-muted-foreground">12-month plan</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Sold separately — power up your store with these add-ons.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {ADDON_CATALOG.map((addon) => {
+                            const Icon = ({
+                              whatsapp_bill: MessageSquare,
+                              loyalty_card: Gift,
+                              membership: Crown,
+                              virtual_wallet: Wallet,
+                            } as Record<AddonKey, React.ElementType>)[addon.key];
+                            const plan = addonPlans.find((p) => p.addon_key === addon.key);
+                            if (!plan) return null;
+                            const isSelected = selectedAddons.has(addon.key);
+                            return (
+                              <button
+                                key={addon.key}
+                                type="button"
+                                onClick={() => toggleAddon(addon.key)}
+                                className={`text-left p-3 rounded-xl border-2 transition-all ${
+                                  isSelected
+                                    ? "border-primary bg-primary/5"
+                                    : "border-border bg-background hover:border-primary/40"
+                                }`}
+                              >
+                                <div className="flex items-start gap-3">
+                                  <div className={`w-4 h-4 mt-0.5 rounded border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? "border-primary bg-primary" : "border-border"}`}>
+                                    {isSelected && <Check className="w-2.5 h-2.5 text-primary-foreground" />}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <Icon className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                      <span className="text-sm font-semibold text-foreground truncate">{addon.name}</span>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{addon.description}</p>
+                                    <p className="text-sm font-bold text-foreground mt-2">
+                                      {cs}{adjustPrice(plan.price).toLocaleString()}
+                                      <span className="text-xs font-normal text-muted-foreground"> /12mo</span>
+                                    </p>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
 
                 {/* RIGHT — sticky summary */}
@@ -1076,9 +1183,37 @@ const CreateStore = () => {
                         </div>
                       </div>
 
+                      {/* Mini order summary */}
+                      <div className="border-t border-border pt-4 space-y-1.5 text-sm">
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>Registration</span>
+                          <span>{cs}{adjustedRegistrationFee}</span>
+                        </div>
+                        {selectedPlan && (
+                          <div className="flex justify-between text-muted-foreground">
+                            <span>{isFreeTrial ? "Starter (Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>
+                            <span>{isFreeTrial ? <span className="text-emerald-600">Free</span> : `${cs}${planPrice}`}</span>
+                          </div>
+                        )}
+                        {selectedAddonPlans.map((p) => {
+                          const def = ADDON_CATALOG.find((a) => a.key === p.addon_key);
+                          return (
+                            <div key={p.addon_key} className="flex justify-between text-muted-foreground">
+                              <span>+ {def?.name || p.addon_key}</span>
+                              <span>{cs}{adjustPrice(p.price)}</span>
+                            </div>
+                          );
+                        })}
+                        <div className="pt-2 border-t border-border flex justify-between font-bold text-foreground">
+                          <span>Total</span>
+                          <span className="text-primary">{cs}{totalAmount}</span>
+                        </div>
+                      </div>
+
                       <Button className="w-full" size="lg" onClick={handleProceedToCheckout}>
                         Continue to Payment
                       </Button>
+
                     </CardContent>
                   </Card>
                 </div>
@@ -1172,6 +1307,15 @@ const CreateStore = () => {
                               <span>{isFreeTrial ? <span className="text-emerald-600">Free</span> : `${cs}${planPrice}`}</span>
                             </div>
                           )}
+                          {selectedAddonPlans.map((p) => {
+                            const def = ADDON_CATALOG.find((a) => a.key === p.addon_key);
+                            return (
+                              <div key={p.addon_key} className="flex justify-between text-muted-foreground">
+                                <span>+ {def?.name || p.addon_key}</span>
+                                <span>{cs}{adjustPrice(p.price)}</span>
+                              </div>
+                            );
+                          })}
                           {promoDiscount > 0 && (
                             <div className="flex justify-between text-emerald-600 font-medium">
                               <span>Promo Discount</span>

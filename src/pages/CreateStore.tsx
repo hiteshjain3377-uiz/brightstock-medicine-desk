@@ -1160,9 +1160,37 @@ const CreateStore = () => {
                         </div>
                       </div>
 
+                      {/* Mini order summary */}
+                      <div className="border-t border-border pt-4 space-y-1.5 text-sm">
+                        <div className="flex justify-between text-muted-foreground">
+                          <span>Registration</span>
+                          <span>{cs}{adjustedRegistrationFee}</span>
+                        </div>
+                        {selectedPlan && (
+                          <div className="flex justify-between text-muted-foreground">
+                            <span>{isFreeTrial ? "Starter (Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>
+                            <span>{isFreeTrial ? <span className="text-emerald-600">Free</span> : `${cs}${planPrice}`}</span>
+                          </div>
+                        )}
+                        {selectedAddonPlans.map((p) => {
+                          const def = ADDON_CATALOG.find((a) => a.key === p.addon_key);
+                          return (
+                            <div key={p.addon_key} className="flex justify-between text-muted-foreground">
+                              <span>+ {def?.name || p.addon_key}</span>
+                              <span>{cs}{adjustPrice(p.price)}</span>
+                            </div>
+                          );
+                        })}
+                        <div className="pt-2 border-t border-border flex justify-between font-bold text-foreground">
+                          <span>Total</span>
+                          <span className="text-primary">{cs}{totalAmount}</span>
+                        </div>
+                      </div>
+
                       <Button className="w-full" size="lg" onClick={handleProceedToCheckout}>
                         Continue to Payment
                       </Button>
+
                     </CardContent>
                   </Card>
                 </div>

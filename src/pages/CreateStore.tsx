@@ -111,6 +111,28 @@ const CreateStore = () => {
   // Synchronous lock — guards against rapid double-clicks before React flushes state
   const paymentLockRef = useRef(false);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");
+  const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; price: number; duration_months: number }>>([]);
+  const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    supabase
+      .from("menufy_addon_plans" as any)
+      .select("id, addon_key, price, duration_months, is_active")
+      .eq("is_active", true)
+      .eq("duration_months", 12)
+      .then(({ data }) => {
+        if (data) setAddonPlans(data as any);
+      });
+  }, []);
+
+  const toggleAddon = (key: string) => {
+    setSelectedAddons((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);

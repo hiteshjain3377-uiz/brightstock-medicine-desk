@@ -107,9 +107,12 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
       supabase.from("menufy_orders").select("total_amount, created_at, order_type").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
     ]);
 
-    const todayOrders = todayRes.data || [];
-    const yesterdayOrders = yesterdayRes.data || [];
-    const weekOrders = weekRes.data || [];
+    // Only count orders that the store has acted on (accepted onward). Pending
+    // and rejected orders must NOT inflate revenue / order counts / charts.
+    const countedStatuses = ["accepted", "preparing", "ready", "completed", "delivered"];
+    const todayOrders = (todayRes.data || []).filter((o: any) => countedStatuses.includes(o.status));
+    const yesterdayOrders = (yesterdayRes.data as any[] | null)?.filter((o: any) => !o.status || countedStatuses.includes(o.status)) || [];
+    const weekOrders = (weekRes.data as any[] | null)?.filter((o: any) => !o.status || countedStatuses.includes(o.status)) || [];
 
     // Hourly distribution
     const hourMap: Record<number, { orders: number; revenue: number }> = {};

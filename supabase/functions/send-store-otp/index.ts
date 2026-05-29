@@ -40,7 +40,7 @@ const handler = async (req: Request): Promise<Response> => {
     // ---- Rate limiting ----
     const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
     const { data: recentOtps, error: recentError } = await supabase
-      .from("store_admin_otp")
+      .from("menufy_store_admin_otp")
       .select("created_at")
       .eq("email", normalizedEmailLookup)
       .gte("created_at", windowStart)
@@ -88,11 +88,11 @@ const handler = async (req: Request): Promise<Response> => {
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     // Delete any existing OTP for this email
-    await supabase.from("store_admin_otp").delete().eq("email", normalizedEmailLookup);
+    await supabase.from("menufy_store_admin_otp").delete().eq("email", normalizedEmailLookup);
 
     // Store OTP in database
     const { data: insertedOtp, error: insertError } = await supabase
-      .from("store_admin_otp")
+      .from("menufy_store_admin_otp")
       .insert({
         email: normalizedEmailLookup,
         otp_code: otpCode,

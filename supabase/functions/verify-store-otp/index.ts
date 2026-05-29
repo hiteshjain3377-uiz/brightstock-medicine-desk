@@ -28,7 +28,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Look up the latest non-verified OTP for this email
     const { data: latest, error: latestError } = await supabase
-      .from("store_admin_otp")
+      .from("menufy_store_admin_otp")
       .select("*")
       .eq("email", email)
       .eq("verified", false)
@@ -75,7 +75,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (latest.otp_code !== otp) {
       const newAttempts = currentAttempts + 1;
       await supabase
-        .from("store_admin_otp")
+        .from("menufy_store_admin_otp")
         .update({ attempts: newAttempts })
         .eq("id", latest.id);
 
@@ -96,7 +96,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Correct — mark as verified
     await supabase
-      .from("store_admin_otp")
+      .from("menufy_store_admin_otp")
       .update({ verified: true })
       .eq("id", latest.id);
 

@@ -1244,7 +1244,17 @@ const CreateStore = () => {
                       {/* Mini order summary */}
                       <div className="border-t border-border pt-4 space-y-1.5 text-sm">
                         <div className="flex justify-between text-muted-foreground">
-                          <span>Registration</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            Registration
+                            <button
+                              type="button"
+                              onClick={() => setShowRegFeeInfo(true)}
+                              className="text-muted-foreground hover:text-primary transition-colors"
+                              aria-label="Why is there a registration fee?"
+                            >
+                              <Info className="h-3.5 w-3.5" />
+                            </button>
+                          </span>
                           <span>{cs}{adjustedRegistrationFee}</span>
                         </div>
                         {selectedPlan && (

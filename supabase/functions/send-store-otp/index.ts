@@ -34,12 +34,29 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Generating store OTP for email:", normalizedEmailLookup, "storeId:", storeId);
 
-    // Initialize Supabase client against the host (menufy_* data) project.
-    const supabase = createClient(getHostUrl(), getHostServiceRoleKey());
+    // Business OTP rows live in the shared MENUfy data backend; email queue
+    // tables/RPCs live in this Lovable Cloud backend.
+    const hostSupabase = createClient(getHostUrl(), getHostServiceRoleKey(), {
+      auth: { persistSession: false },
+    });
+    const emailBackendUrl = Deno.env.get("SUPABASE_URL") || "";
+    const emailServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+
+    if (!emailBackendUrl || !emailServiceRoleKey) {
+      console.error("Missing email backend credentials", {
+        hasUrl: Boolean(emailBackendUrl),
+        hasServiceRoleKey: Boolean(emailServiceRoleKey),
+      });
+      throw new Error("Email service is not configured");
+    }
+
+    const emailSupabase = createClient(emailBackendUrl, emailServiceRoleKey, {
+      auth: { persistSession: false },
+    });
 
     // ---- Rate limiting ----
     const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
-    const { data: recentOtps, error: recentError } = await supabase
+    const { data: recentOtps, error: recentError } = await hostSupabase
       .from("menufy_store_admin_otp")
       .select("created_at")
       .eq("email", normalizedEmailLookup)
@@ -88,10 +105,10 @@ const handler = async (req: Request): Promise<Response> => {
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     // Delete any existing OTP for this email
-    await supabase.from("menufy_store_admin_otp").delete().eq("email", normalizedEmailLookup);
+    await hostSupabase.from("menufy_store_admin_otp").delete().eq("email", normalizedEmailLookup);
 
     // Store OTP in database
-    const { data: insertedOtp, error: insertError } = await supabase
+    const { data: insertedOtp, error: insertError } = await hostSupabase
       .from("menufy_store_admin_otp")
       .insert({
         email: normalizedEmailLookup,
@@ -205,7 +222,7 @@ menufy.bisionn.in`;
         .join("");
     };
 
-    const { data: existingToken, error: tokenLookupError } = await supabase
+    const { data: existingToken, error: tokenLookupError } = await emailSupabase
       .from("email_unsubscribe_tokens")
       .select("token, used_at")
       .eq("email", normalizedEmail)
@@ -220,7 +237,7 @@ menufy.bisionn.in`;
 
     if (!unsubscribeToken) {
       const candidateToken = generateToken();
-      const { error: tokenInsertError } = await supabase
+      const { error: tokenInsertError } = await emailSupabase
         .from("email_unsubscribe_tokens")
         .upsert({ email: normalizedEmail, token: candidateToken }, { onConflict: "email" });
 
@@ -229,7 +246,7 @@ menufy.bisionn.in`;
         throw new Error("Failed to prepare verification email");
       }
 
-      const { data: storedToken, error: tokenReadError } = await supabase
+      const { data: storedToken, error: tokenReadError } = await emailSupabase
         .from("email_unsubscribe_tokens")
         .select("token")
         .eq("email", normalizedEmail)
@@ -245,7 +262,7 @@ menufy.bisionn.in`;
 
     // Enqueue email via Lovable's managed email queue
     const messageId = crypto.randomUUID();
-    const { error: enqueueError } = await supabase.rpc("enqueue_email", {
+    const { error: enqueueError } = await emailSupabase.rpc("enqueue_email", {
       queue_name: "transactional_emails",
       payload: {
         to: normalizedEmail,
@@ -264,7 +281,7 @@ menufy.bisionn.in`;
     });
 
     // Log as pending for dashboard tracking
-    await supabase.from("email_send_log").insert({
+    await emailSupabase.from("email_send_log").insert({
       message_id: messageId,
       template_name: "store_admin_otp",
       recipient_email: email,

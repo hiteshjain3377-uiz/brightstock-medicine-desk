@@ -3,6 +3,8 @@ import { supabase } from "@/lib/supabase";
 export type CreditStampStatus =
   | "credited"
   | "already_credited_for_order"
+  | "below_min_order_value"
+  | "stamp_program_disabled"
   | "invalid_input"
   | "error";
 
@@ -32,12 +34,43 @@ export async function creditStampForAcceptedOrder(opts: {
     return { status: "invalid_input" };
   }
   try {
+    const [{ data: settings, error: settingsError }, { data: order, error: orderError }] = await Promise.all([
+      supabase
+        .from("menufy_stamp_settings")
+        .select("is_enabled, stamps_required, min_order_value")
+        .eq("store_id", storeId)
+        .maybeSingle(),
+      supabase
+        .from("menufy_orders")
+        .select("total_amount")
+        .eq("id", orderId)
+        .eq("store_id", storeId)
+        .maybeSingle(),
+    ]);
+
+    if (settingsError || orderError || !order) {
+      console.error("Unable to verify stamp eligibility:", settingsError || orderError || "order not found");
+      return { status: "error", error: "Unable to verify stamp eligibility" };
+    }
+
+    if (!settings?.is_enabled) {
+      return { status: "stamp_program_disabled" };
+    }
+
+    const minOrderValue = Number((settings as any).min_order_value) || 0;
+    const orderTotal = Number((order as any).total_amount) || 0;
+    if (orderTotal < minOrderValue) {
+      return { status: "below_min_order_value" };
+    }
+
+    const effectiveStampsRequired = Number((settings as any).stamps_required) || stampsRequired || 10;
+
     const { data, error } = await (supabase as any).rpc("credit_customer_stamp", {
       _store_id: storeId,
       _customer_phone: customerPhone,
       _order_id: orderId,
       _customer_name: customerName ?? null,
-      _stamps_required: stampsRequired ?? 10,
+      _stamps_required: effectiveStampsRequired,
     });
     if (error) {
       console.error("credit_customer_stamp RPC error:", error);
@@ -99,7 +132,8 @@ export async function getStoreStampConfig(storeId: string): Promise<{
       stampsRequired: enabled ? ((data as any)?.stamps_required ?? 10) : 0,
       minOrderValue: Number((data as any)?.min_order_value) || 0,
     };
-  } catch {
-    return { isEnabled: true, stampsRequired: 10, minOrderValue: 0 };
+  } catch (e) {
+    console.error("Failed to fetch stamp settings:", e);
+    return { isEnabled: false, stampsRequired: 0, minOrderValue: 0 };
   }
 }

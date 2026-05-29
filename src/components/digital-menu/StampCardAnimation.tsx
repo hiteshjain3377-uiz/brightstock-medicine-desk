@@ -161,6 +161,8 @@ const StampCardAnimation = ({
         }
 
         const stampsRequired = settings.stamps_required ?? 10;
+        const minOrderValue = Number(settings.min_order_value) || 0;
+        const orderMeetsMinimum = (Number(orderTotal) || 0) >= minOrderValue;
         const rewardLabel =
           settings.reward_label ||
           (settings.reward_type === "percentage"
@@ -191,7 +193,7 @@ const StampCardAnimation = ({
         // preview at stampsRequired - 1 — the final stamp / reward only
         // appears once the admin accepts.
         const optimisticTarget =
-          currentStamps < stampsRequired - 1
+          orderMeetsMinimum && currentStamps < stampsRequired - 1
             ? currentStamps + 1
             : currentStamps;
 

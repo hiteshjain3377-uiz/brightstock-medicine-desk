@@ -52,7 +52,19 @@ Deno.serve(async (req) => {
     if (addon_slug) q = q.eq("addon_slug", addon_slug);
 
     const { data: rows, error } = await q;
-    if (error) return jsonResponse({ error: error.message }, 500);
+    if (error) {
+      // Table missing (e.g. add-on integration not provisioned on this host)
+      // → treat as "no installed add-ons" instead of 500-ing the caller.
+      const msg = (error.message || "").toLowerCase();
+      if (
+        msg.includes("could not find the table") ||
+        msg.includes("schema cache") ||
+        msg.includes("does not exist")
+      ) {
+        return jsonResponse({ dispatched: 0, skipped: 0, results: [], note: "installed_addons table not provisioned" });
+      }
+      return jsonResponse({ error: error.message }, 500);
+    }
     if (!rows || rows.length === 0) {
       return jsonResponse({ dispatched: 0, skipped: 0, results: [] });
     }

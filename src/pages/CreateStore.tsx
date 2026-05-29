@@ -2,7 +2,15 @@ import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
 import menufyLogo from "@/assets/menufy-logo.png";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet } from "lucide-react";
+import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet, Play } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const ADDON_VIDEOS: Record<AddonKey, { src: string; title: string; poster: string }> = {
+  whatsapp_bill: { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo", poster: "/videos/whatsapp-bill-sharing-thumb.jpg" },
+  loyalty_card: { src: "/videos/loyalty-card.mp4", title: "Loyalty Card — Demo", poster: "/videos/loyalty-card-thumb.jpg" },
+  membership: { src: "/videos/membership-card.mp4", title: "Membership — Demo", poster: "/videos/membership-thumb.jpg" },
+  virtual_wallet: { src: "/videos/virtual-wallet.mp4", title: "Virtual Wallet — Demo", poster: "/videos/virtual-wallet-thumb.jpg" },
+};
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

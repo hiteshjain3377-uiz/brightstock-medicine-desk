@@ -101,15 +101,18 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
 
     const [todayRes, yesterdayRes, recentRes, pendingRes, weekRes] = await Promise.all([
       supabase.from("menufy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),
-      supabase.from("menufy_orders").select("total_amount").eq("store_id", storeId).gte("created_at", yesterdayStart).lt("created_at", yesterdayEnd),
+      supabase.from("menufy_orders").select("total_amount, status").eq("store_id", storeId).gte("created_at", yesterdayStart).lt("created_at", yesterdayEnd),
       supabase.from("menufy_orders").select("id, order_number, total_amount, order_type, status, created_at, customer_name").eq("store_id", storeId).order("created_at", { ascending: false }).limit(10),
       supabase.from("menufy_orders").select("status").eq("store_id", storeId).in("status", ["pending", "preparing"]),
-      supabase.from("menufy_orders").select("total_amount, created_at, order_type").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
+      supabase.from("menufy_orders").select("total_amount, created_at, order_type, status").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
     ]);
 
-    const todayOrders = todayRes.data || [];
-    const yesterdayOrders = yesterdayRes.data || [];
-    const weekOrders = weekRes.data || [];
+    // Only count orders that the store has acted on (accepted onward). Pending
+    // and rejected orders must NOT inflate revenue / order counts / charts.
+    const countedStatuses = ["accepted", "preparing", "ready", "completed", "delivered"];
+    const todayOrders = (todayRes.data || []).filter((o: any) => countedStatuses.includes(o.status));
+    const yesterdayOrders = (yesterdayRes.data as any[] | null)?.filter((o: any) => !o.status || countedStatuses.includes(o.status)) || [];
+    const weekOrders = (weekRes.data as any[] | null)?.filter((o: any) => !o.status || countedStatuses.includes(o.status)) || [];
 
     // Hourly distribution
     const hourMap: Record<number, { orders: number; revenue: number }> = {};

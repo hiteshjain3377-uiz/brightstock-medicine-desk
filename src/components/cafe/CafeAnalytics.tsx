@@ -351,15 +351,39 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const yearStart = new Date(now.getFullYear(), 0, 1).toISOString();
 
     // Fetch all accepted/completed orders for the year (including accepted, preparing, ready, completed, delivered)
-    const { data: orders } = await supabase
+    const { data: ordersRaw, error: ordersErr } = await supabase
       .from("menufy_orders")
-      .select("*, menufy_order_items(*)")
+      .select("*")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready", "completed", "delivered"])
       .gte("created_at", yearStart);
 
-    if (orders) {
+    if (ordersErr) {
+      console.error("analytics orders error", ordersErr);
+    }
+
+    let orders: any[] | null = null;
+    if (ordersRaw) {
+      // Fetch order items separately (no PostgREST FK relationship is defined)
+      const orderIds = ordersRaw.map((o: any) => o.id);
+      let itemsByOrder: Record<string, any[]> = {};
+      if (orderIds.length > 0) {
+        const { data: items } = await supabase
+          .from("menufy_order_items")
+          .select("*")
+          .in("order_id", orderIds);
+        (items || []).forEach((it: any) => {
+          (itemsByOrder[it.order_id] ||= []).push(it);
+        });
+      }
+      orders = ordersRaw.map((o: any) => ({
+        ...o,
+        menufy_order_items: itemsByOrder[o.id] || [],
+      }));
       setAllOrders(orders);
+    }
+
+    if (orders) {
 
       // Calculate revenue for different periods
       const todayRevenue = orders

@@ -288,8 +288,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         storeId,
       })
     ) {
-      const stampsRequired = await getStoreStampsRequired(storeId);
-      if (stampsRequired > 0) {
+      const { stampsRequired, minOrderValue } = await getStoreStampConfig(storeId);
+      const orderTotal = Number(order.total_amount) || 0;
+      if (stampsRequired > 0 && orderTotal >= minOrderValue) {
         await creditStampForAcceptedOrder({
           storeId,
           customerPhone: order.customer_phone!,

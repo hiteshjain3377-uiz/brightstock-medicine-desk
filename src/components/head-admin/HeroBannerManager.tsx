@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Plus, Trash2, Image, Loader2 } from "lucide-react";
+import { getHeadAdminCreds } from "@/lib/head-admin-session";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -29,20 +30,8 @@ interface BannerSectionProps {
   previewWidthClass: string;
 }
 
-function getCreds(): { accessCode: string; password: string } | null {
-  try {
-    const raw =
-      sessionStorage.getItem("headAdminCreds") ||
-      localStorage.getItem("headAdminCreds");
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed?.accessCode || !parsed?.password) return null;
-    return parsed;
-  } catch { return null; }
-}
-
 async function callManage(action: string, table: string, extras: Record<string, unknown> = {}) {
-  const creds = getCreds();
+  const creds = getHeadAdminCreds();
   if (!creds) return { data: null, error: { message: "Session expired. Please log in again." } };
   const { data, error } = await edgeClient.functions.invoke("manage-banners", {
     body: { action, table, ...creds, ...extras },

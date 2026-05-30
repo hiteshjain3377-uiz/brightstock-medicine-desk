@@ -113,6 +113,31 @@ Deno.serve(async (req) => {
         notes: { pending_id: pendingId },
         callback_url: callbackUrl,
         callback_method: "get",
+        // Brand the hosted Razorpay checkout so it matches the in-app popup:
+        // Bisionn name + logo, white theme. Method restriction (only UPI / Cards
+        // / Netbanking) on hosted Payment Links requires a Checkout Config ID
+        // configured in the Razorpay Dashboard.
+        options: {
+          checkout: {
+            name: "Bisionn",
+            description: (description || "Store Registration").slice(0, 255),
+            image: "https://menufy.bisionn.in/bisionn-logo.jpeg",
+            theme: { color: "#ffffff" },
+            prefill: {
+              name: ownerName || "",
+              email: storeEmail.trim().toLowerCase(),
+              contact: ownerContact || "",
+            },
+            method: {
+              upi: true,
+              card: true,
+              netbanking: true,
+              wallet: false,
+              emi: false,
+              paylater: false,
+            },
+          },
+        },
       }),
     });
 

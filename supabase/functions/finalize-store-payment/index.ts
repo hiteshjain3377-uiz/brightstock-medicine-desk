@@ -20,18 +20,17 @@ function json(body: unknown, status = 200) {
   });
 }
 
-// Mirror of client-side generateStoreAccessCode — short, store-name-prefixed.
-function generateAccessCode(storeName: string): string {
-  const prefix = (storeName || "store")
+// Fallback access code generator: 3 store-name letters + 3 random digits (e.g., DOL636).
+function generateAccessCodeFallback(storeName: string): string {
+  const letters = (storeName || "")
     .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, 4)
-    .padEnd(4, "X");
-  const rand = Array.from(crypto.getRandomValues(new Uint8Array(4)))
-    .map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32])
-    .join("");
-  return `${prefix}-${rand}`;
+    .replace(/[^A-Z]/g, "")
+    .slice(0, 3)
+    .padEnd(3, "X");
+  const digits = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+  return `${letters}${digits}`;
 }
+
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -115,8 +114,23 @@ Deno.serve(async (req) => {
     const sd = pending.signup_data as Record<string, any>;
     const storeName = String(sd.storeName || "").trim();
     const storeEmail = String(sd.storeEmail || pending.store_email).trim().toLowerCase();
-    const accessCode = generateAccessCode(storeName);
+    let accessCode = "";
+    try {
+      const { data: rpcCode, error: rpcErr } = await host.rpc(
+        "generate_store_access_code",
+        { _store_name: storeName } as never,
+      );
+      if (!rpcErr && typeof rpcCode === "string" && rpcCode.length > 0) {
+        accessCode = rpcCode;
+      }
+    } catch {
+      // ignore — fall back below
+    }
+    if (!accessCode) {
+      accessCode = generateAccessCodeFallback(storeName);
+    }
     const password = accessCode;
+
 
     const storeRow: Record<string, any> = {
       name: storeName,

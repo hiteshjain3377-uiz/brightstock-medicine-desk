@@ -68,10 +68,12 @@ const StoreSignup = () => {
     const fetchFee = async () => {
       const { data } = await supabase
         .from("menufy_head_admin_settings")
-        .select("id")
+        .select("registration_fee")
         .limit(1)
         .maybeSingle();
-      // Registration fee is managed centrally; use default if not configured
+      if (data && (data as any).registration_fee != null) {
+        setRegistrationFee(Number((data as any).registration_fee));
+      }
     };
     fetchFee();
   }, []);

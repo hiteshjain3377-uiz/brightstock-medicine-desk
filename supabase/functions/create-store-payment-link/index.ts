@@ -22,17 +22,9 @@ Deno.serve(async (req) => {
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const PUBLISHABLE_KEY = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";
-
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
       return new Response(
         JSON.stringify({ error: "Razorpay keys not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-    if (!PUBLISHABLE_KEY) {
-      return new Response(
-        JSON.stringify({ error: "Email auth key not configured" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -185,8 +177,8 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${PUBLISHABLE_KEY}`,
-          "apikey": PUBLISHABLE_KEY,
+          "Authorization": `Bearer ${SERVICE_ROLE}`,
+          "apikey": SERVICE_ROLE,
         },
         body: JSON.stringify({
           templateName: "payment-request",

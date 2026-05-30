@@ -45,3 +45,5 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.finalize-store-payment]
     verify_jwt = false
+  [functions.pending-store-checkout]
+    verify_jwt = false

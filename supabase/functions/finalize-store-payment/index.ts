@@ -75,31 +75,39 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!pending.razorpay_payment_link_id) {
-      return json({ error: "Payment link missing" }, 400);
-    }
+    // Determine how this payment was captured.
+    // Path A: pending.payment_id is already set — the JS-checkout flow
+    //         (pending-store-checkout) already verified the Razorpay
+    //         signature, so skip the payment_link round-trip.
+    // Path B: payment came in via the hosted Razorpay Payment Link — verify
+    //         via the API as before.
+    let paymentId: string | null = pending.payment_id || null;
 
-    // Verify payment status with Razorpay
-    const auth = btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`);
-    const rpRes = await fetch(
-      `https://api.razorpay.com/v1/payment_links/${pending.razorpay_payment_link_id}`,
-      { headers: { Authorization: `Basic ${auth}` } },
-    );
-    const rpData = await rpRes.json();
-    if (!rpRes.ok) {
-      console.error("Razorpay status fetch failed:", rpData);
-      return json({ error: "Could not verify payment status" }, 502);
-    }
+    if (!paymentId) {
+      if (!pending.razorpay_payment_link_id) {
+        return json({ error: "Payment link missing" }, 400);
+      }
+      const auth = btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`);
+      const rpRes = await fetch(
+        `https://api.razorpay.com/v1/payment_links/${pending.razorpay_payment_link_id}`,
+        { headers: { Authorization: `Basic ${auth}` } },
+      );
+      const rpData = await rpRes.json();
+      if (!rpRes.ok) {
+        console.error("Razorpay status fetch failed:", rpData);
+        return json({ error: "Could not verify payment status" }, 502);
+      }
 
-    if (rpData.status !== "paid") {
-      return json({ status: rpData.status || "pending", paid: false });
-    }
+      if (rpData.status !== "paid") {
+        return json({ status: rpData.status || "pending", paid: false });
+      }
 
-    const paymentId =
-      Array.isArray(rpData.payments) && rpData.payments.length > 0
-        ? rpData.payments.find((p: any) => p.status === "captured")?.payment_id ||
-          rpData.payments[0].payment_id
-        : null;
+      paymentId =
+        Array.isArray(rpData.payments) && rpData.payments.length > 0
+          ? rpData.payments.find((p: any) => p.status === "captured")?.payment_id ||
+            rpData.payments[0].payment_id
+          : null;
+    }
 
     // ---- Create store from signup data ----
     const sd = pending.signup_data as Record<string, any>;

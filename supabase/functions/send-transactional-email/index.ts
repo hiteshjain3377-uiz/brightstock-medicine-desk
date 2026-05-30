@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const supabasePublicKey = Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY') || ''
 
   if (!supabaseUrl || !supabaseServiceKey) {
     console.error('Missing required environment variables')
@@ -66,7 +67,8 @@ Deno.serve(async (req) => {
     : ''
   const apiKey = req.headers.get('apikey') || ''
   const isServiceCall = timingSafeEqual(bearer, supabaseServiceKey) && timingSafeEqual(apiKey, supabaseServiceKey)
-  if (!isServiceCall) {
+  const isPublicClientCall = Boolean(supabasePublicKey) && timingSafeEqual(bearer, supabasePublicKey) && timingSafeEqual(apiKey, supabasePublicKey)
+  if (!isServiceCall && !isPublicClientCall) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -280,6 +280,112 @@ const StoreSignup = () => {
     setStep("payment");
   };
 
+  const handleSendPaymentLink = async () => {
+    if (isSendingLink) return;
+
+    // Free trial / zero amount — no payment link, create store directly.
+    if (isFreeTrial || totalAmount <= 0) {
+      setIsSendingLink(true);
+      try {
+        await createStoreAfterPayment(null);
+      } finally {
+        setIsSendingLink(false);
+      }
+      return;
+    }
+
+    setIsSendingLink(true);
+    try {
+      const country = supportedCountries.find((c: any) => c.id === selectedCountryId);
+      const signupData = {
+        storeName: storeName.trim(),
+        storeEmail: storeEmail.trim().toLowerCase(),
+        storeContactNumber: storeContactNumber.trim() || null,
+        storeWhatsappNumber: storeWhatsappNumber.trim() || null,
+        ownerName: ownerName.trim(),
+        ownerEmail: ownerEmail.trim().toLowerCase() || null,
+        ownerContactNumber: ownerContactNumber.trim() || null,
+        ownerWhatsappNumber: ownerWhatsappNumber.trim() || null,
+        secondOwnerName: secondOwnerName.trim() || null,
+        secondOwnerEmail: secondOwnerEmail.trim().toLowerCase() || null,
+        secondOwnerContactNumber: secondOwnerContactNumber.trim() || null,
+        secondOwnerWhatsappNumber: secondOwnerWhatsappNumber.trim() || null,
+        emailVerified,
+        country: country
+          ? {
+              country_name: country.country_name,
+              country_code: country.country_code,
+              currency_code: country.currency_code,
+              currency_symbol: country.currency_symbol,
+            }
+          : null,
+        selectedPlan: selectedPlan
+          ? {
+              id: isFreeTrial ? "starter_3" : selectedPlan.id,
+              name: selectedPlan.name,
+              duration: selectedPlan.duration,
+              price: selectedPlan.price,
+            }
+          : null,
+        planPrice,
+        selectedAddonPlans: selectedAddonPlans.map((p) => ({
+          id: p.id,
+          addon_key: p.addon_key,
+          price: p.price,
+          adjustedPrice: adjustPrice(p.price),
+          duration_months: p.duration_months,
+        })),
+        registrationFee: includeRegistrationFee ? registrationFee : 0,
+        totalAmount,
+        appliedPromoId,
+        callbackOrigin: window.location.origin,
+      };
+
+      const { data, error } = await edgeClient.functions.invoke(
+        "create-store-payment-link",
+        {
+          body: {
+            amount: totalAmount,
+            currency: "INR",
+            storeEmail: storeEmail.trim().toLowerCase(),
+            ownerName: ownerName.trim(),
+            ownerContact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
+            description: `${selectedPlan?.name || "MENUfy"} — Store Registration`,
+            callbackOrigin: window.location.origin,
+            signupData,
+          },
+        },
+      );
+
+      if (error || !data?.pendingId) {
+        console.error("Payment link error:", error, data);
+        toast({
+          title: "Could not send payment link",
+          description: (data as any)?.error || error?.message || "Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setPendingPaymentId(data.pendingId);
+      setPaymentLinkUrl(data.shortUrl);
+      setStep("link-sent");
+      toast({
+        title: "Payment link sent!",
+        description: `Check ${storeEmail.trim().toLowerCase()} for the secure Razorpay payment link.`,
+      });
+    } catch (err) {
+      console.error("handleSendPaymentLink exception:", err);
+      toast({
+        title: "Payment link failed",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSendingLink(false);
+    }
+  };
+
   const sendCongratulationsEmail = async (storeId: string, accessCode: string, password: string) => {
     try {
       await edgeClient.functions.invoke("send-notification-email", {

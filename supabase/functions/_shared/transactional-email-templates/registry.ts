@@ -13,10 +13,12 @@ import { template as welcome } from './welcome.tsx'
 import { template as subscriptionConfirmation } from './subscription-confirmation.tsx'
 import { template as subscriptionExpiry } from './subscription-expiry.tsx'
 import { template as headAdminOtp } from './head-admin-otp.tsx'
+import { template as paymentRequest } from './payment-request.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'welcome': welcome,
   'subscription-confirmation': subscriptionConfirmation,
   'subscription-expiry': subscriptionExpiry,
   'head-admin-otp': headAdminOtp,
+  'payment-request': paymentRequest,
 }

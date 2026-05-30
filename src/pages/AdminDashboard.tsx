@@ -38,7 +38,7 @@ import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
-import { AccountancyTest } from "@/components/cafe/AccountancyTest";
+
 import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
@@ -98,7 +98,7 @@ const AdminDashboard = () => {
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
-    { id: "accountancy_test", label: "Accountancy Test", icon: Plug },
+    
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -299,8 +299,6 @@ const AdminDashboard = () => {
         return <QRCodeManager storeId={storeData.id} />;
       case "softwares":
         return <SoftwareManager storeId={storeData.id} />;
-      case "accountancy_test":
-        return <AccountancyTest storeId={storeData.id} />;
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":

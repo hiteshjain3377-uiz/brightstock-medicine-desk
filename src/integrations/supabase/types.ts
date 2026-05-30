@@ -1383,6 +1383,7 @@ export type Database = {
           id: string
           paid_at: string | null
           payment_id: string | null
+          razorpay_order_id: string | null
           razorpay_payment_link_id: string | null
           razorpay_payment_link_url: string | null
           razorpay_short_url: string | null
@@ -1399,6 +1400,7 @@ export type Database = {
           id?: string
           paid_at?: string | null
           payment_id?: string | null
+          razorpay_order_id?: string | null
           razorpay_payment_link_id?: string | null
           razorpay_payment_link_url?: string | null
           razorpay_short_url?: string | null
@@ -1415,6 +1417,7 @@ export type Database = {
           id?: string
           paid_at?: string | null
           payment_id?: string | null
+          razorpay_order_id?: string | null
           razorpay_payment_link_id?: string | null
           razorpay_payment_link_url?: string | null
           razorpay_short_url?: string | null

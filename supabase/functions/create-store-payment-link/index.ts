@@ -138,6 +138,37 @@ Deno.serve(async (req) => {
       })
       .eq("id", pendingId);
 
+    // 3. Send our own MENUfy-branded payment request email (don't rely on Razorpay's template)
+    try {
+      const storeName =
+        (signupData as any)?.storeName ||
+        (signupData as any)?.store_name ||
+        (signupData as any)?.name ||
+        null;
+      const planLabel =
+        (description && String(description)) ||
+        `${(signupData as any)?.selectedPlan?.name || "MENUfy"} — Store Registration`;
+
+      await supabase.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "payment-request",
+          recipientEmail: storeEmail.trim().toLowerCase(),
+          idempotencyKey: `payment-request-${pendingId}`,
+          templateData: {
+            ownerName: ownerName || null,
+            storeName,
+            planLabel,
+            amount,
+            currencySymbol: currency === "INR" ? "₹" : currency,
+            paymentUrl: rpData.short_url,
+            expiresInHours: 24,
+          },
+        },
+      });
+    } catch (e) {
+      console.error("payment-request email enqueue failed:", e);
+    }
+
     return new Response(
       JSON.stringify({
         pendingId,

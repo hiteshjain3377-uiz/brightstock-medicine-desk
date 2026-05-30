@@ -229,15 +229,16 @@ Deno.serve(async (req) => {
           {
             verified: true,
             finalized: false,
+            paymentReceived: true,
             error:
               (finalizeData as any)?.error ||
               "Payment captured but store creation failed",
           },
-          502,
+          200,
         );
       }
 
-      return json({ verified: true, finalized: true, ...finalizeData });
+      return json({ verified: true, paymentReceived: true, finalized: true, ...finalizeData });
     }
 
     return json({ error: "Unknown action" }, 400);

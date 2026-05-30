@@ -34,6 +34,8 @@ import { StoreAssistant } from "@/components/cafe/StoreAssistant";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
 
 import { SubscriptionGate } from "@/components/subscription/SubscriptionGate";
+import { useStoreHold } from "@/hooks/useStoreHold";
+import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 import { AccountancyTest } from "@/components/cafe/AccountancyTest";
@@ -76,6 +78,7 @@ const AdminDashboard = () => {
 
 
   const { isPro, isLocal, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
+  const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
 
   // Build nav items dynamically based on kitchen setting + tier
   const allNavItems = [
@@ -505,7 +508,15 @@ const AdminDashboard = () => {
                 </p>
               </div>
             )}
-            {renderContent()}
+            {isOnHold && activeTab !== "settings" ? (
+              <StoreHoldOverlay
+                variant="panel"
+                storeName={storeData.name}
+                holdStartedAt={holdStartedAt}
+              />
+            ) : (
+              renderContent()
+            )}
           </div>
         </main>
 

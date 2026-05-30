@@ -12,6 +12,7 @@ import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon, Plug
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { getHeadAdminCreds } from "@/lib/head-admin-session";
 
 const DATA_PERMISSION_OPTIONS = [
   { key: "sales", label: "Sales" },
@@ -127,21 +128,41 @@ const PlatformSoftwareManager = () => {
     }
 
     setUploading(true);
-    const ext = file.name.split(".").pop() || "png";
+    const ext = (file.name.split(".").pop() || "png").toLowerCase();
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-    const { error } = await supabase.storage
-      .from("software-logos")
-      .upload(fileName, file, { contentType: file.type });
-
-    if (error) {
-      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+    const creds = getHeadAdminCreds();
+    if (!creds) {
+      toast({ title: "Session expired", description: "Please sign in to Head Admin again.", variant: "destructive" });
       setUploading(false);
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("menufy-software-logos").getPublicUrl(fileName);
-    setFormLogoUrl(urlData.publicUrl);
+    const dataBase64: string = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+
+    const { data: uploadRes, error } = await supabase.functions.invoke("upload-public-asset", {
+      body: {
+        bucket: "software-logos",
+        fileName,
+        contentType: file.type,
+        dataBase64,
+        headAdminAccessCode: creds.accessCode,
+        headAdminPassword: creds.password,
+      },
+    });
+
+    if (error || !uploadRes?.success) {
+      toast({ title: "Upload failed", description: error?.message || uploadRes?.error || "Unknown error", variant: "destructive" });
+      setUploading(false);
+      return;
+    }
+
+    setFormLogoUrl(uploadRes.publicUrl as string);
     setUseCustomLogo(true);
     setUploading(false);
     toast({ title: "Logo uploaded" });

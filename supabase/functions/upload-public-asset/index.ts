@@ -1,0 +1,106 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+const ALLOWED_BUCKETS = new Set(['store-logos', 'software-logos'])
+const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml', 'image/gif'])
+const MAX_BYTES = 2 * 1024 * 1024 // 2MB
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const clean = b64.includes(',') ? b64.split(',')[1] : b64
+  const bin = atob(clean)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return bytes
+}
+
+function safeName(name: string): string {
+  return name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
+
+  const url = Deno.env.get('SUPABASE_URL')!
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  if (!url || !serviceKey) return json({ error: 'server_misconfigured' }, 500)
+
+  let body: any
+  try {
+    body = await req.json()
+  } catch {
+    return json({ error: 'invalid_json' }, 400)
+  }
+
+  const bucket = String(body.bucket || '')
+  const fileName = safeName(String(body.fileName || ''))
+  const contentType = String(body.contentType || '')
+  const dataB64 = String(body.dataBase64 || '')
+
+  if (!ALLOWED_BUCKETS.has(bucket)) return json({ error: 'invalid_bucket' }, 400)
+  if (!fileName) return json({ error: 'invalid_filename' }, 400)
+  if (!ALLOWED_MIME.has(contentType)) return json({ error: 'invalid_content_type' }, 400)
+  if (!dataB64) return json({ error: 'missing_data' }, 400)
+
+  let bytes: Uint8Array
+  try {
+    bytes = base64ToBytes(dataB64)
+  } catch {
+    return json({ error: 'invalid_base64' }, 400)
+  }
+  if (bytes.byteLength === 0) return json({ error: 'empty_file' }, 400)
+  if (bytes.byteLength > MAX_BYTES) return json({ error: 'file_too_large' }, 400)
+
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } })
+
+  // --- Authorization ---
+  if (bucket === 'store-logos') {
+    const storeId = String(body.storeId || '').trim()
+    const accessCode = String(body.accessCode || '').trim()
+    if (!storeId || !accessCode) return json({ error: 'missing_store_credentials' }, 401)
+
+    const { data: store, error } = await admin
+      .from('menufy_stores')
+      .select('id, access_code')
+      .eq('id', storeId)
+      .maybeSingle()
+    if (error || !store || store.access_code !== accessCode) {
+      return json({ error: 'unauthorized' }, 401)
+    }
+  } else if (bucket === 'software-logos') {
+    const accessCode = String(body.headAdminAccessCode || '').trim()
+    const password = String(body.headAdminPassword || '').trim()
+    if (!accessCode || !password) return json({ error: 'missing_admin_credentials' }, 401)
+
+    const { data: settings, error } = await admin
+      .from('menufy_head_admin_settings')
+      .select('access_code, password')
+      .limit(1)
+      .maybeSingle()
+    if (error || !settings || settings.access_code !== accessCode || settings.password !== password) {
+      return json({ error: 'unauthorized' }, 401)
+    }
+  }
+
+  const { error: uploadError } = await admin.storage
+    .from(bucket)
+    .upload(fileName, bytes, { contentType, upsert: true })
+
+  if (uploadError) {
+    return json({ error: 'upload_failed', detail: uploadError.message }, 500)
+  }
+
+  const { data: pub } = admin.storage.from(bucket).getPublicUrl(fileName)
+  return json({ success: true, path: fileName, publicUrl: pub.publicUrl })
+})

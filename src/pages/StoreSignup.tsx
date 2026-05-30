@@ -120,7 +120,8 @@ const StoreSignup = () => {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   // Synchronous lock — guards against rapid double-clicks before React flushes state
   const paymentLockRef = useRef(false);
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");
+  const FREE_TRIAL_PLAN_ID = "starter_3_trial";
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(FREE_TRIAL_PLAN_ID);
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; price: number; duration_months: number }>>([]);
   const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
 

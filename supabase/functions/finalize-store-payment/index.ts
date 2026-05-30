@@ -4,6 +4,7 @@
 // data. Idempotent — safe to call multiple times.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createHostClient } from "../_shared/host-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -52,11 +53,12 @@ Deno.serve(async (req) => {
       return json({ error: "Invalid pendingId" }, 400);
     }
 
-    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
+    const localSupabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
       auth: { persistSession: false },
     });
+    const hostSupabase = createHostClient();
 
-    const { data: pending, error: loadErr } = await supabase
+    const { data: pending, error: loadErr } = await localSupabase
       .from("menufy_pending_store_payments")
       .select("*")
       .eq("id", pendingId)
@@ -147,8 +149,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { data: newStore, error: storeErr } = await supabase
-      .from("menufy_stores")
+    const { data: newStore, error: storeErr } = await hostSupabase
+      .from("stores")
       .insert(storeRow)
       .select()
       .single();
@@ -162,7 +164,7 @@ Deno.serve(async (req) => {
       const startDate = new Date();
       const endDate = new Date(startDate);
       endDate.setMonth(endDate.getMonth() + (sd.selectedPlan.duration || 1));
-      await supabase.from("menufy_store_subscriptions").insert({
+      await hostSupabase.from("store_subscriptions").insert({
         store_id: newStore.id,
         plan_type: sd.selectedPlan.id,
         start_date: startDate.toISOString(),
@@ -190,11 +192,11 @@ Deno.serve(async (req) => {
           upi_transaction_id: paymentId,
         };
       });
-      await supabase.from("menufy_store_addon_subscriptions").insert(addonRows);
+      await hostSupabase.from("store_addon_subscriptions").insert(addonRows);
     }
 
     // Registration request audit row
-    await supabase.from("menufy_store_registration_requests").insert({
+    await hostSupabase.from("store_registration_requests").insert({
       store_name: storeName,
       owner_name: storeRow.owner_name,
       owner_email: storeRow.owner_email || storeEmail,
@@ -215,7 +217,7 @@ Deno.serve(async (req) => {
     });
 
     // Mark pending paid
-    await supabase
+    await localSupabase
       .from("menufy_pending_store_payments")
       .update({
         status: "paid",
@@ -226,9 +228,14 @@ Deno.serve(async (req) => {
       .eq("id", pendingId);
 
     // Welcome email (non-blocking)
-    void supabase.functions
-      .invoke("send-transactional-email", {
-        body: {
+    void fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${SERVICE_ROLE}`,
+        apikey: SERVICE_ROLE,
+      },
+      body: JSON.stringify({
           templateName: "welcome",
           recipientEmail: storeEmail,
           idempotencyKey: `welcome-${newStore.id}`,
@@ -239,7 +246,7 @@ Deno.serve(async (req) => {
             accessCode,
             password,
           },
-        },
+        }),
       })
       .catch((e) => console.error("welcome email failed:", e));
 

@@ -56,7 +56,10 @@ const StoreSignup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
+  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "link-sent" | "success">("form");
+  const [paymentLinkUrl, setPaymentLinkUrl] = useState<string>("");
+  const [pendingPaymentId, setPendingPaymentId] = useState<string>("");
+  const [isSendingLink, setIsSendingLink] = useState(false);
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
   const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
   const [includeRegistrationFee, setIncludeRegistrationFee] = useState(true);

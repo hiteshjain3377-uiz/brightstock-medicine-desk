@@ -56,7 +56,10 @@ const StoreSignup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
+  const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "link-sent" | "success">("form");
+  const [paymentLinkUrl, setPaymentLinkUrl] = useState<string>("");
+  const [pendingPaymentId, setPendingPaymentId] = useState<string>("");
+  const [isSendingLink, setIsSendingLink] = useState(false);
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
   const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
   const [includeRegistrationFee, setIncludeRegistrationFee] = useState(true);
@@ -275,6 +278,112 @@ const StoreSignup = () => {
 
   const handleProceedToCheckout = () => {
     setStep("payment");
+  };
+
+  const handleSendPaymentLink = async () => {
+    if (isSendingLink) return;
+
+    // Free trial / zero amount — no payment link, create store directly.
+    if (isFreeTrial || totalAmount <= 0) {
+      setIsSendingLink(true);
+      try {
+        await createStoreAfterPayment(null);
+      } finally {
+        setIsSendingLink(false);
+      }
+      return;
+    }
+
+    setIsSendingLink(true);
+    try {
+      const country = supportedCountries.find((c: any) => c.id === selectedCountryId);
+      const signupData = {
+        storeName: storeName.trim(),
+        storeEmail: storeEmail.trim().toLowerCase(),
+        storeContactNumber: storeContactNumber.trim() || null,
+        storeWhatsappNumber: storeWhatsappNumber.trim() || null,
+        ownerName: ownerName.trim(),
+        ownerEmail: ownerEmail.trim().toLowerCase() || null,
+        ownerContactNumber: ownerContactNumber.trim() || null,
+        ownerWhatsappNumber: ownerWhatsappNumber.trim() || null,
+        secondOwnerName: secondOwnerName.trim() || null,
+        secondOwnerEmail: secondOwnerEmail.trim().toLowerCase() || null,
+        secondOwnerContactNumber: secondOwnerContactNumber.trim() || null,
+        secondOwnerWhatsappNumber: secondOwnerWhatsappNumber.trim() || null,
+        emailVerified,
+        country: country
+          ? {
+              country_name: country.country_name,
+              country_code: country.country_code,
+              currency_code: country.currency_code,
+              currency_symbol: country.currency_symbol,
+            }
+          : null,
+        selectedPlan: selectedPlan
+          ? {
+              id: isFreeTrial ? "starter_3" : selectedPlan.id,
+              name: selectedPlan.name,
+              duration: selectedPlan.duration,
+              price: selectedPlan.price,
+            }
+          : null,
+        planPrice,
+        selectedAddonPlans: selectedAddonPlans.map((p) => ({
+          id: p.id,
+          addon_key: p.addon_key,
+          price: p.price,
+          adjustedPrice: adjustPrice(p.price),
+          duration_months: p.duration_months,
+        })),
+        registrationFee: includeRegistrationFee ? registrationFee : 0,
+        totalAmount,
+        appliedPromoId,
+        callbackOrigin: window.location.origin,
+      };
+
+      const { data, error } = await edgeClient.functions.invoke(
+        "create-store-payment-link",
+        {
+          body: {
+            amount: totalAmount,
+            currency: "INR",
+            storeEmail: storeEmail.trim().toLowerCase(),
+            ownerName: ownerName.trim(),
+            ownerContact: ownerContactNumber.trim() || storeContactNumber.trim() || "",
+            description: `${selectedPlan?.name || "MENUfy"} — Store Registration`,
+            callbackOrigin: window.location.origin,
+            signupData,
+          },
+        },
+      );
+
+      if (error || !data?.pendingId) {
+        console.error("Payment link error:", error, data);
+        toast({
+          title: "Could not send payment link",
+          description: (data as any)?.error || error?.message || "Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setPendingPaymentId(data.pendingId);
+      setPaymentLinkUrl(data.shortUrl);
+      setStep("link-sent");
+      toast({
+        title: "Payment link sent!",
+        description: `Check ${storeEmail.trim().toLowerCase()} for the secure Razorpay payment link.`,
+      });
+    } catch (err) {
+      console.error("handleSendPaymentLink exception:", err);
+      toast({
+        title: "Payment link failed",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSendingLink(false);
+    }
   };
 
   const sendCongratulationsEmail = async (storeId: string, accessCode: string, password: string) => {
@@ -720,6 +829,7 @@ const StoreSignup = () => {
           variant="ghost"
           onClick={() => {
             if (step === "payment") setStep("plan");
+            else if (step === "link-sent") setStep("plan");
             else if (step === "plan") setStep("form");
             else if (step === "email-verify") setStep("form");
             else navigate("/");
@@ -727,7 +837,7 @@ const StoreSignup = () => {
           className="gap-2 text-muted-foreground hover:text-foreground hover:bg-muted"
         >
           <ArrowLeft className="w-4 h-4" />
-          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back"}
+          {step === "payment" || step === "link-sent" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back"}
         </Button>
       </header>
 
@@ -1328,9 +1438,35 @@ const StoreSignup = () => {
                         </div>
                       </div>
 
-                      <Button className="w-full" size="lg" onClick={handleProceedToCheckout}>
-                        Continue to Payment
+                      <Button
+                        className="w-full"
+                        size="lg"
+                        onClick={handleSendPaymentLink}
+                        disabled={isSendingLink}
+                      >
+                        {isSendingLink ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            {isFreeTrial || totalAmount <= 0 ? "Creating store..." : "Sending payment link..."}
+                          </>
+                        ) : isFreeTrial || totalAmount <= 0 ? (
+                          "Activate Free Trial"
+                        ) : (
+                          <>
+                            <Mail className="w-4 h-4 mr-2" />
+                            Send Payment Link to Email
+                          </>
+                        )}
                       </Button>
+                      {!isFreeTrial && totalAmount > 0 && (
+                        <p className="text-xs text-muted-foreground text-center mt-2">
+                          We'll email a secure Razorpay payment link for {cs}{totalAmount} to{" "}
+                          <span className="font-medium text-foreground">
+                            {storeEmail || "your store email"}
+                          </span>
+                          . Your store activates automatically after payment.
+                        </p>
+                      )}
 
                     </CardContent>
                   </Card>
@@ -1532,6 +1668,68 @@ const StoreSignup = () => {
                   </Card>
                 </div>
               </div>
+            </div>
+          )}
+
+          {step === "link-sent" && (
+            <div className="space-y-6 max-w-xl mx-auto">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
+                  <Mail className="w-8 h-8 text-primary" />
+                </div>
+                <h2 className="text-2xl font-bold mb-2">Payment Link Sent!</h2>
+                <p className="text-muted-foreground text-sm">
+                  We've emailed a secure Razorpay payment link to{" "}
+                  <span className="font-semibold text-foreground">
+                    {storeEmail.trim().toLowerCase()}
+                  </span>
+                  .
+                </p>
+              </div>
+
+              <div className="p-4 rounded-lg border border-border bg-muted/40 space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Amount</span>
+                  <span className="font-bold text-primary">{cs}{totalAmount}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Plan</span>
+                  <span className="font-medium">
+                    {selectedPlan?.name} ({selectedPlan?.duration} mo)
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                <div className="flex gap-2 text-yellow-700 dark:text-yellow-400 text-sm">
+                  <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium">Next steps</p>
+                    <p className="text-yellow-700/80 dark:text-yellow-400/80 mt-1">
+                      Open the email from Razorpay, complete the payment, and your store will be
+                      created &amp; activated automatically. You'll be redirected back to claim
+                      your access code.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {paymentLinkUrl && (
+                <Button asChild className="w-full" size="lg">
+                  <a href={paymentLinkUrl} target="_blank" rel="noopener noreferrer">
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Open Payment Link
+                  </a>
+                </Button>
+              )}
+
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setStep("plan")}
+              >
+                Back to Plans
+              </Button>
             </div>
           )}
 

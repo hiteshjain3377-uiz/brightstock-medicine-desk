@@ -500,7 +500,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
+              <Card className="border-border shadow-sm">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">
@@ -508,35 +508,28 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
-                  {isLocalTier && (
-                    <div className="rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
-                      Add-ons aren't available on the Local plan. Switch to Starter or Pro to add WhatsApp Bill Sharing, Loyalty Card, or Membership.
-                    </div>
-                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       const hasPricing = !!plan;
-                      const isActive = !isLocalTier && hasAddon(addon.key);
-                      const checked = !isLocalTier && hasPricing && selectedAddons.includes(addon.key);
+                      const isActive = hasAddon(addon.key);
+                      const checked = hasPricing && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div
                           key={addon.key}
                           className={`p-3 rounded-xl border-2 transition-all ${
-                            isLocalTier
-                              ? "border-border bg-muted/30"
-                              : checked
-                                ? "border-red-500 bg-red-50 dark:bg-red-500/10"
-                                : isActive
+                            checked
+                              ? "border-red-500 bg-red-50 dark:bg-red-500/10"
+                              : isActive
                               ? "border-emerald-500/40 bg-emerald-500/5"
-                                : "border-muted bg-muted/40 hover:border-red-400/40"
+                              : "border-muted bg-muted/40 hover:border-red-400/40"
                           }`}
                         >
                           {video && (
                             <button
                               type="button"
-                              onClick={() => isLocalTier ? setShowLocalAddonNotice(true) : setVideoAddon(addon.key)}
+                              onClick={() => setVideoAddon(addon.key)}
                               className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted mb-3 group"
                             >
                               <img
@@ -555,29 +548,22 @@ const SubscriptionCheckout = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              if (isLocalTier) {
-                                setShowLocalAddonNotice(true);
-                                return;
-                              }
                               if (!hasPricing) return;
                               toggleAddon(addon.key);
                             }}
                             aria-pressed={checked}
-                            disabled={!hasPricing && !isLocalTier}
-                            className={`w-full text-left ${isLocalTier || !hasPricing ? "cursor-not-allowed" : ""}`}
+                            disabled={!hasPricing}
+                            className={`w-full text-left ${!hasPricing ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
                               {checked && (
                                 <Badge className="bg-red-500 text-white text-[9px] px-1.5 py-0 h-4 hover:bg-red-500">Selected</Badge>
                               )}
-                              {isLocalTier && (
-                                <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Starter/Pro only</Badge>
-                              )}
                               {isActive && !checked && (
                                 <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
                               )}
-                              {!hasPricing && !isLocalTier && (
+                              {!hasPricing && (
                                 <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Pricing pending</Badge>
                               )}
                             </div>
@@ -606,6 +592,7 @@ const SubscriptionCheckout = () => {
                 </CardContent>
               </Card>
             )}
+
 
             {/* Plan selector card */}
             <Card className="border-border shadow-sm">

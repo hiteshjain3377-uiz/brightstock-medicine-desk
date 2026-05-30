@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: newStore, error: storeErr } = await hostSupabase
-      .from("stores")
+      .from("menufy_stores")
       .insert(storeRow)
       .select()
       .single();
@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
       const startDate = new Date();
       const endDate = new Date(startDate);
       endDate.setMonth(endDate.getMonth() + (sd.selectedPlan.duration || 1));
-      await hostSupabase.from("store_subscriptions").insert({
+      await hostSupabase.from("menufy_store_subscriptions").insert({
         store_id: newStore.id,
         plan_type: sd.selectedPlan.id,
         start_date: startDate.toISOString(),
@@ -192,11 +192,11 @@ Deno.serve(async (req) => {
           upi_transaction_id: paymentId,
         };
       });
-      await hostSupabase.from("store_addon_subscriptions").insert(addonRows);
+      await hostSupabase.from("menufy_store_addon_subscriptions").insert(addonRows);
     }
 
     // Registration request audit row
-    await hostSupabase.from("store_registration_requests").insert({
+    await hostSupabase.from("menufy_store_registration_requests").insert({
       store_name: storeName,
       owner_name: storeRow.owner_name,
       owner_email: storeRow.owner_email || storeEmail,

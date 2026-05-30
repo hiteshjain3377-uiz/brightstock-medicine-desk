@@ -360,7 +360,7 @@ const StoreSignup = () => {
       if (error || !data?.pendingId) {
         console.error("Payment link error:", error, data);
         toast({
-          title: "Could not send payment link",
+          title: "Payment email not sent",
           description: (data as any)?.error || error?.message || "Please try again.",
           variant: "destructive",
         });
@@ -372,7 +372,7 @@ const StoreSignup = () => {
       setStep("link-sent");
       toast({
         title: "Payment link sent!",
-        description: `Check ${storeEmail.trim().toLowerCase()} for the secure Razorpay payment link.`,
+        description: `Check ${storeEmail.trim().toLowerCase()} for the secure MENUfy payment request.`,
       });
     } catch (err) {
       console.error("handleSendPaymentLink exception:", err);
@@ -1679,7 +1679,7 @@ const StoreSignup = () => {
                 </div>
                 <h2 className="text-2xl font-bold mb-2">Payment Link Sent!</h2>
                 <p className="text-muted-foreground text-sm">
-                  We've emailed a secure Razorpay payment link to{" "}
+                  We've emailed a secure MENUfy payment request to{" "}
                   <span className="font-semibold text-foreground">
                     {storeEmail.trim().toLowerCase()}
                   </span>
@@ -1706,7 +1706,7 @@ const StoreSignup = () => {
                   <div>
                     <p className="font-medium">Next steps</p>
                     <p className="text-yellow-700/80 dark:text-yellow-400/80 mt-1">
-                      Open the email from Razorpay, complete the payment, and your store will be
+                      Open the email from MENUfy, complete the payment, and your store will be
                       created &amp; activated automatically. You'll be redirected back to claim
                       your access code.
                     </p>

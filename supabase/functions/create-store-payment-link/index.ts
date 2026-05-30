@@ -22,7 +22,6 @@ Deno.serve(async (req) => {
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
       return new Response(
         JSON.stringify({ error: "Razorpay keys not configured" }),
@@ -199,11 +198,27 @@ Deno.serve(async (req) => {
       if (!emailRes.ok) {
         const errText = await emailRes.text();
         console.error("payment-request email failed:", emailRes.status, errText);
+        await supabase
+          .from("menufy_pending_store_payments")
+          .update({ status: "email_failed" })
+          .eq("id", pendingId);
+        return new Response(
+          JSON.stringify({ error: "Payment link was created, but the email could not be sent. Please try again.", details: errText }),
+          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
       } else {
         console.log("payment-request email enqueued for", storeEmail);
       }
     } catch (e) {
       console.error("payment-request email enqueue failed:", e);
+      await supabase
+        .from("menufy_pending_store_payments")
+        .update({ status: "email_failed" })
+        .eq("id", pendingId);
+      return new Response(
+        JSON.stringify({ error: "Payment link was created, but the email could not be sent. Please try again." }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
 

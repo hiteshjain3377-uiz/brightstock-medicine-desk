@@ -671,20 +671,41 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     setIsUploadingLogo(true);
 
     try {
-      const fileExt = file.name.split('.').pop();
+      const fileExt = (file.name.split('.').pop() || 'png').toLowerCase();
       const fileName = `${storeId}-logo-${Date.now()}.${fileExt}`;
 
-      // Upload to storage
-      const { error: uploadError } = await supabase.storage
-        .from('store-logos')
-        .upload(fileName, file, { upsert: true });
+      // Read current store credentials (set on admin login) to authorize the upload server-side
+      const stored = localStorage.getItem("currentStore");
+      const accessCode = stored ? (JSON.parse(stored)?.access_code ?? "") : "";
+      if (!accessCode) throw new Error("Missing store credentials. Please sign in again.");
 
-      if (uploadError) throw uploadError;
+      // Convert file to base64
+      const dataBase64: string = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('store-logos')
-        .getPublicUrl(fileName);
+      const { data: uploadRes, error: uploadError } = await supabase.functions.invoke(
+        "upload-public-asset",
+        {
+          body: {
+            bucket: "store-logos",
+            fileName,
+            contentType: file.type,
+            dataBase64,
+            storeId,
+            accessCode,
+          },
+        }
+      );
+
+      if (uploadError || !uploadRes?.success) {
+        throw new Error(uploadError?.message || uploadRes?.error || "Upload failed");
+      }
+
+      const publicUrl = uploadRes.publicUrl as string;
 
       // Update settings state
       setSettings(prev => ({ ...prev, logo_url: publicUrl }));

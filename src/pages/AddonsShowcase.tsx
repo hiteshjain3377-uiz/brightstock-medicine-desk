@@ -184,15 +184,10 @@ const AddonsShowcase = () => {
             >
               <div className="container mx-auto px-4 max-w-6xl">
                 {/* Section header */}
-                <div className="max-w-3xl mb-10 md:mb-14">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-border bg-muted">
-                      <Icon className="h-4.5 w-4.5 text-primary" />
-                    </div>
-                    <Badge variant="outline" className="font-normal text-xs">
-                      Add-on {String(idx + 1).padStart(2, "0")}
-                    </Badge>
-                  </div>
+                <div className="max-w-3xl mx-auto mb-10 md:mb-14 text-center">
+                  <Badge variant="outline" className="font-normal text-xs mb-4">
+                    Add-on {String(idx + 1).padStart(2, "0")}
+                  </Badge>
                   <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
                     {addon.name}
                   </h2>
@@ -203,7 +198,7 @@ const AddonsShowcase = () => {
                 </div>
 
                 {/* Hero showcase */}
-                <div className="rounded-2xl border border-border bg-card/40 overflow-hidden mb-10">
+                <div className="mb-10">
                   <Hero />
                 </div>
 
@@ -239,31 +234,7 @@ const AddonsShowcase = () => {
                       ))}
                     </ul>
                   </div>
-                  <div className="rounded-2xl border border-border bg-card p-6 md:p-7">
-                    <h3 className="text-base md:text-lg font-semibold mb-4">
-                      Why your business needs it
-                    </h3>
-                    <ul className="space-y-3">
-                      {addon.benefits.map((b) => (
-                        <li key={b} className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed">
-                          <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-500 shrink-0 mt-0.5" />
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Button onClick={() => navigate("/subscription")} className="gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Subscribe to {addon.name}
-                  </Button>
-                  <Button variant="outline" onClick={() => scrollTo(ADDONS[(idx + 1) % ADDONS.length].key)}>
-                    Explore next add-on
-                  </Button>
-                </div>
-              </div>
             </section>
           );
         })}

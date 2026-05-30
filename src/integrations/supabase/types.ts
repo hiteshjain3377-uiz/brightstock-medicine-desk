@@ -1374,6 +1374,57 @@ export type Database = {
         }
         Relationships: []
       }
+      menufy_pending_store_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_store_id: string | null
+          currency: string
+          id: string
+          paid_at: string | null
+          payment_id: string | null
+          razorpay_payment_link_id: string | null
+          razorpay_payment_link_url: string | null
+          razorpay_short_url: string | null
+          signup_data: Json
+          status: string
+          store_email: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_store_id?: string | null
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          payment_id?: string | null
+          razorpay_payment_link_id?: string | null
+          razorpay_payment_link_url?: string | null
+          razorpay_short_url?: string | null
+          signup_data: Json
+          status?: string
+          store_email: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_store_id?: string | null
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          payment_id?: string | null
+          razorpay_payment_link_id?: string | null
+          razorpay_payment_link_url?: string | null
+          razorpay_short_url?: string | null
+          signup_data?: Json
+          status?: string
+          store_email?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       occasion_menu_items: {
         Row: {
           created_at: string

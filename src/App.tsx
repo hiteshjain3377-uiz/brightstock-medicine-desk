@@ -90,6 +90,7 @@ const App = () => (
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/checkout" element={<SubscriptionCheckout />} />
               <Route path="/create-store" element={<CreateStore />} />
+              <Route path="/store-signup" element={<StoreSignup />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
               <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyalty-card/*" element={<LoyaltyCard />} />

@@ -48,6 +48,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { useSuperAdminAutoSync } from "@/hooks/useSuperAdminAutoSync";
 import { pushStoreDeletion, syncStoreById } from "@/lib/superadmin-sync";
+import { clearHeadAdminCreds, getHeadAdminCreds } from "@/lib/head-admin-session";
 
 interface StoreData {
   id: string;
@@ -130,6 +131,10 @@ const HeadAdminDashboard = () => {
 
   // Auto-sync local changes to SuperAdmin in real-time
   useSuperAdminAutoSync("head-admin");
+
+  useEffect(() => {
+    if (!getHeadAdminCreds()) navigate("/head-admin/login", { replace: true });
+  }, [navigate]);
 
   useEffect(() => {
     fetchStores();
@@ -257,6 +262,11 @@ const HeadAdminDashboard = () => {
     setDeleteConfirmStore(null);
   };
 
+  const handleLogout = () => {
+    clearHeadAdminCreds();
+    navigate("/head-admin/login", { replace: true });
+  };
+
   const KpiCard = ({ label, value, sub, icon: Icon, accent }: { label: string; value: string | number; sub?: string; icon: any; accent?: string }) => (
     <div className="rounded-2xl border border-border/70 bg-card px-4 py-3">
       <div className="flex items-center justify-between gap-3">
@@ -317,14 +327,14 @@ const HeadAdminDashboard = () => {
         {!isMobile && sidebarCollapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => navigate("/")}>
+              <Button variant="ghost" size="icon" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogout}>
                 <LogOut className="w-4 h-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">Logout</TooltipContent>
           </Tooltip>
         ) : (
-          <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => navigate("/")}>
+          <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogout}>
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>

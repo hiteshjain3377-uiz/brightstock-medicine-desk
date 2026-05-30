@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import BrandFooter from "@/components/BrandFooter";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { HeadAdminForgotPasswordDialog } from "@/components/admin/HeadAdminForgotPasswordDialog";
+import { saveHeadAdminCreds } from "@/lib/head-admin-session";
 
 const HeadAdminLogin = () => {
   const navigate = useNavigate();
@@ -54,11 +55,7 @@ const HeadAdminLogin = () => {
         return;
       }
 
-      try {
-        const credsJson = JSON.stringify({ accessCode: accessCode.trim(), password: password.trim() });
-        sessionStorage.setItem("headAdminCreds", credsJson);
-        localStorage.setItem("headAdminCreds", credsJson);
-      } catch {}
+      saveHeadAdminCreds({ accessCode, password });
       toast({ title: "Access Granted", description: "Redirecting to dashboard..." });
       setTimeout(() => navigate("/head-admin/dashboard"), 500);
     } catch {

@@ -560,12 +560,12 @@ const SubscriptionCheckout = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              if (!hasPricing) return;
+                              if (!hasPricing || isLocalTier) return;
                               toggleAddon(addon.key);
                             }}
                             aria-pressed={checked}
-                            disabled={!hasPricing}
-                            className={`w-full text-left ${!hasPricing ? "cursor-not-allowed" : ""}`}
+                            disabled={!hasPricing || isLocalTier}
+                            className={`w-full text-left ${(!hasPricing || isLocalTier) ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>

@@ -146,25 +146,10 @@ const AddonsShowcase = () => {
     <div className="min-h-screen bg-background text-foreground">
       {/* Top bar */}
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="container mx-auto px-4 h-14 flex items-center">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-2">
             <ArrowLeft className="h-4 w-4" />
             Back
-          </Button>
-          <div className="hidden md:flex items-center gap-1">
-            {ADDONS.map((a) => (
-              <button
-                key={a.key}
-                onClick={() => scrollTo(a.key)}
-                className="text-xs px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                {a.name}
-              </button>
-            ))}
-          </div>
-          <Button size="sm" onClick={() => navigate("/subscription")} className="gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" />
-            View Plans
           </Button>
         </div>
       </header>
@@ -182,20 +167,9 @@ const AddonsShowcase = () => {
             Powerful retention, billing, and revenue add-ons that plug directly into your MENUfy store.
             Pick exactly what you need — or bundle them together at a discounted combo price.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-            {ADDONS.map((a) => (
-              <button
-                key={a.key}
-                onClick={() => scrollTo(a.key)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
-              >
-                <a.icon className="h-3.5 w-3.5 text-primary" />
-                {a.name}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
+
 
       {/* Add-on sections */}
       <div className="divide-y divide-border/60">
@@ -210,15 +184,10 @@ const AddonsShowcase = () => {
             >
               <div className="container mx-auto px-4 max-w-6xl">
                 {/* Section header */}
-                <div className="max-w-3xl mb-10 md:mb-14">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-border bg-muted">
-                      <Icon className="h-4.5 w-4.5 text-primary" />
-                    </div>
-                    <Badge variant="outline" className="font-normal text-xs">
-                      Add-on {String(idx + 1).padStart(2, "0")}
-                    </Badge>
-                  </div>
+                <div className="max-w-3xl mx-auto mb-10 md:mb-14 text-center">
+                  <Badge variant="outline" className="font-normal text-xs mb-4">
+                    Add-on {String(idx + 1).padStart(2, "0")}
+                  </Badge>
                   <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
                     {addon.name}
                   </h2>
@@ -229,7 +198,7 @@ const AddonsShowcase = () => {
                 </div>
 
                 {/* Hero showcase */}
-                <div className="rounded-2xl border border-border bg-card/40 overflow-hidden mb-10">
+                <div className="mb-10">
                   <Hero />
                 </div>
 
@@ -279,18 +248,9 @@ const AddonsShowcase = () => {
                     </ul>
                   </div>
                 </div>
-
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Button onClick={() => navigate("/subscription")} className="gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Subscribe to {addon.name}
-                  </Button>
-                  <Button variant="outline" onClick={() => scrollTo(ADDONS[(idx + 1) % ADDONS.length].key)}>
-                    Explore next add-on
-                  </Button>
-                </div>
               </div>
             </section>
+
           );
         })}
       </div>

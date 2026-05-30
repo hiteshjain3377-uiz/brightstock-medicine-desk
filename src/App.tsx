@@ -45,6 +45,7 @@ const BillView = lazyWithRetry(() => import("./pages/BillView"));
 const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
 const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));
 const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
+const StoreSignup = lazyWithRetry(() => import("./pages/StoreSignup"));
 const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
 const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
@@ -89,6 +90,7 @@ const App = () => (
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/checkout" element={<SubscriptionCheckout />} />
               <Route path="/create-store" element={<CreateStore />} />
+              <Route path="/store-signup" element={<StoreSignup />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
               <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyalty-card/*" element={<LoyaltyCard />} />

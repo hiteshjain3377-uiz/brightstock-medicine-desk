@@ -20,6 +20,7 @@ const PaymentCallback = () => {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [showPassword, setShowPassword] = useState(false);
   const polledOnceRef = useRef(false);
+  const verifyAttemptsRef = useRef(0);
 
   const verify = async () => {
     if (!pendingId) {
@@ -27,12 +28,17 @@ const PaymentCallback = () => {
       return;
     }
     try {
+      verifyAttemptsRef.current += 1;
       const { data, error } = await edgeClient.functions.invoke(
         "finalize-store-payment",
         { body: { pendingId } },
       );
       if (error) {
-        setState({ kind: "error", message: error.message || "Verification failed" });
+        if (verifyAttemptsRef.current < 8) {
+          setState({ kind: "pending", status: "verifying" });
+        } else {
+          setState({ kind: "error", message: error.message || "Verification failed" });
+        }
         return;
       }
       if (data?.paid || data?.alreadyActivated || data?.status === "paid") {
@@ -45,12 +51,21 @@ const PaymentCallback = () => {
         });
         return;
       }
-      setState({ kind: "pending", status: data?.status || "pending" });
+      const status = data?.status || "pending";
+      if (["failed", "cancelled", "expired"].includes(status)) {
+        setState({ kind: "error", message: "Payment failed or was not received. Please retry the payment." });
+        return;
+      }
+      setState({ kind: "pending", status });
     } catch (err) {
-      setState({
-        kind: "error",
-        message: err instanceof Error ? err.message : "Unable to verify payment",
-      });
+      if (verifyAttemptsRef.current < 8) {
+        setState({ kind: "pending", status: "verifying" });
+      } else {
+        setState({
+          kind: "error",
+          message: err instanceof Error ? err.message : "Unable to verify payment",
+        });
+      }
     }
   };
 

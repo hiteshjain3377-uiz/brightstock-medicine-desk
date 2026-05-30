@@ -243,30 +243,25 @@ const AddonsShowcase = () => {
         })}
       </div>
 
-      {/* Combo CTA */}
-      <section className="border-t border-border/60 bg-muted/30">
-        <div className="container mx-auto px-4 py-16 md:py-20 max-w-3xl text-center">
-          <Badge variant="secondary" className="mb-5 font-normal">
-            Combo Bundle
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Get all 4 add-ons together — at a discounted combo price.
-          </h2>
-          <p className="mt-4 text-base md:text-lg text-muted-foreground">
-            Unlock the full retention & revenue stack: Loyalty, WhatsApp Billing, Virtual Wallet, and
-            Membership — billed together for the best value.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Button size="lg" onClick={() => navigate("/subscription")} className="gap-1.5">
-              <Sparkles className="h-4 w-4" />
-              See pricing & subscribe
-            </Button>
-            <Button size="lg" variant="outline" onClick={() => navigate("/")}>
-              Back to home
-            </Button>
-          </div>
+      {/* Footer */}
+      <footer className="border-t border-border/60 py-10">
+        <div className="container mx-auto px-4 flex flex-col items-center gap-3">
+          <img
+            src="/src/assets/bisionn-logo.png"
+            alt="Bisionn"
+            className="h-8 w-auto object-contain"
+          />
+          <a
+            href="http://bleuaiofficial.in/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-semibold tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+          >
+            POWERED BY BLEU
+          </a>
         </div>
-      </section>
+      </footer>
+
 
       
     </div>

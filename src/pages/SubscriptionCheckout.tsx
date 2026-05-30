@@ -67,7 +67,7 @@ const SubscriptionCheckout = () => {
   const [addonPlans, setAddonPlans] = useState<AddonPlanRow[]>([]);
   const [selectedAddons, setSelectedAddons] = useState<AddonKey[]>([]);
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
-  const [showLocalAddonNotice, setShowLocalAddonNotice] = useState(false);
+  
   const [gstPercent, setGstPercent] = useState<number>(18);
   const [comboPrice, setComboPrice] = useState<number>(0);
 
@@ -101,15 +101,12 @@ const SubscriptionCheckout = () => {
     fetchAddons();
   }, []);
 
-  // Auto-select all add-ons by default for Starter/Pro plans
+  // Auto-select all add-ons by default
   useEffect(() => {
     if (addonPlans.length === 0) return;
-    if (selectedTier === "local") {
-      setSelectedAddons([]);
-    } else {
-      setSelectedAddons(addonPlans.map((p) => p.addon_key));
-    }
-  }, [addonPlans, selectedTier]);
+    setSelectedAddons(addonPlans.map((p) => p.addon_key));
+  }, [addonPlans]);
+
 
   const initializedFromUrl = useRef(false);
   useEffect(() => {
@@ -178,16 +175,12 @@ const SubscriptionCheckout = () => {
   const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
 
-  const isLocalTier = selectedTier === "local";
-  // Add-ons are cloud-only — never count them when Local plan is selected.
-  const selectedAddonPlans = isLocalTier
-    ? []
-    : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  
+  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
 
-  // Combo discount: applies only when ALL active add-ons (4) are selected and a combo price is configured.
+  // Combo discount: applies when ALL active add-ons are selected and a combo price is configured.
   const allAddonsSelected =
-    !isLocalTier &&
     addonPlans.length > 0 &&
     selectedAddonPlans.length === addonPlans.length;
   const adjustedComboPrice = comboPrice > 0 ? adjustPrice(comboPrice) : 0;
@@ -202,14 +195,11 @@ const SubscriptionCheckout = () => {
   const finalPrice = subtotal + gstAmount;
 
   const toggleAddon = (key: AddonKey) => {
-    if (isLocalTier) {
-      setShowLocalAddonNotice(true);
-      return;
-    }
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
   };
+
 
   const handleApplyPromo = async () => {
     if (!promoCode.trim()) return;
@@ -510,7 +500,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
+              <Card className="border-border shadow-sm">
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">
@@ -518,35 +508,28 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
-                  {isLocalTier && (
-                    <div className="rounded-lg border border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-[12px] text-amber-700 dark:text-amber-300">
-                      Add-ons aren't available on the Local plan. Switch to Starter or Pro to add WhatsApp Bill Sharing, Loyalty Card, or Membership.
-                    </div>
-                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
                       const hasPricing = !!plan;
-                      const isActive = !isLocalTier && hasAddon(addon.key);
-                      const checked = !isLocalTier && hasPricing && selectedAddons.includes(addon.key);
+                      const isActive = hasAddon(addon.key);
+                      const checked = hasPricing && selectedAddons.includes(addon.key);
                       const video = ADDON_VIDEOS[addon.key];
                       return (
                         <div
                           key={addon.key}
                           className={`p-3 rounded-xl border-2 transition-all ${
-                            isLocalTier
-                              ? "border-border bg-muted/30"
-                              : checked
-                                ? "border-red-500 bg-red-50 dark:bg-red-500/10"
-                                : isActive
+                            checked
+                              ? "border-red-500 bg-red-50 dark:bg-red-500/10"
+                              : isActive
                               ? "border-emerald-500/40 bg-emerald-500/5"
-                                : "border-muted bg-muted/40 hover:border-red-400/40"
+                              : "border-muted bg-muted/40 hover:border-red-400/40"
                           }`}
                         >
                           {video && (
                             <button
                               type="button"
-                              onClick={() => isLocalTier ? setShowLocalAddonNotice(true) : setVideoAddon(addon.key)}
+                              onClick={() => setVideoAddon(addon.key)}
                               className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted mb-3 group"
                             >
                               <img
@@ -565,29 +548,22 @@ const SubscriptionCheckout = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              if (isLocalTier) {
-                                setShowLocalAddonNotice(true);
-                                return;
-                              }
                               if (!hasPricing) return;
                               toggleAddon(addon.key);
                             }}
                             aria-pressed={checked}
-                            disabled={!hasPricing && !isLocalTier}
-                            className={`w-full text-left ${isLocalTier || !hasPricing ? "cursor-not-allowed" : ""}`}
+                            disabled={!hasPricing}
+                            className={`w-full text-left ${!hasPricing ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
                               {checked && (
                                 <Badge className="bg-red-500 text-white text-[9px] px-1.5 py-0 h-4 hover:bg-red-500">Selected</Badge>
                               )}
-                              {isLocalTier && (
-                                <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Starter/Pro only</Badge>
-                              )}
                               {isActive && !checked && (
                                 <Badge className="bg-emerald-500 text-white text-[9px] px-1.5 py-0 h-4">Active</Badge>
                               )}
-                              {!hasPricing && !isLocalTier && (
+                              {!hasPricing && (
                                 <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4">Pricing pending</Badge>
                               )}
                             </div>
@@ -616,6 +592,7 @@ const SubscriptionCheckout = () => {
                 </CardContent>
               </Card>
             )}
+
 
             {/* Plan selector card */}
             <Card className="border-border shadow-sm">
@@ -860,31 +837,6 @@ const SubscriptionCheckout = () => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showLocalAddonNotice} onOpenChange={setShowLocalAddonNotice}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add-ons not available on Local plan</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Optional add-ons like WhatsApp Bill Sharing, Loyalty Card and Membership
-            need a cloud connection to deliver messages, sync customer data and
-            issue digital cards. The Local plan keeps all data on your device, so
-            these add-ons cannot run on it.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            To use add-ons, switch to <strong className="text-foreground">Starter</strong> or
-            <strong className="text-foreground"> Pro</strong>.
-          </p>
-          <div className="flex gap-2 justify-end pt-2">
-            <Button variant="outline" onClick={() => setShowLocalAddonNotice(false)}>
-              Stay on Local
-            </Button>
-            <Button onClick={() => { switchTier("starter"); setShowLocalAddonNotice(false); }}>
-              Switch to Starter
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

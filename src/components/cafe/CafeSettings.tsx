@@ -23,6 +23,7 @@ import ThemePreview from "./ThemePreview";
 import ThemePreviewDialog from "./ThemePreviewDialog";
 import { SubscriptionStatus } from "./SubscriptionStatus";
 import { AddonExpiryStatus } from "./AddonExpiryStatus";
+import { HoldStoreCard } from "./HoldStoreCard";
 import BillFormatPreview from "./BillFormatPreview";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
@@ -1221,6 +1222,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
             )}
             <AddonExpiryStatus storeId={storeId} />
+            <HoldStoreCard storeId={storeId} />
           </div>
         </TabsContent>
 

@@ -15,9 +15,12 @@ import { Clock, ShoppingBag, ListOrdered, Lock, Users } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";
+import { useStoreHold } from "@/hooks/useStoreHold";
+import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
+  const { isOnHold, holdStartedAt } = useStoreHold(storeId);
   const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
   const { toast } = useToast();
   const cs = useCurrency(storeId);
@@ -141,6 +144,10 @@ const EmployeeCashCounter = () => {
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
+  }
+
+  if (isOnHold) {
+    return <StoreHoldOverlay storeName={storeName} holdStartedAt={holdStartedAt} />;
   }
 
   if (notFound) {

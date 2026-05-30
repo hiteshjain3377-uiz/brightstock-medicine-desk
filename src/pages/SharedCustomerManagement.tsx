@@ -8,9 +8,12 @@ import { supabase } from "@/lib/supabase";
 import { CustomerManagement } from "@/components/cafe/CustomerManagement";
 import { Lock, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useStoreHold } from "@/hooks/useStoreHold";
+import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 
 const SharedCustomerManagement = () => {
   const { storeId } = useParams<{ storeId: string }>();
+  const { isOnHold, holdStartedAt } = useStoreHold(storeId);
   const { toast } = useToast();
 
   const [storeName, setStoreName] = useState("");
@@ -107,6 +110,10 @@ const SharedCustomerManagement = () => {
         </Card>
       </div>
     );
+  }
+
+  if (isOnHold) {
+    return <StoreHoldOverlay storeName={storeName} holdStartedAt={holdStartedAt} />;
   }
 
   if (requiresPassword && !isAuthenticated) {

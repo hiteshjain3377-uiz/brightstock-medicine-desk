@@ -1670,6 +1670,68 @@ const StoreSignup = () => {
             </div>
           )}
 
+          {step === "link-sent" && (
+            <div className="space-y-6 max-w-xl mx-auto">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
+                  <Mail className="w-8 h-8 text-primary" />
+                </div>
+                <h2 className="text-2xl font-bold mb-2">Payment Link Sent!</h2>
+                <p className="text-muted-foreground text-sm">
+                  We've emailed a secure Razorpay payment link to{" "}
+                  <span className="font-semibold text-foreground">
+                    {storeEmail.trim().toLowerCase()}
+                  </span>
+                  .
+                </p>
+              </div>
+
+              <div className="p-4 rounded-lg border border-border bg-muted/40 space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Amount</span>
+                  <span className="font-bold text-primary">{cs}{totalAmount}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Plan</span>
+                  <span className="font-medium">
+                    {selectedPlan?.name} ({selectedPlan?.duration} mo)
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                <div className="flex gap-2 text-yellow-700 dark:text-yellow-400 text-sm">
+                  <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium">Next steps</p>
+                    <p className="text-yellow-700/80 dark:text-yellow-400/80 mt-1">
+                      Open the email from Razorpay, complete the payment, and your store will be
+                      created &amp; activated automatically. You'll be redirected back to claim
+                      your access code.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {paymentLinkUrl && (
+                <Button asChild className="w-full" size="lg">
+                  <a href={paymentLinkUrl} target="_blank" rel="noopener noreferrer">
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Open Payment Link
+                  </a>
+                </Button>
+              )}
+
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setStep("plan")}
+              >
+                Back to Plans
+              </Button>
+            </div>
+          )}
+
           {step === "success" && (
             <div className="space-y-6">
               <div className="text-center">

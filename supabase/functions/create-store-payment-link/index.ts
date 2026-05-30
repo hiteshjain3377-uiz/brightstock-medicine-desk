@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
           email: storeEmail.trim().toLowerCase(),
           contact: ownerContact || "",
         },
-        notify: { sms: !!ownerContact, email: true },
+        notify: { sms: false, email: false },
         reminder_enable: true,
         notes: { pending_id: pendingId },
         callback_url: callbackUrl,

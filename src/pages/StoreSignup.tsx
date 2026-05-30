@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
@@ -58,6 +59,7 @@ const StoreSignup = () => {
   const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
   const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
+  const [includeRegistrationFee, setIncludeRegistrationFee] = useState(true);
 
   useEffect(() => {
     const fetchFee = async () => {
@@ -119,7 +121,8 @@ const StoreSignup = () => {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   // Synchronous lock — guards against rapid double-clicks before React flushes state
   const paymentLockRef = useRef(false);
-  const [selectedPlanId, setSelectedPlanId] = useState<string | null>("starter_3");
+  const FREE_TRIAL_PLAN_ID = "starter_3_trial";
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(FREE_TRIAL_PLAN_ID);
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; price: number; duration_months: number }>>([]);
   const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
 
@@ -150,8 +153,23 @@ const StoreSignup = () => {
 
   const { starterPlans, proPlans, localPlans, getPlanById } = useDbPlans();
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
-  const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
-  const isFreeTrial = selectedPlan?.id === "starter_3";
+  const isFreeTrial = selectedPlanId === FREE_TRIAL_PLAN_ID;
+  const freeTrialPlan = {
+    id: FREE_TRIAL_PLAN_ID,
+    tier: "starter" as const,
+    name: "Starter",
+    duration: 3 as const,
+    price: 0,
+    perMonth: 0,
+    savings: null,
+    savingsPercent: null,
+    popular: false,
+  };
+  const selectedPlan = isFreeTrial
+    ? freeTrialPlan
+    : selectedPlanId
+    ? getPlanById(selectedPlanId)
+    : null;
 
   // Country-based currency & price adjustment
   const selectedCountry = supportedCountries.find((c: any) => c.id === selectedCountryId);
@@ -167,7 +185,7 @@ const StoreSignup = () => {
   };
 
   const planPrice = isFreeTrial ? 0 : adjustPrice(selectedPlan?.price || 0);
-  const adjustedRegistrationFee = adjustPrice(registrationFee);
+  const adjustedRegistrationFee = includeRegistrationFee ? adjustPrice(registrationFee) : 0;
   const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.has(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = adjustedRegistrationFee + planPrice + addonsTotal;
@@ -414,7 +432,7 @@ const StoreSignup = () => {
           .from("menufy_store_subscriptions")
           .insert({
             store_id: newStore.id,
-            plan_type: selectedPlan.id,
+            plan_type: isFreeTrial ? "starter_3" : selectedPlan.id,
             start_date: startDate.toISOString(),
             end_date: endDate.toISOString(),
             amount: isFreeTrial ? 0 : totalAmount,
@@ -498,7 +516,7 @@ const StoreSignup = () => {
         second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
-        registration_fee: registrationFee,
+        registration_fee: includeRegistrationFee ? registrationFee : 0,
         payment_status: isFreeTrial ? "pending" : "completed",
         status: "approved",
         created_store_id: newStore.id,
@@ -1106,6 +1124,31 @@ const StoreSignup = () => {
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Starter Plans</p>
                         <div className="grid gap-2">
+                          {/* Free Trial option (3 months, no charge) */}
+                          <button
+                            key={FREE_TRIAL_PLAN_ID}
+                            onClick={() => setSelectedPlanId(FREE_TRIAL_PLAN_ID)}
+                            className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
+                              selectedPlanId === FREE_TRIAL_PLAN_ID
+                                ? "border-emerald-500 bg-emerald-500/10"
+                                : "border-border bg-background hover:border-emerald-500/40"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === FREE_TRIAL_PLAN_ID ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
+                                {selectedPlanId === FREE_TRIAL_PLAN_ID && <Check className="w-2.5 h-2.5 text-white" />}
+                              </div>
+                              <div>
+                                <span className="text-sm font-semibold text-foreground">
+                                  Starter — 3 Months <span className="text-emerald-600 ml-1">(Free Trial)</span>
+                                </span>
+                                <p className="text-xs text-muted-foreground">Free</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">Free</Badge>
+                            </div>
+                          </button>
                           {starterPlans.map((plan) => (
                             <button
                               key={plan.id}
@@ -1123,21 +1166,14 @@ const StoreSignup = () => {
                                 <div>
                                   <span className="text-sm font-semibold text-foreground">
                                     Starter — {plan.duration} Months
-                                    {plan.duration === 3 && <span className="text-emerald-600 ml-1">(Free Trial)</span>}
                                   </span>
-                                  <p className="text-xs text-muted-foreground">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
+                                  <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo</p>
                                 </div>
                               </div>
                               <div className="text-right">
-                                {plan.duration === 3 ? (
-                                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">Free</Badge>
-                                ) : (
-                                  <>
-                                    <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
-                                    {plan.savingsPercent && (
-                                      <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
-                                    )}
-                                  </>
+                                <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
+                                {plan.savingsPercent && (
+                                  <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
                                 )}
                               </div>
                             </button>
@@ -1243,20 +1279,34 @@ const StoreSignup = () => {
 
                       {/* Mini order summary */}
                       <div className="border-t border-border pt-4 space-y-1.5 text-sm">
-                        <div className="flex justify-between text-muted-foreground">
-                          <span className="inline-flex items-center gap-1.5">
-                            Registration
-                            <button
-                              type="button"
-                              onClick={() => setShowRegFeeInfo(true)}
-                              className="text-muted-foreground hover:text-primary transition-colors"
-                              aria-label="Why is there a registration fee?"
-                            >
-                              <Info className="h-3.5 w-3.5" />
-                            </button>
-                          </span>
-                          <span>{cs}{adjustedRegistrationFee}</span>
+                        <div className="flex items-center justify-between gap-2 pb-1">
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              id="reg-fee-toggle"
+                              checked={includeRegistrationFee}
+                              onCheckedChange={setIncludeRegistrationFee}
+                            />
+                            <Label htmlFor="reg-fee-toggle" className="text-xs text-muted-foreground cursor-pointer">
+                              Include registration fee (optional)
+                            </Label>
+                          </div>
                         </div>
+                        {includeRegistrationFee && (
+                          <div className="flex justify-between text-muted-foreground">
+                            <span className="inline-flex items-center gap-1.5">
+                              Registration
+                              <button
+                                type="button"
+                                onClick={() => setShowRegFeeInfo(true)}
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                                aria-label="Why is there a registration fee?"
+                              >
+                                <Info className="h-3.5 w-3.5" />
+                              </button>
+                            </span>
+                            <span>{cs}{adjustedRegistrationFee}</span>
+                          </div>
+                        )}
                         {selectedPlan && (
                           <div className="flex justify-between text-muted-foreground">
                             <span>{isFreeTrial ? "Starter (Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>
@@ -1365,20 +1415,22 @@ const StoreSignup = () => {
                       <div>
                         <h4 className="font-semibold text-foreground text-sm mb-3">Order Summary</h4>
                         <div className="space-y-2 text-sm">
-                          <div className="flex justify-between text-muted-foreground">
-                            <span className="inline-flex items-center gap-1.5">
-                              Store Registration Fee
-                              <button
-                                type="button"
-                                onClick={() => setShowRegFeeInfo(true)}
-                                className="text-muted-foreground hover:text-primary transition-colors"
-                                aria-label="Why is there a registration fee?"
-                              >
-                                <Info className="h-3.5 w-3.5" />
-                              </button>
-                            </span>
-                            <span>{cs}{adjustedRegistrationFee}</span>
-                          </div>
+                          {includeRegistrationFee && (
+                            <div className="flex justify-between text-muted-foreground">
+                              <span className="inline-flex items-center gap-1.5">
+                                Store Registration Fee
+                                <button
+                                  type="button"
+                                  onClick={() => setShowRegFeeInfo(true)}
+                                  className="text-muted-foreground hover:text-primary transition-colors"
+                                  aria-label="Why is there a registration fee?"
+                                >
+                                  <Info className="h-3.5 w-3.5" />
+                                </button>
+                              </span>
+                              <span>{cs}{adjustedRegistrationFee}</span>
+                            </div>
+                          )}
                           {selectedPlan && (
                             <div className="flex justify-between text-muted-foreground">
                               <span>{isFreeTrial ? "Starter (3 mo — Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>

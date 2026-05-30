@@ -343,7 +343,7 @@ const StoreSignupPay = () => {
                   </p>
                   <div className="space-y-2">
                     {summary.addons.map((a) => {
-                      const meta = (ADDON_CATALOG as any)?.[a.addon_key];
+                      const meta = ADDON_CATALOG.find((x) => x.key === a.addon_key);
                       return (
                         <div
                           key={a.addon_key}
@@ -401,7 +401,7 @@ const StoreSignupPay = () => {
                     </div>
                   )}
                   {summary.addons.map((a) => {
-                    const meta = (ADDON_CATALOG as any)?.[a.addon_key];
+                    const meta = ADDON_CATALOG.find((x) => x.key === a.addon_key);
                     return (
                       <div
                         key={a.addon_key}

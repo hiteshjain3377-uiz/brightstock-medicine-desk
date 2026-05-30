@@ -1123,6 +1123,31 @@ const StoreSignup = () => {
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Starter Plans</p>
                         <div className="grid gap-2">
+                          {/* Free Trial option (3 months, no charge) */}
+                          <button
+                            key={FREE_TRIAL_PLAN_ID}
+                            onClick={() => setSelectedPlanId(FREE_TRIAL_PLAN_ID)}
+                            className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left ${
+                              selectedPlanId === FREE_TRIAL_PLAN_ID
+                                ? "border-emerald-500 bg-emerald-500/10"
+                                : "border-border bg-background hover:border-emerald-500/40"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPlanId === FREE_TRIAL_PLAN_ID ? "border-emerald-500 bg-emerald-500" : "border-border"}`}>
+                                {selectedPlanId === FREE_TRIAL_PLAN_ID && <Check className="w-2.5 h-2.5 text-white" />}
+                              </div>
+                              <div>
+                                <span className="text-sm font-semibold text-foreground">
+                                  Starter — 3 Months <span className="text-emerald-600 ml-1">(Free Trial)</span>
+                                </span>
+                                <p className="text-xs text-muted-foreground">Free</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">Free</Badge>
+                            </div>
+                          </button>
                           {starterPlans.map((plan) => (
                             <button
                               key={plan.id}
@@ -1140,21 +1165,14 @@ const StoreSignup = () => {
                                 <div>
                                   <span className="text-sm font-semibold text-foreground">
                                     Starter — {plan.duration} Months
-                                    {plan.duration === 3 && <span className="text-emerald-600 ml-1">(Free Trial)</span>}
                                   </span>
-                                  <p className="text-xs text-muted-foreground">{plan.duration === 3 ? "Free" : `${cs}${adjustPrice(plan.perMonth)}/mo`}</p>
+                                  <p className="text-xs text-muted-foreground">{cs}{adjustPrice(plan.perMonth)}/mo</p>
                                 </div>
                               </div>
                               <div className="text-right">
-                                {plan.duration === 3 ? (
-                                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs">Free</Badge>
-                                ) : (
-                                  <>
-                                    <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
-                                    {plan.savingsPercent && (
-                                      <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
-                                    )}
-                                  </>
+                                <span className="text-sm font-bold text-foreground">{cs}{adjustPrice(plan.price)}</span>
+                                {plan.savingsPercent && (
+                                  <p className="text-xs text-emerald-600">Save {plan.savingsPercent}%</p>
                                 )}
                               </div>
                             </button>

@@ -299,8 +299,6 @@ const AdminDashboard = () => {
         return <QRCodeManager storeId={storeData.id} />;
       case "softwares":
         return <SoftwareManager storeId={storeData.id} />;
-      case "accountancy_test":
-        return <AccountancyTest storeId={storeData.id} />;
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":

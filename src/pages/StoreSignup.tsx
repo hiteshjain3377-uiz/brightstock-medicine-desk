@@ -152,8 +152,23 @@ const StoreSignup = () => {
 
   const { starterPlans, proPlans, localPlans, getPlanById } = useDbPlans();
   const [videoAddon, setVideoAddon] = useState<AddonKey | null>(null);
-  const selectedPlan = selectedPlanId ? getPlanById(selectedPlanId) : null;
-  const isFreeTrial = selectedPlan?.id === "starter_3";
+  const isFreeTrial = selectedPlanId === FREE_TRIAL_PLAN_ID;
+  const freeTrialPlan = {
+    id: FREE_TRIAL_PLAN_ID,
+    tier: "starter" as const,
+    name: "Starter",
+    duration: 3 as const,
+    price: 0,
+    perMonth: 0,
+    savings: null,
+    savingsPercent: null,
+    popular: false,
+  };
+  const selectedPlan = isFreeTrial
+    ? freeTrialPlan
+    : selectedPlanId
+    ? getPlanById(selectedPlanId)
+    : null;
 
   // Country-based currency & price adjustment
   const selectedCountry = supportedCountries.find((c: any) => c.id === selectedCountryId);

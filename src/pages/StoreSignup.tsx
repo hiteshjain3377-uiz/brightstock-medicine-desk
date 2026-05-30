@@ -1415,20 +1415,22 @@ const StoreSignup = () => {
                       <div>
                         <h4 className="font-semibold text-foreground text-sm mb-3">Order Summary</h4>
                         <div className="space-y-2 text-sm">
-                          <div className="flex justify-between text-muted-foreground">
-                            <span className="inline-flex items-center gap-1.5">
-                              Store Registration Fee
-                              <button
-                                type="button"
-                                onClick={() => setShowRegFeeInfo(true)}
-                                className="text-muted-foreground hover:text-primary transition-colors"
-                                aria-label="Why is there a registration fee?"
-                              >
-                                <Info className="h-3.5 w-3.5" />
-                              </button>
-                            </span>
-                            <span>{cs}{adjustedRegistrationFee}</span>
-                          </div>
+                          {includeRegistrationFee && (
+                            <div className="flex justify-between text-muted-foreground">
+                              <span className="inline-flex items-center gap-1.5">
+                                Store Registration Fee
+                                <button
+                                  type="button"
+                                  onClick={() => setShowRegFeeInfo(true)}
+                                  className="text-muted-foreground hover:text-primary transition-colors"
+                                  aria-label="Why is there a registration fee?"
+                                >
+                                  <Info className="h-3.5 w-3.5" />
+                                </button>
+                              </span>
+                              <span>{cs}{adjustedRegistrationFee}</span>
+                            </div>
+                          )}
                           {selectedPlan && (
                             <div className="flex justify-between text-muted-foreground">
                               <span>{isFreeTrial ? "Starter (3 mo — Free Trial)" : `${selectedPlan.name} (${selectedPlan.duration} mo)`}</span>

@@ -198,7 +198,10 @@ const SubscriptionCheckout = () => {
   const gstAmount = Math.round(subtotal * GST_RATE);
   const finalPrice = subtotal + gstAmount;
 
+  const isLocalTier = selectedTier === "local";
+
   const toggleAddon = (key: AddonKey) => {
+    if (isLocalTier) return;
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );

@@ -51,7 +51,7 @@ const INCLUDED_FEATURES = [
 ];
 
 
-const CreateStore = () => {
+const StoreSignup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -1673,4 +1673,4 @@ const CreateStore = () => {
   );
 };
 
-export default CreateStore;
+export default StoreSignup;

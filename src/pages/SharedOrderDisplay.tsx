@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { Lock, MonitorPlay, ChefHat, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useStoreHold } from "@/hooks/useStoreHold";
+import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { getMenuThemePalette } from "@/lib/menu-theme-palette";
 
 interface StoreRow {
@@ -29,6 +31,7 @@ interface OrderRow {
 
 const SharedOrderDisplay = () => {
   const { storeId } = useParams<{ storeId: string }>();
+  const { isOnHold, holdStartedAt } = useStoreHold(storeId);
   const { toast } = useToast();
 
   const [store, setStore] = useState<StoreRow | null>(null);
@@ -144,6 +147,10 @@ const SharedOrderDisplay = () => {
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     );
+  }
+
+  if (isOnHold) {
+    return <StoreHoldOverlay storeName={store?.name} holdStartedAt={holdStartedAt} />;
   }
 
   if (notFound) {

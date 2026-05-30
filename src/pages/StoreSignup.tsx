@@ -1773,12 +1773,12 @@ const StoreSignup = () => {
                 </div>
 
                 <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                  <div className="flex gap-2 text-yellow-600 dark:text-yellow-400">
+                  <div className="flex gap-2 text-yellow-700 dark:text-yellow-400 text-sm">
                     <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm">
-                      <p className="font-medium">Important Notice</p>
-                      <p className="text-yellow-600/80 dark:text-yellow-400/80 mt-1">
-                        Please save these credentials securely. If lost, we cannot be held responsible.
+                    <div>
+                      <p className="font-medium">Important</p>
+                      <p className="text-yellow-700/80 dark:text-yellow-400/80 mt-1">
+                        We've also emailed these to you. Please save them securely.
                       </p>
                     </div>
                   </div>

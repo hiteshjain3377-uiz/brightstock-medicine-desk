@@ -98,7 +98,7 @@ const AdminDashboard = () => {
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
-    { id: "accountancy_test", label: "Accountancy Test", icon: Plug },
+    
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
   ];

@@ -1437,9 +1437,35 @@ const StoreSignup = () => {
                         </div>
                       </div>
 
-                      <Button className="w-full" size="lg" onClick={handleProceedToCheckout}>
-                        Continue to Payment
+                      <Button
+                        className="w-full"
+                        size="lg"
+                        onClick={handleSendPaymentLink}
+                        disabled={isSendingLink}
+                      >
+                        {isSendingLink ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            {isFreeTrial || totalAmount <= 0 ? "Creating store..." : "Sending payment link..."}
+                          </>
+                        ) : isFreeTrial || totalAmount <= 0 ? (
+                          "Activate Free Trial"
+                        ) : (
+                          <>
+                            <Mail className="w-4 h-4 mr-2" />
+                            Send Payment Link to Email
+                          </>
+                        )}
                       </Button>
+                      {!isFreeTrial && totalAmount > 0 && (
+                        <p className="text-xs text-muted-foreground text-center mt-2">
+                          We'll email a secure Razorpay payment link for {cs}{totalAmount} to{" "}
+                          <span className="font-medium text-foreground">
+                            {storeEmail || "your store email"}
+                          </span>
+                          . Your store activates automatically after payment.
+                        </p>
+                      )}
 
                     </CardContent>
                   </Card>

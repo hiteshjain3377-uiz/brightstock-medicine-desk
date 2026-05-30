@@ -242,7 +242,7 @@ export const AddonExpiryStatus = ({ storeId }: AddonExpiryStatusProps) => {
             <p className="text-muted-foreground text-sm">
               No active add-ons. Unlock WhatsApp Billing, Loyalty, Membership and more.
             </p>
-            <Button onClick={() => navigate("/subscription")} variant="outline">
+            <Button onClick={() => navigate("/addons")} variant="outline">
               Browse Add-ons
             </Button>
           </div>

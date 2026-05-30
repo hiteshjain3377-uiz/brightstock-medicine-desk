@@ -1,0 +1,71 @@
+import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@/lib/supabase";
+
+export interface StoreHoldState {
+  isOnHold: boolean;
+  holdStartedAt: string | null;
+  isLoading: boolean;
+  refresh: () => Promise<void>;
+}
+
+/**
+ * Watches `menufy_stores.is_on_hold` for a given store and updates in realtime.
+ * Safe-by-default: any error (missing columns, network) is treated as "not on hold".
+ */
+export const useStoreHold = (storeId: string | null | undefined): StoreHoldState => {
+  const [isOnHold, setIsOnHold] = useState(false);
+  const [holdStartedAt, setHoldStartedAt] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    if (!storeId) {
+      setIsOnHold(false);
+      setHoldStartedAt(null);
+      setIsLoading(false);
+      return;
+    }
+    try {
+      const { data, error } = await supabase
+        .from("menufy_stores")
+        .select("is_on_hold, hold_started_at")
+        .eq("id", storeId)
+        .maybeSingle();
+      if (error) throw error;
+      setIsOnHold(!!(data as any)?.is_on_hold);
+      setHoldStartedAt(((data as any)?.hold_started_at as string) ?? null);
+    } catch {
+      setIsOnHold(false);
+      setHoldStartedAt(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [storeId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Realtime — flip the overlay the moment the toggle changes anywhere.
+  useEffect(() => {
+    if (!storeId) return;
+    const channel = supabase
+      .channel(`store-hold-${storeId}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "menufy_stores", filter: `id=eq.${storeId}` },
+        (payload) => {
+          const next: any = payload.new;
+          if (next && "is_on_hold" in next) {
+            setIsOnHold(!!next.is_on_hold);
+            setHoldStartedAt(next.hold_started_at ?? null);
+          }
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeId]);
+
+  return { isOnHold, holdStartedAt, isLoading, refresh: load };
+};

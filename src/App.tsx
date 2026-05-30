@@ -46,6 +46,7 @@ const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionChe
 const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));
 const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const StoreSignup = lazyWithRetry(() => import("./pages/StoreSignup"));
+const StoreSignupPaymentCallback = lazyWithRetry(() => import("./pages/StoreSignupPaymentCallback"));
 const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
 const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));

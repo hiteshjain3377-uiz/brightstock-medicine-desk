@@ -234,8 +234,23 @@ const AddonsShowcase = () => {
                       ))}
                     </ul>
                   </div>
-
+                  <div className="rounded-2xl border border-border bg-card p-6 md:p-7">
+                    <h3 className="text-base md:text-lg font-semibold mb-4">
+                      Why your business needs it
+                    </h3>
+                    <ul className="space-y-3">
+                      {addon.benefits.map((b) => (
+                        <li key={b} className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed">
+                          <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-500 shrink-0 mt-0.5" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
             </section>
+
           );
         })}
       </div>

@@ -175,7 +175,7 @@ const SubscriptionCheckout = () => {
   const adjustedPerMonth = adjustPrice(selectedPlan?.perMonth || 0);
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
 
-  const isLocalTier = selectedTier === "local";
+  
   const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
 

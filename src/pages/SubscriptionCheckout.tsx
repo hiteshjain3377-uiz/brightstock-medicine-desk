@@ -101,15 +101,12 @@ const SubscriptionCheckout = () => {
     fetchAddons();
   }, []);
 
-  // Auto-select all add-ons by default for Starter/Pro plans
+  // Auto-select all add-ons by default
   useEffect(() => {
     if (addonPlans.length === 0) return;
-    if (selectedTier === "local") {
-      setSelectedAddons([]);
-    } else {
-      setSelectedAddons(addonPlans.map((p) => p.addon_key));
-    }
-  }, [addonPlans, selectedTier]);
+    setSelectedAddons(addonPlans.map((p) => p.addon_key));
+  }, [addonPlans]);
+
 
   const initializedFromUrl = useRef(false);
   useEffect(() => {

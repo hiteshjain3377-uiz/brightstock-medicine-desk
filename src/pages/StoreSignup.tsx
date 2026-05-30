@@ -360,7 +360,7 @@ const StoreSignup = () => {
       if (error || !data?.pendingId) {
         console.error("Payment link error:", error, data);
         toast({
-          title: "Could not send payment link",
+          title: "Payment email not sent",
           description: (data as any)?.error || error?.message || "Please try again.",
           variant: "destructive",
         });
@@ -372,7 +372,7 @@ const StoreSignup = () => {
       setStep("link-sent");
       toast({
         title: "Payment link sent!",
-        description: `Check ${storeEmail.trim().toLowerCase()} for the secure Razorpay payment link.`,
+        description: `Check ${storeEmail.trim().toLowerCase()} for the secure MENUfy payment request.`,
       });
     } catch (err) {
       console.error("handleSendPaymentLink exception:", err);

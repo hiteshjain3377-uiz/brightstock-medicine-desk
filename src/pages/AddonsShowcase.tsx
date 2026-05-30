@@ -249,7 +249,7 @@ const AddonsShowcase = () => {
       <footer className="border-t border-border/60 py-10">
         <div className="container mx-auto px-4 flex flex-col items-center gap-3">
           <img
-            src="/src/assets/bisionn-logo.png"
+            src={bisionLogo}
             alt="Bisionn"
             className="h-8 w-auto object-contain"
           />

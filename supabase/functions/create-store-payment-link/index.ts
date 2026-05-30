@@ -174,8 +174,14 @@ Deno.serve(async (req) => {
         (description && String(description)) ||
         `${(signupData as any)?.selectedPlan?.name || "MENUfy"} — Store Registration`;
 
-      await supabase.functions.invoke("send-transactional-email", {
-        body: {
+      const emailRes = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${SERVICE_ROLE}`,
+          "apikey": SERVICE_ROLE,
+        },
+        body: JSON.stringify({
           templateName: "payment-request",
           recipientEmail: storeEmail.trim().toLowerCase(),
           idempotencyKey: `payment-request-${pendingId}`,
@@ -188,11 +194,18 @@ Deno.serve(async (req) => {
             paymentUrl: rpData.short_url,
             expiresInHours: 24,
           },
-        },
+        }),
       });
+      if (!emailRes.ok) {
+        const errText = await emailRes.text();
+        console.error("payment-request email failed:", emailRes.status, errText);
+      } else {
+        console.log("payment-request email enqueued for", storeEmail);
+      }
     } catch (e) {
       console.error("payment-request email enqueue failed:", e);
     }
+
 
     return new Response(
       JSON.stringify({

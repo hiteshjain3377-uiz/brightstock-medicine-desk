@@ -183,19 +183,7 @@ const AddonsShowcase = () => {
               className="scroll-mt-20 py-16 md:py-24"
             >
               <div className="container mx-auto px-4 max-w-6xl">
-                {/* Section header */}
-                <div className="max-w-3xl mx-auto mb-10 md:mb-14 text-center">
-                  <Badge variant="outline" className="font-normal text-xs mb-4">
-                    Add-on {String(idx + 1).padStart(2, "0")}
-                  </Badge>
-                  <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
-                    {addon.name}
-                  </h2>
-                  <p className="mt-2 text-sm font-medium text-primary">{addon.tagline}</p>
-                  <p className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed">
-                    {addon.intro}
-                  </p>
-                </div>
+
 
                 {/* Hero showcase */}
                 <div className="mb-10">

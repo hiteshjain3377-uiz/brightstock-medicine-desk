@@ -48,6 +48,7 @@ const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const StoreSignup = lazyWithRetry(() => import("./pages/StoreSignup"));
 const StoreSignupPaymentCallback = lazyWithRetry(() => import("./pages/StoreSignupPaymentCallback"));
 const LoyaltyBenefits = lazyWithRetry(() => import("./pages/LoyaltyBenefits"));
+const AddonsShowcase = lazyWithRetry(() => import("./pages/AddonsShowcase"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
 const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
 const CustomerWallet = lazyWithRetry(() => import("./pages/CustomerWallet"));
@@ -94,6 +95,8 @@ const App = () => (
               <Route path="/store-signup" element={<StoreSignup />} />
               <Route path="/store-signup/payment-callback" element={<StoreSignupPaymentCallback />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
+              <Route path="/addons" element={<AddonsShowcase />} />
+              <Route path="/add-ons" element={<AddonsShowcase />} />
               <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyalty-card/*" element={<LoyaltyCard />} />
               <Route path="/loyality-card/:customerId" element={<LoyaltyCard />} />

@@ -284,7 +284,7 @@ const StoreSignup = () => {
     if (isSendingLink) return;
 
     // Free trial / zero amount — no payment link, create store directly.
-    if (isFreeTrial || totalAmount <= 0) {
+    if (totalAmount <= 0) {
       setIsSendingLink(true);
       try {
         await createStoreAfterPayment(null);
@@ -685,7 +685,7 @@ const StoreSignup = () => {
     };
 
     // Free trial / zero total — no Razorpay needed
-    if (isFreeTrial || totalAmount <= 0) {
+    if (totalAmount <= 0) {
       await createStoreAfterPayment(null);
       return;
     }
@@ -1447,9 +1447,9 @@ const StoreSignup = () => {
                         {isSendingLink ? (
                           <>
                             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            {isFreeTrial || totalAmount <= 0 ? "Creating store..." : "Sending payment link..."}
+                            {totalAmount <= 0 ? "Creating store..." : "Sending payment link..."}
                           </>
-                        ) : isFreeTrial || totalAmount <= 0 ? (
+                        ) : totalAmount <= 0 ? (
                           "Activate Free Trial"
                         ) : (
                           <>
@@ -1458,7 +1458,7 @@ const StoreSignup = () => {
                           </>
                         )}
                       </Button>
-                      {!isFreeTrial && totalAmount > 0 && (
+                      {totalAmount > 0 && (
                         <p className="text-xs text-muted-foreground text-center mt-2">
                           We'll email a secure Razorpay payment link for {cs}{totalAmount} to{" "}
                           <span className="font-medium text-foreground">

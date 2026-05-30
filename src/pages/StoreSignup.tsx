@@ -515,7 +515,7 @@ const StoreSignup = () => {
         second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
-        registration_fee: registrationFee,
+        registration_fee: includeRegistrationFee ? registrationFee : 0,
         payment_status: isFreeTrial ? "pending" : "completed",
         status: "approved",
         created_store_id: newStore.id,

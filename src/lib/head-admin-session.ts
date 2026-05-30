@@ -15,15 +15,18 @@ const normalizeCreds = (value: unknown): HeadAdminCreds | null => {
 };
 
 export const getHeadAdminCreds = (): HeadAdminCreds | null => {
-  try {
-    const raw =
-      sessionStorage.getItem(HEAD_ADMIN_CREDS_KEY) ||
-      localStorage.getItem(HEAD_ADMIN_CREDS_KEY);
-    if (!raw) return null;
-    return normalizeCreds(JSON.parse(raw));
-  } catch {
-    return null;
+  const stores = [sessionStorage, localStorage];
+  for (const store of stores) {
+    try {
+      const raw = store.getItem(HEAD_ADMIN_CREDS_KEY);
+      if (!raw) continue;
+      const creds = normalizeCreds(JSON.parse(raw));
+      if (creds) return creds;
+    } catch {
+      store.removeItem(HEAD_ADMIN_CREDS_KEY);
+    }
   }
+  return null;
 };
 
 export const saveHeadAdminCreds = (creds: HeadAdminCreds) => {

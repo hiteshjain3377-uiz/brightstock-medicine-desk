@@ -28,6 +28,9 @@ interface BannerSectionProps {
   filePrefix: string;
   aspectClass: string; // tailwind aspect class for preview thumb
   previewWidthClass: string;
+  displayOrderMin?: number;
+  displayOrderMax?: number;
+  displayOrderOffset?: number;
 }
 
 async function callManage(action: string, table: string, extras: Record<string, unknown> = {}) {
@@ -43,6 +46,7 @@ async function callManage(action: string, table: string, extras: Record<string, 
 
 const BannerSection = ({
   title, description, tableName, filePrefix, aspectClass, previewWidthClass,
+  displayOrderMin, displayOrderMax, displayOrderOffset = 0,
 }: BannerSectionProps) => {
   const { toast } = useToast();
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -58,7 +62,14 @@ const BannerSection = ({
   const fetchBanners = async () => {
     setLoading(true);
     const { data, error } = await callManage("list", tableName);
-    if (!error) setBanners(((data as any)?.data as Banner[]) || []);
+    if (!error) {
+      const allBanners = (((data as any)?.data as Banner[]) || []).filter((banner) => {
+        if (displayOrderMin !== undefined && banner.display_order < displayOrderMin) return false;
+        if (displayOrderMax !== undefined && banner.display_order > displayOrderMax) return false;
+        return true;
+      });
+      setBanners(allBanners);
+    }
     setLoading(false);
   };
 
@@ -84,7 +95,7 @@ const BannerSection = ({
     }
 
     const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
-    const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : 0;
+    const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : displayOrderOffset;
 
     const { error: insertError } = await callManage("insert", tableName, {
       payload: { image_url: urlData.publicUrl, display_order: nextOrder },
@@ -148,7 +159,7 @@ const BannerSection = ({
     e.target.value = "";
   };
 
-  const inputId = `upload-${tableName}`;
+  const inputId = `upload-${filePrefix}-${tableName}`;
 
   return (
     <>
@@ -202,17 +213,17 @@ const BannerSection = ({
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">Banner {index + 1}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Order: {banner.display_order} · {banner.is_active ? "Active" : "Disabled"}
+                      Order: {banner.display_order - displayOrderOffset} · {banner.is_active ? "Active" : "Disabled"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Label htmlFor={`update-${tableName}-${banner.id}`} className="cursor-pointer">
+                    <Label htmlFor={`update-${filePrefix}-${tableName}-${banner.id}`} className="cursor-pointer">
                       <Button variant="outline" size="sm" asChild>
                         <span>Replace</span>
                       </Button>
                     </Label>
                     <input
-                      id={`update-${tableName}-${banner.id}`}
+                      id={`update-${filePrefix}-${tableName}-${banner.id}`}
                       type="file"
                       accept="image/*"
                       className="hidden"
@@ -256,14 +267,17 @@ const HeroBannerManager = () => {
         filePrefix="hero-banner"
         aspectClass="aspect-[16/6]"
         previewWidthClass="w-48"
+        displayOrderMax={999}
       />
       <BannerSection
         title="Dashboard Slider (3:4)"
         description="Portrait images shown in the admin dashboard side slider. Recommended ratio: 3:4."
-        tableName="menufy_dashboard_banners"
+        tableName="menufy_hero_banners"
         filePrefix="dashboard-banner"
         aspectClass="aspect-[3/4]"
         previewWidthClass="w-24"
+        displayOrderMin={1000}
+        displayOrderOffset={1000}
       />
     </div>
   );

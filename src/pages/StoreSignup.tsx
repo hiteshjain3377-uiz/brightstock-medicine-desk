@@ -829,6 +829,7 @@ const StoreSignup = () => {
           variant="ghost"
           onClick={() => {
             if (step === "payment") setStep("plan");
+            else if (step === "link-sent") setStep("plan");
             else if (step === "plan") setStep("form");
             else if (step === "email-verify") setStep("form");
             else navigate("/");
@@ -836,7 +837,7 @@ const StoreSignup = () => {
           className="gap-2 text-muted-foreground hover:text-foreground hover:bg-muted"
         >
           <ArrowLeft className="w-4 h-4" />
-          {step === "payment" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back"}
+          {step === "payment" || step === "link-sent" ? "Back to Plan" : step === "plan" ? "Back to Form" : step === "email-verify" ? "Back to Form" : "Back"}
         </Button>
       </header>
 

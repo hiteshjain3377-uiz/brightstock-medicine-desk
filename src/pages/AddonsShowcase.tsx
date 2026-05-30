@@ -146,25 +146,10 @@ const AddonsShowcase = () => {
     <div className="min-h-screen bg-background text-foreground">
       {/* Top bar */}
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="container mx-auto px-4 h-14 flex items-center">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-2">
             <ArrowLeft className="h-4 w-4" />
             Back
-          </Button>
-          <div className="hidden md:flex items-center gap-1">
-            {ADDONS.map((a) => (
-              <button
-                key={a.key}
-                onClick={() => scrollTo(a.key)}
-                className="text-xs px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                {a.name}
-              </button>
-            ))}
-          </div>
-          <Button size="sm" onClick={() => navigate("/subscription")} className="gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" />
-            View Plans
           </Button>
         </div>
       </header>
@@ -182,20 +167,9 @@ const AddonsShowcase = () => {
             Powerful retention, billing, and revenue add-ons that plug directly into your MENUfy store.
             Pick exactly what you need — or bundle them together at a discounted combo price.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-            {ADDONS.map((a) => (
-              <button
-                key={a.key}
-                onClick={() => scrollTo(a.key)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
-              >
-                <a.icon className="h-3.5 w-3.5 text-primary" />
-                {a.name}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
+
 
       {/* Add-on sections */}
       <div className="divide-y divide-border/60">

@@ -176,15 +176,11 @@ const SubscriptionCheckout = () => {
   const adjustedSavings = selectedPlan?.savings ? adjustPrice(selectedPlan.savings) : null;
 
   const isLocalTier = selectedTier === "local";
-  // Add-ons are cloud-only — never count them when Local plan is selected.
-  const selectedAddonPlans = isLocalTier
-    ? []
-    : addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
+  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.includes(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
 
-  // Combo discount: applies only when ALL active add-ons (4) are selected and a combo price is configured.
+  // Combo discount: applies when ALL active add-ons are selected and a combo price is configured.
   const allAddonsSelected =
-    !isLocalTier &&
     addonPlans.length > 0 &&
     selectedAddonPlans.length === addonPlans.length;
   const adjustedComboPrice = comboPrice > 0 ? adjustPrice(comboPrice) : 0;
@@ -199,14 +195,11 @@ const SubscriptionCheckout = () => {
   const finalPrice = subtotal + gstAmount;
 
   const toggleAddon = (key: AddonKey) => {
-    if (isLocalTier) {
-      setShowLocalAddonNotice(true);
-      return;
-    }
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
   };
+
 
   const handleApplyPromo = async () => {
     if (!promoCode.trim()) return;

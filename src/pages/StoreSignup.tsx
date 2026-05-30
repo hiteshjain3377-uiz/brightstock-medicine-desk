@@ -431,7 +431,7 @@ const StoreSignup = () => {
           .from("menufy_store_subscriptions")
           .insert({
             store_id: newStore.id,
-            plan_type: selectedPlan.id,
+            plan_type: isFreeTrial ? "starter_3" : selectedPlan.id,
             start_date: startDate.toISOString(),
             end_date: endDate.toISOString(),
             amount: isFreeTrial ? 0 : totalAmount,

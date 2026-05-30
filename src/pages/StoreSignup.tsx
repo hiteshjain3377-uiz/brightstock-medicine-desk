@@ -1741,9 +1741,9 @@ const StoreSignup = () => {
                 <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-green-500/30 mb-4">
                   <Check className="w-8 h-8 text-green-500" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Your Store is Ready!</h2>
+                <h2 className="text-2xl font-bold mb-2">Payment Successful!</h2>
                 <p className="text-muted-foreground text-sm">
-                  Save your credentials below. You'll need them to access your store dashboard.
+                  {storeName || "Your store"} is ready. Save these credentials — you'll need them to log in.
                 </p>
               </div>
 

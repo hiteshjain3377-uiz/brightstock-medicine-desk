@@ -114,8 +114,23 @@ Deno.serve(async (req) => {
     const sd = pending.signup_data as Record<string, any>;
     const storeName = String(sd.storeName || "").trim();
     const storeEmail = String(sd.storeEmail || pending.store_email).trim().toLowerCase();
-    const accessCode = generateAccessCode(storeName);
+    let accessCode = "";
+    try {
+      const { data: rpcCode, error: rpcErr } = await host.rpc(
+        "generate_store_access_code",
+        { _store_name: storeName } as never,
+      );
+      if (!rpcErr && typeof rpcCode === "string" && rpcCode.length > 0) {
+        accessCode = rpcCode;
+      }
+    } catch {
+      // ignore — fall back below
+    }
+    if (!accessCode) {
+      accessCode = generateAccessCodeFallback(storeName);
+    }
     const password = accessCode;
+
 
     const storeRow: Record<string, any> = {
       name: storeName,

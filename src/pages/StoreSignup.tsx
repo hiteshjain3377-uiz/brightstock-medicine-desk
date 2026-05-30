@@ -1741,9 +1741,9 @@ const StoreSignup = () => {
                 <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-green-500/30 mb-4">
                   <Check className="w-8 h-8 text-green-500" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Your Store is Ready!</h2>
+                <h2 className="text-2xl font-bold mb-2">Payment Successful!</h2>
                 <p className="text-muted-foreground text-sm">
-                  Save your credentials below. You'll need them to access your store dashboard.
+                  {storeName || "Your store"} is ready. Save these credentials — you'll need them to log in.
                 </p>
               </div>
 
@@ -1773,12 +1773,12 @@ const StoreSignup = () => {
                 </div>
 
                 <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                  <div className="flex gap-2 text-yellow-600 dark:text-yellow-400">
+                  <div className="flex gap-2 text-yellow-700 dark:text-yellow-400 text-sm">
                     <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm">
-                      <p className="font-medium">Important Notice</p>
-                      <p className="text-yellow-600/80 dark:text-yellow-400/80 mt-1">
-                        Please save these credentials securely. If lost, we cannot be held responsible.
+                    <div>
+                      <p className="font-medium">Important</p>
+                      <p className="text-yellow-700/80 dark:text-yellow-400/80 mt-1">
+                        We've also emailed these to you. Please save them securely.
                       </p>
                     </div>
                   </div>

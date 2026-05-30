@@ -96,7 +96,7 @@ const App = () => (
               <Route path="/store-signup/payment-callback" element={<StoreSignupPaymentCallback />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />
               <Route path="/addons" element={<AddonsShowcase />} />
-              <Route path="/add-ons" element={<AddonsShowcase />} />
+              
               <Route path="/loyalty-card/:customerId" element={<LoyaltyCard />} />
               <Route path="/loyalty-card/*" element={<LoyaltyCard />} />
               <Route path="/loyality-card/:customerId" element={<LoyaltyCard />} />

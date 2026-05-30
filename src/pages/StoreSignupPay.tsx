@@ -195,6 +195,12 @@ const StoreSignupPay = () => {
               navigate(`/store-signup/payment-callback?pending_id=${pendingId}`);
               return;
             }
+            if (data?.accessCode && data?.password) {
+              sessionStorage.setItem(
+                `menufy-payment-result-${pendingId}`,
+                JSON.stringify(data),
+              );
+            }
             toast({ title: "Payment successful 🎉" });
             navigate(`/store-signup/payment-callback?pending_id=${pendingId}`);
           } finally {

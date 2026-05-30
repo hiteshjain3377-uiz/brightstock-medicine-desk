@@ -1214,6 +1214,16 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         </div>
 
         {/* Tab 1: General */}
+        {/* Tab: Subscription Overview */}
+        <TabsContent value="subscription-overview">
+          <div className="space-y-6">
+            {storeCreatedAt && (
+              <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
+            )}
+            <AddonExpiryStatus storeId={storeId} />
+          </div>
+        </TabsContent>
+
         <TabsContent value="general">
       <div className="grid gap-6 md:grid-cols-2">
         {/* Business Details */}

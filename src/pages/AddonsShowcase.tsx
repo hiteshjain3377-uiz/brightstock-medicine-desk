@@ -268,7 +268,7 @@ const AddonsShowcase = () => {
         </div>
       </section>
 
-      <BrandFooter />
+      
     </div>
   );
 };

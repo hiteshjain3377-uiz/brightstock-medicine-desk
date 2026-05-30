@@ -58,6 +58,7 @@ const StoreSignup = () => {
   const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
   const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
+  const [includeRegistrationFee, setIncludeRegistrationFee] = useState(true);
 
   useEffect(() => {
     const fetchFee = async () => {

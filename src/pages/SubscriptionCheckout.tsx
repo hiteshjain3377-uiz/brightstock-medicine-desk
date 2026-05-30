@@ -101,11 +101,15 @@ const SubscriptionCheckout = () => {
     fetchAddons();
   }, []);
 
-  // Auto-select all add-ons by default
+  // Auto-select all add-ons by default (not allowed on Local plan)
   useEffect(() => {
     if (addonPlans.length === 0) return;
+    if (selectedTier === "local") {
+      setSelectedAddons([]);
+      return;
+    }
     setSelectedAddons(addonPlans.map((p) => p.addon_key));
-  }, [addonPlans]);
+  }, [addonPlans, selectedTier]);
 
 
   const initializedFromUrl = useRef(false);

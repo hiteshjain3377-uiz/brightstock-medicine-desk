@@ -12,6 +12,7 @@ import { Plus, Pencil, Trash2, ExternalLink, Loader2, Upload, X, ImageIcon, Plug
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { getHeadAdminCreds } from "@/lib/head-admin-session";
 
 const DATA_PERMISSION_OPTIONS = [
   { key: "sales", label: "Sales" },

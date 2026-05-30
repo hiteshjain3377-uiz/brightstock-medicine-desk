@@ -184,7 +184,7 @@ const StoreSignup = () => {
   };
 
   const planPrice = isFreeTrial ? 0 : adjustPrice(selectedPlan?.price || 0);
-  const adjustedRegistrationFee = adjustPrice(registrationFee);
+  const adjustedRegistrationFee = includeRegistrationFee ? adjustPrice(registrationFee) : 0;
   const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.has(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = adjustedRegistrationFee + planPrice + addonsTotal;

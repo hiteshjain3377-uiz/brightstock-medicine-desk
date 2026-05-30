@@ -67,7 +67,7 @@ const StoreSignup = () => {
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
-        .from("menufy_platform_settings" as any)
+        .from("menufy_head_admin_settings")
         .select("registration_fee")
         .limit(1)
         .maybeSingle();

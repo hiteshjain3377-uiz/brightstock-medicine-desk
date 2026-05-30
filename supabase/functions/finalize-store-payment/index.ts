@@ -1,0 +1,251 @@
+// Finalizes a store-signup payment. Called by the public payment-callback
+// page with a pending_id. Verifies the Razorpay payment link status; if paid,
+// creates the actual store + subscription + add-ons using the stored signup
+// data. Idempotent — safe to call multiple times.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+// Mirror of client-side generateStoreAccessCode — short, store-name-prefixed.
+function generateAccessCode(storeName: string): string {
+  const prefix = (storeName || "store")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 4)
+    .padEnd(4, "X");
+  const rand = Array.from(crypto.getRandomValues(new Uint8Array(4)))
+    .map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32])
+    .join("");
+  return `${prefix}-${rand}`;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID");
+    const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
+      return json({ error: "Razorpay keys not configured" }, 500);
+    }
+
+    const { pendingId } = await req.json().catch(() => ({}));
+    if (!pendingId || typeof pendingId !== "string") {
+      return json({ error: "Invalid pendingId" }, 400);
+    }
+
+    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
+      auth: { persistSession: false },
+    });
+
+    const { data: pending, error: loadErr } = await supabase
+      .from("menufy_pending_store_payments")
+      .select("*")
+      .eq("id", pendingId)
+      .maybeSingle();
+
+    if (loadErr || !pending) {
+      return json({ error: "Pending record not found" }, 404);
+    }
+
+    // Already finalized — return basic info, but not credentials.
+    if (pending.status === "paid" && pending.created_store_id) {
+      return json({
+        status: "paid",
+        alreadyActivated: true,
+        storeId: pending.created_store_id,
+      });
+    }
+
+    if (!pending.razorpay_payment_link_id) {
+      return json({ error: "Payment link missing" }, 400);
+    }
+
+    // Verify payment status with Razorpay
+    const auth = btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`);
+    const rpRes = await fetch(
+      `https://api.razorpay.com/v1/payment_links/${pending.razorpay_payment_link_id}`,
+      { headers: { Authorization: `Basic ${auth}` } },
+    );
+    const rpData = await rpRes.json();
+    if (!rpRes.ok) {
+      console.error("Razorpay status fetch failed:", rpData);
+      return json({ error: "Could not verify payment status" }, 502);
+    }
+
+    if (rpData.status !== "paid") {
+      return json({ status: rpData.status || "pending", paid: false });
+    }
+
+    const paymentId =
+      Array.isArray(rpData.payments) && rpData.payments.length > 0
+        ? rpData.payments.find((p: any) => p.status === "captured")?.payment_id ||
+          rpData.payments[0].payment_id
+        : null;
+
+    // ---- Create store from signup data ----
+    const sd = pending.signup_data as Record<string, any>;
+    const storeName = String(sd.storeName || "").trim();
+    const storeEmail = String(sd.storeEmail || pending.store_email).trim().toLowerCase();
+    const accessCode = generateAccessCode(storeName);
+    const password = accessCode;
+
+    const storeRow: Record<string, any> = {
+      name: storeName,
+      email: storeEmail,
+      access_code: accessCode,
+      admin_password: password,
+      owner_name: String(sd.ownerName || "").trim(),
+      owner_email: sd.ownerEmail ? String(sd.ownerEmail).trim().toLowerCase() : null,
+      owner_contact_number: sd.ownerContactNumber || null,
+      owner_whatsapp_number: sd.ownerWhatsappNumber || null,
+      contact_number: sd.storeContactNumber || null,
+      business_whatsapp_number: sd.storeWhatsappNumber || null,
+      second_owner_name: sd.secondOwnerName || null,
+      second_owner_email: sd.secondOwnerEmail
+        ? String(sd.secondOwnerEmail).trim().toLowerCase()
+        : null,
+      second_owner_contact_number: sd.secondOwnerContactNumber || null,
+      second_owner_whatsapp_number: sd.secondOwnerWhatsappNumber || null,
+      status: "active",
+      email_verified: !!sd.emailVerified,
+      email_verified_at: sd.emailVerified ? new Date().toISOString() : null,
+    };
+    if (sd.country) {
+      Object.assign(storeRow, {
+        country_name: sd.country.country_name,
+        country_code: sd.country.country_code,
+        currency: sd.country.currency_code,
+        currency_symbol: sd.country.currency_symbol,
+        currency_code: sd.country.currency_code,
+      });
+    }
+
+    const { data: newStore, error: storeErr } = await supabase
+      .from("menufy_stores")
+      .insert(storeRow)
+      .select()
+      .single();
+    if (storeErr || !newStore) {
+      console.error("Store insert failed:", storeErr);
+      return json({ error: "Store creation failed", details: storeErr?.message }, 500);
+    }
+
+    // Subscription
+    if (sd.selectedPlan) {
+      const startDate = new Date();
+      const endDate = new Date(startDate);
+      endDate.setMonth(endDate.getMonth() + (sd.selectedPlan.duration || 1));
+      await supabase.from("menufy_store_subscriptions").insert({
+        store_id: newStore.id,
+        plan_type: sd.selectedPlan.id,
+        start_date: startDate.toISOString(),
+        end_date: endDate.toISOString(),
+        amount: sd.planPrice ?? pending.amount,
+        payment_status: "completed",
+        upi_transaction_id: paymentId,
+      });
+    }
+
+    // Add-ons
+    if (Array.isArray(sd.selectedAddonPlans) && sd.selectedAddonPlans.length > 0) {
+      const addonStart = new Date();
+      const addonRows = sd.selectedAddonPlans.map((p: any) => {
+        const end = new Date(addonStart);
+        end.setMonth(end.getMonth() + (p.duration_months || 1));
+        return {
+          store_id: newStore.id,
+          addon_key: p.addon_key,
+          addon_plan_id: p.id,
+          amount: p.adjustedPrice ?? p.price,
+          start_date: addonStart.toISOString(),
+          end_date: end.toISOString(),
+          payment_status: "completed",
+          upi_transaction_id: paymentId,
+        };
+      });
+      await supabase.from("menufy_store_addon_subscriptions").insert(addonRows);
+    }
+
+    // Registration request audit row
+    await supabase.from("menufy_store_registration_requests").insert({
+      store_name: storeName,
+      owner_name: storeRow.owner_name,
+      owner_email: storeRow.owner_email || storeEmail,
+      owner_phone: storeRow.owner_contact_number,
+      owner_contact_number: storeRow.owner_contact_number,
+      owner_whatsapp_number: storeRow.owner_whatsapp_number,
+      store_email: storeEmail,
+      store_contact_number: storeRow.contact_number,
+      store_whatsapp_number: storeRow.business_whatsapp_number,
+      second_owner_name: storeRow.second_owner_name,
+      second_owner_email: storeRow.second_owner_email,
+      second_owner_contact_number: storeRow.second_owner_contact_number,
+      second_owner_whatsapp_number: storeRow.second_owner_whatsapp_number,
+      registration_fee: sd.registrationFee || 0,
+      payment_status: "completed",
+      status: "approved",
+      created_store_id: newStore.id,
+    });
+
+    // Mark pending paid
+    await supabase
+      .from("menufy_pending_store_payments")
+      .update({
+        status: "paid",
+        created_store_id: newStore.id,
+        payment_id: paymentId,
+        paid_at: new Date().toISOString(),
+      })
+      .eq("id", pendingId);
+
+    // Welcome email (non-blocking)
+    void supabase.functions
+      .invoke("send-transactional-email", {
+        body: {
+          templateName: "welcome",
+          recipientEmail: storeEmail,
+          idempotencyKey: `welcome-${newStore.id}`,
+          templateData: {
+            name: storeRow.owner_name,
+            storeName,
+            loginUrl: `${(sd.callbackOrigin || "https://menufy.bisionn.in").replace(/\/$/, "")}/admin/login`,
+            accessCode,
+            password,
+          },
+        },
+      })
+      .catch((e) => console.error("welcome email failed:", e));
+
+    return json({
+      status: "paid",
+      paid: true,
+      storeId: newStore.id,
+      storeName,
+      accessCode,
+      password,
+      ownerEmail: storeRow.owner_email || storeEmail,
+    });
+  } catch (err) {
+    console.error("finalize-store-payment exception:", err);
+    return json({ error: (err as Error).message || "Unknown error" }, 500);
+  }
+});

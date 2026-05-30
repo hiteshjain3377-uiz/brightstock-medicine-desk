@@ -1145,17 +1145,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         <p className="text-muted-foreground">Configure your restaurant details for digital menu and billing</p>
       </div>
 
-      {/* Subscription Status - Show at top */}
-      {storeCreatedAt && (
-        <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
-      )}
-
-      {/* Add-on Expiry Overview */}
-      <AddonExpiryStatus storeId={storeId} />
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
-          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
+          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-7">
+            <TabsTrigger value="subscription-overview" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
+              <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />
+              Subscription
+            </TabsTrigger>
             <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Settings2 className="w-3.5 h-3.5 hidden sm:inline" />
               General
@@ -1211,12 +1208,22 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </TabsTrigger>
             <TabsTrigger value="subscription" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Receipt className="w-3.5 h-3.5 hidden sm:inline" />
-              Subscription
+              Invoice History
             </TabsTrigger>
           </TabsList>
         </div>
 
         {/* Tab 1: General */}
+        {/* Tab: Subscription Overview */}
+        <TabsContent value="subscription-overview">
+          <div className="space-y-6">
+            {storeCreatedAt && (
+              <SubscriptionStatus storeId={storeId} storeCreatedAt={storeCreatedAt} />
+            )}
+            <AddonExpiryStatus storeId={storeId} />
+          </div>
+        </TabsContent>
+
         <TabsContent value="general">
       <div className="grid gap-6 md:grid-cols-2">
         {/* Business Details */}

@@ -20,6 +20,7 @@ const HeroBannerCarousel = () => {
         .from("menufy_hero_banners")
         .select("*")
         .eq("is_active", true)
+        .lt("display_order", 1000)
         .order("display_order", { ascending: true });
       setBanners((data as any[]) || []);
     };

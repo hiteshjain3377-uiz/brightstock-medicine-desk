@@ -17,9 +17,10 @@ const DashboardBannerCarousel = () => {
   useEffect(() => {
     const fetchBanners = async () => {
       const { data } = await supabase
-        .from("menufy_dashboard_banners" as any)
+        .from("menufy_hero_banners")
         .select("*")
         .eq("is_active", true)
+        .gte("display_order", 1000)
         .order("display_order", { ascending: true });
       setBanners((data as any[]) || []);
     };

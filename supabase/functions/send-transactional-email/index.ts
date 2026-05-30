@@ -69,6 +69,14 @@ Deno.serve(async (req) => {
   const isServiceCall = timingSafeEqual(bearer, supabaseServiceKey) && timingSafeEqual(apiKey, supabaseServiceKey)
   const isPublicClientCall = Boolean(supabasePublicKey) && timingSafeEqual(bearer, supabasePublicKey) && timingSafeEqual(apiKey, supabasePublicKey)
   if (!isServiceCall && !isPublicClientCall) {
+    console.warn('send-transactional-email unauthorized request', {
+      hasBearer: Boolean(bearer),
+      bearerLength: bearer.length,
+      hasApiKey: Boolean(apiKey),
+      apiKeyLength: apiKey.length,
+      serviceKeyLength: supabaseServiceKey.length,
+      publicKeyLength: supabasePublicKey.length,
+    })
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

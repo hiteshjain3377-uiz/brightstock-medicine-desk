@@ -284,7 +284,7 @@ const StoreSignup = () => {
     if (isSendingLink) return;
 
     // Free trial / zero amount — no payment link, create store directly.
-    if (isFreeTrial || totalAmount <= 0) {
+    if (totalAmount <= 0) {
       setIsSendingLink(true);
       try {
         await createStoreAfterPayment(null);

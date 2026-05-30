@@ -1,0 +1,157 @@
+// Creates a Razorpay Payment Link for a store signup and stores the pending
+// signup data. Razorpay emails the payment link to the customer automatically
+// (notify.email = true). After payment, the callback URL on the link brings
+// the user back to the app where finalize-store-payment creates the store.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID");
+    const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
+      return new Response(
+        JSON.stringify({ error: "Razorpay keys not configured" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const {
+      amount,
+      currency = "INR",
+      storeEmail,
+      ownerName,
+      ownerContact,
+      description,
+      callbackOrigin,
+      signupData,
+    } = body ?? {};
+
+    if (typeof amount !== "number" || amount <= 0) {
+      return new Response(JSON.stringify({ error: "Invalid amount" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!storeEmail || typeof storeEmail !== "string") {
+      return new Response(JSON.stringify({ error: "Invalid storeEmail" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!signupData || typeof signupData !== "object") {
+      return new Response(JSON.stringify({ error: "Invalid signupData" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
+      auth: { persistSession: false },
+    });
+
+    // 1. Insert pending record (gets the id we'll embed in the callback URL)
+    const { data: pending, error: insErr } = await supabase
+      .from("menufy_pending_store_payments")
+      .insert({
+        store_email: storeEmail.trim().toLowerCase(),
+        signup_data: signupData,
+        amount,
+        currency,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+
+    if (insErr || !pending) {
+      console.error("Pending insert failed:", insErr);
+      return new Response(JSON.stringify({ error: "Could not create pending record" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const pendingId = pending.id as string;
+    const origin = (callbackOrigin && typeof callbackOrigin === "string")
+      ? callbackOrigin.replace(/\/$/, "")
+      : "https://menufy.bisionn.in";
+    const callbackUrl = `${origin}/store-signup/payment-callback?pending_id=${pendingId}`;
+
+    // 2. Create Razorpay Payment Link
+    const auth = btoa(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`);
+    const amountMinor = Math.round(amount * 100);
+
+    const rpRes = await fetch("https://api.razorpay.com/v1/payment_links", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${auth}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        amount: amountMinor,
+        currency,
+        accept_partial: false,
+        description: (description || "Store Registration").slice(0, 2048),
+        customer: {
+          name: ownerName || "",
+          email: storeEmail.trim().toLowerCase(),
+          contact: ownerContact || "",
+        },
+        notify: { sms: !!ownerContact, email: true },
+        reminder_enable: true,
+        notes: { pending_id: pendingId },
+        callback_url: callbackUrl,
+        callback_method: "get",
+      }),
+    });
+
+    const rpData = await rpRes.json();
+    if (!rpRes.ok) {
+      console.error("Razorpay payment_links error:", rpData);
+      await supabase
+        .from("menufy_pending_store_payments")
+        .update({ status: "failed" })
+        .eq("id", pendingId);
+      return new Response(
+        JSON.stringify({ error: "Razorpay link creation failed", details: rpData }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    await supabase
+      .from("menufy_pending_store_payments")
+      .update({
+        razorpay_payment_link_id: rpData.id,
+        razorpay_payment_link_url: rpData.short_url,
+        razorpay_short_url: rpData.short_url,
+      })
+      .eq("id", pendingId);
+
+    return new Response(
+      JSON.stringify({
+        pendingId,
+        paymentLinkId: rpData.id,
+        shortUrl: rpData.short_url,
+        status: rpData.status,
+      }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  } catch (err) {
+    console.error("create-store-payment-link exception:", err);
+    return new Response(
+      JSON.stringify({ error: (err as Error).message || "Unknown error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+});

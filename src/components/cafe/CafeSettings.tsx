@@ -1208,7 +1208,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </TabsTrigger>
             <TabsTrigger value="subscription" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <Receipt className="w-3.5 h-3.5 hidden sm:inline" />
-              Subscription
+              Invoice History
             </TabsTrigger>
           </TabsList>
         </div>

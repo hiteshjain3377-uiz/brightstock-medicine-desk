@@ -507,7 +507,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className="border-border shadow-sm">
+              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">
@@ -515,6 +515,11 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
+                  {isLocalTier && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1.5">
+                      Add-ons are only available on Starter or Pro plans. Switch tier to enable them.
+                    </p>
+                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);

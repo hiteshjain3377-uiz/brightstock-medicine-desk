@@ -31,7 +31,9 @@ interface BannerSectionProps {
 
 function getCreds(): { accessCode: string; password: string } | null {
   try {
-    const raw = sessionStorage.getItem("headAdminCreds");
+    const raw =
+      sessionStorage.getItem("headAdminCreds") ||
+      localStorage.getItem("headAdminCreds");
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed?.accessCode || !parsed?.password) return null;

@@ -173,6 +173,11 @@ Deno.serve(async (req) => {
         (description && String(description)) ||
         `${(signupData as any)?.selectedPlan?.name || "MENUfy"} — Store Registration`;
 
+      // The email points customers to the MENUfy-branded checkout page —
+      // NOT the raw Razorpay short URL — so they see plan features + price
+      // breakdown before paying, then the standard Razorpay popup opens.
+      const menufyPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;
+
       const emailRes = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
         method: "POST",
         headers: {
@@ -190,7 +195,7 @@ Deno.serve(async (req) => {
             planLabel,
             amount,
             currencySymbol: currency === "INR" ? "₹" : currency,
-            paymentUrl: rpData.short_url,
+            paymentUrl: menufyPaymentUrl,
             expiresInHours: 24,
           },
         }),

@@ -101,11 +101,15 @@ const SubscriptionCheckout = () => {
     fetchAddons();
   }, []);
 
-  // Auto-select all add-ons by default
+  // Auto-select all add-ons by default (not allowed on Local plan)
   useEffect(() => {
     if (addonPlans.length === 0) return;
+    if (selectedTier === "local") {
+      setSelectedAddons([]);
+      return;
+    }
     setSelectedAddons(addonPlans.map((p) => p.addon_key));
-  }, [addonPlans]);
+  }, [addonPlans, selectedTier]);
 
 
   const initializedFromUrl = useRef(false);
@@ -194,7 +198,10 @@ const SubscriptionCheckout = () => {
   const gstAmount = Math.round(subtotal * GST_RATE);
   const finalPrice = subtotal + gstAmount;
 
+  const isLocalTier = selectedTier === "local";
+
   const toggleAddon = (key: AddonKey) => {
+    if (isLocalTier) return;
     setSelectedAddons((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     );
@@ -500,7 +507,7 @@ const SubscriptionCheckout = () => {
           <div className="lg:col-span-3 space-y-4">
             {/* Add-ons (moved above plan) */}
             {addonPlans.length > 0 && (
-              <Card className="border-border shadow-sm">
+              <Card className={`border-border shadow-sm ${isLocalTier ? "opacity-60" : ""}`}>
                 <CardContent className="p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-foreground">
@@ -508,6 +515,11 @@ const SubscriptionCheckout = () => {
                     </h4>
                     <span className="text-xs text-muted-foreground">12-month plan</span>
                   </div>
+                  {isLocalTier && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1.5">
+                      Add-ons are only available on Starter or Pro plans. Switch tier to enable them.
+                    </p>
+                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     {ADDON_CATALOG.map((addon) => {
                       const plan = addonPlans.find((p) => p.addon_key === addon.key);
@@ -548,12 +560,12 @@ const SubscriptionCheckout = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              if (!hasPricing) return;
+                              if (!hasPricing || isLocalTier) return;
                               toggleAddon(addon.key);
                             }}
                             aria-pressed={checked}
-                            disabled={!hasPricing}
-                            className={`w-full text-left ${!hasPricing ? "cursor-not-allowed" : ""}`}
+                            disabled={!hasPricing || isLocalTier}
+                            className={`w-full text-left ${(!hasPricing || isLocalTier) ? "cursor-not-allowed" : ""}`}
                           >
                             <div className="flex items-center gap-2 flex-wrap">
                               <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>

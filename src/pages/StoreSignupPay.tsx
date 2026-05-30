@@ -187,6 +187,14 @@ const StoreSignupPay = () => {
               });
               return;
             }
+            if (data.paymentReceived && data.finalized === false) {
+              toast({
+                title: "Payment received",
+                description: "We received your payment and are activating your store now.",
+              });
+              navigate(`/store-signup/payment-callback?pending_id=${pendingId}`);
+              return;
+            }
             toast({ title: "Payment successful 🎉" });
             navigate(`/store-signup/payment-callback?pending_id=${pendingId}`);
           } finally {

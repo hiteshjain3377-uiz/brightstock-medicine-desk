@@ -1,60 +1,125 @@
-# Add Dashboard Image Slider & Reposition Order Types
+# Razorpay Payment-Link Store Creation Flow
 
-## What changes
+Goal: SuperAdmin (sibling software on the same host Supabase project) initiates store creation. The host backend creates a Razorpay payment link for **registration fee + selected subscription plan + selected add-ons**, emails it to the store owner via Razorpay's `notify.email`. On successful payment, a webhook provisions and activates the store.
 
-**Admin Dashboard (`src/components/cafe/CafeDashboard.tsx`)**
-- In the current "Order Types" slot (right column of the first charts row, next to Revenue Trend), replace the Pie chart card with a new **Dashboard Banner Carousel** in **3:4 aspect ratio**.
-- The "Order Types" pie chart card is NOT removed — it's relocated to the next row, taking the place that "Recent Orders" occupied (right column of the Hourly Distribution row). "Recent Orders" then becomes its own full-width row below.
+Razorpay keys will be **added to the host Supabase project** (`NEW_HOST_SUPABASE_URL`) and **kept in `lbewsqjhemkaifdfwebu` as well** so existing in-app checkout (`razorpay-create-order` / `razorpay-verify-payment`) keeps working unchanged.
 
-Resulting dashboard order:
-```text
-[ KPI cards row (Revenue / Orders / Avg / Cash) ]
-[ Revenue Trend (2/3)        | Dashboard Banner Slider (1/3, 3:4) ]
-[ Hourly Distribution (2/3)  | Order Types pie (1/3) ]
-[ Recent Orders (full width) ]
+---
+
+## 1. New secret (host project only)
+
+- `RAZORPAY_WEBHOOK_SECRET` — generated in Razorpay Dashboard → Webhooks after we create the webhook URL.
+- `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` — copy the same values currently on `lbewsqjhemkaifdfwebu` into the host project's Edge Function Secrets.
+
+## 2. Host DB: pending-store table
+
+New table on the **host Supabase project** (the one MENUfy + SuperAdmin both run on — not `lbewsqjhemkaifdfwebu`):
+
+```
+menufy_pending_store_payments
+  id (uuid, pk)
+  payment_link_id (text, unique)   -- Razorpay plink_xxx
+  short_url (text)                 -- shareable link
+  owner_email (text)
+  owner_name (text)
+  owner_phone (text)
+  store_payload (jsonb)            -- name, address, country, currency, etc.
+  plan_id (text)
+  plan_duration_months (int)
+  addon_ids (text[])
+  registration_fee (numeric)
+  plan_amount (numeric)
+  addon_amount (numeric)
+  total_amount (numeric)           -- what Razorpay charges (paise/100)
+  currency (text, default 'INR')
+  status (text)                    -- 'pending' | 'paid' | 'failed' | 'expired' | 'provisioned'
+  razorpay_payment_id (text, nullable)
+  created_store_id (uuid, nullable)
+  created_by_software (text)       -- 'superadmin' (for audit)
+  created_by_api_key_id (uuid, nullable)
+  expires_at (timestamptz)
+  created_at, updated_at, paid_at, provisioned_at
 ```
 
-## Carousel behavior
+RLS: deny all to anon/authenticated. Only `service_role` (edge functions) reads/writes. GRANTs scoped to `service_role` only.
 
-Reuses the exact logic of `HeroBannerCarousel` (auto-slide every 4s, arrows on hover, dot indicators, fades). Only differences:
-- Reads from a separate dataset (so the existing top hero banner on My Softwares tab stays independent).
-- Container is `aspect-[3/4]` instead of `16:6`.
+## 3. Edge Function: `create-store-payment-link` (host project)
 
-New file: `src/components/cafe/DashboardBannerCarousel.tsx`.
+Auth: requires `x-addon-api-key` header (reuses the existing add-on API key system documented in `addon-integration-architecture` memory) so only the SuperAdmin software can call it.
 
-## HeadAdmin management
+Body (from SuperAdmin):
+```
+{
+  owner: { name, email, phone },
+  store: { name, address, country, currency, ... },
+  planId, durationMonths,
+  addonIds: string[],
+  registrationFee, planAmount, addonAmount
+}
+```
 
-Under the existing **Hero Banners** tab in HeadAdmin (`HeroBannerManager.tsx`), add a second section card titled **"Dashboard Slider (3:4)"** below the existing "Hero Banners" card. Same upload/replace/toggle/delete/reorder UI as the existing one, but writes to the new dataset and recommends a 3:4 image.
+Flow:
+1. Validate API key (existing helper); record `created_by_api_key_id`.
+2. Validate inputs (Zod).
+3. Compute `total_amount = registrationFee + planAmount + addonAmount`.
+4. Insert row in `menufy_pending_store_payments` with `status='pending'`, `expires_at = now() + 7 days`.
+5. Call Razorpay `POST /v1/payment_links` with:
+   - `amount` (paise), `currency`
+   - `customer.name/email/contact`
+   - `notify: { email: true, sms: false }`
+   - `reminder_enable: true`
+   - `notes: { pending_id, plan_id, addon_ids, software: 'superadmin' }`
+   - `callback_url` → host project public site (optional)
+6. Persist `payment_link_id` + `short_url`, return both to SuperAdmin.
 
-No new tab is added — both sliders live on the same Hero Banner tab as separate sections.
+Result: Razorpay emails the link directly to the owner's Gmail. SuperAdmin also receives `short_url` so it can show/resend it from its own UI.
 
-## Backend
+## 4. Edge Function: `razorpay-webhook` (host project)
 
-New table `menufy_dashboard_banners` mirroring `menufy_hero_banners`:
-- `image_url text not null`
-- `display_order int not null default 0`
-- `is_active bool not null default true`
-- standard id / created_at
-- RLS: public read of active rows; HeadAdmin-only insert/update/delete (same policies pattern already used for `menufy_hero_banners`).
+Public endpoint (no JWT). Razorpay subscribes to `payment_link.paid` (and optionally `payment_link.expired`, `payment.failed`).
 
-Images upload to the existing `menufy-store-logos` bucket with filename prefix `dashboard-banner-<timestamp>` (matches what HeroBannerManager already does — no new bucket needed).
+Flow:
+1. Read raw body, verify `X-Razorpay-Signature` HMAC-SHA256 with `RAZORPAY_WEBHOOK_SECRET`. Reject on mismatch.
+2. Parse event. For `payment_link.paid`:
+   - Look up `menufy_pending_store_payments` by `payment_link_id` (idempotent — bail if already `provisioned`).
+   - Mark `status='paid'`, store `razorpay_payment_id`, `paid_at`.
+   - Provision store: insert into `stores` using `store_payload` + generated access code (reuse existing `generate_store_access_code` / `autofill_store_access_code` triggers).
+   - Insert into `store_subscriptions` (plan, dates, amount, payment_status='completed', `upi_transaction_id = razorpay_payment_id`).
+   - Insert add-on assignments for each `addon_id`.
+   - Mark `status='provisioned'`, set `created_store_id`.
+   - Trigger existing welcome / subscription-confirmation transactional email to the owner (using existing `send-transactional-email` on `lbewsqjhemkaifdfwebu` via fetch with `LOVABLE_API_KEY`, OR on host if email infra is mirrored — see Open Question #1).
+3. For `payment_link.expired` / failed: mark `status='expired'|'failed'`. No provisioning.
+4. Always return 200 after successful processing so Razorpay doesn't retry needlessly.
 
-A migration SQL file will be added under `docs/host-migrations/` and the migration will be run on the shared host (Cloud).
+## 5. Razorpay Dashboard setup (one-time, manual)
 
-## Files touched
+- Webhooks → Add Webhook
+  - URL: `https://<host-project-ref>.supabase.co/functions/v1/razorpay-webhook`
+  - Secret: paste/generate, save into `RAZORPAY_WEBHOOK_SECRET`
+  - Events: `payment_link.paid`, `payment_link.expired`, `payment.failed`
 
-- New: `src/components/cafe/DashboardBannerCarousel.tsx`
-- Edit: `src/components/cafe/CafeDashboard.tsx` (reorder rows, swap card)
-- Edit: `src/components/head-admin/HeroBannerManager.tsx` (add a second manager section for dashboard banners)
-- New: `docs/host-migrations/2026-05-25_menufy_dashboard_banners.sql`
-- Migration via `supabase--migration` to create the table + RLS on the host
+## 6. SuperAdmin-side integration (sibling software)
 
-## Out of scope
+In SuperAdmin's "Create Store" flow:
+1. Add a new "Send Payment Link" mode alongside existing direct creation.
+2. Form collects owner email/phone/name + store details + plan + add-ons (reuse existing pickers).
+3. Show computed breakdown: registration fee + plan + add-ons = total.
+4. On submit, call host `create-store-payment-link` with the SuperAdmin add-on API key.
+5. Show success state: "Payment link emailed to {email}" + copy-to-clipboard of `short_url` + a "Resend" action (re-calls the same endpoint or a future `resend-payment-link`).
+6. Add a "Pending payments" list view on SuperAdmin that reads `menufy_pending_store_payments` (filterable by status) so admins can track and chase unpaid links.
 
-- No change to the existing top hero banner shown on the My Softwares tab.
-- No change to other dashboard cards (KPIs, charts) beyond repositioning.
-- No design system / color token changes.
+## 7. What stays untouched
 
-## Note on aspect ratio
+- `lbewsqjhemkaifdfwebu` (this Lovable Cloud project): all email functions, `razorpay-create-order`, `razorpay-verify-payment`, in-app `SubscriptionCheckout.tsx` flow — **unchanged**.
+- No code edits to existing MENUfy subscription checkout — owners who self-upgrade inside MENUfy keep using the existing Razorpay Checkout modal.
 
-You wrote "3:4" (portrait). I'll use `aspect-[3/4]`. If you meant landscape `4:3`, say the word before I build and I'll flip it.
+---
+
+## Open questions to confirm before I start coding
+
+1. **Welcome email after webhook provisioning** — should the host webhook call the existing `send-transactional-email` on `lbewsqjhemkaifdfwebu` (cross-project HTTPS), or do you want a minimal local email send from the host using Resend directly?
+2. **Currency** — restrict to INR only for now, or accept the store's selected currency (Razorpay supports INR + a limited set; non-INR needs International Payments enabled on your Razorpay account)?
+3. **Add-on pricing source of truth** — should the host edge function recompute add-on prices from `menufy_addon_plans` (safer, ignores client-sent amounts) or trust the amounts SuperAdmin sends? I recommend recompute.
+4. **Payment link expiry** — 7 days OK, or a different window?
+
+Answer these and I'll implement.

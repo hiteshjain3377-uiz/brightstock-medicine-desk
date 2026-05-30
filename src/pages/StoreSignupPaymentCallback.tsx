@@ -27,6 +27,24 @@ const PaymentCallback = () => {
       setState({ kind: "error", message: "Missing payment reference." });
       return;
     }
+    const cachedResult = sessionStorage.getItem(`menufy-payment-result-${pendingId}`);
+    if (cachedResult) {
+      try {
+        const parsed = JSON.parse(cachedResult);
+        if (parsed?.paid || parsed?.status === "paid") {
+          setState({
+            kind: "paid",
+            storeName: parsed.storeName,
+            accessCode: parsed.accessCode,
+            password: parsed.password,
+            alreadyActivated: !!parsed.alreadyActivated,
+          });
+          return;
+        }
+      } catch {
+        sessionStorage.removeItem(`menufy-payment-result-${pendingId}`);
+      }
+    }
     try {
       verifyAttemptsRef.current += 1;
       const { data, error } = await edgeClient.functions.invoke(

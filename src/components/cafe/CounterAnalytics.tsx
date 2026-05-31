@@ -21,6 +21,16 @@ interface CounterPerformance {
   totalSales: number;
   totalOrders: number;
   avgOrderValue: number;
+  cash: number;
+  upi: number;
+  card: number;
+  wallet: number;
+  cashCount: number;
+  upiCount: number;
+  cardCount: number;
+  walletCount: number;
+  duesTotal: number;
+  duesCount: number;
 }
 
 interface HourlyData {

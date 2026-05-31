@@ -478,7 +478,7 @@ const AdminDashboard = () => {
         <OrderNotification 
           storeId={storeData.id} 
           onNavigateToOrders={() => setActiveTab("orders")}
-          
+          onNavigateToReservations={() => setActiveTab("reservations")}
         />
 
         {/* Mobile Header */}

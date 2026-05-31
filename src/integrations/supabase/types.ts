@@ -2413,6 +2413,7 @@ export type Database = {
           address: string | null
           admin_face_data: string | null
           admin_password: string | null
+          business_day_reset_time: string
           business_whatsapp_number: string | null
           cash_counters_enabled: boolean | null
           contact_number: string | null
@@ -2484,6 +2485,7 @@ export type Database = {
           address?: string | null
           admin_face_data?: string | null
           admin_password?: string | null
+          business_day_reset_time?: string
           business_whatsapp_number?: string | null
           cash_counters_enabled?: boolean | null
           contact_number?: string | null
@@ -2555,6 +2557,7 @@ export type Database = {
           address?: string | null
           admin_face_data?: string | null
           admin_password?: string | null
+          business_day_reset_time?: string
           business_whatsapp_number?: string | null
           cash_counters_enabled?: boolean | null
           contact_number?: string | null

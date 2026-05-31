@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -43,7 +43,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
   const openingSaved = !!existingRecord;
   const dayClosed = !!existingRecord?.closed_at;
@@ -70,7 +70,21 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    // Business-day rollover tick: re-fetch every 30s and force a reload when
+    // the IST business date flips so KPIs reset automatically at the
+    // configured Daily Refresh Time without needing user interaction.
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const tick = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        loadData();
+      } else {
+        fetchSales();
+      }
+    }, 30_000);
+
+    return () => { supabase.removeChannel(channel); clearInterval(tick); };
   }, [storeId, counterName, storeHours]);
 
   const loadData = async () => {
@@ -93,7 +107,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   };
 
   const fetchSales = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders } = await (supabase as any)
       .from("menufy_orders")
       .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status")

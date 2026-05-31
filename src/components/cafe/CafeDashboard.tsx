@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import {
@@ -69,7 +69,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
   const [hourlyData, setHourlyData] = useState<{ hour: string; orders: number; revenue: number }[]>([]);
   const [last7DaysData, setLast7DaysData] = useState<{ day: string; revenue: number; orders: number }[]>([]);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
   
 
   useEffect(() => {
@@ -88,7 +88,18 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
         fetchDashboardData();
       })
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+
+    // Auto-rollover at the configured Daily Refresh Time (IST).
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const tick = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        fetchDashboardData();
+      }
+    }, 30_000);
+
+    return () => { supabase.removeChannel(channel); clearInterval(tick); };
   }, [storeId, storeHours]);
 
   const fetchDashboardData = async () => {
@@ -96,8 +107,8 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
     const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
 
-    const { start: todayStart, end: todayEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
-    const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: todayStart, end: todayEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
 
     const [todayRes, yesterdayRes, recentRes, pendingRes, weekRes] = await Promise.all([
       supabase.from("menufy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),

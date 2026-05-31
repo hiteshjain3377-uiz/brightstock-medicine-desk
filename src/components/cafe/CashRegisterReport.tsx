@@ -174,7 +174,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showEditPassword, setShowEditPassword] = useState(false);
 
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
@@ -252,7 +252,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   };
 
   const fetchPendingOrders = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders } = await supabase
       .from("menufy_orders")
       .select("id, order_number, customer_name, customer_phone, total_amount, created_at, order_type")
@@ -271,7 +271,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const fetchReport = async () => {
     setIsLoading(true);
     
-    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders, error } = await supabase
       .from("menufy_orders")
       .select("*")

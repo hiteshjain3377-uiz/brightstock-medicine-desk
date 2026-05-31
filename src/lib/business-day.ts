@@ -1,65 +1,113 @@
 /**
- * Calculates the business day time range based on store operating hours ±3 hours.
- * 
- * If menu_open_time is 10:00 and menu_close_time is 22:00:
- *   Business day = 07:00 to 01:00 (next day)
- * 
- * Falls back to 00:00-23:59:59 if no operating hours are set.
+ * Calculates the business day time range.
+ *
+ * Two modes:
+ *  1. Reset-time mode (preferred when the store sets `business_day_reset_time`):
+ *     Business day window = [date @ resetTime IST, next-day @ resetTime IST).
+ *     A reset of 00:00 behaves like a normal calendar day (24h).
+ *
+ *  2. Operating-hours mode (legacy fallback when only menu_open/close are set):
+ *     menu_open_time - 3h  →  menu_close_time + 3h
+ *
+ *  3. Final fallback: 00:00 – 23:59:59 of the given date (local).
  */
-export function getBusinessDayRange(
-  date: string, // YYYY-MM-DD
-  menuOpenTime?: string | null, // HH:MM:SS or HH:MM
-  menuCloseTime?: string | null
-): { start: string; end: string } {
-  if (!menuOpenTime || !menuCloseTime) {
-    const startDate = new Date(`${date}T00:00:00`);
-    const endDate = new Date(`${date}T00:00:00`);
-    endDate.setHours(23, 59, 59, 999);
 
-    return {
-      start: startDate.toISOString(),
-      end: endDate.toISOString(),
-    };
-  }
+const IST_OFFSET_MINUTES = 330; // +05:30
 
-  // Parse hours from time strings (format: "HH:MM:SS" or "HH:MM")
-  const openParts = menuOpenTime.split(":");
-  const closeParts = menuCloseTime.split(":");
-  
-  const openHour = parseInt(openParts[0], 10);
-  const openMin = parseInt(openParts[1] || "0", 10);
-  const closeHour = parseInt(closeParts[0], 10);
-  const closeMin = parseInt(closeParts[1] || "0", 10);
+/** Returns the YYYY-MM-DD of "now" in IST. */
+export function getIstDateString(now: Date = new Date()): string {
+  const istMs = now.getTime() + IST_OFFSET_MINUTES * 60_000;
+  return new Date(istMs).toISOString().slice(0, 10);
+}
 
-  // Subtract 3 hours from opening
-  const startDate = new Date(`${date}T00:00:00`);
-  startDate.setHours(openHour - 3, openMin, 0, 0);
-
-  // Add 3 hours to closing
-  const endDate = new Date(`${date}T00:00:00`);
-  endDate.setHours(closeHour + 3, closeMin, 59, 999);
-
-  return {
-    start: startDate.toISOString(),
-    end: endDate.toISOString(),
-  };
+/** Build a UTC ISO timestamp for a given IST wall-clock date+time. */
+function istWallClockToIso(date: string, hhmm: string): string {
+  const [h = "0", m = "0"] = hhmm.split(":");
+  // `${date}T${HH:MM}:00+05:30` is parsed as IST then converted to UTC.
+  const hh = String(parseInt(h, 10)).padStart(2, "0");
+  const mm = String(parseInt(m, 10)).padStart(2, "0");
+  return new Date(`${date}T${hh}:${mm}:00+05:30`).toISOString();
 }
 
 /**
- * Fetches the store's operating hours from supabase.
+ * Returns the IST date string for the business day that "now" currently
+ * belongs to, given the store's reset time. E.g. if reset is 05:00 IST
+ * and it's 03:00 IST on Jun 2, the business day is "Jun 1".
+ */
+export function getCurrentBusinessDate(
+  resetTime?: string | null,
+  now: Date = new Date(),
+): string {
+  const today = getIstDateString(now);
+  if (!resetTime) return today;
+  const [h = "0", m = "0"] = resetTime.split(":");
+  const resetMinutes = parseInt(h, 10) * 60 + parseInt(m, 10);
+  const istMs = now.getTime() + IST_OFFSET_MINUTES * 60_000;
+  const ist = new Date(istMs);
+  const nowMinutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  if (nowMinutes >= resetMinutes) return today;
+  // before reset → still belongs to yesterday's business day
+  const yest = new Date(istMs - 86_400_000);
+  return yest.toISOString().slice(0, 10);
+}
+
+export function getBusinessDayRange(
+  date: string, // YYYY-MM-DD (IST calendar date when resetTime is used)
+  menuOpenTime?: string | null,
+  menuCloseTime?: string | null,
+  resetTime?: string | null,
+): { start: string; end: string } {
+  // Mode 1: explicit reset time
+  if (resetTime) {
+    const start = istWallClockToIso(date, resetTime);
+    const end = new Date(new Date(start).getTime() + 86_400_000).toISOString();
+    return { start, end };
+  }
+
+  // Mode 2: operating-hours fallback
+  if (menuOpenTime && menuCloseTime) {
+    const openParts = menuOpenTime.split(":");
+    const closeParts = menuCloseTime.split(":");
+    const openHour = parseInt(openParts[0], 10);
+    const openMin = parseInt(openParts[1] || "0", 10);
+    const closeHour = parseInt(closeParts[0], 10);
+    const closeMin = parseInt(closeParts[1] || "0", 10);
+
+    const startDate = new Date(`${date}T00:00:00`);
+    startDate.setHours(openHour - 3, openMin, 0, 0);
+    const endDate = new Date(`${date}T00:00:00`);
+    endDate.setHours(closeHour + 3, closeMin, 59, 999);
+
+    return { start: startDate.toISOString(), end: endDate.toISOString() };
+  }
+
+  // Mode 3: final fallback — full local calendar day
+  const startDate = new Date(`${date}T00:00:00`);
+  const endDate = new Date(`${date}T00:00:00`);
+  endDate.setHours(23, 59, 59, 999);
+  return { start: startDate.toISOString(), end: endDate.toISOString() };
+}
+
+/**
+ * Fetches the store's operating hours + business-day reset time.
  */
 export async function fetchStoreOperatingHours(
   supabase: any,
-  storeId: string
-): Promise<{ menuOpenTime: string | null; menuCloseTime: string | null }> {
+  storeId: string,
+): Promise<{
+  menuOpenTime: string | null;
+  menuCloseTime: string | null;
+  resetTime: string | null;
+}> {
   const { data } = await supabase
     .from("menufy_stores")
-    .select("menu_open_time, menu_close_time")
+    .select("menu_open_time, menu_close_time, business_day_reset_time")
     .eq("id", storeId)
     .single();
 
   return {
     menuOpenTime: data?.menu_open_time || null,
     menuCloseTime: data?.menu_close_time || null,
+    resetTime: data?.business_day_reset_time || null,
   };
 }

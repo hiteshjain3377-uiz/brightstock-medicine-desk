@@ -454,7 +454,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("menufy_stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, business_day_reset_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -476,7 +476,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           menu_access_radius: (data as any).menu_access_radius || 2,
           menu_open_time: (data as any).menu_open_time || "",
           menu_close_time: (data as any).menu_close_time || "",
-          business_day_reset_time: (data as any).business_day_reset_time?.slice(0, 5) || "00:00",
+          business_day_reset_time:
+            (typeof window !== "undefined"
+              ? localStorage.getItem(`business_day_reset_time:${storeId}`)
+              : null) ||
+            (data as any).business_day_reset_time?.slice(0, 5) ||
+            "00:00",
           latitude: data.latitude || null,
           longitude: data.longitude || null,
           zomato_api_key: (data as any).zomato_api_key || "",
@@ -569,7 +574,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           menu_access_radius: settings.menu_access_radius,
           menu_open_time: settings.menu_open_time || null,
           menu_close_time: settings.menu_close_time || null,
-          business_day_reset_time: settings.business_day_reset_time || "00:00",
+          // business_day_reset_time persisted in localStorage (column not yet on host DB)
           latitude: latitude,
           longitude: longitude,
           zomato_api_key: settings.zomato_api_key || null,
@@ -612,6 +617,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         store.name = settings.name;
         localStorage.setItem("currentStore", JSON.stringify(store));
       }
+
+      // Persist business day reset time locally (host DB column pending)
+      try {
+        localStorage.setItem(
+          `business_day_reset_time:${storeId}`,
+          settings.business_day_reset_time || "00:00",
+        );
+      } catch {}
 
       void syncStoreById("head-admin", storeId);
 

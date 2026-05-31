@@ -267,7 +267,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .gte("created_at", bdStart2)
       .lt("created_at", bdEnd2)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .eq("payment_status", "paid");
+      .in("payment_status", ["paid", "partial"]);
 
     if (error) {
       toast({ title: "Error fetching report", variant: "destructive" });
@@ -285,8 +285,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     const perCounter = new Map<string, CounterSummary>();
 
-    orders?.forEach(order => {
-      const amount = order.total_amount || 0;
+    orders?.forEach((order: any) => {
+      const amount = order.payment_status === "partial"
+        ? Number(order.amount_paid || 0)
+        : Number(order.total_amount || 0);
       calcSummary.totalSales += amount;
       calcSummary.taxCollected += order.tax_amount || 0;
       calcSummary.discountsGiven += order.discount_amount || 0;

@@ -94,14 +94,14 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
   const fetchSales = async () => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
-    const { data: orders } = await supabase
+    const { data: orders } = await (supabase as any)
       .from("menufy_orders")
-      .select("total_amount, payment_method")
+      .select("total_amount, amount_paid, payment_method, payment_status")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
       .lt("created_at", bdEnd)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .eq("payment_status", "paid")
+      .in("payment_status", ["paid", "partial"])
       .eq("counter_name", counterName);
 
     // Today's dues for this counter
@@ -115,8 +115,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .gt("due_amount", 0);
 
     const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0 };
-    orders?.forEach(o => {
-      const amt = o.total_amount || 0;
+    (orders || []).forEach((o: any) => {
+      const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
       s.totalSales += amt;
       switch (o.payment_method?.toLowerCase()) {
         case "cash": s.cashSales += amt; s.cashOrderCount++; break;

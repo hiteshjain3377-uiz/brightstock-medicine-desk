@@ -346,11 +346,11 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
         </CardContent>
       </Card>
 
-      {/* Counter Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      {/* Counter Stats Grid with Payment Breakdown + Dues */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {counterPerf.map((cp, i) => (
           <Card key={cp.counter_name}>
-            <CardContent className="pt-4 pb-3 space-y-2">
+            <CardContent className="pt-4 pb-3 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-semibold">{cp.counter_name}</span>
                 {i === 0 && <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30 text-xs">🏆 Top</Badge>}
@@ -367,6 +367,31 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
                 <div>
                   <p className="text-lg font-bold">{cs}{cp.avgOrderValue}</p>
                   <p className="text-xs text-muted-foreground">Avg Order</p>
+                </div>
+              </div>
+              <div className="pt-2 border-t space-y-1.5">
+                <p className="text-xs font-medium text-muted-foreground">Payment Method Breakdown</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-green-500/10 border border-green-500/20">
+                    <span className="text-green-700 dark:text-green-400">Cash <span className="opacity-60">({cp.cashCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.cash.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-blue-500/10 border border-blue-500/20">
+                    <span className="text-blue-700 dark:text-blue-400">UPI <span className="opacity-60">({cp.upiCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.upi.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-purple-500/10 border border-purple-500/20">
+                    <span className="text-purple-700 dark:text-purple-400">Card <span className="opacity-60">({cp.cardCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.card.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-amber-500/10 border border-amber-500/20">
+                    <span className="text-amber-700 dark:text-amber-400">Wallet <span className="opacity-60">({cp.walletCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.wallet.toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20">
+                  <span className="text-red-700 dark:text-red-400">Dues (Khata) <span className="opacity-60">({cp.duesCount})</span></span>
+                  <span className="font-semibold">{cs}{cp.duesTotal.toLocaleString()}</span>
                 </div>
               </div>
             </CardContent>

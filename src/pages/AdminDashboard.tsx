@@ -56,6 +56,7 @@ const AdminDashboard = () => {
   const [storeData, setStoreData] = useState<{ id: string; name: string; created_at?: string } | null>(null);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
+  const [newReservationAlertCount, setNewReservationAlertCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [kitchenDisplayEnabled, setKitchenDisplayEnabled] = useState(false);
@@ -66,6 +67,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     activeTabRef.current = activeTab;
     if (activeTab === 'orders') setNewOrderAlertCount(0);
+    if (activeTab === 'reservations') setNewReservationAlertCount(0);
   }, [activeTab]);
 
   // Dark mode is scoped to Store Admin only. Apply on mount, clear on unmount.
@@ -197,6 +199,29 @@ const AdminDashboard = () => {
         fetchPendingCount();
         if (payload.eventType === 'INSERT' && activeTabRef.current !== 'orders') {
           setNewOrderAlertCount((c) => c + 1);
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeData?.id]);
+
+  // Track new reservations for badge alert on Reservations tab
+  useEffect(() => {
+    if (!storeData?.id) return;
+
+    const channel = supabase
+      .channel('new-reservation-alerts')
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'menufy_table_reservations',
+        filter: `store_id=eq.${storeData.id}`
+      }, () => {
+        if (activeTabRef.current !== 'reservations') {
+          setNewReservationAlertCount((c) => c + 1);
         }
       })
       .subscribe();
@@ -369,6 +394,14 @@ const AdminDashboard = () => {
                   New
                 </span>
               )}
+              {item.id === "reservations" && newReservationAlertCount > 0 && !isLocked && (
+                <Badge className={cn(
+                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground animate-pulse ring-2 ring-destructive/40",
+                  !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
+                )}>
+                  {newReservationAlertCount}
+                </Badge>
+              )}
             </button>
           );
 
@@ -445,7 +478,7 @@ const AdminDashboard = () => {
         <OrderNotification 
           storeId={storeData.id} 
           onNavigateToOrders={() => setActiveTab("orders")}
-          
+          onNavigateToReservations={() => setActiveTab("reservations")}
         />
 
         {/* Mobile Header */}

@@ -245,7 +245,10 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       </div>
 
       {/* Sales Summary */}
-      <div className={`grid grid-cols-2 ${walletActive ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
+      {(() => {
+        const showWallet = walletActive || summary.walletSales > 0 || summary.walletOrderCount > 0;
+        return (
+      <div className={`grid grid-cols-2 ${showWallet ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
           <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
@@ -266,7 +269,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <p className="text-xl font-bold mt-1 text-purple-600">{cs}{summary.cardSales.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.cardOrderCount} card</p>
         </CardContent></Card>
-        {walletActive && (
+        {showWallet && (
           <Card><CardContent className="pt-4 pb-3 text-center">
             <Coins className="w-4 h-4 mx-auto text-amber-600" />
             <p className="text-xl font-bold mt-1 text-amber-600">{cs}{summary.walletSales.toLocaleString()}</p>
@@ -274,6 +277,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           </CardContent></Card>
         )}
       </div>
+        );
+      })()}
 
       {summary.duesTotal > 0 && (
         <Card className="border-red-500/30 bg-red-500/5">

@@ -44,6 +44,8 @@ interface CashRecord {
   closed_at: string | null;
   counter_name: string;
   cashier_name: string | null;
+  dues_total: number;
+  dues_count: number;
 }
 
 type DateRange = { from: Date; to: Date };
@@ -88,7 +90,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       return;
     }
 
-    const baseRows = (data || []).map((r: any) => ({
+    const baseRows: CashRecord[] = (data || []).map((r: any) => ({
       ...r,
       opening_balance: Number(r.opening_balance ?? 0),
       cash_sales: Number(r.cash_sales ?? 0),
@@ -96,15 +98,17 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       card_sales: Number(r.card_sales ?? 0),
       actual_cash: Number(r.actual_cash ?? 0),
       difference: Number(r.difference ?? 0),
+      dues_total: 0,
+      dues_count: 0,
     }));
+
+    const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
+    const toIso = new Date(`${toDate}T23:59:59.999`).toISOString();
 
     // For open (unclosed) rows, compute live sales from actual orders so the
     // History reflects current activity even before the day is closed.
     const openRows = baseRows.filter(r => !r.closed_at);
     if (openRows.length > 0) {
-      const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
-      const toIso = new Date(`${toDate}T23:59:59.999`).toISOString();
-
       let oQuery = supabase
         .from("menufy_orders")
         .select("total_amount, payment_method, counter_name, created_at")
@@ -140,6 +144,30 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         }
       });
     }
+
+    // Aggregate dues (khata) for every row from menufy_orders.due_amount
+    let dQuery = (supabase as any)
+      .from("menufy_orders")
+      .select("due_amount, counter_name, created_at")
+      .eq("store_id", storeId)
+      .gte("created_at", fromIso)
+      .lte("created_at", toIso)
+      .gt("due_amount", 0);
+    if (counterName) dQuery = dQuery.eq("counter_name", counterName);
+    const { data: dueRows } = await dQuery;
+    const duesAgg: Record<string, { total: number; count: number }> = {};
+    (dueRows || []).forEach((d: any) => {
+      const day = format(new Date(d.created_at), 'yyyy-MM-dd');
+      const key = `${day}__${d.counter_name || ''}`;
+      if (!duesAgg[key]) duesAgg[key] = { total: 0, count: 0 };
+      duesAgg[key].total += Number(d.due_amount || 0);
+      duesAgg[key].count += 1;
+    });
+    baseRows.forEach(r => {
+      const key = `${r.date}__${r.counter_name || ''}`;
+      const a = duesAgg[key];
+      if (a) { r.dues_total = a.total; r.dues_count = a.count; }
+    });
 
     setRecords(baseRows);
     setIsLoading(false);
@@ -199,13 +227,16 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
 
     const exportData = records.map(record => ({
       "Date": format(new Date(record.date), 'dd/MM/yyyy'),
-      "Opening Balance ({cs})": record.opening_balance.toFixed(2),
-      "Cash Sales ({cs})": record.cash_sales.toFixed(2),
-      "UPI Sales ({cs})": record.upi_sales.toFixed(2),
-      "Card Sales ({cs})": record.card_sales.toFixed(2),
-      "Expected Cash ({cs})": (record.opening_balance + record.cash_sales).toFixed(2),
-      "Actual Cash ({cs})": record.actual_cash.toFixed(2),
-      "Difference ({cs})": record.difference.toFixed(2),
+      "Counter": record.counter_name || '',
+      "Opening Balance": record.opening_balance.toFixed(2),
+      "Cash Sales": record.cash_sales.toFixed(2),
+      "UPI Sales": record.upi_sales.toFixed(2),
+      "Card Sales": record.card_sales.toFixed(2),
+      "Dues (Khata)": record.dues_total.toFixed(2),
+      "Dues Orders": record.dues_count,
+      "Expected Cash": (record.opening_balance + record.cash_sales).toFixed(2),
+      "Actual Cash": record.actual_cash.toFixed(2),
+      "Difference": record.difference.toFixed(2),
       "Status": record.difference === 0 ? "Balanced" : record.difference > 0 ? "Surplus" : "Shortage",
       "Closed At": record.closed_at ? format(new Date(record.closed_at), 'dd/MM/yyyy hh:mm a') : "Not closed"
     }));
@@ -214,20 +245,25 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     const totalCashSales = records.reduce((sum, r) => sum + r.cash_sales, 0);
     const totalUpiSales = records.reduce((sum, r) => sum + r.upi_sales, 0);
     const totalCardSales = records.reduce((sum, r) => sum + r.card_sales, 0);
+    const totalDuesSum = records.reduce((sum, r) => sum + r.dues_total, 0);
+    const totalDuesCnt = records.reduce((sum, r) => sum + r.dues_count, 0);
     const totalDifference = records.reduce((sum, r) => sum + r.difference, 0);
 
     exportData.push({
       "Date": "TOTAL",
-      "Opening Balance ({cs})": "-",
-      "Cash Sales ({cs})": totalCashSales.toFixed(2),
-      "UPI Sales ({cs})": totalUpiSales.toFixed(2),
-      "Card Sales ({cs})": totalCardSales.toFixed(2),
-      "Expected Cash ({cs})": "-",
-      "Actual Cash ({cs})": "-",
-      "Difference ({cs})": totalDifference.toFixed(2),
+      "Counter": "",
+      "Opening Balance": "-",
+      "Cash Sales": totalCashSales.toFixed(2),
+      "UPI Sales": totalUpiSales.toFixed(2),
+      "Card Sales": totalCardSales.toFixed(2),
+      "Dues (Khata)": totalDuesSum.toFixed(2),
+      "Dues Orders": totalDuesCnt,
+      "Expected Cash": "-",
+      "Actual Cash": "-",
+      "Difference": totalDifference.toFixed(2),
       "Status": totalDifference === 0 ? "Balanced" : totalDifference > 0 ? "Surplus" : "Shortage",
       "Closed At": ""
-    });
+    } as any);
 
     const worksheet = XLSX.utils.json_to_sheet(exportData);
     const workbook = XLSX.utils.book_new();
@@ -252,6 +288,8 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
   // Calculate summary stats
   const totalCashSales = records.reduce((sum, r) => sum + r.cash_sales, 0);
   const totalDifference = records.reduce((sum, r) => sum + r.difference, 0);
+  const totalDuesAmt = records.reduce((sum, r) => sum + r.dues_total, 0);
+  const totalDuesOrders = records.reduce((sum, r) => sum + r.dues_count, 0);
   const shortages = records.filter(r => r.difference < 0).length;
   const surpluses = records.filter(r => r.difference > 0).length;
   const balanced = records.filter(r => r.difference === 0).length;
@@ -332,7 +370,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="p-3 bg-muted rounded-lg">
             <p className="text-xs text-muted-foreground">Records</p>
             <p className="text-xl font-bold">{records.length}</p>
@@ -340,6 +378,11 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
           <div className="p-3 bg-green-500/10 rounded-lg">
             <p className="text-xs text-muted-foreground">Total Cash Sales</p>
             <p className="text-xl font-bold text-green-600">{cs}{totalCashSales.toLocaleString()}</p>
+          </div>
+          <div className="p-3 bg-red-500/10 rounded-lg">
+            <p className="text-xs text-muted-foreground">Dues (Khata)</p>
+            <p className="text-xl font-bold text-red-600">{cs}{totalDuesAmt.toLocaleString()}</p>
+            <p className="text-[10px] text-muted-foreground">{totalDuesOrders} orders</p>
           </div>
           <div className={`p-3 rounded-lg ${totalDifference >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
             <p className="text-xs text-muted-foreground">Net Difference</p>
@@ -383,6 +426,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                   <TableHead>Cashier</TableHead>
                   <TableHead className="text-right">Opening</TableHead>
                   <TableHead className="text-right">Cash Sales</TableHead>
+                  <TableHead className="text-right">Dues (Khata)</TableHead>
                   <TableHead className="text-right">Expected</TableHead>
                   <TableHead className="text-right">Actual</TableHead>
                   <TableHead className="text-right">Difference</TableHead>
@@ -408,6 +452,12 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                       </TableCell>
                       <TableCell className="text-right text-green-600">
                         {cs}{record.cash_sales.toLocaleString()}
+                      </TableCell>
+                      <TableCell className="text-right text-red-600">
+                        {record.dues_total > 0 ? `${cs}${record.dues_total.toLocaleString()}` : '-'}
+                        {record.dues_count > 0 && (
+                          <span className="block text-[10px] text-muted-foreground">{record.dues_count} order{record.dues_count > 1 ? 's' : ''}</span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         {cs}{expectedCash.toLocaleString()}

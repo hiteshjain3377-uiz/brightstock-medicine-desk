@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { Loader2, BookMarked } from "lucide-react";
+import { Loader2, BookMarked, Wallet, Smartphone, CreditCard, Coins } from "lucide-react";
+import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
 
 interface MarkAsDueOrder {
   id: string;
@@ -25,6 +26,8 @@ interface Props {
   onSuccess?: () => void;
 }
 
+type PayMethod = "cash" | "upi" | "card" | "wallet";
+
 export const MarkAsDueDialog = ({
   open,
   onOpenChange,
@@ -37,19 +40,40 @@ export const MarkAsDueDialog = ({
   const { toast } = useToast();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [dueInput, setDueInput] = useState("");
+  const [payMethod, setPayMethod] = useState<PayMethod>("cash");
+  const [walletEnabled, setWalletEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const total = Number(order?.total_amount || 0);
 
   useEffect(() => {
     if (open && order) {
       setName(order.customer_name || "");
       setPhone(String(order.customer_phone || "").replace(/\D/g, "").slice(-10));
+      setDueInput(total.toFixed(2));
+      setPayMethod("cash");
     }
-  }, [open, order]);
+  }, [open, order, total]);
+
+  useEffect(() => {
+    if (!open) return;
+    supabase.from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
+      .then(({ data }: any) => setWalletEnabled(!!data?.wallet_enabled));
+  }, [open, storeId]);
+
+  const dueAmt = useMemo(() => {
+    const n = parseFloat(dueInput);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(n, total);
+  }, [dueInput, total]);
+  const payNow = Math.max(0, +(total - dueAmt).toFixed(2));
+  const isPartial = payNow > 0 && dueAmt > 0;
+  const isFullDue = dueAmt >= total && total > 0;
 
   if (!order) return null;
 
   const phone10 = phone.length === 10;
-  const total = Number(order.total_amount || 0);
 
   const submit = async () => {
     if (!phone10) {
@@ -64,27 +88,50 @@ export const MarkAsDueDialog = ({
       toast({ title: "Invalid order total", variant: "destructive" });
       return;
     }
+    if (dueAmt <= 0) {
+      toast({ title: "Due amount must be greater than 0", variant: "destructive" });
+      return;
+    }
     setBusy(true);
     try {
-      // Apply customer due via RPC (creates customer if missing, updates balance, writes ledger)
+      // 1) Wallet deduct if partial paid via wallet
+      if (isPartial && payMethod === "wallet") {
+        const res: any = await applyMenufyWalletTransaction({
+          storeId,
+          customerPhone: phone,
+          customerName: name,
+          type: "deduct",
+          amount: payNow,
+          paymentMethod: "wallet",
+          counterName: counterName || undefined,
+          orderId: order.id,
+          orderNumber: order.order_number || null,
+          note: "Partial payment for due order",
+        });
+        if (res?.status && res.status !== "ok") {
+          throw new Error(res.status === "insufficient_balance" ? "Insufficient wallet balance" : res.status);
+        }
+      }
+
+      // 2) Apply customer due via RPC
       const { data: duesRes, error: duesErr } = await (supabase as any).rpc("apply_menufy_customer_due", {
         _store_id: storeId,
         _customer_phone: phone,
         _customer_name: name,
         _order_id: order.id,
         _order_number: order.order_number || null,
-        _add: total,
+        _add: dueAmt,
         _clear: 0,
       });
       if (duesErr) throw duesErr;
       const remaining = Number((duesRes as any)?.balance ?? 0);
 
-      // Update order to mark as due
+      // 3) Update order
       const updatePayload: any = {
-        payment_status: "due",
-        payment_method: "due",
-        due_amount: total,
-        amount_paid: 0,
+        payment_status: isFullDue ? "due" : "partial",
+        payment_method: isFullDue ? "due" : payMethod,
+        due_amount: dueAmt,
+        amount_paid: payNow,
         customer_name: name,
         customer_phone: phone,
       };
@@ -96,7 +143,7 @@ export const MarkAsDueDialog = ({
         .eq("id", order.id);
       if (updErr) throw updErr;
 
-      // Audit log (best-effort)
+      // 4) Audit log (best-effort)
       try {
         await (supabase as any).from("menufy_dues_audit_log").insert({
           store_id: storeId,
@@ -107,10 +154,10 @@ export const MarkAsDueDialog = ({
           actor_counter: counterName || null,
           action: "mark_due",
           bill_total: total,
-          previous_due_balance: Math.max(0, remaining - total),
+          previous_due_balance: Math.max(0, remaining - dueAmt),
           previous_dues_cleared: 0,
-          new_due_amount: total,
-          amount_paid: 0,
+          new_due_amount: dueAmt,
+          amount_paid: payNow,
           remaining_dues_after: remaining,
         });
       } catch (logErr) {
@@ -118,17 +165,26 @@ export const MarkAsDueDialog = ({
       }
 
       toast({
-        title: "Marked as due",
-        description: `${currencySymbol}${total.toFixed(2)} added to ${name}'s khata`,
+        title: isFullDue ? "Marked as due" : "Partial due recorded",
+        description: `${currencySymbol}${dueAmt.toFixed(2)} on khata${payNow > 0 ? ` · ${currencySymbol}${payNow.toFixed(2)} paid via ${payMethod}` : ""}`,
       });
       onSuccess?.();
       onOpenChange(false);
     } catch (e: any) {
-      toast({ title: "Failed to mark as due", description: e?.message || "Try again", variant: "destructive" });
+      toast({ title: "Failed to record due", description: e?.message || "Try again", variant: "destructive" });
     } finally {
       setBusy(false);
     }
   };
+
+  const setFullBill = () => setDueInput(total.toFixed(2));
+
+  const methodOptions: { value: PayMethod; label: string; icon: any; cls: string }[] = [
+    { value: "cash", label: "Cash", icon: Wallet, cls: "bg-green-500/10 border-green-500/30 text-green-700" },
+    { value: "upi", label: "UPI", icon: Smartphone, cls: "bg-blue-500/10 border-blue-500/30 text-blue-700" },
+    { value: "card", label: "Card", icon: CreditCard, cls: "bg-purple-500/10 border-purple-500/30 text-purple-700" },
+    ...(walletEnabled ? [{ value: "wallet" as PayMethod, label: "Wallet", icon: Coins, cls: "bg-amber-500/10 border-amber-500/30 text-amber-700" }] : []),
+  ];
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
@@ -138,9 +194,7 @@ export const MarkAsDueDialog = ({
             <BookMarked className="w-4 h-4 text-red-600" /> Mark as Due
           </DialogTitle>
           <DialogDescription>
-            {order.order_number ? `Order ${order.order_number} · ` : ""}{currencySymbol}{total.toFixed(2)}
-            <br />
-            This amount will be added to the customer's khata.
+            {order.order_number ? `Order ${order.order_number} · ` : ""}Bill {currencySymbol}{total.toFixed(2)}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -157,11 +211,56 @@ export const MarkAsDueDialog = ({
               placeholder="9876543210"
             />
           </div>
+
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 space-y-2">
+            <Label className="text-amber-800 text-xs font-medium">
+              Due Amount (ask the customer how much to put on khata)
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                value={dueInput}
+                onChange={(e) => setDueInput(e.target.value.replace(/[^0-9.]/g, ""))}
+                inputMode="decimal"
+                placeholder={`Max ${currencySymbol}${total.toFixed(2)}`}
+              />
+              <Button type="button" variant="outline" size="sm" onClick={setFullBill}>Full bill</Button>
+            </div>
+            <p className="text-xs text-amber-800">
+              {currencySymbol}{dueAmt.toFixed(2)} will be added to khata · Pay now {currencySymbol}{payNow.toFixed(2)}
+            </p>
+          </div>
+
+          {isPartial && (
+            <div className="rounded-lg border bg-muted/40 p-3 space-y-2">
+              <Label className="text-xs">Payment method for {currencySymbol}{payNow.toFixed(2)}</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {methodOptions.map(opt => {
+                  const Icon = opt.icon;
+                  const active = payMethod === opt.value;
+                  return (
+                    <Button
+                      key={opt.value}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPayMethod(opt.value)}
+                      className={active ? opt.cls + " ring-2 ring-offset-1 ring-current" : ""}
+                    >
+                      <Icon className="w-3.5 h-3.5 mr-1" /> {opt.label}
+                    </Button>
+                  );
+                })}
+              </div>
+              {payMethod === "wallet" && !phone10 && (
+                <p className="text-[11px] text-red-600">Wallet payment needs a 10-digit phone.</p>
+              )}
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button onClick={submit} disabled={busy || !phone10 || !name.trim()}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm Due"}
+          <Button onClick={submit} disabled={busy || !phone10 || !name.trim() || dueAmt <= 0}>
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : isFullDue ? "Confirm Due" : "Confirm & Pay Rest"}
           </Button>
         </DialogFooter>
       </DialogContent>

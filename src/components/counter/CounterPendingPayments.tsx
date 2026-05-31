@@ -27,6 +27,8 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const [pendingOrders, setPendingOrders] = useState<any[]>([]);
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [walletBusy, setWalletBusy] = useState<string | null>(null);
+  const [rechargeOrder, setRechargeOrder] = useState<any>(null);
+  const [dueOrder, setDueOrder] = useState<any>(null);
 
   const walletActive = walletEnabled;
 

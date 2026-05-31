@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +14,10 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { useCurrency } from "@/hooks/useCurrency";
+import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { encodeCustomerId } from "@/lib/customer-id";
+import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
+import { getDisplayDiscountAmount } from "@/lib/order-math";
 
 interface Order {
   id: string;

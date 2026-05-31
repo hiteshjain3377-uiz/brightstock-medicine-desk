@@ -5,9 +5,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/lib/supabase";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
-import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2 } from "lucide-react";
+import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2, FileSpreadsheet } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
+import { Button } from "@/components/ui/button";
+import * as XLSX from "xlsx";
+import { useToast } from "@/hooks/use-toast";
 
 interface CounterAnalyticsProps {
   storeId: string;

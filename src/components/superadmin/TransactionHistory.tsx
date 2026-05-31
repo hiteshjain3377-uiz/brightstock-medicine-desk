@@ -123,7 +123,26 @@ const TransactionHistory = () => {
       type: "registration" as const,
     }));
 
-    setTransactions([...subTransactions, ...regTransactions]);
+    const addonTransactions: Transaction[] = ((addons as any[]) || []).map((a) => {
+      const store = storeMap.get(a.store_id);
+      const meta = ADDON_CATALOG.find((x) => x.key === a.addon_key);
+      return {
+        id: a.id,
+        store_id: a.store_id,
+        plan_type: meta?.name || a.addon_key,
+        amount: Number(a.amount) || 0,
+        payment_status: a.payment_status,
+        upi_transaction_id: a.upi_transaction_id,
+        start_date: a.start_date,
+        end_date: a.end_date,
+        created_at: a.created_at,
+        store_name: store?.name || "Unknown Store",
+        store_email: store?.email || "",
+        type: "addon" as const,
+      };
+    });
+
+    setTransactions([...subTransactions, ...regTransactions, ...addonTransactions]);
     setLoading(false);
   };
 

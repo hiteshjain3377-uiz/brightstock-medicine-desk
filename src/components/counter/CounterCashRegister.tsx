@@ -241,6 +241,21 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         )}
       </div>
 
+      {summary.duesTotal > 0 && (
+        <Card className="border-red-500/30 bg-red-500/5">
+          <CardContent className="pt-4 pb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <BookMarked className="w-4 h-4 text-red-600" />
+              <div>
+                <p className="text-sm font-medium text-red-700">Dues Today (Khata)</p>
+                <p className="text-xs text-muted-foreground">{summary.duesOrderCount} orders marked as due</p>
+              </div>
+            </div>
+            <p className="text-xl font-bold text-red-700">{cs}{summary.duesTotal.toLocaleString()}</p>
+          </CardContent>
+        </Card>
+      )}
+
       {walletActive && (
         <Card>
           <CardHeader><CardTitle className="text-base">Payment Method Breakdown</CardTitle></CardHeader>

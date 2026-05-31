@@ -137,6 +137,8 @@ const CreateStore = () => {
   }, []);
 
   const toggleAddon = (key: string) => {
+    // Add-ons are not supported on Local (desktop) plans
+    if (selectedPlanId?.startsWith("local_")) return;
     setSelectedAddons((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -144,6 +146,13 @@ const CreateStore = () => {
       return next;
     });
   };
+
+  // Clear any selected add-ons whenever the user switches to a Local plan
+  useEffect(() => {
+    if (selectedPlanId?.startsWith("local_")) {
+      setSelectedAddons((prev) => (prev.size === 0 ? prev : new Set()));
+    }
+  }, [selectedPlanId]);
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);

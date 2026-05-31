@@ -650,7 +650,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className={`grid grid-cols-2 sm:grid-cols-3 ${walletEnabled ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-4`}>
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">

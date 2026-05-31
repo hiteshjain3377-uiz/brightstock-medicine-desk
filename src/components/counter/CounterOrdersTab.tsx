@@ -535,9 +535,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     </>
                   )}
 
-                  {order.status === "accepted" && (
-                    <Button size="sm" variant="outline" className="flex-1">
-                      Print
+                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (
+                    <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
+                      <FileText className="w-3 h-3 mr-1" /> Print
                     </Button>
                   )}
                 </div>

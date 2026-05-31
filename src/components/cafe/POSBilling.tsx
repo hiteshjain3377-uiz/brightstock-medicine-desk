@@ -2571,7 +2571,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               const rawInput = parseFloat(markDueInput);
               const dueExceeds = paymentMethod === "due" && !isNaN(rawInput) && rawInput > total;
               const dueNegative = paymentMethod === "due" && !isNaN(rawInput) && rawInput < 0;
-              const dueInvalid = dueExceeds || dueNegative;
+              const walletPlan = getWalletSplitPlan();
+              const walletRaw = parseFloat(walletApplyInput);
+              const walletInvalid = paymentMethod === "wallet" && (!isNaN(walletRaw) && (walletRaw < 0 || walletRaw > walletPlan.maxWallet));
+              const dueInvalid = dueExceeds || dueNegative || walletInvalid;
               return (
                 <Button
                   data-pos-field
@@ -2589,7 +2592,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       });
                       return;
                     }
-                    if (paymentMethod === "due") {
+                    if (paymentMethod === "due" || (paymentMethod === "wallet" && walletRemainderMethod === "due" && walletPlan.dueAmount > 0)) {
                       setConfirmDueOpen(true);
                       return;
                     }
@@ -2607,6 +2610,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   return payNow > 0
                     ? `Pay ${cs}${payNow.toFixed(2)} · Due ${cs}${dueNow.toFixed(2)}`
                     : `Due ${cs}${dueNow.toFixed(2)}`;
+                }
+                if (paymentMethod === "wallet") {
+                  const plan = getWalletSplitPlan();
+                  if (plan.otherAmount > 0) {
+                    return walletRemainderMethod === "due"
+                      ? `Pay ${cs}${plan.walletAmount.toFixed(2)} Wallet · Due ${cs}${plan.dueAmount.toFixed(2)}`
+                      : `Pay ${cs}${plan.walletAmount.toFixed(2)} Wallet + ${cs}${plan.otherAmount.toFixed(2)} ${walletRemainderMethod.toUpperCase()}`;
+                  }
+                  return `Pay ${cs}${plan.walletAmount.toFixed(2)} Wallet`;
                 }
                 return `Pay ${cs}${(total + (clearDuesAmount > 0 ? clearDuesAmount : 0)).toFixed(2)}`;
               })()}

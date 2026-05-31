@@ -1022,25 +1022,29 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // - amountPaid: actually collected in cash/upi/card today
     const phoneForDues = (customerPhone || "").replace(/[^0-9]/g, "");
     const grandTotalNow = getTotal();
-    const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
-    const dueAmount = paymentMethod === "due"
-      ? round2(Math.min(requestedDue > 0 ? requestedDue : grandTotalNow, grandTotalNow))
-      : 0;
     const previousDuesCleared = phoneForDues.length === 10
       ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
       : 0;
-    const amountPaid = round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
+    const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
+    const walletPlan = getWalletSplitPlan();
+    const dueAmount = paymentMethod === "wallet"
+      ? walletPlan.dueAmount
+      : paymentMethod === "due"
+        ? round2(Math.min(requestedDue > 0 ? requestedDue : grandTotalNow, grandTotalNow))
+        : 0;
+    const amountPaid = paymentMethod === "wallet"
+      ? walletPlan.amountPaid
+      : round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
     // Wallet split: portion of amountPaid that comes from the customer's wallet.
     // - Full wallet pay (paymentMethod === "wallet") debits the entire amountPaid.
     // - "Mark Due" with partialPayMethod === "wallet" sends the partial portion to wallet.
     // - Otherwise the user-entered split amount is capped at min(walletBalance, amountPaid).
-    const walletSplitRequested = round2(Math.max(0, parseFloat(walletApplyInput) || 0));
     const walletPaidAmount = paymentMethod === "wallet"
-      ? amountPaid
+      ? walletPlan.walletAmount
       : (paymentMethod === "due" && amountPaid > 0 && partialPayMethod === "wallet"
           ? round2(Math.min(amountPaid, walletBalance))
           : (hasWalletAddon && phoneForDues.length === 10
-              ? round2(Math.min(walletSplitRequested, amountPaid, walletBalance))
+              ? 0
               : 0));
     const paymentStatus = dueAmount > 0
       ? (amountPaid > 0 ? "partial" : "due")

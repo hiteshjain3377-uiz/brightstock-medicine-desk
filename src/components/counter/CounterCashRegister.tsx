@@ -104,14 +104,17 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .in("payment_status", ["paid", "partial"])
       .eq("counter_name", counterName);
 
-    // Today's dues for this counter
+    // Dues for this counter — mirror the Admin "Cash Counters" card window
+    // (7-day rolling, no upper bound) so the KPI matches across surfaces and
+    // newly-marked dues show up immediately even near business-day boundaries.
+    const duesSince = new Date();
+    duesSince.setDate(duesSince.getDate() - 7);
     const { data: dueOrders } = await (supabase as any)
       .from("menufy_orders")
       .select("due_amount")
       .eq("store_id", storeId)
       .eq("counter_name", counterName)
-      .gte("created_at", bdStart)
-      .lt("created_at", bdEnd)
+      .gte("created_at", duesSince.toISOString())
       .gt("due_amount", 0);
 
     const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
@@ -286,7 +289,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <div className="flex items-center gap-2">
               <BookMarked className="w-4 h-4 text-red-600" />
               <div>
-                <p className="text-sm font-medium text-red-700">Dues Today (Khata)</p>
+                <p className="text-sm font-medium text-red-700">Dues (Khata)</p>
                 <p className="text-xs text-muted-foreground">{summary.duesOrderCount} orders marked as due</p>
               </div>
             </div>

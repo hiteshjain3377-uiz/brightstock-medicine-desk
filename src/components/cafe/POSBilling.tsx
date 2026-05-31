@@ -2584,8 +2584,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onClick={() => {
                     if (dueInvalid) {
                       toast({
-                        title: "Invalid due amount",
-                        description: dueExceeds
+                        title: walletInvalid ? "Invalid wallet amount" : "Invalid due amount",
+                        description: walletInvalid
+                          ? `Wallet amount cannot exceed ${cs}${walletPlan.maxWallet.toFixed(2)}.`
+                          : dueExceeds
                           ? `Due amount cannot exceed bill total of ${cs}${total.toFixed(2)}.`
                           : "Due amount must be zero or more.",
                         variant: "destructive",
@@ -2640,8 +2642,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 {(() => {
                   const total = getTotal();
                   const requested = Math.max(0, parseFloat(markDueInput) || 0);
-                  const dueNow = round2(Math.min(requested > 0 ? requested : total, total));
-                  const payNow = round2(Math.max(0, total - dueNow));
+                  const walletPlan = getWalletSplitPlan();
+                  const dueNow = paymentMethod === "wallet"
+                    ? walletPlan.dueAmount
+                    : round2(Math.min(requested > 0 ? requested : total, total));
+                  const payNow = paymentMethod === "wallet"
+                    ? walletPlan.amountPaid
+                    : round2(Math.max(0, total - dueNow));
                   return (
                     <>
                       <div>You are about to register the following on the customer's khata:</div>

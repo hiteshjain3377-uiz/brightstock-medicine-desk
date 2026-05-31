@@ -96,8 +96,8 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
     const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
 
-    const { start: todayStart, end: todayEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
-    const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: todayStart, end: todayEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
 
     const [todayRes, yesterdayRes, recentRes, pendingRes, weekRes] = await Promise.all([
       supabase.from("menufy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),

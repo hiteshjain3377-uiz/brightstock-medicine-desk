@@ -76,9 +76,9 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     // Include every order tagged with a counter_name. Legacy rows may not have
     // the is_counter_origin flag set, but any order with a counter assigned
     // belongs in counter analytics.
-    const { data: rawOrders } = await supabase
+    const { data: rawOrders } = await (supabase as any)
       .from("menufy_orders")
-      .select("id, total_amount, counter_name, created_at, payment_method, is_counter_origin")
+      .select("id, total_amount, amount_paid, due_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
       .gte("created_at", startDate.toISOString())
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
@@ -96,30 +96,60 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     }
 
     // Get unique counters
-    const uniqueCounters = [...new Set(orders.map(o => o.counter_name).filter(Boolean))] as string[];
+    const uniqueCounters = [...new Set(orders.map((o: any) => o.counter_name).filter(Boolean))] as string[];
     setCounters(uniqueCounters);
 
-    // Counter performance
+    // Counter performance + payment method breakdown + dues
     const perfMap: Record<string, CounterPerformance> = {};
-    orders.forEach(o => {
+    const ensure = (cn: string): CounterPerformance => {
+      if (!perfMap[cn]) perfMap[cn] = {
+        counter_name: cn, totalSales: 0, totalOrders: 0, avgOrderValue: 0,
+        cash: 0, upi: 0, card: 0, wallet: 0,
+        cashCount: 0, upiCount: 0, cardCount: 0, walletCount: 0,
+        duesTotal: 0, duesCount: 0,
+      };
+      return perfMap[cn];
+    };
+
+    orders.forEach((o: any) => {
       const cn = o.counter_name || "Unknown";
-      if (!perfMap[cn]) perfMap[cn] = { counter_name: cn, totalSales: 0, totalOrders: 0, avgOrderValue: 0 };
-      perfMap[cn].totalSales += o.total_amount || 0;
-      perfMap[cn].totalOrders += 1;
+      const row = ensure(cn);
+      const status = (o.payment_status || "").toLowerCase();
+      const isPaidOrPartial = status === "paid" || status === "partial";
+      const dueAmt = Number(o.due_amount || 0);
+
+      if (isPaidOrPartial) {
+        const amt = status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
+        row.totalSales += amt;
+        row.totalOrders += 1;
+        switch ((o.payment_method || "").toLowerCase()) {
+          case "cash": row.cash += amt; row.cashCount++; break;
+          case "upi": row.upi += amt; row.upiCount++; break;
+          case "card": row.card += amt; row.cardCount++; break;
+          case "wallet": row.wallet += amt; row.walletCount++; break;
+        }
+      }
+      if (dueAmt > 0) {
+        row.duesTotal += dueAmt;
+        row.duesCount += 1;
+      }
     });
     const perfArr = Object.values(perfMap).map(p => ({
       ...p,
-      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0
+      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0,
     })).sort((a, b) => b.totalSales - a.totalSales);
     setCounterPerf(perfArr);
 
-    // Hourly distribution (all counters combined)
+    // Hourly distribution (paid/partial only)
     const hourMap: Record<number, { orders: number; sales: number }> = {};
     for (let i = 0; i < 24; i++) hourMap[i] = { orders: 0, sales: 0 };
-    orders.forEach(o => {
+    orders.forEach((o: any) => {
+      const status = (o.payment_status || "").toLowerCase();
+      if (status !== "paid" && status !== "partial") return;
+      const amt = status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
       const h = new Date(o.created_at).getHours();
       hourMap[h].orders += 1;
-      hourMap[h].sales += o.total_amount || 0;
+      hourMap[h].sales += amt;
     });
     const hourlyArr: HourlyData[] = Object.entries(hourMap)
       .map(([h, d]) => ({

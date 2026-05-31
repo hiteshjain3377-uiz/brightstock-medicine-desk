@@ -1946,15 +1946,34 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   data-pos-field
                   placeholder={requireCustomerDetails ? "Required" : "Optional"}
                   value={customerName}
-                  onChange={e => handleCustomerNameChange(e.target.value)}
+                  onChange={e => { handleCustomerNameChange(e.target.value); setSuggestionIdx(-1); }}
                   onFocus={() => {
                     if (customerName.length >= 2) {
                       const matches = pastCustomers.filter(c => c.name.toLowerCase().includes(customerName.toLowerCase()));
                       setCustomerSuggestions(matches.slice(0, 5));
                       setShowSuggestions(matches.length > 0);
+                      setSuggestionIdx(-1);
                     }
                   }}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  onBlur={() => setTimeout(() => { setShowSuggestions(false); setSuggestionIdx(-1); }, 200)}
+                  onKeyDown={(e) => {
+                    if (!showSuggestions || customerSuggestions.length === 0) return;
+                    const n = customerSuggestions.length;
+                    if (e.key === "ArrowDown" || e.key === "Tab" && !e.shiftKey) {
+                      e.preventDefault();
+                      setSuggestionIdx(i => (i + 1) % n);
+                    } else if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
+                      e.preventDefault();
+                      setSuggestionIdx(i => (i <= 0 ? n - 1 : i - 1));
+                    } else if (e.key === "Enter" && suggestionIdx >= 0) {
+                      e.preventDefault();
+                      selectCustomerSuggestion(customerSuggestions[suggestionIdx]);
+                      setSuggestionIdx(-1);
+                    } else if (e.key === "Escape") {
+                      setShowSuggestions(false);
+                      setSuggestionIdx(-1);
+                    }
+                  }}
                   autoComplete="off"
                 />
                 {showSuggestions && customerSuggestions.length > 0 && (
@@ -1963,8 +1982,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       <button
                         key={i}
                         type="button"
-                        className="w-full text-left px-3 py-2 hover:bg-muted text-sm flex justify-between items-center"
+                        className={`w-full text-left px-3 py-2 text-sm flex justify-between items-center ${i === suggestionIdx ? "bg-muted" : "hover:bg-muted"}`}
                         onMouseDown={() => selectCustomerSuggestion(c)}
+                        onMouseEnter={() => setSuggestionIdx(i)}
                       >
                         <span className="font-medium">{c.name}</span>
                         <span className="text-muted-foreground text-xs">+91 {maskPhoneNumber(c.phone)}</span>

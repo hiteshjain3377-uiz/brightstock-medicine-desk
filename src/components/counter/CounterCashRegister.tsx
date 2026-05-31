@@ -104,7 +104,17 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .eq("payment_status", "paid")
       .eq("counter_name", counterName);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 };
+    // Today's dues for this counter
+    const { data: dueOrders } = await (supabase as any)
+      .from("menufy_orders")
+      .select("due_amount")
+      .eq("store_id", storeId)
+      .eq("counter_name", counterName)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .gt("due_amount", 0);
+
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0 };
     orders?.forEach(o => {
       const amt = o.total_amount || 0;
       s.totalSales += amt;
@@ -115,6 +125,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         case "wallet": s.walletSales += amt; s.walletOrderCount++; break;
       }
     });
+    (dueOrders || []).forEach((o: any) => { s.duesTotal += Number(o.due_amount || 0); });
     setSummary(s);
   };
 

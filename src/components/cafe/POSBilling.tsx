@@ -946,7 +946,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const payableBeforeNewDue = round2(total + previousDuesCleared);
     const maxWallet = round2(Math.min(walletBalance, payableBeforeNewDue));
     const rawInput = parseFloat(walletApplyInput);
-    const requestedWallet = !isNaN(rawInput) && rawInput > 0 ? rawInput : maxWallet;
+    const requestedWallet = !isNaN(rawInput) ? rawInput : 0;
     const walletAmount = paymentMethod === "wallet"
       ? round2(Math.min(Math.max(0, requestedWallet), maxWallet))
       : 0;

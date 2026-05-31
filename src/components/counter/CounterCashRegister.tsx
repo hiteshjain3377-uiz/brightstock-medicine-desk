@@ -96,7 +96,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data: orders } = await (supabase as any)
       .from("menufy_orders")
-      .select("total_amount, amount_paid, payment_method, payment_status")
+      .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
       .lt("created_at", bdEnd)
@@ -116,13 +116,18 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
     const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
     (orders || []).forEach((o: any) => {
-      const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
-      s.totalSales += amt;
-      switch (o.payment_method?.toLowerCase()) {
-        case "cash": s.cashSales += amt; s.cashOrderCount++; break;
-        case "upi": s.upiSales += amt; s.upiOrderCount++; break;
-        case "card": s.cardSales += amt; s.cardOrderCount++; break;
-        case "wallet": s.walletSales += amt; s.walletOrderCount++; break;
+      const totalPaid = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
+      const walletPart = Math.min(Number(o.wallet_paid_amount || 0), totalPaid);
+      const otherPart = Math.max(0, totalPaid - walletPart);
+      s.totalSales += totalPaid;
+      if (walletPart > 0) { s.walletSales += walletPart; s.walletOrderCount++; }
+      if (otherPart > 0) {
+        switch (o.payment_method?.toLowerCase()) {
+          case "cash": s.cashSales += otherPart; s.cashOrderCount++; break;
+          case "upi": s.upiSales += otherPart; s.upiOrderCount++; break;
+          case "card": s.cardSales += otherPart; s.cardOrderCount++; break;
+          case "wallet": /* already counted via walletPart */ break;
+        }
       }
     });
     (dueOrders || []).forEach((o: any) => { s.duesTotal += Number(o.due_amount || 0); });

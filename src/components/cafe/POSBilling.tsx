@@ -2260,15 +2260,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     Clear All
                   </Button>
                   <Input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="Partial"
                     value={clearDuesInput}
                     onChange={(e) => {
-                      const v = e.target.value;
+                      const v = e.target.value.replace(/[^0-9.]/g, "");
                       setClearDuesInput(v);
                       const n = Math.max(0, Math.min(previousDueBalance, parseFloat(v) || 0));
                       setClearDuesAmount(n);
                     }}
+                    onWheel={(e) => (e.target as HTMLInputElement).blur()}
                     className="h-9"
                   />
                 </div>

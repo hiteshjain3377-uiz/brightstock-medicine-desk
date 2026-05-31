@@ -204,6 +204,16 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       [`Total Sales (${cs})`]: c.totalSales.toFixed(2),
       "Total Orders": c.totalOrders,
       [`Avg Order Value (${cs})`]: c.avgOrderValue,
+      [`Cash (${cs})`]: c.cash.toFixed(2),
+      "Cash Orders": c.cashCount,
+      [`UPI (${cs})`]: c.upi.toFixed(2),
+      "UPI Orders": c.upiCount,
+      [`Card (${cs})`]: c.card.toFixed(2),
+      "Card Orders": c.cardCount,
+      [`Wallet (${cs})`]: c.wallet.toFixed(2),
+      "Wallet Orders": c.walletCount,
+      [`Dues (${cs})`]: c.duesTotal.toFixed(2),
+      "Dues Orders": c.duesCount,
     }));
     const totalSales = counterPerf.reduce((s, c) => s + c.totalSales, 0);
     const totalOrders = counterPerf.reduce((s, c) => s + c.totalOrders, 0);
@@ -213,6 +223,16 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       [`Total Sales (${cs})`]: totalSales.toFixed(2),
       "Total Orders": totalOrders,
       [`Avg Order Value (${cs})`]: totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0,
+      [`Cash (${cs})`]: counterPerf.reduce((s, c) => s + c.cash, 0).toFixed(2),
+      "Cash Orders": counterPerf.reduce((s, c) => s + c.cashCount, 0),
+      [`UPI (${cs})`]: counterPerf.reduce((s, c) => s + c.upi, 0).toFixed(2),
+      "UPI Orders": counterPerf.reduce((s, c) => s + c.upiCount, 0),
+      [`Card (${cs})`]: counterPerf.reduce((s, c) => s + c.card, 0).toFixed(2),
+      "Card Orders": counterPerf.reduce((s, c) => s + c.cardCount, 0),
+      [`Wallet (${cs})`]: counterPerf.reduce((s, c) => s + c.wallet, 0).toFixed(2),
+      "Wallet Orders": counterPerf.reduce((s, c) => s + c.walletCount, 0),
+      [`Dues (${cs})`]: counterPerf.reduce((s, c) => s + c.duesTotal, 0).toFixed(2),
+      "Dues Orders": counterPerf.reduce((s, c) => s + c.duesCount, 0),
     });
     const ws1 = XLSX.utils.json_to_sheet(perfRows);
     ws1["!cols"] = [{ wch: 6 }, { wch: 20 }, { wch: 18 }, { wch: 14 }, { wch: 20 }];

@@ -271,7 +271,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const fetchReport = async () => {
     setIsLoading(true);
     
-    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders, error } = await supabase
       .from("menufy_orders")
       .select("*")

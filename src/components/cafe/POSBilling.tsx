@@ -1577,15 +1577,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
         {/* Menu Items Grid */}
         <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4">
-            {filteredItems.map(item => {
+          <div
+            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4 outline-none"
+            tabIndex={-1}
+            onKeyDown={handleMenuGridKeyDown}
+            role="grid"
+            aria-label="Menu items"
+          >
+            {filteredItems.map((item, idx) => {
               const itemVariants = getItemVariants(item.id);
-              
+              const isFocused = idx === focusedItemIdx;
               return (
                 <div 
                   key={item.id}
-                  className="bg-card border border-border rounded-lg p-3 hover:border-primary/50 transition-colors cursor-pointer"
+                  ref={el => (itemRefs.current[idx] = el)}
+                  tabIndex={isFocused ? 0 : -1}
+                  role="gridcell"
+                  aria-selected={isFocused}
+                  onFocus={() => setFocusedItemIdx(idx)}
+                  className={`bg-card border rounded-lg p-3 hover:border-primary/50 transition-colors cursor-pointer outline-none ${isFocused ? "border-primary ring-2 ring-primary/40" : "border-border"}`}
                   onClick={() => {
+                    setFocusedItemIdx(idx);
                     if (itemVariants.length === 0) {
                       addToCart(item);
                     }

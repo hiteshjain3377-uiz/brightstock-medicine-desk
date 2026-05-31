@@ -1964,6 +1964,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <div className="flex gap-2">
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
+                    data-pos-field
                     placeholder={requireCustomerDetails ? "10 digit number" : "Optional"}
                     value={customerPhone}
                     onChange={e => handleCustomerPhoneChange(e.target.value)}

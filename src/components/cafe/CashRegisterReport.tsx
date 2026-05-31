@@ -1441,6 +1441,26 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <WalletRechargeDialog
+        open={!!rechargeOrder}
+        onOpenChange={(o) => { if (!o) setRechargeOrder(null); }}
+        storeId={storeId}
+        customerName={rechargeOrder?.customer_name || ""}
+        customerPhone={String(rechargeOrder?.customer_phone || "").replace(/\D/g, "").slice(-10)}
+        currencySymbol={cs}
+        counterName={null}
+        onSuccess={() => { setRechargeOrder(null); fetchPendingOrders(); }}
+      />
+      <MarkAsDueDialog
+        open={!!dueOrder}
+        onOpenChange={(o) => { if (!o) setDueOrder(null); }}
+        storeId={storeId}
+        order={dueOrder}
+        counterName={null}
+        currencySymbol={cs}
+        onSuccess={() => { setDueOrder(null); fetchPendingOrders(); }}
+      />
     </div>
   );
 };

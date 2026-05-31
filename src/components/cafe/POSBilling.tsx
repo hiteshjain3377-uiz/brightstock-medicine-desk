@@ -1128,14 +1128,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Wallet deduction: if paid from the customer's virtual wallet, atomically
     // debit their balance via the server RPC (writes a ledger row + updates customer).
-    if (paymentMethod === "wallet" && customerPhone.length === 10) {
+    // Covers both full wallet payments and the partial-pay portion of a "due" order.
+    const walletDeductAmount = paymentMethod === "wallet"
+      ? getTotal()
+      : (paymentMethod === "due" && amountPaid > 0 && partialPayMethod === "wallet" ? amountPaid : 0);
+    if (walletDeductAmount > 0 && customerPhone.length === 10) {
       try {
         const wRes = await applyMenufyWalletTransaction({
           storeId,
           customerPhone,
           customerName: customerName || null,
           type: "deduct",
-          amount: getTotal(),
+          amount: walletDeductAmount,
           paymentMethod: "wallet",
           note: `Order ${orderNumber}`,
           counterName: selectedCounter || null,

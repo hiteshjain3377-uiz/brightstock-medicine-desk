@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,8 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { format } from "date-fns";
-import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { format, startOfDay, subDays } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -17,7 +16,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
-import { getDisplayDiscountAmount } from "@/lib/order-math";
+import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
+import { printInFormat } from "@/components/cafe/BillFormatSelector";
 
 interface Order {
   id: string;
@@ -74,16 +74,12 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
   const [storeSettings, setStoreSettings] = useState<any>(null);
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
-  const today = new Date().toISOString().split("T")[0];
-
   useEffect(() => {
-    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
     fetchStoreSettings();
     fetchModuleFlags();
   }, [storeId]);
@@ -124,19 +120,18 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [storeId, storeHours]);
+  }, [storeId]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const since = startOfDay(subDays(new Date(), 7)).toISOString();
     const { data, error } = await supabase
       .from("menufy_orders")
       .select("*")
       .eq("store_id", storeId)
-      .gte("created_at", bdStart)
-      .lt("created_at", bdEnd)
+      .gte("created_at", since)
       .order("created_at", { ascending: false })
-      .limit(200);
+      .limit(500);
 
     if (error) {
       console.error("[CounterOrdersTab] fetchOrders error:", error);
@@ -338,6 +333,64 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     setOrderItems(data || []);
   };
 
+  const getOrderDiscountInput = (order: Order) => ({
+    milestoneDiscount: order.milestone_discount,
+    milestonePercent: order.milestone_percent,
+    membershipDiscount: order.membership_discount,
+    membershipPercent: order.membership_percent,
+    membershipLabel: order.membership_label,
+    promoDiscount: order.promo_discount,
+    promoCode: order.promo_code,
+    stampRewardDiscount: order.stamp_reward_discount,
+    stampRewardLabel: order.stamp_reward_label,
+  });
+
+  const handleFormatPrint = async (order: Order) => {
+    if (!storeSettings) return;
+    const { data: items } = await supabase
+      .from("menufy_order_items")
+      .select("*")
+      .eq("order_id", order.id);
+    const itemsArr = items || [];
+    const fmt = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5") || "thermal58";
+    printInFormat(fmt, {
+      store: {
+        name: storeSettings.name,
+        tagline: storeSettings.tagline,
+        address: storeSettings.address,
+        phone: storeSettings.contact_number,
+        upiId: storeSettings.upi_id,
+        upiName: storeSettings.upi_name,
+        logoUrl: storeSettings.logo_url,
+      },
+      receipt: {
+        orderNumber: order.order_number,
+        orderType: order.order_type,
+        date: new Date(order.created_at),
+        items: itemsArr.map((i: any) => ({ name: i.item_name, quantity: i.quantity, unitPrice: i.unit_price, totalPrice: i.total_price })),
+        subtotal: Number(order.subtotal || 0),
+        gstAmount: Number(order.tax_amount || 0),
+        gstPercent: storeSettings.gst_percentage,
+        packingCharge: Number(order.packing_charge || 0),
+        milestoneDiscount: Number(order.milestone_discount || 0),
+        milestonePercent: Number(order.milestone_percent || 0),
+        membershipDiscount: Number(order.membership_discount || 0),
+        membershipPercent: Number(order.membership_percent || 0),
+        membershipLabel: order.membership_label || null,
+        promoDiscount: Number(order.promo_discount || 0),
+        promoCode: order.promo_code || null,
+        stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+        stampRewardLabel: order.stamp_reward_label || null,
+        total: Number(order.total_amount || 0),
+        paymentMethod: order.payment_method || "cash",
+        customerName: order.customer_name || undefined,
+        customerPhone: order.customer_phone || undefined,
+        tableNumber: order.cafe_tables?.table_number,
+      },
+    });
+  };
+
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":
@@ -482,9 +535,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     </>
                   )}
 
-                  {order.status === "accepted" && (
-                    <Button size="sm" variant="outline" className="flex-1">
-                      Print
+                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (
+                    <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
+                      <FileText className="w-3 h-3 mr-1" /> Print
                     </Button>
                   )}
                 </div>
@@ -522,61 +575,193 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
       {/* Order Detail Dialog */}
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Order {selectedOrder?.order_number}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="flex justify-between text-sm">
-              <span>Status</span>
+            <DialogTitle className="flex items-center justify-between gap-3 pr-8">
+              <span className="truncate">Order {selectedOrder?.order_number}</span>
               {selectedOrder && getStatusBadge(selectedOrder.status)}
-            </div>
-            <div className="flex justify-between text-sm">
-              <span>Payment</span>
-              <span>{selectedOrder?.payment_status === "paid" ? `✅ ${selectedOrder?.payment_method}` : "⏳ Pending"}</span>
-            </div>
-            <Separator />
-            <div className="space-y-2">
-              {orderItems.map(item => (
-                <div key={item.id} className="flex justify-between text-sm">
-                  <span>{item.quantity}x {item.item_name}</span>
-                  <span>{cs}{item.total_price.toLocaleString()}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          {selectedOrder && (
+            <div className="space-y-4 min-w-0">
+              {/* Order Info */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Type:</span>
+                  <span className="ml-2 capitalize">{selectedOrder.order_type.replace("_", " ")}</span>
                 </div>
-              ))}
-            </div>
-            <Separator />
-            <div className="flex justify-between font-bold">
-              <span>Total</span>
-              <span>{cs}{selectedOrder?.total_amount.toLocaleString()}</span>
-            </div>
-            {selectedOrder && (() => {
-              const cleared = Number(selectedOrder.previous_dues_cleared || 0);
-              const newDue = Number(selectedOrder.due_amount || 0);
-              const grand = Number(selectedOrder.total_amount || 0);
-              const amountPaid = Math.max(0, grand + cleared - newDue);
-              if (cleared === 0 && newDue === 0) return null;
-              return (
-                <div className="border-t pt-2 mt-1 space-y-1">
-                  {cleared > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Previous Dues Cleared</span>
-                      <span className="tabular-nums">+{cs}{cleared.toFixed(2)}</span>
-                    </div>
-                  )}
-                  {newDue > 0 && (
-                    <div className="flex justify-between text-sm text-amber-600">
-                      <span>New Due (added to khata)</span>
-                      <span className="tabular-nums">-{cs}{newDue.toFixed(2)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-sm font-medium">
-                    <span>Amount Paid</span>
-                    <span className="tabular-nums">{cs}{amountPaid.toFixed(2)}</span>
+                <div>
+                  <span className="text-muted-foreground">Time:</span>
+                  <span className="ml-2">{format(new Date(selectedOrder.created_at), "h:mm a")}</span>
+                </div>
+                {selectedOrder.customer_name && (
+                  <div>
+                    <span className="text-muted-foreground">Customer:</span>
+                    <span className="ml-2">{selectedOrder.customer_name}</span>
                   </div>
+                )}
+                {selectedOrder.customer_phone && (
+                  <div>
+                    <span className="text-muted-foreground">Phone:</span>
+                    <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
+                  </div>
+                )}
+                {selectedOrder.cafe_tables?.table_number && (
+                  <div>
+                    <span className="text-muted-foreground">Table:</span>
+                    <span className="ml-2">{selectedOrder.cafe_tables.table_number}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-muted-foreground">Payment:</span>
+                  <span className="ml-2 capitalize">{selectedOrder.payment_method || "N/A"}</span>
                 </div>
-              );
-            })()}
-          </div>
+              </div>
+
+              {/* Items */}
+              <div>
+                <h4 className="font-medium mb-2">Items</h4>
+                <ScrollArea className="max-h-48">
+                  <div className="space-y-2">
+                    {orderItems.map(item => (
+                      <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 bg-muted/50 rounded">
+                        <div className="min-w-0">
+                          <span className="font-medium block truncate text-foreground">{item.quantity}x {item.item_name}</span>
+                          {item.special_instructions && (
+                            <p className="text-xs text-muted-foreground truncate">{item.special_instructions}</p>
+                          )}
+                        </div>
+                        <span className="tabular-nums text-foreground whitespace-nowrap">{cs}{Number(item.total_price || 0).toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </div>
+
+              {/* Totals */}
+              {(() => {
+                const subtotalVal = Number(selectedOrder.subtotal || 0);
+                const packingVal = Number(selectedOrder.packing_charge || 0);
+                const taxAmt = Number(selectedOrder.tax_amount || 0);
+                const discountVal = getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder));
+                const preDiscountTotal = subtotalVal + packingVal;
+                const taxableValue = Math.max(0, preDiscountTotal - discountVal);
+                const gstSplit = taxAmt > 0 ? splitGst(taxAmt, storeSettings?.gst_percentage || 0) : null;
+                return (
+                  <div className="border-t pt-3 space-y-1 text-sm">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">{cs}{subtotalVal.toFixed(2)}</span>
+                    </div>
+                    {packingVal > 0 && (
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                        <span className="text-muted-foreground">Packing</span>
+                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{packingVal.toFixed(2)}</span>
+                      </div>
+                    )}
+                    {discountVal > 0 && (
+                      <div className="space-y-1 pt-1">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500 font-medium">
+                          <span>Discount</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">-{cs}{discountVal.toFixed(2)}</span>
+                        </div>
+                        {getDiscountBreakdownLines(getOrderDiscountInput(selectedOrder)).map((line) => (
+                          <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500/80 text-xs pl-3">
+                            <span>· {line.label}</span>
+                            <span className="tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+                          </div>
+                        ))}
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-medium pt-1">
+                          <span>Taxable Value</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{taxableValue.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    )}
+                    {gstSplit && (
+                      <>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">CGST{gstSplit.cgstPercent ? ` (${gstSplit.cgstPercent}%)` : ""}</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{gstSplit.cgstAmount.toFixed(2)}</span>
+                        </div>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">SGST{gstSplit.sgstPercent ? ` (${gstSplit.sgstPercent}%)` : ""}</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{gstSplit.sgstAmount.toFixed(2)}</span>
+                        </div>
+                      </>
+                    )}
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-bold text-lg pt-2 border-t">
+                      <span>Grand Total</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
+                    </div>
+                    {(() => {
+                      const cleared = Number(selectedOrder.previous_dues_cleared || 0);
+                      const newDue = Number(selectedOrder.due_amount || 0);
+                      const grand = Number(selectedOrder.total_amount || 0);
+                      const amountPaid = Math.max(0, grand + cleared - newDue);
+                      if (cleared === 0 && newDue === 0) return null;
+                      return (
+                        <div className="border-t pt-2 mt-1 space-y-1">
+                          {cleared > 0 && (
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm">
+                              <span className="text-muted-foreground">Previous Dues Cleared</span>
+                              <span className="tabular-nums text-right whitespace-nowrap">+{cs}{cleared.toFixed(2)}</span>
+                            </div>
+                          )}
+                          {newDue > 0 && (
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm text-amber-600">
+                              <span>New Due (added to khata)</span>
+                              <span className="tabular-nums text-right whitespace-nowrap">-{cs}{newDue.toFixed(2)}</span>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm font-medium">
+                            <span>Amount Paid</span>
+                            <span className="tabular-nums text-right whitespace-nowrap">{cs}{amountPaid.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                );
+              })()}
+
+              {/* Actions */}
+              <div className="flex flex-wrap gap-2 [&>button]:flex-1 [&>button]:min-w-[140px]">
+                {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const ord = selectedOrder;
+                      setSelectedOrder(null);
+                      handleFormatPrint(ord);
+                    }}
+                  >
+                    <FileText className="w-4 h-4 mr-1" /> Print Bill
+                  </Button>
+                )}
+                {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(selectedOrder)}>
+                    <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp Bill
+                  </Button>
+                )}
+                {stampModuleEnabled && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(selectedOrder)}>
+                    <Gift className="w-4 h-4 mr-1" /> Loyalty Card
+                  </Button>
+                )}
+                {membershipModuleEnabled && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(selectedOrder)}>
+                    <Crown className="w-4 h-4 mr-1" /> Membership Card
+                  </Button>
+                )}
+                {walletModuleEnabled && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(selectedOrder)}>
+                    <WalletIcon className="w-4 h-4 mr-1" /> Wallet Link
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

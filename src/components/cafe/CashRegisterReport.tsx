@@ -69,6 +69,8 @@ interface DailySummary {
   deliverySales: number;
   taxCollected: number;
   discountsGiven: number;
+  duesTotal: number;
+  duesCount: number;
 }
 
 interface CounterSummary {
@@ -281,6 +283,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0,
       dineInSales: 0, takeawaySales: 0, deliverySales: 0,
       taxCollected: 0, discountsGiven: 0,
+      duesTotal: 0, duesCount: 0,
     };
 
     const perCounter = new Map<string, CounterSummary>();
@@ -325,6 +328,19 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         case "card": cs.cardSales += amount; cs.cardOrderCount++; break;
         case "wallet": cs.walletSales += amount; cs.walletOrderCount++; break;
       }
+    });
+
+    // Dues aggregation: any order in window with due_amount > 0
+    const { data: dueOrders } = await supabase
+      .from("menufy_orders")
+      .select("due_amount")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart2)
+      .lt("created_at", bdEnd2)
+      .gt("due_amount", 0);
+    dueOrders?.forEach((o: any) => {
+      calcSummary.duesTotal += Number(o.due_amount || 0);
+      calcSummary.duesCount += 1;
     });
 
     setSummary(calcSummary);
@@ -925,7 +941,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           {summary && (
             <>
               {/* Summary Cards */}
-              <div className={`grid grid-cols-1 md:grid-cols-2 ${walletActive ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-4`}>
+              <div className={`grid grid-cols-1 md:grid-cols-2 ${walletActive ? "lg:grid-cols-6" : "lg:grid-cols-5"} gap-4`}>
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -983,6 +999,17 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </CardContent>
                   </Card>
                 )}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      <BookMarked className="w-4 h-4" />Dues (Khata)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-rose-600">{cs}{summary.duesTotal.toLocaleString()}</div>
+                    <p className="text-sm text-muted-foreground">{summary.duesCount} orders</p>
+                  </CardContent>
+                </Card>
               </div>
 
               {/* Payment & Order Breakdown */}

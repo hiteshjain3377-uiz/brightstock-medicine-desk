@@ -69,7 +69,7 @@ export const POSKeyboardShortcutsHelp = () => {
               <Row keys={<><Key>↑</Key> <Key>↓</Key></>} desc="Navigate items inside an open dropdown" />
               <Row keys={<Key>Enter</Key>} desc="Confirm the highlighted dropdown item" />
               <Row keys={<><Key>←</Key> <Key>→</Key></>} desc="Move between Payment Method buttons (Cash / UPI / Card / Due / Wallet)" />
-              <Row keys={<Key>Space</Key>} desc="Activate the focused Pay button or Add Order button" />
+              <Row keys={<Key>Space</Key>} desc="Trigger the Pay button (works anywhere in the dialog except text inputs)" />
               <Row keys={<>Type digits</>} desc="Enter the amount for the focused payment / partial field" />
               <Row keys={<>Mouse wheel</>} desc="Disabled on Partial — value only changes via keyboard" />
             </Section>

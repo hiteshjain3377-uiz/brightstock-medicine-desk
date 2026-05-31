@@ -101,13 +101,18 @@ export async function fetchStoreOperatingHours(
 }> {
   const { data } = await supabase
     .from("menufy_stores")
-    .select("menu_open_time, menu_close_time, business_day_reset_time")
+    .select("menu_open_time, menu_close_time")
     .eq("id", storeId)
     .single();
+
+  let resetTime: string | null = null;
+  if (typeof window !== "undefined") {
+    resetTime = localStorage.getItem(`business_day_reset_time:${storeId}`);
+  }
 
   return {
     menuOpenTime: data?.menu_open_time || null,
     menuCloseTime: data?.menu_close_time || null,
-    resetTime: data?.business_day_reset_time || null,
+    resetTime: resetTime || null,
   };
 }

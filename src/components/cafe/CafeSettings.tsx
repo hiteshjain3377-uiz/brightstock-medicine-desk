@@ -67,6 +67,7 @@ interface StoreSettings {
   menu_access_radius: number;
   menu_open_time: string;
   menu_close_time: string;
+  business_day_reset_time: string;
   latitude: number | null;
   longitude: number | null;
   zomato_api_key: string;

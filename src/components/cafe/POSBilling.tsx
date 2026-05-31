@@ -2182,26 +2182,29 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
                 ].map((method, mi) => {
                   const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
-                  const insufficient = method.value === "wallet" && walletBalance < getTotal();
                   const disabled =
                     (method.value === "due" && !phone10) ||
-                    (method.value === "wallet" && (!phone10 || insufficient));
+                    (method.value === "wallet" && !phone10);
                   return (
                     <Button
                       key={method.value}
                       data-pos-field={mi === 0 ? "" : undefined}
                       variant={paymentMethod === method.value ? "default" : "outline"}
                       className="flex flex-col gap-1 h-auto py-3"
-                      onClick={() => setPaymentMethod(method.value)}
+                      onClick={() => {
+                        setPaymentMethod(method.value);
+                        if (method.value === "wallet") {
+                          setWalletApplyInput("");
+                          setWalletRemainderMethod("cash");
+                        }
+                      }}
                       disabled={disabled}
                       title={
                         method.value === "due" && !phone10
                           ? "Enter 10-digit phone to mark as due"
                           : method.value === "wallet" && !phone10
                             ? "Enter 10-digit phone to pay from wallet"
-                            : method.value === "wallet" && insufficient
-                              ? `Insufficient wallet balance (${cs}${walletBalance.toFixed(2)})`
-                              : ""
+                            : ""
                       }
                     >
                       <method.icon className="w-5 h-5" />

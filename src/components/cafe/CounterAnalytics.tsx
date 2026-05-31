@@ -59,9 +59,9 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     setIsLoading(true);
     const startDate = subDays(new Date(), parseInt(period));
 
-    // Only orders that actually originated from a counter's external link.
-    // Admin POS / wallet recharges / settlements must NOT appear here even
-    // if they have a counter_name set (legacy data).
+    // Include every order tagged with a counter_name. Legacy rows may not have
+    // the is_counter_origin flag set, but any order with a counter assigned
+    // belongs in counter analytics.
     const { data: rawOrders } = await supabase
       .from("menufy_orders")
       .select("id, total_amount, counter_name, created_at, payment_method, is_counter_origin")
@@ -70,7 +70,7 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
       .not("counter_name", "is", null);
 
-    const orders = (rawOrders || []).filter((o: any) => o.is_counter_origin === true);
+    const orders = (rawOrders || []).filter((o: any) => o.counter_name && String(o.counter_name).trim() !== "");
 
     if (orders.length === 0) {
       setCounterPerf([]);

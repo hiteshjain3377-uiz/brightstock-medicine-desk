@@ -48,12 +48,12 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
     (async () => {
       setLoading(true);
       const [{ data: ord }, { data: due }, { data: rep }] = await Promise.all([
-        supabase
+        (supabase as any)
           .from("menufy_orders")
-          .select("id,total_amount,payment_method,created_at,status")
+          .select("id,total_amount,amount_paid,payment_method,payment_status,created_at,status")
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
-          .eq("payment_status", "paid")
+          .in("payment_status", ["paid", "partial"])
           .in("status", ["accepted", "completed", "preparing", "ready", "served"])
           .gte("created_at", from)
           .lte("created_at", to)

@@ -252,7 +252,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   };
 
   const fetchPendingOrders = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders } = await supabase
       .from("menufy_orders")
       .select("id, order_number, customer_name, customer_phone, total_amount, created_at, order_type")

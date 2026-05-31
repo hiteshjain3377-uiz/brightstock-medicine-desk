@@ -192,17 +192,21 @@ export const getMenuThemePalette = (
   // default theme — honor admin custom colors when provided
   const primary = override?.primary || "#dc2626";
   const bg = override?.bg || "#ffffff";
-  const fg = override?.text || "#111111";
-  const card = override?.card || "#ffffff";
+  // Auto-derive readable text color from bg luminance when admin didn't set one
+  const autoFg = isDarkColor(bg) ? "#ffffff" : "#111111";
+  const fg = override?.text || autoFg;
+  const card = override?.card || (isDarkColor(bg) ? "rgba(255,255,255,0.06)" : "#ffffff");
+  const fgIsLight = isDarkColor(bg); // text is light when bg is dark
   return {
     key: "default",
     bg,
     shellBg: bg,
     surface: card,
-    surfaceAlt: `${primary}14`,
+    // Tint surfaceAlt with the text color so contrast stays readable on any bg
+    surfaceAlt: fgIsLight ? "rgba(255,255,255,0.08)" : `${primary}14`,
     fg,
-    fgMuted: `${fg}99`,
-    border: `${fg}1f`,
+    fgMuted: fgIsLight ? "rgba(255,255,255,0.65)" : `${fg}99`,
+    border: fgIsLight ? "rgba(255,255,255,0.18)" : `${fg}1f`,
     primary,
     primaryFg: "#FFFFFF",
     accent: primary,
@@ -213,3 +217,33 @@ export const getMenuThemePalette = (
     shadow: `0 10px 30px ${primary}26`,
   };
 };
+
+// Returns true when a CSS color (hex or rgb) is dark enough that white text reads better than black.
+function isDarkColor(color: string): boolean {
+  try {
+    let r = 255, g = 255, b = 255;
+    const c = color.trim();
+    if (c.startsWith("#")) {
+      const hex = c.slice(1);
+      const full = hex.length === 3
+        ? hex.split("").map((ch) => ch + ch).join("")
+        : hex.length === 8 ? hex.slice(0, 6) : hex;
+      if (full.length !== 6) return false;
+      r = parseInt(full.slice(0, 2), 16);
+      g = parseInt(full.slice(2, 4), 16);
+      b = parseInt(full.slice(4, 6), 16);
+    } else {
+      const m = c.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+      if (!m) return false;
+      r = parseInt(m[1], 10);
+      g = parseInt(m[2], 10);
+      b = parseInt(m[3], 10);
+    }
+    // Relative luminance (sRGB)
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum < 0.5;
+  } catch {
+    return false;
+  }
+}
+

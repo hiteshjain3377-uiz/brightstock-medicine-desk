@@ -5,9 +5,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/lib/supabase";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
-import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2 } from "lucide-react";
+import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2, FileSpreadsheet } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
+import { Button } from "@/components/ui/button";
+import * as XLSX from "xlsx";
+import { useToast } from "@/hooks/use-toast";
 
 interface CounterAnalyticsProps {
   storeId: string;
@@ -43,6 +46,7 @@ const CHART_COLORS = [
 export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
+  const { toast } = useToast();
 
   const [period, setPeriod] = useState("7");
   const [isLoading, setIsLoading] = useState(true);
@@ -145,6 +149,72 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     setIsLoading(false);
   };
 
+  const exportToExcel = () => {
+    if (counterPerf.length === 0) {
+      toast({ title: "No data to export", variant: "destructive" });
+      return;
+    }
+
+    const wb = XLSX.utils.book_new();
+
+    // Sheet 1: Counter Performance
+    const perfRows = counterPerf.map((c, i) => ({
+      "Rank": i + 1,
+      "Counter": c.counter_name,
+      [`Total Sales (${cs})`]: c.totalSales.toFixed(2),
+      "Total Orders": c.totalOrders,
+      [`Avg Order Value (${cs})`]: c.avgOrderValue,
+    }));
+    const totalSales = counterPerf.reduce((s, c) => s + c.totalSales, 0);
+    const totalOrders = counterPerf.reduce((s, c) => s + c.totalOrders, 0);
+    perfRows.push({
+      "Rank": "" as any,
+      "Counter": "TOTAL",
+      [`Total Sales (${cs})`]: totalSales.toFixed(2),
+      "Total Orders": totalOrders,
+      [`Avg Order Value (${cs})`]: totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0,
+    });
+    const ws1 = XLSX.utils.json_to_sheet(perfRows);
+    ws1["!cols"] = [{ wch: 6 }, { wch: 20 }, { wch: 18 }, { wch: 14 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(wb, ws1, "Counter Performance");
+
+    // Sheet 2: Hourly Distribution
+    if (hourlyData.length > 0) {
+      const hourRows = hourlyData.map(h => ({
+        "Hour": h.hour,
+        "Orders": h.orders,
+        [`Sales (${cs})`]: h.sales.toFixed(2),
+      }));
+      const ws2 = XLSX.utils.json_to_sheet(hourRows);
+      ws2["!cols"] = [{ wch: 10 }, { wch: 10 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, ws2, "Busiest Hours");
+    }
+
+    // Sheet 3: Top Items by Counter
+    const itemRows: any[] = [];
+    counters.forEach(cn => {
+      (topItems[cn] || []).forEach((it, idx) => {
+        itemRows.push({
+          "Counter": cn,
+          "Rank": idx + 1,
+          "Item": it.item_name,
+          "Quantity": it.quantity,
+          [`Revenue (${cs})`]: it.revenue.toFixed(2),
+        });
+      });
+    });
+    if (itemRows.length > 0) {
+      const ws3 = XLSX.utils.json_to_sheet(itemRows);
+      ws3["!cols"] = [{ wch: 20 }, { wch: 6 }, { wch: 30 }, { wch: 10 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, ws3, "Top Items");
+    }
+
+    const periodLabel = period === "1" ? "Today" : `Last_${period}_days`;
+    const fileName = `Counter_Analytics_${periodLabel}_${format(new Date(), 'ddMMyyyy')}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+    toast({ title: "Export Successful", description: `Downloaded ${fileName}` });
+  };
+
   const topCounter = counterPerf[0];
 
   if (isLoading) {
@@ -173,17 +243,23 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
           <TrendingUp className="w-5 h-5 text-primary" />
           Counter Performance
         </h3>
-        <Select value={period} onValueChange={setPeriod}>
-          <SelectTrigger className="w-[140px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="1">Today</SelectItem>
-            <SelectItem value="7">Last 7 days</SelectItem>
-            <SelectItem value="30">Last 30 days</SelectItem>
-            <SelectItem value="90">Last 90 days</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={exportToExcel} className="h-9">
+            <FileSpreadsheet className="w-4 h-4 mr-2" />
+            Export Excel
+          </Button>
+          <Select value={period} onValueChange={setPeriod}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">Today</SelectItem>
+              <SelectItem value="7">Last 7 days</SelectItem>
+              <SelectItem value="30">Last 30 days</SelectItem>
+              <SelectItem value="90">Last 90 days</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Top Counter Highlight */}

@@ -2342,6 +2342,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               const dueInvalid = dueExceeds || dueNegative;
               return (
                 <Button
+                  data-pos-field
                   className="w-full"
                   size="lg"
                   onClick={() => {

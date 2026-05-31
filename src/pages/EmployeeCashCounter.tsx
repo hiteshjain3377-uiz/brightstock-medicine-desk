@@ -217,10 +217,12 @@ const EmployeeCashCounter = () => {
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },
     { value: "customers", label: "Customers", icon: Users },
+    { value: "analytics", label: "Analytics", icon: BarChart3 },
   ];
 
   return (
-    <div className="min-h-screen flex" style={{ backgroundColor: '#f5f5f5' }}>
+    <div className="min-h-screen flex bg-white">
+
       {storeId && (
         <OrderNotification
           storeId={storeId}

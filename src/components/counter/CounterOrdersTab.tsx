@@ -108,11 +108,19 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     setWalletModuleEnabled(!!(storeRes as any)?.data?.wallet_enabled);
   };
 
+  useEffect(() => {
+    fetchOrders();
+    const channel = supabase
+      .channel('counter-orders-realtime')
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_orders',
+        filter: `store_id=eq.${storeId}`,
       }, () => {
         fetchOrders();
       })
       .subscribe();
-
     return () => {
       supabase.removeChannel(channel);
     };

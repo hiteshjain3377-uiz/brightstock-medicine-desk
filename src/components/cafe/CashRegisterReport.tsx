@@ -776,6 +776,17 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <div class="row"><span>Total Dues (${summary?.duesCount || 0} orders):</span><span>${cs}${summary?.duesTotal.toFixed(2) || '0.00'}</span></div>
           </div>
 
+          ${walletActive ? `
+          <div class="section">
+            <div class="section-title">WALLET RECHARGES BY PAYMENT METHOD</div>
+            <div class="row"><span>Cash (${summary?.rechargeCashCount || 0} recharges):</span><span>${cs}${(summary?.rechargeCash || 0).toFixed(2)}</span></div>
+            <div class="row"><span>UPI (${summary?.rechargeUpiCount || 0} recharges):</span><span>${cs}${(summary?.rechargeUpi || 0).toFixed(2)}</span></div>
+            <div class="row"><span>Card (${summary?.rechargeCardCount || 0} recharges):</span><span>${cs}${(summary?.rechargeCard || 0).toFixed(2)}</span></div>
+            ${(summary?.rechargeOther || 0) > 0 ? `<div class="row"><span>Other (${summary?.rechargeOtherCount || 0} recharges):</span><span>${cs}${(summary?.rechargeOther || 0).toFixed(2)}</span></div>` : ''}
+            <div class="row total"><span>Total Recharged (${summary?.rechargeCount || 0}):</span><span>${cs}${(summary?.rechargeTotal || 0).toFixed(2)}</span></div>
+          </div>
+          ` : ''}
+
           <div class="section">
             <div class="section-title">CASH RECONCILIATION — ${currentCounter.counter_name}</div>
             <div class="row"><span>Opening Balance:</span><span>${cs}${currentCounter.opening_balance.toFixed(2)}</span></div>

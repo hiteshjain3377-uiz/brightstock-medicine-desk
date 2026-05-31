@@ -115,6 +115,7 @@ const SubscriptionManagement = () => {
   const [addonPlans, setAddonPlans] = useState<Array<{ id: string; addon_key: string; duration_months: number; price: number; is_active: boolean }>>([]);
   const [selectedAddons, setSelectedAddons] = useState<Record<string, string>>({}); // addon_key -> addon_plan_id
   const [assigningAddon, setAssigningAddon] = useState(false);
+  const [assigningSubscription, setAssigningSubscription] = useState(false);
   const [activeAddons, setActiveAddons] = useState<Array<{ id: string; addon_key: string; end_date: string }>>([]);
   const [revokingAddonId, setRevokingAddonId] = useState<string | null>(null);
 
@@ -258,73 +259,81 @@ const SubscriptionManagement = () => {
 
   const handleAssignSubscription = async () => {
     if (!selectedStore || !selectedPlan) return;
+    if (assigningSubscription) return;
 
     const [planId, priceStr] = selectedPlan.split('-');
     const price = parseInt(priceStr, 10);
+
     const plan = SUBSCRIPTION_PLANS.find(p => p.id === planId && p.price === price);
     if (!plan) return;
 
-    const startDate = new Date();
-    const endDate = addMonths(startDate, plan.duration);
-    const isLocalPlan = plan.id.startsWith("local_");
+    setAssigningSubscription(true);
+    try {
+      const startDate = new Date();
+      const endDate = addMonths(startDate, plan.duration);
+      const isLocalPlan = plan.id.startsWith("local_");
 
-    const { data: newSubscription, error } = await supabase
-      .from("menufy_store_subscriptions")
-      .insert({
-        store_id: selectedStore.id,
-        plan_type: getStorageSafePlanType(plan.id),
-        amount: plan.price,
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        payment_status: "completed",
-        upi_transaction_id: isLocalPlan ? toLocalPlanMarker(plan.id) : null,
-      })
-      .select("id")
-      .single();
+      const { data: newSubscription, error } = await supabase
+        .from("menufy_store_subscriptions")
+        .insert({
+          store_id: selectedStore.id,
+          plan_type: getStorageSafePlanType(plan.id),
+          amount: plan.price,
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString(),
+          payment_status: "completed",
+          upi_transaction_id: isLocalPlan ? toLocalPlanMarker(plan.id) : null,
+        })
+        .select("id")
+        .single();
 
-    if (error) {
+      if (error) {
+        toast({
+          title: "Error assigning subscription",
+          description: error.message,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      await supabase
+        .from("menufy_stores")
+        .update({ status: "active" })
+        .eq("id", selectedStore.id);
+
+      if (newSubscription?.id) {
+        void syncSubscriptionAndTransactionById("head-admin", newSubscription.id);
+        sendSubscriptionConfirmationEmail({
+          subscriptionId: newSubscription.id,
+          recipientEmail: selectedStore.email,
+          ownerName: selectedStore.owner_name,
+          storeName: selectedStore.name,
+          planLabel: buildPlanLabel(plan.id, plan.name),
+          tierLabel: getPlanTierLabel(plan.id),
+          durationMonths: plan.duration,
+          startDate,
+          endDate,
+          amount: plan.price,
+          paymentMethod: "Admin Assigned",
+          loginUrl: `${window.location.origin}/admin/login`,
+        });
+      }
+      void syncStoreById("head-admin", selectedStore.id);
+
       toast({
-        title: "Error assigning subscription",
-        description: error.message,
-        variant: "destructive",
+        title: "Subscription assigned!",
+        description: `${plan.name} plan assigned to ${selectedStore.name}. Store is now active.`,
       });
-      return;
+
+      setAssignDialogOpen(false);
+      setSelectedStore(null);
+      setSelectedPlan("");
+      fetchData();
+    } finally {
+      setAssigningSubscription(false);
     }
-
-    await supabase
-      .from("menufy_stores")
-      .update({ status: "active" })
-      .eq("id", selectedStore.id);
-
-    if (newSubscription?.id) {
-      void syncSubscriptionAndTransactionById("head-admin", newSubscription.id);
-      sendSubscriptionConfirmationEmail({
-        subscriptionId: newSubscription.id,
-        recipientEmail: selectedStore.email,
-        ownerName: selectedStore.owner_name,
-        storeName: selectedStore.name,
-        planLabel: buildPlanLabel(plan.id, plan.name),
-        tierLabel: getPlanTierLabel(plan.id),
-        durationMonths: plan.duration,
-        startDate,
-        endDate,
-        amount: plan.price,
-        paymentMethod: "Admin Assigned",
-        loginUrl: `${window.location.origin}/admin/login`,
-      });
-    }
-    void syncStoreById("head-admin", selectedStore.id);
-
-    toast({
-      title: "Subscription assigned!",
-      description: `${plan.name} plan assigned to ${selectedStore.name}. Store is now active.`,
-    });
-
-    setAssignDialogOpen(false);
-    setSelectedStore(null);
-    setSelectedPlan("");
-    fetchData();
   };
+
 
   const handleChangePlan = async (storeId: string, storeName: string, newPlanId: string) => {
     const plan = SUBSCRIPTION_PLANS.find(p => p.id === newPlanId);
@@ -725,9 +734,10 @@ const SubscriptionManagement = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <Button onClick={handleAssignSubscription} disabled={!selectedPlan} className="w-full">
-                Assign Plan
+              <Button onClick={handleAssignSubscription} disabled={!selectedPlan || assigningSubscription} className="w-full">
+                {assigningSubscription ? "Assigning..." : "Assign Plan"}
               </Button>
+
             </TabsContent>
 
             <TabsContent value="addon" className="space-y-3">

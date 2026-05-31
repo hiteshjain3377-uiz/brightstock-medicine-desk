@@ -739,6 +739,11 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           </div>
 
           <div class="section">
+            <div class="section-title">DUES (KHATA)</div>
+            <div class="row"><span>Total Dues (${summary?.duesCount || 0} orders):</span><span>${cs}${summary?.duesTotal.toFixed(2) || '0.00'}</span></div>
+          </div>
+
+          <div class="section">
             <div class="section-title">CASH RECONCILIATION — ${currentCounter.counter_name}</div>
             <div class="row"><span>Opening Balance:</span><span>${cs}${currentCounter.opening_balance.toFixed(2)}</span></div>
             <div class="row"><span>Cash Sales:</span><span>${cs}${summary?.cashSales.toFixed(2) || '0.00'}</span></div>

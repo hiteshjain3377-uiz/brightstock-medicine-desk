@@ -295,9 +295,12 @@ const AdminDashboard = () => {
       case "pos":
         return (
           <div className="space-y-4">
-            <div>
-              <h2 className="text-xl font-bold">POS Billing</h2>
-              <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h2 className="text-xl font-bold">POS Billing</h2>
+                <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+              </div>
+              <POSKeyboardShortcutsHelp />
             </div>
             <POSBilling storeId={storeData.id} counterName={activeCounterName} />
           </div>

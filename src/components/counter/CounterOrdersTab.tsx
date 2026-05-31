@@ -35,6 +35,18 @@ interface Order {
   online_platform: string | null;
   due_amount?: number | null;
   previous_dues_cleared?: number | null;
+  subtotal?: number | null;
+  tax_amount?: number | null;
+  packing_charge?: number | null;
+  milestone_discount?: number | null;
+  milestone_percent?: number | null;
+  membership_discount?: number | null;
+  membership_percent?: number | null;
+  membership_label?: string | null;
+  promo_discount?: number | null;
+  promo_code?: string | null;
+  stamp_reward_discount?: number | null;
+  stamp_reward_label?: string | null;
   cafe_tables?: { table_number: string } | null;
 }
 

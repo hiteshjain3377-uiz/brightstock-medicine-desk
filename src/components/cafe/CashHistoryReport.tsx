@@ -44,6 +44,8 @@ interface CashRecord {
   closed_at: string | null;
   counter_name: string;
   cashier_name: string | null;
+  dues_total: number;
+  dues_count: number;
 }
 
 type DateRange = { from: Date; to: Date };
@@ -88,7 +90,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       return;
     }
 
-    const baseRows = (data || []).map((r: any) => ({
+    const baseRows: CashRecord[] = (data || []).map((r: any) => ({
       ...r,
       opening_balance: Number(r.opening_balance ?? 0),
       cash_sales: Number(r.cash_sales ?? 0),
@@ -96,15 +98,17 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       card_sales: Number(r.card_sales ?? 0),
       actual_cash: Number(r.actual_cash ?? 0),
       difference: Number(r.difference ?? 0),
+      dues_total: 0,
+      dues_count: 0,
     }));
+
+    const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
+    const toIso = new Date(`${toDate}T23:59:59.999`).toISOString();
 
     // For open (unclosed) rows, compute live sales from actual orders so the
     // History reflects current activity even before the day is closed.
     const openRows = baseRows.filter(r => !r.closed_at);
     if (openRows.length > 0) {
-      const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
-      const toIso = new Date(`${toDate}T23:59:59.999`).toISOString();
-
       let oQuery = supabase
         .from("menufy_orders")
         .select("total_amount, payment_method, counter_name, created_at")
@@ -140,6 +144,30 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         }
       });
     }
+
+    // Aggregate dues (khata) for every row from menufy_orders.due_amount
+    let dQuery = (supabase as any)
+      .from("menufy_orders")
+      .select("due_amount, counter_name, created_at")
+      .eq("store_id", storeId)
+      .gte("created_at", fromIso)
+      .lte("created_at", toIso)
+      .gt("due_amount", 0);
+    if (counterName) dQuery = dQuery.eq("counter_name", counterName);
+    const { data: dueRows } = await dQuery;
+    const duesAgg: Record<string, { total: number; count: number }> = {};
+    (dueRows || []).forEach((d: any) => {
+      const day = format(new Date(d.created_at), 'yyyy-MM-dd');
+      const key = `${day}__${d.counter_name || ''}`;
+      if (!duesAgg[key]) duesAgg[key] = { total: 0, count: 0 };
+      duesAgg[key].total += Number(d.due_amount || 0);
+      duesAgg[key].count += 1;
+    });
+    baseRows.forEach(r => {
+      const key = `${r.date}__${r.counter_name || ''}`;
+      const a = duesAgg[key];
+      if (a) { r.dues_total = a.total; r.dues_count = a.count; }
+    });
 
     setRecords(baseRows);
     setIsLoading(false);

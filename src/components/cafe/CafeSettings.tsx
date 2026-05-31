@@ -618,6 +618,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         localStorage.setItem("currentStore", JSON.stringify(store));
       }
 
+      // Persist business day reset time locally (host DB column pending)
+      try {
+        localStorage.setItem(
+          `business_day_reset_time:${storeId}`,
+          settings.business_day_reset_time || "00:00",
+        );
+      } catch {}
+
       void syncStoreById("head-admin", storeId);
 
       toast({

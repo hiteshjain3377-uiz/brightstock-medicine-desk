@@ -67,7 +67,11 @@ Deno.serve(async (req) => {
     : ''
   const apiKey = req.headers.get('apikey') || ''
   const isServiceCall = timingSafeEqual(bearer, supabaseServiceKey) && timingSafeEqual(apiKey, supabaseServiceKey)
-  const isPublicClientCall = Boolean(supabasePublicKey) && timingSafeEqual(bearer, supabasePublicKey) && timingSafeEqual(apiKey, supabasePublicKey)
+  // Accept normal client calls where the SDK sends the publishable/anon key as `apikey`.
+  // The `Authorization` header may be the publishable key (anonymous) OR a real user JWT
+  // (signed-in user), so we don't require bearer == publishable key here.
+  const isPublicClientCall = Boolean(supabasePublicKey) && timingSafeEqual(apiKey, supabasePublicKey)
+
   if (!isServiceCall && !isPublicClientCall) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,

@@ -2151,6 +2151,32 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
                       </div>
                     )}
+                    {!exceeds && !isNegative && payNow > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-amber-500/30">
+                        <Label className="text-xs text-amber-800 dark:text-amber-300">
+                          Payment method for {cs}{payNow.toFixed(2)}
+                        </Label>
+                        <div className={`grid ${hasWalletAddon ? "grid-cols-4" : "grid-cols-3"} gap-1.5`}>
+                          {([
+                            { value: "cash", label: "Cash" },
+                            { value: "upi", label: "UPI" },
+                            { value: "card", label: "Card" },
+                            ...(hasWalletAddon ? [{ value: "wallet" as const, label: "Wallet" }] : []),
+                          ] as const).map((m) => (
+                            <Button
+                              key={m.value}
+                              type="button"
+                              size="sm"
+                              variant={partialPayMethod === m.value ? "default" : "outline"}
+                              className="h-8 text-xs"
+                              onClick={() => setPartialPayMethod(m.value)}
+                            >
+                              {m.label}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })()}

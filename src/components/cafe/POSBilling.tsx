@@ -173,6 +173,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [focusedItemIdx, setFocusedItemIdx] = useState(0);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const checkoutDialogRef = useRef<HTMLDivElement>(null);
   // Resizable cart panel width (lg+ only). Persists per session.
   const [cartWidth, setCartWidth] = useState<number>(() => {
     if (typeof window === "undefined") return 384;
@@ -544,6 +547,69 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  useEffect(() => {
+    setFocusedItemIdx(0);
+  }, [searchQuery, selectedCategory, menuItems.length]);
+
+  const getGridCols = () => {
+    const els = itemRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (els.length < 2) return 1;
+    const firstTop = els[0].offsetTop;
+    let cols = 0;
+    for (const el of els) {
+      if (el.offsetTop === firstTop) cols++;
+      else break;
+    }
+    return Math.max(1, cols);
+  };
+
+  const handleMenuGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const n = filteredItems.length;
+    if (!n) return;
+    const key = e.key;
+    let next = focusedItemIdx;
+    if (key === "ArrowRight") next = Math.min(n - 1, focusedItemIdx + 1);
+    else if (key === "ArrowLeft") next = Math.max(0, focusedItemIdx - 1);
+    else if (key === "ArrowDown") next = Math.min(n - 1, focusedItemIdx + getGridCols());
+    else if (key === "ArrowUp") next = Math.max(0, focusedItemIdx - getGridCols());
+    else if (key === "Enter" || key === " ") {
+      const item = filteredItems[focusedItemIdx];
+      if (item) {
+        const variants = getItemVariants(item.id);
+        if (variants.length === 0) addToCart(item);
+        else addToCart(item, variants[0]);
+      }
+      e.preventDefault();
+      return;
+    } else return;
+    e.preventDefault();
+    setFocusedItemIdx(next);
+    itemRefs.current[next]?.focus();
+  };
+
+  const handleCheckoutDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const root = checkoutDialogRef.current;
+    if (!root) return;
+    const fields = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-pos-field]:not([disabled])')
+    );
+    if (!fields.length) return;
+    const active = document.activeElement as HTMLElement | null;
+    let idx = active ? fields.indexOf(active) : -1;
+    if (idx === -1) {
+      // Try matching ancestor
+      idx = fields.findIndex(f => active && f.contains(active));
+    }
+    if (idx === -1) return;
+    const dir = e.key === "ArrowDown" ? 1 : -1;
+    const target = fields[idx + dir];
+    if (target) {
+      e.preventDefault();
+      target.focus();
+    }
+  };
 
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {
     const price = variant ? variant.price : item.price;
@@ -1479,9 +1545,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search menu items..."
+              placeholder="Search menu items... (↓ to browse, Enter to add)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "ArrowDown" || (e.key === "Enter" && filteredItems.length > 0)) {
+                  e.preventDefault();
+                  setFocusedItemIdx(0);
+                  itemRefs.current[0]?.focus();
+                  if (e.key === "Enter") {
+                    const first = filteredItems[0];
+                    const variants = getItemVariants(first.id);
+                    if (variants.length === 0) addToCart(first);
+                    else addToCart(first, variants[0]);
+                  }
+                }
+              }}
               className="pl-10"
             />
           </div>
@@ -1511,15 +1590,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
         {/* Menu Items Grid */}
         <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4">
-            {filteredItems.map(item => {
+          <div
+            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4 outline-none"
+            tabIndex={-1}
+            onKeyDown={handleMenuGridKeyDown}
+            role="grid"
+            aria-label="Menu items"
+          >
+            {filteredItems.map((item, idx) => {
               const itemVariants = getItemVariants(item.id);
-              
+              const isFocused = idx === focusedItemIdx;
               return (
                 <div 
                   key={item.id}
-                  className="bg-card border border-border rounded-lg p-3 hover:border-primary/50 transition-colors cursor-pointer"
+                  ref={el => (itemRefs.current[idx] = el)}
+                  tabIndex={isFocused ? 0 : -1}
+                  role="gridcell"
+                  aria-selected={isFocused}
+                  onFocus={() => setFocusedItemIdx(idx)}
+                  className={`bg-card border rounded-lg p-3 hover:border-primary/50 transition-colors cursor-pointer outline-none ${isFocused ? "border-primary ring-2 ring-primary/40" : "border-border"}`}
                   onClick={() => {
+                    setFocusedItemIdx(idx);
                     if (itemVariants.length === 0) {
                       addToCart(item);
                     }
@@ -1802,7 +1893,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <DialogHeader>
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            ref={checkoutDialogRef}
+            onKeyDown={handleCheckoutDialogKeyDown}
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          >
             <div className="space-y-4">
             {/* Order Type */}
             <div className="space-y-2">
@@ -1814,7 +1909,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </Tabs>
               {orderType === "dine_in" && (
                 <Select value={selectedTable} onValueChange={setSelectedTable}>
-                  <SelectTrigger className="w-full h-11">
+                  <SelectTrigger className="w-full h-11" data-pos-field>
                     <SelectValue placeholder="Select Table" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1834,6 +1929,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               <div className="relative">
                 <Label>Customer Name {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
                 <Input 
+                  data-pos-field
                   placeholder={requireCustomerDetails ? "Required" : "Optional"}
                   value={customerName}
                   onChange={e => handleCustomerNameChange(e.target.value)}
@@ -1868,6 +1964,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <div className="flex gap-2">
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
+                    data-pos-field
                     placeholder={requireCustomerDetails ? "10 digit number" : "Optional"}
                     value={customerPhone}
                     onChange={e => handleCustomerPhoneChange(e.target.value)}
@@ -1952,14 +2049,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Payment Method */}
             <div>
               <Label className="mb-2 block">Payment Method</Label>
-              <div className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}>
+              <div
+                className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  const btns = Array.from(
+                    (e.currentTarget as HTMLDivElement).querySelectorAll<HTMLButtonElement>('button:not([disabled])')
+                  );
+                  const idx = btns.indexOf(document.activeElement as HTMLButtonElement);
+                  if (idx === -1) return;
+                  const next = btns[idx + (e.key === "ArrowRight" ? 1 : -1)];
+                  if (next) { e.preventDefault(); next.focus(); }
+                }}
+              >
                 {[
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
                   { value: "due", label: "Mark Due", icon: Clock },
                   ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
-                ].map(method => {
+                ].map((method, mi) => {
                   const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
                   const insufficient = method.value === "wallet" && walletBalance < getTotal();
                   const disabled =
@@ -1968,6 +2077,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   return (
                     <Button
                       key={method.value}
+                      data-pos-field={mi === 0 ? "" : undefined}
                       variant={paymentMethod === method.value ? "default" : "outline"}
                       className="flex flex-col gap-1 h-auto py-3"
                       onClick={() => setPaymentMethod(method.value)}
@@ -2232,6 +2342,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               const dueInvalid = dueExceeds || dueNegative;
               return (
                 <Button
+                  data-pos-field
                   className="w-full"
                   size="lg"
                   onClick={() => {

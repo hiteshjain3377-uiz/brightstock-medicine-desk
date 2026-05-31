@@ -253,6 +253,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [pastCustomers, setPastCustomers] = useState<{ name: string; phone: string }[]>([]);
   const [customerSuggestions, setCustomerSuggestions] = useState<{ name: string; phone: string }[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestionIdx, setSuggestionIdx] = useState(-1);
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
   const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; birthday_discount_percentage: number | null }>>([]);
@@ -578,6 +579,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     else if (key === "ArrowDown") next = Math.min(n - 1, focusedItemIdx + getGridCols());
     else if (key === "ArrowUp") next = Math.max(0, focusedItemIdx - getGridCols());
     else if (key === "Enter" || key === " ") {
+      // If focus is on a variant button (via Tab), let its native click handle Enter
+      const target = e.target as HTMLElement;
+      if (target && target.tagName === "BUTTON" && target !== e.currentTarget) {
+        return;
+      }
       const item = filteredItems[focusedItemIdx];
       if (item) {
         const variants = getItemVariants(item.id);
@@ -1940,15 +1946,34 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   data-pos-field
                   placeholder={requireCustomerDetails ? "Required" : "Optional"}
                   value={customerName}
-                  onChange={e => handleCustomerNameChange(e.target.value)}
+                  onChange={e => { handleCustomerNameChange(e.target.value); setSuggestionIdx(-1); }}
                   onFocus={() => {
                     if (customerName.length >= 2) {
                       const matches = pastCustomers.filter(c => c.name.toLowerCase().includes(customerName.toLowerCase()));
                       setCustomerSuggestions(matches.slice(0, 5));
                       setShowSuggestions(matches.length > 0);
+                      setSuggestionIdx(-1);
                     }
                   }}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  onBlur={() => setTimeout(() => { setShowSuggestions(false); setSuggestionIdx(-1); }, 200)}
+                  onKeyDown={(e) => {
+                    if (!showSuggestions || customerSuggestions.length === 0) return;
+                    const n = customerSuggestions.length;
+                    if (e.key === "ArrowDown" || e.key === "Tab" && !e.shiftKey) {
+                      e.preventDefault();
+                      setSuggestionIdx(i => (i + 1) % n);
+                    } else if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
+                      e.preventDefault();
+                      setSuggestionIdx(i => (i <= 0 ? n - 1 : i - 1));
+                    } else if (e.key === "Enter" && suggestionIdx >= 0) {
+                      e.preventDefault();
+                      selectCustomerSuggestion(customerSuggestions[suggestionIdx]);
+                      setSuggestionIdx(-1);
+                    } else if (e.key === "Escape") {
+                      setShowSuggestions(false);
+                      setSuggestionIdx(-1);
+                    }
+                  }}
                   autoComplete="off"
                 />
                 {showSuggestions && customerSuggestions.length > 0 && (
@@ -1957,8 +1982,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       <button
                         key={i}
                         type="button"
-                        className="w-full text-left px-3 py-2 hover:bg-muted text-sm flex justify-between items-center"
+                        className={`w-full text-left px-3 py-2 text-sm flex justify-between items-center ${i === suggestionIdx ? "bg-muted" : "hover:bg-muted"}`}
                         onMouseDown={() => selectCustomerSuggestion(c)}
+                        onMouseEnter={() => setSuggestionIdx(i)}
                       >
                         <span className="font-medium">{c.name}</span>
                         <span className="text-muted-foreground text-xs">+91 {maskPhoneNumber(c.phone)}</span>

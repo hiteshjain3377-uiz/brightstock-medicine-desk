@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
-import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar, BookMarked } from "lucide-react";
 
 interface Props {
   storeId: string;
@@ -32,6 +32,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   const CurrencyIcon = getCurrencyIcon(cs);
   const [rangeIdx, setRangeIdx] = useState(1);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [dues, setDues] = useState<{ due_amount: number }[]>([]);
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -46,7 +47,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const [{ data: ord }, { data: rep }] = await Promise.all([
+      const [{ data: ord }, { data: due }, { data: rep }] = await Promise.all([
         supabase
           .from("menufy_orders")
           .select("id,total_amount,payment_method,created_at,status")
@@ -57,6 +58,14 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           .gte("created_at", from)
           .lte("created_at", to)
           .order("created_at", { ascending: false }),
+        (supabase as any)
+          .from("menufy_orders")
+          .select("due_amount")
+          .eq("store_id", storeId)
+          .eq("counter_name", counterName)
+          .gte("created_at", from)
+          .lte("created_at", to)
+          .gt("due_amount", 0),
         supabase
           .from("menufy_cash_register")
           .select("*")
@@ -68,6 +77,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
       ]);
       if (cancelled) return;
       setOrders((ord || []) as Order[]);
+      setDues((due || []) as any[]);
       setReports(rep || []);
       setLoading(false);
     })();
@@ -139,6 +149,25 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           <p className="text-xs text-muted-foreground">Cash Collected</p>
         </CardContent></Card>
       </div>
+
+      {(() => {
+        const totalDues = dues.reduce((s, d) => s + Number(d.due_amount || 0), 0);
+        const duesCount = dues.length;
+        return (
+          <Card className="border-red-500/30 bg-red-500/5">
+            <CardContent className="pt-4 pb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BookMarked className="w-4 h-4 text-red-600" />
+                <div>
+                  <p className="text-sm font-medium text-red-700">Dues (Khata)</p>
+                  <p className="text-xs text-muted-foreground">{duesCount} orders marked as due in this period</p>
+                </div>
+              </div>
+              <p className="text-2xl font-bold text-red-700">{money(totalDues)}</p>
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       <Card>
         <CardHeader><CardTitle className="text-base">Payment Breakdown</CardTitle></CardHeader>

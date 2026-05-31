@@ -289,7 +289,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <div className="flex items-center gap-2">
               <BookMarked className="w-4 h-4 text-red-600" />
               <div>
-                <p className="text-sm font-medium text-red-700">Dues Today (Khata)</p>
+                <p className="text-sm font-medium text-red-700">Dues (Khata)</p>
                 <p className="text-xs text-muted-foreground">{summary.duesOrderCount} orders marked as due</p>
               </div>
             </div>

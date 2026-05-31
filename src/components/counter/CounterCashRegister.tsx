@@ -129,6 +129,31 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     setShowSaveConfirmation(true);
   };
 
+  const saveOpeningBalance = async () => {
+    if (!cashierName.trim()) {
+      toast({ title: "Please enter the cashier name", variant: "destructive" });
+      return;
+    }
+    setIsSavingOpening(true);
+    const { error } = await supabase
+      .from("menufy_cash_register")
+      .upsert({
+        store_id: storeId,
+        date: today,
+        counter_name: counterName,
+        cashier_name: cashierName,
+        opening_balance: openingBalance,
+      }, { onConflict: "store_id,date,counter_name" });
+    setIsSavingOpening(false);
+    if (error) {
+      toast({ title: "Error saving opening balance", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Opening balance saved!" });
+    loadData();
+  };
+
+
   const saveCashRegister = async () => {
     setIsSaving(true);
     const actualCashNum = parseFloat(actualCash) || 0;

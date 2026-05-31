@@ -14,6 +14,7 @@ import { Search, ArrowUpDown, Download, IndianRupee, Calendar, Store, CreditCard
 import { format, subDays, startOfDay } from "date-fns";
 import QuickDateFilter from "./QuickDateFilter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { ADDON_CATALOG } from "@/lib/subscription-plans";
 
 interface Transaction {
   id: string;
@@ -27,8 +28,9 @@ interface Transaction {
   created_at: string;
   store_name?: string;
   store_email?: string;
-  type: "subscription" | "registration";
+  type: "subscription" | "registration" | "addon";
 }
+
 
 const TransactionHistory = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -49,6 +51,9 @@ const TransactionHistory = () => {
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_registration_requests" }, () => {
         fetchTransactions();
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_addon_subscriptions" }, () => {
+        fetchTransactions();
+      })
       .subscribe();
 
     return () => {
@@ -62,6 +67,7 @@ const TransactionHistory = () => {
     const [
       { data: subscriptions, error: subError },
       { data: registrations, error: regError },
+      { data: addons, error: addonError },
     ] = await Promise.all([
       supabase
         .from("menufy_store_subscriptions")
@@ -71,12 +77,21 @@ const TransactionHistory = () => {
         .from("menufy_store_registration_requests")
         .select("*")
         .order("created_at", { ascending: false }),
+      supabase
+        .from("menufy_store_addon_subscriptions" as any)
+        .select("*")
+        .order("created_at", { ascending: false }),
     ]);
 
     if (subError) console.error("Error fetching subscriptions:", subError);
     if (regError) console.error("Error fetching registrations:", regError);
+    if (addonError) console.error("Error fetching addons:", addonError);
 
-    const subStoreIds = [...new Set((subscriptions || []).map((s) => s.store_id))];
+    const subStoreIds = [...new Set([
+      ...(subscriptions || []).map((s) => s.store_id),
+      ...((addons as any[]) || []).map((a) => a.store_id),
+    ].filter(Boolean))];
+
     const { data: stores } = subStoreIds.length > 0
       ? await supabase.from("menufy_stores").select("id, name, email").in("id", subStoreIds)
       : { data: [] };
@@ -108,7 +123,26 @@ const TransactionHistory = () => {
       type: "registration" as const,
     }));
 
-    setTransactions([...subTransactions, ...regTransactions]);
+    const addonTransactions: Transaction[] = ((addons as any[]) || []).map((a) => {
+      const store = storeMap.get(a.store_id);
+      const meta = ADDON_CATALOG.find((x) => x.key === a.addon_key);
+      return {
+        id: a.id,
+        store_id: a.store_id,
+        plan_type: meta?.name || a.addon_key,
+        amount: Number(a.amount) || 0,
+        payment_status: a.payment_status,
+        upi_transaction_id: a.upi_transaction_id,
+        start_date: a.start_date,
+        end_date: a.end_date,
+        created_at: a.created_at,
+        store_name: store?.name || "Unknown Store",
+        store_email: store?.email || "",
+        type: "addon" as const,
+      };
+    });
+
+    setTransactions([...subTransactions, ...regTransactions, ...addonTransactions]);
     setLoading(false);
   };
 
@@ -231,7 +265,7 @@ const TransactionHistory = () => {
                 <div className="flex items-center gap-2">
                   <Store className="w-4 h-4 text-muted-foreground shrink-0" />
                   <span className="font-medium text-sm truncate">{t.store_name}</span>
-                  <Badge variant="outline" className="text-[10px] shrink-0">{t.type === "registration" ? "Registration" : "Subscription"}</Badge>
+                  <Badge variant="outline" className="text-[10px] shrink-0">{t.type === "registration" ? "Registration" : t.type === "addon" ? "Add-on" : "Subscription"}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
                   <Calendar className="w-3 h-3" />

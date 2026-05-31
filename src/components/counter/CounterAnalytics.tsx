@@ -86,8 +86,8 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
 
   const kpis = useMemo(() => {
     const k = { totalRevenue: 0, totalOrders: orders.length, cash: 0, upi: 0, card: 0, wallet: 0, avgTicket: 0 };
-    orders.forEach((o) => {
-      const amt = o.total_amount || 0;
+    orders.forEach((o: any) => {
+      const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
       k.totalRevenue += amt;
       switch (o.payment_method?.toLowerCase()) {
         case "cash": k.cash += amt; break;

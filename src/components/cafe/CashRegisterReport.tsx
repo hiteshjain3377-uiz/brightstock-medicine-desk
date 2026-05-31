@@ -279,7 +279,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .gte("created_at", bdStart2)
       .lt("created_at", bdEnd2)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .in("payment_status", ["paid", "partial", "due"]);
+      .in("payment_status", ["paid", "partial"]);
 
     if (error) {
       toast({ title: "Error fetching report", variant: "destructive" });
@@ -288,7 +288,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
 
     const calcSummary: DailySummary = {
-      totalSales: 0, totalOrders: 0,
+      totalSales: 0, totalOrders: orders?.length || 0,
       cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, otherSales: 0,
       cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0,
       dineInSales: 0, takeawaySales: 0, deliverySales: 0,
@@ -302,22 +302,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const perCounter = new Map<string, CounterSummary>();
 
     orders?.forEach((order: any) => {
-      const cleared = Number(order.previous_dues_cleared || 0);
-      let billPaid = 0;
-      if (order.payment_status === "paid") {
-        billPaid = Number(order.total_amount || 0);
-      } else if (order.payment_status === "partial") {
-        // amount_paid already includes the cleared portion (see POSBilling)
-        billPaid = Math.max(0, Number(order.amount_paid || 0) - cleared);
-      }
-      const amount = billPaid + cleared;
-      if (amount <= 0) return;
-      calcSummary.totalOrders += 1;
+      const amount = order.payment_status === "partial"
+        ? Number(order.amount_paid || 0)
+        : Number(order.total_amount || 0);
       calcSummary.totalSales += amount;
-      if (billPaid > 0) {
-        calcSummary.taxCollected += Number(order.tax_amount || 0);
-        calcSummary.discountsGiven += Number(order.discount_amount || 0);
-      }
+      calcSummary.taxCollected += order.tax_amount || 0;
+      calcSummary.discountsGiven += order.discount_amount || 0;
 
       switch (order.payment_method?.toLowerCase()) {
         case "cash": calcSummary.cashSales += amount; calcSummary.cashOrderCount++; break;
@@ -327,12 +317,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         default: calcSummary.otherSales += amount;
       }
 
-      if (billPaid > 0) {
-        switch (order.order_type) {
-          case "dine_in": calcSummary.dineInSales += billPaid; break;
-          case "takeaway": calcSummary.takeawaySales += billPaid; break;
-          case "delivery": calcSummary.deliverySales += billPaid; break;
-        }
+      switch (order.order_type) {
+        case "dine_in": calcSummary.dineInSales += amount; break;
+        case "takeaway": calcSummary.takeawaySales += amount; break;
+        case "delivery": calcSummary.deliverySales += amount; break;
       }
 
       // Per-counter tracking — ONLY for orders that actually originated from

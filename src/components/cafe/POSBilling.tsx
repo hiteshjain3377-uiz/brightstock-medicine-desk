@@ -1893,7 +1893,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <DialogHeader>
             <DialogTitle>Complete Order</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            ref={checkoutDialogRef}
+            onKeyDown={handleCheckoutDialogKeyDown}
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          >
             <div className="space-y-4">
             {/* Order Type */}
             <div className="space-y-2">

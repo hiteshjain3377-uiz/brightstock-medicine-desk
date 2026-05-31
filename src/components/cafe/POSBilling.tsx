@@ -598,27 +598,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     itemRefs.current[next]?.focus();
   };
 
-  const handleCheckoutDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    const root = checkoutDialogRef.current;
-    if (!root) return;
-    const fields = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-pos-field]:not([disabled])')
-    );
-    if (!fields.length) return;
-    const active = document.activeElement as HTMLElement | null;
-    let idx = active ? fields.indexOf(active) : -1;
-    if (idx === -1) {
-      // Try matching ancestor
-      idx = fields.findIndex(f => active && f.contains(active));
-    }
-    if (idx === -1) return;
-    const dir = e.key === "ArrowDown" ? 1 : -1;
-    const target = fields[idx + dir];
-    if (target) {
-      e.preventDefault();
-      target.focus();
-    }
+  // Field-to-field navigation is now handled by native Tab / Shift+Tab.
+  // ArrowDown / ArrowUp are reserved for opening / navigating dropdowns
+  // (Table select, Customer Name suggestions). Space activates focused buttons natively.
+  const handleCheckoutDialogKeyDown = (_e: React.KeyboardEvent<HTMLDivElement>) => {
+    // intentionally empty
   };
 
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {
@@ -1959,10 +1943,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onKeyDown={(e) => {
                     if (!showSuggestions || customerSuggestions.length === 0) return;
                     const n = customerSuggestions.length;
-                    if (e.key === "ArrowDown" || e.key === "Tab" && !e.shiftKey) {
+                    if (e.key === "ArrowDown") {
                       e.preventDefault();
                       setSuggestionIdx(i => (i + 1) % n);
-                    } else if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
+                    } else if (e.key === "ArrowUp") {
                       e.preventDefault();
                       setSuggestionIdx(i => (i <= 0 ? n - 1 : i - 1));
                     } else if (e.key === "Enter" && suggestionIdx >= 0) {
@@ -1973,6 +1957,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       setShowSuggestions(false);
                       setSuggestionIdx(-1);
                     }
+                    // Tab is left to the browser so focus moves to the next field (Phone Number)
                   }}
                   autoComplete="off"
                 />

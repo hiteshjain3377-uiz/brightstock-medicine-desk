@@ -54,26 +54,37 @@ export const POSKeyboardShortcutsHelp = () => {
               <Row keys={<Key>Esc</Key>} desc="Return focus to the search bar" />
             </Section>
 
-            <Section title="Customer Name Field">
-              <Row keys={<><Key>Tab</Key> or <Key>↓</Key></>} desc="Cycle through customer suggestions in the dropdown" />
-              <Row keys={<Key>Enter</Key>} desc="Select the highlighted customer (auto-fills phone & wallet)" />
+            <Section title="Customer Name Field (in Complete Order)">
+              <Row keys={<Key>↓</Key>} desc="Open / move down through customer suggestions" />
+              <Row keys={<Key>↑</Key>} desc="Move up through customer suggestions" />
+              <Row keys={<Key>Enter</Key>} desc="Select highlighted customer (auto-fills phone & wallet)" />
               <Row keys={<Key>Esc</Key>} desc="Close the suggestions dropdown" />
+              <Row keys={<Key>Tab</Key>} desc="Move to the next field (Phone Number)" />
             </Section>
 
-            <Section title="Complete Order — Payment">
-              <Row keys={<Key>Tab</Key>} desc="Move between Cash / UPI / Card / Wallet / Partial fields" />
-              <Row keys={<>Type digits</>} desc="Enter the amount for the focused payment method" />
+            <Section title="Complete Order — Field Navigation">
+              <Row keys={<Key>Tab</Key>} desc="Move between fields: Table → Customer Name → Phone → Payment Method → Pay" />
+              <Row keys={<><Key>Shift</Key>+<Key>Tab</Key></>} desc="Move to the previous field" />
+              <Row keys={<Key>↓</Key>} desc="Open the Table dropdown / Customer suggestions" />
+              <Row keys={<><Key>↑</Key> <Key>↓</Key></>} desc="Navigate items inside an open dropdown" />
+              <Row keys={<Key>Enter</Key>} desc="Confirm the highlighted dropdown item" />
+              <Row keys={<><Key>←</Key> <Key>→</Key></>} desc="Move between Payment Method buttons (Cash / UPI / Card / Due / Wallet)" />
+              <Row keys={<Key>Space</Key>} desc="Activate the focused Pay button or Add Order button" />
+              <Row keys={<>Type digits</>} desc="Enter the amount for the focused payment / partial field" />
               <Row keys={<>Mouse wheel</>} desc="Disabled on Partial — value only changes via keyboard" />
             </Section>
 
+
             <Section title="General">
-              <Row keys={<Key>Enter</Key>} desc="Confirm / submit the focused button or action" />
+              <Row keys={<Key>Enter</Key>} desc="Confirm dropdown selection / submit focused input action" />
+              <Row keys={<Key>Space</Key>} desc="Activate the focused button (Pay, Add Order, payment method, etc.)" />
+              <Row keys={<Key>Tab</Key>} desc="Move forward between fields and buttons" />
               <Row keys={<Key>Esc</Key>} desc="Close dialogs and dropdowns" />
             </Section>
 
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">💡 Tip:</span>{" "}
-              Workflow — press <Key>/</Key> to search, type, hit <Key>↓</Key> then <Key>Enter</Key> to add. Repeat. Then click Complete Order and use <Key>Tab</Key> to fill payments.
+              Workflow — <Key>/</Key> search → <Key>↓</Key> + <Key>Enter</Key> to add items → <Key>Space</Key> on <strong>Add Order</strong> → <Key>Tab</Key> through Table, Customer, Phone, Payment → <Key>Space</Key> on <strong>Pay</strong>.
             </div>
           </div>
         </DialogContent>

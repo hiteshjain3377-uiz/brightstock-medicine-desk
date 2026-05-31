@@ -10,9 +10,10 @@ import { CounterPendingPayments } from "@/components/counter/CounterPendingPayme
 import { POSBilling } from "@/components/cafe/POSBilling";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
 import { CounterAnalytics } from "@/components/counter/CounterAnalytics";
+import { CashHistoryReport } from "@/components/cafe/CashHistoryReport";
 import { CustomerManagement } from "@/components/cafe/CustomerManagement";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
-import { Clock, ShoppingBag, ListOrdered, Lock, Users, BarChart3 } from "lucide-react";
+import { Clock, ShoppingBag, ListOrdered, Lock, Users, BarChart3, Calendar } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";

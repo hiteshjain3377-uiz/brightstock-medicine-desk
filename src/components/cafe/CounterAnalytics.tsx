@@ -161,9 +161,9 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     setHourlyData(hourlyArr);
 
     // Top items per counter
-    const orderIds = orders.map(o => o.id);
+    const orderIds = orders.map((o: any) => o.id);
     const orderCounterMap: Record<string, string> = {};
-    orders.forEach(o => { if (o.counter_name) orderCounterMap[o.id] = o.counter_name; });
+    orders.forEach((o: any) => { if (o.counter_name) orderCounterMap[o.id] = o.counter_name; });
 
     // Fetch in batches if needed (max 1000)
     const { data: orderItems } = await supabase

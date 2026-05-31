@@ -1085,7 +1085,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         tax_amount: getGSTAmount(),
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
-        payment_method: paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod,
+        payment_method: paymentMethod === "wallet"
+          ? (walletPlan.otherAmount > 0 && walletRemainderMethod !== "due" ? walletRemainderMethod : "wallet")
+          : (paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod),
         payment_status: paymentStatus,
         special_instructions: specialInstructions || null,
         delivery_address: null,
@@ -1372,7 +1374,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         stampRewardDiscount: snapStampReward,
         stampRewardLabel: snapStampRewardLabel,
         total: snapTotal,
-        paymentMethod,
+        paymentMethod: paymentMethod === "wallet"
+          ? (walletPlan.otherAmount > 0 && walletRemainderMethod !== "due" ? `wallet + ${walletRemainderMethod}` : "wallet")
+          : paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
         previousDuesCleared,

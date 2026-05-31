@@ -578,6 +578,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     else if (key === "ArrowDown") next = Math.min(n - 1, focusedItemIdx + getGridCols());
     else if (key === "ArrowUp") next = Math.max(0, focusedItemIdx - getGridCols());
     else if (key === "Enter" || key === " ") {
+      // If focus is on a variant button (via Tab), let its native click handle Enter
+      const target = e.target as HTMLElement;
+      if (target && target.tagName === "BUTTON" && target !== e.currentTarget) {
+        return;
+      }
       const item = filteredItems[focusedItemIdx];
       if (item) {
         const variants = getItemVariants(item.id);

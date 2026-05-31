@@ -330,6 +330,19 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       }
     });
 
+    // Dues aggregation: any order in window with due_amount > 0
+    const { data: dueOrders } = await supabase
+      .from("menufy_orders")
+      .select("due_amount")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart2)
+      .lt("created_at", bdEnd2)
+      .gt("due_amount", 0);
+    dueOrders?.forEach((o: any) => {
+      calcSummary.duesTotal += Number(o.due_amount || 0);
+      calcSummary.duesCount += 1;
+    });
+
     setSummary(calcSummary);
     setCounterSummaries(perCounter);
     setIsLoading(false);

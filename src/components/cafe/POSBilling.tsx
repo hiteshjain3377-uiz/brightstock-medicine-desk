@@ -2437,6 +2437,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               return (
                 <Button
                   data-pos-field
+                  data-pay-button
                   className="w-full"
                   size="lg"
                   onClick={() => {

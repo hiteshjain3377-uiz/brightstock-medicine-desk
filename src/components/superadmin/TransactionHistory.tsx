@@ -14,6 +14,7 @@ import { Search, ArrowUpDown, Download, IndianRupee, Calendar, Store, CreditCard
 import { format, subDays, startOfDay } from "date-fns";
 import QuickDateFilter from "./QuickDateFilter";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { ADDON_CATALOG } from "@/lib/subscription-plans";
 
 interface Transaction {
   id: string;
@@ -27,8 +28,9 @@ interface Transaction {
   created_at: string;
   store_name?: string;
   store_email?: string;
-  type: "subscription" | "registration";
+  type: "subscription" | "registration" | "addon";
 }
+
 
 const TransactionHistory = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);

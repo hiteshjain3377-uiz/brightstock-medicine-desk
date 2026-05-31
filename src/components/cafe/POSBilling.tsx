@@ -1909,7 +1909,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </Tabs>
               {orderType === "dine_in" && (
                 <Select value={selectedTable} onValueChange={setSelectedTable}>
-                  <SelectTrigger className="w-full h-11">
+                  <SelectTrigger className="w-full h-11" data-pos-field>
                     <SelectValue placeholder="Select Table" />
                   </SelectTrigger>
                   <SelectContent>

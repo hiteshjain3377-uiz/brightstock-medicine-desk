@@ -1003,7 +1003,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         tax_amount: getGSTAmount(),
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
-        payment_method: paymentMethod,
+        payment_method: paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod,
         payment_status: paymentStatus,
         special_instructions: specialInstructions || null,
         delivery_address: null,

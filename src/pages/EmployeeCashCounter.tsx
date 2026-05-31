@@ -214,6 +214,7 @@ const EmployeeCashCounter = () => {
 
   const menuItems = [
     { value: "register", label: "Cash Register", icon: CurrencyIcon },
+    { value: "history", label: "History", icon: Calendar },
     { value: "pending", label: "Pending", icon: Clock },
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },

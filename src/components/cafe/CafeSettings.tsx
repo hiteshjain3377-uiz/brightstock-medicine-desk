@@ -1454,38 +1454,25 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <p className="text-xs text-muted-foreground">Added to takeaway orders</p>
             </div>
 
+            <div className="space-y-2 pt-4 border-t">
+              <Label htmlFor="business_day_reset_time" className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-amber-500" />
+                Daily Refresh Time (IST)
+              </Label>
+              <Input
+                id="business_day_reset_time"
+                type="time"
+                value={settings.business_day_reset_time}
+                onChange={(e) => handleChange("business_day_reset_time", e.target.value || "00:00")}
+              />
+              <p className="text-xs text-muted-foreground">
+                At this IST time every day, store analytics and cash counter totals roll
+                over to a new business day (24 hr cycle). Set to <strong>00:00</strong> for a
+                normal midnight-to-midnight calendar day.
+              </p>
+            </div>
           </CardContent>
         </Card>
-
-        {/* Daily Business Day Reset */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-amber-500" />
-              Daily Refresh Time (IST)
-            </CardTitle>
-            <CardDescription>
-              Controls when store analytics & cash counter totals roll over to a new business day
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <Label htmlFor="business_day_reset_time">Reset Time</Label>
-            <Input
-              id="business_day_reset_time"
-              type="time"
-              value={settings.business_day_reset_time}
-              onChange={(e) => handleChange("business_day_reset_time", e.target.value || "00:00")}
-              className="max-w-xs"
-            />
-            <p className="text-xs text-muted-foreground">
-              At this IST time every day, store analytics and cash counter totals roll
-              over to a new business day (24 hr cycle). Set to <strong>00:00</strong> for a
-              normal midnight-to-midnight calendar day.
-            </p>
-          </CardContent>
-        </Card>
-
-
 
 
         {/* UPI Payment */}

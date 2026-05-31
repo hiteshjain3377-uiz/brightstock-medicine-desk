@@ -394,6 +394,14 @@ const AdminDashboard = () => {
                   New
                 </span>
               )}
+              {item.id === "reservations" && newReservationAlertCount > 0 && !isLocked && (
+                <Badge className={cn(
+                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground animate-pulse ring-2 ring-destructive/40",
+                  !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
+                )}>
+                  {newReservationAlertCount}
+                </Badge>
+              )}
             </button>
           );
 

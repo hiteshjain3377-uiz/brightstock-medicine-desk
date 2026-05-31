@@ -1384,7 +1384,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCustomerStamps(0);
       setPreviousDueBalance(0);
       setClearDuesAmount(0);
-      setClearDuesInput(""); setMarkDueInput("");
+      setClearDuesInput(""); setMarkDueInput(""); setWalletApplyInput("");
       setShowReceipt(false);
       setLastOrderData(null);
       fetchData();

@@ -267,67 +267,73 @@ const SubscriptionManagement = () => {
     const plan = SUBSCRIPTION_PLANS.find(p => p.id === planId && p.price === price);
     if (!plan) return;
 
-    const startDate = new Date();
-    const endDate = addMonths(startDate, plan.duration);
-    const isLocalPlan = plan.id.startsWith("local_");
+    setAssigningSubscription(true);
+    try {
+      const startDate = new Date();
+      const endDate = addMonths(startDate, plan.duration);
+      const isLocalPlan = plan.id.startsWith("local_");
 
-    const { data: newSubscription, error } = await supabase
-      .from("menufy_store_subscriptions")
-      .insert({
-        store_id: selectedStore.id,
-        plan_type: getStorageSafePlanType(plan.id),
-        amount: plan.price,
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        payment_status: "completed",
-        upi_transaction_id: isLocalPlan ? toLocalPlanMarker(plan.id) : null,
-      })
-      .select("id")
-      .single();
+      const { data: newSubscription, error } = await supabase
+        .from("menufy_store_subscriptions")
+        .insert({
+          store_id: selectedStore.id,
+          plan_type: getStorageSafePlanType(plan.id),
+          amount: plan.price,
+          start_date: startDate.toISOString(),
+          end_date: endDate.toISOString(),
+          payment_status: "completed",
+          upi_transaction_id: isLocalPlan ? toLocalPlanMarker(plan.id) : null,
+        })
+        .select("id")
+        .single();
 
-    if (error) {
+      if (error) {
+        toast({
+          title: "Error assigning subscription",
+          description: error.message,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      await supabase
+        .from("menufy_stores")
+        .update({ status: "active" })
+        .eq("id", selectedStore.id);
+
+      if (newSubscription?.id) {
+        void syncSubscriptionAndTransactionById("head-admin", newSubscription.id);
+        sendSubscriptionConfirmationEmail({
+          subscriptionId: newSubscription.id,
+          recipientEmail: selectedStore.email,
+          ownerName: selectedStore.owner_name,
+          storeName: selectedStore.name,
+          planLabel: buildPlanLabel(plan.id, plan.name),
+          tierLabel: getPlanTierLabel(plan.id),
+          durationMonths: plan.duration,
+          startDate,
+          endDate,
+          amount: plan.price,
+          paymentMethod: "Admin Assigned",
+          loginUrl: `${window.location.origin}/admin/login`,
+        });
+      }
+      void syncStoreById("head-admin", selectedStore.id);
+
       toast({
-        title: "Error assigning subscription",
-        description: error.message,
-        variant: "destructive",
+        title: "Subscription assigned!",
+        description: `${plan.name} plan assigned to ${selectedStore.name}. Store is now active.`,
       });
-      return;
+
+      setAssignDialogOpen(false);
+      setSelectedStore(null);
+      setSelectedPlan("");
+      fetchData();
+    } finally {
+      setAssigningSubscription(false);
     }
-
-    await supabase
-      .from("menufy_stores")
-      .update({ status: "active" })
-      .eq("id", selectedStore.id);
-
-    if (newSubscription?.id) {
-      void syncSubscriptionAndTransactionById("head-admin", newSubscription.id);
-      sendSubscriptionConfirmationEmail({
-        subscriptionId: newSubscription.id,
-        recipientEmail: selectedStore.email,
-        ownerName: selectedStore.owner_name,
-        storeName: selectedStore.name,
-        planLabel: buildPlanLabel(plan.id, plan.name),
-        tierLabel: getPlanTierLabel(plan.id),
-        durationMonths: plan.duration,
-        startDate,
-        endDate,
-        amount: plan.price,
-        paymentMethod: "Admin Assigned",
-        loginUrl: `${window.location.origin}/admin/login`,
-      });
-    }
-    void syncStoreById("head-admin", selectedStore.id);
-
-    toast({
-      title: "Subscription assigned!",
-      description: `${plan.name} plan assigned to ${selectedStore.name}. Store is now active.`,
-    });
-
-    setAssignDialogOpen(false);
-    setSelectedStore(null);
-    setSelectedPlan("");
-    fetchData();
   };
+
 
   const handleChangePlan = async (storeId: string, storeName: string, newPlanId: string) => {
     const plan = SUBSCRIPTION_PLANS.find(p => p.id === newPlanId);

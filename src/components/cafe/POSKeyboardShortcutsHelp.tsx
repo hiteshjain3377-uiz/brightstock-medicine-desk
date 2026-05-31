@@ -76,13 +76,15 @@ export const POSKeyboardShortcutsHelp = () => {
 
 
             <Section title="General">
-              <Row keys={<Key>Enter</Key>} desc="Confirm / submit the focused button or action" />
+              <Row keys={<Key>Enter</Key>} desc="Confirm dropdown selection / submit focused input action" />
+              <Row keys={<Key>Space</Key>} desc="Activate the focused button (Pay, Add Order, payment method, etc.)" />
+              <Row keys={<Key>Tab</Key>} desc="Move forward between fields and buttons" />
               <Row keys={<Key>Esc</Key>} desc="Close dialogs and dropdowns" />
             </Section>
 
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">💡 Tip:</span>{" "}
-              Workflow — press <Key>/</Key> to search, type, hit <Key>↓</Key> then <Key>Enter</Key> to add. Repeat. Then click Complete Order and use <Key>Tab</Key> to fill payments.
+              Workflow — <Key>/</Key> search → <Key>↓</Key> + <Key>Enter</Key> to add items → <Key>Space</Key> on <strong>Add Order</strong> → <Key>Tab</Key> through Table, Customer, Phone, Payment → <Key>Space</Key> on <strong>Pay</strong>.
             </div>
           </div>
         </DialogContent>

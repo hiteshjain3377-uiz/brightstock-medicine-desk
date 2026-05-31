@@ -173,6 +173,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [focusedItemIdx, setFocusedItemIdx] = useState(0);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const checkoutDialogRef = useRef<HTMLDivElement>(null);
   // Resizable cart panel width (lg+ only). Persists per session.
   const [cartWidth, setCartWidth] = useState<number>(() => {
     if (typeof window === "undefined") return 384;

@@ -271,6 +271,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
   const [markDueInput, setMarkDueInput] = useState<string>(""); // user-entered portion of THIS bill to mark as due
+  const [partialPayMethod, setPartialPayMethod] = useState<"cash" | "upi" | "card" | "wallet">("cash"); // payment mode for the non-due portion when marking partial due
   const [confirmDueOpen, setConfirmDueOpen] = useState(false);
 
   // Virtual Wallet (add-on): per-customer prepaid balance held by the store.

@@ -302,25 +302,33 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const perCounter = new Map<string, CounterSummary>();
 
     orders?.forEach((order: any) => {
-      const amount = order.payment_status === "partial"
+      const totalPaid = order.payment_status === "partial"
         ? Number(order.amount_paid || 0)
         : Number(order.total_amount || 0);
-      calcSummary.totalSales += amount;
+      const walletPart = Math.min(Number(order.wallet_paid_amount || 0), totalPaid);
+      const otherPart = Math.max(0, totalPaid - walletPart);
+      calcSummary.totalSales += totalPaid;
       calcSummary.taxCollected += order.tax_amount || 0;
       calcSummary.discountsGiven += order.discount_amount || 0;
 
-      switch (order.payment_method?.toLowerCase()) {
-        case "cash": calcSummary.cashSales += amount; calcSummary.cashOrderCount++; break;
-        case "upi": calcSummary.upiSales += amount; calcSummary.upiOrderCount++; break;
-        case "card": calcSummary.cardSales += amount; calcSummary.cardOrderCount++; break;
-        case "wallet": calcSummary.walletSales += amount; calcSummary.walletOrderCount++; break;
-        default: calcSummary.otherSales += amount;
+      if (walletPart > 0) {
+        calcSummary.walletSales += walletPart;
+        calcSummary.walletOrderCount++;
+      }
+      if (otherPart > 0) {
+        switch (order.payment_method?.toLowerCase()) {
+          case "cash": calcSummary.cashSales += otherPart; calcSummary.cashOrderCount++; break;
+          case "upi": calcSummary.upiSales += otherPart; calcSummary.upiOrderCount++; break;
+          case "card": calcSummary.cardSales += otherPart; calcSummary.cardOrderCount++; break;
+          case "wallet": /* already accounted via walletPart */ break;
+          default: calcSummary.otherSales += otherPart;
+        }
       }
 
       switch (order.order_type) {
-        case "dine_in": calcSummary.dineInSales += amount; break;
-        case "takeaway": calcSummary.takeawaySales += amount; break;
-        case "delivery": calcSummary.deliverySales += amount; break;
+        case "dine_in": calcSummary.dineInSales += totalPaid; break;
+        case "takeaway": calcSummary.takeawaySales += totalPaid; break;
+        case "delivery": calcSummary.deliverySales += totalPaid; break;
       }
 
       // Per-counter tracking — ONLY for orders that actually originated from
@@ -333,13 +341,16 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
       }
       const cs = perCounter.get(cn)!;
-      cs.totalSales += amount;
+      cs.totalSales += totalPaid;
       cs.totalOrders++;
-      switch (order.payment_method?.toLowerCase()) {
-        case "cash": cs.cashSales += amount; cs.cashOrderCount++; break;
-        case "upi": cs.upiSales += amount; cs.upiOrderCount++; break;
-        case "card": cs.cardSales += amount; cs.cardOrderCount++; break;
-        case "wallet": cs.walletSales += amount; cs.walletOrderCount++; break;
+      if (walletPart > 0) { cs.walletSales += walletPart; cs.walletOrderCount++; }
+      if (otherPart > 0) {
+        switch (order.payment_method?.toLowerCase()) {
+          case "cash": cs.cashSales += otherPart; cs.cashOrderCount++; break;
+          case "upi": cs.upiSales += otherPart; cs.upiOrderCount++; break;
+          case "card": cs.cardSales += otherPart; cs.cardOrderCount++; break;
+          case "wallet": /* already counted via walletPart */ break;
+        }
       }
     });
 

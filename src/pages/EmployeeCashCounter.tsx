@@ -9,9 +9,10 @@ import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
 import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
 import { POSBilling } from "@/components/cafe/POSBilling";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
+import { CounterAnalytics } from "@/components/counter/CounterAnalytics";
 import { CustomerManagement } from "@/components/cafe/CustomerManagement";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
-import { Clock, ShoppingBag, ListOrdered, Lock, Users } from "lucide-react";
+import { Clock, ShoppingBag, ListOrdered, Lock, Users, BarChart3 } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";
@@ -216,10 +217,12 @@ const EmployeeCashCounter = () => {
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },
     { value: "customers", label: "Customers", icon: Users },
+    { value: "analytics", label: "Analytics", icon: BarChart3 },
   ];
 
   return (
-    <div className="min-h-screen flex" style={{ backgroundColor: '#f5f5f5' }}>
+    <div className="min-h-screen flex bg-white">
+
       {storeId && (
         <OrderNotification
           storeId={storeId}
@@ -314,6 +317,15 @@ const EmployeeCashCounter = () => {
               <p className="text-sm text-muted-foreground">Manage customer profiles, dues and loyalty</p>
             </div>
             <CustomerManagement storeId={storeId!} />
+          </div>
+        )}
+        {activeTab === "analytics" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Counter Analytics</h2>
+              <p className="text-sm text-muted-foreground">Performance metrics for {decodedCounterName}</p>
+            </div>
+            <CounterAnalytics storeId={storeId!} counterName={decodedCounterName} />
           </div>
         )}
       </main>

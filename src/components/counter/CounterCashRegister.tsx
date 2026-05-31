@@ -42,8 +42,11 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingOpening, setIsSavingOpening] = useState(false);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
+  const openingSaved = !!existingRecord;
+  const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
 
   useEffect(() => {
@@ -125,6 +128,31 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     }
     setShowSaveConfirmation(true);
   };
+
+  const saveOpeningBalance = async () => {
+    if (!cashierName.trim()) {
+      toast({ title: "Please enter the cashier name", variant: "destructive" });
+      return;
+    }
+    setIsSavingOpening(true);
+    const { error } = await supabase
+      .from("menufy_cash_register")
+      .upsert({
+        store_id: storeId,
+        date: today,
+        counter_name: counterName,
+        cashier_name: cashierName,
+        opening_balance: openingBalance,
+      }, { onConflict: "store_id,date,counter_name" });
+    setIsSavingOpening(false);
+    if (error) {
+      toast({ title: "Error saving opening balance", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Opening balance saved!" });
+    loadData();
+  };
+
 
   const saveCashRegister = async () => {
     setIsSaving(true);
@@ -232,11 +260,33 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         <CardContent className="space-y-4">
           <div className="grid gap-2">
             <Label>Cashier Name</Label>
-            <Input placeholder="Your name" value={cashierName} onChange={e => setCashierName(e.target.value)} />
+            <Input placeholder="Your name" value={cashierName} onChange={e => setCashierName(e.target.value)} disabled={dayClosed} />
           </div>
           <div className="grid gap-2">
-            <Label>Opening Balance</Label>
-            <Input type="number" placeholder="0" value={openingBalance} onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)} />
+            <Label className="flex items-center justify-between">
+              <span>Opening Balance (start of day)</span>
+              {openingSaved && <Badge className="bg-green-500/15 text-green-600 border-green-500/30">Saved</Badge>}
+            </Label>
+            <Input
+              type="number"
+              placeholder="0"
+              value={openingBalance}
+              onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)}
+              disabled={openingSaved}
+            />
+            {!openingSaved && (
+              <Button
+                variant="outline"
+                onClick={saveOpeningBalance}
+                disabled={isSavingOpening}
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {isSavingOpening ? "Saving..." : "Save Opening Balance"}
+              </Button>
+            )}
+            {openingSaved && !dayClosed && (
+              <p className="text-xs text-muted-foreground">Opening balance locked for today. Enter actual cash in hand at end of day to close.</p>
+            )}
           </div>
           <div className="p-3 bg-muted rounded-lg space-y-2">
             <div className="flex justify-between text-sm"><span>Opening Balance</span><span>{cs}{openingBalance.toFixed(2)}</span></div>
@@ -245,28 +295,42 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <div className="flex justify-between font-bold"><span>Expected Cash</span><span>{cs}{expectedCash.toFixed(2)}</span></div>
           </div>
           <div className="grid gap-2">
-            <Label>Actual Cash in Hand</Label>
-            <Input type="number" placeholder="Count and enter actual cash" value={actualCash} onChange={e => setActualCash(e.target.value)} />
+            <Label>Actual Cash in Hand (end of day)</Label>
+            <Input
+              type="number"
+              placeholder="Count and enter actual cash"
+              value={actualCash}
+              onChange={e => setActualCash(e.target.value)}
+              disabled={!openingSaved || dayClosed}
+            />
+            {!openingSaved && (
+              <p className="text-xs text-muted-foreground">Save the opening balance first.</p>
+            )}
           </div>
           {actualCash && (
-            <div className={`p-3 rounded-lg ${difference >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
+            <div className={`p-3 rounded-lg ${difference === 0 ? 'bg-muted' : difference > 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
               <div className="flex justify-between items-center">
-                <span className="font-medium">Difference</span>
-                <span className={`text-xl font-bold ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {difference >= 0 ? '+' : ''}{cs}{difference.toFixed(2)}
+                <span className="font-medium">
+                  {difference === 0 ? "Balanced" : difference > 0 ? "Extra in hand" : "Short in hand"}
+                </span>
+                <span className={`text-xl font-bold ${difference === 0 ? '' : difference > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {difference > 0 ? '+' : ''}{cs}{difference.toFixed(2)}
                 </span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
-                {difference === 0 && "Perfect match!"}
-                {difference > 0 && "Cash surplus."}
-                {difference < 0 && "Cash shortage."}
+                {difference === 0 && "Opening + cash sales matches actual cash in hand."}
+                {difference > 0 && `Cash surplus of ${cs}${difference.toFixed(2)}.`}
+                {difference < 0 && `Cash shortage of ${cs}${Math.abs(difference).toFixed(2)}.`}
               </p>
             </div>
           )}
           <div className="flex gap-2">
-            <Button className="flex-1" onClick={handleSaveClick}><Save className="w-4 h-4 mr-2" />Save Report</Button>
+            <Button className="flex-1" onClick={handleSaveClick} disabled={!openingSaved || dayClosed}>
+              <Save className="w-4 h-4 mr-2" />{dayClosed ? "Report Saved" : "Save Final Report"}
+            </Button>
             <Button variant="outline" size="icon" onClick={fetchSales}><RefreshCw className="w-4 h-4" /></Button>
           </div>
+
         </CardContent>
       </Card>
 

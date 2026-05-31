@@ -1,0 +1,221 @@
+import { useEffect, useMemo, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/lib/supabase";
+import { useCurrency } from "@/hooks/useCurrency";
+import { getCurrencyIcon } from "@/lib/currency-icons";
+import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar } from "lucide-react";
+
+interface Props {
+  storeId: string;
+  counterName: string;
+}
+
+type Order = {
+  id: string;
+  total_amount: number;
+  payment_method: string | null;
+  created_at: string;
+  status: string;
+};
+
+const RANGES = [
+  { label: "Today", days: 0 },
+  { label: "7 days", days: 6 },
+  { label: "30 days", days: 29 },
+];
+
+export const CounterAnalytics = ({ storeId, counterName }: Props) => {
+  const cs = useCurrency(storeId);
+  const CurrencyIcon = getCurrencyIcon(cs);
+  const [rangeIdx, setRangeIdx] = useState(1);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [reports, setReports] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const { from, to } = useMemo(() => {
+    const days = RANGES[rangeIdx].days;
+    const t = endOfDay(new Date());
+    const f = startOfDay(subDays(new Date(), days));
+    return { from: f.toISOString(), to: t.toISOString() };
+  }, [rangeIdx]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      const [{ data: ord }, { data: rep }] = await Promise.all([
+        supabase
+          .from("menufy_orders")
+          .select("id,total_amount,payment_method,created_at,status")
+          .eq("store_id", storeId)
+          .eq("counter_name", counterName)
+          .eq("payment_status", "paid")
+          .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+          .gte("created_at", from)
+          .lte("created_at", to)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("menufy_cash_register")
+          .select("*")
+          .eq("store_id", storeId)
+          .eq("counter_name", counterName)
+          .gte("date", from.slice(0, 10))
+          .lte("date", to.slice(0, 10))
+          .order("date", { ascending: false }),
+      ]);
+      if (cancelled) return;
+      setOrders((ord || []) as Order[]);
+      setReports(rep || []);
+      setLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [storeId, counterName, from, to]);
+
+  const kpis = useMemo(() => {
+    const k = { totalRevenue: 0, totalOrders: orders.length, cash: 0, upi: 0, card: 0, wallet: 0, avgTicket: 0 };
+    orders.forEach((o) => {
+      const amt = o.total_amount || 0;
+      k.totalRevenue += amt;
+      switch (o.payment_method?.toLowerCase()) {
+        case "cash": k.cash += amt; break;
+        case "upi": k.upi += amt; break;
+        case "card": k.card += amt; break;
+        case "wallet": k.wallet += amt; break;
+      }
+    });
+    k.avgTicket = k.totalOrders > 0 ? k.totalRevenue / k.totalOrders : 0;
+    return k;
+  }, [orders]);
+
+  const dailyBreakdown = useMemo(() => {
+    const map = new Map<string, { date: string; orders: number; revenue: number }>();
+    orders.forEach((o) => {
+      const d = o.created_at.slice(0, 10);
+      const row = map.get(d) || { date: d, orders: 0, revenue: 0 };
+      row.orders += 1;
+      row.revenue += o.total_amount || 0;
+      map.set(d, row);
+    });
+    return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+  }, [orders]);
+
+  const money = (n: number) => `${cs}${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {RANGES.map((r, i) => (
+          <Button key={r.label} size="sm" variant={i === rangeIdx ? "default" : "outline"} onClick={() => setRangeIdx(i)}>
+            {r.label}
+          </Button>
+        ))}
+        <Badge variant="outline" className="ml-auto">
+          <Calendar className="w-3 h-3 mr-1" /> {counterName}
+        </Badge>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card><CardContent className="pt-4 pb-3">
+          <div className="flex items-center justify-between"><CurrencyIcon className="w-4 h-4 text-muted-foreground" /><TrendingUp className="w-4 h-4 text-green-600" /></div>
+          <p className="text-2xl font-bold mt-2">{money(kpis.totalRevenue)}</p>
+          <p className="text-xs text-muted-foreground">Total Revenue</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3">
+          <ShoppingBag className="w-4 h-4 text-muted-foreground" />
+          <p className="text-2xl font-bold mt-2">{kpis.totalOrders}</p>
+          <p className="text-xs text-muted-foreground">Orders</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3">
+          <CurrencyIcon className="w-4 h-4 text-muted-foreground" />
+          <p className="text-2xl font-bold mt-2">{money(kpis.avgTicket)}</p>
+          <p className="text-xs text-muted-foreground">Avg Ticket</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-3">
+          <Wallet className="w-4 h-4 text-green-600" />
+          <p className="text-2xl font-bold mt-2 text-green-600">{money(kpis.cash)}</p>
+          <p className="text-xs text-muted-foreground">Cash Collected</p>
+        </CardContent></Card>
+      </div>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Payment Breakdown</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {[
+            { label: "Cash", value: kpis.cash, icon: Wallet, color: "text-green-600", bg: "bg-green-500/10" },
+            { label: "UPI", value: kpis.upi, icon: Smartphone, color: "text-blue-600", bg: "bg-blue-500/10" },
+            { label: "Card", value: kpis.card, icon: CreditCard, color: "text-purple-600", bg: "bg-purple-500/10" },
+          ].map((row) => {
+            const Icon = row.icon;
+            const pct = kpis.totalRevenue > 0 ? (row.value / kpis.totalRevenue) * 100 : 0;
+            return (
+              <div key={row.label} className={`flex items-center justify-between p-3 rounded-lg ${row.bg}`}>
+                <div className="flex items-center gap-2"><Icon className={`w-4 h-4 ${row.color}`} /><span className="text-sm font-medium">{row.label}</span></div>
+                <div className="text-right">
+                  <p className="font-bold">{money(row.value)}</p>
+                  <p className="text-xs text-muted-foreground">{pct.toFixed(1)}%</p>
+                </div>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Daily Performance</CardTitle></CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : dailyBreakdown.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No orders in this period.</p>
+          ) : (
+            <div className="space-y-2">
+              {dailyBreakdown.map((d) => (
+                <div key={d.date} className="flex items-center justify-between p-2 rounded border">
+                  <div>
+                    <p className="text-sm font-medium">{format(new Date(d.date), "dd MMM yyyy")}</p>
+                    <p className="text-xs text-muted-foreground">{d.orders} orders</p>
+                  </div>
+                  <p className="font-bold">{money(d.revenue)}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Saved Cash Register Reports</CardTitle></CardHeader>
+        <CardContent>
+          {reports.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No saved reports in this period.</p>
+          ) : (
+            <div className="space-y-2">
+              {reports.map((r) => {
+                const diff = r.difference || 0;
+                return (
+                  <div key={r.id || r.date} className="flex items-center justify-between p-3 rounded border">
+                    <div>
+                      <p className="text-sm font-medium">{format(new Date(r.date), "dd MMM yyyy")}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Opening {money(r.opening_balance || 0)} · Cash sales {money(r.cash_sales || 0)} · Actual {money(r.actual_cash || 0)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className={`font-bold ${diff === 0 ? "" : diff > 0 ? "text-green-600" : "text-red-600"}`}>
+                        {diff > 0 ? "+" : ""}{money(diff)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{r.closed_at ? "Closed" : "Open"}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

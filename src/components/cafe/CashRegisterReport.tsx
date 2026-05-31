@@ -71,6 +71,16 @@ interface DailySummary {
   discountsGiven: number;
   duesTotal: number;
   duesCount: number;
+  rechargeTotal: number;
+  rechargeCount: number;
+  rechargeCash: number;
+  rechargeUpi: number;
+  rechargeCard: number;
+  rechargeOther: number;
+  rechargeCashCount: number;
+  rechargeUpiCount: number;
+  rechargeCardCount: number;
+  rechargeOtherCount: number;
 }
 
 interface CounterSummary {

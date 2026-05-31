@@ -265,7 +265,7 @@ const TransactionHistory = () => {
                 <div className="flex items-center gap-2">
                   <Store className="w-4 h-4 text-muted-foreground shrink-0" />
                   <span className="font-medium text-sm truncate">{t.store_name}</span>
-                  <Badge variant="outline" className="text-[10px] shrink-0">{t.type === "registration" ? "Registration" : "Subscription"}</Badge>
+                  <Badge variant="outline" className="text-[10px] shrink-0">{t.type === "registration" ? "Registration" : t.type === "addon" ? "Add-on" : "Subscription"}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
                   <Calendar className="w-3 h-3" />

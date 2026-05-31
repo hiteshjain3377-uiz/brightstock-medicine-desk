@@ -51,6 +51,9 @@ const TransactionHistory = () => {
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_registration_requests" }, () => {
         fetchTransactions();
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_addon_subscriptions" }, () => {
+        fetchTransactions();
+      })
       .subscribe();
 
     return () => {
@@ -64,6 +67,7 @@ const TransactionHistory = () => {
     const [
       { data: subscriptions, error: subError },
       { data: registrations, error: regError },
+      { data: addons, error: addonError },
     ] = await Promise.all([
       supabase
         .from("menufy_store_subscriptions")
@@ -73,12 +77,21 @@ const TransactionHistory = () => {
         .from("menufy_store_registration_requests")
         .select("*")
         .order("created_at", { ascending: false }),
+      supabase
+        .from("menufy_store_addon_subscriptions" as any)
+        .select("*")
+        .order("created_at", { ascending: false }),
     ]);
 
     if (subError) console.error("Error fetching subscriptions:", subError);
     if (regError) console.error("Error fetching registrations:", regError);
+    if (addonError) console.error("Error fetching addons:", addonError);
 
-    const subStoreIds = [...new Set((subscriptions || []).map((s) => s.store_id))];
+    const subStoreIds = [...new Set([
+      ...(subscriptions || []).map((s) => s.store_id),
+      ...((addons as any[]) || []).map((a) => a.store_id),
+    ].filter(Boolean))];
+
     const { data: stores } = subStoreIds.length > 0
       ? await supabase.from("menufy_stores").select("id, name, email").in("id", subStoreIds)
       : { data: [] };

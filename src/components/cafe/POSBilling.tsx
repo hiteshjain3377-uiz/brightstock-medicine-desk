@@ -1009,6 +1009,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
       : 0;
     const amountPaid = round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
+    // Wallet split: portion of amountPaid that comes from the customer's wallet.
+    // Full wallet pay (paymentMethod === "wallet") debits the entire amountPaid;
+    // otherwise the user-entered split amount is capped at min(walletBalance, amountPaid).
+    const walletSplitRequested = round2(Math.max(0, parseFloat(walletApplyInput) || 0));
+    const walletPaidAmount = paymentMethod === "wallet"
+      ? amountPaid
+      : (hasWalletAddon && phoneForDues.length === 10
+          ? round2(Math.min(walletSplitRequested, amountPaid, walletBalance))
+          : 0);
     const paymentStatus = dueAmount > 0
       ? (amountPaid > 0 ? "partial" : "due")
       : "paid";

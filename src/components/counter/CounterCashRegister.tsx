@@ -114,7 +114,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .lt("created_at", bdEnd)
       .gt("due_amount", 0);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
     (orders || []).forEach((o: any) => {
       const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
       s.totalSales += amt;
@@ -126,6 +126,28 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }
     });
     (dueOrders || []).forEach((o: any) => { s.duesTotal += Number(o.due_amount || 0); });
+
+    // Wallet recharges for this counter today
+    const { data: recharges } = await (supabase as any)
+      .from("menufy_customer_wallet_transactions")
+      .select("amount, payment_method")
+      .eq("store_id", storeId)
+      .eq("type", "recharge")
+      .eq("counter_name", counterName)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd);
+    (recharges || []).forEach((r: any) => {
+      const amt = Number(r.amount || 0);
+      s.rechargeTotal += amt;
+      s.rechargeCount += 1;
+      switch (String(r.payment_method || "").toLowerCase()) {
+        case "cash": s.rechargeCash += amt; s.rechargeCashCount++; break;
+        case "upi": s.rechargeUpi += amt; s.rechargeUpiCount++; break;
+        case "card": s.rechargeCard += amt; s.rechargeCardCount++; break;
+        default: s.rechargeOther += amt; s.rechargeOtherCount++;
+      }
+    });
+
     setSummary(s);
   };
 

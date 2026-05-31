@@ -1545,9 +1545,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search menu items..."
+              placeholder="Search menu items... (↓ to browse, Enter to add)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "ArrowDown" || (e.key === "Enter" && filteredItems.length > 0)) {
+                  e.preventDefault();
+                  setFocusedItemIdx(0);
+                  itemRefs.current[0]?.focus();
+                  if (e.key === "Enter") {
+                    const first = filteredItems[0];
+                    const variants = getItemVariants(first.id);
+                    if (variants.length === 0) addToCart(first);
+                    else addToCart(first, variants[0]);
+                  }
+                }
+              }}
               className="pl-10"
             />
           </div>

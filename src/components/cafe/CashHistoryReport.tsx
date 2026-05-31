@@ -29,6 +29,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 
 interface CashHistoryReportProps {
   storeId: string;
+  counterName?: string;
 }
 
 interface CashRecord {
@@ -47,7 +48,7 @@ interface CashRecord {
 
 type DateRange = { from: Date; to: Date };
 
-export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
+export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportProps) => {
   const cs = useCurrency(storeId);
 
   const { toast } = useToast();

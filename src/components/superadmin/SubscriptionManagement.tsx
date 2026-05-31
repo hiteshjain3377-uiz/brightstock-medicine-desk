@@ -734,9 +734,10 @@ const SubscriptionManagement = () => {
                   ))}
                 </SelectContent>
               </Select>
-              <Button onClick={handleAssignSubscription} disabled={!selectedPlan} className="w-full">
-                Assign Plan
+              <Button onClick={handleAssignSubscription} disabled={!selectedPlan || assigningSubscription} className="w-full">
+                {assigningSubscription ? "Assigning..." : "Assign Plan"}
               </Button>
+
             </TabsContent>
 
             <TabsContent value="addon" className="space-y-3">

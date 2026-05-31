@@ -10,9 +10,10 @@ import { CounterPendingPayments } from "@/components/counter/CounterPendingPayme
 import { POSBilling } from "@/components/cafe/POSBilling";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
 import { CounterAnalytics } from "@/components/counter/CounterAnalytics";
+import { CashHistoryReport } from "@/components/cafe/CashHistoryReport";
 import { CustomerManagement } from "@/components/cafe/CustomerManagement";
 import { OrderNotification } from "@/components/cafe/OrderNotification";
-import { Clock, ShoppingBag, ListOrdered, Lock, Users, BarChart3 } from "lucide-react";
+import { Clock, ShoppingBag, ListOrdered, Lock, Users, BarChart3, Calendar } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";
@@ -213,6 +214,7 @@ const EmployeeCashCounter = () => {
 
   const menuItems = [
     { value: "register", label: "Cash Register", icon: CurrencyIcon },
+    { value: "history", label: "History", icon: Calendar },
     { value: "pending", label: "Pending", icon: Clock },
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },
@@ -281,6 +283,15 @@ const EmployeeCashCounter = () => {
               <p className="text-sm text-muted-foreground">Daily closing and payment breakdown</p>
             </div>
             <CounterCashRegister storeId={storeId!} counterName={decodedCounterName} storeName={storeName} />
+          </div>
+        )}
+        {activeTab === "history" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Cash History</h2>
+              <p className="text-sm text-muted-foreground">Past cash register records for {decodedCounterName}</p>
+            </div>
+            <CashHistoryReport storeId={storeId!} counterName={decodedCounterName} />
           </div>
         )}
         {activeTab === "pending" && (

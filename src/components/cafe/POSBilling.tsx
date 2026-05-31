@@ -2049,14 +2049,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Payment Method */}
             <div>
               <Label className="mb-2 block">Payment Method</Label>
-              <div className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}>
+              <div
+                className={`grid ${hasWalletAddon ? "grid-cols-5" : "grid-cols-4"} gap-2`}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  const btns = Array.from(
+                    (e.currentTarget as HTMLDivElement).querySelectorAll<HTMLButtonElement>('button:not([disabled])')
+                  );
+                  const idx = btns.indexOf(document.activeElement as HTMLButtonElement);
+                  if (idx === -1) return;
+                  const next = btns[idx + (e.key === "ArrowRight" ? 1 : -1)];
+                  if (next) { e.preventDefault(); next.focus(); }
+                }}
+              >
                 {[
                   { value: "cash", label: "Cash", icon: Banknote },
                   { value: "upi", label: "UPI", icon: Wallet },
                   { value: "card", label: "Card", icon: CreditCard },
                   { value: "due", label: "Mark Due", icon: Clock },
                   ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
-                ].map(method => {
+                ].map((method, mi) => {
                   const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
                   const insufficient = method.value === "wallet" && walletBalance < getTotal();
                   const disabled =
@@ -2065,6 +2077,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   return (
                     <Button
                       key={method.value}
+                      data-pos-field={mi === 0 ? "" : undefined}
                       variant={paymentMethod === method.value ? "default" : "outline"}
                       className="flex flex-col gap-1 h-auto py-3"
                       onClick={() => setPaymentMethod(method.value)}

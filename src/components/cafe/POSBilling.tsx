@@ -253,6 +253,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [pastCustomers, setPastCustomers] = useState<{ name: string; phone: string }[]>([]);
   const [customerSuggestions, setCustomerSuggestions] = useState<{ name: string; phone: string }[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestionIdx, setSuggestionIdx] = useState(-1);
   const [availableCounters, setAvailableCounters] = useState<string[]>([]);
   const [selectedCounter, setSelectedCounter] = useState(counterName || "");
   const [membershipPlans, setMembershipPlans] = useState<Array<{ tier: "bronze" | "silver" | "gold"; price: number; duration_months: number; special_discount_percentage: number | null; birthday_discount_percentage: number | null }>>([]);

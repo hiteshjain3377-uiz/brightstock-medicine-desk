@@ -208,6 +208,29 @@ const AdminDashboard = () => {
     };
   }, [storeData?.id]);
 
+  // Track new reservations for badge alert on Reservations tab
+  useEffect(() => {
+    if (!storeData?.id) return;
+
+    const channel = supabase
+      .channel('new-reservation-alerts')
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'menufy_table_reservations',
+        filter: `store_id=eq.${storeData.id}`
+      }, () => {
+        if (activeTabRef.current !== 'reservations') {
+          setNewReservationAlertCount((c) => c + 1);
+        }
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [storeData?.id]);
+
   // Real-time listener for store status changes (e.g., frozen by super admin)
   useEffect(() => {
     if (!storeData?.id) return;

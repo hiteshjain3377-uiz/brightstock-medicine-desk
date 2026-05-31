@@ -2513,10 +2513,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>{cs}{getTotal().toFixed(2)}</span>
               </div>
               {(() => {
-                const isDue = paymentMethod === "due";
+                const isDue = paymentMethod === "due" || (paymentMethod === "wallet" && walletRemainderMethod === "due");
                 const total = getTotal();
                 const requestedDue = Math.max(0, parseFloat(markDueInput) || 0);
-                const newDue = isDue ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total)) : 0;
+                const newDue = paymentMethod === "wallet"
+                  ? getWalletSplitPlan().dueAmount
+                  : isDue ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total)) : 0;
                 const cleared = clearDuesAmount > 0 ? clearDuesAmount : 0;
                 const amountPaid = round2(Math.max(0, total + cleared - newDue));
                 const outstanding = Math.max(0, round2(previousDueBalance - cleared + newDue));
@@ -2551,11 +2553,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             </div>
 
             {/* UPI QR Code with exact amount */}
-            {storeSettings?.upi_id && paymentMethod === "upi" && (
+            {storeSettings?.upi_id && (paymentMethod === "upi" || (paymentMethod === "wallet" && walletRemainderMethod === "upi" && getWalletSplitPlan().otherAmount > 0)) && (
               <div className="bg-white p-4 rounded-lg text-center border">
-                <p className="text-sm font-medium mb-2">Scan to pay {cs}{getTotal().toFixed(2)}</p>
+                <p className="text-sm font-medium mb-2">Scan to pay {cs}{(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}</p>
                 <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${getTotal().toFixed(2)}&cu=INR`}
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}&cu=INR`}
                   alt="UPI QR Code"
                   className="w-48 h-48 mx-auto"
                 />

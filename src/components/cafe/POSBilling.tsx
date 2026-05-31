@@ -271,6 +271,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesAmount, setClearDuesAmount] = useState<number>(0); // amount of OLD dues being settled with this bill
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
   const [markDueInput, setMarkDueInput] = useState<string>(""); // user-entered portion of THIS bill to mark as due
+  const [partialPayMethod, setPartialPayMethod] = useState<"cash" | "upi" | "card" | "wallet">("cash"); // payment mode for the non-due portion when marking partial due
   const [confirmDueOpen, setConfirmDueOpen] = useState(false);
 
   // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
@@ -1002,7 +1003,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         tax_amount: getGSTAmount(),
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
-        payment_method: paymentMethod,
+        payment_method: paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod,
         payment_status: paymentStatus,
         special_instructions: specialInstructions || null,
         delivery_address: null,
@@ -1127,14 +1128,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Wallet deduction: if paid from the customer's virtual wallet, atomically
     // debit their balance via the server RPC (writes a ledger row + updates customer).
-    if (paymentMethod === "wallet" && customerPhone.length === 10) {
+    // Covers both full wallet payments and the partial-pay portion of a "due" order.
+    const walletDeductAmount = paymentMethod === "wallet"
+      ? getTotal()
+      : (paymentMethod === "due" && amountPaid > 0 && partialPayMethod === "wallet" ? amountPaid : 0);
+    if (walletDeductAmount > 0 && customerPhone.length === 10) {
       try {
         const wRes = await applyMenufyWalletTransaction({
           storeId,
           customerPhone,
           customerName: customerName || null,
           type: "deduct",
-          amount: getTotal(),
+          amount: walletDeductAmount,
           paymentMethod: "wallet",
           note: `Order ${orderNumber}`,
           counterName: selectedCounter || null,
@@ -2148,6 +2153,32 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     {!exceeds && !isNegative && (
                       <div className="text-xs text-amber-700 dark:text-amber-400">
                         {cs}{effectiveDue.toFixed(2)} will be added to khata · Pay now {cs}{payNow.toFixed(2)}
+                      </div>
+                    )}
+                    {!exceeds && !isNegative && payNow > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-amber-500/30">
+                        <Label className="text-xs text-amber-800 dark:text-amber-300">
+                          Payment method for {cs}{payNow.toFixed(2)}
+                        </Label>
+                        <div className={`grid ${hasWalletAddon ? "grid-cols-4" : "grid-cols-3"} gap-1.5`}>
+                          {([
+                            { value: "cash", label: "Cash" },
+                            { value: "upi", label: "UPI" },
+                            { value: "card", label: "Card" },
+                            ...(hasWalletAddon ? [{ value: "wallet" as const, label: "Wallet" }] : []),
+                          ] as const).map((m) => (
+                            <Button
+                              key={m.value}
+                              type="button"
+                              size="sm"
+                              variant={partialPayMethod === m.value ? "default" : "outline"}
+                              className="h-8 text-xs"
+                              onClick={() => setPartialPayMethod(m.value)}
+                            >
+                              {m.label}
+                            </Button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>

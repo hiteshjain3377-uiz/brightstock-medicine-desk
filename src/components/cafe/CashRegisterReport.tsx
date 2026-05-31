@@ -20,6 +20,8 @@ import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
+import { WalletRechargeDialog } from "./WalletRechargeDialog";
+import { MarkAsDueDialog } from "./MarkAsDueDialog";
 import {
   AlertDialog,
   AlertDialogAction,

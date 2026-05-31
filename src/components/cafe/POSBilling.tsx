@@ -1078,6 +1078,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         due_amount: dueAmount,
         previous_dues_cleared: previousDuesCleared,
         amount_paid: amountPaid,
+        wallet_paid_amount: walletPaidAmount,
       } as any)
       .select()
       .single();

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/lib/supabase";
-import { Bell, X, Clock } from "lucide-react";
+import { Bell, X, Clock, CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,11 +18,25 @@ interface Order {
   status: string;
 }
 
-type NotificationItem = { type: "order"; data: Order };
+interface Reservation {
+  id: string;
+  customer_name: string | null;
+  customer_phone?: string | null;
+  party_size: number;
+  reservation_date: string;
+  reservation_time: string;
+  created_at: string;
+  status?: string;
+}
+
+type NotificationItem =
+  | { type: "order"; data: Order }
+  | { type: "reservation"; data: Reservation };
 
 interface OrderNotificationProps {
   storeId: string;
   onNavigateToOrders?: () => void;
+  onNavigateToReservations?: () => void;
 }
 
 const requestNotificationPermission = async () => {
@@ -47,7 +61,7 @@ const sendBrowserNotification = (title: string, body: string) => {
   }
 };
 
-export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotificationProps) => {
+export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToReservations }: OrderNotificationProps) => {
   const cs = useCurrency(storeId);
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -101,6 +115,21 @@ export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotifica
     setTimeout(() => {
       setNotifications(prev => prev.filter(n => !(n.type === "order" && n.data.id === order.id)));
     }, 10000);
+  }, [playSound, cs]);
+
+  const handleNewReservation = useCallback((res: Reservation) => {
+    if (processedIdsRef.current.has(res.id)) return;
+    processedIdsRef.current.add(res.id);
+    setNotifications(prev => [{ type: "reservation", data: res }, ...prev.slice(0, 4)]);
+    setIsVisible(true);
+    playSound(660, 880);
+    sendBrowserNotification(
+      `📅 New Reservation`,
+      `${res.customer_name || "Guest"} — ${res.party_size} guest(s) on ${res.reservation_date} at ${res.reservation_time}`
+    );
+    setTimeout(() => {
+      setNotifications(prev => prev.filter(n => !(n.type === "reservation" && n.data.id === res.id)));
+    }, 10000);
   }, [playSound]);
 
   const dismissNotification = (id: string) => {
@@ -123,10 +152,18 @@ export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotifica
       })
       .subscribe();
 
+    const reservationChannel = supabase
+      .channel(`new-reservations-${storeId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "menufy_table_reservations", filter: `store_id=eq.${storeId}` }, (payload) => {
+        handleNewReservation(payload.new as Reservation);
+      })
+      .subscribe();
+
     return () => {
       supabase.removeChannel(orderChannel);
+      supabase.removeChannel(reservationChannel);
     };
-  }, [storeId, handleNewOrder]);
+  }, [storeId, handleNewOrder, handleNewReservation]);
 
   useEffect(() => {
     if (notifications.length === 0) setIsVisible(false);
@@ -171,41 +208,82 @@ export const OrderNotification = ({ storeId, onNavigateToOrders }: OrderNotifica
           style={{ animationDelay: `${index * 50}ms` }}
           onClick={() => {
             dismissNotification(notif.data.id);
-            onNavigateToOrders?.();
+            if (notif.type === "order") onNavigateToOrders?.();
+            else onNavigateToReservations?.();
           }}
         >
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <Bell className="w-5 h-5 text-primary animate-pulse" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="font-semibold text-sm">New Order!</h4>
-                <button onClick={(e) => { e.stopPropagation(); dismissNotification(notif.data.id); }} className="text-muted-foreground hover:text-foreground p-1 rounded">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="font-mono text-sm font-bold text-primary">{notif.data.order_number}</span>
-                {getOrderTypeBadge(notif.data.order_type, notif.data.online_platform)}
-              </div>
-              <div className="flex items-center justify-between mt-2">
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="w-3 h-3" />
-                  {format(new Date(notif.data.created_at), "h:mm a")}
+          {notif.type === "order" ? (
+            <>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <Bell className="w-5 h-5 text-primary animate-pulse" />
                 </div>
-                <span className="font-bold text-primary">{cs}{notif.data.total_amount.toLocaleString()}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-semibold text-sm">New Order!</h4>
+                    <button onClick={(e) => { e.stopPropagation(); dismissNotification(notif.data.id); }} className="text-muted-foreground hover:text-foreground p-1 rounded">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="font-mono text-sm font-bold text-primary">{notif.data.order_number}</span>
+                    {getOrderTypeBadge(notif.data.order_type, notif.data.online_platform)}
+                  </div>
+                  <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      {format(new Date(notif.data.created_at), "h:mm a")}
+                    </div>
+                    <span className="font-bold text-primary">{cs}{notif.data.total_amount.toLocaleString()}</span>
+                  </div>
+                  {notif.data.customer_name && (
+                    <p className="text-xs text-muted-foreground mt-1 truncate">{notif.data.customer_name}</p>
+                  )}
+                </div>
               </div>
-              {notif.data.customer_name && (
-                <p className="text-xs text-muted-foreground mt-1 truncate">{notif.data.customer_name}</p>
-              )}
-            </div>
-          </div>
-          <div className="mt-3 pt-2 border-t border-border">
-            <p className="text-xs text-center text-muted-foreground">
-              Click to view order details
-            </p>
-          </div>
+              <div className="mt-3 pt-2 border-t border-border">
+                <p className="text-xs text-center text-muted-foreground">
+                  Click to view order details
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <CalendarDays className="w-5 h-5 text-primary animate-pulse" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-semibold text-sm">New Reservation!</h4>
+                    <button onClick={(e) => { e.stopPropagation(); dismissNotification(notif.data.id); }} className="text-muted-foreground hover:text-foreground p-1 rounded">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-sm font-semibold">{notif.data.customer_name || "Guest"}</span>
+                    <Badge className="text-xs bg-blue-500/20 text-blue-600 border-blue-500/30">
+                      {notif.data.party_size} {notif.data.party_size === 1 ? "guest" : "guests"}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      {notif.data.reservation_date} • {notif.data.reservation_time}
+                    </div>
+                  </div>
+                  {notif.data.customer_phone && (
+                    <p className="text-xs text-muted-foreground mt-1 truncate">{notif.data.customer_phone}</p>
+                  )}
+                </div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-border">
+                <p className="text-xs text-center text-muted-foreground">
+                  Click to view reservation
+                </p>
+              </div>
+            </>
+          )}
         </div>
       ))}
     </div>

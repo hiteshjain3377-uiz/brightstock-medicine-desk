@@ -74,16 +74,12 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
   const [storeSettings, setStoreSettings] = useState<any>(null);
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
-  const today = new Date().toISOString().split("T")[0];
-
   useEffect(() => {
-    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
     fetchStoreSettings();
     fetchModuleFlags();
   }, [storeId]);

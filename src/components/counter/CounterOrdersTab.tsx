@@ -75,23 +75,39 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [storeSettings, setStoreSettings] = useState<any>(null);
+  const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+  const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
   const today = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+    fetchStoreSettings();
+    fetchModuleFlags();
   }, [storeId]);
 
-  useEffect(() => {
-    fetchOrders();
+  const fetchStoreSettings = async () => {
+    const { data } = await supabase
+      .from("menufy_stores")
+      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format")
+      .eq("id", storeId)
+      .single();
+    if (data) setStoreSettings(data);
+  };
 
-    const channel = supabase
-      .channel('counter-orders-realtime')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'menufy_orders',
-        filter: `store_id=eq.${storeId}`
+  const fetchModuleFlags = async () => {
+    const [stampRes, memRes, storeRes] = await Promise.all([
+      supabase.from("menufy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
+    ]);
+    setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
+    setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
+    setWalletModuleEnabled(!!(storeRes as any)?.data?.wallet_enabled);
+  };
+
       }, () => {
         fetchOrders();
       })

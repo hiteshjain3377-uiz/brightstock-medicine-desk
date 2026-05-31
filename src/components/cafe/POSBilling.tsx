@@ -273,6 +273,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
   const [markDueInput, setMarkDueInput] = useState<string>(""); // user-entered portion of THIS bill to mark as due
   const [partialPayMethod, setPartialPayMethod] = useState<"cash" | "upi" | "card" | "wallet">("cash"); // payment mode for the non-due portion when marking partial due
+  const [walletRemainderMethod, setWalletRemainderMethod] = useState<"cash" | "upi" | "card" | "due">("cash");
   const [confirmDueOpen, setConfirmDueOpen] = useState(false);
 
   // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
@@ -280,8 +281,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [walletCustomerId, setWalletCustomerId] = useState<string | null>(null);
   const [walletRechargeOpen, setWalletRechargeOpen] = useState(false);
   // Wallet split-pay: amount the customer wants to deduct from wallet while paying
-  // the remainder with another method (cash/upi/card/due). Only used when
-  // paymentMethod !== "wallet" (full wallet pay is handled by the existing flow).
+  // the remainder with cash/upi/card/due. Only shown when Wallet is selected.
   const [walletApplyInput, setWalletApplyInput] = useState<string>("");
 
   useEffect(() => {
@@ -938,6 +938,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return `${prefix}${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
   };
 
+  const getWalletSplitPlan = () => {
+    const total = getTotal();
+    const previousDuesCleared = customerPhone.replace(/[^0-9]/g, "").length === 10
+      ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
+      : 0;
+    const payableBeforeNewDue = round2(total + previousDuesCleared);
+    const maxWallet = round2(Math.min(walletBalance, payableBeforeNewDue));
+    const rawInput = parseFloat(walletApplyInput);
+    const requestedWallet = !isNaN(rawInput) ? rawInput : 0;
+    const walletAmount = paymentMethod === "wallet"
+      ? round2(Math.min(Math.max(0, requestedWallet), maxWallet))
+      : 0;
+    const walletAgainstBill = round2(Math.min(walletAmount, total));
+    const dueAmount = paymentMethod === "wallet" && walletRemainderMethod === "due"
+      ? round2(Math.max(0, total - walletAgainstBill))
+      : 0;
+    const amountPaid = round2(Math.max(0, payableBeforeNewDue - dueAmount));
+    const otherAmount = round2(Math.max(0, amountPaid - walletAmount));
+    return { maxWallet, walletAmount, dueAmount, amountPaid, otherAmount };
+  };
+
   const handleCheckout = async () => {
     // Hard guard against rapid double-clicks: the React state `isProcessing`
     // only flips after an `await` below, so a fast second click could enter
@@ -1001,25 +1022,29 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // - amountPaid: actually collected in cash/upi/card today
     const phoneForDues = (customerPhone || "").replace(/[^0-9]/g, "");
     const grandTotalNow = getTotal();
-    const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
-    const dueAmount = paymentMethod === "due"
-      ? round2(Math.min(requestedDue > 0 ? requestedDue : grandTotalNow, grandTotalNow))
-      : 0;
     const previousDuesCleared = phoneForDues.length === 10
       ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
       : 0;
-    const amountPaid = round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
+    const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
+    const walletPlan = getWalletSplitPlan();
+    const dueAmount = paymentMethod === "wallet"
+      ? walletPlan.dueAmount
+      : paymentMethod === "due"
+        ? round2(Math.min(requestedDue > 0 ? requestedDue : grandTotalNow, grandTotalNow))
+        : 0;
+    const amountPaid = paymentMethod === "wallet"
+      ? walletPlan.amountPaid
+      : round2(Math.max(0, grandTotalNow + previousDuesCleared - dueAmount));
     // Wallet split: portion of amountPaid that comes from the customer's wallet.
     // - Full wallet pay (paymentMethod === "wallet") debits the entire amountPaid.
     // - "Mark Due" with partialPayMethod === "wallet" sends the partial portion to wallet.
     // - Otherwise the user-entered split amount is capped at min(walletBalance, amountPaid).
-    const walletSplitRequested = round2(Math.max(0, parseFloat(walletApplyInput) || 0));
     const walletPaidAmount = paymentMethod === "wallet"
-      ? amountPaid
+      ? walletPlan.walletAmount
       : (paymentMethod === "due" && amountPaid > 0 && partialPayMethod === "wallet"
           ? round2(Math.min(amountPaid, walletBalance))
           : (hasWalletAddon && phoneForDues.length === 10
-              ? round2(Math.min(walletSplitRequested, amountPaid, walletBalance))
+              ? 0
               : 0));
     const paymentStatus = dueAmount > 0
       ? (amountPaid > 0 ? "partial" : "due")
@@ -1060,7 +1085,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         tax_amount: getGSTAmount(),
         discount_amount: getTotalDiscount(),
         total_amount: getTotal(),
-        payment_method: paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod,
+        payment_method: paymentMethod === "wallet"
+          ? (walletPlan.otherAmount > 0 && walletRemainderMethod !== "due" ? walletRemainderMethod : "wallet")
+          : (paymentMethod === "due" && amountPaid > 0 ? partialPayMethod : paymentMethod),
         payment_status: paymentStatus,
         special_instructions: specialInstructions || null,
         delivery_address: null,
@@ -1347,7 +1374,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         stampRewardDiscount: snapStampReward,
         stampRewardLabel: snapStampRewardLabel,
         total: snapTotal,
-        paymentMethod,
+        paymentMethod: paymentMethod === "wallet"
+          ? (walletPlan.otherAmount > 0 && walletRemainderMethod !== "due" ? `wallet + ${walletRemainderMethod}` : "wallet")
+          : paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
         previousDuesCleared,
@@ -2153,26 +2182,31 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   ...(hasWalletAddon ? [{ value: "wallet", label: "Wallet", icon: Wallet }] : []),
                 ].map((method, mi) => {
                   const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
-                  const insufficient = method.value === "wallet" && walletBalance < getTotal();
                   const disabled =
                     (method.value === "due" && !phone10) ||
-                    (method.value === "wallet" && (!phone10 || insufficient));
+                    (method.value === "wallet" && !phone10);
                   return (
                     <Button
                       key={method.value}
                       data-pos-field={mi === 0 ? "" : undefined}
                       variant={paymentMethod === method.value ? "default" : "outline"}
                       className="flex flex-col gap-1 h-auto py-3"
-                      onClick={() => setPaymentMethod(method.value)}
+                      onClick={() => {
+                        setPaymentMethod(method.value);
+                        if (method.value === "wallet") {
+                          const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
+                          const cleared = phone10 ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance)) : 0;
+                          setWalletApplyInput(round2(Math.min(walletBalance, getTotal() + cleared)).toFixed(2));
+                          setWalletRemainderMethod("cash");
+                        }
+                      }}
                       disabled={disabled}
                       title={
                         method.value === "due" && !phone10
                           ? "Enter 10-digit phone to mark as due"
                           : method.value === "wallet" && !phone10
                             ? "Enter 10-digit phone to pay from wallet"
-                            : method.value === "wallet" && insufficient
-                              ? `Insufficient wallet balance (${cs}${walletBalance.toFixed(2)})`
-                              : ""
+                            : ""
                       }
                     >
                       <method.icon className="w-5 h-5" />
@@ -2273,32 +2307,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </Button>
                 </div>
               )}
-              {paymentMethod === "wallet" && (
-                <div className="mt-2 p-2 rounded bg-primary/10 text-primary text-xs">
-                  {cs}{getTotal().toFixed(2)} will be deducted from this customer's wallet.
-                </div>
-              )}
-              {/* Wallet split-pay: pay part from wallet, rest with selected method */}
+              {/* Wallet split-pay: shown only after selecting Wallet */}
               {hasWalletAddon
                 && customerPhone.replace(/[^0-9]/g, "").length === 10
-                && walletBalance > 0
-                && paymentMethod !== "wallet"
+                && paymentMethod === "wallet"
                 && (() => {
-                  const total = getTotal();
-                  const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
-                  const dueAmt = paymentMethod === "due"
-                    ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total))
-                    : 0;
-                  const payable = round2(Math.max(0, total - dueAmt));
-                  if (payable <= 0) return null;
-                  const maxWallet = round2(Math.min(walletBalance, payable));
+                  const { maxWallet, walletAmount, otherAmount } = getWalletSplitPlan();
                   const rawInput = parseFloat(walletApplyInput);
-                  const applied = !isNaN(rawInput) ? round2(Math.max(0, Math.min(rawInput, maxWallet))) : 0;
                   const exceeds = !isNaN(rawInput) && rawInput > maxWallet;
-                  const remainder = round2(Math.max(0, payable - applied));
-                  const otherLabel = paymentMethod === "due"
-                    ? `${partialPayMethod.toUpperCase()} (partial-due)`
-                    : paymentMethod.toUpperCase();
                   return (
                     <div className="mt-2 p-2 rounded bg-amber-500/10 border border-amber-500/30 space-y-2">
                       <div className="flex items-center justify-between">
@@ -2341,14 +2357,41 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           Clear
                         </Button>
                       </div>
+                      {otherAmount > 0 && (
+                        <div className="space-y-1 pt-1 border-t border-amber-500/30">
+                          <Label className="text-xs text-amber-800 dark:text-amber-300">
+                            Remaining {cs}{otherAmount.toFixed(2)} pay by
+                          </Label>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {([
+                              { value: "cash", label: "Cash" },
+                              { value: "upi", label: "UPI" },
+                              { value: "card", label: "Card" },
+                              { value: "due", label: "Due" },
+                            ] as const).map((m) => (
+                              <Button
+                                key={m.value}
+                                type="button"
+                                size="sm"
+                                variant={walletRemainderMethod === m.value ? "default" : "outline"}
+                                className="h-8 text-xs"
+                                onClick={() => setWalletRemainderMethod(m.value)}
+                              >
+                                {m.label}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {exceeds && (
                         <div className="text-xs font-medium text-destructive">
                           Cannot exceed {cs}{maxWallet.toFixed(2)} (wallet balance / payable amount).
                         </div>
                       )}
-                      {!exceeds && applied > 0 && (
+                      {!exceeds && walletAmount > 0 && (
                         <div className="text-xs text-amber-800 dark:text-amber-300">
-                          {cs}{applied.toFixed(2)} from Wallet · {cs}{remainder.toFixed(2)} via {otherLabel}
+                          {cs}{walletAmount.toFixed(2)} from Wallet
+                          {otherAmount > 0 ? ` · ${cs}${otherAmount.toFixed(2)} via ${walletRemainderMethod.toUpperCase()}` : ""}
                         </div>
                       )}
                     </div>
@@ -2470,10 +2513,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>{cs}{getTotal().toFixed(2)}</span>
               </div>
               {(() => {
-                const isDue = paymentMethod === "due";
+                const isDue = paymentMethod === "due" || (paymentMethod === "wallet" && walletRemainderMethod === "due");
                 const total = getTotal();
                 const requestedDue = Math.max(0, parseFloat(markDueInput) || 0);
-                const newDue = isDue ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total)) : 0;
+                const newDue = paymentMethod === "wallet"
+                  ? getWalletSplitPlan().dueAmount
+                  : isDue ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total)) : 0;
                 const cleared = clearDuesAmount > 0 ? clearDuesAmount : 0;
                 const amountPaid = round2(Math.max(0, total + cleared - newDue));
                 const outstanding = Math.max(0, round2(previousDueBalance - cleared + newDue));
@@ -2508,11 +2553,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             </div>
 
             {/* UPI QR Code with exact amount */}
-            {storeSettings?.upi_id && paymentMethod === "upi" && (
+            {storeSettings?.upi_id && (paymentMethod === "upi" || (paymentMethod === "wallet" && walletRemainderMethod === "upi" && getWalletSplitPlan().otherAmount > 0)) && (
               <div className="bg-white p-4 rounded-lg text-center border">
-                <p className="text-sm font-medium mb-2">Scan to pay {cs}{getTotal().toFixed(2)}</p>
+                <p className="text-sm font-medium mb-2">Scan to pay {cs}{(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}</p>
                 <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${getTotal().toFixed(2)}&cu=INR`}
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}&cu=INR`}
                   alt="UPI QR Code"
                   className="w-48 h-48 mx-auto"
                 />
@@ -2526,7 +2571,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               const rawInput = parseFloat(markDueInput);
               const dueExceeds = paymentMethod === "due" && !isNaN(rawInput) && rawInput > total;
               const dueNegative = paymentMethod === "due" && !isNaN(rawInput) && rawInput < 0;
-              const dueInvalid = dueExceeds || dueNegative;
+              const walletPlan = getWalletSplitPlan();
+              const walletRaw = parseFloat(walletApplyInput);
+              const walletInvalid = paymentMethod === "wallet" && (!isNaN(walletRaw) && (walletRaw < 0 || walletRaw > walletPlan.maxWallet));
+              const dueInvalid = dueExceeds || dueNegative || walletInvalid;
               return (
                 <Button
                   data-pos-field
@@ -2536,15 +2584,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onClick={() => {
                     if (dueInvalid) {
                       toast({
-                        title: "Invalid due amount",
-                        description: dueExceeds
+                        title: walletInvalid ? "Invalid wallet amount" : "Invalid due amount",
+                        description: walletInvalid
+                          ? `Wallet amount cannot exceed ${cs}${walletPlan.maxWallet.toFixed(2)}.`
+                          : dueExceeds
                           ? `Due amount cannot exceed bill total of ${cs}${total.toFixed(2)}.`
                           : "Due amount must be zero or more.",
                         variant: "destructive",
                       });
                       return;
                     }
-                    if (paymentMethod === "due") {
+                    if (paymentMethod === "due" || (paymentMethod === "wallet" && walletRemainderMethod === "due" && walletPlan.dueAmount > 0)) {
                       setConfirmDueOpen(true);
                       return;
                     }
@@ -2562,6 +2612,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   return payNow > 0
                     ? `Pay ${cs}${payNow.toFixed(2)} · Due ${cs}${dueNow.toFixed(2)}`
                     : `Due ${cs}${dueNow.toFixed(2)}`;
+                }
+                if (paymentMethod === "wallet") {
+                  const plan = getWalletSplitPlan();
+                  if (plan.otherAmount > 0) {
+                    return walletRemainderMethod === "due"
+                      ? `Pay ${cs}${plan.walletAmount.toFixed(2)} Wallet · Due ${cs}${plan.dueAmount.toFixed(2)}`
+                      : `Pay ${cs}${plan.walletAmount.toFixed(2)} Wallet + ${cs}${plan.otherAmount.toFixed(2)} ${walletRemainderMethod.toUpperCase()}`;
+                  }
+                  return `Pay ${cs}${plan.walletAmount.toFixed(2)} Wallet`;
                 }
                 return `Pay ${cs}${(total + (clearDuesAmount > 0 ? clearDuesAmount : 0)).toFixed(2)}`;
               })()}
@@ -2583,8 +2642,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 {(() => {
                   const total = getTotal();
                   const requested = Math.max(0, parseFloat(markDueInput) || 0);
-                  const dueNow = round2(Math.min(requested > 0 ? requested : total, total));
-                  const payNow = round2(Math.max(0, total - dueNow));
+                  const walletPlan = getWalletSplitPlan();
+                  const dueNow = paymentMethod === "wallet"
+                    ? walletPlan.dueAmount
+                    : round2(Math.min(requested > 0 ? requested : total, total));
+                  const payNow = paymentMethod === "wallet"
+                    ? walletPlan.amountPaid
+                    : round2(Math.max(0, total - dueNow));
                   return (
                     <>
                       <div>You are about to register the following on the customer's khata:</div>

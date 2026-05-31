@@ -109,11 +109,11 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     // History reflects current activity even before the day is closed.
     const openRows = baseRows.filter(r => !r.closed_at);
     if (openRows.length > 0) {
-      let oQuery = supabase
+      let oQuery = (supabase as any)
         .from("menufy_orders")
-        .select("total_amount, payment_method, counter_name, created_at")
+        .select("total_amount, amount_paid, payment_method, payment_status, counter_name, created_at")
         .eq("store_id", storeId)
-        .eq("payment_status", "paid")
+        .in("payment_status", ["paid", "partial"])
         .in("status", ["accepted", "completed", "preparing", "ready", "served"])
         .gte("created_at", fromIso)
         .lte("created_at", toIso);
@@ -126,7 +126,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         const d = format(new Date(o.created_at), 'yyyy-MM-dd');
         const key = `${d}__${o.counter_name || ''}`;
         if (!agg[key]) agg[key] = { cash: 0, upi: 0, card: 0 };
-        const amt = Number(o.total_amount || 0);
+        const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
         switch ((o.payment_method || '').toLowerCase()) {
           case 'cash': agg[key].cash += amt; break;
           case 'upi': agg[key].upi += amt; break;

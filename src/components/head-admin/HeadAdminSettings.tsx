@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check } from "lucide-react";
 import ParentIntegration from "@/components/cafe/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
+import { getHeadAdminCreds } from "@/lib/head-admin-session";
 
 interface HeadAdminSettingsProps {
   storeId?: string;
@@ -30,7 +31,14 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   useEffect(() => {
     (async () => {
       try {
-        const { data, error } = await edgeClient.functions.invoke("get-head-admin-access-code");
+        const creds = getHeadAdminCreds();
+        if (!creds) {
+          setAccessCode("");
+          return;
+        }
+        const { data, error } = await edgeClient.functions.invoke("get-head-admin-access-code", {
+          body: { accessCode: creds.accessCode, password: creds.password },
+        });
         if (error) throw error;
         setAccessCode((data as { accessCode?: string })?.accessCode || "");
       } catch {

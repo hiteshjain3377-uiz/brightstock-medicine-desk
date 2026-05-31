@@ -283,6 +283,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0,
       dineInSales: 0, takeawaySales: 0, deliverySales: 0,
       taxCollected: 0, discountsGiven: 0,
+      duesTotal: 0, duesCount: 0,
     };
 
     const perCounter = new Map<string, CounterSummary>();

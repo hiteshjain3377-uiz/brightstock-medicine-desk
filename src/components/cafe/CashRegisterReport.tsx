@@ -69,6 +69,8 @@ interface DailySummary {
   deliverySales: number;
   taxCollected: number;
   discountsGiven: number;
+  duesTotal: number;
+  duesCount: number;
 }
 
 interface CounterSummary {

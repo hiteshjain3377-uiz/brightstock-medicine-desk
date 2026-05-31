@@ -548,6 +548,69 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return matchesCategory && matchesSearch;
   });
 
+  useEffect(() => {
+    setFocusedItemIdx(0);
+  }, [searchQuery, selectedCategory, menuItems.length]);
+
+  const getGridCols = () => {
+    const els = itemRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (els.length < 2) return 1;
+    const firstTop = els[0].offsetTop;
+    let cols = 0;
+    for (const el of els) {
+      if (el.offsetTop === firstTop) cols++;
+      else break;
+    }
+    return Math.max(1, cols);
+  };
+
+  const handleMenuGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const n = filteredItems.length;
+    if (!n) return;
+    const key = e.key;
+    let next = focusedItemIdx;
+    if (key === "ArrowRight") next = Math.min(n - 1, focusedItemIdx + 1);
+    else if (key === "ArrowLeft") next = Math.max(0, focusedItemIdx - 1);
+    else if (key === "ArrowDown") next = Math.min(n - 1, focusedItemIdx + getGridCols());
+    else if (key === "ArrowUp") next = Math.max(0, focusedItemIdx - getGridCols());
+    else if (key === "Enter" || key === " ") {
+      const item = filteredItems[focusedItemIdx];
+      if (item) {
+        const variants = getItemVariants(item.id);
+        if (variants.length === 0) addToCart(item);
+        else addToCart(item, variants[0]);
+      }
+      e.preventDefault();
+      return;
+    } else return;
+    e.preventDefault();
+    setFocusedItemIdx(next);
+    itemRefs.current[next]?.focus();
+  };
+
+  const handleCheckoutDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const root = checkoutDialogRef.current;
+    if (!root) return;
+    const fields = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-pos-field]:not([disabled])')
+    );
+    if (!fields.length) return;
+    const active = document.activeElement as HTMLElement | null;
+    let idx = active ? fields.indexOf(active) : -1;
+    if (idx === -1) {
+      // Try matching ancestor
+      idx = fields.findIndex(f => active && f.contains(active));
+    }
+    if (idx === -1) return;
+    const dir = e.key === "ArrowDown" ? 1 : -1;
+    const target = fields[idx + dir];
+    if (target) {
+      e.preventDefault();
+      target.focus();
+    }
+  };
+
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {
     const price = variant ? variant.price : item.price;
     const existingIndex = cart.findIndex(

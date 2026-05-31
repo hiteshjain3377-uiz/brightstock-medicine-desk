@@ -93,7 +93,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   };
 
   const fetchSales = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders } = await (supabase as any)
       .from("menufy_orders")
       .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status")

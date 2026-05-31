@@ -285,6 +285,15 @@ const EmployeeCashCounter = () => {
             <CounterCashRegister storeId={storeId!} counterName={decodedCounterName} storeName={storeName} />
           </div>
         )}
+        {activeTab === "history" && (
+          <div className="p-4 space-y-4">
+            <div>
+              <h2 className="text-xl font-bold">Cash History</h2>
+              <p className="text-sm text-muted-foreground">Past cash register records for {decodedCounterName}</p>
+            </div>
+            <CashHistoryReport storeId={storeId!} counterName={decodedCounterName} />
+          </div>
+        )}
         {activeTab === "pending" && (
           <div className="p-4 space-y-4">
             <div>

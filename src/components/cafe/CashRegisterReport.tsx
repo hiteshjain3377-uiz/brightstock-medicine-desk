@@ -356,6 +356,26 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       calcSummary.duesCount += 1;
     });
 
+    // Wallet recharges in window, grouped by payment method
+    const { data: recharges } = await (supabase as any)
+      .from("menufy_customer_wallet_transactions")
+      .select("amount, payment_method")
+      .eq("store_id", storeId)
+      .eq("type", "recharge")
+      .gte("created_at", bdStart2)
+      .lt("created_at", bdEnd2);
+    (recharges || []).forEach((r: any) => {
+      const amt = Number(r.amount || 0);
+      calcSummary.rechargeTotal += amt;
+      calcSummary.rechargeCount += 1;
+      switch (String(r.payment_method || "").toLowerCase()) {
+        case "cash": calcSummary.rechargeCash += amt; calcSummary.rechargeCashCount++; break;
+        case "upi": calcSummary.rechargeUpi += amt; calcSummary.rechargeUpiCount++; break;
+        case "card": calcSummary.rechargeCard += amt; calcSummary.rechargeCardCount++; break;
+        default: calcSummary.rechargeOther += amt; calcSummary.rechargeOtherCount++;
+      }
+    });
+
     setSummary(calcSummary);
     setCounterSummaries(perCounter);
     setIsLoading(false);

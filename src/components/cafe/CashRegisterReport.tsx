@@ -902,6 +902,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             <Coins className="w-3 h-3 mr-1" />Wallet
                           </Button>
                         )}
+                        {walletActive && order.customer_phone && (
+                          <Button size="sm" variant="outline" className="bg-amber-500/10 border-amber-500/40 text-amber-700 hover:bg-amber-500/20" onClick={() => setRechargeOrder(order)} title="Recharge customer wallet">
+                            <Plus className="w-3 h-3 mr-1" />Recharge
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline" className="bg-red-500/10 border-red-500/30 text-red-700 hover:bg-red-500/20" onClick={() => setDueOrder(order)} title="Mark as due (Khata)">
+                          <BookMarked className="w-3 h-3 mr-1" />Due
+                        </Button>
                       </div>
                     </div>
                   ))}

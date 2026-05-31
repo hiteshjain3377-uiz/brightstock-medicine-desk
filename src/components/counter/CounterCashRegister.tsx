@@ -70,7 +70,21 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    // Business-day rollover tick: re-fetch every 30s and force a reload when
+    // the IST business date flips so KPIs reset automatically at the
+    // configured Daily Refresh Time without needing user interaction.
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const tick = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        loadData();
+      } else {
+        fetchSales();
+      }
+    }, 30_000);
+
+    return () => { supabase.removeChannel(channel); clearInterval(tick); };
   }, [storeId, counterName, storeHours]);
 
   const loadData = async () => {

@@ -67,7 +67,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
       .eq("store_id", storeId)
       .gte("created_at", `${today}T00:00:00`)
       .in("status", ["pending", "accepted", "preparing", "ready", "served", "completed"])
-      .neq("payment_status", "paid")
+      .not("payment_status", "in", "(paid,due,partial)")
       .order("created_at", { ascending: false });
     const filtered = (data || []).filter(o => !o.counter_name || o.counter_name === counterName);
     setPendingOrders(filtered);

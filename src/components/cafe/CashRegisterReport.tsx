@@ -248,7 +248,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .gte("created_at", bdStart)
       .lt("created_at", bdEnd)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .neq("payment_status", "paid")
+      .not("payment_status", "in", "(paid,due,partial)")
       .order("created_at", { ascending: false });
     
     if (orders) {

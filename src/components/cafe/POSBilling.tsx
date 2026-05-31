@@ -540,6 +540,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     checkLoyaltyDiscount(c.phone);
     checkStampReward(c.phone);
     checkPreviousDues(c.phone);
+    if (hasWalletAddon && c.phone.replace(/[^0-9]/g, "").length === 10) {
+      loadWalletForPhone(c.phone.replace(/[^0-9]/g, ""));
+    }
     setShowSuggestions(false);
   };
 

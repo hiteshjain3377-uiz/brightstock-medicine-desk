@@ -279,6 +279,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [walletCustomerId, setWalletCustomerId] = useState<string | null>(null);
   const [walletRechargeOpen, setWalletRechargeOpen] = useState(false);
+  // Wallet split-pay: amount the customer wants to deduct from wallet while paying
+  // the remainder with another method (cash/upi/card/due). Only used when
+  // paymentMethod !== "wallet" (full wallet pay is handled by the existing flow).
+  const [walletApplyInput, setWalletApplyInput] = useState<string>("");
 
   useEffect(() => {
     fetchData();

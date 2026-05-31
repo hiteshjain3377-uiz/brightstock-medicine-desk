@@ -628,11 +628,28 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     itemRefs.current[next]?.focus();
   };
 
-  // Field-to-field navigation is now handled by native Tab / Shift+Tab.
-  // ArrowDown / ArrowUp are reserved for opening / navigating dropdowns
-  // (Table select, Customer Name suggestions). Space activates focused buttons natively.
-  const handleCheckoutDialogKeyDown = (_e: React.KeyboardEvent<HTMLDivElement>) => {
-    // intentionally empty
+  // Field-to-field navigation is handled by native Tab / Shift+Tab.
+  // ArrowDown / ArrowUp open / navigate dropdowns (Table, Customer suggestions).
+  // Space anywhere in the Complete Order dialog triggers the Pay button —
+  // it must NOT activate the currently focused button (Table, Payment Method, etc.).
+  // Typing inside text/number inputs is unaffected.
+  const handleCheckoutDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== " " && e.code !== "Space") return;
+    const target = e.target as HTMLElement;
+    const tag = target.tagName;
+    const inputType = ((target as HTMLInputElement).type || "").toLowerCase();
+    const isTextInput =
+      (tag === "INPUT" &&
+        !["button", "checkbox", "radio", "submit", "reset"].includes(inputType)) ||
+      tag === "TEXTAREA" ||
+      target.isContentEditable;
+    if (isTextInput) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const payBtn = (e.currentTarget as HTMLDivElement).querySelector<HTMLButtonElement>(
+      'button[data-pay-button]:not([disabled])'
+    );
+    payBtn?.click();
   };
 
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {

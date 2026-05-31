@@ -62,7 +62,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
 
   useEffect(() => {
     fetchCashHistory();
-  }, [dateRange, storeId]);
+  }, [dateRange, storeId, counterName]);
 
   const fetchCashHistory = async () => {
     setIsLoading(true);
@@ -70,7 +70,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     const fromDate = format(dateRange.from, 'yyyy-MM-dd');
     const toDate = format(dateRange.to, 'yyyy-MM-dd');
     
-    const { data, error } = await supabase
+    let query = supabase
       .from("menufy_cash_register")
       .select("id, date, opening_balance, cash_sales, upi_sales, card_sales, actual_cash, difference, closed_at, counter_name, cashier_name")
       .eq("store_id", storeId)
@@ -78,13 +78,17 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       .lte("date", toDate)
       .order("date", { ascending: false });
 
+    if (counterName) query = query.eq("counter_name", counterName);
+
+    const { data, error } = await query;
+
     if (error) {
       toast({ title: "Error fetching cash history", variant: "destructive" });
       setIsLoading(false);
       return;
     }
 
-    const normalized = (data || []).map((r: any) => ({
+    const baseRows = (data || []).map((r: any) => ({
       ...r,
       opening_balance: Number(r.opening_balance ?? 0),
       cash_sales: Number(r.cash_sales ?? 0),
@@ -93,7 +97,51 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       actual_cash: Number(r.actual_cash ?? 0),
       difference: Number(r.difference ?? 0),
     }));
-    setRecords(normalized);
+
+    // For open (unclosed) rows, compute live sales from actual orders so the
+    // History reflects current activity even before the day is closed.
+    const openRows = baseRows.filter(r => !r.closed_at);
+    if (openRows.length > 0) {
+      const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
+      const toIso = new Date(`${toDate}T23:59:59.999`).toISOString();
+
+      let oQuery = supabase
+        .from("menufy_orders")
+        .select("total_amount, payment_method, counter_name, created_at")
+        .eq("store_id", storeId)
+        .eq("payment_status", "paid")
+        .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+        .gte("created_at", fromIso)
+        .lte("created_at", toIso);
+      if (counterName) oQuery = oQuery.eq("counter_name", counterName);
+
+      const { data: orders } = await oQuery;
+
+      const agg: Record<string, { cash: number; upi: number; card: number }> = {};
+      (orders || []).forEach((o: any) => {
+        const d = format(new Date(o.created_at), 'yyyy-MM-dd');
+        const key = `${d}__${o.counter_name || ''}`;
+        if (!agg[key]) agg[key] = { cash: 0, upi: 0, card: 0 };
+        const amt = Number(o.total_amount || 0);
+        switch ((o.payment_method || '').toLowerCase()) {
+          case 'cash': agg[key].cash += amt; break;
+          case 'upi': agg[key].upi += amt; break;
+          case 'card': agg[key].card += amt; break;
+        }
+      });
+
+      openRows.forEach(r => {
+        const key = `${r.date}__${r.counter_name || ''}`;
+        const a = agg[key];
+        if (a) {
+          r.cash_sales = a.cash;
+          r.upi_sales = a.upi;
+          r.card_sales = a.card;
+        }
+      });
+    }
+
+    setRecords(baseRows);
     setIsLoading(false);
   };
 

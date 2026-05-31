@@ -1943,10 +1943,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onKeyDown={(e) => {
                     if (!showSuggestions || customerSuggestions.length === 0) return;
                     const n = customerSuggestions.length;
-                    if (e.key === "ArrowDown" || e.key === "Tab" && !e.shiftKey) {
+                    if (e.key === "ArrowDown") {
                       e.preventDefault();
                       setSuggestionIdx(i => (i + 1) % n);
-                    } else if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) {
+                    } else if (e.key === "ArrowUp") {
                       e.preventDefault();
                       setSuggestionIdx(i => (i <= 0 ? n - 1 : i - 1));
                     } else if (e.key === "Enter" && suggestionIdx >= 0) {
@@ -1957,6 +1957,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       setShowSuggestions(false);
                       setSuggestionIdx(-1);
                     }
+                    // Tab is left to the browser so focus moves to the next field (Phone Number)
                   }}
                   autoComplete="off"
                 />

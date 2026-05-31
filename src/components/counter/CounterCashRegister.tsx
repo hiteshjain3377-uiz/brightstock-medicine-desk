@@ -96,12 +96,12 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
     const { data: orders } = await (supabase as any)
       .from("menufy_orders")
-      .select("total_amount, amount_paid, payment_method, payment_status")
+      .select("total_amount, amount_paid, payment_method, payment_status, previous_dues_cleared")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
       .lt("created_at", bdEnd)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .in("payment_status", ["paid", "partial"])
+      .in("payment_status", ["paid", "partial", "due"])
       .eq("counter_name", counterName);
 
     // Today's dues for this counter
@@ -114,9 +114,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .lt("created_at", bdEnd)
       .gt("due_amount", 0);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
     (orders || []).forEach((o: any) => {
-      const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
+      const cleared = Number(o.previous_dues_cleared || 0);
+      let billPaid = 0;
+      if (o.payment_status === "paid") billPaid = Number(o.total_amount || 0);
+      else if (o.payment_status === "partial") billPaid = Math.max(0, Number(o.amount_paid || 0) - cleared);
+      const amt = billPaid + cleared;
+      if (amt <= 0) return;
+      s.totalOrders += 1;
       s.totalSales += amt;
       switch (o.payment_method?.toLowerCase()) {
         case "cash": s.cashSales += amt; s.cashOrderCount++; break;

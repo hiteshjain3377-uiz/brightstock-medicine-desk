@@ -21,6 +21,16 @@ interface CounterPerformance {
   totalSales: number;
   totalOrders: number;
   avgOrderValue: number;
+  cash: number;
+  upi: number;
+  card: number;
+  wallet: number;
+  cashCount: number;
+  upiCount: number;
+  cardCount: number;
+  walletCount: number;
+  duesTotal: number;
+  duesCount: number;
 }
 
 interface HourlyData {
@@ -66,9 +76,9 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     // Include every order tagged with a counter_name. Legacy rows may not have
     // the is_counter_origin flag set, but any order with a counter assigned
     // belongs in counter analytics.
-    const { data: rawOrders } = await supabase
+    const { data: rawOrders } = await (supabase as any)
       .from("menufy_orders")
-      .select("id, total_amount, counter_name, created_at, payment_method, is_counter_origin")
+      .select("id, total_amount, amount_paid, due_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
       .gte("created_at", startDate.toISOString())
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
@@ -86,30 +96,60 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     }
 
     // Get unique counters
-    const uniqueCounters = [...new Set(orders.map(o => o.counter_name).filter(Boolean))] as string[];
+    const uniqueCounters = [...new Set(orders.map((o: any) => o.counter_name).filter(Boolean))] as string[];
     setCounters(uniqueCounters);
 
-    // Counter performance
+    // Counter performance + payment method breakdown + dues
     const perfMap: Record<string, CounterPerformance> = {};
-    orders.forEach(o => {
+    const ensure = (cn: string): CounterPerformance => {
+      if (!perfMap[cn]) perfMap[cn] = {
+        counter_name: cn, totalSales: 0, totalOrders: 0, avgOrderValue: 0,
+        cash: 0, upi: 0, card: 0, wallet: 0,
+        cashCount: 0, upiCount: 0, cardCount: 0, walletCount: 0,
+        duesTotal: 0, duesCount: 0,
+      };
+      return perfMap[cn];
+    };
+
+    orders.forEach((o: any) => {
       const cn = o.counter_name || "Unknown";
-      if (!perfMap[cn]) perfMap[cn] = { counter_name: cn, totalSales: 0, totalOrders: 0, avgOrderValue: 0 };
-      perfMap[cn].totalSales += o.total_amount || 0;
-      perfMap[cn].totalOrders += 1;
+      const row = ensure(cn);
+      const status = (o.payment_status || "").toLowerCase();
+      const isPaidOrPartial = status === "paid" || status === "partial";
+      const dueAmt = Number(o.due_amount || 0);
+
+      if (isPaidOrPartial) {
+        const amt = status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
+        row.totalSales += amt;
+        row.totalOrders += 1;
+        switch ((o.payment_method || "").toLowerCase()) {
+          case "cash": row.cash += amt; row.cashCount++; break;
+          case "upi": row.upi += amt; row.upiCount++; break;
+          case "card": row.card += amt; row.cardCount++; break;
+          case "wallet": row.wallet += amt; row.walletCount++; break;
+        }
+      }
+      if (dueAmt > 0) {
+        row.duesTotal += dueAmt;
+        row.duesCount += 1;
+      }
     });
     const perfArr = Object.values(perfMap).map(p => ({
       ...p,
-      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0
+      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0,
     })).sort((a, b) => b.totalSales - a.totalSales);
     setCounterPerf(perfArr);
 
-    // Hourly distribution (all counters combined)
+    // Hourly distribution (paid/partial only)
     const hourMap: Record<number, { orders: number; sales: number }> = {};
     for (let i = 0; i < 24; i++) hourMap[i] = { orders: 0, sales: 0 };
-    orders.forEach(o => {
+    orders.forEach((o: any) => {
+      const status = (o.payment_status || "").toLowerCase();
+      if (status !== "paid" && status !== "partial") return;
+      const amt = status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
       const h = new Date(o.created_at).getHours();
       hourMap[h].orders += 1;
-      hourMap[h].sales += o.total_amount || 0;
+      hourMap[h].sales += amt;
     });
     const hourlyArr: HourlyData[] = Object.entries(hourMap)
       .map(([h, d]) => ({
@@ -121,9 +161,9 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
     setHourlyData(hourlyArr);
 
     // Top items per counter
-    const orderIds = orders.map(o => o.id);
+    const orderIds = orders.map((o: any) => o.id);
     const orderCounterMap: Record<string, string> = {};
-    orders.forEach(o => { if (o.counter_name) orderCounterMap[o.id] = o.counter_name; });
+    orders.forEach((o: any) => { if (o.counter_name) orderCounterMap[o.id] = o.counter_name; });
 
     // Fetch in batches if needed (max 1000)
     const { data: orderItems } = await supabase
@@ -164,6 +204,16 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       [`Total Sales (${cs})`]: c.totalSales.toFixed(2),
       "Total Orders": c.totalOrders,
       [`Avg Order Value (${cs})`]: c.avgOrderValue,
+      [`Cash (${cs})`]: c.cash.toFixed(2),
+      "Cash Orders": c.cashCount,
+      [`UPI (${cs})`]: c.upi.toFixed(2),
+      "UPI Orders": c.upiCount,
+      [`Card (${cs})`]: c.card.toFixed(2),
+      "Card Orders": c.cardCount,
+      [`Wallet (${cs})`]: c.wallet.toFixed(2),
+      "Wallet Orders": c.walletCount,
+      [`Dues (${cs})`]: c.duesTotal.toFixed(2),
+      "Dues Orders": c.duesCount,
     }));
     const totalSales = counterPerf.reduce((s, c) => s + c.totalSales, 0);
     const totalOrders = counterPerf.reduce((s, c) => s + c.totalOrders, 0);
@@ -173,6 +223,16 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       [`Total Sales (${cs})`]: totalSales.toFixed(2),
       "Total Orders": totalOrders,
       [`Avg Order Value (${cs})`]: totalOrders > 0 ? Math.round(totalSales / totalOrders) : 0,
+      [`Cash (${cs})`]: counterPerf.reduce((s, c) => s + c.cash, 0).toFixed(2),
+      "Cash Orders": counterPerf.reduce((s, c) => s + c.cashCount, 0),
+      [`UPI (${cs})`]: counterPerf.reduce((s, c) => s + c.upi, 0).toFixed(2),
+      "UPI Orders": counterPerf.reduce((s, c) => s + c.upiCount, 0),
+      [`Card (${cs})`]: counterPerf.reduce((s, c) => s + c.card, 0).toFixed(2),
+      "Card Orders": counterPerf.reduce((s, c) => s + c.cardCount, 0),
+      [`Wallet (${cs})`]: counterPerf.reduce((s, c) => s + c.wallet, 0).toFixed(2),
+      "Wallet Orders": counterPerf.reduce((s, c) => s + c.walletCount, 0),
+      [`Dues (${cs})`]: counterPerf.reduce((s, c) => s + c.duesTotal, 0).toFixed(2),
+      "Dues Orders": counterPerf.reduce((s, c) => s + c.duesCount, 0),
     });
     const ws1 = XLSX.utils.json_to_sheet(perfRows);
     ws1["!cols"] = [{ wch: 6 }, { wch: 20 }, { wch: 18 }, { wch: 14 }, { wch: 20 }];
@@ -306,11 +366,11 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
         </CardContent>
       </Card>
 
-      {/* Counter Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      {/* Counter Stats Grid with Payment Breakdown + Dues */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {counterPerf.map((cp, i) => (
           <Card key={cp.counter_name}>
-            <CardContent className="pt-4 pb-3 space-y-2">
+            <CardContent className="pt-4 pb-3 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-semibold">{cp.counter_name}</span>
                 {i === 0 && <Badge className="bg-amber-500/20 text-amber-600 border-amber-500/30 text-xs">🏆 Top</Badge>}
@@ -327,6 +387,31 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
                 <div>
                   <p className="text-lg font-bold">{cs}{cp.avgOrderValue}</p>
                   <p className="text-xs text-muted-foreground">Avg Order</p>
+                </div>
+              </div>
+              <div className="pt-2 border-t space-y-1.5">
+                <p className="text-xs font-medium text-muted-foreground">Payment Method Breakdown</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-green-500/10 border border-green-500/20">
+                    <span className="text-green-700 dark:text-green-400">Cash <span className="opacity-60">({cp.cashCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.cash.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-blue-500/10 border border-blue-500/20">
+                    <span className="text-blue-700 dark:text-blue-400">UPI <span className="opacity-60">({cp.upiCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.upi.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-purple-500/10 border border-purple-500/20">
+                    <span className="text-purple-700 dark:text-purple-400">Card <span className="opacity-60">({cp.cardCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.card.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-amber-500/10 border border-amber-500/20">
+                    <span className="text-amber-700 dark:text-amber-400">Wallet <span className="opacity-60">({cp.walletCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.wallet.toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20">
+                  <span className="text-red-700 dark:text-red-400">Dues (Khata) <span className="opacity-60">({cp.duesCount})</span></span>
+                  <span className="font-semibold">{cs}{cp.duesTotal.toLocaleString()}</span>
                 </div>
               </div>
             </CardContent>

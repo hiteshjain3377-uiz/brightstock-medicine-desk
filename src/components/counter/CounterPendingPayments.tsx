@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Wallet, Smartphone, CreditCard, Clock, Coins } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, Clock, Coins, Plus, BookMarked } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,8 @@ import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
+import { WalletRechargeDialog } from "@/components/cafe/WalletRechargeDialog";
+import { MarkAsDueDialog } from "@/components/cafe/MarkAsDueDialog";
 
 interface CounterPendingPaymentsProps {
   storeId: string;

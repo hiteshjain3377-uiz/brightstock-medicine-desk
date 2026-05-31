@@ -2307,32 +2307,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </Button>
                 </div>
               )}
-              {paymentMethod === "wallet" && (
-                <div className="mt-2 p-2 rounded bg-primary/10 text-primary text-xs">
-                  {cs}{getTotal().toFixed(2)} will be deducted from this customer's wallet.
-                </div>
-              )}
-              {/* Wallet split-pay: pay part from wallet, rest with selected method */}
+              {/* Wallet split-pay: shown only after selecting Wallet */}
               {hasWalletAddon
                 && customerPhone.replace(/[^0-9]/g, "").length === 10
-                && walletBalance > 0
-                && paymentMethod !== "wallet"
+                && paymentMethod === "wallet"
                 && (() => {
-                  const total = getTotal();
-                  const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
-                  const dueAmt = paymentMethod === "due"
-                    ? round2(Math.min(requestedDue > 0 ? requestedDue : total, total))
-                    : 0;
-                  const payable = round2(Math.max(0, total - dueAmt));
-                  if (payable <= 0) return null;
-                  const maxWallet = round2(Math.min(walletBalance, payable));
+                  const { maxWallet, walletAmount, otherAmount } = getWalletSplitPlan();
                   const rawInput = parseFloat(walletApplyInput);
-                  const applied = !isNaN(rawInput) ? round2(Math.max(0, Math.min(rawInput, maxWallet))) : 0;
                   const exceeds = !isNaN(rawInput) && rawInput > maxWallet;
-                  const remainder = round2(Math.max(0, payable - applied));
-                  const otherLabel = paymentMethod === "due"
-                    ? `${partialPayMethod.toUpperCase()} (partial-due)`
-                    : paymentMethod.toUpperCase();
                   return (
                     <div className="mt-2 p-2 rounded bg-amber-500/10 border border-amber-500/30 space-y-2">
                       <div className="flex items-center justify-between">
@@ -2375,14 +2357,41 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           Clear
                         </Button>
                       </div>
+                      {otherAmount > 0 && (
+                        <div className="space-y-1 pt-1 border-t border-amber-500/30">
+                          <Label className="text-xs text-amber-800 dark:text-amber-300">
+                            Remaining {cs}{otherAmount.toFixed(2)} pay by
+                          </Label>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {([
+                              { value: "cash", label: "Cash" },
+                              { value: "upi", label: "UPI" },
+                              { value: "card", label: "Card" },
+                              { value: "due", label: "Due" },
+                            ] as const).map((m) => (
+                              <Button
+                                key={m.value}
+                                type="button"
+                                size="sm"
+                                variant={walletRemainderMethod === m.value ? "default" : "outline"}
+                                className="h-8 text-xs"
+                                onClick={() => setWalletRemainderMethod(m.value)}
+                              >
+                                {m.label}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       {exceeds && (
                         <div className="text-xs font-medium text-destructive">
                           Cannot exceed {cs}{maxWallet.toFixed(2)} (wallet balance / payable amount).
                         </div>
                       )}
-                      {!exceeds && applied > 0 && (
+                      {!exceeds && walletAmount > 0 && (
                         <div className="text-xs text-amber-800 dark:text-amber-300">
-                          {cs}{applied.toFixed(2)} from Wallet · {cs}{remainder.toFixed(2)} via {otherLabel}
+                          {cs}{walletAmount.toFixed(2)} from Wallet
+                          {otherAmount > 0 ? ` · ${cs}${otherAmount.toFixed(2)} via ${walletRemainderMethod.toUpperCase()}` : ""}
                         </div>
                       )}
                     </div>

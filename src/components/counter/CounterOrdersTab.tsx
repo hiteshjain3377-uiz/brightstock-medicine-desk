@@ -241,6 +241,94 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     toast({ title: `Order ${order.order_number} rejected` });
   };
 
+  const handleSendWhatsApp = async (order: Order) => {
+    if (!order.customer_phone || !storeSettings?.slug) {
+      toast({ title: "Missing customer phone or store info", variant: "destructive" });
+      return;
+    }
+    const { data: items } = await supabase
+      .from("menufy_order_items")
+      .select("item_name, quantity, total_price")
+      .eq("order_id", order.id);
+    await generateBillPdfAndSendWhatsApp({
+      storeId,
+      storeName: storeSettings.name,
+      storeSlug: storeSettings.slug,
+      customerName: order.customer_name || "Customer",
+      customerPhone: order.customer_phone,
+      orderNumber: order.order_number,
+      orderTotal: order.total_amount,
+      paymentMethod: order.payment_method || undefined,
+      items: (items || []).map((i: any) => ({ name: i.item_name, quantity: i.quantity, totalPrice: i.total_price })),
+      logoUrl: storeSettings.logo_url || null,
+      storeAddress: storeSettings.address || null,
+      storePhone: storeSettings.contact_number || null,
+      gstAmount: order.tax_amount ?? null,
+      packingCharge: Number(order.packing_charge || 0) || null,
+      discountAmount: getDisplayDiscountAmount({
+        milestoneDiscount: Number(order.milestone_discount || 0),
+        membershipDiscount: Number(order.membership_discount || 0),
+        promoDiscount: Number(order.promo_discount || 0),
+        stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+      } as any),
+      subtotal: order.subtotal ?? null,
+      milestoneDiscount: Number(order.milestone_discount || 0),
+      milestonePercent: Number(order.milestone_percent || 0),
+      membershipDiscount: Number(order.membership_discount || 0),
+      membershipPercent: Number(order.membership_percent || 0),
+      membershipLabel: order.membership_label || undefined,
+      promoDiscount: Number(order.promo_discount || 0),
+      promoCode: order.promo_code || undefined,
+      stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+      stampRewardLabel: order.stamp_reward_label || undefined,
+      orderType: order.order_type,
+      currencySymbol: cs,
+    });
+  };
+
+  const openWhatsAppWithLink = (phone: string, customerName: string | null, title: string, url: string) => {
+    const cleaned = phone.replace(/[^0-9]/g, "");
+    const fullPhone = cleaned.startsWith("91") ? cleaned : `91${cleaned}`;
+    const name = customerName || "there";
+    const sName = storeSettings?.name || "us";
+    const message = `Hi ${name} 💛,\n\nHere's your *${title}* from ${sName}:\n${url}\n\nTap the link to view it anytime. ✨`;
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+  };
+
+  const handleShareLoyaltyCard = (order: Order) => {
+    if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/loyalty-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Loyalty Card", url);
+  };
+
+  const handleShareMembershipCard = (order: Order) => {
+    if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Membership Card", url);
+  };
+
+  const handleShareWalletLink = async (order: Order) => {
+    if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    try {
+      const { data, error } = await (supabase as any)
+        .from("menufy_customers")
+        .select("id, name, wallet_balance")
+        .eq("store_id", storeId)
+        .eq("phone", order.customer_phone)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.id) { toast({ title: "Customer not found in wallet records", variant: "destructive" }); return; }
+      const url = buildWalletUrl(storeId, data.id);
+      const msg = buildWalletWhatsAppMessage(storeSettings?.name || "our store", order.customer_name || data.name || null, Number(data.wallet_balance) || 0, url, cs);
+      window.open(`https://wa.me/${phoneDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+    } catch (e: any) {
+      toast({ title: "Failed to share wallet link", description: e.message, variant: "destructive" });
+    }
+  };
+
   const viewOrderDetails = async (order: Order) => {
     setSelectedOrder(order);
     const { data } = await supabase

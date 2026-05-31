@@ -137,6 +137,8 @@ const CreateStore = () => {
   }, []);
 
   const toggleAddon = (key: string) => {
+    // Add-ons are not supported on Local (desktop) plans
+    if (selectedPlanId?.startsWith("local_")) return;
     setSelectedAddons((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -144,6 +146,13 @@ const CreateStore = () => {
       return next;
     });
   };
+
+  // Clear any selected add-ons whenever the user switches to a Local plan
+  useEffect(() => {
+    if (selectedPlanId?.startsWith("local_")) {
+      setSelectedAddons((prev) => (prev.size === 0 ? prev : new Set()));
+    }
+  }, [selectedPlanId]);
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);
@@ -1042,7 +1051,12 @@ const CreateStore = () => {
                         <p className="text-xs text-muted-foreground">
                           Sold separately — power up your store with these add-ons.
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {selectedPlanId?.startsWith("local_") && (
+                          <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-md px-3 py-2">
+                            Add-ons are not available on the Local (desktop) plan. Choose a Starter or Pro plan to enable add-ons.
+                          </p>
+                        )}
+                        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${selectedPlanId?.startsWith("local_") ? "opacity-50 pointer-events-none" : ""}`}>
                           {ADDON_CATALOG.map((addon) => {
                             const plan = addonPlans.find((p) => p.addon_key === addon.key);
                             if (!plan) return null;

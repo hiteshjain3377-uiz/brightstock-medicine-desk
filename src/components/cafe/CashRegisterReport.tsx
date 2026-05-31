@@ -999,6 +999,17 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </CardContent>
                   </Card>
                 )}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      <BookMarked className="w-4 h-4" />Dues (Khata)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-rose-600">{cs}{summary.duesTotal.toLocaleString()}</div>
+                    <p className="text-sm text-muted-foreground">{summary.duesCount} orders</p>
+                  </CardContent>
+                </Card>
               </div>
 
               {/* Payment & Order Breakdown */}

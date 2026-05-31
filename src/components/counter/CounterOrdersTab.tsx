@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,8 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { format } from "date-fns";
-import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { format, startOfDay, subDays } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -17,7 +16,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
-import { getDisplayDiscountAmount } from "@/lib/order-math";
+import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
+import { printInFormat } from "@/components/cafe/BillFormatSelector";
 
 interface Order {
   id: string;

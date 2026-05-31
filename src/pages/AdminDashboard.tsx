@@ -16,6 +16,7 @@ import { ThemeToggle, applyAdminTheme, getStoredAdminTheme } from "@/components/
 import { CafeDashboard } from "@/components/cafe/CafeDashboard";
 import { MenuManagement } from "@/components/cafe/MenuManagement";
 import { POSBilling } from "@/components/cafe/POSBilling";
+import { POSKeyboardShortcutsHelp } from "@/components/cafe/POSKeyboardShortcutsHelp";
 import { OrderManagement } from "@/components/cafe/OrderManagement";
 import { PromotionManagement } from "@/components/cafe/PromotionManagement";
 import { CafeAnalytics } from "@/components/cafe/CafeAnalytics";

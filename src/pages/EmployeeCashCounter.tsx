@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
 import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
 import { POSBilling } from "@/components/cafe/POSBilling";
+import { POSKeyboardShortcutsHelp } from "@/components/cafe/POSKeyboardShortcutsHelp";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
 import { CounterAnalytics } from "@/components/counter/CounterAnalytics";
 import { CashHistoryReport } from "@/components/cafe/CashHistoryReport";
@@ -305,9 +306,12 @@ const EmployeeCashCounter = () => {
         )}
         {activeTab === "pos" && (
           <div className="p-4 space-y-4">
-            <div>
-              <h2 className="text-xl font-bold">POS Billing</h2>
-              <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h2 className="text-xl font-bold">POS Billing</h2>
+                <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
+              </div>
+              <POSKeyboardShortcutsHelp />
             </div>
             <POSBilling storeId={storeId!} counterName={decodedCounterName} hideCounterSelector />
           </div>

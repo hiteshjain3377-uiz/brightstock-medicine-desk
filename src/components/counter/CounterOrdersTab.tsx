@@ -120,19 +120,18 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [storeId, storeHours]);
+  }, [storeId]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime);
+    const since = startOfDay(subDays(new Date(), 7)).toISOString();
     const { data, error } = await supabase
       .from("menufy_orders")
       .select("*")
       .eq("store_id", storeId)
-      .gte("created_at", bdStart)
-      .lt("created_at", bdEnd)
+      .gte("created_at", since)
       .order("created_at", { ascending: false })
-      .limit(200);
+      .limit(500);
 
     if (error) {
       console.error("[CounterOrdersTab] fetchOrders error:", error);

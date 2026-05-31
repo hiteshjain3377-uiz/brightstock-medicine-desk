@@ -273,6 +273,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [clearDuesInput, setClearDuesInput] = useState<string>(""); // partial-clear text input
   const [markDueInput, setMarkDueInput] = useState<string>(""); // user-entered portion of THIS bill to mark as due
   const [partialPayMethod, setPartialPayMethod] = useState<"cash" | "upi" | "card" | "wallet">("cash"); // payment mode for the non-due portion when marking partial due
+  const [walletRemainderMethod, setWalletRemainderMethod] = useState<"cash" | "upi" | "card" | "due">("cash");
   const [confirmDueOpen, setConfirmDueOpen] = useState(false);
 
   // Virtual Wallet (add-on): per-customer prepaid balance held by the store.
@@ -280,8 +281,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [walletCustomerId, setWalletCustomerId] = useState<string | null>(null);
   const [walletRechargeOpen, setWalletRechargeOpen] = useState(false);
   // Wallet split-pay: amount the customer wants to deduct from wallet while paying
-  // the remainder with another method (cash/upi/card/due). Only used when
-  // paymentMethod !== "wallet" (full wallet pay is handled by the existing flow).
+  // the remainder with cash/upi/card/due. Only shown when Wallet is selected.
   const [walletApplyInput, setWalletApplyInput] = useState<string>("");
 
   useEffect(() => {
@@ -936,6 +936,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const date = new Date();
     const prefix = orderType === "dine_in" ? "D" : "T";
     return `${prefix}${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(Math.random() * 9999).toString().padStart(4, '0')}`;
+  };
+
+  const getWalletSplitPlan = () => {
+    const total = getTotal();
+    const previousDuesCleared = customerPhone.replace(/[^0-9]/g, "").length === 10
+      ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
+      : 0;
+    const payableBeforeNewDue = round2(total + previousDuesCleared);
+    const maxWallet = round2(Math.min(walletBalance, payableBeforeNewDue));
+    const rawInput = parseFloat(walletApplyInput);
+    const requestedWallet = !isNaN(rawInput) && rawInput > 0 ? rawInput : maxWallet;
+    const walletAmount = paymentMethod === "wallet"
+      ? round2(Math.min(Math.max(0, requestedWallet), maxWallet))
+      : 0;
+    const walletAgainstBill = round2(Math.min(walletAmount, total));
+    const dueAmount = paymentMethod === "wallet" && walletRemainderMethod === "due"
+      ? round2(Math.max(0, total - walletAgainstBill))
+      : 0;
+    const amountPaid = round2(Math.max(0, payableBeforeNewDue - dueAmount));
+    const otherAmount = round2(Math.max(0, amountPaid - walletAmount));
+    return { maxWallet, walletAmount, dueAmount, amountPaid, otherAmount };
   };
 
   const handleCheckout = async () => {

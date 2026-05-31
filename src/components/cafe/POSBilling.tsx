@@ -1929,6 +1929,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               <div className="relative">
                 <Label>Customer Name {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
                 <Input 
+                  data-pos-field
                   placeholder={requireCustomerDetails ? "Required" : "Optional"}
                   value={customerName}
                   onChange={e => handleCustomerNameChange(e.target.value)}

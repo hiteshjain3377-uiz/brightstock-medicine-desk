@@ -77,7 +77,7 @@ export const POSKeyboardShortcutsHelp = () => {
 
             <Section title="General">
               <Row keys={<Key>Enter</Key>} desc="Confirm dropdown selection / submit focused input action" />
-              <Row keys={<Key>Space</Key>} desc="Activate the focused button (Pay, Add Order, payment method, etc.)" />
+              <Row keys={<Key>Space</Key>} desc="Open the Add Order (Complete Order) dialog when cart has items" />
               <Row keys={<Key>Tab</Key>} desc="Move forward between fields and buttons" />
               <Row keys={<Key>Esc</Key>} desc="Close dialogs and dropdowns" />
             </Section>

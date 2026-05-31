@@ -307,6 +307,28 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (counterName) setSelectedCounter(counterName);
   }, [counterName]);
 
+  // Global Space shortcut → open "Add Order" (Complete Order) dialog.
+  // Ignored when typing in inputs, when checkout dialog is already open, or when cart is empty.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== " " && e.code !== "Space") return;
+      if (isCheckoutOpen) return;
+      if (cart.length === 0) return;
+      const t = e.target as HTMLElement | null;
+      const tag = t?.tagName;
+      const editable = t?.isContentEditable;
+      if (editable) return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      // Let space activate an already-focused button natively
+      if (tag === "BUTTON") return;
+      e.preventDefault();
+      setIsCheckoutOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cart.length, isCheckoutOpen]);
+
+
   const fetchCounters = async () => {
     const today = new Date().toISOString().split("T")[0];
     const { data } = await supabase

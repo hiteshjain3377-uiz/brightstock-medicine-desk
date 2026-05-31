@@ -2194,7 +2194,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       onClick={() => {
                         setPaymentMethod(method.value);
                         if (method.value === "wallet") {
-                          setWalletApplyInput("");
+                          const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
+                          const cleared = phone10 ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance)) : 0;
+                          setWalletApplyInput(round2(Math.min(walletBalance, getTotal() + cleared)).toFixed(2));
                           setWalletRemainderMethod("cash");
                         }
                       }}

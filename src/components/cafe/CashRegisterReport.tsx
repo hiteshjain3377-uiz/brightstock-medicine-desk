@@ -71,6 +71,16 @@ interface DailySummary {
   discountsGiven: number;
   duesTotal: number;
   duesCount: number;
+  rechargeTotal: number;
+  rechargeCount: number;
+  rechargeCash: number;
+  rechargeUpi: number;
+  rechargeCard: number;
+  rechargeOther: number;
+  rechargeCashCount: number;
+  rechargeUpiCount: number;
+  rechargeCardCount: number;
+  rechargeOtherCount: number;
 }
 
 interface CounterSummary {
@@ -284,6 +294,9 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       dineInSales: 0, takeawaySales: 0, deliverySales: 0,
       taxCollected: 0, discountsGiven: 0,
       duesTotal: 0, duesCount: 0,
+      rechargeTotal: 0, rechargeCount: 0,
+      rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0,
+      rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0,
     };
 
     const perCounter = new Map<string, CounterSummary>();
@@ -341,6 +354,26 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     dueOrders?.forEach((o: any) => {
       calcSummary.duesTotal += Number(o.due_amount || 0);
       calcSummary.duesCount += 1;
+    });
+
+    // Wallet recharges in window, grouped by payment method
+    const { data: recharges } = await (supabase as any)
+      .from("menufy_customer_wallet_transactions")
+      .select("amount, payment_method")
+      .eq("store_id", storeId)
+      .eq("type", "recharge")
+      .gte("created_at", bdStart2)
+      .lt("created_at", bdEnd2);
+    (recharges || []).forEach((r: any) => {
+      const amt = Number(r.amount || 0);
+      calcSummary.rechargeTotal += amt;
+      calcSummary.rechargeCount += 1;
+      switch (String(r.payment_method || "").toLowerCase()) {
+        case "cash": calcSummary.rechargeCash += amt; calcSummary.rechargeCashCount++; break;
+        case "upi": calcSummary.rechargeUpi += amt; calcSummary.rechargeUpiCount++; break;
+        case "card": calcSummary.rechargeCard += amt; calcSummary.rechargeCardCount++; break;
+        default: calcSummary.rechargeOther += amt; calcSummary.rechargeOtherCount++;
+      }
     });
 
     setSummary(calcSummary);
@@ -743,6 +776,17 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <div class="row"><span>Total Dues (${summary?.duesCount || 0} orders):</span><span>${cs}${summary?.duesTotal.toFixed(2) || '0.00'}</span></div>
           </div>
 
+          ${walletActive ? `
+          <div class="section">
+            <div class="section-title">WALLET RECHARGES BY PAYMENT METHOD</div>
+            <div class="row"><span>Cash (${summary?.rechargeCashCount || 0} recharges):</span><span>${cs}${(summary?.rechargeCash || 0).toFixed(2)}</span></div>
+            <div class="row"><span>UPI (${summary?.rechargeUpiCount || 0} recharges):</span><span>${cs}${(summary?.rechargeUpi || 0).toFixed(2)}</span></div>
+            <div class="row"><span>Card (${summary?.rechargeCardCount || 0} recharges):</span><span>${cs}${(summary?.rechargeCard || 0).toFixed(2)}</span></div>
+            ${(summary?.rechargeOther || 0) > 0 ? `<div class="row"><span>Other (${summary?.rechargeOtherCount || 0} recharges):</span><span>${cs}${(summary?.rechargeOther || 0).toFixed(2)}</span></div>` : ''}
+            <div class="row total"><span>Total Recharged (${summary?.rechargeCount || 0}):</span><span>${cs}${(summary?.rechargeTotal || 0).toFixed(2)}</span></div>
+          </div>
+          ` : ''}
+
           <div class="section">
             <div class="section-title">CASH RECONCILIATION — ${currentCounter.counter_name}</div>
             <div class="row"><span>Opening Balance:</span><span>${cs}${currentCounter.opening_balance.toFixed(2)}</span></div>
@@ -1088,6 +1132,47 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                   </CardContent>
                 </Card>
               </div>
+
+              {/* Wallet Recharges by Payment Method */}
+              {walletActive && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Coins className="w-5 h-5 text-amber-600" />
+                      Wallet Recharges by Payment Method
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <div className="p-3 rounded-lg bg-green-500/10 text-center">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Wallet className="w-3 h-3" />Cash</p>
+                        <p className="text-xl font-bold text-green-700">{cs}{summary.rechargeCash.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.rechargeCashCount} recharges</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-blue-500/10 text-center">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Smartphone className="w-3 h-3" />UPI</p>
+                        <p className="text-xl font-bold text-blue-700">{cs}{summary.rechargeUpi.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.rechargeUpiCount} recharges</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-purple-500/10 text-center">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><CreditCard className="w-3 h-3" />Card</p>
+                        <p className="text-xl font-bold text-purple-700">{cs}{summary.rechargeCard.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.rechargeCardCount} recharges</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-amber-500/10 text-center">
+                        <p className="text-xs text-muted-foreground">Total Recharged</p>
+                        <p className="text-xl font-bold text-amber-700">{cs}{summary.rechargeTotal.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.rechargeCount} total</p>
+                      </div>
+                    </div>
+                    {summary.rechargeOther > 0 && (
+                      <p className="text-xs text-muted-foreground mt-2">Other methods: {cs}{summary.rechargeOther.toLocaleString()} ({summary.rechargeOtherCount} recharges)</p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+
 
               {/* Counter Contribution Breakdown */}
               {counterSummaries.size > 0 && (

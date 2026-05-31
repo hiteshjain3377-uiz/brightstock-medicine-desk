@@ -39,7 +39,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [openingBalance, setOpeningBalance] = useState(0);
   const [actualCash, setActualCash] = useState("");
   const [existingRecord, setExistingRecord] = useState<any>(null);
-  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0 });
+  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
@@ -114,7 +114,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .lt("created_at", bdEnd)
       .gt("due_amount", 0);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
     (orders || []).forEach((o: any) => {
       const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
       s.totalSales += amt;
@@ -126,6 +126,28 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }
     });
     (dueOrders || []).forEach((o: any) => { s.duesTotal += Number(o.due_amount || 0); });
+
+    // Wallet recharges for this counter today
+    const { data: recharges } = await (supabase as any)
+      .from("menufy_customer_wallet_transactions")
+      .select("amount, payment_method")
+      .eq("store_id", storeId)
+      .eq("type", "recharge")
+      .eq("counter_name", counterName)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd);
+    (recharges || []).forEach((r: any) => {
+      const amt = Number(r.amount || 0);
+      s.rechargeTotal += amt;
+      s.rechargeCount += 1;
+      switch (String(r.payment_method || "").toLowerCase()) {
+        case "cash": s.rechargeCash += amt; s.rechargeCashCount++; break;
+        case "upi": s.rechargeUpi += amt; s.rechargeUpiCount++; break;
+        case "card": s.rechargeCard += amt; s.rechargeCardCount++; break;
+        default: s.rechargeOther += amt; s.rechargeOtherCount++;
+      }
+    });
+
     setSummary(s);
   };
 
@@ -279,6 +301,45 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           </CardContent>
         </Card>
       )}
+
+      {walletActive && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Coins className="w-4 h-4 text-amber-600" />Wallet Recharges by Payment Method
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="p-3 rounded-lg bg-green-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Wallet className="w-3 h-3" />Cash</p>
+                <p className="text-lg font-bold text-green-700">{cs}{summary.rechargeCash.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.rechargeCashCount} recharges</p>
+              </div>
+              <div className="p-3 rounded-lg bg-blue-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Smartphone className="w-3 h-3" />UPI</p>
+                <p className="text-lg font-bold text-blue-700">{cs}{summary.rechargeUpi.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.rechargeUpiCount} recharges</p>
+              </div>
+              <div className="p-3 rounded-lg bg-purple-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><CreditCard className="w-3 h-3" />Card</p>
+                <p className="text-lg font-bold text-purple-700">{cs}{summary.rechargeCard.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.rechargeCardCount} recharges</p>
+              </div>
+              <div className="p-3 rounded-lg bg-amber-500/10 text-center">
+                <p className="text-xs text-muted-foreground">Total Recharged</p>
+                <p className="text-lg font-bold text-amber-700">{cs}{summary.rechargeTotal.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.rechargeCount} total</p>
+              </div>
+            </div>
+            {summary.rechargeOther > 0 && (
+              <p className="text-xs text-muted-foreground mt-2">Other methods: {cs}{summary.rechargeOther.toLocaleString()} ({summary.rechargeOtherCount} recharges)</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+
 
       {/* Reconciliation Form */}
       <Card>

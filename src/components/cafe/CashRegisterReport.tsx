@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { 
   Wallet, CreditCard, Smartphone, FileText, 
   Calendar, Printer, Download, RefreshCw, Clock, Save, AlertTriangle, MessageCircle,
-  Plus, Users, Trash2, Share2, Copy, ExternalLink, Receipt, Lock, Eye, EyeOff, Crown, TrendingUp, Coins
+  Plus, Users, Trash2, Share2, Copy, ExternalLink, Receipt, Lock, Eye, EyeOff, Crown, TrendingUp, Coins, BookMarked
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,8 @@ import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
+import { WalletRechargeDialog } from "./WalletRechargeDialog";
+import { MarkAsDueDialog } from "./MarkAsDueDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -127,6 +129,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [processingPayment, setProcessingPayment] = useState<string | null>(null);
   const [paidOrders, setPaidOrders] = useState<Map<string, { order: PendingOrder; paymentMethod: string }>>(new Map());
+  const [rechargeOrder, setRechargeOrder] = useState<PendingOrder | null>(null);
+  const [dueOrder, setDueOrder] = useState<PendingOrder | null>(null);
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
@@ -900,6 +904,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             <Coins className="w-3 h-3 mr-1" />Wallet
                           </Button>
                         )}
+                        {walletActive && order.customer_phone && (
+                          <Button size="sm" variant="outline" className="bg-amber-500/10 border-amber-500/40 text-amber-700 hover:bg-amber-500/20" onClick={() => setRechargeOrder(order)} title="Recharge customer wallet">
+                            <Plus className="w-3 h-3 mr-1" />Recharge
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline" className="bg-red-500/10 border-red-500/30 text-red-700 hover:bg-red-500/20" onClick={() => setDueOrder(order)} title="Mark as due (Khata)">
+                          <BookMarked className="w-3 h-3 mr-1" />Due
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -1431,6 +1443,26 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <WalletRechargeDialog
+        open={!!rechargeOrder}
+        onOpenChange={(o) => { if (!o) setRechargeOrder(null); }}
+        storeId={storeId}
+        customerName={rechargeOrder?.customer_name || ""}
+        customerPhone={String(rechargeOrder?.customer_phone || "").replace(/\D/g, "").slice(-10)}
+        currencySymbol={cs}
+        counterName={null}
+        onSuccess={() => { setRechargeOrder(null); fetchPendingOrders(); }}
+      />
+      <MarkAsDueDialog
+        open={!!dueOrder}
+        onOpenChange={(o) => { if (!o) setDueOrder(null); }}
+        storeId={storeId}
+        order={dueOrder}
+        counterName={null}
+        currencySymbol={cs}
+        onSuccess={() => { setDueOrder(null); fetchPendingOrders(); }}
+      />
     </div>
   );
 };

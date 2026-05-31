@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked
 } from "lucide-react";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [openingBalance, setOpeningBalance] = useState(0);
   const [actualCash, setActualCash] = useState("");
   const [existingRecord, setExistingRecord] = useState<any>(null);
-  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
+  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
@@ -104,7 +104,17 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .eq("payment_status", "paid")
       .eq("counter_name", counterName);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 };
+    // Today's dues for this counter
+    const { data: dueOrders } = await (supabase as any)
+      .from("menufy_orders")
+      .select("due_amount")
+      .eq("store_id", storeId)
+      .eq("counter_name", counterName)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .gt("due_amount", 0);
+
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: orders?.length || 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0 };
     orders?.forEach(o => {
       const amt = o.total_amount || 0;
       s.totalSales += amt;
@@ -115,6 +125,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         case "wallet": s.walletSales += amt; s.walletOrderCount++; break;
       }
     });
+    (dueOrders || []).forEach((o: any) => { s.duesTotal += Number(o.due_amount || 0); });
     setSummary(s);
   };
 
@@ -229,6 +240,21 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           </CardContent></Card>
         )}
       </div>
+
+      {summary.duesTotal > 0 && (
+        <Card className="border-red-500/30 bg-red-500/5">
+          <CardContent className="pt-4 pb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <BookMarked className="w-4 h-4 text-red-600" />
+              <div>
+                <p className="text-sm font-medium text-red-700">Dues Today (Khata)</p>
+                <p className="text-xs text-muted-foreground">{summary.duesOrderCount} orders marked as due</p>
+              </div>
+            </div>
+            <p className="text-xl font-bold text-red-700">{cs}{summary.duesTotal.toLocaleString()}</p>
+          </CardContent>
+        </Card>
+      )}
 
       {walletActive && (
         <Card>

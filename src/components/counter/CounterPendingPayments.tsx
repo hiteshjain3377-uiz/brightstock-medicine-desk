@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Wallet, Smartphone, CreditCard, Clock, Coins } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, Clock, Coins, Plus, BookMarked } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,8 @@ import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
+import { WalletRechargeDialog } from "@/components/cafe/WalletRechargeDialog";
+import { MarkAsDueDialog } from "@/components/cafe/MarkAsDueDialog";
 
 interface CounterPendingPaymentsProps {
   storeId: string;
@@ -25,6 +27,8 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const [pendingOrders, setPendingOrders] = useState<any[]>([]);
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [walletBusy, setWalletBusy] = useState<string | null>(null);
+  const [rechargeOrder, setRechargeOrder] = useState<any>(null);
+  const [dueOrder, setDueOrder] = useState<any>(null);
 
   const walletActive = walletEnabled;
 
@@ -199,12 +203,52 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
                     <Coins className="w-3 h-3 mr-1" /> {walletBusy === order.id ? "..." : "Wallet"}
                   </Button>
                 )}
+                {walletActive && phone10 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-amber-500/40 text-amber-700 hover:bg-amber-500/10"
+                    onClick={() => setRechargeOrder(order)}
+                    title="Recharge customer wallet"
+                  >
+                    <Plus className="w-3 h-3 mr-1" /> Recharge
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-red-500/40 text-red-700 hover:bg-red-500/10"
+                  onClick={() => setDueOrder(order)}
+                  title="Mark as due (Khata)"
+                >
+                  <BookMarked className="w-3 h-3 mr-1" /> Due
+                </Button>
               </div>
             </div>
           </CardContent>
         </Card>
         );
       })}
+
+      <WalletRechargeDialog
+        open={!!rechargeOrder}
+        onOpenChange={(o) => { if (!o) setRechargeOrder(null); }}
+        storeId={storeId}
+        customerName={rechargeOrder?.customer_name || ""}
+        customerPhone={String(rechargeOrder?.customer_phone || "").replace(/\D/g, "").slice(-10)}
+        currencySymbol={cs}
+        counterName={counterName}
+        onSuccess={() => { setRechargeOrder(null); fetchPendingPayments(); }}
+      />
+      <MarkAsDueDialog
+        open={!!dueOrder}
+        onOpenChange={(o) => { if (!o) setDueOrder(null); }}
+        storeId={storeId}
+        order={dueOrder}
+        counterName={counterName}
+        currencySymbol={cs}
+        onSuccess={() => { setDueOrder(null); fetchPendingPayments(); }}
+      />
     </div>
   );
 };

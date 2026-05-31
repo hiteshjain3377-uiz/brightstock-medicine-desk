@@ -575,61 +575,193 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
       {/* Order Detail Dialog */}
       <Dialog open={!!selectedOrder} onOpenChange={() => setSelectedOrder(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Order {selectedOrder?.order_number}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="flex justify-between text-sm">
-              <span>Status</span>
+            <DialogTitle className="flex items-center justify-between gap-3 pr-8">
+              <span className="truncate">Order {selectedOrder?.order_number}</span>
               {selectedOrder && getStatusBadge(selectedOrder.status)}
-            </div>
-            <div className="flex justify-between text-sm">
-              <span>Payment</span>
-              <span>{selectedOrder?.payment_status === "paid" ? `✅ ${selectedOrder?.payment_method}` : "⏳ Pending"}</span>
-            </div>
-            <Separator />
-            <div className="space-y-2">
-              {orderItems.map(item => (
-                <div key={item.id} className="flex justify-between text-sm">
-                  <span>{item.quantity}x {item.item_name}</span>
-                  <span>{cs}{item.total_price.toLocaleString()}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          {selectedOrder && (
+            <div className="space-y-4 min-w-0">
+              {/* Order Info */}
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Type:</span>
+                  <span className="ml-2 capitalize">{selectedOrder.order_type.replace("_", " ")}</span>
                 </div>
-              ))}
-            </div>
-            <Separator />
-            <div className="flex justify-between font-bold">
-              <span>Total</span>
-              <span>{cs}{selectedOrder?.total_amount.toLocaleString()}</span>
-            </div>
-            {selectedOrder && (() => {
-              const cleared = Number(selectedOrder.previous_dues_cleared || 0);
-              const newDue = Number(selectedOrder.due_amount || 0);
-              const grand = Number(selectedOrder.total_amount || 0);
-              const amountPaid = Math.max(0, grand + cleared - newDue);
-              if (cleared === 0 && newDue === 0) return null;
-              return (
-                <div className="border-t pt-2 mt-1 space-y-1">
-                  {cleared > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Previous Dues Cleared</span>
-                      <span className="tabular-nums">+{cs}{cleared.toFixed(2)}</span>
-                    </div>
-                  )}
-                  {newDue > 0 && (
-                    <div className="flex justify-between text-sm text-amber-600">
-                      <span>New Due (added to khata)</span>
-                      <span className="tabular-nums">-{cs}{newDue.toFixed(2)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-sm font-medium">
-                    <span>Amount Paid</span>
-                    <span className="tabular-nums">{cs}{amountPaid.toFixed(2)}</span>
+                <div>
+                  <span className="text-muted-foreground">Time:</span>
+                  <span className="ml-2">{format(new Date(selectedOrder.created_at), "h:mm a")}</span>
+                </div>
+                {selectedOrder.customer_name && (
+                  <div>
+                    <span className="text-muted-foreground">Customer:</span>
+                    <span className="ml-2">{selectedOrder.customer_name}</span>
                   </div>
+                )}
+                {selectedOrder.customer_phone && (
+                  <div>
+                    <span className="text-muted-foreground">Phone:</span>
+                    <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
+                  </div>
+                )}
+                {selectedOrder.cafe_tables?.table_number && (
+                  <div>
+                    <span className="text-muted-foreground">Table:</span>
+                    <span className="ml-2">{selectedOrder.cafe_tables.table_number}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-muted-foreground">Payment:</span>
+                  <span className="ml-2 capitalize">{selectedOrder.payment_method || "N/A"}</span>
                 </div>
-              );
-            })()}
-          </div>
+              </div>
+
+              {/* Items */}
+              <div>
+                <h4 className="font-medium mb-2">Items</h4>
+                <ScrollArea className="max-h-48">
+                  <div className="space-y-2">
+                    {orderItems.map(item => (
+                      <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 bg-muted/50 rounded">
+                        <div className="min-w-0">
+                          <span className="font-medium block truncate text-foreground">{item.quantity}x {item.item_name}</span>
+                          {item.special_instructions && (
+                            <p className="text-xs text-muted-foreground truncate">{item.special_instructions}</p>
+                          )}
+                        </div>
+                        <span className="tabular-nums text-foreground whitespace-nowrap">{cs}{Number(item.total_price || 0).toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </div>
+
+              {/* Totals */}
+              {(() => {
+                const subtotalVal = Number(selectedOrder.subtotal || 0);
+                const packingVal = Number(selectedOrder.packing_charge || 0);
+                const taxAmt = Number(selectedOrder.tax_amount || 0);
+                const discountVal = getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder));
+                const preDiscountTotal = subtotalVal + packingVal;
+                const taxableValue = Math.max(0, preDiscountTotal - discountVal);
+                const gstSplit = taxAmt > 0 ? splitGst(taxAmt, storeSettings?.gst_percentage || 0) : null;
+                return (
+                  <div className="border-t pt-3 space-y-1 text-sm">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">{cs}{subtotalVal.toFixed(2)}</span>
+                    </div>
+                    {packingVal > 0 && (
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                        <span className="text-muted-foreground">Packing</span>
+                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{packingVal.toFixed(2)}</span>
+                      </div>
+                    )}
+                    {discountVal > 0 && (
+                      <div className="space-y-1 pt-1">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500 font-medium">
+                          <span>Discount</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">-{cs}{discountVal.toFixed(2)}</span>
+                        </div>
+                        {getDiscountBreakdownLines(getOrderDiscountInput(selectedOrder)).map((line) => (
+                          <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-green-500/80 text-xs pl-3">
+                            <span>· {line.label}</span>
+                            <span className="tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+                          </div>
+                        ))}
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-medium pt-1">
+                          <span>Taxable Value</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{taxableValue.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    )}
+                    {gstSplit && (
+                      <>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">CGST{gstSplit.cgstPercent ? ` (${gstSplit.cgstPercent}%)` : ""}</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{gstSplit.cgstAmount.toFixed(2)}</span>
+                        </div>
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                          <span className="text-muted-foreground">SGST{gstSplit.sgstPercent ? ` (${gstSplit.sgstPercent}%)` : ""}</span>
+                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{gstSplit.sgstAmount.toFixed(2)}</span>
+                        </div>
+                      </>
+                    )}
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-bold text-lg pt-2 border-t">
+                      <span>Grand Total</span>
+                      <span className="tabular-nums text-right whitespace-nowrap">{cs}{Number(selectedOrder.total_amount || 0).toFixed(2)}</span>
+                    </div>
+                    {(() => {
+                      const cleared = Number(selectedOrder.previous_dues_cleared || 0);
+                      const newDue = Number(selectedOrder.due_amount || 0);
+                      const grand = Number(selectedOrder.total_amount || 0);
+                      const amountPaid = Math.max(0, grand + cleared - newDue);
+                      if (cleared === 0 && newDue === 0) return null;
+                      return (
+                        <div className="border-t pt-2 mt-1 space-y-1">
+                          {cleared > 0 && (
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm">
+                              <span className="text-muted-foreground">Previous Dues Cleared</span>
+                              <span className="tabular-nums text-right whitespace-nowrap">+{cs}{cleared.toFixed(2)}</span>
+                            </div>
+                          )}
+                          {newDue > 0 && (
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm text-amber-600">
+                              <span>New Due (added to khata)</span>
+                              <span className="tabular-nums text-right whitespace-nowrap">-{cs}{newDue.toFixed(2)}</span>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm font-medium">
+                            <span>Amount Paid</span>
+                            <span className="tabular-nums text-right whitespace-nowrap">{cs}{amountPaid.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                );
+              })()}
+
+              {/* Actions */}
+              <div className="flex flex-wrap gap-2 [&>button]:flex-1 [&>button]:min-w-[140px]">
+                {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const ord = selectedOrder;
+                      setSelectedOrder(null);
+                      handleFormatPrint(ord);
+                    }}
+                  >
+                    <FileText className="w-4 h-4 mr-1" /> Print Bill
+                  </Button>
+                )}
+                {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(selectedOrder)}>
+                    <MessageCircle className="w-4 h-4 mr-1" /> WhatsApp Bill
+                  </Button>
+                )}
+                {stampModuleEnabled && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(selectedOrder)}>
+                    <Gift className="w-4 h-4 mr-1" /> Loyalty Card
+                  </Button>
+                )}
+                {membershipModuleEnabled && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(selectedOrder)}>
+                    <Crown className="w-4 h-4 mr-1" /> Membership Card
+                  </Button>
+                )}
+                {walletModuleEnabled && selectedOrder.customer_phone && (
+                  <Button variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(selectedOrder)}>
+                    <WalletIcon className="w-4 h-4 mr-1" /> Wallet Link
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

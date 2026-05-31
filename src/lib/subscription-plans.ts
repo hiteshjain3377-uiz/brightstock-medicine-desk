@@ -264,5 +264,4 @@ export const PRO_ONLY_TABS = [
   "tables",
   "reservations",
   "kitchen",
-  "customers",
 ];

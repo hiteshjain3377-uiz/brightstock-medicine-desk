@@ -203,12 +203,52 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
                     <Coins className="w-3 h-3 mr-1" /> {walletBusy === order.id ? "..." : "Wallet"}
                   </Button>
                 )}
+                {walletActive && phone10 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-amber-500/40 text-amber-700 hover:bg-amber-500/10"
+                    onClick={() => setRechargeOrder(order)}
+                    title="Recharge customer wallet"
+                  >
+                    <Plus className="w-3 h-3 mr-1" /> Recharge
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-red-500/40 text-red-700 hover:bg-red-500/10"
+                  onClick={() => setDueOrder(order)}
+                  title="Mark as due (Khata)"
+                >
+                  <BookMarked className="w-3 h-3 mr-1" /> Due
+                </Button>
               </div>
             </div>
           </CardContent>
         </Card>
         );
       })}
+
+      <WalletRechargeDialog
+        open={!!rechargeOrder}
+        onOpenChange={(o) => { if (!o) setRechargeOrder(null); }}
+        storeId={storeId}
+        customerName={rechargeOrder?.customer_name || ""}
+        customerPhone={String(rechargeOrder?.customer_phone || "").replace(/\D/g, "").slice(-10)}
+        currencySymbol={cs}
+        counterName={counterName}
+        onSuccess={() => { setRechargeOrder(null); fetchPendingPayments(); }}
+      />
+      <MarkAsDueDialog
+        open={!!dueOrder}
+        onOpenChange={(o) => { if (!o) setDueOrder(null); }}
+        storeId={storeId}
+        order={dueOrder}
+        counterName={counterName}
+        currencySymbol={cs}
+        onSuccess={() => { setDueOrder(null); fetchPendingPayments(); }}
+      />
     </div>
   );
 };

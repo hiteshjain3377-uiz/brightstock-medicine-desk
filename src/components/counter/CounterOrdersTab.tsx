@@ -333,6 +333,64 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     setOrderItems(data || []);
   };
 
+  const getOrderDiscountInput = (order: Order) => ({
+    milestoneDiscount: order.milestone_discount,
+    milestonePercent: order.milestone_percent,
+    membershipDiscount: order.membership_discount,
+    membershipPercent: order.membership_percent,
+    membershipLabel: order.membership_label,
+    promoDiscount: order.promo_discount,
+    promoCode: order.promo_code,
+    stampRewardDiscount: order.stamp_reward_discount,
+    stampRewardLabel: order.stamp_reward_label,
+  });
+
+  const handleFormatPrint = async (order: Order) => {
+    if (!storeSettings) return;
+    const { data: items } = await supabase
+      .from("menufy_order_items")
+      .select("*")
+      .eq("order_id", order.id);
+    const itemsArr = items || [];
+    const fmt = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5") || "thermal58";
+    printInFormat(fmt, {
+      store: {
+        name: storeSettings.name,
+        tagline: storeSettings.tagline,
+        address: storeSettings.address,
+        phone: storeSettings.contact_number,
+        upiId: storeSettings.upi_id,
+        upiName: storeSettings.upi_name,
+        logoUrl: storeSettings.logo_url,
+      },
+      receipt: {
+        orderNumber: order.order_number,
+        orderType: order.order_type,
+        date: new Date(order.created_at),
+        items: itemsArr.map((i: any) => ({ name: i.item_name, quantity: i.quantity, unitPrice: i.unit_price, totalPrice: i.total_price })),
+        subtotal: Number(order.subtotal || 0),
+        gstAmount: Number(order.tax_amount || 0),
+        gstPercent: storeSettings.gst_percentage,
+        packingCharge: Number(order.packing_charge || 0),
+        milestoneDiscount: Number(order.milestone_discount || 0),
+        milestonePercent: Number(order.milestone_percent || 0),
+        membershipDiscount: Number(order.membership_discount || 0),
+        membershipPercent: Number(order.membership_percent || 0),
+        membershipLabel: order.membership_label || null,
+        promoDiscount: Number(order.promo_discount || 0),
+        promoCode: order.promo_code || null,
+        stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+        stampRewardLabel: order.stamp_reward_label || null,
+        total: Number(order.total_amount || 0),
+        paymentMethod: order.payment_method || "cash",
+        customerName: order.customer_name || undefined,
+        customerPhone: order.customer_phone || undefined,
+        tableNumber: order.cafe_tables?.table_number,
+      },
+    });
+  };
+
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":

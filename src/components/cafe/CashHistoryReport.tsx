@@ -83,7 +83,16 @@ export const CashHistoryReport = ({ storeId }: CashHistoryReportProps) => {
       return;
     }
 
-    setRecords(data || []);
+    const normalized = (data || []).map((r: any) => ({
+      ...r,
+      opening_balance: Number(r.opening_balance ?? 0),
+      cash_sales: Number(r.cash_sales ?? 0),
+      upi_sales: Number(r.upi_sales ?? 0),
+      card_sales: Number(r.card_sales ?? 0),
+      actual_cash: Number(r.actual_cash ?? 0),
+      difference: Number(r.difference ?? 0),
+    }));
+    setRecords(normalized);
     setIsLoading(false);
   };
 

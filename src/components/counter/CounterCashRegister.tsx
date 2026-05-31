@@ -42,8 +42,11 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingOpening, setIsSavingOpening] = useState(false);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
+  const openingSaved = !!existingRecord;
+  const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
 
   useEffect(() => {

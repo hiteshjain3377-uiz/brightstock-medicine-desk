@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +14,10 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { useCurrency } from "@/hooks/useCurrency";
+import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
+import { encodeCustomerId } from "@/lib/customer-id";
+import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
+import { getDisplayDiscountAmount } from "@/lib/order-math";
 
 interface Order {
   id: string;
@@ -31,6 +35,18 @@ interface Order {
   online_platform: string | null;
   due_amount?: number | null;
   previous_dues_cleared?: number | null;
+  subtotal?: number | null;
+  tax_amount?: number | null;
+  packing_charge?: number | null;
+  milestone_discount?: number | null;
+  milestone_percent?: number | null;
+  membership_discount?: number | null;
+  membership_percent?: number | null;
+  membership_label?: string | null;
+  promo_discount?: number | null;
+  promo_code?: string | null;
+  stamp_reward_discount?: number | null;
+  stamp_reward_label?: string | null;
   cafe_tables?: { table_number: string } | null;
 }
 
@@ -59,28 +75,52 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null }>({ menuOpenTime: null, menuCloseTime: null });
+  const [storeSettings, setStoreSettings] = useState<any>(null);
+  const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
+  const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
+  const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
   const today = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+    fetchStoreSettings();
+    fetchModuleFlags();
   }, [storeId]);
+
+  const fetchStoreSettings = async () => {
+    const { data } = await supabase
+      .from("menufy_stores")
+      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format")
+      .eq("id", storeId)
+      .single();
+    if (data) setStoreSettings(data);
+  };
+
+  const fetchModuleFlags = async () => {
+    const [stampRes, memRes, storeRes] = await Promise.all([
+      supabase.from("menufy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
+    ]);
+    setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
+    setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
+    setWalletModuleEnabled(!!(storeRes as any)?.data?.wallet_enabled);
+  };
 
   useEffect(() => {
     fetchOrders();
-
     const channel = supabase
       .channel('counter-orders-realtime')
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
         table: 'menufy_orders',
-        filter: `store_id=eq.${storeId}`
+        filter: `store_id=eq.${storeId}`,
       }, () => {
         fetchOrders();
       })
       .subscribe();
-
     return () => {
       supabase.removeChannel(channel);
     };
@@ -199,6 +239,94 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     }
 
     toast({ title: `Order ${order.order_number} rejected` });
+  };
+
+  const handleSendWhatsApp = async (order: Order) => {
+    if (!order.customer_phone || !storeSettings?.slug) {
+      toast({ title: "Missing customer phone or store info", variant: "destructive" });
+      return;
+    }
+    const { data: items } = await supabase
+      .from("menufy_order_items")
+      .select("item_name, quantity, total_price")
+      .eq("order_id", order.id);
+    await generateBillPdfAndSendWhatsApp({
+      storeId,
+      storeName: storeSettings.name,
+      storeSlug: storeSettings.slug,
+      customerName: order.customer_name || "Customer",
+      customerPhone: order.customer_phone,
+      orderNumber: order.order_number,
+      orderTotal: order.total_amount,
+      paymentMethod: order.payment_method || undefined,
+      items: (items || []).map((i: any) => ({ name: i.item_name, quantity: i.quantity, totalPrice: i.total_price })),
+      logoUrl: storeSettings.logo_url || null,
+      storeAddress: storeSettings.address || null,
+      storePhone: storeSettings.contact_number || null,
+      gstAmount: order.tax_amount ?? null,
+      packingCharge: Number(order.packing_charge || 0) || null,
+      discountAmount: getDisplayDiscountAmount({
+        milestoneDiscount: Number(order.milestone_discount || 0),
+        membershipDiscount: Number(order.membership_discount || 0),
+        promoDiscount: Number(order.promo_discount || 0),
+        stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+      } as any),
+      subtotal: order.subtotal ?? null,
+      milestoneDiscount: Number(order.milestone_discount || 0),
+      milestonePercent: Number(order.milestone_percent || 0),
+      membershipDiscount: Number(order.membership_discount || 0),
+      membershipPercent: Number(order.membership_percent || 0),
+      membershipLabel: order.membership_label || undefined,
+      promoDiscount: Number(order.promo_discount || 0),
+      promoCode: order.promo_code || undefined,
+      stampRewardDiscount: Number(order.stamp_reward_discount || 0),
+      stampRewardLabel: order.stamp_reward_label || undefined,
+      orderType: order.order_type,
+      currencySymbol: cs,
+    });
+  };
+
+  const openWhatsAppWithLink = (phone: string, customerName: string | null, title: string, url: string) => {
+    const cleaned = phone.replace(/[^0-9]/g, "");
+    const fullPhone = cleaned.startsWith("91") ? cleaned : `91${cleaned}`;
+    const name = customerName || "there";
+    const sName = storeSettings?.name || "us";
+    const message = `Hi ${name} 💛,\n\nHere's your *${title}* from ${sName}:\n${url}\n\nTap the link to view it anytime. ✨`;
+    window.location.href = `whatsapp://send?phone=${fullPhone}&text=${encodeURIComponent(message)}`;
+  };
+
+  const handleShareLoyaltyCard = (order: Order) => {
+    if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/loyalty-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Loyalty Card", url);
+  };
+
+  const handleShareMembershipCard = (order: Order) => {
+    if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    const url = `${window.location.origin}/membership-card/${encodeCustomerId(storeId, phoneDigits)}`;
+    openWhatsAppWithLink(order.customer_phone, order.customer_name, "Membership Card", url);
+  };
+
+  const handleShareWalletLink = async (order: Order) => {
+    if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
+    const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
+    try {
+      const { data, error } = await (supabase as any)
+        .from("menufy_customers")
+        .select("id, name, wallet_balance")
+        .eq("store_id", storeId)
+        .eq("phone", order.customer_phone)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.id) { toast({ title: "Customer not found in wallet records", variant: "destructive" }); return; }
+      const url = buildWalletUrl(storeId, data.id);
+      const msg = buildWalletWhatsAppMessage(storeSettings?.name || "our store", order.customer_name || data.name || null, Number(data.wallet_balance) || 0, url, cs);
+      window.open(`https://wa.me/${phoneDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+    } catch (e: any) {
+      toast({ title: "Failed to share wallet link", description: e.message, variant: "destructive" });
+    }
   };
 
   const viewOrderDetails = async (order: Order) => {
@@ -360,6 +488,32 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     </Button>
                   )}
                 </div>
+
+                {/* Share buttons */}
+                {order.customer_phone && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {["accepted","preparing","ready","served","completed"].includes(order.status) && order.payment_status === "paid" && (
+                      <Button size="sm" variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(order)} title="Share bill on WhatsApp">
+                        <MessageCircle className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {stampModuleEnabled && (
+                      <Button size="sm" variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(order)} title="Share loyalty card on WhatsApp">
+                        <Gift className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {membershipModuleEnabled && (
+                      <Button size="sm" variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(order)} title="Share membership card on WhatsApp">
+                        <Crown className="w-4 h-4" />
+                      </Button>
+                    )}
+                    {walletModuleEnabled && (
+                      <Button size="sm" variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(order)} title="Share wallet link on WhatsApp">
+                        <WalletIcon className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

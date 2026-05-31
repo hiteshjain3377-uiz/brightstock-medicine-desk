@@ -259,9 +259,11 @@ const SubscriptionManagement = () => {
 
   const handleAssignSubscription = async () => {
     if (!selectedStore || !selectedPlan) return;
+    if (assigningSubscription) return;
 
     const [planId, priceStr] = selectedPlan.split('-');
     const price = parseInt(priceStr, 10);
+
     const plan = SUBSCRIPTION_PLANS.find(p => p.id === planId && p.price === price);
     if (!plan) return;
 

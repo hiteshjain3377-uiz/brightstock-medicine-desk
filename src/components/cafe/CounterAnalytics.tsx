@@ -46,6 +46,7 @@ const CHART_COLORS = [
 export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
+  const { toast } = useToast();
 
   const [period, setPeriod] = useState("7");
   const [isLoading, setIsLoading] = useState(true);

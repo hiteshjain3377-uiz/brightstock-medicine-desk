@@ -117,16 +117,22 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
     (orders || []).forEach((o: any) => {
       const totalPaid = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
-      const walletPart = Math.min(Number(o.wallet_paid_amount || 0), totalPaid);
-      const otherPart = Math.max(0, totalPaid - walletPart);
+      const method = String(o.payment_method || "").toLowerCase();
+      let walletPart = Math.min(Number(o.wallet_paid_amount || 0), totalPaid);
+      let otherPart = Math.max(0, totalPaid - walletPart);
+      // If the order was paid via wallet but wallet_paid_amount wasn't recorded,
+      // treat the remainder as a wallet payment so the KPI matches admin reports.
+      if (method === "wallet" && otherPart > 0) {
+        walletPart += otherPart;
+        otherPart = 0;
+      }
       let counted = false;
       if (walletPart > 0) { s.walletSales += walletPart; s.walletOrderCount++; counted = true; }
       if (otherPart > 0) {
-        switch (o.payment_method?.toLowerCase()) {
+        switch (method) {
           case "cash": s.cashSales += otherPart; s.cashOrderCount++; counted = true; break;
           case "upi": s.upiSales += otherPart; s.upiOrderCount++; counted = true; break;
           case "card": s.cardSales += otherPart; s.cardOrderCount++; counted = true; break;
-          case "wallet": /* already counted via walletPart */ break;
         }
       }
       if (counted) { s.totalSales += totalPaid; s.totalOrders++; }

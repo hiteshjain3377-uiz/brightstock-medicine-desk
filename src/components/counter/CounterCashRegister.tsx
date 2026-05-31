@@ -48,7 +48,6 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const openingSaved = !!existingRecord;
   const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
-  const walletActive = walletEnabled && hasWalletAddon;
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);

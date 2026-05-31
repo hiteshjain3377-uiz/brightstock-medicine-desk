@@ -1181,12 +1181,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       remainingDuesAfter = previousDueBalance;
     }
 
-    // Wallet deduction: if paid from the customer's virtual wallet, atomically
-    // debit their balance via the server RPC (writes a ledger row + updates customer).
-    // Covers both full wallet payments and the partial-pay portion of a "due" order.
-    const walletDeductAmount = paymentMethod === "wallet"
-      ? getTotal()
-      : (paymentMethod === "due" && amountPaid > 0 && partialPayMethod === "wallet" ? amountPaid : 0);
+    // Wallet deduction: debits whatever portion of this bill was paid from the
+    // customer's wallet — full wallet payments, the wallet share of a "due"
+    // partial-pay, or a wallet split alongside cash/UPI/card. Uses the
+    // walletPaidAmount we already computed for the order row.
+    const walletDeductAmount = walletPaidAmount;
     if (walletDeductAmount > 0 && customerPhone.length === 10) {
       try {
         const wRes = await applyMenufyWalletTransaction({

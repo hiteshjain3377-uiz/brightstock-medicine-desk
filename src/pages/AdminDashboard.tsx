@@ -56,6 +56,7 @@ const AdminDashboard = () => {
   const [storeData, setStoreData] = useState<{ id: string; name: string; created_at?: string } | null>(null);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
+  const [newReservationAlertCount, setNewReservationAlertCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [kitchenDisplayEnabled, setKitchenDisplayEnabled] = useState(false);
@@ -66,6 +67,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     activeTabRef.current = activeTab;
     if (activeTab === 'orders') setNewOrderAlertCount(0);
+    if (activeTab === 'reservations') setNewReservationAlertCount(0);
   }, [activeTab]);
 
   // Dark mode is scoped to Store Admin only. Apply on mount, clear on unmount.

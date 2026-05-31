@@ -88,7 +88,18 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
         fetchDashboardData();
       })
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+
+    // Auto-rollover at the configured Daily Refresh Time (IST).
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const tick = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        fetchDashboardData();
+      }
+    }, 30_000);
+
+    return () => { supabase.removeChannel(channel); clearInterval(tick); };
   }, [storeId, storeHours]);
 
   const fetchDashboardData = async () => {

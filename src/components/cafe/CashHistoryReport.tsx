@@ -370,7 +370,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="p-3 bg-muted rounded-lg">
             <p className="text-xs text-muted-foreground">Records</p>
             <p className="text-xl font-bold">{records.length}</p>
@@ -378,6 +378,11 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
           <div className="p-3 bg-green-500/10 rounded-lg">
             <p className="text-xs text-muted-foreground">Total Cash Sales</p>
             <p className="text-xl font-bold text-green-600">{cs}{totalCashSales.toLocaleString()}</p>
+          </div>
+          <div className="p-3 bg-red-500/10 rounded-lg">
+            <p className="text-xs text-muted-foreground">Dues (Khata)</p>
+            <p className="text-xl font-bold text-red-600">{cs}{totalDuesAmt.toLocaleString()}</p>
+            <p className="text-[10px] text-muted-foreground">{totalDuesOrders} orders</p>
           </div>
           <div className={`p-3 rounded-lg ${totalDifference >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
             <p className="text-xs text-muted-foreground">Net Difference</p>
@@ -421,6 +426,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                   <TableHead>Cashier</TableHead>
                   <TableHead className="text-right">Opening</TableHead>
                   <TableHead className="text-right">Cash Sales</TableHead>
+                  <TableHead className="text-right">Dues (Khata)</TableHead>
                   <TableHead className="text-right">Expected</TableHead>
                   <TableHead className="text-right">Actual</TableHead>
                   <TableHead className="text-right">Difference</TableHead>
@@ -446,6 +452,12 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                       </TableCell>
                       <TableCell className="text-right text-green-600">
                         {cs}{record.cash_sales.toLocaleString()}
+                      </TableCell>
+                      <TableCell className="text-right text-red-600">
+                        {record.dues_total > 0 ? `${cs}${record.dues_total.toLocaleString()}` : '-'}
+                        {record.dues_count > 0 && (
+                          <span className="block text-[10px] text-muted-foreground">{record.dues_count} order{record.dues_count > 1 ? 's' : ''}</span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         {cs}{expectedCash.toLocaleString()}

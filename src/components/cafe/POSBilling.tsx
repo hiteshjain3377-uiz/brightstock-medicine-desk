@@ -461,6 +461,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setClearDuesInput(""); setMarkDueInput("");
       setWalletBalance(0);
       setWalletCustomerId(null);
+      setWalletApplyInput("");
     }
   };
 

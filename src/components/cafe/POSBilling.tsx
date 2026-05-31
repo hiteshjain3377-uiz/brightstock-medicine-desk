@@ -578,7 +578,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     else if (key === "ArrowLeft") next = Math.max(0, focusedItemIdx - 1);
     else if (key === "ArrowDown") next = Math.min(n - 1, focusedItemIdx + getGridCols());
     else if (key === "ArrowUp") next = Math.max(0, focusedItemIdx - getGridCols());
-    else if (key === "Enter" || key === " ") {
+    else if (key === "Enter") {
       // If focus is on a variant button (via Tab), let its native click handle Enter
       const target = e.target as HTMLElement;
       if (target && target.tagName === "BUTTON" && target !== e.currentTarget) {
@@ -589,6 +589,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         const variants = getItemVariants(item.id);
         if (variants.length === 0) addToCart(item);
         else addToCart(item, variants[0]);
+      }
+      e.preventDefault();
+      return;
+    } else if (key === " ") {
+      // Prevent space from selecting the item; space is reserved for Pay/Add Order buttons
+      const target = e.target as HTMLElement;
+      if (target && target.tagName === "BUTTON" && target !== e.currentTarget) {
+        return;
       }
       e.preventDefault();
       return;

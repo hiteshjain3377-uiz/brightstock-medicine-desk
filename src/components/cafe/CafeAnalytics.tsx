@@ -262,9 +262,6 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
   const fetchDuesAnalytics = async () => {
     try {
-      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
-
       // Validation: ensure both ends exist and span at least one full day.
       const today = new Date();
       const safeFromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
@@ -274,13 +271,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         ? [safeFromRaw, safeToRaw]
         : [safeToRaw, safeFromRaw];
 
-      const fromDay = startDay(fromRaw);
-      const toDay = endDay(toRaw);
-      // Guarantee at least one day of data even if from===to.
-      const dayCount = Math.max(1, Math.round((startDay(toRaw).getTime() - fromDay.getTime()) / 86400000) + 1);
       // Use the actual selected range (honors business-day boundaries set by preset)
       const rangeStartIso = fromRaw.toISOString();
       const rangeEndIso = toRaw.toISOString();
+      const rangeStartDate = rangeStartIso.slice(0, 10);
+      const rangeEndDate = rangeEndIso.slice(0, 10);
+      const businessDates = getIsoDateSpan(rangeStartDate, rangeEndDate);
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
@@ -304,14 +300,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
       // Net change per day within range
       const byDay = new Map<string, { added: number; cleared: number }>();
-      for (let i = 0; i < dayCount; i++) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        byDay.set(format(d, "yyyy-MM-dd"), { added: 0, cleared: 0 });
-      }
+      businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
       let recovered = 0;
       ((auditRangeRes.data as any[]) || []).forEach((r) => {
-        const dt = new Date(r.created_at);
-        const key = format(dt, "yyyy-MM-dd");
+        const key = new Date(r.created_at).toISOString().slice(0, 10);
         const slot = byDay.get(key);
         const cleared = Number(r.previous_dues_cleared || 0);
         const added = Number(r.new_due_amount || 0);
@@ -331,11 +323,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       // Walk backward across the range — always emits dayCount rows, even when no audit data exists.
       const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
       let running = outstandingAtRangeEnd;
-      for (let i = dayCount - 1; i >= 0; i--) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        const key = format(d, "yyyy-MM-dd");
+      for (let i = businessDates.length - 1; i >= 0; i--) {
+        const key = businessDates[i];
         const slot = byDay.get(key) || { added: 0, cleared: 0 };
-        days.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
+        days.push({ date: formatBusinessDate(key), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
         running = running - slot.added + slot.cleared;
       }
       days.reverse();

@@ -229,6 +229,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         opening_balance: openingBalance,
       }, { onConflict: "store_id,date,counter_name" });
     setIsSavingOpening(false);
+    if (!error) localStorage.setItem(cashierStorageKey, cashierName);
+
     if (error) {
       toast({ title: "Error saving opening balance", description: error.message, variant: "destructive" });
       return;

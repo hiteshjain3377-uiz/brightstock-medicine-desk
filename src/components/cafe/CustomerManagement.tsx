@@ -3,7 +3,8 @@ import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle } from "lucide-react";
+import { Search, Users, Phone, ShoppingCart, RefreshCcw, Stamp, MessageCircle, Clock, Copy, IdCard, Crown, Plus, Cake, Gift, Wallet, TrendingUp, AlertTriangle, Coins, Eye, ArrowDownCircle, ArrowUpCircle, Pencil } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -104,6 +105,10 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const [walletTarget, setWalletTarget] = useState<Customer | null>(null);
   const [walletTxns, setWalletTxns] = useState<Array<{ id: string; type: string; amount: number; balance_after: number; payment_method: string | null; note: string | null; created_at: string }>>([]);
   const [walletTxnsLoading, setWalletTxnsLoading] = useState(false);
+  const [editTarget, setEditTarget] = useState<Customer | null>(null);
+  const [editPhone, setEditPhone] = useState("");
+  const [editBirth, setEditBirth] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
   const [duesStats, setDuesStats] = useState<{
     clearedToday: number;
     clearedWeek: number;
@@ -514,6 +519,109 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setAssignTarget(null);
   };
 
+  const openEdit = (c: Customer) => {
+    setEditTarget(c);
+    setEditPhone(c.phone || "");
+    setEditBirth(c.birth_date ? c.birth_date.slice(0, 10) : "");
+  };
+
+  const saveEdit = async () => {
+    if (!editTarget) return;
+    const oldPhone = editTarget.phone;
+    const newPhone = (editPhone || "").replace(/[^0-9]/g, "");
+    if (!newPhone || newPhone.length < 7) {
+      toast({ title: "Invalid phone", description: "Enter a valid phone number.", variant: "destructive" });
+      return;
+    }
+    const birth = editBirth ? editBirth : null;
+    setEditSaving(true);
+    try {
+      // 1. Propagate phone change across all related menufy_* tables
+      if (newPhone !== oldPhone) {
+        // Ensure no other customer already has this phone
+        const { data: clash } = await (supabase as any)
+          .from("menufy_orders")
+          .select("id")
+          .eq("store_id", storeId)
+          .eq("customer_phone", newPhone)
+          .limit(1);
+        if (clash && clash.length > 0) {
+          toast({ title: "Phone in use", description: "Another customer already uses this phone.", variant: "destructive" });
+          setEditSaving(false);
+          return;
+        }
+        const tables = [
+          "menufy_orders",
+          "menufy_customer_memberships",
+          "menufy_customer_stamps",
+          "menufy_customer_dues",
+          "menufy_customer_due_ledger",
+          "menufy_stamp_reminder_logs",
+          "menufy_stamp_credit_log",
+          "menufy_stamp_revert_log",
+          "menufy_bill_records",
+          "menufy_table_reservations",
+        ];
+        for (const t of tables) {
+          await (supabase as any)
+            .from(t)
+            .update({ customer_phone: newPhone })
+            .eq("store_id", storeId)
+            .eq("customer_phone", oldPhone);
+        }
+        // menufy_customers (wallet) uses "phone" column
+        await (supabase as any)
+          .from("menufy_customers")
+          .update({ phone: newPhone })
+          .eq("store_id", storeId)
+          .eq("phone", oldPhone);
+      }
+
+      // 2. Save birthday — update existing membership row first
+      if (birth !== (editTarget.birth_date ? editTarget.birth_date.slice(0, 10) : null)) {
+        const { data: existing } = await (supabase as any)
+          .from("menufy_customer_memberships")
+          .select("id")
+          .eq("store_id", storeId)
+          .eq("customer_phone", newPhone)
+          .maybeSingle();
+        if (existing && (existing as any).id) {
+          await (supabase as any)
+            .from("menufy_customer_memberships")
+            .update({ birth_date: birth })
+            .eq("id", (existing as any).id);
+        } else if (birth) {
+          // No membership row — create a minimal placeholder to hold the birthday
+          await (supabase as any)
+            .from("menufy_customer_memberships")
+            .insert({
+              store_id: storeId,
+              customer_phone: newPhone,
+              customer_name: editTarget.name,
+              tier: "bronze",
+              payment_status: "none",
+              amount_paid: 0,
+              birth_date: birth,
+            });
+        }
+      }
+
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.phone === oldPhone ? { ...c, phone: newPhone, birth_date: birth } : c
+        )
+      );
+      toast({ title: "Customer updated" });
+      setEditTarget(null);
+    } catch (e: any) {
+      console.error(e);
+      toast({ title: "Failed to save", description: e?.message || String(e), variant: "destructive" });
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+
   const reloadLedger = async (phone: string) => {
     const { data } = await (supabase as any)
       .from("menufy_customer_due_ledger")
@@ -840,7 +948,20 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <TableBody>
                 {filtered.map((customer) => (
                   <TableRow key={customer.phone}>
-                    <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{customer.name}</span>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6"
+                          onClick={() => openEdit(customer)}
+                          title="Edit phone & birthday"
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-muted-foreground" />
@@ -1156,6 +1277,54 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Customer</DialogTitle>
+          </DialogHeader>
+          {editTarget && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Editing <span className="font-medium text-foreground">{editTarget.name}</span>
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="edit-phone">Phone Number</Label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">+91</span>
+                  <Input
+                    id="edit-phone"
+                    inputMode="numeric"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value.replace(/[^0-9]/g, ""))}
+                    placeholder="10-digit phone"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Changing the phone updates it across orders, dues, stamps, memberships and wallet.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-birth">Birthday</Label>
+                <Input
+                  id="edit-birth"
+                  type="date"
+                  value={editBirth}
+                  onChange={(e) => setEditBirth(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditTarget(null)} disabled={editSaving}>
+              Cancel
+            </Button>
+            <Button onClick={saveEdit} disabled={editSaving}>
+              {editSaving ? "Saving..." : "Save changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!assignTarget} onOpenChange={(open) => !open && setAssignTarget(null)}>
         <DialogContent>

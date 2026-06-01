@@ -1386,7 +1386,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         <TabsContent value="analytics">
-          <CounterAnalytics storeId={storeId} />
+          <CounterAnalytics storeId={storeId} selectedDate={selectedDate} />
         </TabsContent>
       </Tabs>
 

@@ -23,6 +23,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
+import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 interface AddonPlanRow {
   id: string;
@@ -412,7 +413,9 @@ const SubscriptionCheckout = () => {
               payment_status: "completed",
               upi_transaction_id: response.razorpay_payment_id,
             }));
-            await supabase.from("menufy_store_addon_subscriptions" as any).insert(addonRows);
+            const { error: addonError } = await supabase.from("menufy_store_addon_subscriptions" as any).insert(addonRows);
+            if (addonError) throw addonError;
+            await enableStoreAddonFeatures(resolvedStoreId, selectedAddonPlans.map((p) => p.addon_key));
           }
 
           toast({

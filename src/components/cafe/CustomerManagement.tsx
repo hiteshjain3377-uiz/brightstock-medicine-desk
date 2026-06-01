@@ -948,7 +948,20 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <TableBody>
                 {filtered.map((customer) => (
                   <TableRow key={customer.phone}>
-                    <TableCell className="font-medium">{customer.name}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{customer.name}</span>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6"
+                          onClick={() => openEdit(customer)}
+                          title="Edit phone & birthday"
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-muted-foreground" />

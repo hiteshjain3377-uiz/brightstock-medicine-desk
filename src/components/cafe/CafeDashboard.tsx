@@ -109,7 +109,10 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   }, [storeId, storeHours]);
 
   const fetchDashboardData = async () => {
+    if (!storeHours) return;
     // Anchor to the current business day (per store Refresh Time), not raw UTC,
+    // so the "today" window doesn't jump into the future before the reset time.
+    const today = getCurrentBusinessDate(storeHours.resetTime);
     // so the "today" window doesn't jump into the future before the reset time.
     const today = getCurrentBusinessDate(storeHours.resetTime);
     const todayDate = new Date(`${today}T00:00:00`);

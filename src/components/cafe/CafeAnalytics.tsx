@@ -912,7 +912,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
             <PopoverTrigger asChild>
               <Button variant={activePreset === 'custom' ? "default" : "outline"} size="sm" className="ml-2">
                 <CalendarIcon className="w-4 h-4 mr-2" />
-                {format(dateRange.from, 'MMM dd')} - {format(dateRange.to, 'MMM dd, yyyy')}
+                {selectedRangeLabel}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -1027,7 +1027,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered)}</div>
             <div className="text-xs text-muted-foreground">
-              {format(dateRange.from, 'dd MMM')} - {format(dateRange.to, 'dd MMM yyyy')}
+              {selectedRangeLabel}
             </div>
           </CardContent>
         </Card>

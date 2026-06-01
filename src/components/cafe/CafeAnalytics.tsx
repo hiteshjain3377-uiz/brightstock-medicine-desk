@@ -760,6 +760,77 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     XLSX.writeFile(wb, `Analytics_Report_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
   };
 
+  const exportDuesCsv = () => {
+    const rangeLabel = `${format(dateRange.from, 'yyyy-MM-dd')}_to_${format(dateRange.to, 'yyyy-MM-dd')}`;
+    const header = ['Date', 'Outstanding', 'Added', 'Cleared'];
+    const rows = duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]);
+    const totals = duesTrend.reduce(
+      (acc, d) => ({ added: acc.added + d.added, cleared: acc.cleared + d.cleared }),
+      { added: 0, cleared: 0 },
+    );
+    const csv = [
+      header.join(','),
+      ...rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')),
+      '',
+      `"Totals","","${totals.added}","${totals.cleared}"`,
+      `"Outstanding (current)","${duesStats.outstanding}","",""`,
+      `"Recovered (range)","${duesStats.recovered}","",""`,
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `outstanding_dues_${rangeLabel}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportDuesPdf = async () => {
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF();
+    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} to ${format(dateRange.to, 'dd MMM yyyy')}`;
+    doc.setFontSize(16);
+    doc.text('Outstanding Dues Report', 14, 18);
+    doc.setFontSize(10);
+    doc.text(rangeLabel, 14, 26);
+    doc.text(`Outstanding (current): ${cs}${duesStats.outstanding.toLocaleString()}`, 14, 34);
+    doc.text(`Recovered in range: ${cs}${duesStats.recovered.toLocaleString()}`, 14, 40);
+
+    let y = 52;
+    doc.setFontSize(11);
+    doc.text('Date', 14, y);
+    doc.text('Outstanding', 60, y);
+    doc.text('Added', 110, y);
+    doc.text('Cleared', 150, y);
+    doc.line(14, y + 2, 196, y + 2);
+    y += 8;
+    doc.setFontSize(10);
+    let totalAdded = 0;
+    let totalCleared = 0;
+    duesTrend.forEach((d) => {
+      if (y > 280) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(d.date, 14, y);
+      doc.text(`${cs}${d.outstanding.toLocaleString()}`, 60, y);
+      doc.text(`${cs}${d.added.toLocaleString()}`, 110, y);
+      doc.text(`${cs}${d.cleared.toLocaleString()}`, 150, y);
+      totalAdded += d.added;
+      totalCleared += d.cleared;
+      y += 6;
+    });
+    y += 4;
+    doc.line(14, y, 196, y);
+    y += 6;
+    doc.setFontSize(11);
+    doc.text('Totals', 14, y);
+    doc.text(`${cs}${totalAdded.toLocaleString()}`, 110, y);
+    doc.text(`${cs}${totalCleared.toLocaleString()}`, 150, y);
+
+    doc.save(`outstanding_dues_${format(dateRange.from, 'yyyy-MM-dd')}_to_${format(dateRange.to, 'yyyy-MM-dd')}.pdf`);
+  };
+
   const setPresetRange = (preset: 'today' | 'yesterday' | 'week' | 'month' | 'year') => {
     const now = new Date();
     setActivePreset(preset);

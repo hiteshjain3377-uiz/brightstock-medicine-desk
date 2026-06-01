@@ -420,15 +420,15 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
       // Calculate revenue for different periods
       const todayRevenue = orders
-        .filter(o => new Date(o.created_at) >= new Date(todayStart))
+        .filter(o => new Date(o.created_at) >= new Date(todayStart) && new Date(o.created_at) < new Date(todayEnd))
         .reduce((sum, o) => sum + Number(o.total_amount), 0);
       
       const yesterdayRevenue = orders
-        .filter(o => new Date(o.created_at) >= new Date(yesterdayStart) && new Date(o.created_at) < new Date(todayStart))
+        .filter(o => new Date(o.created_at) >= new Date(yesterdayStart) && new Date(o.created_at) < new Date(yesterdayEnd))
         .reduce((sum, o) => sum + Number(o.total_amount), 0);
 
       const weekRevenue = orders
-        .filter(o => new Date(o.created_at) >= new Date(weekStart))
+        .filter(o => new Date(o.created_at) >= new Date(weekStart) && new Date(o.created_at) < new Date(todayEnd))
         .reduce((sum, o) => sum + Number(o.total_amount), 0);
 
       const monthRevenue = orders

@@ -1465,7 +1465,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle className="flex items-center gap-2">
               <TrendingDown className="w-5 h-5 text-red-600" />
-              Outstanding Dues — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
+              Outstanding Dues — {selectedRangeLabel.replace(' - ', ' to ')}
             </CardTitle>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={exportDuesCsv} className="gap-1.5">
@@ -1509,7 +1509,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-amber-600" />
-            Virtual Wallet Transactions — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
+            Virtual Wallet Transactions — {selectedRangeLabel.replace(' - ', ' to ')}
           </CardTitle>
         </CardHeader>
         <CardContent>

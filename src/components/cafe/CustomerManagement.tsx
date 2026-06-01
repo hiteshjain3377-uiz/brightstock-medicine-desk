@@ -755,7 +755,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                 <p className="text-2xl font-bold text-green-subtle-foreground dark:text-foreground">
                   {cs}{duesStats.clearedWeek.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
-                <p className="text-xs text-muted-foreground">Cleared This Week</p>
+                <p className="text-xs text-muted-foreground">Dues Cleared This Week</p>
               </div>
             </div>
           </CardContent>

@@ -16,6 +16,8 @@ interface CounterAnalyticsProps {
   storeId: string;
   /** When provided, analytics is scoped to this single business day (IST). */
   selectedDate?: string;
+  /** When provided, overrides selectedDate/period with an explicit ISO range. */
+  dateRange?: { start: string; end: string };
 }
 
 interface CounterPerformance {

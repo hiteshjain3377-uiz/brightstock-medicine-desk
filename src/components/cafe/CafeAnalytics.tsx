@@ -333,11 +333,42 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const outstandingNow = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
       const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
 
-      // Net change per day within range
-      const byDay = new Map<string, { added: number; cleared: number }>();
-      businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
+      const auditRangeRows = ((auditRangeRes.data as any[]) || []);
       let recovered = 0;
-      ((auditRangeRes.data as any[]) || []).forEach((r) => {
+      const byDay = new Map<string, { added: number; cleared: number }>();
+      const byHour = new Map<string, { added: number; cleared: number }>();
+      businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
+      hourlyBuckets.forEach((bucket) => byHour.set(bucket.key, { added: 0, cleared: 0 }));
+
+      auditRangeRows.forEach((r) => {
+        const createdAt = new Date(r.created_at);
+        const key = isSingleDay ? getHourlyBucketKey(hourlyBuckets, createdAt) : getCurrentBusinessDate(storeHours.resetTime, createdAt);
+        if (!key) return;
+        const slot = isSingleDay ? byHour.get(key) : byDay.get(key);
+        if (!slot) return;
+        const cleared = Number(r.previous_dues_cleared || 0);
+        const added = Number(r.new_due_amount || 0);
+        slot.cleared += cleared;
+        slot.added += added;
+        recovered += cleared;
+      });
+
+      if (isSingleDay) {
+        const rows: { date: string; outstanding: number; cleared: number; added: number }[] = [];
+        let runningByHour = outstandingAtRangeEnd;
+        for (let i = hourlyBuckets.length - 1; i >= 0; i--) {
+          const bucket = hourlyBuckets[i];
+          const slot = byHour.get(bucket.key) || { added: 0, cleared: 0 };
+          rows.push({ date: bucket.label, outstanding: Math.max(0, runningByHour), cleared: slot.cleared, added: slot.added });
+          runningByHour = runningByHour - slot.added + slot.cleared;
+        }
+        rows.reverse();
+        setDuesTrend(rows);
+        setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
+        return;
+      }
+
+      auditRangeRows.forEach((r) => {
         const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
         const slot = byDay.get(key);
         const cleared = Number(r.previous_dues_cleared || 0);
@@ -346,7 +377,6 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           slot.cleared += cleared;
           slot.added += added;
         }
-        recovered += cleared;
       });
 
       // Outstanding at the end of the selected range = current outstanding rolled back by any audit activity AFTER the range

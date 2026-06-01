@@ -763,12 +763,21 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const setPresetRange = (preset: 'today' | 'yesterday' | 'week' | 'month' | 'year') => {
     const now = new Date();
     setActivePreset(preset);
+    // Anchor "today"/"yesterday" to the configured Refresh Time (business day).
+    const bdToday = getCurrentBusinessDate(storeHours.resetTime);
+    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const bdYesterday = (() => {
+      const d = new Date(`${bdToday}T00:00:00`);
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().slice(0, 10);
+    })();
+    const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     switch (preset) {
       case 'today':
-        setDateRange({ from: now, to: now });
+        setDateRange({ from: new Date(todayRange.start), to: new Date(new Date(todayRange.end).getTime() - 1) });
         break;
       case 'yesterday':
-        setDateRange({ from: subDays(now, 1), to: subDays(now, 1) });
+        setDateRange({ from: new Date(yestRange.start), to: new Date(new Date(yestRange.end).getTime() - 1) });
         break;
       case 'week':
         setDateRange({ from: subDays(now, 7), to: now });

@@ -69,19 +69,25 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
   const [hourlyData, setHourlyData] = useState<{ hour: string; orders: number; revenue: number }[]>([]);
   const [last7DaysData, setLast7DaysData] = useState<{ day: string; revenue: number; orders: number }[]>([]);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
-  
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null } | null>(null);
 
   useEffect(() => {
+    // Reset on store change so we don't flash previous store's numbers.
+    setStoreHours(null);
+    setStats({
+      todaySales: 0, yesterdaySales: 0, orderCount: 0,
+      dineInOrders: 0, takeawayOrders: 0, deliveryOrders: 0,
+      avgOrderValue: 0, cashSales: 0, onlineSales: 0,
+      pendingOrders: 0, preparingOrders: 0,
+    });
     fetchStoreOperatingHours(supabase, storeId).then(h => {
       setStoreHours(h);
     });
   }, [storeId]);
 
   useEffect(() => {
-    if (storeHours !== null) {
-      fetchDashboardData();
-    }
+    if (!storeHours) return;
+    fetchDashboardData();
     const channel = supabase
       .channel('orders-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_orders', filter: `store_id=eq.${storeId}` }, () => {
@@ -103,6 +109,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   }, [storeId, storeHours]);
 
   const fetchDashboardData = async () => {
+    if (!storeHours) return;
     // Anchor to the current business day (per store Refresh Time), not raw UTC,
     // so the "today" window doesn't jump into the future before the reset time.
     const today = getCurrentBusinessDate(storeHours.resetTime);

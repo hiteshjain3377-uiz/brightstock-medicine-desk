@@ -99,6 +99,39 @@ const formatBusinessDate = (date: string, withYear = false) =>
     .format(new Date(`${date}T00:00:00Z`))
     .replace(/,/g, '');
 
+const HOUR_MS = 60 * 60 * 1000;
+
+const formatBusinessHour = (date: Date) =>
+  new Intl.DateTimeFormat('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
+
+const getHourlyBuckets = (from: Date, to: Date) => {
+  const startMs = from.getTime();
+  const endExclusiveMs = to.getTime() + 1;
+  const buckets: { key: string; label: string; startMs: number; endMs: number }[] = [];
+
+  for (let cursor = startMs, index = 0; cursor < endExclusiveMs && index < 48; cursor += HOUR_MS, index += 1) {
+    buckets.push({
+      key: `hour-${index}`,
+      label: formatBusinessHour(new Date(cursor)),
+      startMs: cursor,
+      endMs: Math.min(cursor + HOUR_MS, endExclusiveMs),
+    });
+  }
+
+  return buckets.length ? buckets : [{ key: 'hour-0', label: formatBusinessHour(from), startMs, endMs: endExclusiveMs }];
+};
+
+const getHourlyBucketKey = (buckets: ReturnType<typeof getHourlyBuckets>, date: Date) => {
+  const ts = date.getTime();
+  const bucket = buckets.find((b) => ts >= b.startMs && ts < b.endMs);
+  return bucket?.key || null;
+};
+
 // Custom tooltip component for enhanced details
 const CustomTooltip = ({ 
   active, 
@@ -271,12 +304,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         ? [safeFromRaw, safeToRaw]
         : [safeToRaw, safeFromRaw];
 
-      // Use the actual selected range (honors business-day boundaries set by preset)
       const rangeStartIso = fromRaw.toISOString();
-      const rangeEndIso = toRaw.toISOString();
+      const rangeEndExclusive = new Date(toRaw.getTime() + 1);
+      const rangeEndExclusiveIso = rangeEndExclusive.toISOString();
       const rangeStartDate = getCurrentBusinessDate(storeHours.resetTime, fromRaw);
       const rangeEndDate = getCurrentBusinessDate(storeHours.resetTime, toRaw);
       const businessDates = getIsoDateSpan(rangeStartDate, rangeEndDate);
+      const isSingleDay = rangeStartDate === rangeEndDate;
+      const hourlyBuckets = isSingleDay ? getHourlyBuckets(fromRaw, toRaw) : [];
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
@@ -286,39 +321,56 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
           .gte("created_at", rangeStartIso)
-          .lte("created_at", rangeEndIso),
+          .lt("created_at", rangeEndExclusiveIso),
         // Audit entries AFTER the selected range — used to walk back the current outstanding to range-end
         (supabase as any)
           .from("menufy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
-          .gt("created_at", rangeEndIso),
+          .gte("created_at", rangeEndExclusiveIso),
       ]);
 
       const outstandingNow = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
       const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
-
-      // Net change per day within range
-      const byDay = new Map<string, { added: number; cleared: number }>();
-      businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
-      let recovered = 0;
-      ((auditRangeRes.data as any[]) || []).forEach((r) => {
-        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
-        const slot = byDay.get(key);
-        const cleared = Number(r.previous_dues_cleared || 0);
-        const added = Number(r.new_due_amount || 0);
-        if (slot) {
-          slot.cleared += cleared;
-          slot.added += added;
-        }
-        recovered += cleared;
-      });
-
-      // Outstanding at the end of the selected range = current outstanding rolled back by any audit activity AFTER the range
       let outstandingAtRangeEnd = outstandingNow;
       ((auditAfterRes.data as any[]) || []).forEach((r) => {
         outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
       });
+
+      const auditRangeRows = ((auditRangeRes.data as any[]) || []);
+      let recovered = 0;
+      const byDay = new Map<string, { added: number; cleared: number }>();
+      const byHour = new Map<string, { added: number; cleared: number }>();
+      businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
+      hourlyBuckets.forEach((bucket) => byHour.set(bucket.key, { added: 0, cleared: 0 }));
+
+      auditRangeRows.forEach((r) => {
+        const createdAt = new Date(r.created_at);
+        const key = isSingleDay ? getHourlyBucketKey(hourlyBuckets, createdAt) : getCurrentBusinessDate(storeHours.resetTime, createdAt);
+        if (!key) return;
+        const slot = isSingleDay ? byHour.get(key) : byDay.get(key);
+        if (!slot) return;
+        const cleared = Number(r.previous_dues_cleared || 0);
+        const added = Number(r.new_due_amount || 0);
+        slot.cleared += cleared;
+        slot.added += added;
+        recovered += cleared;
+      });
+
+      if (isSingleDay) {
+        const rows: { date: string; outstanding: number; cleared: number; added: number }[] = [];
+        let runningByHour = outstandingAtRangeEnd;
+        for (let i = hourlyBuckets.length - 1; i >= 0; i--) {
+          const bucket = hourlyBuckets[i];
+          const slot = byHour.get(bucket.key) || { added: 0, cleared: 0 };
+          rows.push({ date: bucket.label, outstanding: Math.max(0, runningByHour), cleared: slot.cleared, added: slot.added });
+          runningByHour = runningByHour - slot.added + slot.cleared;
+        }
+        rows.reverse();
+        setDuesTrend(rows);
+        setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
+        return;
+      }
 
       // Walk backward across the range — always emits dayCount rows, even when no audit data exists.
       const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
@@ -352,19 +404,25 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         getCurrentBusinessDate(storeHours.resetTime, a),
         getCurrentBusinessDate(storeHours.resetTime, b),
       );
+      const isSingleDay = businessDates.length === 1;
+      const hourlyBuckets = isSingleDay ? getHourlyBuckets(a, b) : [];
 
       const { data } = await (supabase as any)
         .from("menufy_customer_wallet_transactions")
         .select("type, amount, created_at")
         .eq("store_id", storeId)
         .gte("created_at", a.toISOString())
-        .lte("created_at", b.toISOString());
+        .lt("created_at", new Date(b.getTime() + 1).toISOString());
 
       const byDay = new Map<string, { recharged: number; spent: number }>();
+      const byHour = new Map<string, { recharged: number; spent: number }>();
       businessDates.forEach((date) => byDay.set(date, { recharged: 0, spent: 0 }));
+      hourlyBuckets.forEach((bucket) => byHour.set(bucket.key, { recharged: 0, spent: 0 }));
       ((data as any[]) || []).forEach((r) => {
-        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
-        const slot = byDay.get(key);
+        const createdAt = new Date(r.created_at);
+        const key = isSingleDay ? getHourlyBucketKey(hourlyBuckets, createdAt) : getCurrentBusinessDate(storeHours.resetTime, createdAt);
+        if (!key) return;
+        const slot = isSingleDay ? byHour.get(key) : byDay.get(key);
         if (!slot) return;
         const amt = Number(r.amount || 0);
         if (r.type === "deduct") slot.spent += amt;
@@ -372,6 +430,15 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       });
 
       const rows: { date: string; recharged: number; spent: number; net: number }[] = [];
+      if (isSingleDay) {
+        for (const bucket of hourlyBuckets) {
+          const slot = byHour.get(bucket.key) || { recharged: 0, spent: 0 };
+          rows.push({ date: bucket.label, recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
+        }
+        setWalletTrend(rows);
+        return;
+      }
+
       for (const key of businessDates) {
         const slot = byDay.get(key) || { recharged: 0, spent: 0 };
         rows.push({ date: formatBusinessDate(key), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
@@ -670,6 +737,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const selectedBusinessTo = getCurrentBusinessDate(storeHours.resetTime, dateRange.to);
   const selectedRangeLabel = `${formatBusinessDate(selectedBusinessFrom)} - ${formatBusinessDate(selectedBusinessTo, true)}`;
   const selectedRangeFileLabel = `${selectedBusinessFrom}_to_${selectedBusinessTo}`;
+  const isSingleBusinessDayRange = selectedBusinessFrom === selectedBusinessTo;
 
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
@@ -1489,9 +1557,19 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Legend />
-                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
-                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                  {isSingleBusinessDayRange ? (
+                    <>
+                      <Bar dataKey="outstanding" name="Outstanding" fill="hsl(0 75% 50% / 0.22)" barSize={28} />
+                      <Bar dataKey="cleared" name="Cleared" fill="hsl(140 60% 40% / 0.35)" barSize={28} />
+                      <Bar dataKey="added" name="Added" fill="hsl(30 90% 50% / 0.35)" barSize={28} />
+                    </>
+                  ) : (
+                    <>
+                      <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
+                      <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                    </>
+                  )}
                 </ComposedChart>
               </ResponsiveContainer>
             )}
@@ -1516,16 +1594,25 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={walletTrend}>
+                <ComposedChart data={walletTrend}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={walletTrend.length > 14 ? Math.floor(walletTrend.length / 10) : 0} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Legend />
-                  <Line type="monotone" dataKey="recharged" name="Recharged" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="spent" name="Spent" stroke="hsl(0 75% 50%)" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="net" name="Net Flow" stroke="hsl(40 90% 50%)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
-                </LineChart>
+                  {isSingleBusinessDayRange ? (
+                    <>
+                      <Bar dataKey="recharged" name="Recharged" fill="hsl(140 60% 40% / 0.35)" barSize={32} />
+                      <Bar dataKey="spent" name="Spent" fill="hsl(0 75% 50% / 0.35)" barSize={32} />
+                    </>
+                  ) : (
+                    <>
+                      <Line type="monotone" dataKey="recharged" name="Recharged" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="spent" name="Spent" stroke="hsl(0 75% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="net" name="Net Flow" stroke="hsl(40 90% 50%)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                    </>
+                  )}
+                </ComposedChart>
               </ResponsiveContainer>
             )}
           </div>

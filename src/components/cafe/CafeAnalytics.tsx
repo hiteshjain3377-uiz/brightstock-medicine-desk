@@ -862,11 +862,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // all per-day widgets stay in lockstep with the rest of the dashboard.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
     const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
-    const bdYesterday = (() => {
-      const d = new Date(`${bdToday}T00:00:00`);
-      d.setDate(d.getDate() - 1);
-      return d.toISOString().slice(0, 10);
-    })();
+    const bdYesterday = shiftIsoDate(bdToday, -1);
     const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const bdStartFor = (date: Date) => {
       const key = format(date, 'yyyy-MM-dd');

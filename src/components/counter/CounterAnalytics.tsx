@@ -7,6 +7,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar, BookMarked } from "lucide-react";
+import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 
 interface Props {
   storeId: string;
@@ -35,13 +36,39 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   const [dues, setDues] = useState<{ due_amount: number }[]>([]);
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+  const [bdTick, setBdTick] = useState(0);
+
+  useEffect(() => {
+    if (!storeId) return;
+    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+  }, [storeId]);
+
+  // Auto-refresh at the configured Refresh Time rollover.
+  useEffect(() => {
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const id = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        setBdTick((t) => t + 1);
+      }
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [storeHours.resetTime]);
 
   const { from, to } = useMemo(() => {
     const days = RANGES[rangeIdx].days;
-    const t = endOfDay(new Date());
-    const f = startOfDay(subDays(new Date(), days));
-    return { from: f.toISOString(), to: t.toISOString() };
-  }, [rangeIdx]);
+    // Anchor window end to the current business day (per store Refresh Time),
+    // and span `days` business days back so all per-day data resets together.
+    const bdToday = getCurrentBusinessDate(storeHours.resetTime);
+    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const startDate = new Date(`${bdToday}T00:00:00`);
+    startDate.setDate(startDate.getDate() - days);
+    const startBd = startDate.toISOString().slice(0, 10);
+    const startRange = getBusinessDayRange(startBd, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    return { from: startRange.start, to: todayRange.end };
+  }, [rangeIdx, storeHours.resetTime, storeHours.menuOpenTime, storeHours.menuCloseTime, bdTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +83,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           .in("payment_status", ["paid", "partial", "due"])
           .in("status", ["accepted", "completed", "preparing", "ready", "served"])
           .gte("created_at", from)
-          .lte("created_at", to)
+          .lt("created_at", to)
           .order("created_at", { ascending: false }),
         (supabase as any)
           .from("menufy_orders")
@@ -64,7 +91,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
           .gte("created_at", from)
-          .lte("created_at", to)
+          .lt("created_at", to)
           .gt("due_amount", 0),
         supabase
           .from("menufy_cash_register")

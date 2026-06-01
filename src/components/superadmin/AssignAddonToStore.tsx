@@ -22,7 +22,8 @@ import {
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { ADDON_CATALOG } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
+import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 interface StoreRow {
   id: string;
@@ -111,6 +112,7 @@ const AssignAddonToStore = () => {
       toast({ title: "Failed to assign", description: error.message, variant: "destructive" });
       return;
     }
+    await enableStoreAddonFeatures(storeId, [addonKey as AddonKey]);
     toast({ title: "Add-on assigned", description: `${ADDON_CATALOG.find(a => a.key === addonKey)?.name} → ${storeMap[storeId]}` });
     setStoreId(""); setAddonKey(""); setPlanId("");
     fetchAll();

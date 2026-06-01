@@ -98,7 +98,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     // belongs in counter analytics.
     const { data: rawOrders } = await (supabase as any)
       .from("menufy_orders")
-      .select("id, total_amount, amount_paid, due_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
+      .select("id, total_amount, amount_paid, due_amount, wallet_paid_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
       .gte("created_at", startIso)
       .lt("created_at", endIso)
@@ -150,11 +150,21 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       // Payment method breakdown uses amount actually collected at counter.
       const collected = status === "paid" ? total : status === "partial" ? paid : 0;
       if (collected > 0) {
-        switch ((o.payment_method || "").toLowerCase()) {
-          case "cash": row.cash += collected; row.cashCount++; break;
-          case "upi": row.upi += collected; row.upiCount++; break;
-          case "card": row.card += collected; row.cardCount++; break;
-          case "wallet": row.wallet += collected; row.walletCount++; break;
+        let walletPart = Math.min(Number(o.wallet_paid_amount || 0), collected);
+        let otherPart = Math.max(0, collected - walletPart);
+        const method = (o.payment_method || "").toLowerCase();
+        // Fallback: method=wallet but no wallet_paid_amount split recorded.
+        if (method === "wallet" && otherPart > 0) {
+          walletPart += otherPart;
+          otherPart = 0;
+        }
+        if (walletPart > 0) { row.wallet += walletPart; row.walletCount++; }
+        if (otherPart > 0) {
+          switch (method) {
+            case "cash": row.cash += otherPart; row.cashCount++; break;
+            case "upi": row.upi += otherPart; row.upiCount++; break;
+            case "card": row.card += otherPart; row.cardCount++; break;
+          }
         }
       }
 

@@ -313,8 +313,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         : order.payment_status === "due"
           ? 0
           : Number(order.amount_paid || 0);
-      const walletPart = Math.min(Number(order.wallet_paid_amount || 0), paidAmt);
-      const otherPart = Math.max(0, paidAmt - walletPart);
+      let walletPart = Math.min(Number(order.wallet_paid_amount || 0), paidAmt);
+      let otherPart = Math.max(0, paidAmt - walletPart);
+      // Fallback: when method is 'wallet' but no wallet_paid_amount split was recorded,
+      // treat the collected amount as wallet so it doesn't fall into "other".
+      if ((order.payment_method || "").toLowerCase() === "wallet" && otherPart > 0) {
+        walletPart += otherPart;
+        otherPart = 0;
+      }
       calcSummary.totalSales += bill;
       calcSummary.taxCollected += order.tax_amount || 0;
       calcSummary.discountsGiven += order.discount_amount || 0;

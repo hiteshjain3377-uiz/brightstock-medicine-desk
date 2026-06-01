@@ -50,10 +50,10 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
       const [{ data: ord }, { data: due }, { data: rep }] = await Promise.all([
         (supabase as any)
           .from("menufy_orders")
-          .select("id,total_amount,amount_paid,payment_method,payment_status,created_at,status")
+          .select("id,total_amount,amount_paid,due_amount,payment_method,payment_status,created_at,status")
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
-          .in("payment_status", ["paid", "partial"])
+          .in("payment_status", ["paid", "partial", "due"])
           .in("status", ["accepted", "completed", "preparing", "ready", "served"])
           .gte("created_at", from)
           .lte("created_at", to)
@@ -87,13 +87,18 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   const kpis = useMemo(() => {
     const k = { totalRevenue: 0, totalOrders: orders.length, cash: 0, upi: 0, card: 0, wallet: 0, avgTicket: 0 };
     orders.forEach((o: any) => {
-      const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
-      k.totalRevenue += amt;
+      const status = (o.payment_status || "").toLowerCase();
+      const total = Number(o.total_amount || 0);
+      const paid = Number(o.amount_paid || 0);
+      // Sales = full bill for paid/partial/due
+      k.totalRevenue += total;
+      // Payment-method split = amount actually collected
+      const collected = status === "paid" ? total : status === "partial" ? paid : 0;
       switch (o.payment_method?.toLowerCase()) {
-        case "cash": k.cash += amt; break;
-        case "upi": k.upi += amt; break;
-        case "card": k.card += amt; break;
-        case "wallet": k.wallet += amt; break;
+        case "cash": k.cash += collected; break;
+        case "upi": k.upi += collected; break;
+        case "card": k.card += collected; break;
+        case "wallet": k.wallet += collected; break;
       }
     });
     k.avgTicket = k.totalOrders > 0 ? k.totalRevenue / k.totalOrders : 0;

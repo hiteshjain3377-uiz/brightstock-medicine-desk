@@ -110,51 +110,47 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders } = await (supabase as any)
       .from("menufy_orders")
-      .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status")
+      .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
       .lt("created_at", bdEnd)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .in("payment_status", ["paid", "partial"])
+      .in("payment_status", ["paid", "partial", "due"])
       .eq("counter_name", counterName);
 
-    // Dues for this counter — mirror the Admin "Cash Counters" card window
-    // (7-day rolling, no upper bound) so the KPI matches across surfaces and
-    // newly-marked dues show up immediately even near business-day boundaries.
-    const duesSince = new Date();
-    duesSince.setDate(duesSince.getDate() - 7);
-    const { data: dueOrders } = await (supabase as any)
-      .from("menufy_orders")
-      .select("due_amount")
-      .eq("store_id", storeId)
-      .eq("counter_name", counterName)
-      .gte("created_at", duesSince.toISOString())
-      .gt("due_amount", 0);
-
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: dueOrders?.length || 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
     (orders || []).forEach((o: any) => {
-      const totalPaid = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
+      // Total sales counts the full bill regardless of payment status (paid,
+      // partial, or fully on khata). Payment-method KPIs still use only what
+      // was actually collected at the counter.
+      const bill = Number(o.total_amount || 0);
+      const paidAmt = o.payment_status === "paid"
+        ? bill
+        : o.payment_status === "due"
+          ? 0
+          : Number(o.amount_paid || 0);
       const method = String(o.payment_method || "").toLowerCase();
-      let walletPart = Math.min(Number(o.wallet_paid_amount || 0), totalPaid);
-      let otherPart = Math.max(0, totalPaid - walletPart);
-      // If the order was paid via wallet but wallet_paid_amount wasn't recorded,
-      // treat the remainder as a wallet payment so the KPI matches admin reports.
+      let walletPart = Math.min(Number(o.wallet_paid_amount || 0), paidAmt);
+      let otherPart = Math.max(0, paidAmt - walletPart);
       if (method === "wallet" && otherPart > 0) {
         walletPart += otherPart;
         otherPart = 0;
       }
-      let counted = false;
-      if (walletPart > 0) { s.walletSales += walletPart; s.walletOrderCount++; counted = true; }
+      if (walletPart > 0) { s.walletSales += walletPart; s.walletOrderCount++; }
       if (otherPart > 0) {
         switch (method) {
-          case "cash": s.cashSales += otherPart; s.cashOrderCount++; counted = true; break;
-          case "upi": s.upiSales += otherPart; s.upiOrderCount++; counted = true; break;
-          case "card": s.cardSales += otherPart; s.cardOrderCount++; counted = true; break;
+          case "cash": s.cashSales += otherPart; s.cashOrderCount++; break;
+          case "upi": s.upiSales += otherPart; s.upiOrderCount++; break;
+          case "card": s.cardSales += otherPart; s.cardOrderCount++; break;
         }
       }
-      if (counted) { s.totalSales += totalPaid; s.totalOrders++; }
+      s.totalSales += bill;
+      s.totalOrders++;
+
+      const dueAmt = Number(o.due_amount || 0);
+      if (dueAmt > 0) { s.duesTotal += dueAmt; s.duesOrderCount++; }
     });
-    (dueOrders || []).forEach((o: any) => { s.duesTotal += Number(o.due_amount || 0); });
+
 
     // Wallet recharges for this counter today
     const { data: recharges } = await (supabase as any)
@@ -264,8 +260,9 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       {/* Sales Summary */}
       {(() => {
         const showWallet = walletActive || summary.walletSales > 0 || summary.walletOrderCount > 0;
+        const cols = showWallet ? "md:grid-cols-6" : "md:grid-cols-5";
         return (
-      <div className={`grid grid-cols-2 ${showWallet ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
+      <div className={`grid grid-cols-2 ${cols} gap-3`}>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
           <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
@@ -293,24 +290,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <p className="text-xs text-muted-foreground">{summary.walletOrderCount} wallet</p>
           </CardContent></Card>
         )}
+        <Card className="border-red-500/30"><CardContent className="pt-4 pb-3 text-center">
+          <BookMarked className="w-4 h-4 mx-auto text-red-600" />
+          <p className="text-xl font-bold mt-1 text-red-600">{cs}{summary.duesTotal.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{summary.duesOrderCount} dues</p>
+        </CardContent></Card>
       </div>
         );
       })()}
 
-      {summary.duesTotal > 0 && (
-        <Card className="border-red-500/30 bg-red-500/5">
-          <CardContent className="pt-4 pb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <BookMarked className="w-4 h-4 text-red-600" />
-              <div>
-                <p className="text-sm font-medium text-red-700">Dues (Khata)</p>
-                <p className="text-xs text-muted-foreground">{summary.duesOrderCount} orders marked as due</p>
-              </div>
-            </div>
-            <p className="text-xl font-bold text-red-700">{cs}{summary.duesTotal.toLocaleString()}</p>
-          </CardContent>
-        </Card>
-      )}
 
       {walletActive && (
         <Card>

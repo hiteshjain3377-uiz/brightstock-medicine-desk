@@ -281,7 +281,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .gte("created_at", bdStart2)
       .lt("created_at", bdEnd2)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .in("payment_status", ["paid", "partial"]);
+      .in("payment_status", ["paid", "partial", "due"]);
 
     if (error) {
       toast({ title: "Error fetching report", variant: "destructive" });
@@ -304,12 +304,18 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const perCounter = new Map<string, CounterSummary>();
 
     orders?.forEach((order: any) => {
-      const totalPaid = order.payment_status === "partial"
-        ? Number(order.amount_paid || 0)
-        : Number(order.total_amount || 0);
-      const walletPart = Math.min(Number(order.wallet_paid_amount || 0), totalPaid);
-      const otherPart = Math.max(0, totalPaid - walletPart);
-      calcSummary.totalSales += totalPaid;
+      // Total sales = full bill regardless of payment status. Dues, partials
+      // and fully-paid orders all contribute their bill total. Payment-method
+      // breakdown still uses only the amount actually collected.
+      const bill = Number(order.total_amount || 0);
+      const paidAmt = order.payment_status === "paid"
+        ? bill
+        : order.payment_status === "due"
+          ? 0
+          : Number(order.amount_paid || 0);
+      const walletPart = Math.min(Number(order.wallet_paid_amount || 0), paidAmt);
+      const otherPart = Math.max(0, paidAmt - walletPart);
+      calcSummary.totalSales += bill;
       calcSummary.taxCollected += order.tax_amount || 0;
       calcSummary.discountsGiven += order.discount_amount || 0;
 
@@ -328,14 +334,11 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       }
 
       switch (order.order_type) {
-        case "dine_in": calcSummary.dineInSales += totalPaid; break;
-        case "takeaway": calcSummary.takeawaySales += totalPaid; break;
-        case "delivery": calcSummary.deliverySales += totalPaid; break;
+        case "dine_in": calcSummary.dineInSales += bill; break;
+        case "takeaway": calcSummary.takeawaySales += bill; break;
+        case "delivery": calcSummary.deliverySales += bill; break;
       }
 
-      // Per-counter tracking — ONLY for orders that actually originated from
-      // a counter's external link. Admin POS / wallet recharges / settlements
-      // must never appear under any counter bucket.
       if (!(order as any).is_counter_origin) return;
       const cn = (order as any).counter_name;
       if (!cn) return;
@@ -343,7 +346,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
       }
       const cs = perCounter.get(cn)!;
-      cs.totalSales += totalPaid;
+      cs.totalSales += bill;
       cs.totalOrders++;
       if (walletPart > 0) { cs.walletSales += walletPart; cs.walletOrderCount++; }
       if (otherPart > 0) {
@@ -355,6 +358,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         }
       }
     });
+
 
     // Dues aggregation: any order in window with due_amount > 0
     const { data: dueOrders } = await supabase

@@ -60,6 +60,7 @@ interface MenuItem {
   is_vegetarian: boolean;
   is_bestseller: boolean;
   tax_percentage: number;
+  stock?: number | null;
 }
 
 interface ItemVariant {
@@ -657,8 +658,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     payBtn?.click();
   };
 
+  // Total quantity of a menu item already in cart (across all variants)
+  const getCartQtyForItem = (itemId: string) =>
+    cart.reduce((sum, c) => sum + (c.menuItem?.id === itemId ? c.quantity : 0), 0);
+
   const addToCart = (item: MenuItem, variant?: ItemVariant) => {
     const price = variant ? variant.price : item.price;
+    // Stock enforcement — block if adding 1 more would exceed available stock.
+    // null stock = unlimited (untracked).
+    if (item.stock !== null && item.stock !== undefined) {
+      const alreadyInCart = getCartQtyForItem(item.id);
+      if (alreadyInCart + 1 > item.stock) {
+        toast({
+          title: "Out of stock",
+          description: `Only ${item.stock} ${item.name} available in stock.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
     const existingIndex = cart.findIndex(
       c => c.menuItem?.id === item.id && c.variant?.id === variant?.id
     );
@@ -712,7 +730,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCart(cart.map(item => {
       if (item.id === cartId) {
         if (item.isMembership) return item; // membership qty fixed at 1
-        const newQty = Math.max(1, item.quantity + delta);
+        let newQty = Math.max(1, item.quantity + delta);
+        // Stock cap — total across cart lines for this menu item must not exceed stock
+        const mi = item.menuItem;
+        if (delta > 0 && mi && mi.stock !== null && mi.stock !== undefined) {
+          const otherLinesQty = cart.reduce(
+            (s, c) => s + (c.id !== cartId && c.menuItem?.id === mi.id ? c.quantity : 0),
+            0,
+          );
+          if (otherLinesQty + newQty > mi.stock) {
+            toast({
+              title: "Out of stock",
+              description: `Only ${mi.stock} ${mi.name} available in stock.`,
+              variant: "destructive",
+            });
+            newQty = Math.max(1, mi.stock - otherLinesQty);
+          }
+        }
         const unitPrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
         return { ...item, quantity: newQty, totalPrice: newQty * unitPrice };
       }

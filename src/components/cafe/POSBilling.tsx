@@ -2231,13 +2231,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       </Label>
                       <div className="flex gap-2">
                         <Input
-                          type="number"
-                          min={0}
-                          max={total}
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={`Max ${cs}${total.toFixed(2)}`}
                           value={markDueInput}
-                          onChange={(e) => setMarkDueInput(e.target.value)}
+                          onChange={(e) => setMarkDueInput(e.target.value.replace(/[^0-9.]/g, ""))}
+                          onWheel={(e) => (e.target as HTMLInputElement).blur()}
                           className={`h-9 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds || isNegative}
                         />

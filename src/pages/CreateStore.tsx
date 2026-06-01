@@ -476,7 +476,7 @@ const CreateStore = () => {
           .from("menufy_store_addon_subscriptions" as any)
           .insert(addonRows);
         if (addonErr) console.error("Add-on activation failed:", addonErr);
-        else await enableStoreAddonFeatures(newStore.id, selectedAddonPlans.map((p) => p.addon_key));
+        else await enableStoreAddonFeatures(newStore.id, selectedAddonPlans.map((p) => p.addon_key as AddonKey));
       }
 
       void syncStoreById("head-admin", newStore.id);

@@ -392,9 +392,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, hasWalletAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
 
   useEffect(() => {
+    if (!storeId || addonsLoading) return;
+    if (hasLoyaltyAddon && stampModuleEnabled) localStorage.setItem(`addon_feature_autosync:${storeId}:loyalty_card`, "done");
+    if (hasMembershipAddon && membershipModuleEnabled) localStorage.setItem(`addon_feature_autosync:${storeId}:membership`, "done");
+    if (hasWhatsAppAddon && settings.whatsapp_bill_enabled) localStorage.setItem(`addon_feature_autosync:${storeId}:whatsapp_bill`, "done");
+    if (hasWalletAddon && settings.wallet_enabled) localStorage.setItem(`addon_feature_autosync:${storeId}:virtual_wallet`, "done");
+  }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, hasWalletAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
+
+  useEffect(() => {
     const handleAddonActivated = (event: Event) => {
       const detail = (event as CustomEvent<{ storeId?: string; addonKey?: string }>).detail;
       if (detail?.storeId && detail.storeId !== storeId) return;
+      if (detail?.addonKey) localStorage.setItem(`addon_feature_autosync:${storeId}:${detail.addonKey}`, "done");
       if (detail?.addonKey === "loyalty_card") setStampModuleEnabled(true);
       if (detail?.addonKey === "membership") setMembershipModuleEnabled(true);
       if (detail?.addonKey === "whatsapp_bill") setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: true, require_customer_details: true }));

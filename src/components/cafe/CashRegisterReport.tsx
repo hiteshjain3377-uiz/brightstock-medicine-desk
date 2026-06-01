@@ -136,6 +136,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [analyticsPreset, setAnalyticsPreset] = useState<string>("none");
   const [summary, setSummary] = useState<DailySummary | null>(null);
   const [storeInfo, setStoreInfo] = useState<StoreInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);

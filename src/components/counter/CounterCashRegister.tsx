@@ -437,12 +437,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <div className="grid gap-2">
             <Label>Actual Cash in Hand (end of day)</Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               placeholder="Count and enter actual cash"
               value={actualCash}
-              onChange={e => setActualCash(e.target.value)}
+              onChange={e => setActualCash(e.target.value.replace(/[^0-9.]/g, ""))}
+              onWheel={e => (e.target as HTMLInputElement).blur()}
               disabled={!openingSaved || dayClosed}
             />
+
             {!openingSaved && (
               <p className="text-xs text-muted-foreground">Save the opening balance first.</p>
             )}

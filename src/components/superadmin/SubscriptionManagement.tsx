@@ -729,7 +729,7 @@ const SubscriptionManagement = () => {
                   <SelectValue placeholder="Select a plan" />
                 </SelectTrigger>
                 <SelectContent>
-                  {SUBSCRIPTION_PLANS.map(plan => (
+                  {allPlans.map(plan => (
                     <SelectItem key={`${plan.id}-${plan.price}`} value={`${plan.id}-${plan.price}`}>
                       {plan.name} — {plan.duration}mo — ₹{plan.price.toLocaleString()}
                     </SelectItem>

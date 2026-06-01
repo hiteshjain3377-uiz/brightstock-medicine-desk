@@ -670,6 +670,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const selectedBusinessTo = getCurrentBusinessDate(storeHours.resetTime, dateRange.to);
   const selectedRangeLabel = `${formatBusinessDate(selectedBusinessFrom)} - ${formatBusinessDate(selectedBusinessTo, true)}`;
   const selectedRangeFileLabel = `${selectedBusinessFrom}_to_${selectedBusinessTo}`;
+  const isSingleBusinessDayRange = selectedBusinessFrom === selectedBusinessTo;
 
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();

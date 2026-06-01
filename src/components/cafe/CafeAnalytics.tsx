@@ -74,6 +74,31 @@ interface DateRange {
 
 const COLORS = ['hsl(var(--primary))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
+const shiftIsoDate = (date: string, days: number) => {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+const getIsoDateSpan = (from: string, to: string) => {
+  const [start, end] = from <= to ? [from, to] : [to, from];
+  const dates: string[] = [];
+  for (let cursor = start, guard = 0; cursor <= end && guard < 3700; cursor = shiftIsoDate(cursor, 1), guard += 1) {
+    dates.push(cursor);
+  }
+  return dates.length ? dates : [start];
+};
+
+const formatBusinessDate = (date: string, withYear = false) =>
+  new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    ...(withYear ? { year: 'numeric' as const } : {}),
+    timeZone: 'UTC',
+  })
+    .format(new Date(`${date}T00:00:00Z`))
+    .replace(/,/g, '');
+
 // Custom tooltip component for enhanced details
 const CustomTooltip = ({ 
   active, 

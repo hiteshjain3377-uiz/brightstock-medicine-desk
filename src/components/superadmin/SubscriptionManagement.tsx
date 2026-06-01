@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Check, Clock, AlertTriangle, Search, Calendar, Store as StoreIcon, Crown, History, ChevronDown, ChevronUp } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ADDON_CATALOG } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +45,7 @@ import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
 import { syncStoreById, syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
+import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 interface StoreSubscription {
   id: string;
@@ -189,6 +190,7 @@ const SubscriptionManagement = () => {
       toast({ title: "Error assigning add-ons", description: error.message, variant: "destructive" });
       return;
     }
+    await enableStoreAddonFeatures(selectedStore.id, entries.map(([addonKey]) => addonKey as AddonKey));
     toast({ title: "Add-ons assigned!", description: `${entries.length} add-on(s) → ${selectedStore.name}` });
     setAssignDialogOpen(false);
     setSelectedAddons({});

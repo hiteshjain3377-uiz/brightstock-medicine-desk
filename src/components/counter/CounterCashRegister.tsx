@@ -87,6 +87,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     return () => { supabase.removeChannel(channel); clearInterval(tick); };
   }, [storeId, counterName, storeHours]);
 
+  const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
+
   const loadData = async () => {
     const { data: record } = await supabase
       .from("menufy_cash_register")
@@ -98,13 +100,37 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
     if (record) {
       setExistingRecord(record);
-      setCashierName((record as any).cashier_name || "");
+      const name = (record as any).cashier_name || "";
+      setCashierName(name);
+      if (name) localStorage.setItem(cashierStorageKey, name);
       setOpeningBalance(record.opening_balance || 0);
       setActualCash(record.actual_cash?.toString() || "");
+    } else {
+      // No record for today — prefill cashier name from previous day (or localStorage)
+      const cached = localStorage.getItem(cashierStorageKey);
+      if (cached) {
+        setCashierName(cached);
+      } else {
+        const { data: prev } = await supabase
+          .from("menufy_cash_register")
+          .select("cashier_name")
+          .eq("store_id", storeId)
+          .eq("counter_name", counterName)
+          .not("cashier_name", "is", null)
+          .order("date", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        const prevName = (prev as any)?.cashier_name || "";
+        if (prevName) {
+          setCashierName(prevName);
+          localStorage.setItem(cashierStorageKey, prevName);
+        }
+      }
     }
 
     await fetchSales();
   };
+
 
   const fetchSales = async () => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);

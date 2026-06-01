@@ -519,6 +519,109 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setAssignTarget(null);
   };
 
+  const openEdit = (c: Customer) => {
+    setEditTarget(c);
+    setEditPhone(c.phone || "");
+    setEditBirth(c.birth_date ? c.birth_date.slice(0, 10) : "");
+  };
+
+  const saveEdit = async () => {
+    if (!editTarget) return;
+    const oldPhone = editTarget.phone;
+    const newPhone = (editPhone || "").replace(/[^0-9]/g, "");
+    if (!newPhone || newPhone.length < 7) {
+      toast({ title: "Invalid phone", description: "Enter a valid phone number.", variant: "destructive" });
+      return;
+    }
+    const birth = editBirth ? editBirth : null;
+    setEditSaving(true);
+    try {
+      // 1. Propagate phone change across all related menufy_* tables
+      if (newPhone !== oldPhone) {
+        // Ensure no other customer already has this phone
+        const { data: clash } = await (supabase as any)
+          .from("menufy_orders")
+          .select("id")
+          .eq("store_id", storeId)
+          .eq("customer_phone", newPhone)
+          .limit(1);
+        if (clash && clash.length > 0) {
+          toast({ title: "Phone in use", description: "Another customer already uses this phone.", variant: "destructive" });
+          setEditSaving(false);
+          return;
+        }
+        const tables = [
+          "menufy_orders",
+          "menufy_customer_memberships",
+          "menufy_customer_stamps",
+          "menufy_customer_dues",
+          "menufy_customer_due_ledger",
+          "menufy_stamp_reminder_logs",
+          "menufy_stamp_credit_log",
+          "menufy_stamp_revert_log",
+          "menufy_bill_records",
+          "menufy_table_reservations",
+        ];
+        for (const t of tables) {
+          await (supabase as any)
+            .from(t)
+            .update({ customer_phone: newPhone })
+            .eq("store_id", storeId)
+            .eq("customer_phone", oldPhone);
+        }
+        // menufy_customers (wallet) uses "phone" column
+        await (supabase as any)
+          .from("menufy_customers")
+          .update({ phone: newPhone })
+          .eq("store_id", storeId)
+          .eq("phone", oldPhone);
+      }
+
+      // 2. Save birthday — update existing membership row first
+      if (birth !== (editTarget.birth_date ? editTarget.birth_date.slice(0, 10) : null)) {
+        const { data: existing } = await (supabase as any)
+          .from("menufy_customer_memberships")
+          .select("id")
+          .eq("store_id", storeId)
+          .eq("customer_phone", newPhone)
+          .maybeSingle();
+        if (existing && (existing as any).id) {
+          await (supabase as any)
+            .from("menufy_customer_memberships")
+            .update({ birth_date: birth })
+            .eq("id", (existing as any).id);
+        } else if (birth) {
+          // No membership row — create a minimal placeholder to hold the birthday
+          await (supabase as any)
+            .from("menufy_customer_memberships")
+            .insert({
+              store_id: storeId,
+              customer_phone: newPhone,
+              customer_name: editTarget.name,
+              tier: "bronze",
+              payment_status: "none",
+              amount_paid: 0,
+              birth_date: birth,
+            });
+        }
+      }
+
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.phone === oldPhone ? { ...c, phone: newPhone, birth_date: birth } : c
+        )
+      );
+      toast({ title: "Customer updated" });
+      setEditTarget(null);
+    } catch (e: any) {
+      console.error(e);
+      toast({ title: "Failed to save", description: e?.message || String(e), variant: "destructive" });
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+
   const reloadLedger = async (phone: string) => {
     const { data } = await (supabase as any)
       .from("menufy_customer_due_ledger")

@@ -74,6 +74,31 @@ interface DateRange {
 
 const COLORS = ['hsl(var(--primary))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
+const shiftIsoDate = (date: string, days: number) => {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+
+const getIsoDateSpan = (from: string, to: string) => {
+  const [start, end] = from <= to ? [from, to] : [to, from];
+  const dates: string[] = [];
+  for (let cursor = start, guard = 0; cursor <= end && guard < 3700; cursor = shiftIsoDate(cursor, 1), guard += 1) {
+    dates.push(cursor);
+  }
+  return dates.length ? dates : [start];
+};
+
+const formatBusinessDate = (date: string, withYear = false) =>
+  new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    ...(withYear ? { year: 'numeric' as const } : {}),
+    timeZone: 'UTC',
+  })
+    .format(new Date(`${date}T00:00:00Z`))
+    .replace(/,/g, '');
+
 // Custom tooltip component for enhanced details
 const CustomTooltip = ({ 
   active, 
@@ -237,9 +262,6 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
   const fetchDuesAnalytics = async () => {
     try {
-      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
-
       // Validation: ensure both ends exist and span at least one full day.
       const today = new Date();
       const safeFromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
@@ -249,13 +271,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         ? [safeFromRaw, safeToRaw]
         : [safeToRaw, safeFromRaw];
 
-      const fromDay = startDay(fromRaw);
-      const toDay = endDay(toRaw);
-      // Guarantee at least one day of data even if from===to.
-      const dayCount = Math.max(1, Math.round((startDay(toRaw).getTime() - fromDay.getTime()) / 86400000) + 1);
       // Use the actual selected range (honors business-day boundaries set by preset)
       const rangeStartIso = fromRaw.toISOString();
       const rangeEndIso = toRaw.toISOString();
+      const rangeStartDate = getCurrentBusinessDate(storeHours.resetTime, fromRaw);
+      const rangeEndDate = getCurrentBusinessDate(storeHours.resetTime, toRaw);
+      const businessDates = getIsoDateSpan(rangeStartDate, rangeEndDate);
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
@@ -279,14 +300,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
       // Net change per day within range
       const byDay = new Map<string, { added: number; cleared: number }>();
-      for (let i = 0; i < dayCount; i++) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        byDay.set(format(d, "yyyy-MM-dd"), { added: 0, cleared: 0 });
-      }
+      businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
       let recovered = 0;
       ((auditRangeRes.data as any[]) || []).forEach((r) => {
-        const dt = new Date(r.created_at);
-        const key = format(dt, "yyyy-MM-dd");
+        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
         const slot = byDay.get(key);
         const cleared = Number(r.previous_dues_cleared || 0);
         const added = Number(r.new_due_amount || 0);
@@ -306,11 +323,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       // Walk backward across the range — always emits dayCount rows, even when no audit data exists.
       const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];
       let running = outstandingAtRangeEnd;
-      for (let i = dayCount - 1; i >= 0; i--) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        const key = format(d, "yyyy-MM-dd");
+      for (let i = businessDates.length - 1; i >= 0; i--) {
+        const key = businessDates[i];
         const slot = byDay.get(key) || { added: 0, cleared: 0 };
-        days.push({ date: format(d, "dd MMM"), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
+        days.push({ date: formatBusinessDate(key), outstanding: Math.max(0, running), cleared: slot.cleared, added: slot.added });
         running = running - slot.added + slot.cleared;
       }
       days.reverse();
@@ -328,15 +344,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
   const fetchWalletAnalytics = async () => {
     try {
-      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
       const today = new Date();
       const fromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
       const toRaw = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : fromRaw;
       const [a, b] = fromRaw.getTime() <= toRaw.getTime() ? [fromRaw, toRaw] : [toRaw, fromRaw];
-      const fromDay = startDay(a);
-      const toDay = endDay(b);
-      const dayCount = Math.max(1, Math.round((startDay(b).getTime() - fromDay.getTime()) / 86400000) + 1);
+      const businessDates = getIsoDateSpan(
+        getCurrentBusinessDate(storeHours.resetTime, a),
+        getCurrentBusinessDate(storeHours.resetTime, b),
+      );
 
       const { data } = await (supabase as any)
         .from("menufy_customer_wallet_transactions")
@@ -346,12 +361,9 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         .lte("created_at", b.toISOString());
 
       const byDay = new Map<string, { recharged: number; spent: number }>();
-      for (let i = 0; i < dayCount; i++) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        byDay.set(format(d, "yyyy-MM-dd"), { recharged: 0, spent: 0 });
-      }
+      businessDates.forEach((date) => byDay.set(date, { recharged: 0, spent: 0 }));
       ((data as any[]) || []).forEach((r) => {
-        const key = format(new Date(r.created_at), "yyyy-MM-dd");
+        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
         const slot = byDay.get(key);
         if (!slot) return;
         const amt = Number(r.amount || 0);
@@ -360,11 +372,9 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       });
 
       const rows: { date: string; recharged: number; spent: number; net: number }[] = [];
-      for (let i = 0; i < dayCount; i++) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        const key = format(d, "yyyy-MM-dd");
+      for (const key of businessDates) {
         const slot = byDay.get(key) || { recharged: 0, spent: 0 };
-        rows.push({ date: format(d, "dd MMM"), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
+        rows.push({ date: formatBusinessDate(key), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
       }
       setWalletTrend(rows);
     } catch (e) {
@@ -380,15 +390,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // Use the store's daily Refresh Time to define what "today" means.
     // If resetTime is 16:37, "today" runs from 16:37 → next-day 16:37.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
-    const bdYesterday = (() => {
-      // Use UTC math so the resulting YYYY-MM-DD is timezone-safe.
-      // Parsing `${bdToday}T00:00:00` as local time and then calling
-      // toISOString() shifts the date for users in +offset timezones
-      // (e.g. IST), causing yesterday to point at the wrong day.
-      const d = new Date(`${bdToday}T00:00:00Z`);
-      d.setUTCDate(d.getUTCDate() - 1);
-      return d.toISOString().slice(0, 10);
-    })();
+    const bdYesterday = shiftIsoDate(bdToday, -1);
     const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const todayStart = todayRange.start;
@@ -664,6 +666,11 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     ? ((revenue.today - revenue.yesterdayRevenue) / revenue.yesterdayRevenue * 100).toFixed(1)
     : 0;
 
+  const selectedBusinessFrom = getCurrentBusinessDate(storeHours.resetTime, dateRange.from);
+  const selectedBusinessTo = getCurrentBusinessDate(storeHours.resetTime, dateRange.to);
+  const selectedRangeLabel = `${formatBusinessDate(selectedBusinessFrom)} - ${formatBusinessDate(selectedBusinessTo, true)}`;
+  const selectedRangeFileLabel = `${selectedBusinessFrom}_to_${selectedBusinessTo}`;
+
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
 
@@ -676,7 +683,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       ["This Month", revenue.month],
       ["This Year", revenue.year],
       ["", ""],
-      ["Date Range", `${format(dateRange.from, 'dd MMM yyyy')} - ${format(dateRange.to, 'dd MMM yyyy')}`]
+      ["Date Range", selectedRangeLabel]
     ];
     const wsRevenue = XLSX.utils.aoa_to_sheet(revenueSummary);
     XLSX.utils.book_append_sheet(wb, wsRevenue, "Revenue Summary");
@@ -744,12 +751,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
-    // Dues Summary Sheet — uses the exact selected range (normalized so from <= to).
-    const today = new Date();
-    const safeFrom = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
-    const safeTo = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFrom;
-    const [rngFrom, rngTo] = safeFrom.getTime() <= safeTo.getTime() ? [safeFrom, safeTo] : [safeTo, safeFrom];
-    const rangeLabel = `${format(rngFrom, 'dd MMM yyyy')} - ${format(rngTo, 'dd MMM yyyy')}`;
+    // Dues Summary Sheet — uses the exact selected business-day range.
+    const rangeLabel = selectedRangeLabel;
     const duesSummary = [
       ["Dues Summary"],
       ["Date Range", rangeLabel],
@@ -764,7 +767,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // Dues Trend Sheet (selected date range) — always include header + at least one row.
     const trendRows = duesTrend.length > 0
       ? duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared])
-      : [[format(rngFrom, 'dd MMM'), 0, 0, 0]];
+      : [[formatBusinessDate(selectedBusinessFrom), 0, 0, 0]];
     const duesTrendData = [
       [`Dues Trend (${rangeLabel})`],
       ["Date", "Outstanding", "Added", "Cleared"],
@@ -778,7 +781,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   };
 
   const exportDuesCsv = () => {
-    const rangeLabel = `${format(dateRange.from, 'yyyy-MM-dd')}_to_${format(dateRange.to, 'yyyy-MM-dd')}`;
+    const rangeLabel = selectedRangeFileLabel;
     const header = ['Date', 'Outstanding', 'Added', 'Cleared'];
     const rows = duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]);
     const totals = duesTrend.reduce(
@@ -805,7 +808,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const exportDuesPdf = async () => {
     const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
-    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} to ${format(dateRange.to, 'dd MMM yyyy')}`;
+    const rangeLabel = selectedRangeLabel.replace(' - ', ' to ');
     doc.setFontSize(16);
     doc.text('Outstanding Dues Report', 14, 18);
     doc.setFontSize(10);
@@ -845,7 +848,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     doc.text(`${cs}${totalAdded.toLocaleString()}`, 110, y);
     doc.text(`${cs}${totalCleared.toLocaleString()}`, 150, y);
 
-    doc.save(`outstanding_dues_${format(dateRange.from, 'yyyy-MM-dd')}_to_${format(dateRange.to, 'yyyy-MM-dd')}.pdf`);
+    doc.save(`outstanding_dues_${selectedRangeFileLabel}.pdf`);
   };
 
   const setPresetRange = (preset: 'today' | 'yesterday' | 'week' | 'month' | 'year') => {
@@ -855,11 +858,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // all per-day widgets stay in lockstep with the rest of the dashboard.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
     const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
-    const bdYesterday = (() => {
-      const d = new Date(`${bdToday}T00:00:00`);
-      d.setDate(d.getDate() - 1);
-      return d.toISOString().slice(0, 10);
-    })();
+    const bdYesterday = shiftIsoDate(bdToday, -1);
     const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const bdStartFor = (date: Date) => {
       const key = format(date, 'yyyy-MM-dd');
@@ -909,7 +908,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
             <PopoverTrigger asChild>
               <Button variant={activePreset === 'custom' ? "default" : "outline"} size="sm" className="ml-2">
                 <CalendarIcon className="w-4 h-4 mr-2" />
-                {format(dateRange.from, 'MMM dd')} - {format(dateRange.to, 'MMM dd, yyyy')}
+                {selectedRangeLabel}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -1024,7 +1023,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered)}</div>
             <div className="text-xs text-muted-foreground">
-              {format(dateRange.from, 'dd MMM')} - {format(dateRange.to, 'dd MMM yyyy')}
+              {selectedRangeLabel}
             </div>
           </CardContent>
         </Card>
@@ -1462,7 +1461,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle className="flex items-center gap-2">
               <TrendingDown className="w-5 h-5 text-red-600" />
-              Outstanding Dues — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
+              Outstanding Dues — {selectedRangeLabel.replace(' - ', ' to ')}
             </CardTitle>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={exportDuesCsv} className="gap-1.5">
@@ -1506,7 +1505,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-amber-600" />
-            Virtual Wallet Transactions — {format(dateRange.from || new Date(), 'dd MMM')} to {format(dateRange.to || dateRange.from || new Date(), 'dd MMM yyyy')}
+            Virtual Wallet Transactions — {selectedRangeLabel.replace(' - ', ' to ')}
           </CardTitle>
         </CardHeader>
         <CardContent>

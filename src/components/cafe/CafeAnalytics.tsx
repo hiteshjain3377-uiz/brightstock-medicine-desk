@@ -342,8 +342,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         .from("menufy_customer_wallet_transactions")
         .select("type, amount, created_at")
         .eq("store_id", storeId)
-        .gte("created_at", fromDay.toISOString())
-        .lte("created_at", toDay.toISOString());
+        .gte("created_at", a.toISOString())
+        .lte("created_at", b.toISOString());
 
       const byDay = new Map<string, { recharged: number; spent: number }>();
       for (let i = 0; i < dayCount; i++) {

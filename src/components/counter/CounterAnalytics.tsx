@@ -83,7 +83,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           .in("payment_status", ["paid", "partial", "due"])
           .in("status", ["accepted", "completed", "preparing", "ready", "served"])
           .gte("created_at", from)
-          .lte("created_at", to)
+          .lt("created_at", to)
           .order("created_at", { ascending: false }),
         (supabase as any)
           .from("menufy_orders")
@@ -91,7 +91,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
           .gte("created_at", from)
-          .lte("created_at", to)
+          .lt("created_at", to)
           .gt("due_amount", 0),
         supabase
           .from("menufy_cash_register")

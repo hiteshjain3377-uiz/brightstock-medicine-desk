@@ -1278,6 +1278,54 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         </CardContent>
       </Card>
 
+      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Customer</DialogTitle>
+          </DialogHeader>
+          {editTarget && (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Editing <span className="font-medium text-foreground">{editTarget.name}</span>
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="edit-phone">Phone Number</Label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">+91</span>
+                  <Input
+                    id="edit-phone"
+                    inputMode="numeric"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value.replace(/[^0-9]/g, ""))}
+                    placeholder="10-digit phone"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Changing the phone updates it across orders, dues, stamps, memberships and wallet.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-birth">Birthday</Label>
+                <Input
+                  id="edit-birth"
+                  type="date"
+                  value={editBirth}
+                  onChange={(e) => setEditBirth(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditTarget(null)} disabled={editSaving}>
+              Cancel
+            </Button>
+            <Button onClick={saveEdit} disabled={editSaving}>
+              {editSaving ? "Saving..." : "Save changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!assignTarget} onOpenChange={(open) => !open && setAssignTarget(null)}>
         <DialogContent>
           <DialogHeader>

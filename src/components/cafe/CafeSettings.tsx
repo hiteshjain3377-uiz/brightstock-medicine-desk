@@ -215,7 +215,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
   const { toast } = useToast();
   const { isPro, isLocal } = useSubscriptionTier(storeId);
-  const { hasAddon, isLoading: addonsLoading } = useStoreAddons(storeId);
+  const { hasAddon, isLoading: addonsLoading, refetch: refetchAddons } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
   const hasMembershipAddon = hasAddon("membership");
@@ -365,6 +365,20 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         .then(() => setSettings((prev) => ({ ...prev, wallet_enabled: false })));
     }
   }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, hasWalletAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
+
+  useEffect(() => {
+    const handleAddonActivated = (event: Event) => {
+      const detail = (event as CustomEvent<{ storeId?: string; addonKey?: string }>).detail;
+      if (detail?.storeId && detail.storeId !== storeId) return;
+      if (detail?.addonKey === "loyalty_card") setStampModuleEnabled(true);
+      if (detail?.addonKey === "membership") setMembershipModuleEnabled(true);
+      if (detail?.addonKey === "whatsapp_bill") setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: true, require_customer_details: true }));
+      if (detail?.addonKey === "virtual_wallet") setSettings((prev) => ({ ...prev, wallet_enabled: true, require_customer_details: true }));
+      refetchAddons?.();
+    };
+    window.addEventListener("store-addon-activated", handleAddonActivated);
+    return () => window.removeEventListener("store-addon-activated", handleAddonActivated);
+  }, [refetchAddons, storeId]);
 
   const fetchMembershipModule = async () => {
     const { data } = await (supabase as any)

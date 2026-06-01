@@ -364,11 +364,22 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     setLoading(true);
     
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-    const yesterdayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toISOString();
-    // Rolling last-7-days window (today − 6 at start of local day) to match
-    // the canonical /menufy-api/sales?preset=last_7_days endpoint.
-    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0).toISOString();
+    // Use the store's daily Refresh Time to define what "today" means.
+    // If resetTime is 16:37, "today" runs from 16:37 → next-day 16:37.
+    const bdToday = getCurrentBusinessDate(storeHours.resetTime);
+    const bdYesterday = (() => {
+      const d = new Date(`${bdToday}T00:00:00`);
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().slice(0, 10);
+    })();
+    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const todayStart = todayRange.start;
+    const todayEnd = todayRange.end;
+    const yesterdayStart = yestRange.start;
+    const yesterdayEnd = yestRange.end;
+    // Rolling 7-day window aligned to the business-day start.
+    const weekStart = new Date(new Date(todayStart).getTime() - 6 * 86_400_000).toISOString();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
     const yearStart = new Date(now.getFullYear(), 0, 1).toISOString();
 

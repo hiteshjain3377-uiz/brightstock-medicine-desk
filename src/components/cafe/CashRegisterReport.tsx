@@ -842,18 +842,18 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
               return (
                 <>
                   <Button 
-                    variant={selectedDate === todayStr ? "default" : "outline"} 
+                    variant={analyticsPreset === "none" && selectedDate === todayStr ? "default" : "outline"} 
                     size="sm"
                     className="h-8"
-                    onClick={() => setSelectedDate(todayStr)}
+                    onClick={() => { setAnalyticsPreset("none"); setSelectedDate(todayStr); }}
                   >
                     Today
                   </Button>
                   <Button 
-                    variant={selectedDate === yesterdayStr ? "default" : "outline"} 
+                    variant={analyticsPreset === "none" && selectedDate === yesterdayStr ? "default" : "outline"} 
                     size="sm"
                     className="h-8"
-                    onClick={() => setSelectedDate(yesterdayStr)}
+                    onClick={() => { setAnalyticsPreset("none"); setSelectedDate(yesterdayStr); }}
                   >
                     Yesterday
                   </Button>
@@ -863,9 +863,23 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <Input
               type="date"
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(e) => { setAnalyticsPreset("none"); setSelectedDate(e.target.value); }}
               className="w-40 h-8"
             />
+            {activeTab === "analytics" && (
+              <Select value={analyticsPreset} onValueChange={setAnalyticsPreset}>
+                <SelectTrigger className="w-[150px] h-8">
+                  <SelectValue placeholder="Range" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Single day</SelectItem>
+                  <SelectItem value="last7">Last 7 days</SelectItem>
+                  <SelectItem value="thisMonth">This month</SelectItem>
+                  <SelectItem value="lastMonth">Last month</SelectItem>
+                  <SelectItem value="thisYear">This year</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>

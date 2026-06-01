@@ -274,8 +274,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       // Use the actual selected range (honors business-day boundaries set by preset)
       const rangeStartIso = fromRaw.toISOString();
       const rangeEndIso = toRaw.toISOString();
-      const rangeStartDate = rangeStartIso.slice(0, 10);
-      const rangeEndDate = rangeEndIso.slice(0, 10);
+      const rangeStartDate = getCurrentBusinessDate(storeHours.resetTime, fromRaw);
+      const rangeEndDate = getCurrentBusinessDate(storeHours.resetTime, toRaw);
       const businessDates = getIsoDateSpan(rangeStartDate, rangeEndDate);
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
@@ -303,7 +303,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       businessDates.forEach((date) => byDay.set(date, { added: 0, cleared: 0 }));
       let recovered = 0;
       ((auditRangeRes.data as any[]) || []).forEach((r) => {
-        const key = new Date(r.created_at).toISOString().slice(0, 10);
+        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
         const slot = byDay.get(key);
         const cleared = Number(r.previous_dues_cleared || 0);
         const added = Number(r.new_due_amount || 0);

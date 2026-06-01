@@ -329,7 +329,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
             <FileSpreadsheet className="w-4 h-4 mr-2" />
             Export Excel
           </Button>
-          {!selectedDate && (
+          {!selectedDate && !dateRange && (
             <Select value={period} onValueChange={setPeriod}>
               <SelectTrigger className="w-[140px]">
                 <SelectValue />

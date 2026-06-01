@@ -253,6 +253,9 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const toDay = endDay(toRaw);
       // Guarantee at least one day of data even if from===to.
       const dayCount = Math.max(1, Math.round((startDay(toRaw).getTime() - fromDay.getTime()) / 86400000) + 1);
+      // Use the actual selected range (honors business-day boundaries set by preset)
+      const rangeStartIso = fromRaw.toISOString();
+      const rangeEndIso = toRaw.toISOString();
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
         (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
@@ -261,14 +264,14 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
           .from("menufy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
-          .gte("created_at", fromDay.toISOString())
-          .lte("created_at", toDay.toISOString()),
+          .gte("created_at", rangeStartIso)
+          .lte("created_at", rangeEndIso),
         // Audit entries AFTER the selected range — used to walk back the current outstanding to range-end
         (supabase as any)
           .from("menufy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
-          .gt("created_at", toDay.toISOString()),
+          .gt("created_at", rangeEndIso),
       ]);
 
       const outstandingNow = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);

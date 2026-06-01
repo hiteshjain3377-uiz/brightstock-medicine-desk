@@ -1402,7 +1402,33 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         <TabsContent value="analytics">
-          <CounterAnalytics storeId={storeId} selectedDate={selectedDate} />
+          {(() => {
+            const now = new Date();
+            let range: { start: string; end: string } | undefined;
+            switch (analyticsPreset) {
+              case "last7":
+                range = { start: startOfDay(subDays(now, 6)).toISOString(), end: endOfDay(now).toISOString() };
+                break;
+              case "thisMonth":
+                range = { start: startOfMonth(now).toISOString(), end: endOfMonth(now).toISOString() };
+                break;
+              case "lastMonth": {
+                const lm = subMonths(now, 1);
+                range = { start: startOfMonth(lm).toISOString(), end: endOfMonth(lm).toISOString() };
+                break;
+              }
+              case "thisYear":
+                range = { start: startOfYear(now).toISOString(), end: endOfYear(now).toISOString() };
+                break;
+            }
+            return (
+              <CounterAnalytics
+                storeId={storeId}
+                selectedDate={range ? undefined : selectedDate}
+                dateRange={range}
+              />
+            );
+          })()}
         </TabsContent>
       </Tabs>
 

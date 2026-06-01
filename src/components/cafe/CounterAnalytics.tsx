@@ -98,7 +98,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     // belongs in counter analytics.
     const { data: rawOrders } = await (supabase as any)
       .from("menufy_orders")
-      .select("id, total_amount, amount_paid, due_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
+      .select("id, total_amount, amount_paid, due_amount, wallet_paid_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
       .gte("created_at", startIso)
       .lt("created_at", endIso)

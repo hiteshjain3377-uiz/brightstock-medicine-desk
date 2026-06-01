@@ -55,7 +55,7 @@ const CHART_COLORS = [
   "hsl(var(--chart-5, 340 75% 55%))",
 ];
 
-export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
+export const CounterAnalytics = ({ storeId, selectedDate }: CounterAnalyticsProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
   const { toast } = useToast();
@@ -69,11 +69,24 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
 
   useEffect(() => {
     fetchAnalytics();
-  }, [storeId, period]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeId, period, selectedDate]);
 
   const fetchAnalytics = async () => {
     setIsLoading(true);
-    const startDate = subDays(new Date(), parseInt(period));
+
+    let startIso: string;
+    let endIso: string;
+    if (selectedDate) {
+      const { fetchStoreOperatingHours, getBusinessDayRange } = await import("@/lib/business-day");
+      const hours = await fetchStoreOperatingHours(supabase, storeId);
+      const range = getBusinessDayRange(selectedDate, hours.menuOpenTime, hours.menuCloseTime, hours.resetTime);
+      startIso = range.start;
+      endIso = range.end;
+    } else {
+      startIso = subDays(new Date(), parseInt(period)).toISOString();
+      endIso = new Date().toISOString();
+    }
 
     // Include every order tagged with a counter_name. Legacy rows may not have
     // the is_counter_origin flag set, but any order with a counter assigned
@@ -82,7 +95,8 @@ export const CounterAnalytics = ({ storeId }: CounterAnalyticsProps) => {
       .from("menufy_orders")
       .select("id, total_amount, amount_paid, due_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
-      .gte("created_at", startDate.toISOString())
+      .gte("created_at", startIso)
+      .lt("created_at", endIso)
       .in("status", ["accepted", "completed", "preparing", "ready", "served"])
       .not("counter_name", "is", null);
 

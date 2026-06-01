@@ -263,37 +263,37 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         const cols = showWallet ? "md:grid-cols-6" : "md:grid-cols-5";
         return (
       <div className={`grid grid-cols-2 ${cols} gap-3`}>
-        <Card><CardContent className="pt-4 pb-3 text-center">
+        <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
-          <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">{summary.totalOrders} orders</p>
+          <p className="text-base lg:text-lg font-bold mt-1 truncate leading-tight">{cs}{summary.totalSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground truncate">{summary.totalOrders} orders</p>
         </CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 text-center">
+        <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <Wallet className="w-4 h-4 mx-auto text-green-600" />
-          <p className="text-xl font-bold mt-1 text-green-600">{cs}{summary.cashSales.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">{summary.cashOrderCount} cash</p>
+          <p className="text-base lg:text-lg font-bold mt-1 text-green-600 truncate leading-tight">{cs}{summary.cashSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground truncate">{summary.cashOrderCount} cash</p>
         </CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 text-center">
+        <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <Smartphone className="w-4 h-4 mx-auto text-blue-600" />
-          <p className="text-xl font-bold mt-1 text-blue-600">{cs}{summary.upiSales.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">{summary.upiOrderCount} UPI</p>
+          <p className="text-base lg:text-lg font-bold mt-1 text-blue-600 truncate leading-tight">{cs}{summary.upiSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground truncate">{summary.upiOrderCount} UPI</p>
         </CardContent></Card>
-        <Card><CardContent className="pt-4 pb-3 text-center">
+        <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <CreditCard className="w-4 h-4 mx-auto text-purple-600" />
-          <p className="text-xl font-bold mt-1 text-purple-600">{cs}{summary.cardSales.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">{summary.cardOrderCount} card</p>
+          <p className="text-base lg:text-lg font-bold mt-1 text-purple-600 truncate leading-tight">{cs}{summary.cardSales.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground truncate">{summary.cardOrderCount} card</p>
         </CardContent></Card>
         {showWallet && (
-          <Card><CardContent className="pt-4 pb-3 text-center">
+          <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
             <Coins className="w-4 h-4 mx-auto text-amber-600" />
-            <p className="text-xl font-bold mt-1 text-amber-600">{cs}{summary.walletSales.toLocaleString()}</p>
-            <p className="text-xs text-muted-foreground">{summary.walletOrderCount} wallet</p>
+            <p className="text-base lg:text-lg font-bold mt-1 text-amber-600 truncate leading-tight">{cs}{summary.walletSales.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground truncate">{summary.walletOrderCount} wallet</p>
           </CardContent></Card>
         )}
-        <Card className="border-red-500/30"><CardContent className="pt-4 pb-3 text-center">
+        <Card className="border-red-500/30 min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
           <BookMarked className="w-4 h-4 mx-auto text-red-600" />
-          <p className="text-xl font-bold mt-1 text-red-600">{cs}{summary.duesTotal.toLocaleString()}</p>
-          <p className="text-xs text-muted-foreground">{summary.duesOrderCount} dues</p>
+          <p className="text-base lg:text-lg font-bold mt-1 text-red-600 truncate leading-tight">{cs}{summary.duesTotal.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground truncate">{summary.duesOrderCount} dues</p>
         </CardContent></Card>
       </div>
         );

@@ -14,6 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 
 interface CounterAnalyticsProps {
   storeId: string;
+  /** When provided, analytics is scoped to this single business day (IST). */
+  selectedDate?: string;
 }
 
 interface CounterPerformance {

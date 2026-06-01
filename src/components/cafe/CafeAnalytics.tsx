@@ -1557,12 +1557,19 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Legend />
-                  <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} dot={isSingleBusinessDayRange ? { r: 4 } : false} />
-                  <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={{ r: 3 }} />
-                  {isSingleBusinessDayRange && <Bar dataKey="outstanding" name="Outstanding" fill="hsl(0 75% 50% / 0.22)" barSize={42} />}
-                  {isSingleBusinessDayRange && <Bar dataKey="cleared" name="Cleared" fill="hsl(140 60% 40% / 0.35)" barSize={42} />}
-                  {isSingleBusinessDayRange && <Bar dataKey="added" name="Added" fill="hsl(30 90% 50% / 0.35)" barSize={42} />}
+                  {isSingleBusinessDayRange ? (
+                    <>
+                      <Bar dataKey="outstanding" name="Outstanding" fill="hsl(0 75% 50% / 0.22)" barSize={28} />
+                      <Bar dataKey="cleared" name="Cleared" fill="hsl(140 60% 40% / 0.35)" barSize={28} />
+                      <Bar dataKey="added" name="Added" fill="hsl(30 90% 50% / 0.35)" barSize={28} />
+                    </>
+                  ) : (
+                    <>
+                      <Area type="monotone" dataKey="outstanding" name="Outstanding" stroke="hsl(0 75% 50%)" fill="hsl(0 75% 50% / 0.18)" strokeWidth={2} />
+                      <Line type="monotone" dataKey="cleared" name="Cleared" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="added" name="Added" stroke="hsl(30 90% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                    </>
+                  )}
                 </ComposedChart>
               </ResponsiveContainer>
             )}
@@ -1593,11 +1600,18 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Legend />
-                  <Line type="monotone" dataKey="recharged" name="Recharged" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="spent" name="Spent" stroke="hsl(0 75% 50%)" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="net" name="Net Flow" stroke="hsl(40 90% 50%)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
-                  {isSingleBusinessDayRange && <Bar dataKey="recharged" name="Recharged" fill="hsl(140 60% 40% / 0.35)" barSize={42} />}
-                  {isSingleBusinessDayRange && <Bar dataKey="spent" name="Spent" fill="hsl(0 75% 50% / 0.35)" barSize={42} />}
+                  {isSingleBusinessDayRange ? (
+                    <>
+                      <Bar dataKey="recharged" name="Recharged" fill="hsl(140 60% 40% / 0.35)" barSize={32} />
+                      <Bar dataKey="spent" name="Spent" fill="hsl(0 75% 50% / 0.35)" barSize={32} />
+                    </>
+                  ) : (
+                    <>
+                      <Line type="monotone" dataKey="recharged" name="Recharged" stroke="hsl(140 60% 40%)" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="spent" name="Spent" stroke="hsl(0 75% 50%)" strokeWidth={2} dot={{ r: 3 }} />
+                      <Line type="monotone" dataKey="net" name="Net Flow" stroke="hsl(40 90% 50%)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                    </>
+                  )}
                 </ComposedChart>
               </ResponsiveContainer>
             )}

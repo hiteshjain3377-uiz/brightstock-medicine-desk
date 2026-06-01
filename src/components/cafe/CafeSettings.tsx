@@ -42,6 +42,8 @@ import { YourDetailsTab } from "./YourDetailsTab";
 import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
+import { enableStoreAddonFeatures } from "@/lib/addon-activation";
+import type { AddonKey } from "@/lib/subscription-plans";
 import { IdCard } from "lucide-react";
 
 interface CafeSettingsProps {
@@ -364,6 +366,29 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         .eq("id", storeId)
         .then(() => setSettings((prev) => ({ ...prev, wallet_enabled: false })));
     }
+  }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, hasWalletAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
+
+  useEffect(() => {
+    if (!storeId || addonsLoading) return;
+
+    const addonKeysToEnable: AddonKey[] = [];
+    const shouldAutoEnable = (key: AddonKey) => localStorage.getItem(`addon_feature_autosync:${storeId}:${key}`) !== "done";
+
+    if (hasLoyaltyAddon && !stampModuleEnabled && shouldAutoEnable("loyalty_card")) addonKeysToEnable.push("loyalty_card");
+    if (hasMembershipAddon && !membershipModuleEnabled && shouldAutoEnable("membership")) addonKeysToEnable.push("membership");
+    if (hasWhatsAppAddon && !settings.whatsapp_bill_enabled && shouldAutoEnable("whatsapp_bill")) addonKeysToEnable.push("whatsapp_bill");
+    if (hasWalletAddon && !settings.wallet_enabled && shouldAutoEnable("virtual_wallet")) addonKeysToEnable.push("virtual_wallet");
+    if (addonKeysToEnable.length === 0) return;
+
+    enableStoreAddonFeatures(storeId, addonKeysToEnable)
+      .then(() => {
+        addonKeysToEnable.forEach((key) => localStorage.setItem(`addon_feature_autosync:${storeId}:${key}`, "done"));
+        if (addonKeysToEnable.includes("loyalty_card")) setStampModuleEnabled(true);
+        if (addonKeysToEnable.includes("membership")) setMembershipModuleEnabled(true);
+        if (addonKeysToEnable.includes("whatsapp_bill")) setSettings((prev) => ({ ...prev, whatsapp_bill_enabled: true, require_customer_details: true }));
+        if (addonKeysToEnable.includes("virtual_wallet")) setSettings((prev) => ({ ...prev, wallet_enabled: true, require_customer_details: true }));
+      })
+      .catch((error) => console.error("Add-on feature auto-sync failed:", error));
   }, [addonsLoading, hasLoyaltyAddon, hasMembershipAddon, hasWhatsAppAddon, hasWalletAddon, stampModuleEnabled, membershipModuleEnabled, settings.whatsapp_bill_enabled, settings.wallet_enabled, storeId]);
 
   useEffect(() => {

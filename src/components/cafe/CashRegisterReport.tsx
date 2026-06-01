@@ -13,7 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { format, subDays } from "date-fns";
+import { format, subDays, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths } from "date-fns";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
@@ -135,6 +136,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
   const { toast } = useToast();
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [analyticsPreset, setAnalyticsPreset] = useState<string>("none");
   const [summary, setSummary] = useState<DailySummary | null>(null);
   const [storeInfo, setStoreInfo] = useState<StoreInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -840,18 +842,18 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
               return (
                 <>
                   <Button 
-                    variant={selectedDate === todayStr ? "default" : "outline"} 
+                    variant={analyticsPreset === "none" && selectedDate === todayStr ? "default" : "outline"} 
                     size="sm"
                     className="h-8"
-                    onClick={() => setSelectedDate(todayStr)}
+                    onClick={() => { setAnalyticsPreset("none"); setSelectedDate(todayStr); }}
                   >
                     Today
                   </Button>
                   <Button 
-                    variant={selectedDate === yesterdayStr ? "default" : "outline"} 
+                    variant={analyticsPreset === "none" && selectedDate === yesterdayStr ? "default" : "outline"} 
                     size="sm"
                     className="h-8"
-                    onClick={() => setSelectedDate(yesterdayStr)}
+                    onClick={() => { setAnalyticsPreset("none"); setSelectedDate(yesterdayStr); }}
                   >
                     Yesterday
                   </Button>
@@ -861,9 +863,23 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <Input
               type="date"
               value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(e) => { setAnalyticsPreset("none"); setSelectedDate(e.target.value); }}
               className="w-40 h-8"
             />
+            {activeTab === "analytics" && (
+              <Select value={analyticsPreset} onValueChange={setAnalyticsPreset}>
+                <SelectTrigger className="w-[150px] h-8">
+                  <SelectValue placeholder="Range" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Single day</SelectItem>
+                  <SelectItem value="last7">Last 7 days</SelectItem>
+                  <SelectItem value="thisMonth">This month</SelectItem>
+                  <SelectItem value="lastMonth">Last month</SelectItem>
+                  <SelectItem value="thisYear">This year</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
@@ -1386,7 +1402,33 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         <TabsContent value="analytics">
-          <CounterAnalytics storeId={storeId} selectedDate={selectedDate} />
+          {(() => {
+            const now = new Date();
+            let range: { start: string; end: string } | undefined;
+            switch (analyticsPreset) {
+              case "last7":
+                range = { start: startOfDay(subDays(now, 6)).toISOString(), end: endOfDay(now).toISOString() };
+                break;
+              case "thisMonth":
+                range = { start: startOfMonth(now).toISOString(), end: endOfMonth(now).toISOString() };
+                break;
+              case "lastMonth": {
+                const lm = subMonths(now, 1);
+                range = { start: startOfMonth(lm).toISOString(), end: endOfMonth(lm).toISOString() };
+                break;
+              }
+              case "thisYear":
+                range = { start: startOfYear(now).toISOString(), end: endOfYear(now).toISOString() };
+                break;
+            }
+            return (
+              <CounterAnalytics
+                storeId={storeId}
+                selectedDate={range ? undefined : selectedDate}
+                dateRange={range}
+              />
+            );
+          })()}
         </TabsContent>
       </Tabs>
 

@@ -763,7 +763,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const setPresetRange = (preset: 'today' | 'yesterday' | 'week' | 'month' | 'year') => {
     const now = new Date();
     setActivePreset(preset);
-    // Anchor "today"/"yesterday" to the configured Refresh Time (business day).
+    // Anchor every preset to the configured Refresh Time (business day) so
+    // all per-day widgets stay in lockstep with the rest of the dashboard.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
     const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const bdYesterday = (() => {
@@ -772,21 +773,26 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       return d.toISOString().slice(0, 10);
     })();
     const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const bdStartFor = (date: Date) => {
+      const key = format(date, 'yyyy-MM-dd');
+      return new Date(getBusinessDayRange(key, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime).start);
+    };
+    const todayEndExclusive = new Date(new Date(todayRange.end).getTime() - 1);
     switch (preset) {
       case 'today':
-        setDateRange({ from: new Date(todayRange.start), to: new Date(new Date(todayRange.end).getTime() - 1) });
+        setDateRange({ from: new Date(todayRange.start), to: todayEndExclusive });
         break;
       case 'yesterday':
         setDateRange({ from: new Date(yestRange.start), to: new Date(new Date(yestRange.end).getTime() - 1) });
         break;
       case 'week':
-        setDateRange({ from: subDays(now, 7), to: now });
+        setDateRange({ from: bdStartFor(subDays(now, 6)), to: todayEndExclusive });
         break;
       case 'month':
-        setDateRange({ from: startOfMonth(now), to: now });
+        setDateRange({ from: bdStartFor(startOfMonth(now)), to: todayEndExclusive });
         break;
       case 'year':
-        setDateRange({ from: startOfYear(now), to: now });
+        setDateRange({ from: bdStartFor(startOfYear(now)), to: todayEndExclusive });
         break;
     }
   };

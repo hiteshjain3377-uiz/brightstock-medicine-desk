@@ -666,6 +666,11 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     ? ((revenue.today - revenue.yesterdayRevenue) / revenue.yesterdayRevenue * 100).toFixed(1)
     : 0;
 
+  const selectedBusinessFrom = getCurrentBusinessDate(storeHours.resetTime, dateRange.from);
+  const selectedBusinessTo = getCurrentBusinessDate(storeHours.resetTime, dateRange.to);
+  const selectedRangeLabel = `${formatBusinessDate(selectedBusinessFrom)} - ${formatBusinessDate(selectedBusinessTo, true)}`;
+  const selectedRangeFileLabel = `${selectedBusinessFrom}_to_${selectedBusinessTo}`;
+
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
 

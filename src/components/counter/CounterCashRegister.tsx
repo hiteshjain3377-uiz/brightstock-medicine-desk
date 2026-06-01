@@ -405,12 +405,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
               {openingSaved && <Badge className="bg-green-500/15 text-green-600 border-green-500/30">Saved</Badge>}
             </Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               placeholder="0"
               value={openingBalance}
-              onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)}
+              onChange={e => setOpeningBalance(parseFloat(e.target.value.replace(/[^0-9.]/g, "")) || 0)}
+              onWheel={e => (e.target as HTMLInputElement).blur()}
               disabled={openingSaved}
             />
+
             {!openingSaved && (
               <Button
                 variant="outline"

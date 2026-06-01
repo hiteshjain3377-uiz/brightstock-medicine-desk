@@ -404,19 +404,25 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         getCurrentBusinessDate(storeHours.resetTime, a),
         getCurrentBusinessDate(storeHours.resetTime, b),
       );
+      const isSingleDay = businessDates.length === 1;
+      const hourlyBuckets = isSingleDay ? getHourlyBuckets(a, b) : [];
 
       const { data } = await (supabase as any)
         .from("menufy_customer_wallet_transactions")
         .select("type, amount, created_at")
         .eq("store_id", storeId)
         .gte("created_at", a.toISOString())
-        .lte("created_at", b.toISOString());
+        .lt("created_at", new Date(b.getTime() + 1).toISOString());
 
       const byDay = new Map<string, { recharged: number; spent: number }>();
+      const byHour = new Map<string, { recharged: number; spent: number }>();
       businessDates.forEach((date) => byDay.set(date, { recharged: 0, spent: 0 }));
+      hourlyBuckets.forEach((bucket) => byHour.set(bucket.key, { recharged: 0, spent: 0 }));
       ((data as any[]) || []).forEach((r) => {
-        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
-        const slot = byDay.get(key);
+        const createdAt = new Date(r.created_at);
+        const key = isSingleDay ? getHourlyBucketKey(hourlyBuckets, createdAt) : getCurrentBusinessDate(storeHours.resetTime, createdAt);
+        if (!key) return;
+        const slot = isSingleDay ? byHour.get(key) : byDay.get(key);
         if (!slot) return;
         const amt = Number(r.amount || 0);
         if (r.type === "deduct") slot.spent += amt;
@@ -424,6 +430,15 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       });
 
       const rows: { date: string; recharged: number; spent: number; net: number }[] = [];
+      if (isSingleDay) {
+        for (const bucket of hourlyBuckets) {
+          const slot = byHour.get(bucket.key) || { recharged: 0, spent: 0 };
+          rows.push({ date: bucket.label, recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
+        }
+        setWalletTrend(rows);
+        return;
+      }
+
       for (const key of businessDates) {
         const slot = byDay.get(key) || { recharged: 0, spent: 0 };
         rows.push({ date: formatBusinessDate(key), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });

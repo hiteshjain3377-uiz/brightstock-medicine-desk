@@ -751,11 +751,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const wsMonthly = XLSX.utils.aoa_to_sheet(monthlyTrendData);
     XLSX.utils.book_append_sheet(wb, wsMonthly, "Monthly Trend");
 
-    // Dues Summary Sheet — uses the exact selected range (normalized so from <= to).
-    const today = new Date();
-    const safeFrom = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
-    const safeTo = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFrom;
-    const [rngFrom, rngTo] = safeFrom.getTime() <= safeTo.getTime() ? [safeFrom, safeTo] : [safeTo, safeFrom];
+    // Dues Summary Sheet — uses the exact selected business-day range.
     const rangeLabel = selectedRangeLabel;
     const duesSummary = [
       ["Dues Summary"],

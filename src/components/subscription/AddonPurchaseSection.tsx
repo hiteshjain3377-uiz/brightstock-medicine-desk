@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { addMonths } from "date-fns";
+import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 interface AddonPlan {
   id: string;
@@ -165,6 +166,20 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
             toast({
               title: "Activation failed",
               description: `Payment received but activation failed. Contact support with: ${response.razorpay_payment_id}`,
+              variant: "destructive",
+            });
+            setProcessingKey(null);
+            return;
+          }
+
+          try {
+            await enableStoreAddonFeatures(storeId, [plan.addon_key as AddonKey]);
+            window.dispatchEvent(new CustomEvent("store-addon-activated", { detail: { storeId, addonKey: plan.addon_key } }));
+          } catch (activationError) {
+            console.error("Add-on feature auto-enable failed:", activationError);
+            toast({
+              title: "Activation failed",
+              description: `Payment received but feature activation failed. Contact support with: ${response.razorpay_payment_id}`,
               variant: "destructive",
             });
             setProcessingKey(null);

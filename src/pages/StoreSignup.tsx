@@ -27,6 +27,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
+import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
@@ -602,6 +603,7 @@ const StoreSignup = () => {
           .from("menufy_store_addon_subscriptions" as any)
           .insert(addonRows);
         if (addonErr) console.error("Add-on activation failed:", addonErr);
+        else await enableStoreAddonFeatures(newStore.id, selectedAddonPlans.map((p) => p.addon_key as AddonKey));
       }
 
       void syncStoreById("head-admin", newStore.id);

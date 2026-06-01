@@ -387,15 +387,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // Use the store's daily Refresh Time to define what "today" means.
     // If resetTime is 16:37, "today" runs from 16:37 → next-day 16:37.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
-    const bdYesterday = (() => {
-      // Use UTC math so the resulting YYYY-MM-DD is timezone-safe.
-      // Parsing `${bdToday}T00:00:00` as local time and then calling
-      // toISOString() shifts the date for users in +offset timezones
-      // (e.g. IST), causing yesterday to point at the wrong day.
-      const d = new Date(`${bdToday}T00:00:00Z`);
-      d.setUTCDate(d.getUTCDate() - 1);
-      return d.toISOString().slice(0, 10);
-    })();
+    const bdYesterday = shiftIsoDate(bdToday, -1);
     const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const todayStart = todayRange.start;

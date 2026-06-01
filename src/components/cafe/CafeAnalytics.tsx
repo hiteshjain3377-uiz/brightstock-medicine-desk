@@ -683,7 +683,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       ["This Month", revenue.month],
       ["This Year", revenue.year],
       ["", ""],
-      ["Date Range", `${format(dateRange.from, 'dd MMM yyyy')} - ${format(dateRange.to, 'dd MMM yyyy')}`]
+      ["Date Range", selectedRangeLabel]
     ];
     const wsRevenue = XLSX.utils.aoa_to_sheet(revenueSummary);
     XLSX.utils.book_append_sheet(wb, wsRevenue, "Revenue Summary");
@@ -756,7 +756,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     const safeFrom = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
     const safeTo = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : safeFrom;
     const [rngFrom, rngTo] = safeFrom.getTime() <= safeTo.getTime() ? [safeFrom, safeTo] : [safeTo, safeFrom];
-    const rangeLabel = `${format(rngFrom, 'dd MMM yyyy')} - ${format(rngTo, 'dd MMM yyyy')}`;
+    const rangeLabel = selectedRangeLabel;
     const duesSummary = [
       ["Dues Summary"],
       ["Date Range", rangeLabel],
@@ -771,7 +771,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // Dues Trend Sheet (selected date range) — always include header + at least one row.
     const trendRows = duesTrend.length > 0
       ? duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared])
-      : [[format(rngFrom, 'dd MMM'), 0, 0, 0]];
+      : [[formatBusinessDate(selectedBusinessFrom), 0, 0, 0]];
     const duesTrendData = [
       [`Dues Trend (${rangeLabel})`],
       ["Date", "Outstanding", "Added", "Cleared"],
@@ -785,7 +785,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   };
 
   const exportDuesCsv = () => {
-    const rangeLabel = `${format(dateRange.from, 'yyyy-MM-dd')}_to_${format(dateRange.to, 'yyyy-MM-dd')}`;
+    const rangeLabel = selectedRangeFileLabel;
     const header = ['Date', 'Outstanding', 'Added', 'Cleared'];
     const rows = duesTrend.map((d) => [d.date, d.outstanding, d.added, d.cleared]);
     const totals = duesTrend.reduce(
@@ -812,7 +812,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const exportDuesPdf = async () => {
     const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
-    const rangeLabel = `${format(dateRange.from, 'dd MMM yyyy')} to ${format(dateRange.to, 'dd MMM yyyy')}`;
+    const rangeLabel = selectedRangeLabel.replace(' - ', ' to ');
     doc.setFontSize(16);
     doc.text('Outstanding Dues Report', 14, 18);
     doc.setFontSize(10);
@@ -852,7 +852,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     doc.text(`${cs}${totalAdded.toLocaleString()}`, 110, y);
     doc.text(`${cs}${totalCleared.toLocaleString()}`, 150, y);
 
-    doc.save(`outstanding_dues_${format(dateRange.from, 'yyyy-MM-dd')}_to_${format(dateRange.to, 'yyyy-MM-dd')}.pdf`);
+    doc.save(`outstanding_dues_${selectedRangeFileLabel}.pdf`);
   };
 
   const setPresetRange = (preset: 'today' | 'yesterday' | 'week' | 'month' | 'year') => {

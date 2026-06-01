@@ -136,20 +136,28 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       const cn = o.counter_name || "Unknown";
       const row = ensure(cn);
       const status = (o.payment_status || "").toLowerCase();
-      const isPaidOrPartial = status === "paid" || status === "partial";
       const dueAmt = Number(o.due_amount || 0);
+      const total = Number(o.total_amount || 0);
+      const paid = Number(o.amount_paid || 0);
 
-      if (isPaidOrPartial) {
-        const amt = status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
-        row.totalSales += amt;
+      // Total Sales = full bill amount for paid/partial/due orders.
+      // Orders count includes due orders.
+      if (status === "paid" || status === "partial" || status === "due") {
+        row.totalSales += total;
         row.totalOrders += 1;
+      }
+
+      // Payment method breakdown uses amount actually collected at counter.
+      const collected = status === "paid" ? total : status === "partial" ? paid : 0;
+      if (collected > 0) {
         switch ((o.payment_method || "").toLowerCase()) {
-          case "cash": row.cash += amt; row.cashCount++; break;
-          case "upi": row.upi += amt; row.upiCount++; break;
-          case "card": row.card += amt; row.cardCount++; break;
-          case "wallet": row.wallet += amt; row.walletCount++; break;
+          case "cash": row.cash += collected; row.cashCount++; break;
+          case "upi": row.upi += collected; row.upiCount++; break;
+          case "card": row.card += collected; row.cardCount++; break;
+          case "wallet": row.wallet += collected; row.walletCount++; break;
         }
       }
+
       if (dueAmt > 0) {
         row.duesTotal += dueAmt;
         row.duesCount += 1;
@@ -161,13 +169,13 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     })).sort((a, b) => b.totalSales - a.totalSales);
     setCounterPerf(perfArr);
 
-    // Hourly distribution (paid/partial only)
+    // Hourly distribution — include paid/partial/due at full bill amount
     const hourMap: Record<number, { orders: number; sales: number }> = {};
     for (let i = 0; i < 24; i++) hourMap[i] = { orders: 0, sales: 0 };
     orders.forEach((o: any) => {
       const status = (o.payment_status || "").toLowerCase();
-      if (status !== "paid" && status !== "partial") return;
-      const amt = status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
+      if (status !== "paid" && status !== "partial" && status !== "due") return;
+      const amt = Number(o.total_amount || 0);
       const h = new Date(o.created_at).getHours();
       hourMap[h].orders += 1;
       hourMap[h].sales += amt;

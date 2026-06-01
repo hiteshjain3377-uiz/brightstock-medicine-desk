@@ -344,15 +344,11 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
   const fetchWalletAnalytics = async () => {
     try {
-      const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const endDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
       const today = new Date();
       const fromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
       const toRaw = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : fromRaw;
       const [a, b] = fromRaw.getTime() <= toRaw.getTime() ? [fromRaw, toRaw] : [toRaw, fromRaw];
-      const fromDay = startDay(a);
-      const toDay = endDay(b);
-      const dayCount = Math.max(1, Math.round((startDay(b).getTime() - fromDay.getTime()) / 86400000) + 1);
+      const businessDates = getIsoDateSpan(a.toISOString().slice(0, 10), b.toISOString().slice(0, 10));
 
       const { data } = await (supabase as any)
         .from("menufy_customer_wallet_transactions")
@@ -362,12 +358,9 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         .lte("created_at", b.toISOString());
 
       const byDay = new Map<string, { recharged: number; spent: number }>();
-      for (let i = 0; i < dayCount; i++) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        byDay.set(format(d, "yyyy-MM-dd"), { recharged: 0, spent: 0 });
-      }
+      businessDates.forEach((date) => byDay.set(date, { recharged: 0, spent: 0 }));
       ((data as any[]) || []).forEach((r) => {
-        const key = format(new Date(r.created_at), "yyyy-MM-dd");
+        const key = new Date(r.created_at).toISOString().slice(0, 10);
         const slot = byDay.get(key);
         if (!slot) return;
         const amt = Number(r.amount || 0);
@@ -376,11 +369,9 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       });
 
       const rows: { date: string; recharged: number; spent: number; net: number }[] = [];
-      for (let i = 0; i < dayCount; i++) {
-        const d = new Date(fromDay.getTime() + i * 86400000);
-        const key = format(d, "yyyy-MM-dd");
+      for (const key of businessDates) {
         const slot = byDay.get(key) || { recharged: 0, spent: 0 };
-        rows.push({ date: format(d, "dd MMM"), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
+        rows.push({ date: formatBusinessDate(key), recharged: slot.recharged, spent: slot.spent, net: slot.recharged - slot.spent });
       }
       setWalletTrend(rows);
     } catch (e) {

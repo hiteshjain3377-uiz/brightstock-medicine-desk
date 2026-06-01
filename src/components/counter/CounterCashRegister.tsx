@@ -87,6 +87,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     return () => { supabase.removeChannel(channel); clearInterval(tick); };
   }, [storeId, counterName, storeHours]);
 
+  const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
+
   const loadData = async () => {
     const { data: record } = await supabase
       .from("menufy_cash_register")
@@ -98,13 +100,37 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
     if (record) {
       setExistingRecord(record);
-      setCashierName((record as any).cashier_name || "");
+      const name = (record as any).cashier_name || "";
+      setCashierName(name);
+      if (name) localStorage.setItem(cashierStorageKey, name);
       setOpeningBalance(record.opening_balance || 0);
       setActualCash(record.actual_cash?.toString() || "");
+    } else {
+      // No record for today — prefill cashier name from previous day (or localStorage)
+      const cached = localStorage.getItem(cashierStorageKey);
+      if (cached) {
+        setCashierName(cached);
+      } else {
+        const { data: prev } = await supabase
+          .from("menufy_cash_register")
+          .select("cashier_name")
+          .eq("store_id", storeId)
+          .eq("counter_name", counterName)
+          .not("cashier_name", "is", null)
+          .order("date", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        const prevName = (prev as any)?.cashier_name || "";
+        if (prevName) {
+          setCashierName(prevName);
+          localStorage.setItem(cashierStorageKey, prevName);
+        }
+      }
     }
 
     await fetchSales();
   };
+
 
   const fetchSales = async () => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
@@ -203,6 +229,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         opening_balance: openingBalance,
       }, { onConflict: "store_id,date,counter_name" });
     setIsSavingOpening(false);
+    if (!error) localStorage.setItem(cashierStorageKey, cashierName);
+
     if (error) {
       toast({ title: "Error saving opening balance", description: error.message, variant: "destructive" });
       return;
@@ -377,12 +405,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
               {openingSaved && <Badge className="bg-green-500/15 text-green-600 border-green-500/30">Saved</Badge>}
             </Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               placeholder="0"
               value={openingBalance}
-              onChange={e => setOpeningBalance(parseFloat(e.target.value) || 0)}
+              onChange={e => setOpeningBalance(parseFloat(e.target.value.replace(/[^0-9.]/g, "")) || 0)}
+              onWheel={e => (e.target as HTMLInputElement).blur()}
               disabled={openingSaved}
             />
+
             {!openingSaved && (
               <Button
                 variant="outline"
@@ -406,12 +437,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <div className="grid gap-2">
             <Label>Actual Cash in Hand (end of day)</Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               placeholder="Count and enter actual cash"
               value={actualCash}
-              onChange={e => setActualCash(e.target.value)}
+              onChange={e => setActualCash(e.target.value.replace(/[^0-9.]/g, ""))}
+              onWheel={e => (e.target as HTMLInputElement).blur()}
               disabled={!openingSaved || dayClosed}
             />
+
             {!openingSaved && (
               <p className="text-xs text-muted-foreground">Save the opening balance first.</p>
             )}

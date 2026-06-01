@@ -260,8 +260,9 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       {/* Sales Summary */}
       {(() => {
         const showWallet = walletActive || summary.walletSales > 0 || summary.walletOrderCount > 0;
+        const cols = showWallet ? "md:grid-cols-6" : "md:grid-cols-5";
         return (
-      <div className={`grid grid-cols-2 ${showWallet ? "md:grid-cols-5" : "md:grid-cols-4"} gap-3`}>
+      <div className={`grid grid-cols-2 ${cols} gap-3`}>
         <Card><CardContent className="pt-4 pb-3 text-center">
           <CurrencyIcon className="w-4 h-4 mx-auto text-muted-foreground" />
           <p className="text-xl font-bold mt-1">{cs}{summary.totalSales.toLocaleString()}</p>
@@ -289,24 +290,15 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             <p className="text-xs text-muted-foreground">{summary.walletOrderCount} wallet</p>
           </CardContent></Card>
         )}
+        <Card className="border-red-500/30"><CardContent className="pt-4 pb-3 text-center">
+          <BookMarked className="w-4 h-4 mx-auto text-red-600" />
+          <p className="text-xl font-bold mt-1 text-red-600">{cs}{summary.duesTotal.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{summary.duesOrderCount} dues</p>
+        </CardContent></Card>
       </div>
         );
       })()}
 
-      {summary.duesTotal > 0 && (
-        <Card className="border-red-500/30 bg-red-500/5">
-          <CardContent className="pt-4 pb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <BookMarked className="w-4 h-4 text-red-600" />
-              <div>
-                <p className="text-sm font-medium text-red-700">Dues (Khata)</p>
-                <p className="text-xs text-muted-foreground">{summary.duesOrderCount} orders marked as due</p>
-              </div>
-            </div>
-            <p className="text-xl font-bold text-red-700">{cs}{summary.duesTotal.toLocaleString()}</p>
-          </CardContent>
-        </Card>
-      )}
 
       {walletActive && (
         <Card>

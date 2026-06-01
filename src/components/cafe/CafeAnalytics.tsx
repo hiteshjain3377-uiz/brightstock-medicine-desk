@@ -927,7 +927,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       </div>
 
       {/* Revenue Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -943,6 +943,20 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
             </div>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <CurrencyIcon className="w-4 h-4" />
+              Yesterday's Revenue
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(revenue.yesterdayRevenue)}</div>
+            <div className="text-xs text-muted-foreground">Previous business day</div>
+          </CardContent>
+        </Card>
+
 
         <Card>
           <CardHeader className="pb-2">

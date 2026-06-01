@@ -60,6 +60,7 @@ interface MenuItem {
   is_vegetarian: boolean;
   is_bestseller: boolean;
   tax_percentage: number;
+  stock?: number | null;
 }
 
 interface ItemVariant {

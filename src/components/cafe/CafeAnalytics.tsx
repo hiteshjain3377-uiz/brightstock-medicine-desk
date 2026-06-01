@@ -5,7 +5,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/lib/supabase";
 import { TrendingUp, TrendingDown, ShoppingBag, Clock, Utensils, CalendarIcon, Download, FileSpreadsheet, Store, Globe } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area, ComposedChart } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Line, Legend, AreaChart, Area, ComposedChart } from "recharts";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, startOfYear, subMonths } from "date-fns";
 import * as XLSX from "xlsx";
 import { getCurrencyIcon } from "@/lib/currency-icons";
@@ -98,6 +98,39 @@ const formatBusinessDate = (date: string, withYear = false) =>
   })
     .format(new Date(`${date}T00:00:00Z`))
     .replace(/,/g, '');
+
+const HOUR_MS = 60 * 60 * 1000;
+
+const formatBusinessHour = (date: Date) =>
+  new Intl.DateTimeFormat('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
+
+const getHourlyBuckets = (from: Date, to: Date) => {
+  const startMs = from.getTime();
+  const endExclusiveMs = to.getTime() + 1;
+  const buckets: { key: string; label: string; startMs: number; endMs: number }[] = [];
+
+  for (let cursor = startMs, index = 0; cursor < endExclusiveMs && index < 48; cursor += HOUR_MS, index += 1) {
+    buckets.push({
+      key: `hour-${index}`,
+      label: formatBusinessHour(new Date(cursor)),
+      startMs: cursor,
+      endMs: Math.min(cursor + HOUR_MS, endExclusiveMs),
+    });
+  }
+
+  return buckets.length ? buckets : [{ key: 'hour-0', label: formatBusinessHour(from), startMs, endMs: endExclusiveMs }];
+};
+
+const getHourlyBucketKey = (buckets: ReturnType<typeof getHourlyBuckets>, date: Date) => {
+  const ts = date.getTime();
+  const bucket = buckets.find((b) => ts >= b.startMs && ts < b.endMs);
+  return bucket?.key || null;
+};
 
 // Custom tooltip component for enhanced details
 const CustomTooltip = ({ 

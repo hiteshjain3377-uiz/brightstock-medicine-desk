@@ -10,6 +10,7 @@ import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, each
 import * as XLSX from "xlsx";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
+import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 
 interface CafeAnalyticsProps {
   storeId: string;
@@ -190,6 +191,27 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
   const [walletTrend, setWalletTrend] = useState<{ date: string; recharged: number; spent: number; net: number }[]>([]);
   const [walletEnabled, setWalletEnabled] = useState<boolean>(false);
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+
+  useEffect(() => {
+    if (!storeId) return;
+    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+  }, [storeId]);
+
+  // Re-fetch on business-day rollover so "Today" auto-refreshes at the reset time.
+  useEffect(() => {
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const id = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        fetchAnalytics();
+        fetchDuesAnalytics();
+        fetchWalletAnalytics();
+      }
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [storeHours.resetTime]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -201,7 +223,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         setWalletEnabled(!!(data as any)?.wallet_enabled);
       } catch { setWalletEnabled(false); }
     })();
-  }, [storeId, dateRange]);
+  }, [storeId, dateRange, storeHours.resetTime]);
 
   const fetchDuesAnalytics = async () => {
     try {
@@ -342,11 +364,22 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     setLoading(true);
     
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-    const yesterdayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toISOString();
-    // Rolling last-7-days window (today − 6 at start of local day) to match
-    // the canonical /menufy-api/sales?preset=last_7_days endpoint.
-    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0).toISOString();
+    // Use the store's daily Refresh Time to define what "today" means.
+    // If resetTime is 16:37, "today" runs from 16:37 → next-day 16:37.
+    const bdToday = getCurrentBusinessDate(storeHours.resetTime);
+    const bdYesterday = (() => {
+      const d = new Date(`${bdToday}T00:00:00`);
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().slice(0, 10);
+    })();
+    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const todayStart = todayRange.start;
+    const todayEnd = todayRange.end;
+    const yesterdayStart = yestRange.start;
+    const yesterdayEnd = yestRange.end;
+    // Rolling 7-day window aligned to the business-day start.
+    const weekStart = new Date(new Date(todayStart).getTime() - 6 * 86_400_000).toISOString();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
     const yearStart = new Date(now.getFullYear(), 0, 1).toISOString();
 
@@ -387,15 +420,15 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
       // Calculate revenue for different periods
       const todayRevenue = orders
-        .filter(o => new Date(o.created_at) >= new Date(todayStart))
+        .filter(o => new Date(o.created_at) >= new Date(todayStart) && new Date(o.created_at) < new Date(todayEnd))
         .reduce((sum, o) => sum + Number(o.total_amount), 0);
       
       const yesterdayRevenue = orders
-        .filter(o => new Date(o.created_at) >= new Date(yesterdayStart) && new Date(o.created_at) < new Date(todayStart))
+        .filter(o => new Date(o.created_at) >= new Date(yesterdayStart) && new Date(o.created_at) < new Date(yesterdayEnd))
         .reduce((sum, o) => sum + Number(o.total_amount), 0);
 
       const weekRevenue = orders
-        .filter(o => new Date(o.created_at) >= new Date(weekStart))
+        .filter(o => new Date(o.created_at) >= new Date(weekStart) && new Date(o.created_at) < new Date(todayEnd))
         .reduce((sum, o) => sum + Number(o.total_amount), 0);
 
       const monthRevenue = orders
@@ -730,12 +763,21 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const setPresetRange = (preset: 'today' | 'yesterday' | 'week' | 'month' | 'year') => {
     const now = new Date();
     setActivePreset(preset);
+    // Anchor "today"/"yesterday" to the configured Refresh Time (business day).
+    const bdToday = getCurrentBusinessDate(storeHours.resetTime);
+    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const bdYesterday = (() => {
+      const d = new Date(`${bdToday}T00:00:00`);
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().slice(0, 10);
+    })();
+    const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     switch (preset) {
       case 'today':
-        setDateRange({ from: now, to: now });
+        setDateRange({ from: new Date(todayRange.start), to: new Date(new Date(todayRange.end).getTime() - 1) });
         break;
       case 'yesterday':
-        setDateRange({ from: subDays(now, 1), to: subDays(now, 1) });
+        setDateRange({ from: new Date(yestRange.start), to: new Date(new Date(yestRange.end).getTime() - 1) });
         break;
       case 'week':
         setDateRange({ from: subDays(now, 7), to: now });

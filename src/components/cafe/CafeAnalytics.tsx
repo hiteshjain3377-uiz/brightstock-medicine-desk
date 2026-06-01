@@ -332,6 +332,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
       const outstandingNow = ((duesRes.data as any[]) || []).reduce((s, r) => s + Number(r.balance || 0), 0);
       const recoveredAll = ((auditAllRes.data as any[]) || []).reduce((s, r) => s + Number(r.previous_dues_cleared || 0), 0);
+      let outstandingAtRangeEnd = outstandingNow;
+      ((auditAfterRes.data as any[]) || []).forEach((r) => {
+        outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
+      });
 
       const auditRangeRows = ((auditRangeRes.data as any[]) || []);
       let recovered = 0;
@@ -367,23 +371,6 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         setDuesStats({ outstanding: outstandingNow, recovered, recoveredAll });
         return;
       }
-
-      auditRangeRows.forEach((r) => {
-        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
-        const slot = byDay.get(key);
-        const cleared = Number(r.previous_dues_cleared || 0);
-        const added = Number(r.new_due_amount || 0);
-        if (slot) {
-          slot.cleared += cleared;
-          slot.added += added;
-        }
-      });
-
-      // Outstanding at the end of the selected range = current outstanding rolled back by any audit activity AFTER the range
-      let outstandingAtRangeEnd = outstandingNow;
-      ((auditAfterRes.data as any[]) || []).forEach((r) => {
-        outstandingAtRangeEnd = outstandingAtRangeEnd - Number(r.new_due_amount || 0) + Number(r.previous_dues_cleared || 0);
-      });
 
       // Walk backward across the range — always emits dayCount rows, even when no audit data exists.
       const days: { date: string; outstanding: number; cleared: number; added: number }[] = [];

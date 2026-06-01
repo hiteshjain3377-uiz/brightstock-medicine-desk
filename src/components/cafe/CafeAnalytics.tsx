@@ -225,6 +225,16 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     })();
   }, [storeId, dateRange, storeHours.resetTime]);
 
+  // If the user picked a preset before storeHours (resetTime) loaded, the
+  // range was anchored to calendar midnight. Re-apply whenever resetTime
+  // changes so business-day boundaries are honored.
+  useEffect(() => {
+    if (activePreset && activePreset !== 'custom') {
+      setPresetRange(activePreset as any);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeHours.resetTime]);
+
   const fetchDuesAnalytics = async () => {
     try {
       const startDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());

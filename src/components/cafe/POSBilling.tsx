@@ -2609,7 +2609,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   const dueNow = round2(Math.min(requested > 0 ? requested : total, total));
                   const payNow = round2(Math.max(0, total + (clearDuesAmount > 0 ? clearDuesAmount : 0) - dueNow));
                   return payNow > 0
-                    ? `Pay ${cs}${payNow.toFixed(2)} · Due ${cs}${dueNow.toFixed(2)}`
+                    ? `Pay ${cs}${payNow.toFixed(2)} ${partialPayMethod.toUpperCase()} · Due ${cs}${dueNow.toFixed(2)}`
                     : `Due ${cs}${dueNow.toFixed(2)}`;
                 }
                 if (paymentMethod === "wallet") {

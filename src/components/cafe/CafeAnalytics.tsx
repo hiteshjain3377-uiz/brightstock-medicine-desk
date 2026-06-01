@@ -191,6 +191,27 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
   const [walletTrend, setWalletTrend] = useState<{ date: string; recharged: number; spent: number; net: number }[]>([]);
   const [walletEnabled, setWalletEnabled] = useState<boolean>(false);
+  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+
+  useEffect(() => {
+    if (!storeId) return;
+    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+  }, [storeId]);
+
+  // Re-fetch on business-day rollover so "Today" auto-refreshes at the reset time.
+  useEffect(() => {
+    let lastBd = getCurrentBusinessDate(storeHours.resetTime);
+    const id = setInterval(() => {
+      const bd = getCurrentBusinessDate(storeHours.resetTime);
+      if (bd !== lastBd) {
+        lastBd = bd;
+        fetchAnalytics();
+        fetchDuesAnalytics();
+        fetchWalletAnalytics();
+      }
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [storeHours.resetTime]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -202,7 +223,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
         setWalletEnabled(!!(data as any)?.wallet_enabled);
       } catch { setWalletEnabled(false); }
     })();
-  }, [storeId, dateRange]);
+  }, [storeId, dateRange, storeHours.resetTime]);
 
   const fetchDuesAnalytics = async () => {
     try {

@@ -57,7 +57,7 @@ const CHART_COLORS = [
   "hsl(var(--chart-5, 340 75% 55%))",
 ];
 
-export const CounterAnalytics = ({ storeId, selectedDate }: CounterAnalyticsProps) => {
+export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAnalyticsProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
   const { toast } = useToast();
@@ -72,14 +72,17 @@ export const CounterAnalytics = ({ storeId, selectedDate }: CounterAnalyticsProp
   useEffect(() => {
     fetchAnalytics();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storeId, period, selectedDate]);
+  }, [storeId, period, selectedDate, dateRange?.start, dateRange?.end]);
 
   const fetchAnalytics = async () => {
     setIsLoading(true);
 
     let startIso: string;
     let endIso: string;
-    if (selectedDate) {
+    if (dateRange) {
+      startIso = dateRange.start;
+      endIso = dateRange.end;
+    } else if (selectedDate) {
       const { fetchStoreOperatingHours, getBusinessDayRange } = await import("@/lib/business-day");
       const hours = await fetchStoreOperatingHours(supabase, storeId);
       const range = getBusinessDayRange(selectedDate, hours.menuOpenTime, hours.menuCloseTime, hours.resetTime);

@@ -348,7 +348,10 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const fromRaw = dateRange.from instanceof Date && !isNaN(dateRange.from.getTime()) ? dateRange.from : today;
       const toRaw = dateRange.to instanceof Date && !isNaN(dateRange.to.getTime()) ? dateRange.to : fromRaw;
       const [a, b] = fromRaw.getTime() <= toRaw.getTime() ? [fromRaw, toRaw] : [toRaw, fromRaw];
-      const businessDates = getIsoDateSpan(a.toISOString().slice(0, 10), b.toISOString().slice(0, 10));
+      const businessDates = getIsoDateSpan(
+        getCurrentBusinessDate(storeHours.resetTime, a),
+        getCurrentBusinessDate(storeHours.resetTime, b),
+      );
 
       const { data } = await (supabase as any)
         .from("menufy_customer_wallet_transactions")
@@ -360,7 +363,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const byDay = new Map<string, { recharged: number; spent: number }>();
       businessDates.forEach((date) => byDay.set(date, { recharged: 0, spent: 0 }));
       ((data as any[]) || []).forEach((r) => {
-        const key = new Date(r.created_at).toISOString().slice(0, 10);
+        const key = getCurrentBusinessDate(storeHours.resetTime, new Date(r.created_at));
         const slot = byDay.get(key);
         if (!slot) return;
         const amt = Number(r.amount || 0);

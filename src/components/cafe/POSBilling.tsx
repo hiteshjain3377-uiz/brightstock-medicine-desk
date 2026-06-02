@@ -740,8 +740,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getCartQtyForItem = (itemId: string) =>
     cart.reduce((sum, c) => sum + (c.menuItem?.id === itemId ? c.quantity : 0), 0);
 
-  const addToCart = (item: MenuItem, variant?: ItemVariant) => {
-    const price = variant ? variant.price : item.price;
+  const addToCart = (
+    item: MenuItem,
+    variant?: ItemVariant,
+    selectedModifiers: { name: string; price: number }[] = [],
+  ) => {
+    const basePrice = variant ? variant.price : item.price;
+    const modsTotal = selectedModifiers.reduce((s, m) => s + (Number(m.price) || 0), 0);
+    const price = basePrice + modsTotal;
     // Stock enforcement — block if adding 1 more would exceed available stock.
     // null stock = unlimited (untracked).
     if (item.stock !== null && item.stock !== undefined) {
@@ -755,10 +761,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         return;
       }
     }
-    const existingIndex = cart.findIndex(
-      c => c.menuItem?.id === item.id && c.variant?.id === variant?.id
-    );
-    
+    // Only stack identical lines (same item, same variant, same modifier set)
+    const modKey = selectedModifiers.map(m => m.name).sort().join("|");
+    const existingIndex = cart.findIndex(c => {
+      if (c.menuItem?.id !== item.id) return false;
+      if (c.variant?.id !== variant?.id) return false;
+      const cKey = (c.modifiers || []).map(m => m.name).sort().join("|");
+      return cKey === modKey;
+    });
+
     if (existingIndex >= 0) {
       const updated = [...cart];
       updated[existingIndex].quantity += 1;
@@ -770,10 +781,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         menuItem: item,
         variant,
         quantity: 1,
-        modifiers: [],
+        modifiers: selectedModifiers,
         totalPrice: price,
       }]);
     }
+  };
+
+  // Entry point — opens modifier picker if item has add-ons, else adds directly.
+  const handleAddItemClick = (item: MenuItem, variant?: ItemVariant) => {
+    const mods = getItemModifiers(item.id);
+    if (mods.length > 0) {
+      setModifierDialog({ item, variant, selected: [] });
+      return;
+    }
+    addToCart(item, variant);
   };
 
   const addMembershipToCart = (

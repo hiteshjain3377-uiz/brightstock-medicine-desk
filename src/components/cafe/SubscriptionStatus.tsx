@@ -165,7 +165,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
               ) : (
                 <span className="flex items-center gap-1">
                   {currentTier === "pro" && <Crown className="w-4 h-4 text-primary" />}
-                  {getPlanDisplayName(subscription.plan_type)} Plan
+                  {getPlanDisplayName(effectivePlanType)} Plan
                 </span>
               )}
             </CardDescription>

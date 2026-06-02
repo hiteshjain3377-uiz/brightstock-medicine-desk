@@ -426,10 +426,43 @@ const DigitalMenu = () => {
       .from("menufy_menu_items")
       .select("*")
       .eq("store_id", storeId)
-      .eq("is_available", true)
       .order("display_order");
-    if (data) setMenuItems(data);
+    if (data) setMenuItems(getDisplayableMenuItems(data as MenuItem[]));
   };
+
+  const normalizeMenuItemText = (value: string | null | undefined) =>
+    (value || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+  const getMenuItemDedupeKey = (item: MenuItem) => [
+    normalizeMenuItemText(item.name),
+    normalizeMenuItemText(item.description),
+    Number(item.price || 0).toFixed(2),
+  ].join("|");
+
+  const getDisplayableMenuItems = (items: MenuItem[]) => {
+    const groups = new Map<string, MenuItem[]>();
+    items.forEach((item) => {
+      const key = getMenuItemDedupeKey(item);
+      groups.set(key, [...(groups.get(key) || []), item]);
+    });
+    return Array.from(groups.values())
+      .map((group) => {
+        const trackedRows = group.filter((i) => i.stock !== null && i.stock !== undefined);
+        const candidates = trackedRows.length > 0 ? trackedRows : group;
+        const available = candidates.filter(
+          (i) => i.is_available !== false && (i.stock === null || i.stock === undefined || i.stock > 0)
+        );
+        if (available.length === 0) return null;
+        return [...available].sort((a, b) => {
+          const oa = a.display_order ?? Number.MAX_SAFE_INTEGER;
+          const ob = b.display_order ?? Number.MAX_SAFE_INTEGER;
+          if (oa !== ob) return oa - ob;
+          return a.id.localeCompare(b.id);
+        })[0];
+      })
+      .filter((i): i is MenuItem => Boolean(i));
+  };
+
 
   const fetchModifiers = async (storeId: string) => {
     const { data } = await supabase

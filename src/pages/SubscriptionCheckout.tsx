@@ -314,6 +314,9 @@ const SubscriptionCheckout = () => {
     });
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<PaymentVerificationStatus>("idle");
+  const [paymentReason, setPaymentReason] = useState<string | null>(null);
+  const [lastPaymentId, setLastPaymentId] = useState<string | null>(null);
 
   const handlePayNow = async () => {
     if (!selectedPlan || !resolvedStoreId) return;

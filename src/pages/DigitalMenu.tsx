@@ -666,6 +666,15 @@ const DigitalMenu = () => {
   };
 
   const addToCartDirect = (item: MenuItem, mods: SelectedModifier[], instructions: string) => {
+    if (item.stock !== null && item.stock !== undefined) {
+      const inCart = cart
+        .filter((c) => c.id === item.id && !c.isStampReward)
+        .reduce((s, c) => s + c.quantity, 0);
+      if (inCart + 1 > item.stock) {
+        toast.error(`Only ${item.stock} ${cleanName(item.name)} available in stock`);
+        return;
+      }
+    }
     const cartItemId = `${item.id}-${Date.now()}`;
     const newCartItem: CartItem = {
       ...item,
@@ -697,6 +706,20 @@ const DigitalMenu = () => {
       setItemToDelete(item);
       return;
     }
+    if (delta > 0) {
+      const menuItem = menuItems.find((m) => m.id === item.id);
+      const stock = menuItem?.stock;
+      if (stock !== null && stock !== undefined) {
+        const inCart = cart
+          .filter((c) => c.id === item.id && !c.isStampReward)
+          .reduce((s, c) => s + c.quantity, 0);
+        if (inCart + delta > stock) {
+          toast.error(`Only ${stock} ${cleanName(item.name)} available in stock`);
+          return;
+        }
+      }
+    }
+
     setCart((prev) => {
       return prev
         .map((i) => (i.cartItemId === cartItemId ? { ...i, quantity: i.quantity + delta } : i))

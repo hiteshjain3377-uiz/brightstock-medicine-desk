@@ -450,19 +450,22 @@ const DigitalMenu = () => {
       supabase
         .from("menufy_item_modifiers")
         .select("*")
-        .eq("store_id", storeId)
-        .eq("is_available", true),
+        .eq("store_id", storeId),
     ]);
     if (itemData) {
       const rawItems = itemData as MenuItem[];
       const displayableItems = getDisplayableMenuItems(rawItems);
       const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
+      const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getMenuItemModifierLinkKey(item), item.id]));
       const displayableIdBySourceId = new Map<string, string>();
       rawItems.forEach((item) => {
-        const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
+        const displayableId =
+          displayableIdByDedupeKey.get(getMenuItemDedupeKey(item)) ||
+          displayableIdByModifierLinkKey.get(getMenuItemModifierLinkKey(item));
         if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
       });
       const displayableModifiers = ((modifierData || []) as ItemModifier[])
+        .filter((modifier) => modifier.is_available !== false)
         .map((modifier) => {
           const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
           return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
@@ -489,6 +492,8 @@ const DigitalMenu = () => {
     normalizeMenuItemText(item.description),
     Number(item.price || 0).toFixed(2),
   ].join("|");
+
+  const getMenuItemModifierLinkKey = (item: Pick<MenuItem, "name">) => normalizeMenuItemText(item.name);
 
   const getDisplayableMenuItems = (items: MenuItem[]) => {
     const groups = new Map<string, MenuItem[]>();

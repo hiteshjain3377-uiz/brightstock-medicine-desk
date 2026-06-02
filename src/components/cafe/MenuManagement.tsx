@@ -335,6 +335,11 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         .insert(modifiersToInsert)
         .select();
       
+      if (modError) {
+        toast({ title: "Item saved, but add-ons failed", description: modError.message, variant: "destructive" });
+        return;
+      }
+
       if (!modError && modData) {
         setModifiers([...modifiers, ...modData]);
       }
@@ -493,7 +498,12 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       .select()
       .single();
     
-    if (!error && data) {
+    if (error) {
+      toast({ title: "Add-on failed", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    if (data) {
       setModifiers([...modifiers, data]);
       setNewModifier({ name: "", price: "", type: "addon" });
       toast({ title: "Add-on added!" });
@@ -1649,6 +1659,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                         })
                         .select()
                         .single();
+                      if (error) {
+                        toast({ title: "Add-on failed", description: error.message, variant: "destructive" });
+                        return;
+                      }
                       if (!error && data) {
                         setModifiers([...modifiers, data]);
                         setNewModifier({ name: "", price: "", type: "addon" });

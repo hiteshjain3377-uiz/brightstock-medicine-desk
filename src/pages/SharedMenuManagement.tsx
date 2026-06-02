@@ -10,6 +10,8 @@ import { Lock, UtensilsCrossed } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
+import { setCurrentLocalStoreId } from "@/lib/current-local-store";
+import { refreshStorageMode } from "@/lib/storage-mode";
 
 const SharedMenuManagement = () => {
   const { storeId } = useParams<{ storeId: string }>();
@@ -45,6 +47,8 @@ const SharedMenuManagement = () => {
       setIsLoading(false);
       return;
     }
+    setCurrentLocalStoreId(storeId!);
+    await refreshStorageMode(storeId!);
     setStoreName(store.name);
     setIsLoading(false);
   };

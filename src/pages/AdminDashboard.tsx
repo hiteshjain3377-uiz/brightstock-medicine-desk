@@ -138,11 +138,11 @@ const AdminDashboard = () => {
             navigate("/subscription");
             return;
           }
-          setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
           // Seed local-routing context: every operational supabase.from(...) call
           // in cafe screens uses this store id to decide cloud vs IndexedDB.
           setCurrentLocalStoreId(fullStore.id);
           await refreshStorageMode(fullStore.id);
+          setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
           setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);

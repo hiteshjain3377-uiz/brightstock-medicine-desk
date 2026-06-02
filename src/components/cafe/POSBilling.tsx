@@ -450,12 +450,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
       if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
     });
-    const displayableModifiers = ((modRes.data || []) as any[])
+    const displayableModifiers = ((modRes.data || []) as ItemModifier[])
       .map((modifier) => {
         const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
         return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
       })
-      .filter(Boolean);
+      .filter((modifier): modifier is ItemModifier => Boolean(modifier));
 
     setCategories(catRes.data || []);
     setMenuItems(displayableItems);

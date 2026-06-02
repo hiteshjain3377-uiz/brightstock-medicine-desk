@@ -310,12 +310,12 @@ const DigitalMenu = () => {
     }
   }, [slug]);
 
-  // Real-time subscription for tables
+  // Real-time subscription for tables + menu items (availability/stock)
   useEffect(() => {
     if (!store?.id) return;
     
     const channel = supabase
-      .channel('digital-menu-tables')
+      .channel('digital-menu-live')
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
@@ -324,12 +324,24 @@ const DigitalMenu = () => {
       }, () => {
         fetchAvailableTables(store.id);
       })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_menu_items',
+        filter: `store_id=eq.${store.id}`,
+      }, () => {
+        fetchMenuItems(store.id);
+      })
       .subscribe();
+
+    const refreshTimer = window.setInterval(() => fetchMenuItems(store.id), 5000);
 
     return () => {
       supabase.removeChannel(channel);
+      window.clearInterval(refreshTimer);
     };
   }, [store?.id]);
+
 
   const fetchStoreBySlug = async () => {
     setLoading(true);

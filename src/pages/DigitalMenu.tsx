@@ -666,15 +666,36 @@ const DigitalMenu = () => {
   };
 
   const addToCartDirect = (item: MenuItem, mods: SelectedModifier[], instructions: string) => {
+    const dedupeKey = getMenuItemDedupeKey(item);
     if (item.stock !== null && item.stock !== undefined) {
       const inCart = cart
-        .filter((c) => c.id === item.id && !c.isStampReward)
+        .filter((c) => !c.isStampReward && getMenuItemDedupeKey(c) === dedupeKey)
         .reduce((s, c) => s + c.quantity, 0);
       if (inCart + 1 > item.stock) {
         toast.error(`Only ${item.stock} ${cleanName(item.name)} available in stock`);
         return;
       }
     }
+
+    // Stack with existing identical line (same item, no modifiers, no instructions)
+    const modsSignature = JSON.stringify([...mods].map(m => m.id).sort());
+    const existing = cart.find(
+      (c) =>
+        !c.isStampReward &&
+        getMenuItemDedupeKey(c) === dedupeKey &&
+        (c.specialInstructions || "") === (instructions || "") &&
+        JSON.stringify([...(c.selectedModifiers || [])].map(m => m.id).sort()) === modsSignature
+    );
+    if (existing) {
+      setCart(prev =>
+        prev.map(c =>
+          c.cartItemId === existing.cartItemId ? { ...c, quantity: c.quantity + 1 } : c
+        )
+      );
+      toast.success(`${cleanName(item.name)} added to cart`);
+      return;
+    }
+
     const cartItemId = `${item.id}-${Date.now()}`;
     const newCartItem: CartItem = {
       ...item,

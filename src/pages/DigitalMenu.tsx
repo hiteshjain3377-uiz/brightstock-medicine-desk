@@ -80,6 +80,8 @@ interface MenuItem {
   is_bestseller: boolean | null;
   category_id: string;
   recommended_pairing: string[] | null;
+  stock?: number | null;
+  display_order?: number | null;
 }
 
 interface Category {

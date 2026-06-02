@@ -2,14 +2,13 @@
 // Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature,
 //         storeId, planId, amount, durationMonths, startDateIso }
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const SUBSCRIPTION_TABLES = ["menufy_store_subscriptions", "store_subscriptions"] as const;
+
+const isMissingTableError = (error: { code?: string; message?: string } | null) =>
+  error?.code === "PGRST205" || error?.code === "42P01" || error?.message?.includes("Could not find the table");
 
 async function hmacSha256Hex(key: string, message: string): Promise<string> {
   const enc = new TextEncoder();
@@ -99,7 +98,9 @@ Deno.serve(async (req) => {
     }
 
     // Activate subscription using service role
-    const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
+    const supabase = createClient(SUPABASE_URL, SERVICE_KEY, {
+      auth: { persistSession: false },
+    });
 
     const startDate = startDateIso ? new Date(startDateIso) : new Date();
     if (isNaN(startDate.getTime())) {
@@ -111,9 +112,7 @@ Deno.serve(async (req) => {
     const endDate = new Date(startDate);
     endDate.setMonth(endDate.getMonth() + durationMonths);
 
-    const { data: insertData, error: insertError } = await supabase
-      .from("store_subscriptions")
-      .insert({
+    const subscriptionPayload = {
         store_id: storeId,
         plan_type: planId,
         amount: Math.round(amount),
@@ -121,9 +120,29 @@ Deno.serve(async (req) => {
         upi_transaction_id: razorpay_payment_id,
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
-      })
-      .select()
-      .single();
+      };
+
+    let insertData: unknown = null;
+    let insertError: { code?: string; message?: string } | null = null;
+    let insertedTable = "";
+
+    for (const table of SUBSCRIPTION_TABLES) {
+      const result = await supabase
+        .from(table)
+        .insert(subscriptionPayload)
+        .select()
+        .single();
+
+      if (!result.error) {
+        insertData = result.data;
+        insertedTable = table;
+        insertError = null;
+        break;
+      }
+
+      insertError = result.error;
+      if (!isMissingTableError(result.error)) break;
+    }
 
     if (insertError) {
       console.error("Subscription insert error:", insertError);
@@ -141,6 +160,7 @@ Deno.serve(async (req) => {
       JSON.stringify({
         verified: true,
         subscription: insertData,
+        table: insertedTable,
         paymentId: razorpay_payment_id,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },

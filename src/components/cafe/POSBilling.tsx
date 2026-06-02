@@ -61,6 +61,7 @@ interface MenuItem {
   is_bestseller: boolean;
   tax_percentage: number;
   stock?: number | null;
+  display_order?: number | null;
 }
 
 interface ItemVariant {
@@ -370,10 +371,45 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
+  const normalizeMenuItemName = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
+
+  const getDisplayableMenuItems = (items: MenuItem[]) => {
+    const groups = new Map<string, MenuItem[]>();
+    items.forEach((item) => {
+      const key = normalizeMenuItemName(item.name);
+      groups.set(key, [...(groups.get(key) || []), item]);
+    });
+
+    return Array.from(groups.values())
+      .map((group) => {
+        // If an item is inventory-tracked anywhere, POS should follow the
+        // inventory-tracked row and ignore older/untracked duplicate menu rows.
+        const inventoryTrackedRows = group.filter((item) => item.stock !== null && item.stock !== undefined);
+        const candidates = inventoryTrackedRows.length > 0 ? inventoryTrackedRows : group;
+        const availableCandidates = candidates.filter(
+          (item) => item.is_available !== false && (item.stock === null || item.stock === undefined || item.stock > 0)
+        );
+        if (availableCandidates.length === 0) return null;
+        return [...availableCandidates].sort((a, b) => {
+          const orderA = a.display_order ?? Number.MAX_SAFE_INTEGER;
+          const orderB = b.display_order ?? Number.MAX_SAFE_INTEGER;
+          if (orderA !== orderB) return orderA - orderB;
+          return a.id.localeCompare(b.id);
+        })[0];
+      })
+      .filter((item): item is MenuItem => Boolean(item))
+      .sort((a, b) => {
+        const orderA = a.display_order ?? Number.MAX_SAFE_INTEGER;
+        const orderB = b.display_order ?? Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.name.localeCompare(b.name);
+      });
+  };
+
   const fetchData = async () => {
     const [catRes, itemRes, varRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
       supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
-      supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+      supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).order("display_order"),
       supabase.from("menufy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
@@ -382,9 +418,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("menufy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
+    const displayableItems = getDisplayableMenuItems((itemRes.data || []) as MenuItem[]);
+    const displayableItemIds = new Set(displayableItems.map((item) => item.id));
+
     setCategories(catRes.data || []);
-    setMenuItems(itemRes.data || []);
-    setVariants(varRes.data || []);
+    setMenuItems(displayableItems);
+    setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.menu_item_id)));
     setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
     setPromoCodes(promoRes.data || []);

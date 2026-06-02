@@ -139,9 +139,9 @@ Deno.serve(async (req) => {
       dayEnd.setDate(dayEnd.getDate() + 1);
 
       const { data: subs, error } = await supabase
-        .from("store_subscriptions")
+        .from("menufy_store_subscriptions")
         .select(
-          "id, store_id, plan_type, end_date, payment_status, store:stores(id, name, owner_name, owner_email, email)",
+          "id, store_id, plan_type, end_date, payment_status, store:menufy_stores(id, name, owner_name, owner_email, email)",
         )
         .eq("payment_status", "completed")
         .gte("end_date", dayStart.toISOString())

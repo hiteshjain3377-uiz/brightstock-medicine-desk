@@ -1123,9 +1123,6 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                                       <DropdownMenuItem onClick={() => setEditingItem(item)}>
                                         <Edit className="w-4 h-4 mr-2" /> Edit Item
                                       </DropdownMenuItem>
-                                      <DropdownMenuItem onClick={() => setManagingItemId(item.id)}>
-                                        <Package className="w-4 h-4 mr-2" /> Variants & Add-ons
-                                      </DropdownMenuItem>
                                       <DropdownMenuItem 
                                         onClick={() => handleDeleteItem(item.id)}
                                         className="text-destructive"
@@ -1545,112 +1542,12 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                   onCheckedChange={v => setEditingItem({ ...editingItem, is_bestseller: v })}
                 />
               </div>
-              <Button 
-                type="button" 
-                variant="outline" 
-                className="w-full"
-                onClick={() => {
-                  setManagingItemId(editingItem.id);
-                }}
-              >
-                <Package className="w-4 h-4 mr-2" /> Manage Variants & Add-ons
-              </Button>
               <Button onClick={handleUpdateItem} className="w-full">Save Changes</Button>
             </div>
           )}
         </DialogContent>
       </Dialog>
 
-      {/* Variants & Modifiers Dialog */}
-      <Dialog open={!!managingItemId} onOpenChange={() => setManagingItemId(null)}>
-        <DialogContent className="max-w-[calc(100vw-2rem)] md:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-base md:text-lg">
-              {managingItem?.name} - Variants & Add-ons
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-6 max-h-[60vh] md:max-h-[70vh] overflow-y-auto pr-2">
-            {/* Variants Section */}
-            <div>
-              <h4 className="font-medium mb-3 text-sm md:text-base">Size Variants</h4>
-              <div className="space-y-2 mb-3">
-                {itemVariants.length === 0 ? (
-                  <p className="text-xs md:text-sm text-muted-foreground">No variants added</p>
-                ) : (
-                  itemVariants.map(v => (
-                    <div key={v.id} className="flex items-center justify-between p-2 bg-muted rounded text-sm">
-                      <span className="truncate">{v.name}</span>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-medium">{cs}{v.price}</span>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteVariant(v.id)}>
-                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Input 
-                  placeholder="e.g., Large"
-                  value={newVariant.name}
-                  onChange={e => setNewVariant({ ...newVariant, name: e.target.value })}
-                  className="flex-1 h-9 text-sm"
-                />
-                <Input 
-                  placeholder="Price"
-                  type="number"
-                  value={newVariant.price}
-                  onChange={e => setNewVariant({ ...newVariant, price: e.target.value })}
-                  className="w-20 md:w-24 h-9 text-sm"
-                />
-                <Button size="sm" onClick={handleAddVariant} className="h-9">Add</Button>
-              </div>
-            </div>
-
-            {/* Modifiers Section */}
-            <div>
-              <h4 className="font-medium mb-3 text-sm md:text-base">Add-ons / Modifiers</h4>
-              <div className="space-y-2 mb-3">
-                {itemModifiers.length === 0 ? (
-                  <p className="text-xs md:text-sm text-muted-foreground">No add-ons added</p>
-                ) : (
-                  itemModifiers.map(m => (
-                    <div key={m.id} className="flex items-center justify-between p-2 bg-muted rounded text-sm">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="truncate">{m.name}</span>
-                        <Badge variant="outline" className="text-[10px] shrink-0">{m.modifier_type}</Badge>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-medium">+{cs}{m.price}</span>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteModifier(m.id)}>
-                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Input 
-                  placeholder="e.g., Extra Cheese"
-                  value={newModifier.name}
-                  onChange={e => setNewModifier({ ...newModifier, name: e.target.value })}
-                  className="flex-1 h-9 text-sm"
-                />
-                <Input 
-                  placeholder="Price"
-                  type="number"
-                  value={newModifier.price}
-                  onChange={e => setNewModifier({ ...newModifier, price: e.target.value })}
-                  className="w-20 md:w-24 h-9 text-sm"
-                />
-                <Button size="sm" onClick={handleAddModifier} className="h-9">Add</Button>
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

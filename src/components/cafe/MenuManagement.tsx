@@ -553,12 +553,18 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Description": "A freshly brewed coffee",
         "Price": 150,
         "Type (Veg/Non-Veg)": "Veg",
+        "Available": "Yes",
+        "Bestseller": "No",
+        "Prep Time (min)": 5,
+        "Tax %": 5,
+        "Variants": "Small: 100, Medium: 150, Large: 200",
         "Customization Name 1": "Extra Sugar",
         "Customization Price 1": 10,
         "Customization Name 2": "Whipped Cream",
         "Customization Price 2": 25,
         "Customization Name 3": "",
         "Customization Price 3": "",
+        "Recommended Pairings": "Cookies, Croissant",
       },
       {
         "Category": "",
@@ -566,12 +572,18 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Description": "Chilled coffee with ice cream",
         "Price": 180,
         "Type (Veg/Non-Veg)": "Veg",
+        "Available": "Yes",
+        "Bestseller": "Yes",
+        "Prep Time (min)": 7,
+        "Tax %": 5,
+        "Variants": "",
         "Customization Name 1": "Extra Ice Cream",
         "Customization Price 1": 30,
         "Customization Name 2": "",
         "Customization Price 2": "",
         "Customization Name 3": "",
         "Customization Price 3": "",
+        "Recommended Pairings": "",
       },
       {
         "Category": "Snacks",
@@ -579,32 +591,39 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Description": "Juicy chicken patty with fresh veggies",
         "Price": 180,
         "Type (Veg/Non-Veg)": "Non-Veg",
+        "Available": "Yes",
+        "Bestseller": "No",
+        "Prep Time (min)": 12,
+        "Tax %": 5,
+        "Variants": "Single: 180, Double: 280",
         "Customization Name 1": "Extra Cheese",
         "Customization Price 1": 30,
         "Customization Name 2": "",
         "Customization Price 2": "",
         "Customization Name 3": "",
         "Customization Price 3": "",
+        "Recommended Pairings": "Fries, Coke",
       }
     ];
 
-    const ws = XLSX.utils.json_to_sheet(templateData);
+    const ws = XLSX.utils.json_to_sheet(templateData, {
+      header: [
+        "Category", "Item Name", "Description", "Price", "Type (Veg/Non-Veg)",
+        "Available", "Bestseller", "Prep Time (min)", "Tax %", "Variants",
+        "Customization Name 1", "Customization Price 1",
+        "Customization Name 2", "Customization Price 2",
+        "Customization Name 3", "Customization Price 3",
+        "Recommended Pairings",
+      ],
+    });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Menu Template");
-    
+
     // Set column widths
     ws['!cols'] = [
-      { wch: 15 }, // Category
-      { wch: 25 }, // Item Name
-      { wch: 35 }, // Description
-      { wch: 10 }, // Price
-      { wch: 18 }, // Type
-      { wch: 20 }, // Custom Name 1
-      { wch: 18 }, // Custom Price 1
-      { wch: 20 }, // Custom Name 2
-      { wch: 18 }, // Custom Price 2
-      { wch: 20 }, // Custom Name 3
-      { wch: 18 }, // Custom Price 3
+      { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 }, { wch: 18 },
+      { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 8 }, { wch: 30 },
+      { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 30 },
     ];
     
     XLSX.writeFile(wb, "menu_template.xlsx");

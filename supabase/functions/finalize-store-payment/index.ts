@@ -174,19 +174,31 @@ Deno.serve(async (req) => {
     }
 
     // Subscription
+    let createdSubscriptionId: string | null = null;
+    let subStart: Date | null = null;
+    let subEnd: Date | null = null;
+    let planAmount = 0;
     if (sd.selectedPlan) {
-      const startDate = new Date();
-      const endDate = new Date(startDate);
-      endDate.setMonth(endDate.getMonth() + (sd.selectedPlan.duration || 1));
-      await hostSupabase.from("menufy_store_subscriptions").insert({
-        store_id: newStore.id,
-        plan_type: sd.selectedPlan.id,
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        amount: sd.planPrice ?? pending.amount,
-        payment_status: "completed",
-        upi_transaction_id: paymentId,
-      });
+      subStart = new Date();
+      subEnd = new Date(subStart);
+      subEnd.setMonth(subEnd.getMonth() + (sd.selectedPlan.duration || 1));
+      // Store ONLY the plan portion as the subscription amount so the invoice
+      // shows the plan price (₹X) and never the combined registration + add-ons total.
+      planAmount = Number(sd.planPrice) || 0;
+      const { data: newSub } = await hostSupabase
+        .from("menufy_store_subscriptions")
+        .insert({
+          store_id: newStore.id,
+          plan_type: sd.selectedPlan.id,
+          start_date: subStart.toISOString(),
+          end_date: subEnd.toISOString(),
+          amount: planAmount,
+          payment_status: "completed",
+          upi_transaction_id: paymentId,
+        })
+        .select("id")
+        .single();
+      createdSubscriptionId = (newSub as any)?.id ?? null;
     }
 
     // Add-ons
@@ -241,28 +253,62 @@ Deno.serve(async (req) => {
       })
       .eq("id", pendingId);
 
-    // Welcome email (non-blocking)
-    void fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${SERVICE_ROLE}`,
-        apikey: SERVICE_ROLE,
-      },
-      body: JSON.stringify({
-          templateName: "welcome",
-          recipientEmail: storeEmail,
-          idempotencyKey: `welcome-${newStore.id}`,
-          templateData: {
-            name: storeRow.owner_name,
-            storeName,
-            loginUrl: `${(sd.callbackOrigin || "https://menufy.bisionn.in").replace(/\/$/, "")}/admin/login`,
-            accessCode,
-            password,
-          },
-        }),
-      })
-      .catch((e) => console.error("welcome email failed:", e));
+    // Helper to enqueue a transactional email (non-blocking)
+    const sendEmail = (templateName: string, idempotencyKey: string, templateData: Record<string, unknown>) => {
+      void fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${SERVICE_ROLE}`,
+          apikey: SERVICE_ROLE,
+        },
+        body: JSON.stringify({ templateName, recipientEmail: storeEmail, idempotencyKey, templateData }),
+      }).catch((e) => console.error(`${templateName} email failed:`, e));
+    };
+
+    const loginUrl = `${(sd.callbackOrigin || "https://menufy.bisionn.in").replace(/\/$/, "")}/admin/login`;
+
+    // Congratulations / Welcome email
+    sendEmail("welcome", `welcome-${newStore.id}`, {
+      name: storeRow.owner_name,
+      storeName,
+      loginUrl,
+      accessCode,
+      password,
+    });
+
+    // Subscription confirmation + E-Bill
+    if (createdSubscriptionId && sd.selectedPlan && subStart && subEnd) {
+      const fmt = (d: Date) => {
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        return `${String(d.getDate()).padStart(2,"0")} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      };
+      const planId: string = String(sd.selectedPlan.id || "");
+      const tierLabel = planId.startsWith("pro_") ? "Pro" : planId.startsWith("local_") ? "Local" : "Starter";
+      const durationMonths = Number(sd.selectedPlan.duration) || 0;
+      const planLabel = durationMonths > 0
+        ? `${tierLabel} — ${durationMonths} Months`
+        : (sd.selectedPlan.name || planId);
+      const invoiceNumber = `MFB-${createdSubscriptionId.slice(0, 8).toUpperCase()}`;
+      sendEmail("subscription-confirmation", `sub-confirm-${createdSubscriptionId}`, {
+        ownerName: storeRow.owner_name,
+        storeName,
+        storeEmail,
+        planLabel,
+        tierLabel,
+        durationMonths,
+        startDate: fmt(subStart),
+        endDate: fmt(subEnd),
+        amount: planAmount,
+        currencySymbol: "₹",
+        paymentMethod: "Online",
+        upiTransactionId: paymentId,
+        invoiceNumber,
+        invoiceDate: fmt(new Date()),
+        isFreeTrial: planAmount === 0,
+        loginUrl,
+      });
+    }
 
     return json({
       status: "paid",

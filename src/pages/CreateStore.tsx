@@ -429,7 +429,7 @@ const CreateStore = () => {
             plan_type: selectedPlan.id,
             start_date: startDate.toISOString(),
             end_date: endDate.toISOString(),
-            amount: isFreeTrial ? 0 : totalAmount,
+            amount: isFreeTrial ? 0 : planPrice,
             payment_status: isFreeTrial ? "completed" : "completed",
             upi_transaction_id: paymentInfo?.paymentId ?? null,
           })

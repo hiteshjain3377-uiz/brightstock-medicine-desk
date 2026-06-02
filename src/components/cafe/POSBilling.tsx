@@ -446,6 +446,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCategories(catRes.data || []);
     setMenuItems(displayableItems);
     setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.menu_item_id)));
+    setModifiers((modRes.data || []).filter((m: any) => displayableItemIds.has(m.menu_item_id)));
     setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
     setPromoCodes(promoRes.data || []);

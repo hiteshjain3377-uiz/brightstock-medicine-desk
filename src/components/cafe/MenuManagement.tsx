@@ -1150,7 +1150,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                                       </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="start">
-                                      <DropdownMenuItem onClick={() => setEditingItem(item)}>
+                                      <DropdownMenuItem onClick={() => {
+                                        setNewModifier({ name: "", price: "", type: "addon" });
+                                        setEditingItem(item);
+                                      }}>
                                         <Edit className="w-4 h-4 mr-2" /> Edit Item
                                       </DropdownMenuItem>
                                       <DropdownMenuItem 

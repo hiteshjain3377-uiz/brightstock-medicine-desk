@@ -71,6 +71,13 @@ interface ItemVariant {
   price: number;
 }
 
+interface ItemModifier {
+  id: string;
+  menu_item_id: string;
+  name: string;
+  price: number;
+}
+
 interface CafeTable {
   id: string;
   table_number: string;

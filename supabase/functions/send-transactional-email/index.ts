@@ -49,6 +49,12 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   const supabasePublicKey = Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY') || ''
+  const publishableKeysCsv = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || ''
+  const acceptedPublicKeys = new Set(
+    [supabasePublicKey, ...publishableKeysCsv.split(',')]
+      .map((k) => k.trim())
+      .filter(Boolean)
+  )
 
   if (!supabaseUrl || !supabaseServiceKey) {
     console.error('Missing required environment variables')
@@ -65,12 +71,13 @@ Deno.serve(async (req) => {
   const bearer = authHeader.toLowerCase().startsWith('bearer ')
     ? authHeader.slice(7).trim()
     : ''
-  const apiKey = req.headers.get('apikey') || ''
+  const apiKey = (req.headers.get('apikey') || '').trim()
   const isServiceCall = timingSafeEqual(bearer, supabaseServiceKey) && timingSafeEqual(apiKey, supabaseServiceKey)
   // Accept normal client calls where the SDK sends the publishable/anon key as `apikey`.
-  // The `Authorization` header may be the publishable key (anonymous) OR a real user JWT
-  // (signed-in user), so we don't require bearer == publishable key here.
-  const isPublicClientCall = Boolean(supabasePublicKey) && timingSafeEqual(apiKey, supabasePublicKey)
+  // Allow any configured publishable key, or any sb_publishable_* key (rotation-safe).
+  const isPublicClientCall =
+    (apiKey.length > 0 && acceptedPublicKeys.has(apiKey)) ||
+    apiKey.startsWith('sb_publishable_')
 
   if (!isServiceCall && !isPublicClientCall) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {

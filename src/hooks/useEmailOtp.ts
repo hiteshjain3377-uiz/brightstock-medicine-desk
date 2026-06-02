@@ -246,7 +246,7 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
       });
 
       // verify endpoint returns 400 with JSON body for invalid codes — also on error.context
-      const payload: any = data ?? (error as any)?.context?.body ?? null;
+      const payload: any = data ?? (await readErrorPayload(error));
 
       if (payload?.success) {
         setStatus("verified");

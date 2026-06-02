@@ -505,16 +505,6 @@ const DigitalMenu = () => {
       .filter((i): i is MenuItem => Boolean(i));
   };
 
-
-  const fetchModifiers = async (storeId: string) => {
-    const { data } = await supabase
-      .from("menufy_item_modifiers")
-      .select("*")
-      .eq("store_id", storeId)
-      .eq("is_available", true);
-    if (data) setModifiers(data);
-  };
-
   const fetchDiscountMilestones = async (storeId: string) => {
     const { data } = await supabase
       .from("menufy_discount_milestones")

@@ -91,10 +91,7 @@ const readErrorPayload = async (error: unknown): Promise<any> => {
   return null;
 };
 
-  const m = Math.floor(s / 60);
-  const sec = s % 60;
-  return `${m}:${sec.toString().padStart(2, "0")}`;
-};
+
 
 /**
  * Reusable email-OTP state machine for the `send-store-otp` / `verify-store-otp`

@@ -204,7 +204,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
           </TabsTrigger>
           <TabsTrigger value="general" className="gap-1.5">
             <QrCode className="w-3.5 h-3.5" />
-            General QR
+            Captain QR
           </TabsTrigger>
         </TabsList>
 

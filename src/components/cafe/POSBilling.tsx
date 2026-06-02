@@ -76,6 +76,7 @@ interface ItemModifier {
   menu_item_id: string;
   name: string;
   price: number;
+  is_available?: boolean | null;
 }
 
 interface CafeTable {
@@ -435,7 +436,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
       supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).order("display_order"),
       supabase.from("menufy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
-      supabase.from("menufy_item_modifiers").select("*").eq("store_id", storeId).eq("is_available", true),
+      supabase.from("menufy_item_modifiers").select("*").eq("store_id", storeId),
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
@@ -456,6 +457,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
     });
     const displayableModifiers = ((modRes.data || []) as ItemModifier[])
+      .filter((modifier) => modifier.is_available !== false)
       .map((modifier) => {
         const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
         return displayableId ? { ...modifier, menu_item_id: displayableId } : null;

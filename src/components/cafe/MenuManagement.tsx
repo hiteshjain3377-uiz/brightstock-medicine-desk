@@ -316,9 +316,12 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       data.recommended_pairing = pairings;
     }
     
-    // Add customizations (modifiers) if any
-    if (newItemModifiers.length > 0) {
-      const modifiersToInsert = newItemModifiers.map(mod => ({
+    // Add customizations (modifiers) if any, including the pending row if the user clicks Add Item without pressing + first.
+    const pendingNewItemModifiers = tempModifier.name.trim()
+      ? [...newItemModifiers, { name: tempModifier.name.trim(), price: tempModifier.price }]
+      : newItemModifiers;
+    if (pendingNewItemModifiers.length > 0) {
+      const modifiersToInsert = pendingNewItemModifiers.map(mod => ({
         store_id: storeId,
         menu_item_id: data.id,
         name: mod.name,

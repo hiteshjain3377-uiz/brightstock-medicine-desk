@@ -457,9 +457,12 @@ const DigitalMenu = () => {
       const rawItems = itemData as MenuItem[];
       const displayableItems = getDisplayableMenuItems(rawItems);
       const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
+      const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getMenuItemModifierLinkKey(item), item.id]));
       const displayableIdBySourceId = new Map<string, string>();
       rawItems.forEach((item) => {
-        const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
+        const displayableId =
+          displayableIdByDedupeKey.get(getMenuItemDedupeKey(item)) ||
+          displayableIdByModifierLinkKey.get(getMenuItemModifierLinkKey(item));
         if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
       });
       const displayableModifiers = ((modifierData || []) as ItemModifier[])
@@ -489,6 +492,8 @@ const DigitalMenu = () => {
     normalizeMenuItemText(item.description),
     Number(item.price || 0).toFixed(2),
   ].join("|");
+
+  const getMenuItemModifierLinkKey = (item: Pick<MenuItem, "name">) => normalizeMenuItemText(item.name);
 
   const getDisplayableMenuItems = (items: MenuItem[]) => {
     const groups = new Map<string, MenuItem[]>();

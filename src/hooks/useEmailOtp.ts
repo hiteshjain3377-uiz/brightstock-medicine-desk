@@ -66,6 +66,34 @@ const formatMmSs = (s: number) => {
 };
 
 /**
+ * Supabase Functions client throws FunctionsHttpError on non-2xx; `error.context`
+ * is the raw Response, so we must parse it to recover the JSON body that contains
+ * `reason`, `attemptsRemaining`, etc.
+ */
+const readErrorPayload = async (error: unknown): Promise<any> => {
+  const ctx: any = (error as any)?.context;
+  if (!ctx) return null;
+  try {
+    if (typeof ctx.json === "function") {
+      return await ctx.clone().json();
+    }
+    if (typeof ctx.text === "function") {
+      const txt = await ctx.clone().text();
+      try { return JSON.parse(txt); } catch { return { error: txt }; }
+    }
+    if (ctx.body && typeof ctx.body === "object") return ctx.body;
+    if (typeof ctx.body === "string") {
+      try { return JSON.parse(ctx.body); } catch { return { error: ctx.body }; }
+    }
+  } catch (e) {
+    console.warn("Failed to parse edge error payload:", e);
+  }
+  return null;
+};
+
+
+
+/**
  * Reusable email-OTP state machine for the `send-store-otp` / `verify-store-otp`
  * edge functions. Handles:
  *  - send / resend with friendly 429 (cooldown / rate_limited) handling
@@ -169,8 +197,8 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
         });
 
         // Edge function returns 429 with a JSON body for rate limits — that surfaces
-        // as a FunctionsHttpError with the body on `error.context`.
-        const payload: any = data ?? (error as any)?.context?.body ?? null;
+        // as a FunctionsHttpError where error.context is a Response that must be parsed.
+        const payload: any = data ?? (await readErrorPayload(error));
         const reason = payload?.reason as string | undefined;
 
         if (reason === "cooldown" || reason === "rate_limited") {
@@ -204,6 +232,7 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
     },
     [applyFreshSendState, toastOnRateLimit],
   );
+
 
   const sendOtp = useCallback(
     async (args: SendOtpArgs) => {
@@ -245,7 +274,7 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
       });
 
       // verify endpoint returns 400 with JSON body for invalid codes — also on error.context
-      const payload: any = data ?? (error as any)?.context?.body ?? null;
+      const payload: any = data ?? (await readErrorPayload(error));
 
       if (payload?.success) {
         setStatus("verified");

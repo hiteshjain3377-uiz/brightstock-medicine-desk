@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
-import { FREE_TRIAL_MONTHS, getTierFromPlanType, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { FREE_TRIAL_MONTHS, getTierFromPlanType, getEffectivePlanType, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 
 interface SubscriptionStatusProps {
@@ -30,11 +30,14 @@ interface Subscription {
   end_date: string | null;
   payment_status: string;
   amount: number;
+  upi_transaction_id?: string | null;
 }
 
 const getPlanDisplayName = (planType: string): string => {
   const t = getTierFromPlanType(planType);
-  return t === "pro" ? "Pro" : "Starter";
+  if (t === "pro") return "Pro";
+  if (t === "local") return "Local";
+  return "Starter";
 };
 
 export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStatusProps) => {
@@ -115,7 +118,10 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
   };
 
   const progressInfo = getProgressInfo();
-  const currentTier = subscription ? getTierFromPlanType(subscription.plan_type) : "starter";
+  const effectivePlanType = subscription
+    ? getEffectivePlanType(subscription.plan_type, subscription.upi_transaction_id)
+    : "starter_3";
+  const currentTier = getTierFromPlanType(effectivePlanType);
 
   if (isLoading) {
     return (
@@ -159,7 +165,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
               ) : (
                 <span className="flex items-center gap-1">
                   {currentTier === "pro" && <Crown className="w-4 h-4 text-primary" />}
-                  {getPlanDisplayName(subscription.plan_type)} Plan
+                  {getPlanDisplayName(effectivePlanType)} Plan
                 </span>
               )}
             </CardDescription>
@@ -192,7 +198,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                 </div>
                 <div>
                   <p className="text-muted-foreground">Plan</p>
-                  <p className="font-medium">{getPlanDisplayName(subscription.plan_type)}</p>
+                  <p className="font-medium">{getPlanDisplayName(effectivePlanType)}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Amount Paid</p>

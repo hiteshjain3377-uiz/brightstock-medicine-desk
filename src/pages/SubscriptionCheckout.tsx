@@ -722,6 +722,13 @@ const SubscriptionCheckout = () => {
           {/* Right: Summary + Payment */}
           <div className="lg:col-span-2">
             <div className="sticky top-16 space-y-4">
+              {/* Payment verification status */}
+              <PaymentStatusPanel
+                status={paymentStatus}
+                reason={paymentReason}
+                paymentId={lastPaymentId}
+              />
+
               {/* Promo Code */}
               <Card className="border-border shadow-sm">
                 <CardContent className="p-4 space-y-3">

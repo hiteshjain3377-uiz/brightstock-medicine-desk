@@ -1592,6 +1592,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
+  const getItemModifiers = (itemId: string) => modifiers.filter(m => m.menu_item_id === itemId);
 
   const openMembershipDialog = () => {
     if (!counterCanSellMembership) {

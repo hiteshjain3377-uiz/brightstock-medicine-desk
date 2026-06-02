@@ -693,8 +693,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const item = filteredItems[focusedItemIdx];
       if (item) {
         const variants = getItemVariants(item.id);
-        if (variants.length === 0) addToCart(item);
-        else addToCart(item, variants[0]);
+        if (variants.length === 0) handleAddItemClick(item);
+        else handleAddItemClick(item, variants[0]);
       }
       e.preventDefault();
       return;

@@ -441,12 +441,35 @@ const DigitalMenu = () => {
   };
 
   const fetchMenuItems = async (storeId: string) => {
-    const { data } = await supabase
-      .from("menufy_menu_items")
-      .select("*")
-      .eq("store_id", storeId)
-      .order("display_order");
-    if (data) setMenuItems(getDisplayableMenuItems(data as MenuItem[]));
+    const [{ data: itemData }, { data: modifierData }] = await Promise.all([
+      supabase
+        .from("menufy_menu_items")
+        .select("*")
+        .eq("store_id", storeId)
+        .order("display_order"),
+      supabase
+        .from("menufy_item_modifiers")
+        .select("*")
+        .eq("store_id", storeId)
+        .eq("is_available", true),
+    ]);
+    if (itemData) {
+      const rawItems = itemData as MenuItem[];
+      const displayableItems = getDisplayableMenuItems(rawItems);
+      const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
+      const displayableIdBySourceId = new Map<string, string>();
+      rawItems.forEach((item) => {
+        const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
+        if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
+      });
+      setMenuItems(displayableItems);
+      setModifiers(((modifierData || []) as ItemModifier[])
+        .map((modifier) => {
+          const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
+          return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
+        })
+        .filter((modifier): modifier is ItemModifier => Boolean(modifier)));
+    }
   };
 
   const normalizeMenuItemText = (value: string | null | undefined) =>

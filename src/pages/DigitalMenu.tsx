@@ -80,6 +80,8 @@ interface MenuItem {
   is_bestseller: boolean | null;
   category_id: string;
   recommended_pairing: string[] | null;
+  stock?: number | null;
+  display_order?: number | null;
 }
 
 interface Category {
@@ -308,12 +310,12 @@ const DigitalMenu = () => {
     }
   }, [slug]);
 
-  // Real-time subscription for tables
+  // Real-time subscription for tables + menu items (availability/stock)
   useEffect(() => {
     if (!store?.id) return;
     
     const channel = supabase
-      .channel('digital-menu-tables')
+      .channel('digital-menu-live')
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
@@ -322,12 +324,24 @@ const DigitalMenu = () => {
       }, () => {
         fetchAvailableTables(store.id);
       })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_menu_items',
+        filter: `store_id=eq.${store.id}`,
+      }, () => {
+        fetchMenuItems(store.id);
+      })
       .subscribe();
+
+    const refreshTimer = window.setInterval(() => fetchMenuItems(store.id), 5000);
 
     return () => {
       supabase.removeChannel(channel);
+      window.clearInterval(refreshTimer);
     };
   }, [store?.id]);
+
 
   const fetchStoreBySlug = async () => {
     setLoading(true);
@@ -424,10 +438,43 @@ const DigitalMenu = () => {
       .from("menufy_menu_items")
       .select("*")
       .eq("store_id", storeId)
-      .eq("is_available", true)
       .order("display_order");
-    if (data) setMenuItems(data);
+    if (data) setMenuItems(getDisplayableMenuItems(data as MenuItem[]));
   };
+
+  const normalizeMenuItemText = (value: string | null | undefined) =>
+    (value || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+  const getMenuItemDedupeKey = (item: MenuItem) => [
+    normalizeMenuItemText(item.name),
+    normalizeMenuItemText(item.description),
+    Number(item.price || 0).toFixed(2),
+  ].join("|");
+
+  const getDisplayableMenuItems = (items: MenuItem[]) => {
+    const groups = new Map<string, MenuItem[]>();
+    items.forEach((item) => {
+      const key = getMenuItemDedupeKey(item);
+      groups.set(key, [...(groups.get(key) || []), item]);
+    });
+    return Array.from(groups.values())
+      .map((group) => {
+        const trackedRows = group.filter((i) => i.stock !== null && i.stock !== undefined);
+        const candidates = trackedRows.length > 0 ? trackedRows : group;
+        const available = candidates.filter(
+          (i) => i.is_available !== false && (i.stock === null || i.stock === undefined || i.stock > 0)
+        );
+        if (available.length === 0) return null;
+        return [...available].sort((a, b) => {
+          const oa = a.display_order ?? Number.MAX_SAFE_INTEGER;
+          const ob = b.display_order ?? Number.MAX_SAFE_INTEGER;
+          if (oa !== ob) return oa - ob;
+          return a.id.localeCompare(b.id);
+        })[0];
+      })
+      .filter((i): i is MenuItem => Boolean(i));
+  };
+
 
   const fetchModifiers = async (storeId: string) => {
     const { data } = await supabase
@@ -619,6 +666,15 @@ const DigitalMenu = () => {
   };
 
   const addToCartDirect = (item: MenuItem, mods: SelectedModifier[], instructions: string) => {
+    if (item.stock !== null && item.stock !== undefined) {
+      const inCart = cart
+        .filter((c) => c.id === item.id && !c.isStampReward)
+        .reduce((s, c) => s + c.quantity, 0);
+      if (inCart + 1 > item.stock) {
+        toast.error(`Only ${item.stock} ${cleanName(item.name)} available in stock`);
+        return;
+      }
+    }
     const cartItemId = `${item.id}-${Date.now()}`;
     const newCartItem: CartItem = {
       ...item,
@@ -650,6 +706,20 @@ const DigitalMenu = () => {
       setItemToDelete(item);
       return;
     }
+    if (delta > 0) {
+      const menuItem = menuItems.find((m) => m.id === item.id);
+      const stock = menuItem?.stock;
+      if (stock !== null && stock !== undefined) {
+        const inCart = cart
+          .filter((c) => c.id === item.id && !c.isStampReward)
+          .reduce((s, c) => s + c.quantity, 0);
+        if (inCart + delta > stock) {
+          toast.error(`Only ${stock} ${cleanName(item.name)} available in stock`);
+          return;
+        }
+      }
+    }
+
     setCart((prev) => {
       return prev
         .map((i) => (i.cartItemId === cartItemId ? { ...i, quantity: i.quantity + delta } : i))

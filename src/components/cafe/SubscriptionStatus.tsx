@@ -118,7 +118,10 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
   };
 
   const progressInfo = getProgressInfo();
-  const currentTier = subscription ? getTierFromPlanType(subscription.plan_type) : "starter";
+  const effectivePlanType = subscription
+    ? getEffectivePlanType(subscription.plan_type, subscription.upi_transaction_id)
+    : "starter_3";
+  const currentTier = getTierFromPlanType(effectivePlanType);
 
   if (isLoading) {
     return (

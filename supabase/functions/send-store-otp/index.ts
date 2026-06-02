@@ -104,8 +104,15 @@ const handler = async (req: Request): Promise<Response> => {
     // Generate 6-digit OTP
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
 
-    // Delete any existing OTP for this email
-    await hostSupabase.from("menufy_store_admin_otp").delete().eq("email", normalizedEmailLookup);
+    // Keep existing unexpired codes valid until they expire. Email delivery can be
+    // delayed/out-of-order, so deleting the previous row can make the code the user
+    // just received look "incorrect" if a newer code was generated meanwhile.
+    await hostSupabase
+      .from("menufy_store_admin_otp")
+      .update({ verified: true })
+      .eq("email", normalizedEmailLookup)
+      .eq("verified", false)
+      .lt("expires_at", new Date().toISOString());
 
     // Store OTP in database
     const { data: insertedOtp, error: insertError } = await hostSupabase

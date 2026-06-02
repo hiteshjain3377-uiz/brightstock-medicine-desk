@@ -332,6 +332,14 @@ const DigitalMenu = () => {
       }, () => {
         fetchMenuItems(store.id);
       })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_item_modifiers',
+        filter: `store_id=eq.${store.id}`,
+      }, () => {
+        fetchMenuItems(store.id);
+      })
       .subscribe();
 
     const refreshTimer = window.setInterval(() => fetchMenuItems(store.id), 5000);
@@ -385,7 +393,6 @@ const DigitalMenu = () => {
     await Promise.all([
       fetchCategories(data.id),
       fetchMenuItems(data.id),
-      fetchModifiers(data.id),
       fetchDiscountMilestones(data.id),
       fetchAvailableTables(data.id),
       fetchLoyaltyDiscounts(data.id),

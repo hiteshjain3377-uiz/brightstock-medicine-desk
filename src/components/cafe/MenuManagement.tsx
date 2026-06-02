@@ -324,6 +324,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         name: mod.name,
         price: parseFloat(mod.price) || 0,
         modifier_type: "addon",
+        is_available: true,
       }));
       
       const { data: modData, error: modError } = await supabase
@@ -457,6 +458,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         name: newModifier.name,
         price: parseFloat(newModifier.price) || 0,
         modifier_type: newModifier.type,
+        is_available: true,
       })
       .select()
       .single();
@@ -894,6 +896,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             name: mod.name,
             price: mod.price,
             modifier_type: "addon",
+            is_available: true,
           }));
 
           const { data: modData, error: modError } = await supabase
@@ -1542,6 +1545,81 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                   onCheckedChange={v => setEditingItem({ ...editingItem, is_bestseller: v })}
                 />
               </div>
+
+              {/* Customization / Add-ons */}
+              <div className="border border-border rounded-lg p-3 md:p-4 space-y-3">
+                <Label className="text-sm md:text-base font-medium">Customization / Add-ons</Label>
+                <p className="text-[10px] md:text-xs text-muted-foreground -mt-2">
+                  Add toppings or extras with individual prices
+                </p>
+
+                {modifiers.filter(m => m.menu_item_id === editingItem.id).length > 0 && (
+                  <div className="space-y-2">
+                    {modifiers.filter(m => m.menu_item_id === editingItem.id).map(mod => (
+                      <div key={mod.id} className="flex items-center justify-between p-2 bg-muted rounded text-sm">
+                        <span className="truncate">{mod.name}</span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-medium">+{cs}{mod.price || 0}</span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            type="button"
+                            className="h-7 w-7"
+                            onClick={() => handleDeleteModifier(mod.id)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="e.g., Onion"
+                    value={newModifier.name}
+                    onChange={e => setNewModifier({ ...newModifier, name: e.target.value })}
+                    className="flex-1 h-9 text-sm"
+                  />
+                  <Input
+                    placeholder={cs}
+                    type="number"
+                    value={newModifier.price}
+                    onChange={e => setNewModifier({ ...newModifier, price: e.target.value })}
+                    className="w-16 md:w-20 h-9 text-sm"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9"
+                    onClick={async () => {
+                      if (!newModifier.name.trim()) return;
+                      const { data, error } = await supabase
+                        .from("menufy_item_modifiers")
+                        .insert({
+                          store_id: storeId,
+                          menu_item_id: editingItem.id,
+                          name: newModifier.name,
+                          price: parseFloat(newModifier.price) || 0,
+                          modifier_type: "addon",
+                          is_available: true,
+                        })
+                        .select()
+                        .single();
+                      if (!error && data) {
+                        setModifiers([...modifiers, data]);
+                        setNewModifier({ name: "", price: "", type: "addon" });
+                        toast({ title: "Add-on added!" });
+                      }
+                    }}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
               <Button onClick={handleUpdateItem} className="w-full">Save Changes</Button>
             </div>
           )}

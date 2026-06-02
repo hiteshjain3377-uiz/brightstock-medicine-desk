@@ -71,6 +71,13 @@ interface ItemVariant {
   price: number;
 }
 
+interface ItemModifier {
+  id: string;
+  menu_item_id: string;
+  name: string;
+  price: number;
+}
+
 interface CafeTable {
   id: string;
   table_number: string;
@@ -152,6 +159,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [variants, setVariants] = useState<ItemVariant[]>([]);
+  const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
+  const [modifierDialog, setModifierDialog] = useState<{
+    item: MenuItem;
+    variant?: ItemVariant;
+    selected: ItemModifier[];
+  } | null>(null);
   const [tables, setTables] = useState<CafeTable[]>([]);
   const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
@@ -415,10 +428,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const fetchData = async () => {
-    const [catRes, itemRes, varRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
+    const [catRes, itemRes, varRes, modRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
       supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
       supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).order("display_order"),
       supabase.from("menufy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
+      supabase.from("menufy_item_modifiers").select("*").eq("store_id", storeId).eq("is_available", true),
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
@@ -432,6 +446,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCategories(catRes.data || []);
     setMenuItems(displayableItems);
     setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.menu_item_id)));
+    setModifiers((modRes.data || []).filter((m: any) => displayableItemIds.has(m.menu_item_id)));
     setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
     setPromoCodes(promoRes.data || []);
@@ -678,8 +693,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const item = filteredItems[focusedItemIdx];
       if (item) {
         const variants = getItemVariants(item.id);
-        if (variants.length === 0) addToCart(item);
-        else addToCart(item, variants[0]);
+        if (variants.length === 0) handleAddItemClick(item);
+        else handleAddItemClick(item, variants[0]);
       }
       e.preventDefault();
       return;
@@ -725,8 +740,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const getCartQtyForItem = (itemId: string) =>
     cart.reduce((sum, c) => sum + (c.menuItem?.id === itemId ? c.quantity : 0), 0);
 
-  const addToCart = (item: MenuItem, variant?: ItemVariant) => {
-    const price = variant ? variant.price : item.price;
+  const addToCart = (
+    item: MenuItem,
+    variant?: ItemVariant,
+    selectedModifiers: { name: string; price: number }[] = [],
+  ) => {
+    const basePrice = variant ? variant.price : item.price;
+    const modsTotal = selectedModifiers.reduce((s, m) => s + (Number(m.price) || 0), 0);
+    const price = basePrice + modsTotal;
     // Stock enforcement — block if adding 1 more would exceed available stock.
     // null stock = unlimited (untracked).
     if (item.stock !== null && item.stock !== undefined) {
@@ -740,10 +761,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         return;
       }
     }
-    const existingIndex = cart.findIndex(
-      c => c.menuItem?.id === item.id && c.variant?.id === variant?.id
-    );
-    
+    // Only stack identical lines (same item, same variant, same modifier set)
+    const modKey = selectedModifiers.map(m => m.name).sort().join("|");
+    const existingIndex = cart.findIndex(c => {
+      if (c.menuItem?.id !== item.id) return false;
+      if (c.variant?.id !== variant?.id) return false;
+      const cKey = (c.modifiers || []).map(m => m.name).sort().join("|");
+      return cKey === modKey;
+    });
+
     if (existingIndex >= 0) {
       const updated = [...cart];
       updated[existingIndex].quantity += 1;
@@ -755,10 +781,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         menuItem: item,
         variant,
         quantity: 1,
-        modifiers: [],
+        modifiers: selectedModifiers,
         totalPrice: price,
       }]);
     }
+  };
+
+  // Entry point — opens modifier picker if item has add-ons, else adds directly.
+  const handleAddItemClick = (item: MenuItem, variant?: ItemVariant) => {
+    const mods = getItemModifiers(item.id);
+    if (mods.length > 0) {
+      setModifierDialog({ item, variant, selected: [] });
+      return;
+    }
+    addToCart(item, variant);
   };
 
   const addMembershipToCart = (
@@ -1577,6 +1613,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
+  const getItemModifiers = (itemId: string) => modifiers.filter(m => m.menu_item_id === itemId);
 
   const openMembershipDialog = () => {
     if (!counterCanSellMembership) {
@@ -1744,8 +1781,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   if (e.key === "Enter") {
                     const first = filteredItems[0];
                     const variants = getItemVariants(first.id);
-                    if (variants.length === 0) addToCart(first);
-                    else addToCart(first, variants[0]);
+                    if (variants.length === 0) handleAddItemClick(first);
+                    else handleAddItemClick(first, variants[0]);
                   }
                 }
               }}
@@ -1800,7 +1837,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onClick={() => {
                     setFocusedItemIdx(idx);
                     if (itemVariants.length === 0) {
-                      addToCart(item);
+                      handleAddItemClick(item);
                     }
                   }}
                 >
@@ -1826,7 +1863,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           className="h-6 text-xs px-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            addToCart(item, v);
+                            handleAddItemClick(item, v);
                           }}
                         >
                           {v.name} {cs}{v.price}
@@ -3041,6 +3078,79 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           }}
         />
       )}
+
+      {/* Customization / Add-ons picker */}
+      <Dialog open={!!modifierDialog} onOpenChange={(o) => { if (!o) setModifierDialog(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
+              {modifierDialog?.item.name}
+              {modifierDialog?.variant ? ` — ${modifierDialog.variant.name}` : ""}
+            </DialogTitle>
+          </DialogHeader>
+          {modifierDialog && (
+            <div className="space-y-3">
+              <p className="text-xs text-muted-foreground">Select add-ons (optional)</p>
+              <div className="space-y-2 max-h-72 overflow-y-auto">
+                {getItemModifiers(modifierDialog.item.id).map(mod => {
+                  const checked = modifierDialog.selected.some(s => s.id === mod.id);
+                  return (
+                    <label
+                      key={mod.id}
+                      className="flex items-center justify-between gap-2 p-2 border rounded cursor-pointer hover:bg-muted"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => {
+                            setModifierDialog(prev => {
+                              if (!prev) return prev;
+                              const sel = checked
+                                ? prev.selected.filter(s => s.id !== mod.id)
+                                : [...prev.selected, mod];
+                              return { ...prev, selected: sel };
+                            });
+                          }}
+                        />
+                        <span className="text-sm">{mod.name}</span>
+                      </div>
+                      <span className="text-sm font-medium">+{cs}{Number(mod.price) || 0}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    if (!modifierDialog) return;
+                    addToCart(modifierDialog.item, modifierDialog.variant, []);
+                    setModifierDialog(null);
+                  }}
+                >
+                  Skip
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => {
+                    if (!modifierDialog) return;
+                    addToCart(
+                      modifierDialog.item,
+                      modifierDialog.variant,
+                      modifierDialog.selected.map(m => ({ name: m.name, price: Number(m.price) || 0 })),
+                    );
+                    setModifierDialog(null);
+                  }}
+                >
+                  Add to cart
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

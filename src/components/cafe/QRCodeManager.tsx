@@ -204,7 +204,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
           </TabsTrigger>
           <TabsTrigger value="general" className="gap-1.5">
             <QrCode className="w-3.5 h-3.5" />
-            General QR
+            Captain QR
           </TabsTrigger>
         </TabsList>
 
@@ -332,7 +332,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                ⚠️ General QR requires customers to manually select their table. Use table-specific QR codes for automatic detection.
+                ⚠️ Captain QR requires staff to manually select the table. Use table-specific QR codes for automatic detection.
               </p>
             </CardContent>
           </Card>

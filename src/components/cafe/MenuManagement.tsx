@@ -458,6 +458,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         name: newModifier.name,
         price: parseFloat(newModifier.price) || 0,
         modifier_type: newModifier.type,
+        is_available: true,
       })
       .select()
       .single();

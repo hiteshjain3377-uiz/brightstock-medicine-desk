@@ -462,13 +462,22 @@ const DigitalMenu = () => {
         const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
         if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
       });
-      setMenuItems(displayableItems);
-      setModifiers(((modifierData || []) as ItemModifier[])
+      const displayableModifiers = ((modifierData || []) as ItemModifier[])
         .map((modifier) => {
           const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
           return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
         })
-        .filter((modifier): modifier is ItemModifier => Boolean(modifier)));
+        .filter((modifier): modifier is ItemModifier => Boolean(modifier));
+      const uniqueDisplayableModifiers = Array.from(
+        new Map(
+          displayableModifiers.map((modifier) => [
+            `${modifier.menu_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
+            modifier,
+          ])
+        ).values()
+      );
+      setMenuItems(displayableItems);
+      setModifiers(uniqueDisplayableModifiers);
     }
   };
 

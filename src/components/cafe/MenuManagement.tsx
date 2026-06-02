@@ -665,13 +665,34 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       }
 
       // Validation phase
-      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; isVegetarian: boolean }[] = [];
+      const validRows: {
+        row: any;
+        categoryName: string;
+        itemName: string;
+        description: string | null;
+        price: number;
+        isVegetarian: boolean;
+        isAvailable: boolean;
+        isBestseller: boolean;
+        prepTime: number;
+        taxPct: number;
+        variants: { name: string; price: number }[];
+        pairings: string[];
+      }[] = [];
       const errorRows: { row: number; itemName: string; errors: string[] }[] = [];
       let lastCategoryName = "";
       const validTypes = ["veg", "vegetarian", "non-veg", "nonveg", "non veg"];
+      const truthy = (v: any) => {
+        const s = (v ?? "").toString().trim().toLowerCase();
+        return s === "yes" || s === "true" || s === "y" || s === "1" || s === "available";
+      };
+      const falsy = (v: any) => {
+        const s = (v ?? "").toString().trim().toLowerCase();
+        return s === "no" || s === "false" || s === "n" || s === "0";
+      };
 
       (jsonData as any[]).forEach((row, index) => {
-        const rowNumber = index + 2; // Excel rows start at 1, plus header row
+        const rowNumber = index + 2;
         const rowErrors: string[] = [];
 
         let categoryName = row["Category"]?.toString().trim();
@@ -680,21 +701,11 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         const priceRaw = row["Price"];
         const typeValue = row["Type (Veg/Non-Veg)"]?.toString().trim().toLowerCase();
 
-        // Inherit category from previous row if empty
-        if (!categoryName && lastCategoryName) {
-          categoryName = lastCategoryName;
-        }
-        if (categoryName) {
-          lastCategoryName = categoryName;
-        }
+        if (!categoryName && lastCategoryName) categoryName = lastCategoryName;
+        if (categoryName) lastCategoryName = categoryName;
 
-        // Validation checks
-        if (!categoryName) {
-          rowErrors.push("Missing Category");
-        }
-        if (!itemName) {
-          rowErrors.push("Missing Item Name");
-        }
+        if (!categoryName) rowErrors.push("Missing Category");
+        if (!itemName) rowErrors.push("Missing Item Name");
         if (priceRaw === undefined || priceRaw === null || priceRaw === "") {
           rowErrors.push("Missing Price");
         } else if (isNaN(parseFloat(priceRaw))) {
@@ -711,9 +722,48 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         } else {
           const price = parseFloat(priceRaw) || 0;
           const isVegetarian = typeValue === "veg" || typeValue === "vegetarian";
-          validRows.push({ row, categoryName: categoryName!, itemName: itemName!, description, price, isVegetarian });
+
+          const availRaw = row["Available"];
+          const isAvailable = availRaw === undefined || availRaw === "" || availRaw === null
+            ? true
+            : (truthy(availRaw) ? true : (falsy(availRaw) ? false : true));
+
+          const bestRaw = row["Bestseller"];
+          const isBestseller = truthy(bestRaw);
+
+          const prepRaw = row["Prep Time (min)"];
+          const prepTime = prepRaw !== undefined && prepRaw !== "" && !isNaN(parseFloat(prepRaw))
+            ? parseInt(prepRaw) : 0;
+
+          const taxRaw = row["Tax %"];
+          const taxPct = taxRaw !== undefined && taxRaw !== "" && !isNaN(parseFloat(taxRaw))
+            ? parseFloat(taxRaw) : 0;
+
+          // Variants: "Name: price, Name: price"
+          const variantsStr = row["Variants"]?.toString().trim() || "";
+          const variants: { name: string; price: number }[] = [];
+          if (variantsStr) {
+            variantsStr.split(",").forEach((part: string) => {
+              const [name, priceStr] = part.split(":").map((s) => s.trim());
+              if (name && priceStr !== undefined) {
+                const p = parseFloat(priceStr.replace(/[^\d.-]/g, ""));
+                if (!isNaN(p)) variants.push({ name, price: p });
+              }
+            });
+          }
+
+          const pairingsStr = row["Recommended Pairings"]?.toString().trim() || "";
+          const pairings = pairingsStr
+            ? pairingsStr.split(",").map((s: string) => s.trim()).filter(Boolean)
+            : [];
+
+          validRows.push({
+            row, categoryName: categoryName!, itemName: itemName!, description, price, isVegetarian,
+            isAvailable, isBestseller, prepTime, taxPct, variants, pairings,
+          });
         }
       });
+
 
       // If there are errors, show summary and offer download
       if (errorRows.length > 0) {

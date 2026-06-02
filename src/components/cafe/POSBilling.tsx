@@ -1837,7 +1837,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onClick={() => {
                     setFocusedItemIdx(idx);
                     if (itemVariants.length === 0) {
-                      addToCart(item);
+                      handleAddItemClick(item);
                     }
                   }}
                 >

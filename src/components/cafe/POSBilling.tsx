@@ -395,6 +395,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     Number(item.price || 0).toFixed(2),
   ].join("|");
 
+  const getMenuItemModifierLinkKey = (item: Pick<MenuItem, "name">) => normalizeMenuItemText(item.name);
+
   const getDisplayableMenuItems = (items: MenuItem[]) => {
     const groups = new Map<string, MenuItem[]>();
     items.forEach((item) => {
@@ -445,9 +447,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const displayableItems = getDisplayableMenuItems(rawItems);
     const displayableItemIds = new Set(displayableItems.map((item) => item.id));
     const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
+    const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getMenuItemModifierLinkKey(item), item.id]));
     const displayableIdBySourceId = new Map<string, string>();
     rawItems.forEach((item) => {
-      const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
+      const displayableId =
+        displayableIdByDedupeKey.get(getMenuItemDedupeKey(item)) ||
+        displayableIdByModifierLinkKey.get(getMenuItemModifierLinkKey(item));
       if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
     });
     const displayableModifiers = ((modRes.data || []) as ItemModifier[])
@@ -1846,6 +1851,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           >
             {filteredItems.map((item, idx) => {
               const itemVariants = getItemVariants(item.id);
+              const itemModifiers = getItemModifiers(item.id);
               const isFocused = idx === focusedItemIdx;
               return (
                 <div 
@@ -1873,6 +1879,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <h4 className="font-medium text-xs sm:text-sm mb-1 line-clamp-2">{item.name}</h4>
                   {item.description && (
                     <p className="text-xs text-muted-foreground line-clamp-2 hidden sm:block">{item.description}</p>
+                  )}
+                  {itemModifiers.length > 0 && (
+                    <Badge variant="secondary" className="mt-2 h-5 px-2 text-[10px] uppercase tracking-wide">
+                      Customize
+                    </Badge>
                   )}
                   
                   {itemVariants.length > 0 && (

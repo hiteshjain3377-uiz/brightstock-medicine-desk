@@ -553,12 +553,18 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Description": "A freshly brewed coffee",
         "Price": 150,
         "Type (Veg/Non-Veg)": "Veg",
+        "Available": "Yes",
+        "Bestseller": "No",
+        "Prep Time (min)": 5,
+        "Tax %": 5,
+        "Variants": "Small: 100, Medium: 150, Large: 200",
         "Customization Name 1": "Extra Sugar",
         "Customization Price 1": 10,
         "Customization Name 2": "Whipped Cream",
         "Customization Price 2": 25,
         "Customization Name 3": "",
         "Customization Price 3": "",
+        "Recommended Pairings": "Cookies, Croissant",
       },
       {
         "Category": "",
@@ -566,12 +572,18 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Description": "Chilled coffee with ice cream",
         "Price": 180,
         "Type (Veg/Non-Veg)": "Veg",
+        "Available": "Yes",
+        "Bestseller": "Yes",
+        "Prep Time (min)": 7,
+        "Tax %": 5,
+        "Variants": "",
         "Customization Name 1": "Extra Ice Cream",
         "Customization Price 1": 30,
         "Customization Name 2": "",
         "Customization Price 2": "",
         "Customization Name 3": "",
         "Customization Price 3": "",
+        "Recommended Pairings": "",
       },
       {
         "Category": "Snacks",
@@ -579,32 +591,39 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Description": "Juicy chicken patty with fresh veggies",
         "Price": 180,
         "Type (Veg/Non-Veg)": "Non-Veg",
+        "Available": "Yes",
+        "Bestseller": "No",
+        "Prep Time (min)": 12,
+        "Tax %": 5,
+        "Variants": "Single: 180, Double: 280",
         "Customization Name 1": "Extra Cheese",
         "Customization Price 1": 30,
         "Customization Name 2": "",
         "Customization Price 2": "",
         "Customization Name 3": "",
         "Customization Price 3": "",
+        "Recommended Pairings": "Fries, Coke",
       }
     ];
 
-    const ws = XLSX.utils.json_to_sheet(templateData);
+    const ws = XLSX.utils.json_to_sheet(templateData, {
+      header: [
+        "Category", "Item Name", "Description", "Price", "Type (Veg/Non-Veg)",
+        "Available", "Bestseller", "Prep Time (min)", "Tax %", "Variants",
+        "Customization Name 1", "Customization Price 1",
+        "Customization Name 2", "Customization Price 2",
+        "Customization Name 3", "Customization Price 3",
+        "Recommended Pairings",
+      ],
+    });
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Menu Template");
-    
+
     // Set column widths
     ws['!cols'] = [
-      { wch: 15 }, // Category
-      { wch: 25 }, // Item Name
-      { wch: 35 }, // Description
-      { wch: 10 }, // Price
-      { wch: 18 }, // Type
-      { wch: 20 }, // Custom Name 1
-      { wch: 18 }, // Custom Price 1
-      { wch: 20 }, // Custom Name 2
-      { wch: 18 }, // Custom Price 2
-      { wch: 20 }, // Custom Name 3
-      { wch: 18 }, // Custom Price 3
+      { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 }, { wch: 18 },
+      { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 8 }, { wch: 30 },
+      { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 30 },
     ];
     
     XLSX.writeFile(wb, "menu_template.xlsx");
@@ -646,13 +665,34 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       }
 
       // Validation phase
-      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; isVegetarian: boolean }[] = [];
+      const validRows: {
+        row: any;
+        categoryName: string;
+        itemName: string;
+        description: string | null;
+        price: number;
+        isVegetarian: boolean;
+        isAvailable: boolean;
+        isBestseller: boolean;
+        prepTime: number;
+        taxPct: number;
+        variants: { name: string; price: number }[];
+        pairings: string[];
+      }[] = [];
       const errorRows: { row: number; itemName: string; errors: string[] }[] = [];
       let lastCategoryName = "";
       const validTypes = ["veg", "vegetarian", "non-veg", "nonveg", "non veg"];
+      const truthy = (v: any) => {
+        const s = (v ?? "").toString().trim().toLowerCase();
+        return s === "yes" || s === "true" || s === "y" || s === "1" || s === "available";
+      };
+      const falsy = (v: any) => {
+        const s = (v ?? "").toString().trim().toLowerCase();
+        return s === "no" || s === "false" || s === "n" || s === "0";
+      };
 
       (jsonData as any[]).forEach((row, index) => {
-        const rowNumber = index + 2; // Excel rows start at 1, plus header row
+        const rowNumber = index + 2;
         const rowErrors: string[] = [];
 
         let categoryName = row["Category"]?.toString().trim();
@@ -661,21 +701,11 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         const priceRaw = row["Price"];
         const typeValue = row["Type (Veg/Non-Veg)"]?.toString().trim().toLowerCase();
 
-        // Inherit category from previous row if empty
-        if (!categoryName && lastCategoryName) {
-          categoryName = lastCategoryName;
-        }
-        if (categoryName) {
-          lastCategoryName = categoryName;
-        }
+        if (!categoryName && lastCategoryName) categoryName = lastCategoryName;
+        if (categoryName) lastCategoryName = categoryName;
 
-        // Validation checks
-        if (!categoryName) {
-          rowErrors.push("Missing Category");
-        }
-        if (!itemName) {
-          rowErrors.push("Missing Item Name");
-        }
+        if (!categoryName) rowErrors.push("Missing Category");
+        if (!itemName) rowErrors.push("Missing Item Name");
         if (priceRaw === undefined || priceRaw === null || priceRaw === "") {
           rowErrors.push("Missing Price");
         } else if (isNaN(parseFloat(priceRaw))) {
@@ -692,9 +722,48 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         } else {
           const price = parseFloat(priceRaw) || 0;
           const isVegetarian = typeValue === "veg" || typeValue === "vegetarian";
-          validRows.push({ row, categoryName: categoryName!, itemName: itemName!, description, price, isVegetarian });
+
+          const availRaw = row["Available"];
+          const isAvailable = availRaw === undefined || availRaw === "" || availRaw === null
+            ? true
+            : (truthy(availRaw) ? true : (falsy(availRaw) ? false : true));
+
+          const bestRaw = row["Bestseller"];
+          const isBestseller = truthy(bestRaw);
+
+          const prepRaw = row["Prep Time (min)"];
+          const prepTime = prepRaw !== undefined && prepRaw !== "" && !isNaN(parseFloat(prepRaw))
+            ? parseInt(prepRaw) : 0;
+
+          const taxRaw = row["Tax %"];
+          const taxPct = taxRaw !== undefined && taxRaw !== "" && !isNaN(parseFloat(taxRaw))
+            ? parseFloat(taxRaw) : 0;
+
+          // Variants: "Name: price, Name: price"
+          const variantsStr = row["Variants"]?.toString().trim() || "";
+          const variants: { name: string; price: number }[] = [];
+          if (variantsStr) {
+            variantsStr.split(",").forEach((part: string) => {
+              const [name, priceStr] = part.split(":").map((s) => s.trim());
+              if (name && priceStr !== undefined) {
+                const p = parseFloat(priceStr.replace(/[^\d.-]/g, ""));
+                if (!isNaN(p)) variants.push({ name, price: p });
+              }
+            });
+          }
+
+          const pairingsStr = row["Recommended Pairings"]?.toString().trim() || "";
+          const pairings = pairingsStr
+            ? pairingsStr.split(",").map((s: string) => s.trim()).filter(Boolean)
+            : [];
+
+          validRows.push({
+            row, categoryName: categoryName!, itemName: itemName!, description, price, isVegetarian,
+            isAvailable, isBestseller, prepTime, taxPct, variants, pairings,
+          });
         }
       });
+
 
       // If there are errors, show summary and offer download
       if (errorRows.length > 0) {
@@ -721,7 +790,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       );
 
       for (const validRow of validRows) {
-        const { row, categoryName, itemName, description, price, isVegetarian } = validRow;
+        const {
+          row, categoryName, itemName, description, price, isVegetarian,
+          isAvailable, isBestseller, prepTime, taxPct, variants: rowVariants, pairings: rowPairings,
+        } = validRow;
         const categoryKey = categoryName.toLowerCase();
 
         // Find or create category
@@ -759,6 +831,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             description: description,
             price: price,
             is_vegetarian: isVegetarian,
+            is_available: isAvailable,
+            is_bestseller: isBestseller,
+            preparation_time: prepTime,
+            tax_percentage: taxPct,
           })
           .select()
           .single();
@@ -768,8 +844,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
           continue;
         }
 
-        // Auto-generate recommended pairings
-        const pairings = generateRecommendedPairings(newItem.id, category.id, isVegetarian);
+        // Pairings: use Excel-provided list if present, else auto-generate
+        const pairings = rowPairings.length > 0
+          ? rowPairings
+          : generateRecommendedPairings(newItem.id, category.id, isVegetarian);
         if (pairings.length > 0) {
           await supabase
             .from("menufy_menu_items")
@@ -778,8 +856,26 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
           newItem.recommended_pairing = pairings;
         }
 
+        // Variants from Excel
+        if (rowVariants.length > 0) {
+          const variantsToInsert = rowVariants.map((v) => ({
+            store_id: storeId,
+            menu_item_id: newItem.id,
+            name: v.name,
+            price: v.price,
+          }));
+          const { data: varData, error: varError } = await supabase
+            .from("menufy_item_variants")
+            .insert(variantsToInsert)
+            .select();
+          if (!varError && varData) {
+            setVariants((prev) => [...prev, ...varData]);
+          }
+        }
+
         setMenuItems(prev => [...prev, newItem]);
         itemsAdded++;
+
 
         // Add customizations/modifiers
         const customizations: { name: string; price: number }[] = [];

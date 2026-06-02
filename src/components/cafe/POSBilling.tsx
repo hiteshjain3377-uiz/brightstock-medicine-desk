@@ -1863,7 +1863,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           className="h-6 text-xs px-2"
                           onClick={(e) => {
                             e.stopPropagation();
-                            addToCart(item, v);
+                            handleAddItemClick(item, v);
                           }}
                         >
                           {v.name} {cs}{v.price}

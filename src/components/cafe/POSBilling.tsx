@@ -291,6 +291,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     fetchCounters();
   }, [storeId]);
 
+  // Live-refresh menu when availability/stock/items change in Inventory or Menu
+  useEffect(() => {
+    if (!storeId) return;
+    const channel = supabase
+      .channel(`pos-menu-${storeId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_menu_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_item_variants", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .subscribe();
+    const onFocus = () => fetchData();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      supabase.removeChannel(channel);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [storeId]);
+
   const [counterCanSellMembership, setCounterCanSellMembership] = useState(true);
   useEffect(() => {
     let active = true;

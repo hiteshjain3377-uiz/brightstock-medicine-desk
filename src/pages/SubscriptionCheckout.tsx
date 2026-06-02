@@ -24,6 +24,7 @@ import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
+import { PaymentStatusPanel, type PaymentVerificationStatus } from "@/components/subscription/PaymentStatusPanel";
 
 interface AddonPlanRow {
   id: string;
@@ -313,6 +314,9 @@ const SubscriptionCheckout = () => {
     });
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<PaymentVerificationStatus>("idle");
+  const [paymentReason, setPaymentReason] = useState<string | null>(null);
+  const [lastPaymentId, setLastPaymentId] = useState<string | null>(null);
 
   const handlePayNow = async () => {
     if (!selectedPlan || !resolvedStoreId) return;
@@ -322,10 +326,15 @@ const SubscriptionCheckout = () => {
     }
 
     setIsProcessing(true);
+    setPaymentStatus("pending");
+    setPaymentReason(null);
+    setLastPaymentId(null);
     try {
       const ok = await loadRazorpayScript();
       if (!ok) {
         toast({ title: "Network error", description: "Could not load Razorpay. Check your connection.", variant: "destructive" });
+        setPaymentStatus("failed");
+        setPaymentReason("Could not load Razorpay checkout script.");
         setIsProcessing(false);
         return;
       }
@@ -345,7 +354,10 @@ const SubscriptionCheckout = () => {
       );
 
       if (orderError || !orderData?.orderId) {
-        toast({ title: "Could not start payment", description: orderError?.message || "Please try again.", variant: "destructive" });
+        const reason = orderError?.message || "Order creation failed.";
+        toast({ title: "Could not start payment", description: reason, variant: "destructive" });
+        setPaymentStatus("failed");
+        setPaymentReason(reason);
         setIsProcessing(false);
         return;
       }
@@ -367,10 +379,14 @@ const SubscriptionCheckout = () => {
         modal: {
           ondismiss: () => {
             setIsProcessing(false);
+            setPaymentStatus("failed");
+            setPaymentReason("You closed the payment window before completing payment.");
             toast({ title: "Payment cancelled", description: "You closed the payment window." });
           },
         },
         handler: async (response: any) => {
+          setLastPaymentId(response.razorpay_payment_id);
+          setPaymentStatus("verifying");
           // 3. Verify on server and activate subscription
           const { data: verifyData, error: verifyError } = await edgeClient.functions.invoke(
             "razorpay-verify-payment",
@@ -389,11 +405,18 @@ const SubscriptionCheckout = () => {
           );
 
           if (verifyError || !verifyData?.verified) {
+            const reason =
+              verifyError?.message ||
+              verifyData?.error ||
+              verifyData?.details ||
+              "Signature verification failed. Contact support with the payment ID.";
             toast({
               title: "Payment verification failed",
-              description: verifyError?.message || "Please contact support with your payment ID: " + response.razorpay_payment_id,
+              description: `${reason} • Payment ID: ${response.razorpay_payment_id}`,
               variant: "destructive",
             });
+            setPaymentStatus("failed");
+            setPaymentReason(reason);
             setIsProcessing(false);
             return;
           }
@@ -423,6 +446,8 @@ const SubscriptionCheckout = () => {
             description: `${selectedPlan.name} plan activated for ${selectedPlan.duration} months.`,
           });
 
+          setPaymentStatus("success");
+          setPaymentReason(null);
           setIsProcessing(false);
           setTimeout(() => navigate("/admin/dashboard"), 1500);
         },
@@ -430,18 +455,24 @@ const SubscriptionCheckout = () => {
 
       rzp.on("payment.failed", (resp: any) => {
         console.error("Razorpay payment failed:", resp?.error);
+        const reason = resp?.error?.description || resp?.error?.reason || "Payment was declined.";
         toast({
           title: "Payment failed",
-          description: resp?.error?.description || "Please try again.",
+          description: reason,
           variant: "destructive",
         });
+        setPaymentStatus("failed");
+        setPaymentReason(reason);
         setIsProcessing(false);
       });
 
       rzp.open();
     } catch (err: any) {
       console.error(err);
-      toast({ title: "Unexpected error", description: err?.message || "Please try again.", variant: "destructive" });
+      const reason = err?.message || "Unexpected error during payment.";
+      toast({ title: "Unexpected error", description: reason, variant: "destructive" });
+      setPaymentStatus("failed");
+      setPaymentReason(reason);
       setIsProcessing(false);
     }
   };
@@ -691,6 +722,13 @@ const SubscriptionCheckout = () => {
           {/* Right: Summary + Payment */}
           <div className="lg:col-span-2">
             <div className="sticky top-16 space-y-4">
+              {/* Payment verification status */}
+              <PaymentStatusPanel
+                status={paymentStatus}
+                reason={paymentReason}
+                paymentId={lastPaymentId}
+              />
+
               {/* Promo Code */}
               <Card className="border-border shadow-sm">
                 <CardContent className="p-4 space-y-3">

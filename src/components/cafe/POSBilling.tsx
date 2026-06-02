@@ -428,10 +428,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const fetchData = async () => {
-    const [catRes, itemRes, varRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
+    const [catRes, itemRes, varRes, modRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
       supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
       supabase.from("menufy_menu_items").select("*").eq("store_id", storeId).order("display_order"),
       supabase.from("menufy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
+      supabase.from("menufy_item_modifiers").select("*").eq("store_id", storeId).eq("is_available", true),
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),

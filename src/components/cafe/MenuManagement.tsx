@@ -1659,6 +1659,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                         })
                         .select()
                         .single();
+                      if (error) {
+                        toast({ title: "Add-on failed", description: error.message, variant: "destructive" });
+                        return;
+                      }
                       if (!error && data) {
                         setModifiers([...modifiers, data]);
                         setNewModifier({ name: "", price: "", type: "addon" });

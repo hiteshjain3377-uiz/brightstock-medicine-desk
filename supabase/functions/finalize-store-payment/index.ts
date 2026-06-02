@@ -253,28 +253,62 @@ Deno.serve(async (req) => {
       })
       .eq("id", pendingId);
 
-    // Welcome email (non-blocking)
-    void fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${SERVICE_ROLE}`,
-        apikey: SERVICE_ROLE,
-      },
-      body: JSON.stringify({
-          templateName: "welcome",
-          recipientEmail: storeEmail,
-          idempotencyKey: `welcome-${newStore.id}`,
-          templateData: {
-            name: storeRow.owner_name,
-            storeName,
-            loginUrl: `${(sd.callbackOrigin || "https://menufy.bisionn.in").replace(/\/$/, "")}/admin/login`,
-            accessCode,
-            password,
-          },
-        }),
-      })
-      .catch((e) => console.error("welcome email failed:", e));
+    // Helper to enqueue a transactional email (non-blocking)
+    const sendEmail = (templateName: string, idempotencyKey: string, templateData: Record<string, unknown>) => {
+      void fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${SERVICE_ROLE}`,
+          apikey: SERVICE_ROLE,
+        },
+        body: JSON.stringify({ templateName, recipientEmail: storeEmail, idempotencyKey, templateData }),
+      }).catch((e) => console.error(`${templateName} email failed:`, e));
+    };
+
+    const loginUrl = `${(sd.callbackOrigin || "https://menufy.bisionn.in").replace(/\/$/, "")}/admin/login`;
+
+    // Congratulations / Welcome email
+    sendEmail("welcome", `welcome-${newStore.id}`, {
+      name: storeRow.owner_name,
+      storeName,
+      loginUrl,
+      accessCode,
+      password,
+    });
+
+    // Subscription confirmation + E-Bill
+    if (createdSubscriptionId && sd.selectedPlan && subStart && subEnd) {
+      const fmt = (d: Date) => {
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        return `${String(d.getDate()).padStart(2,"0")} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      };
+      const planId: string = String(sd.selectedPlan.id || "");
+      const tierLabel = planId.startsWith("pro_") ? "Pro" : planId.startsWith("local_") ? "Local" : "Starter";
+      const durationMonths = Number(sd.selectedPlan.duration) || 0;
+      const planLabel = durationMonths > 0
+        ? `${tierLabel} — ${durationMonths} Months`
+        : (sd.selectedPlan.name || planId);
+      const invoiceNumber = `MFB-${createdSubscriptionId.slice(0, 8).toUpperCase()}`;
+      sendEmail("subscription-confirmation", `sub-confirm-${createdSubscriptionId}`, {
+        ownerName: storeRow.owner_name,
+        storeName,
+        storeEmail,
+        planLabel,
+        tierLabel,
+        durationMonths,
+        startDate: fmt(subStart),
+        endDate: fmt(subEnd),
+        amount: planAmount,
+        currencySymbol: "₹",
+        paymentMethod: "Online",
+        upiTransactionId: paymentId,
+        invoiceNumber,
+        invoiceDate: fmt(new Date()),
+        isFreeTrial: planAmount === 0,
+        loginUrl,
+      });
+    }
 
     return json({
       status: "paid",

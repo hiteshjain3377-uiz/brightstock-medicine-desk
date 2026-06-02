@@ -731,8 +731,9 @@ const DigitalMenu = () => {
       const menuItem = menuItems.find((m) => m.id === item.id);
       const stock = menuItem?.stock;
       if (stock !== null && stock !== undefined) {
+        const dedupeKey = getMenuItemDedupeKey(item);
         const inCart = cart
-          .filter((c) => c.id === item.id && !c.isStampReward)
+          .filter((c) => !c.isStampReward && getMenuItemDedupeKey(c) === dedupeKey)
           .reduce((s, c) => s + c.quantity, 0);
         if (inCart + delta > stock) {
           toast.error(`Only ${stock} ${cleanName(item.name)} available in stock`);

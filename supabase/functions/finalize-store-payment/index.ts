@@ -174,19 +174,31 @@ Deno.serve(async (req) => {
     }
 
     // Subscription
+    let createdSubscriptionId: string | null = null;
+    let subStart: Date | null = null;
+    let subEnd: Date | null = null;
+    let planAmount = 0;
     if (sd.selectedPlan) {
-      const startDate = new Date();
-      const endDate = new Date(startDate);
-      endDate.setMonth(endDate.getMonth() + (sd.selectedPlan.duration || 1));
-      await hostSupabase.from("menufy_store_subscriptions").insert({
-        store_id: newStore.id,
-        plan_type: sd.selectedPlan.id,
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        amount: sd.planPrice ?? pending.amount,
-        payment_status: "completed",
-        upi_transaction_id: paymentId,
-      });
+      subStart = new Date();
+      subEnd = new Date(subStart);
+      subEnd.setMonth(subEnd.getMonth() + (sd.selectedPlan.duration || 1));
+      // Store ONLY the plan portion as the subscription amount so the invoice
+      // shows the plan price (₹X) and never the combined registration + add-ons total.
+      planAmount = Number(sd.planPrice) || 0;
+      const { data: newSub } = await hostSupabase
+        .from("menufy_store_subscriptions")
+        .insert({
+          store_id: newStore.id,
+          plan_type: sd.selectedPlan.id,
+          start_date: subStart.toISOString(),
+          end_date: subEnd.toISOString(),
+          amount: planAmount,
+          payment_status: "completed",
+          upi_transaction_id: paymentId,
+        })
+        .select("id")
+        .single();
+      createdSubscriptionId = (newSub as any)?.id ?? null;
     }
 
     // Add-ons

@@ -159,6 +159,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [categories, setCategories] = useState<Category[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [variants, setVariants] = useState<ItemVariant[]>([]);
+  const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
+  const [modifierDialog, setModifierDialog] = useState<{
+    item: MenuItem;
+    variant?: ItemVariant;
+    selected: ItemModifier[];
+  } | null>(null);
   const [tables, setTables] = useState<CafeTable[]>([]);
   const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);

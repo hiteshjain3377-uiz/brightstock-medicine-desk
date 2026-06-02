@@ -169,8 +169,8 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
         });
 
         // Edge function returns 429 with a JSON body for rate limits — that surfaces
-        // as a FunctionsHttpError with the body on `error.context`.
-        const payload: any = data ?? (error as any)?.context?.body ?? null;
+        // as a FunctionsHttpError where error.context is a Response that must be parsed.
+        const payload: any = data ?? (await readErrorPayload(error));
         const reason = payload?.reason as string | undefined;
 
         if (reason === "cooldown" || reason === "rate_limited") {
@@ -204,6 +204,7 @@ export function useEmailOtp(options: UseEmailOtpOptions = {}): UseEmailOtpReturn
     },
     [applyFreshSendState, toastOnRateLimit],
   );
+
 
   const sendOtp = useCallback(
     async (args: SendOtpArgs) => {

@@ -280,17 +280,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           <DialogTitle className="flex items-center justify-between">
             <span>Subscription Invoice</span>
             <div className="flex items-center gap-1.5">
-              {storeEmail && (
-                <Button variant="outline" size="sm" onClick={handleEmailInvoice} disabled={sendingEmail} className="gap-1.5">
-                  {sendingEmail ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
-                  Email
-                </Button>
-              )}
               <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
                 <Printer className="w-3.5 h-3.5" />
                 Print
               </Button>
             </div>
+
           </DialogTitle>
         </DialogHeader>
 

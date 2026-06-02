@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     const storeEmail = String(sd.storeEmail || pending.store_email).trim().toLowerCase();
     let accessCode = "";
     try {
-      const { data: rpcCode, error: rpcErr } = await host.rpc(
+      const { data: rpcCode, error: rpcErr } = await hostSupabase.rpc(
         "generate_store_access_code",
         { _store_name: storeName } as never,
       );

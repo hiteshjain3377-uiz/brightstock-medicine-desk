@@ -287,7 +287,6 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         description: newItem.description || null,
         price: parseFloat(newItem.price) || 0,
         is_available: true,
-        is_active: true,
         display_order: menuItems.length,
         tax_percentage: 0,
         is_vegetarian: newItem.is_vegetarian,

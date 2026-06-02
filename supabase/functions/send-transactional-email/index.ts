@@ -72,12 +72,17 @@ Deno.serve(async (req) => {
     ? authHeader.slice(7).trim()
     : ''
   const apiKey = (req.headers.get('apikey') || '').trim()
-  const isServiceCall = timingSafeEqual(bearer, supabaseServiceKey) && timingSafeEqual(apiKey, supabaseServiceKey)
-  // Accept normal client calls where the SDK sends the publishable/anon key as `apikey`.
-  // Allow any configured publishable key, or any sb_publishable_* key (rotation-safe).
-  const isPublicClientCall =
-    (apiKey.length > 0 && acceptedPublicKeys.has(apiKey)) ||
-    apiKey.startsWith('sb_publishable_')
+  // Service call: either header carrying the service role key is sufficient
+  // (server-to-server callers often set only Authorization, not apikey).
+  const isServiceCall =
+    timingSafeEqual(bearer, supabaseServiceKey) ||
+    timingSafeEqual(apiKey, supabaseServiceKey)
+  // Accept normal client calls where the SDK sends the publishable/anon key
+  // as `apikey` OR as the Bearer token (anon session). Allow any configured
+  // publishable key, or any sb_publishable_* / sb_secret_* token (rotation-safe).
+  const looksPublishable = (k: string) =>
+    k.length > 0 && (acceptedPublicKeys.has(k) || k.startsWith('sb_publishable_'))
+  const isPublicClientCall = looksPublishable(apiKey) || looksPublishable(bearer)
 
   if (!isServiceCall && !isPublicClientCall) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {

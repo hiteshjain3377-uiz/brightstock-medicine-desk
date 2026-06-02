@@ -896,6 +896,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             name: mod.name,
             price: mod.price,
             modifier_type: "addon",
+            is_available: true,
           }));
 
           const { data: modData, error: modError } = await supabase

@@ -790,7 +790,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       );
 
       for (const validRow of validRows) {
-        const { row, categoryName, itemName, description, price, isVegetarian } = validRow;
+        const {
+          row, categoryName, itemName, description, price, isVegetarian,
+          isAvailable, isBestseller, prepTime, taxPct, variants: rowVariants, pairings: rowPairings,
+        } = validRow;
         const categoryKey = categoryName.toLowerCase();
 
         // Find or create category
@@ -828,6 +831,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             description: description,
             price: price,
             is_vegetarian: isVegetarian,
+            is_available: isAvailable,
+            is_bestseller: isBestseller,
+            preparation_time: prepTime,
+            tax_percentage: taxPct,
           })
           .select()
           .single();
@@ -837,8 +844,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
           continue;
         }
 
-        // Auto-generate recommended pairings
-        const pairings = generateRecommendedPairings(newItem.id, category.id, isVegetarian);
+        // Pairings: use Excel-provided list if present, else auto-generate
+        const pairings = rowPairings.length > 0
+          ? rowPairings
+          : generateRecommendedPairings(newItem.id, category.id, isVegetarian);
         if (pairings.length > 0) {
           await supabase
             .from("menufy_menu_items")
@@ -847,8 +856,26 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
           newItem.recommended_pairing = pairings;
         }
 
+        // Variants from Excel
+        if (rowVariants.length > 0) {
+          const variantsToInsert = rowVariants.map((v) => ({
+            store_id: storeId,
+            menu_item_id: newItem.id,
+            name: v.name,
+            price: v.price,
+          }));
+          const { data: varData, error: varError } = await supabase
+            .from("menufy_item_variants")
+            .insert(variantsToInsert)
+            .select();
+          if (!varError && varData) {
+            setVariants((prev) => [...prev, ...varData]);
+          }
+        }
+
         setMenuItems(prev => [...prev, newItem]);
         itemsAdded++;
+
 
         // Add customizations/modifiers
         const customizations: { name: string; price: number }[] = [];

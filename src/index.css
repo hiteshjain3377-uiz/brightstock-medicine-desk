@@ -438,3 +438,14 @@ a[href*="lovable.app"] {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* Disable mouse-wheel/spinner increments on number inputs globally — keyboard only */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

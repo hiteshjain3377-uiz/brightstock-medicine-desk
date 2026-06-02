@@ -159,11 +159,22 @@ const SubscriptionManagement = () => {
   };
 
   const fetchAddonPlans = async () => {
+    // Only 12-month tiers are sold for add-ons. Pull the most recently updated
+    // row per addon_key so price edits in HeadAdmin → Add-ons reflect here
+    // immediately (and any stale duplicate rows are ignored).
     const { data } = await supabase
       .from("menufy_addon_plans" as any)
-      .select("id, addon_key, duration_months, price, is_active")
-      .eq("is_active", true);
-    if (data) setAddonPlans(data as any);
+      .select("id, addon_key, duration_months, price, is_active, updated_at")
+      .eq("is_active", true)
+      .eq("duration_months", 12)
+      .order("updated_at", { ascending: false });
+    if (data) {
+      const dedup = new Map<string, any>();
+      for (const row of data as any[]) {
+        if (!dedup.has(row.addon_key)) dedup.set(row.addon_key, row);
+      }
+      setAddonPlans(Array.from(dedup.values()));
+    }
   };
 
   const handleAssignAddon = async () => {

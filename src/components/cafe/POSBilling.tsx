@@ -312,6 +312,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       .channel(`pos-menu-${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_menu_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_item_variants", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_item_modifiers", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .subscribe();
     const onFocus = () => fetchData();
     const refreshTimer = window.setInterval(fetchData, 5000);
@@ -440,13 +441,26 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("menufy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
-    const displayableItems = getDisplayableMenuItems((itemRes.data || []) as MenuItem[]);
+    const rawItems = (itemRes.data || []) as MenuItem[];
+    const displayableItems = getDisplayableMenuItems(rawItems);
     const displayableItemIds = new Set(displayableItems.map((item) => item.id));
+    const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
+    const displayableIdBySourceId = new Map<string, string>();
+    rawItems.forEach((item) => {
+      const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
+      if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
+    });
+    const displayableModifiers = ((modRes.data || []) as any[])
+      .map((modifier) => {
+        const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
+        return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
+      })
+      .filter(Boolean);
 
     setCategories(catRes.data || []);
     setMenuItems(displayableItems);
     setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.menu_item_id)));
-    setModifiers((modRes.data || []).filter((m: any) => displayableItemIds.has(m.menu_item_id)));
+    setModifiers(displayableModifiers);
     setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
     setPromoCodes(promoRes.data || []);

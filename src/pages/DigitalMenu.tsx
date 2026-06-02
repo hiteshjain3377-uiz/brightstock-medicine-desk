@@ -450,8 +450,7 @@ const DigitalMenu = () => {
       supabase
         .from("menufy_item_modifiers")
         .select("*")
-        .eq("store_id", storeId)
-        .eq("is_available", true),
+        .eq("store_id", storeId),
     ]);
     if (itemData) {
       const rawItems = itemData as MenuItem[];
@@ -466,6 +465,7 @@ const DigitalMenu = () => {
         if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
       });
       const displayableModifiers = ((modifierData || []) as ItemModifier[])
+        .filter((modifier) => modifier.is_available !== false)
         .map((modifier) => {
           const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
           return displayableId ? { ...modifier, menu_item_id: displayableId } : null;

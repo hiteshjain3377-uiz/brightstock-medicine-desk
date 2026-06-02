@@ -1397,7 +1397,8 @@ const DigitalMenu = () => {
                   {items.map((item) => {
                     const itemMods = getItemModifiers(item.id);
                     const recommendedItems = getRecommendedItems(item);
-                    const cartItemsForThis = cart.filter(c => c.id === item.id);
+                    const itemDedupeKey = getMenuItemDedupeKey(item);
+                    const cartItemsForThis = cart.filter(c => !c.isStampReward && getMenuItemDedupeKey(c) === itemDedupeKey);
                     const totalQuantity = cartItemsForThis.reduce((sum, c) => sum + c.quantity, 0);
                     
                     return isComic ? (

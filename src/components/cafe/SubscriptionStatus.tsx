@@ -198,7 +198,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                 </div>
                 <div>
                   <p className="text-muted-foreground">Plan</p>
-                  <p className="font-medium">{getPlanDisplayName(subscription.plan_type)}</p>
+                  <p className="font-medium">{getPlanDisplayName(effectivePlanType)}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Amount Paid</p>

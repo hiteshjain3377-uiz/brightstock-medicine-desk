@@ -40,6 +40,20 @@ const timingSafeEqual = (a: string, b: string) => {
   return diff === 0
 }
 
+const decodeJwtPayload = (token: string): Record<string, unknown> | null => {
+  const parts = token.split('.')
+  if (parts.length < 2) return null
+  try {
+    const payload = parts[1]
+      .replaceAll('-', '+')
+      .replaceAll('_', '/')
+      .padEnd(Math.ceil(parts[1].length / 4) * 4, '=')
+    return JSON.parse(atob(payload)) as Record<string, unknown>
+  } catch {
+    return null
+  }
+}
+
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -81,11 +95,24 @@ Deno.serve(async (req) => {
   // Accept normal client calls where the SDK sends the publishable/anon key
   // as `apikey` OR as the Bearer token (anon session). Allow any configured
   // publishable key, or any sb_publishable_* / sb_secret_* token (rotation-safe).
+  // Older projects can still expose a legacy anon JWT as the publishable key;
+  // accept same-project anon/authenticated JWTs so UI sends don't get blocked.
+  const isSameProjectJwt = (k: string) => {
+    const claims = decodeJwtPayload(k)
+    const role = claims?.role
+    const ref = claims?.ref
+    return (
+      (role === 'anon' || role === 'authenticated') &&
+      typeof ref === 'string' &&
+      supabaseUrl.includes(`${ref}.`)
+    )
+  }
   const looksPublishable = (k: string) =>
     k.length > 0 &&
     (acceptedPublicKeys.has(k) ||
       k.startsWith('sb_publishable_') ||
-      k.startsWith('sb_secret_'))
+      k.startsWith('sb_secret_') ||
+      isSameProjectJwt(k))
   const isPublicClientCall = looksPublishable(apiKey) || looksPublishable(bearer)
 
   if (!isServiceCall && !isPublicClientCall) {

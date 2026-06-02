@@ -21,17 +21,25 @@ const handler = async (req: Request): Promise<Response> => {
 
   try {
     const { email, otp }: VerifyRequest = await req.json();
+    const normalizedEmail = (email || "").trim().toLowerCase();
+    const normalizedOtp = (otp || "").trim();
 
-    console.log("Verifying store OTP for email:", email);
+    console.log("Verifying store OTP for email:", normalizedEmail);
 
-    const supabase = createClient(getHostUrl(), getHostServiceRoleKey());
+    const supabase = createClient(getHostUrl(), getHostServiceRoleKey(), {
+      auth: { persistSession: false },
+    });
 
-    // Look up the latest non-verified OTP for this email
+    // Look up the exact active OTP first. Multiple valid codes can briefly exist
+    // because email delivery may be delayed/out-of-order after resend; matching by
+    // code prevents a valid received code from being rejected as "incorrect".
     const { data: latest, error: latestError } = await supabase
       .from("menufy_store_admin_otp")
       .select("*")
-      .eq("email", email)
+      .eq("email", normalizedEmail)
       .eq("verified", false)
+      .eq("otp_code", normalizedOtp)
+      .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -41,22 +49,47 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Failed to verify OTP");
     }
 
-    if (!latest) {
+    if (latest) {
+      await supabase
+        .from("menufy_store_admin_otp")
+        .update({ verified: true })
+        .eq("id", latest.id);
+
+      console.log("Store OTP verified successfully for store:", latest.store_id);
+
       return new Response(
-        JSON.stringify({ success: false, reason: "not_found", error: "No active code. Please request a new code." }),
+        JSON.stringify({
+          success: true,
+          store: latest.store_id ?? null,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // No exact match: use the newest active code only to count the wrong attempt.
+    const { data: activeOtp, error: activeError } = await supabase
+      .from("menufy_store_admin_otp")
+      .select("*")
+      .eq("email", normalizedEmail)
+      .eq("verified", false)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (activeError) {
+      console.error("Error fetching active OTP:", activeError);
+      throw new Error("Failed to verify OTP");
+    }
+
+    if (!activeOtp) {
+      return new Response(
+        JSON.stringify({ success: false, reason: "expired", error: "Code expired or not found. Please request a new code." }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
-    // Check expiry
-    if (new Date(latest.expires_at).getTime() < Date.now()) {
-      return new Response(
-        JSON.stringify({ success: false, reason: "expired", error: "Code expired. Please request a new code." }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    const currentAttempts = latest.attempts ?? 0;
+    const currentAttempts = activeOtp.attempts ?? 0;
 
     // Already exhausted attempts
     if (currentAttempts >= MAX_ATTEMPTS) {
@@ -71,43 +104,24 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Wrong code
-    if (latest.otp_code !== otp) {
-      const newAttempts = currentAttempts + 1;
-      await supabase
-        .from("menufy_store_admin_otp")
-        .update({ attempts: newAttempts })
-        .eq("id", latest.id);
-
-      const remaining = Math.max(0, MAX_ATTEMPTS - newAttempts);
-      return new Response(
-        JSON.stringify({
-          success: false,
-          reason: remaining === 0 ? "too_many_attempts" : "incorrect",
-          attemptsRemaining: remaining,
-          error:
-            remaining === 0
-              ? "Too many attempts. Please request a new code."
-              : "Incorrect code. Please try again.",
-        }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-
-    // Correct — mark as verified
+    const newAttempts = currentAttempts + 1;
     await supabase
       .from("menufy_store_admin_otp")
-      .update({ verified: true })
-      .eq("id", latest.id);
+      .update({ attempts: newAttempts })
+      .eq("id", activeOtp.id);
 
-    console.log("Store OTP verified successfully for store:", latest.store_id);
-
+    const remaining = Math.max(0, MAX_ATTEMPTS - newAttempts);
     return new Response(
       JSON.stringify({
-        success: true,
-        store: latest.store_id ?? null,
+        success: false,
+        reason: remaining === 0 ? "too_many_attempts" : "incorrect",
+        attemptsRemaining: remaining,
+        error:
+          remaining === 0
+            ? "Too many attempts. Please request a new code."
+            : "Incorrect code. Please try again.",
       }),
-      { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: any) {
     console.error("Error in verify-store-otp function:", error);

@@ -20,6 +20,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useToast } from "@/hooks/use-toast";
 import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
+import { setCurrentLocalStoreId } from "@/lib/current-local-store";
+import { refreshStorageMode } from "@/lib/storage-mode";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
@@ -89,6 +91,8 @@ const EmployeeCashCounter = () => {
       setIsLoading(false);
       return;
     }
+    setCurrentLocalStoreId(storeId!);
+    await refreshStorageMode(storeId!);
     setStoreName(store.name);
     setLogoUrl(store.logo_url);
     setIsLoading(false);

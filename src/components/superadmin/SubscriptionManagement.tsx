@@ -263,11 +263,24 @@ const SubscriptionManagement = () => {
     if (!selectedStore || !selectedPlan) return;
     if (assigningSubscription) return;
 
-    const [planId, priceStr] = selectedPlan.split('-');
+    const sepIdx = selectedPlan.lastIndexOf('-');
+    const planId = sepIdx >= 0 ? selectedPlan.slice(0, sepIdx) : selectedPlan;
+    const priceStr = sepIdx >= 0 ? selectedPlan.slice(sepIdx + 1) : "";
     const price = parseInt(priceStr, 10);
 
-    const plan = SUBSCRIPTION_PLANS.find(p => p.id === planId && p.price === price);
-    if (!plan) return;
+    const plan =
+      allPlans.find(p => p.id === planId && p.price === price) ||
+      SUBSCRIPTION_PLANS.find(p => p.id === planId && p.price === price) ||
+      allPlans.find(p => p.id === planId) ||
+      SUBSCRIPTION_PLANS.find(p => p.id === planId);
+    if (!plan) {
+      toast({
+        title: "Plan not found",
+        description: `Could not resolve plan ${planId} (₹${priceStr}).`,
+        variant: "destructive",
+      });
+      return;
+    }
 
     setAssigningSubscription(true);
     try {

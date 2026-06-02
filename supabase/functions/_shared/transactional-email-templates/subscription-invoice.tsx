@@ -8,7 +8,6 @@ import {
   Heading,
   Html,
   Preview,
-  Section,
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
@@ -45,7 +44,7 @@ const SubscriptionInvoiceEmail = ({
           auto-generated e-bill from {SITE_NAME}.
         </Text>
         {invoiceHtml ? (
-          <Section
+          <div
             dangerouslySetInnerHTML={{ __html: invoiceHtml }}
             style={invoiceWrap}
           />

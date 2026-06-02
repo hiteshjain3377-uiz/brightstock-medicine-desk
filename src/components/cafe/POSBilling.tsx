@@ -373,12 +373,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
-  const normalizeMenuItemName = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
+  const normalizeMenuItemText = (value: string | null | undefined) => (value || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+  const getMenuItemDedupeKey = (item: MenuItem) => [
+    normalizeMenuItemText(item.name),
+    normalizeMenuItemText(item.description),
+    Number(item.price || 0).toFixed(2),
+  ].join("|");
 
   const getDisplayableMenuItems = (items: MenuItem[]) => {
     const groups = new Map<string, MenuItem[]>();
     items.forEach((item) => {
-      const key = normalizeMenuItemName(item.name);
+      const key = getMenuItemDedupeKey(item);
       groups.set(key, [...(groups.get(key) || []), item]);
     });
 

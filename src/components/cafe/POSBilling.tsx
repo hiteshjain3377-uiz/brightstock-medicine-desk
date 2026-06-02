@@ -456,11 +456,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
       })
       .filter((modifier): modifier is ItemModifier => Boolean(modifier));
+    const uniqueDisplayableModifiers = Array.from(
+      new Map(
+        displayableModifiers.map((modifier) => [
+          `${modifier.menu_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
+          modifier,
+        ])
+      ).values()
+    );
 
     setCategories(catRes.data || []);
     setMenuItems(displayableItems);
     setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.menu_item_id)));
-    setModifiers(displayableModifiers);
+    setModifiers(uniqueDisplayableModifiers);
     setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
     setPromoCodes(promoRes.data || []);

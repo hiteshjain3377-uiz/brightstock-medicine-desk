@@ -1781,8 +1781,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   if (e.key === "Enter") {
                     const first = filteredItems[0];
                     const variants = getItemVariants(first.id);
-                    if (variants.length === 0) addToCart(first);
-                    else addToCart(first, variants[0]);
+                    if (variants.length === 0) handleAddItemClick(first);
+                    else handleAddItemClick(first, variants[0]);
                   }
                 }
               }}

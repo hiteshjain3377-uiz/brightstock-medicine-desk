@@ -301,9 +301,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_item_variants", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .subscribe();
     const onFocus = () => fetchData();
+    const refreshTimer = window.setInterval(fetchData, 5000);
     window.addEventListener("focus", onFocus);
     return () => {
       supabase.removeChannel(channel);
+      window.clearInterval(refreshTimer);
       window.removeEventListener("focus", onFocus);
     };
   }, [storeId]);

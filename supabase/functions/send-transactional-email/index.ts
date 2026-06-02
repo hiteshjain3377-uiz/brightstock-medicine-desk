@@ -48,10 +48,11 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const supabasePublicKey = Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY') || ''
+  const supabasePublishableKey = Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || ''
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') || ''
   const publishableKeysCsv = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || ''
   const acceptedPublicKeys = new Set(
-    [supabasePublicKey, ...publishableKeysCsv.split(',')]
+    [supabasePublishableKey, supabaseAnonKey, ...publishableKeysCsv.split(',')]
       .map((k) => k.trim())
       .filter(Boolean)
   )
@@ -81,7 +82,10 @@ Deno.serve(async (req) => {
   // as `apikey` OR as the Bearer token (anon session). Allow any configured
   // publishable key, or any sb_publishable_* / sb_secret_* token (rotation-safe).
   const looksPublishable = (k: string) =>
-    k.length > 0 && (acceptedPublicKeys.has(k) || k.startsWith('sb_publishable_'))
+    k.length > 0 &&
+    (acceptedPublicKeys.has(k) ||
+      k.startsWith('sb_publishable_') ||
+      k.startsWith('sb_secret_'))
   const isPublicClientCall = looksPublishable(apiKey) || looksPublishable(bearer)
 
   if (!isServiceCall && !isPublicClientCall) {

@@ -3078,6 +3078,79 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           }}
         />
       )}
+
+      {/* Customization / Add-ons picker */}
+      <Dialog open={!!modifierDialog} onOpenChange={(o) => { if (!o) setModifierDialog(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
+              {modifierDialog?.item.name}
+              {modifierDialog?.variant ? ` — ${modifierDialog.variant.name}` : ""}
+            </DialogTitle>
+          </DialogHeader>
+          {modifierDialog && (
+            <div className="space-y-3">
+              <p className="text-xs text-muted-foreground">Select add-ons (optional)</p>
+              <div className="space-y-2 max-h-72 overflow-y-auto">
+                {getItemModifiers(modifierDialog.item.id).map(mod => {
+                  const checked = modifierDialog.selected.some(s => s.id === mod.id);
+                  return (
+                    <label
+                      key={mod.id}
+                      className="flex items-center justify-between gap-2 p-2 border rounded cursor-pointer hover:bg-muted"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => {
+                            setModifierDialog(prev => {
+                              if (!prev) return prev;
+                              const sel = checked
+                                ? prev.selected.filter(s => s.id !== mod.id)
+                                : [...prev.selected, mod];
+                              return { ...prev, selected: sel };
+                            });
+                          }}
+                        />
+                        <span className="text-sm">{mod.name}</span>
+                      </div>
+                      <span className="text-sm font-medium">+{cs}{Number(mod.price) || 0}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    if (!modifierDialog) return;
+                    addToCart(modifierDialog.item, modifierDialog.variant, []);
+                    setModifierDialog(null);
+                  }}
+                >
+                  Skip
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => {
+                    if (!modifierDialog) return;
+                    addToCart(
+                      modifierDialog.item,
+                      modifierDialog.variant,
+                      modifierDialog.selected.map(m => ({ name: m.name, price: Number(m.price) || 0 })),
+                    );
+                    setModifierDialog(null);
+                  }}
+                >
+                  Add to cart
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

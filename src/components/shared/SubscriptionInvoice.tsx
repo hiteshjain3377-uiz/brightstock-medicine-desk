@@ -250,13 +250,17 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     setSendingEmail(true);
     try {
       const invoiceHtml = buildInvoiceHtml();
-      const { error } = await edgeClient.functions.invoke("send-notification-email", {
+      const { error } = await edgeClient.functions.invoke("send-transactional-email", {
         body: {
-          to: storeEmail,
-          subject: `Subscription Invoice ${invoiceNumber} — MENUfy by Bisionn`,
-          employeeName: storeName,
-          type: "subscription_invoice",
-          invoiceHtml,
+          templateName: "subscription-invoice",
+          recipientEmail: storeEmail,
+          idempotencyKey: `sub-invoice-${subscription.id}-${Date.now()}`,
+          templateData: {
+            ownerName: storeName,
+            storeName,
+            invoiceNumber,
+            invoiceHtml,
+          },
         },
       });
       if (error) throw error;

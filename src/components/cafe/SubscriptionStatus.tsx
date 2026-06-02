@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
 import { format, addMonths, differenceInDays } from "date-fns";
-import { FREE_TRIAL_MONTHS, getTierFromPlanType, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { FREE_TRIAL_MONTHS, getTierFromPlanType, getEffectivePlanType, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 
 interface SubscriptionStatusProps {
@@ -30,11 +30,14 @@ interface Subscription {
   end_date: string | null;
   payment_status: string;
   amount: number;
+  upi_transaction_id?: string | null;
 }
 
 const getPlanDisplayName = (planType: string): string => {
   const t = getTierFromPlanType(planType);
-  return t === "pro" ? "Pro" : "Starter";
+  if (t === "pro") return "Pro";
+  if (t === "local") return "Local";
+  return "Starter";
 };
 
 export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStatusProps) => {

@@ -316,9 +316,12 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       data.recommended_pairing = pairings;
     }
     
-    // Add customizations (modifiers) if any
-    if (newItemModifiers.length > 0) {
-      const modifiersToInsert = newItemModifiers.map(mod => ({
+    // Add customizations (modifiers) if any, including the pending row if the user clicks Add Item without pressing + first.
+    const pendingNewItemModifiers = tempModifier.name.trim()
+      ? [...newItemModifiers, { name: tempModifier.name.trim(), price: tempModifier.price }]
+      : newItemModifiers;
+    if (pendingNewItemModifiers.length > 0) {
+      const modifiersToInsert = pendingNewItemModifiers.map(mod => ({
         store_id: storeId,
         menu_item_id: data.id,
         name: mod.name,
@@ -388,10 +391,37 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return;
     }
+
+    let insertedModifier: ItemModifier | null = null;
+    if (newModifier.name.trim()) {
+      const { data: modData, error: modError } = await supabase
+        .from("menufy_item_modifiers")
+        .insert({
+          store_id: storeId,
+          menu_item_id: editingItem.id,
+          name: newModifier.name.trim(),
+          price: parseFloat(newModifier.price) || 0,
+          modifier_type: "addon",
+          is_available: true,
+        })
+        .select()
+        .single();
+
+      if (modError) {
+        toast({ title: "Item saved, but add-on failed", description: modError.message, variant: "destructive" });
+        return;
+      }
+
+      insertedModifier = modData;
+    }
     
     setMenuItems(menuItems.map(i => i.id === editingItem.id ? editingItem : i));
+    if (insertedModifier) {
+      setModifiers(prev => [...prev, insertedModifier]);
+      setNewModifier({ name: "", price: "", type: "addon" });
+    }
     setEditingItem(null);
-    toast({ title: "Item updated!" });
+    toast({ title: insertedModifier ? "Item and add-on updated!" : "Item updated!" });
   };
 
   const handleDeleteItem = async (id: string) => {
@@ -1123,7 +1153,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                                       </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="start">
-                                      <DropdownMenuItem onClick={() => setEditingItem(item)}>
+                                      <DropdownMenuItem onClick={() => {
+                                        setNewModifier({ name: "", price: "", type: "addon" });
+                                        setEditingItem(item);
+                                      }}>
                                         <Edit className="w-4 h-4 mr-2" /> Edit Item
                                       </DropdownMenuItem>
                                       <DropdownMenuItem 
@@ -1223,7 +1256,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8"
-                                onClick={() => setEditingItem(item)}
+                                onClick={() => {
+                                  setNewModifier({ name: "", price: "", type: "addon" });
+                                  setEditingItem(item);
+                                }}
                               >
                                 <Pen className="w-4 h-4" />
                               </Button>
@@ -1484,7 +1520,12 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
       </Dialog>
 
       {/* Edit Item Dialog */}
-      <Dialog open={!!editingItem} onOpenChange={() => setEditingItem(null)}>
+      <Dialog open={!!editingItem} onOpenChange={(open) => {
+        if (!open) {
+          setEditingItem(null);
+          setNewModifier({ name: "", price: "", type: "addon" });
+        }
+      }}>
         <DialogContent className="max-w-[calc(100vw-2rem)] md:max-w-lg">
           <DialogHeader>
             <DialogTitle>Edit Menu Item</DialogTitle>

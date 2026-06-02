@@ -332,6 +332,14 @@ const DigitalMenu = () => {
       }, () => {
         fetchMenuItems(store.id);
       })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_item_modifiers',
+        filter: `store_id=eq.${store.id}`,
+      }, () => {
+        fetchMenuItems(store.id);
+      })
       .subscribe();
 
     const refreshTimer = window.setInterval(() => fetchMenuItems(store.id), 5000);
@@ -385,7 +393,6 @@ const DigitalMenu = () => {
     await Promise.all([
       fetchCategories(data.id),
       fetchMenuItems(data.id),
-      fetchModifiers(data.id),
       fetchDiscountMilestones(data.id),
       fetchAvailableTables(data.id),
       fetchLoyaltyDiscounts(data.id),
@@ -434,12 +441,44 @@ const DigitalMenu = () => {
   };
 
   const fetchMenuItems = async (storeId: string) => {
-    const { data } = await supabase
-      .from("menufy_menu_items")
-      .select("*")
-      .eq("store_id", storeId)
-      .order("display_order");
-    if (data) setMenuItems(getDisplayableMenuItems(data as MenuItem[]));
+    const [{ data: itemData }, { data: modifierData }] = await Promise.all([
+      supabase
+        .from("menufy_menu_items")
+        .select("*")
+        .eq("store_id", storeId)
+        .order("display_order"),
+      supabase
+        .from("menufy_item_modifiers")
+        .select("*")
+        .eq("store_id", storeId)
+        .eq("is_available", true),
+    ]);
+    if (itemData) {
+      const rawItems = itemData as MenuItem[];
+      const displayableItems = getDisplayableMenuItems(rawItems);
+      const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
+      const displayableIdBySourceId = new Map<string, string>();
+      rawItems.forEach((item) => {
+        const displayableId = displayableIdByDedupeKey.get(getMenuItemDedupeKey(item));
+        if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
+      });
+      const displayableModifiers = ((modifierData || []) as ItemModifier[])
+        .map((modifier) => {
+          const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
+          return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
+        })
+        .filter((modifier): modifier is ItemModifier => Boolean(modifier));
+      const uniqueDisplayableModifiers = Array.from(
+        new Map(
+          displayableModifiers.map((modifier) => [
+            `${modifier.menu_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
+            modifier,
+          ])
+        ).values()
+      );
+      setMenuItems(displayableItems);
+      setModifiers(uniqueDisplayableModifiers);
+    }
   };
 
   const normalizeMenuItemText = (value: string | null | undefined) =>
@@ -473,16 +512,6 @@ const DigitalMenu = () => {
         })[0];
       })
       .filter((i): i is MenuItem => Boolean(i));
-  };
-
-
-  const fetchModifiers = async (storeId: string) => {
-    const { data } = await supabase
-      .from("menufy_item_modifiers")
-      .select("*")
-      .eq("store_id", storeId)
-      .eq("is_available", true);
-    if (data) setModifiers(data);
   };
 
   const fetchDiscountMilestones = async (storeId: string) => {

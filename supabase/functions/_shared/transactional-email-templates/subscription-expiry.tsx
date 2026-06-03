@@ -191,7 +191,7 @@ export const template = {
   component: SubscriptionExpiryEmail,
   subject: (data: Record<string, any>) => {
     const store = data?.storeName || 'Your store'
-    if (data?.isExpired) return `⚠ ${store} – Subscription expired, resubscribe now`
+    if (data?.isExpired) return `⚠ ${store} – Subscription expired`
     const days = Number(data?.daysLeft ?? 0)
     if (days === 0) return `⏰ ${store} – Subscription expires today`
     if (days === 1) return `⏰ ${store} – Subscription expires tomorrow`
@@ -206,8 +206,6 @@ export const template = {
     endDate: '30 Apr 2026',
     daysLeft: 3,
     isExpired: false,
-    resubscribeUrl: 'https://menufy.bisionn.in/subscription',
-    loginUrl: 'https://menufy.bisionn.in/admin-login',
   },
 } satisfies TemplateEntry
 
@@ -310,33 +308,6 @@ const detailValue = {
   fontWeight: 500 as const,
   padding: '6px 0',
   textAlign: 'right' as const,
-}
-const ctaSection = {
-  textAlign: 'center' as const,
-  margin: '24px 0',
-}
-const ctaButton = {
-  display: 'inline-block',
-  padding: '14px 36px',
-  borderRadius: '10px',
-  color: '#ffffff',
-  fontSize: '16px',
-  fontWeight: 700 as const,
-  textDecoration: 'none',
-  textAlign: 'center' as const,
-}
-const ctaHelper = {
-  fontSize: '13px',
-  color: '#6b7280',
-  margin: '12px 0 8px',
-  textAlign: 'center' as const,
-}
-const fallbackLink = {
-  fontSize: '12px',
-  color: '#9ca3af',
-  margin: '0',
-  textAlign: 'center' as const,
-  wordBreak: 'break-all' as const,
 }
 const linkStyle = {
   color: ACCENT,

@@ -112,7 +112,7 @@ async function processSubscription(sub: SubRow, store: StoreRow | null, daysLeft
     },
   };
 
-  const { error } = await supabase.functions.invoke(
+  const { error } = await localSupabase.functions.invoke(
     "send-transactional-email",
     { body: payload },
   );

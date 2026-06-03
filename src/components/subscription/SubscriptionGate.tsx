@@ -183,10 +183,10 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     return (
       <>
         {showBanner && (
-          <div className={`fixed top-14 lg:top-0 left-0 right-0 z-40 px-4 py-2 text-center text-sm font-medium ${status.daysLeft <= 7 ? 'bg-destructive text-destructive-foreground' : 'bg-yellow-500 text-yellow-950'}`}>
-            <Clock className="w-4 h-4 inline mr-2" />
-            {status.isFreeTrial ? "Free trial" : "Subscription"} expires in {status.daysLeft} day{status.daysLeft !== 1 ? 's' : ''}!
-            <Button variant="outline" size="sm" className="ml-4" onClick={() => setShowPaymentDialog(true)}>
+          <div className={`fixed top-14 lg:top-0 left-0 right-0 z-40 px-4 py-2 flex items-center justify-center gap-3 text-sm font-medium ${status.daysLeft <= 7 ? 'bg-destructive text-destructive-foreground' : 'bg-yellow-500 text-yellow-950'}`}>
+            <Clock className="w-4 h-4 shrink-0" />
+            <span>{status.isFreeTrial ? "Free trial" : "Subscription"} expires in {status.daysLeft} day{status.daysLeft !== 1 ? 's' : ''}!</span>
+            <Button variant="outline" size="sm" onClick={() => navigate(`/subscription?store_id=${storeId}`)}>
               Renew Now
             </Button>
           </div>

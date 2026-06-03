@@ -1,7 +1,7 @@
 // Subscription expiry checker
 // Runs daily via pg_cron. Finds active subscriptions expiring in 7, 3, 1 day(s)
-// or already expired (within last 1 day), and sends a branded alert email
-// with a direct resubscribe link. Idempotent per (subscription_id, bucket).
+// or already expired (within last 1 day), and sends a branded alert email.
+// Idempotent per (subscription_id, bucket).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -19,8 +19,6 @@ const SERVICE_ROLE_KEY =
   Deno.env.get("NEW_HOST_SERVICE_ROLE_KEY") ||
   Deno.env.get("HOST_SERVICE_ROLE_KEY") ||
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_URL = "https://menufy.bisionn.in";
-
 const REMINDER_DAYS = [7, 3, 1, 0, -1]; // -1 means "expired yesterday"
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -107,8 +105,6 @@ async function processSubscription(sub: SubRow, store: StoreRow | null, daysLeft
       endDate: fmtDate(endDate),
       daysLeft: Math.max(0, daysLeft),
       isExpired,
-      resubscribeUrl: `${APP_URL}/subscription?store_id=${sub.store_id}`,
-      loginUrl: `${APP_URL}/admin-login`,
     },
   };
 

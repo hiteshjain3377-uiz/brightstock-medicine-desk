@@ -3,7 +3,6 @@
 import * as React from 'npm:react@18.3.1'
 import {
   Body,
-  Button,
   Container,
   Head,
   Heading,
@@ -37,8 +36,6 @@ interface SubscriptionExpiryProps {
   endDate?: string
   daysLeft?: number
   isExpired?: boolean
-  resubscribeUrl?: string
-  loginUrl?: string
 }
 
 const SubscriptionExpiryEmail = ({
@@ -49,8 +46,6 @@ const SubscriptionExpiryEmail = ({
   endDate = '',
   daysLeft = 0,
   isExpired = false,
-  resubscribeUrl = `${SITE_URL}/subscription`,
-  loginUrl = `${SITE_URL}/admin-login`,
 }: SubscriptionExpiryProps) => {
   const accentColor = isExpired || daysLeft <= 1 ? URGENT : ACCENT
 
@@ -63,8 +58,8 @@ const SubscriptionExpiryEmail = ({
         : `Your Subscription Expires in ${daysLeft} Days`
 
   const previewText = isExpired
-    ? `${storeName} – Plan expired. Resubscribe to keep your store running.`
-    : `${storeName} – Plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Renew now.`
+    ? `${storeName} – Plan expired. Admin dashboard access may be paused.`
+    : `${storeName} – Plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}.`
 
   const greeting = ownerName ? `Hi ${ownerName},` : 'Hi there,'
 
@@ -96,16 +91,17 @@ const SubscriptionExpiryEmail = ({
                   Your <strong>{tierLabel}</strong> plan for{' '}
                   <strong>{storeName}</strong> has expired
                   {endDate ? ` on ${endDate}` : ''}. To avoid service
-                  interruption and continue accessing your dashboard,
-                  billing, menu, and orders — please renew now.
+                  interruption, please review your subscription status from
+                  the admin dashboard.
                 </>
               ) : (
                 <>
                   This is a friendly reminder that your{' '}
                   <strong>{tierLabel}</strong> plan for{' '}
                   <strong>{storeName}</strong> will expire
-                  {endDate ? ` on ${endDate}` : ' soon'}. Renew today to
-                  keep your store running without interruption.
+                  {endDate ? ` on ${endDate}` : ' soon'}. Please review your
+                  subscription status from the admin dashboard to keep your
+                  store running without interruption.
                 </>
               )}
             </Text>
@@ -157,9 +153,7 @@ const SubscriptionExpiryEmail = ({
               <Text style={warningItem}>• Dashboard access will be paused</Text>
               <Text style={warningItem}>• Digital menu and ordering will be disabled</Text>
               <Text style={warningItem}>• Billing & POS features will stop working</Text>
-              <Text style={warningItem}>
-                • Your data stays safe — resubscribe anytime to restore access
-              </Text>
+              <Text style={warningItem}>• Your data stays safe for future access</Text>
             </Section>
 
             <Text style={paragraph}>

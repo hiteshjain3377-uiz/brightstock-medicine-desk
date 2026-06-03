@@ -1875,7 +1875,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onClick={() => {
                     setFocusedItemIdx(idx);
                     if (itemVariants.length === 0) {
-                      handleAddItemClick(item);
+                      addToCart(item);
                     }
                   }}
                 >
@@ -1895,7 +1895,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       {itemModifiers.map(mod => (
                         <span
                           key={mod.id}
-                          className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground"
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter" && e.key !== " ") return;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
+                          }}
+                          className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
                         >
                           {mod.name} {cs}{mod.price}
                         </span>

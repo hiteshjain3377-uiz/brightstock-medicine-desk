@@ -25,6 +25,12 @@ const REMINDER_DAYS = [7, 3, 1, 0, -1]; // -1 means "expired yesterday"
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
+// Edge functions (send-transactional-email) are deployed on the current
+// (Lovable) project, not on the host. Use a separate client for invokes.
+const LOCAL_SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const LOCAL_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const localSupabase = createClient(LOCAL_SUPABASE_URL, LOCAL_SERVICE_ROLE_KEY);
+
 const fmtDate = (d: Date) =>
   d.toLocaleDateString("en-GB", {
     day: "2-digit",

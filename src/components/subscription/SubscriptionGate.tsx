@@ -179,9 +179,10 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
   }
 
   if (status?.active) {
+    const showBanner = status.daysLeft !== null && status.daysLeft <= 28;
     return (
       <>
-        {status.daysLeft !== null && status.daysLeft <= 28 && (
+        {showBanner && (
           <div className={`fixed top-14 lg:top-0 left-0 right-0 z-40 px-4 py-2 text-center text-sm font-medium ${status.daysLeft <= 7 ? 'bg-destructive text-destructive-foreground' : 'bg-yellow-500 text-yellow-950'}`}>
             <Clock className="w-4 h-4 inline mr-2" />
             {status.isFreeTrial ? "Free trial" : "Subscription"} expires in {status.daysLeft} day{status.daysLeft !== 1 ? 's' : ''}!
@@ -190,7 +191,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
             </Button>
           </div>
         )}
-        {children}
+        <div className={showBanner ? "pt-24 lg:pt-10" : ""}>{children}</div>
 
         <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">

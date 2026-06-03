@@ -1883,9 +1883,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     <p className="text-xs text-muted-foreground line-clamp-2 hidden sm:block">{item.description}</p>
                   )}
                   {itemModifiers.length > 0 && (
-                    <Badge variant="secondary" className="mt-2 h-5 px-2 text-[10px] uppercase tracking-wide">
-                      Customize
-                    </Badge>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {itemModifiers.map(mod => (
+                        <span
+                          key={mod.id}
+                          className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground"
+                        >
+                          {mod.name} {cs}{mod.price}
+                        </span>
+                      ))}
+                    </div>
                   )}
                   
                   {itemVariants.length > 0 && (

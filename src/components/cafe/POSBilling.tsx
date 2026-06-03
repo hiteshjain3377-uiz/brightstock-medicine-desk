@@ -824,6 +824,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // Entry point — opens modifier picker if item has add-ons, else adds directly.
   const handleAddItemClick = (item: MenuItem, variant?: ItemVariant) => {
+    if (!variant) {
+      addToCart(item);
+      return;
+    }
     const mods = getItemModifiers(item.id);
     if (mods.length > 0) {
       setModifierDialog({ item, variant, selected: [] });

@@ -791,11 +791,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
     }
     // Only stack identical lines (same item, same variant, same modifier set)
-    const modKey = selectedModifiers.map(m => m.name).sort().join("|");
+    const modKey = selectedModifiers
+      .map(m => `${m.name.trim().toLowerCase()}:${Number(m.price || 0).toFixed(2)}`)
+      .sort()
+      .join("|");
     const existingIndex = cart.findIndex(c => {
       if (c.menuItem?.id !== item.id) return false;
       if (c.variant?.id !== variant?.id) return false;
-      const cKey = (c.modifiers || []).map(m => m.name).sort().join("|");
+      const cKey = (c.modifiers || [])
+        .map(m => `${m.name.trim().toLowerCase()}:${Number(m.price || 0).toFixed(2)}`)
+        .sort()
+        .join("|");
       return cKey === modKey;
     });
 
@@ -875,8 +881,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             newQty = Math.max(1, mi.stock - otherLinesQty);
           }
         }
-        const unitPrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
-        return { ...item, quantity: newQty, totalPrice: newQty * unitPrice };
+        const basePrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
+        const modifiersTotal = (item.modifiers || []).reduce((sum, mod) => sum + (Number(mod.price) || 0), 0);
+        const unitPrice = basePrice + modifiersTotal;
+        return { ...item, quantity: newQty, totalPrice: round2(newQty * unitPrice) };
       }
       return item;
     }));

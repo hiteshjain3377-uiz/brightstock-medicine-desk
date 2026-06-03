@@ -1974,6 +1974,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         {item.isMembership ? item.customName : item.menuItem?.name}
                         {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                       </h4>
+                      {!item.isMembership && item.modifiers.length > 0 && (
+                        <div className="mt-1 space-y-0.5">
+                          {item.modifiers.map((mod) => (
+                            <div key={`${mod.name}-${mod.price}`} className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                              <span>+ {mod.name}</span>
+                              <span>{cs}{Number(mod.price || 0).toFixed(2)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       {item.isMembership && (
                         <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
                       )}

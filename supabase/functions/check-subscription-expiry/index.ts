@@ -46,25 +46,26 @@ const planLabelFor = (planType: string) => {
   return months > 0 ? `${tier} — ${months} Months` : tier;
 };
 
+interface StoreRow {
+  id: string;
+  name: string;
+  owner_name: string | null;
+  owner_email: string | null;
+  email: string | null;
+}
+
 interface SubRow {
   id: string;
   store_id: string;
   plan_type: string;
   end_date: string | null;
   payment_status: string;
-  store?: {
-    id: string;
-    name: string;
-    owner_name: string;
-    owner_email: string | null;
-    email: string;
-  } | null;
 }
 
 async function alreadySent(subscriptionId: string, bucket: number) {
   const idemKey = `sub-expiry-${subscriptionId}-${bucket}`;
   const { data } = await supabase
-    .from("email_send_log")
+    .from("menufy_email_send_log")
     .select("id")
     .eq("template_name", "subscription-expiry")
     .contains("metadata", { idempotency_key: idemKey })
@@ -73,11 +74,11 @@ async function alreadySent(subscriptionId: string, bucket: number) {
   return !!data;
 }
 
-async function processSubscription(sub: SubRow, daysLeft: number) {
+async function processSubscription(sub: SubRow, store: StoreRow | null, daysLeft: number) {
   if (!sub.end_date) return { skipped: "no end_date" };
 
   const recipient =
-    sub.store?.owner_email?.trim() || sub.store?.email?.trim() || "";
+    store?.owner_email?.trim() || store?.email?.trim() || "";
   if (!recipient) return { skipped: "no recipient" };
 
   const bucket = daysLeft;
@@ -93,8 +94,8 @@ async function processSubscription(sub: SubRow, daysLeft: number) {
     recipientEmail: recipient.toLowerCase(),
     idempotencyKey: `sub-expiry-${sub.id}-${bucket}`,
     templateData: {
-      ownerName: sub.store?.owner_name,
-      storeName: sub.store?.name || "Your Store",
+      ownerName: store?.owner_name,
+      storeName: store?.name || "Your Store",
       planLabel: planLabelFor(sub.plan_type),
       tierLabel: planTier(sub.plan_type),
       endDate: fmtDate(endDate),
@@ -112,9 +113,9 @@ async function processSubscription(sub: SubRow, daysLeft: number) {
 
   if (error) {
     console.error("send error", sub.id, error);
-    return { error: String(error) };
+    return { error: String(error), recipient };
   }
-  return { sent: true, bucket };
+  return { sent: true, bucket, recipient };
 }
 
 Deno.serve(async (req) => {
@@ -132,7 +133,6 @@ Deno.serve(async (req) => {
 
   try {
     for (const days of REMINDER_DAYS) {
-      // window: end_date falls on the day = today + days
       const dayStart = new Date(startOfToday);
       dayStart.setDate(dayStart.getDate() + days);
       const dayEnd = new Date(dayStart);
@@ -140,9 +140,7 @@ Deno.serve(async (req) => {
 
       const { data: subs, error } = await supabase
         .from("menufy_store_subscriptions")
-        .select(
-          "id, store_id, plan_type, end_date, payment_status, store:menufy_stores(id, name, owner_name, owner_email, email)",
-        )
+        .select("id, store_id, plan_type, end_date, payment_status")
         .eq("payment_status", "completed")
         .gte("end_date", dayStart.toISOString())
         .lt("end_date", dayEnd.toISOString());
@@ -153,8 +151,22 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      for (const sub of (subs || []) as SubRow[]) {
-        const r = await processSubscription(sub, days);
+      const subList = (subs || []) as SubRow[];
+      if (subList.length === 0) continue;
+
+      const storeIds = Array.from(new Set(subList.map((s) => s.store_id)));
+      const { data: storesData, error: storesErr } = await supabase
+        .from("menufy_stores")
+        .select("id, name, owner_name, owner_email, email")
+        .in("id", storeIds);
+      if (storesErr) {
+        console.error("stores query error", storesErr);
+      }
+      const storeMap = new Map<string, StoreRow>();
+      (storesData || []).forEach((s: any) => storeMap.set(s.id, s));
+
+      for (const sub of subList) {
+        const r = await processSubscription(sub, storeMap.get(sub.store_id) || null, days);
         results.push({ subscriptionId: sub.id, days, ...r });
       }
     }

@@ -149,21 +149,7 @@ const SubscriptionExpiryEmail = ({
               </table>
             </Section>
 
-            {/* CTA Button */}
-            <Section style={ctaSection}>
-              <Button href={resubscribeUrl} style={{ ...ctaButton, backgroundColor: accentColor }}>
-                {isExpired ? 'Resubscribe Now' : 'Renew Subscription'}
-              </Button>
-              <Text style={ctaHelper}>
-                Click the button above to choose a plan and pay securely.
-              </Text>
-              <Text style={fallbackLink}>
-                Or copy this link:{' '}
-                <Link href={resubscribeUrl} style={linkStyle}>
-                  {resubscribeUrl}
-                </Link>
-              </Text>
-            </Section>
+            {/* CTA removed — renewal handled inside the admin dashboard */}
 
             {/* What happens if not renewed */}
             <Section style={warningBox}>

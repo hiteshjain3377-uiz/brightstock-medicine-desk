@@ -3,7 +3,6 @@
 import * as React from 'npm:react@18.3.1'
 import {
   Body,
-  Button,
   Container,
   Head,
   Heading,
@@ -37,8 +36,6 @@ interface SubscriptionExpiryProps {
   endDate?: string
   daysLeft?: number
   isExpired?: boolean
-  resubscribeUrl?: string
-  loginUrl?: string
 }
 
 const SubscriptionExpiryEmail = ({
@@ -49,8 +46,6 @@ const SubscriptionExpiryEmail = ({
   endDate = '',
   daysLeft = 0,
   isExpired = false,
-  resubscribeUrl = `${SITE_URL}/subscription`,
-  loginUrl = `${SITE_URL}/admin-login`,
 }: SubscriptionExpiryProps) => {
   const accentColor = isExpired || daysLeft <= 1 ? URGENT : ACCENT
 
@@ -63,8 +58,8 @@ const SubscriptionExpiryEmail = ({
         : `Your Subscription Expires in ${daysLeft} Days`
 
   const previewText = isExpired
-    ? `${storeName} – Plan expired. Resubscribe to keep your store running.`
-    : `${storeName} – Plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Renew now.`
+    ? `${storeName} – Plan expired. Admin dashboard access may be paused.`
+    : `${storeName} – Plan ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}.`
 
   const greeting = ownerName ? `Hi ${ownerName},` : 'Hi there,'
 
@@ -96,16 +91,17 @@ const SubscriptionExpiryEmail = ({
                   Your <strong>{tierLabel}</strong> plan for{' '}
                   <strong>{storeName}</strong> has expired
                   {endDate ? ` on ${endDate}` : ''}. To avoid service
-                  interruption and continue accessing your dashboard,
-                  billing, menu, and orders — please renew now.
+                  interruption, please review your subscription status from
+                  the admin dashboard.
                 </>
               ) : (
                 <>
                   This is a friendly reminder that your{' '}
                   <strong>{tierLabel}</strong> plan for{' '}
                   <strong>{storeName}</strong> will expire
-                  {endDate ? ` on ${endDate}` : ' soon'}. Renew today to
-                  keep your store running without interruption.
+                  {endDate ? ` on ${endDate}` : ' soon'}. Please review your
+                  subscription status from the admin dashboard to keep your
+                  store running without interruption.
                 </>
               )}
             </Text>
@@ -157,9 +153,7 @@ const SubscriptionExpiryEmail = ({
               <Text style={warningItem}>• Dashboard access will be paused</Text>
               <Text style={warningItem}>• Digital menu and ordering will be disabled</Text>
               <Text style={warningItem}>• Billing & POS features will stop working</Text>
-              <Text style={warningItem}>
-                • Your data stays safe — resubscribe anytime to restore access
-              </Text>
+              <Text style={warningItem}>• Your data stays safe for future access</Text>
             </Section>
 
             <Text style={paragraph}>
@@ -197,7 +191,7 @@ export const template = {
   component: SubscriptionExpiryEmail,
   subject: (data: Record<string, any>) => {
     const store = data?.storeName || 'Your store'
-    if (data?.isExpired) return `⚠ ${store} – Subscription expired, resubscribe now`
+    if (data?.isExpired) return `⚠ ${store} – Subscription expired`
     const days = Number(data?.daysLeft ?? 0)
     if (days === 0) return `⏰ ${store} – Subscription expires today`
     if (days === 1) return `⏰ ${store} – Subscription expires tomorrow`
@@ -212,8 +206,6 @@ export const template = {
     endDate: '30 Apr 2026',
     daysLeft: 3,
     isExpired: false,
-    resubscribeUrl: 'https://menufy.bisionn.in/subscription',
-    loginUrl: 'https://menufy.bisionn.in/admin-login',
   },
 } satisfies TemplateEntry
 
@@ -316,37 +308,6 @@ const detailValue = {
   fontWeight: 500 as const,
   padding: '6px 0',
   textAlign: 'right' as const,
-}
-const ctaSection = {
-  textAlign: 'center' as const,
-  margin: '24px 0',
-}
-const ctaButton = {
-  display: 'inline-block',
-  padding: '14px 36px',
-  borderRadius: '10px',
-  color: '#ffffff',
-  fontSize: '16px',
-  fontWeight: 700 as const,
-  textDecoration: 'none',
-  textAlign: 'center' as const,
-}
-const ctaHelper = {
-  fontSize: '13px',
-  color: '#6b7280',
-  margin: '12px 0 8px',
-  textAlign: 'center' as const,
-}
-const fallbackLink = {
-  fontSize: '12px',
-  color: '#9ca3af',
-  margin: '0',
-  textAlign: 'center' as const,
-  wordBreak: 'break-all' as const,
-}
-const linkStyle = {
-  color: ACCENT,
-  textDecoration: 'underline',
 }
 const warningBox = {
   backgroundColor: SOFT_BG,

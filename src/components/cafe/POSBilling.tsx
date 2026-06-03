@@ -791,11 +791,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
     }
     // Only stack identical lines (same item, same variant, same modifier set)
-    const modKey = selectedModifiers.map(m => m.name).sort().join("|");
+    const modKey = selectedModifiers
+      .map(m => `${m.name.trim().toLowerCase()}:${Number(m.price || 0).toFixed(2)}`)
+      .sort()
+      .join("|");
     const existingIndex = cart.findIndex(c => {
       if (c.menuItem?.id !== item.id) return false;
       if (c.variant?.id !== variant?.id) return false;
-      const cKey = (c.modifiers || []).map(m => m.name).sort().join("|");
+      const cKey = (c.modifiers || [])
+        .map(m => `${m.name.trim().toLowerCase()}:${Number(m.price || 0).toFixed(2)}`)
+        .sort()
+        .join("|");
       return cKey === modKey;
     });
 
@@ -818,6 +824,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // Entry point — opens modifier picker if item has add-ons, else adds directly.
   const handleAddItemClick = (item: MenuItem, variant?: ItemVariant) => {
+    if (!variant) {
+      addToCart(item);
+      return;
+    }
     const mods = getItemModifiers(item.id);
     if (mods.length > 0) {
       setModifierDialog({ item, variant, selected: [] });
@@ -875,8 +885,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             newQty = Math.max(1, mi.stock - otherLinesQty);
           }
         }
-        const unitPrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
-        return { ...item, quantity: newQty, totalPrice: newQty * unitPrice };
+        const basePrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
+        const modifiersTotal = (item.modifiers || []).reduce((sum, mod) => sum + (Number(mod.price) || 0), 0);
+        const unitPrice = basePrice + modifiersTotal;
+        return { ...item, quantity: newQty, totalPrice: round2(newQty * unitPrice) };
       }
       return item;
     }));
@@ -1867,7 +1879,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   onClick={() => {
                     setFocusedItemIdx(idx);
                     if (itemVariants.length === 0) {
-                      handleAddItemClick(item);
+                      addToCart(item);
                     }
                   }}
                 >
@@ -1887,7 +1899,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       {itemModifiers.map(mod => (
                         <span
                           key={mod.id}
-                          className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground"
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter" && e.key !== " ") return;
+                            e.preventDefault();
+                            e.stopPropagation();
+                            addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
+                          }}
+                          className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
                         >
                           {mod.name} {cs}{mod.price}
                         </span>
@@ -1966,6 +1990,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         {item.isMembership ? item.customName : item.menuItem?.name}
                         {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                       </h4>
+                      {!item.isMembership && item.modifiers.length > 0 && (
+                        <div className="mt-1 space-y-0.5">
+                          {item.modifiers.map((mod) => (
+                            <div key={`${mod.name}-${mod.price}`} className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                              <span>+ {mod.name}</span>
+                              <span>{cs}{Number(mod.price || 0).toFixed(2)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       {item.isMembership && (
                         <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
                       )}

@@ -309,10 +309,6 @@ const detailValue = {
   padding: '6px 0',
   textAlign: 'right' as const,
 }
-const linkStyle = {
-  color: ACCENT,
-  textDecoration: 'underline',
-}
 const warningBox = {
   backgroundColor: SOFT_BG,
   border: `1px solid ${ACCENT}`,

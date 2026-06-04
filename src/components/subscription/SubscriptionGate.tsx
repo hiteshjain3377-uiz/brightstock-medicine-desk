@@ -123,6 +123,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     // No active subscription. Free trials are ONLY created by the fresh
     // signup flow (CreateStore / StoreSignup). Never silently re-issue a
     // trial here — freeze the store and route the admin to /subscription.
+    setSubscription(null);
     await supabase
       .from("menufy_stores")
       .update({ status: "frozen" })

@@ -1,269 +1,255 @@
-import { useState, useRef, useCallback, useEffect } from "react";
-import { Camera, CheckCircle, Loader2, Lock, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { CheckCircle, Loader2, Lock, Eye, EyeOff, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 
 interface ForgotPasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-type Step = "store_code" | "face_scan" | "password_form";
+type Step = "lookup" | "verify_reset";
+
+const RESEND_COOLDOWN_SECONDS = 60;
+const MAX_RESENDS = 3;
+const MAX_ATTEMPTS = 3;
+const DEFAULT_EXPIRY_MS = 10 * 60 * 1000;
+
+const formatMmSs = (s: number) => {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2, "0")}`;
+};
 
 export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialogProps) => {
   const { toast } = useToast();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
-  const [step, setStep] = useState<Step>("store_code");
-  const [storeCode, setStoreCode] = useState("");
-  const [storeId, setStoreId] = useState("");
+  const [step, setStep] = useState<Step>("lookup");
+  const [accessCode, setAccessCode] = useState("");
   const [storeName, setStoreName] = useState("");
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [faceVerified, setFaceVerified] = useState(false);
-  const [hasStoredFace, setHasStoredFace] = useState(false);
-  
+  const [maskedEmail, setMaskedEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // OTP state
+  const [otp, setOtp] = useState("");
+  const [expirySeconds, setExpirySeconds] = useState(0);
+  const [expired, setExpired] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendsUsed, setResendsUsed] = useState(0);
+  const [attemptsRemaining, setAttemptsRemaining] = useState(MAX_ATTEMPTS);
+  const [lockedOut, setLockedOut] = useState(false);
+
+  // Password state
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-  // Start camera
-  const startCamera = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 }
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+  const expiryDeadlineRef = useRef<number>(0);
+
+  // Expiry countdown
+  useEffect(() => {
+    if (step !== "verify_reset" || expirySeconds <= 0) return;
+    const id = setInterval(() => {
+      const remaining = Math.max(0, Math.floor((expiryDeadlineRef.current - Date.now()) / 1000));
+      setExpirySeconds(remaining);
+      if (remaining <= 0) {
+        setExpired(true);
+        clearInterval(id);
       }
-    } catch (error) {
-      toast({
-        title: "Camera Error",
-        description: "Could not access camera. Please allow camera permissions.",
-        variant: "destructive",
-      });
-    }
-  }, [toast]);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [step, expirySeconds]);
 
-  // Stop camera
-  const stopCamera = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
+  // Resend cooldown countdown
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = setInterval(() => setResendCooldown((t) => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(id);
+  }, [resendCooldown]);
+
+  const applyExpiry = useCallback((expiresAt?: string | null) => {
+    const deadline = expiresAt ? new Date(expiresAt).getTime() : Date.now() + DEFAULT_EXPIRY_MS;
+    expiryDeadlineRef.current = deadline;
+    setExpirySeconds(Math.max(1, Math.floor((deadline - Date.now()) / 1000)));
+    setExpired(false);
   }, []);
 
-  // Start camera when moving to face scan step
-  useEffect(() => {
-    if (open && step === "face_scan") {
-      startCamera();
-    }
-    return () => stopCamera();
-  }, [open, step, startCamera, stopCamera]);
+  const requestOtp = useCallback(
+    async (isResend: boolean) => {
+      setIsSubmitting(true);
+      try {
+        const { data, error } = await edgeClient.functions.invoke("request-store-password-reset", {
+          body: { accessCode: accessCode.trim().toUpperCase(), storeName: storeName.trim() },
+        });
+        if (error) throw error;
+        if (!data?.success) {
+          toast({
+            title: isResend ? "Couldn't resend code" : "Lookup failed",
+            description: data?.error || "Please verify your details and try again.",
+            variant: "destructive",
+          });
+          return false;
+        }
+        setMaskedEmail(data.maskedEmail || "");
+        applyExpiry(data.expiresAt);
+        setAttemptsRemaining(MAX_ATTEMPTS);
+        setLockedOut(false);
+        setOtp("");
+        setResendCooldown(RESEND_COOLDOWN_SECONDS);
+        if (isResend) {
+          setResendsUsed((n) => n + 1);
+          toast({ title: "New code sent", description: `Sent to ${data.maskedEmail}` });
+        } else {
+          setResendsUsed(0);
+          setStep("verify_reset");
+          toast({ title: "Verification code sent", description: `Sent to ${data.maskedEmail}` });
+        }
+        return true;
+      } catch (e) {
+        console.error("request-store-password-reset error", e);
+        toast({
+          title: "Error",
+          description: "Could not send verification code. Please try again.",
+          variant: "destructive",
+        });
+        return false;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [accessCode, storeName, applyExpiry, toast],
+  );
 
-  // Verify store code and check if face is registered
-  const handleVerifyStore = async () => {
-    if (!storeCode.trim()) {
+  const handleLookup = async () => {
+    if (!accessCode.trim() || !storeName.trim()) {
       toast({
-        title: "Enter store code",
-        description: "Please enter your store access code.",
+        title: "Required fields",
+        description: "Please enter both store access code and store name.",
         variant: "destructive",
       });
       return;
     }
-
-    setIsVerifying(true);
-
-    try {
-      const { data: store, error } = await supabase
-        .from("menufy_stores")
-        .select("id, name, admin_face_data")
-        .eq("access_code", storeCode.toUpperCase())
-        .maybeSingle();
-
-      if (error || !store) {
-        toast({
-          title: "Invalid store code",
-          description: "Please check your access code and try again.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      if (!store.admin_face_data) {
-        toast({
-          title: "Face not registered",
-          description: "No face is registered for this store. Please contact Super Admin to reset your password.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      setStoreId(store.id);
-      setStoreName(store.name);
-      setHasStoredFace(true);
-      setStep("face_scan");
-    } catch (error) {
-      console.error("Store verification error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to verify store. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsVerifying(false);
-    }
+    await requestOtp(false);
   };
 
-  // Capture and verify face
-  const captureAndVerifyFace = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+  const handleResend = async () => {
+    if (resendCooldown > 0 || resendsUsed >= MAX_RESENDS) return;
+    await requestOtp(true);
+  };
 
-    setIsVerifying(true);
+  const handleResetPassword = async () => {
+    if (expired || lockedOut) {
+      toast({
+        title: "Code unavailable",
+        description: "Please request a new code.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (otp.length !== 6) {
+      toast({ title: "Enter 6-digit code", variant: "destructive" });
+      return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+      toast({ title: "Password too short", description: "Minimum 6 characters.", variant: "destructive" });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast({ title: "Passwords don't match", variant: "destructive" });
+      return;
+    }
 
-    const canvas = canvasRef.current;
-    const video = videoRef.current;
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    
-    ctx.drawImage(video, 0, 0);
-    const capturedImage = canvas.toDataURL("image/jpeg", 0.8);
-
+    setIsSubmitting(true);
     try {
-      // Get stored face data
-      const { data: storeData } = await supabase
-        .from("menufy_stores")
-        .select("admin_face_data")
-        .eq("id", storeId)
-        .maybeSingle();
-
-      if (!storeData?.admin_face_data) {
-        toast({
-          title: "No face registered",
-          description: "Please contact Super Admin to reset your password.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // Verify face using AI
-      const { data, error } = await edgeClient.functions.invoke("verify-face", {
+      const { data, error } = await edgeClient.functions.invoke("confirm-store-password-reset", {
         body: {
-          capturedImage,
-          storedFaceData: storeData.admin_face_data,
-          employeeName: storeName + " Admin",
+          accessCode: accessCode.trim().toUpperCase(),
+          otp: otp.trim(),
+          newPassword,
         },
       });
 
-      if (error) throw error;
+      const payload: any = data ?? null;
 
-      if (data.verified) {
-        setFaceVerified(true);
-        setStep("password_form");
-        stopCamera();
+      if (error && !payload) {
+        // Try to read body from FunctionsHttpError
+        const ctx: any = (error as any)?.context;
+        let body: any = null;
+        try { body = await ctx?.clone?.().json?.(); } catch { /* ignore */ }
+        if (body?.error) {
+          toast({ title: "Verification failed", description: body.error, variant: "destructive" });
+          if (typeof body.attemptsRemaining === "number") {
+            setAttemptsRemaining(body.attemptsRemaining);
+            if (body.attemptsRemaining <= 0) setLockedOut(true);
+          }
+          setOtp("");
+          return;
+        }
+        throw error;
+      }
+
+      if (!payload?.success) {
         toast({
-          title: "Face Verified",
-          description: "You can now reset your password.",
-        });
-      } else {
-        toast({
-          title: "Verification Failed",
-          description: data.message || "Face not recognized. Please try again.",
+          title: "Verification failed",
+          description: payload?.error || "Incorrect code. Please try again.",
           variant: "destructive",
         });
+        if (typeof payload?.attemptsRemaining === "number") {
+          setAttemptsRemaining(payload.attemptsRemaining);
+          if (payload.attemptsRemaining <= 0) setLockedOut(true);
+        }
+        setOtp("");
+        return;
       }
-    } catch (error) {
-      console.error("Face verification error:", error);
-      toast({
-        title: "Error",
-        description: "Face verification failed. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsVerifying(false);
-    }
-  };
-
-  // Reset password
-  const handleResetPassword = async () => {
-    if (!newPassword || !confirmPassword) {
-      toast({
-        title: "Required Fields",
-        description: "Please enter both password fields.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      toast({
-        title: "Password Too Short",
-        description: "Password must be at least 6 characters.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      toast({
-        title: "Passwords Don't Match",
-        description: "New password and confirm password must match.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsChangingPassword(true);
-
-    try {
-      const { error } = await supabase
-        .from("menufy_stores")
-        .update({ admin_password: newPassword })
-        .eq("id", storeId);
-
-      if (error) throw error;
 
       toast({
-        title: "Password Reset",
-        description: "Your password has been reset successfully. Please login with your new password.",
+        title: "Password reset",
+        description: "Your password has been reset. Please login with your new password.",
       });
-
       handleClose();
-    } catch (error) {
-      console.error("Password reset error:", error);
+    } catch (e) {
+      console.error("confirm-store-password-reset error", e);
       toast({
         title: "Error",
         description: "Failed to reset password. Please try again.",
         variant: "destructive",
       });
     } finally {
-      setIsChangingPassword(false);
+      setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
-    stopCamera();
-    setStep("store_code");
-    setStoreCode("");
-    setStoreId("");
+    setStep("lookup");
+    setAccessCode("");
     setStoreName("");
-    setFaceVerified(false);
-    setHasStoredFace(false);
+    setMaskedEmail("");
+    setOtp("");
+    setExpirySeconds(0);
+    setExpired(false);
+    setResendCooldown(0);
+    setResendsUsed(0);
+    setAttemptsRemaining(MAX_ATTEMPTS);
+    setLockedOut(false);
     setNewPassword("");
     setConfirmPassword("");
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
     onOpenChange(false);
   };
+
+  const resendDisabled =
+    isSubmitting || resendCooldown > 0 || resendsUsed >= MAX_RESENDS;
+  const verifyDisabled =
+    isSubmitting || expired || lockedOut || otp.length !== 6 || !newPassword || !confirmPassword;
+  const attemptsLow = attemptsRemaining <= 1;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -275,131 +261,167 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
           </DialogTitle>
         </DialogHeader>
 
-        {step === "store_code" && (
+        {step === "lookup" && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Enter your store access code to verify your identity.
+              Enter your store access code and store name. We'll email a verification code to the registered owner.
             </p>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="forgot-store-code">Store Access Code</Label>
+              <Label htmlFor="fp-access-code">Store Access Code</Label>
               <Input
-                id="forgot-store-code"
-                type="text"
-                placeholder="Enter your store code"
-                value={storeCode}
-                onChange={(e) => setStoreCode(e.target.value.toUpperCase())}
+                id="fp-access-code"
+                placeholder="e.g. ANK207"
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
                 className="font-mono tracking-wider"
               />
             </div>
 
-            <Button
-              onClick={handleVerifyStore}
-              disabled={isVerifying}
-              className="w-full"
-            >
-              {isVerifying ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Verifying...
-                </>
-              ) : (
-                "Continue"
-              )}
-            </Button>
-          </div>
-        )}
-
-        {step === "face_scan" && (
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Verify your identity with face scan to reset password for <span className="font-medium text-foreground">{storeName}</span>.
-            </p>
-            
-            <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
+            <div className="space-y-2">
+              <Label htmlFor="fp-store-name">Store Name</Label>
+              <Input
+                id="fp-store-name"
+                placeholder="Enter your store name"
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
               />
-              <canvas ref={canvasRef} className="hidden" />
-              
-              {/* Face guide overlay */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-48 h-56 border-2 border-dashed border-primary/50 rounded-full" />
-              </div>
             </div>
 
-            <Button
-              onClick={captureAndVerifyFace}
-              disabled={isVerifying}
-              className="w-full"
-            >
-              {isVerifying ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Verifying...
-                </>
+            <Button onClick={handleLookup} disabled={isSubmitting} className="w-full">
+              {isSubmitting ? (
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending code...</>
               ) : (
-                <>
-                  <Camera className="w-4 h-4 mr-2" />
-                  Verify Face
-                </>
+                <><Mail className="w-4 h-4 mr-2" /> Send verification code</>
               )}
             </Button>
           </div>
         )}
 
-        {step === "password_form" && faceVerified && (
+        {step === "verify_reset" && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-primary bg-primary/10 p-3 rounded-lg">
-              <CheckCircle className="w-5 h-5" />
-              <span className="text-sm font-medium">Face verified for {storeName}</span>
+            <div className="flex items-start gap-2 text-sm bg-muted/50 p-3 rounded-lg">
+              <ShieldCheck className="w-4 h-4 mt-0.5 text-primary" />
+              <div>
+                <p>Code sent to <span className="font-medium text-foreground">{maskedEmail}</span></p>
+                <p className="text-xs text-muted-foreground mt-0.5">Enter the 6-digit code, then set your new password.</p>
+              </div>
             </div>
 
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="new-password">New Password</Label>
-                <div className="relative">
-                  <Input
-                    id="new-password"
-                    type={showNewPassword ? "text" : "password"}
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
+            <div className="space-y-2">
+              <Label>Verification Code</Label>
+              <div className="flex justify-center">
+                <InputOTP maxLength={6} value={otp} onChange={setOtp} disabled={expired || lockedOut}>
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="confirm-password">Confirm Password</Label>
-                <div className="relative">
-                  <Input
-                    id="confirm-password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              <div className="text-center space-y-1 pt-1">
+                {expired ? (
+                  <p className="text-destructive text-xs font-medium">
+                    Code expired. Please request a new code.
+                  </p>
+                ) : (
+                  <p className="text-muted-foreground text-xs">
+                    Code expires in{" "}
+                    <span
+                      className={cn(
+                        "font-semibold tabular-nums",
+                        expirySeconds <= 60 ? "text-destructive" : "text-foreground",
+                      )}
+                    >
+                      {formatMmSs(expirySeconds)}
+                    </span>
+                  </p>
+                )}
+
+                {!expired && !lockedOut && (
+                  <p
+                    className={cn(
+                      "text-xs font-medium tabular-nums",
+                      attemptsLow ? "text-destructive" : "text-muted-foreground",
+                    )}
                   >
-                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
+                    {attemptsRemaining} of {MAX_ATTEMPTS} attempts remaining
+                  </p>
+                )}
+
+                {lockedOut && (
+                  <p className="text-destructive text-xs font-medium">
+                    Too many incorrect attempts. Please request a new code.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-xs text-muted-foreground">
+                  Resends used: {resendsUsed} / {MAX_RESENDS}
+                </span>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  onClick={handleResend}
+                  disabled={resendDisabled}
+                >
+                  {resendCooldown > 0
+                    ? `Resend in ${resendCooldown}s`
+                    : resendsUsed >= MAX_RESENDS
+                      ? "Resend limit reached"
+                      : "Resend code"}
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="fp-new-password">New Password</Label>
+              <div className="relative">
+                <Input
+                  id="fp-new-password"
+                  type={showNewPassword ? "text" : "password"}
+                  placeholder="Enter new password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="pr-10"
+                  disabled={expired || lockedOut}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="fp-confirm-password">Confirm Password</Label>
+              <div className="relative">
+                <Input
+                  id="fp-confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="pr-10"
+                  disabled={expired || lockedOut}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -407,18 +429,11 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
               <Button variant="outline" onClick={handleClose} className="flex-1">
                 Cancel
               </Button>
-              <Button 
-                onClick={handleResetPassword} 
-                disabled={isChangingPassword}
-                className="flex-1"
-              >
-                {isChangingPassword ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Resetting...
-                  </>
+              <Button onClick={handleResetPassword} disabled={verifyDisabled} className="flex-1">
+                {isSubmitting ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Resetting...</>
                 ) : (
-                  "Reset Password"
+                  <><CheckCircle className="w-4 h-4 mr-2" /> Reset Password</>
                 )}
               </Button>
             </div>

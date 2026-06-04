@@ -231,6 +231,17 @@ const SubscriptionPage = () => {
         <Button variant="ghost" size="sm" onClick={() => navigate("/admin/dashboard")} className="gap-2 text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            localStorage.removeItem("currentStore");
+            navigate("/admin/login");
+          }}
+          className="gap-2 text-muted-foreground hover:text-destructive"
+        >
+          <LogOut className="w-4 h-4" /> Logout
+        </Button>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-10">

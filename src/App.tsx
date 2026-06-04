@@ -66,6 +66,9 @@ const HeadAdminLogin = lazyWithRetry(() => import("./pages/HeadAdminLogin"));
 const HeadAdminDashboard = lazyWithRetry(() => import("./pages/HeadAdminDashboard"));
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
 const Unsubscribe = lazyWithRetry(() => import("./pages/Unsubscribe"));
+const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
+const Terms = lazyWithRetry(() => import("./pages/Terms"));
+const Refund = lazyWithRetry(() => import("./pages/Refund"));
 
 const queryClient = new QueryClient();
 
@@ -117,6 +120,9 @@ const App = () => (
               <Route path="/head-admin/login" element={<HeadAdminLogin />} />
               <Route path="/head-admin/dashboard" element={<HeadAdminDashboard />} />
               <Route path="/unsubscribe" element={<Unsubscribe />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/refund" element={<Refund />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

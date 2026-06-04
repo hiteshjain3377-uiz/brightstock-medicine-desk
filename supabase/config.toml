@@ -37,6 +37,8 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.get-head-admin-access-code]
     verify_jwt = false
+  [functions.recover-access-codes]
+    verify_jwt = false
   [functions.migrate-to-new-host]
     verify_jwt = false
   [functions.manage-banners]

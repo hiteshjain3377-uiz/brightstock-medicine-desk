@@ -15,6 +15,7 @@ import { template as subscriptionInvoice } from './subscription-invoice.tsx'
 import { template as subscriptionExpiry } from './subscription-expiry.tsx'
 import { template as headAdminOtp } from './head-admin-otp.tsx'
 import { template as paymentRequest } from './payment-request.tsx'
+import { template as accessCodeRecovery } from './access-code-recovery.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'welcome': welcome,
@@ -23,4 +24,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'subscription-expiry': subscriptionExpiry,
   'head-admin-otp': headAdminOtp,
   'payment-request': paymentRequest,
+  'access-code-recovery': accessCodeRecovery,
 }

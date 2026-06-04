@@ -94,8 +94,9 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeId]);
 
-  const checkSubscription = async () => {
-    setIsLoading(true);
+  const checkSubscription = async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setIsLoading(true);
+
 
     const { data: subs } = await supabase
       .from("menufy_store_subscriptions")

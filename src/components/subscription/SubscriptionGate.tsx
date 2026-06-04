@@ -76,39 +76,15 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
       }
     }
 
-    const storeCreated = new Date(storeCreatedAt);
-    const freeTrialEnd = addMonths(storeCreated, FREE_TRIAL_MONTHS);
-    const now = new Date();
-    const hasAnySubscription = !!(subs && subs.length > 0);
-
-    // Only grant the free trial to brand-new stores that have NEVER had a
-    // subscription. Once a store has any subscription history (even an
-    // expired free trial or a manually-expired paid plan), an expired state
-    // must NOT silently auto-renew into another free trial.
-    if (!hasAnySubscription && now < freeTrialEnd) {
-      const { data: newSub, error } = await supabase
-        .from("menufy_store_subscriptions")
-        .insert({
-          store_id: storeId,
-          plan_type: "starter_3",
-          amount: 0,
-          start_date: storeCreated.toISOString(),
-          end_date: freeTrialEnd.toISOString(),
-          payment_status: "completed",
-        })
-        .select()
-        .single();
-
-      if (!error && newSub) {
-        setSubscription(newSub);
-        await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
-        void syncSubscriptionAndTransactionById("head-admin", newSub.id);
-        void syncStoreById("head-admin", storeId);
-      }
-    } else {
-      await supabase.from("menufy_stores").update({ status: "frozen" }).eq("id", storeId).neq("status", "frozen");
-      void syncStoreById("head-admin", storeId);
-    }
+    // No active subscription. Free trials are ONLY created by the fresh
+    // signup flow (CreateStore / StoreSignup). Never silently re-issue a
+    // trial here — freeze the store and route the admin to /subscription.
+    await supabase
+      .from("menufy_stores")
+      .update({ status: "frozen" })
+      .eq("id", storeId)
+      .neq("status", "frozen");
+    void syncStoreById("head-admin", storeId);
 
     setIsLoading(false);
   };

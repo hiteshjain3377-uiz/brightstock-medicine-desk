@@ -109,19 +109,20 @@ const AdminLogin = () => {
   const checkSubscription = async (store: StoreData) => {
     setIsCheckingSubscription(true);
 
-    // Check for existing subscription
-    const { data: subs } = await supabase
+    // Pull ALL subscriptions (any status) so we can tell if this store has
+    // ever had one. Free trials are ONLY granted at fresh account creation —
+    // never silently re-granted at login.
+    const { data: allSubs } = await supabase
       .from("menufy_store_subscriptions")
       .select("*")
       .eq("store_id", store.id)
-      .eq("payment_status", "completed")
       .order("created_at", { ascending: false });
 
     let activeSub: Subscription | null = null;
 
-    if (subs && subs.length > 0) {
-      // Find active subscription (completed payment only)
-      activeSub = subs.find(s => {
+    if (allSubs && allSubs.length > 0) {
+      activeSub = allSubs.find((s) => {
+        if (s.payment_status !== "completed") return false;
         if (!s.end_date) return true;
         return new Date(s.end_date) > new Date();
       }) || null;
@@ -132,52 +133,18 @@ const AdminLogin = () => {
       const endDate = activeSub.end_date ? new Date(activeSub.end_date) : null;
       const today = new Date();
       const daysLeft = endDate ? differenceInDays(endDate, today) : null;
-      
+
       setSubscriptionStatus({
         active: daysLeft === null || daysLeft >= 0,
         daysLeft: daysLeft !== null && daysLeft >= 0 ? daysLeft : 0,
-        isFreeTrial: activeSub.plan_type === "3_months" && activeSub.amount === 0,
+        isFreeTrial: activeSub.amount === 0,
       });
       setIsCheckingSubscription(false);
       return;
     }
 
-    // No active subscription - check if eligible for free trial (3 months)
-    const storeCreated = new Date(store.created_at);
-    const freeTrialEnd = addMonths(storeCreated, FREE_TRIAL_MONTHS);
-    const now = new Date();
-
-    if (now < freeTrialEnd) {
-      // Still in free trial period - create free trial subscription
-      const { data: newSub, error } = await supabase
-        .from("menufy_store_subscriptions")
-        .insert({
-          store_id: store.id,
-          plan_type: "3_months",
-          amount: 0,
-          start_date: storeCreated.toISOString(),
-          end_date: freeTrialEnd.toISOString(),
-          payment_status: "completed",
-        })
-        .select()
-        .single();
-
-      if (!error && newSub) {
-        setSubscription(newSub);
-        const daysLeft = differenceInDays(freeTrialEnd, now);
-        setSubscriptionStatus({
-          active: true,
-          daysLeft,
-          isFreeTrial: true,
-        });
-        setIsCheckingSubscription(false);
-        return;
-      } else if (error) {
-        console.error("Failed to create free trial:", error);
-      }
-    }
-    
-    // Trial expired and no subscription
+    // No active subscription. Subscription gone / expired → DO NOT auto-create
+    // a free trial. The admin must go through the subscription page.
     setSubscriptionStatus({
       active: false,
       daysLeft: 0,

@@ -49,6 +49,49 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
   useEffect(() => {
     checkSubscription();
+
+    // Realtime: react instantly when a subscription row changes for this store
+    const channel = supabase
+      .channel(`subscription-gate-${storeId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "menufy_store_subscriptions",
+          filter: `store_id=eq.${storeId}`,
+        },
+        () => checkSubscription(),
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "menufy_stores",
+          filter: `id=eq.${storeId}`,
+        },
+        () => checkSubscription(),
+      )
+      .subscribe();
+
+    // Time-based expiry tick (end_date is in the future — realtime won't fire)
+    const tick = setInterval(() => {
+      checkSubscription();
+    }, 30000);
+
+    // Re-check when tab becomes visible again
+    const onVisible = () => {
+      if (document.visibilityState === "visible") checkSubscription();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      supabase.removeChannel(channel);
+      clearInterval(tick);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeId]);
 
   const checkSubscription = async () => {

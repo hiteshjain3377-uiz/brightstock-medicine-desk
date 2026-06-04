@@ -1,4 +1,5 @@
 import bisionLogo from "@/assets/bisionn-logo.png";
+import { Link } from "react-router-dom";
 
 const BrandFooter = () => {
   return (
@@ -19,6 +20,19 @@ const BrandFooter = () => {
           >
             POWERED BY BLEU
           </a>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+            <Link to="/privacy" className="text-white/85 hover:text-white transition-colors">
+              Privacy
+            </Link>
+            <span className="text-white/40">•</span>
+            <Link to="/terms" className="text-white/85 hover:text-white transition-colors">
+              Terms
+            </Link>
+            <span className="text-white/40">•</span>
+            <Link to="/refund" className="text-white/85 hover:text-white transition-colors">
+              Cancellation & Refund
+            </Link>
+          </div>
         </div>
       </div>
     </div>

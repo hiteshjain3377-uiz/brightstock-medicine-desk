@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus, Play } from "lucide-react";
+import { ArrowLeft, AlertCircle, Check, X, CreditCard, Clock, Shield, Loader2, CheckCircle2, PartyPopper, Minus, Play, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -230,6 +230,17 @@ const SubscriptionPage = () => {
       <header className="sticky top-0 z-10 flex items-center justify-between px-6 py-3 border-b border-border bg-card/80 backdrop-blur-sm">
         <Button variant="ghost" size="sm" onClick={() => navigate("/admin/dashboard")} className="gap-2 text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            localStorage.removeItem("currentStore");
+            navigate("/admin/login");
+          }}
+          className="gap-2 text-muted-foreground hover:text-destructive"
+        >
+          <LogOut className="w-4 h-4" /> Logout
         </Button>
       </header>
 

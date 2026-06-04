@@ -79,8 +79,13 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     const storeCreated = new Date(storeCreatedAt);
     const freeTrialEnd = addMonths(storeCreated, FREE_TRIAL_MONTHS);
     const now = new Date();
+    const hasAnySubscription = !!(subs && subs.length > 0);
 
-    if (now < freeTrialEnd) {
+    // Only grant the free trial to brand-new stores that have NEVER had a
+    // subscription. Once a store has any subscription history (even an
+    // expired free trial or a manually-expired paid plan), an expired state
+    // must NOT silently auto-renew into another free trial.
+    if (!hasAnySubscription && now < freeTrialEnd) {
       const { data: newSub, error } = await supabase
         .from("menufy_store_subscriptions")
         .insert({

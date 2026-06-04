@@ -304,7 +304,14 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     );
   }
 
-  navigate("/subscription");
+  return <ExpiredRedirect />;
+};
+
+const ExpiredRedirect = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate("/subscription", { replace: true });
+  }, [navigate]);
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />

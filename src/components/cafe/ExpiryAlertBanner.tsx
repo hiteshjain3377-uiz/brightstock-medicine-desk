@@ -96,8 +96,32 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
       }
     };
     load();
+
+    const channel = supabase
+      .channel(`expiry-banner-${storeId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "menufy_store_subscriptions", filter: `store_id=eq.${storeId}` },
+        () => load(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "menufy_store_addon_subscriptions", filter: `store_id=eq.${storeId}` },
+        () => load(),
+      )
+      .subscribe();
+
+    const tick = setInterval(load, 60000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       cancelled = true;
+      supabase.removeChannel(channel);
+      clearInterval(tick);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [storeId, thresholdDays, demo]);
 

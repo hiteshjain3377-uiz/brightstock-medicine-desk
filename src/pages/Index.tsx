@@ -2,7 +2,7 @@ import bisionnLogo from "@/assets/bisionn-footer-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
 import { FeaturesGrid } from "@/components/ui/features-grid";
 import { TemplateCarousel } from "@/components/ui/template-carousel";
@@ -443,6 +443,19 @@ const Index = () => {
           >
             POWERED BY BLEU
           </a>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <Link to="/privacy" className="text-white/85 hover:text-white transition-colors">
+              Privacy
+            </Link>
+            <span className="text-white/40">•</span>
+            <Link to="/terms" className="text-white/85 hover:text-white transition-colors">
+              Terms
+            </Link>
+            <span className="text-white/40">•</span>
+            <Link to="/refund" className="text-white/85 hover:text-white transition-colors">
+              Cancellation & Refund
+            </Link>
+          </div>
         </footer>
       </div>
     </ReactLenis>

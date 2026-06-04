@@ -81,14 +81,9 @@ const AccessCodeRecoveryEmail = ({
                       <td style={detailLabel}>Access Code</td>
                       <td style={codeValue}>{store.access_code}</td>
                     </tr>
-                    <tr>
-                      <td style={detailLabel}>Password</td>
-                      <td style={codeValue}>
-                        {store.admin_password || store.access_code}
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
+
               </Section>
             ))}
 

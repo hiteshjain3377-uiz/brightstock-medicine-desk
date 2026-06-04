@@ -39,6 +39,10 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.recover-access-codes]
     verify_jwt = false
+  [functions.request-store-password-reset]
+    verify_jwt = false
+  [functions.confirm-store-password-reset]
+    verify_jwt = false
   [functions.migrate-to-new-host]
     verify_jwt = false
   [functions.manage-banners]

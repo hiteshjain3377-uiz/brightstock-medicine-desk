@@ -49,10 +49,51 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
   useEffect(() => {
     checkSubscription();
+
+    const refresh = () => checkSubscription({ silent: true });
+
+    const channel = supabase
+      .channel(`subscription-gate-${storeId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "menufy_store_subscriptions",
+          filter: `store_id=eq.${storeId}`,
+        },
+        refresh,
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "menufy_stores",
+          filter: `id=eq.${storeId}`,
+        },
+        refresh,
+      )
+      .subscribe();
+
+    const tick = setInterval(refresh, 30000);
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      supabase.removeChannel(channel);
+      clearInterval(tick);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeId]);
 
-  const checkSubscription = async () => {
-    setIsLoading(true);
+  const checkSubscription = async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setIsLoading(true);
+
 
     const { data: subs } = await supabase
       .from("menufy_store_subscriptions")
@@ -79,6 +120,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     // No active subscription. Free trials are ONLY created by the fresh
     // signup flow (CreateStore / StoreSignup). Never silently re-issue a
     // trial here — freeze the store and route the admin to /subscription.
+    setSubscription(null);
     await supabase
       .from("menufy_stores")
       .update({ status: "frozen" })
@@ -262,7 +304,14 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     );
   }
 
-  navigate("/subscription");
+  return <ExpiredRedirect />;
+};
+
+const ExpiredRedirect = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate("/subscription", { replace: true });
+  }, [navigate]);
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />

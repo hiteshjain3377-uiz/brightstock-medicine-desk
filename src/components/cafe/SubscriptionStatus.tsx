@@ -106,18 +106,22 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
     const startDate = new Date(subscription.start_date);
     const endDate = new Date(subscription.end_date);
     const today = new Date();
-    const totalDays = differenceInDays(endDate, startDate);
+    const endOfEndDate = new Date(endDate);
+    endOfEndDate.setHours(23, 59, 59, 999);
+    const totalDays = Math.max(1, differenceInDays(endOfEndDate, startDate));
     const daysUsed = differenceInDays(today, startDate);
-    const daysLeft = differenceInDays(endDate, today);
+    // Inclusive: same calendar day as end_date counts as 1 day left, not 0.
+    const daysLeft = differenceInDays(endOfEndDate, today) + (endOfEndDate >= today ? 1 : 0);
     const progress = Math.min(100, Math.max(0, (daysUsed / totalDays) * 100));
     return {
       progress,
       daysLeft: Math.max(0, daysLeft),
       totalDays,
       isExpiringSoon: daysLeft <= 30 && daysLeft > 0,
-      isExpired: daysLeft <= 0,
+      isExpired: endOfEndDate < today,
     };
   };
+
 
   const handleSelectPlan = (plan: SubscriptionPlan) => {
     const endDate = subscription?.end_date || null;

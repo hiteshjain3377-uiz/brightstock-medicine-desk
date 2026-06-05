@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle
 } from "lucide-react";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [membershipEnabled, setMembershipEnabled] = useState(false);
+  const [membershipError, setMembershipError] = useState<string | null>(null);
   const openingSaved = !!existingRecord;
   const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
@@ -205,23 +206,31 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     });
 
     // Membership card sales today (store-wide; surfaces sales from any counter)
-    const { data: memberships } = await (supabase as any)
-      .from("menufy_customer_memberships")
-      .select("tier, amount_paid, payment_status")
-      .eq("store_id", storeId)
-      .gte("created_at", bdStart)
-      .lt("created_at", bdEnd)
-      .in("payment_status", ["completed", "paid"]);
-    (memberships || []).forEach((m: any) => {
-      const amt = Number(m.amount_paid || 0);
-      s.membershipTotal += amt;
-      s.membershipTotalCount += 1;
-      switch (String(m.tier || "").toLowerCase()) {
-        case "bronze": s.membershipBronze += amt; s.membershipBronzeCount++; break;
-        case "silver": s.membershipSilver += amt; s.membershipSilverCount++; break;
-        case "gold": s.membershipGold += amt; s.membershipGoldCount++; break;
+    if (membershipActive) {
+      try {
+        const { data: memberships, error: mErr } = await (supabase as any)
+          .from("menufy_customer_memberships")
+          .select("tier, amount_paid, payment_status")
+          .eq("store_id", storeId)
+          .gte("created_at", bdStart)
+          .lt("created_at", bdEnd)
+          .in("payment_status", ["completed", "paid"]);
+        if (mErr) throw mErr;
+        (memberships || []).forEach((m: any) => {
+          const amt = Number(m.amount_paid || 0);
+          s.membershipTotal += amt;
+          s.membershipTotalCount += 1;
+          switch (String(m.tier || "").toLowerCase()) {
+            case "bronze": s.membershipBronze += amt; s.membershipBronzeCount++; break;
+            case "silver": s.membershipSilver += amt; s.membershipSilverCount++; break;
+            case "gold": s.membershipGold += amt; s.membershipGoldCount++; break;
+          }
+        });
+        setMembershipError(null);
+      } catch (e: any) {
+        setMembershipError(e?.message || "Failed to load membership sales");
       }
-    });
+    }
 
     setSummary(s);
   };
@@ -422,29 +431,45 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="p-3 rounded-lg bg-orange-500/10 text-center">
-                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-orange-700" />Bronze</p>
-                <p className="text-lg font-bold text-orange-700">{cs}{summary.membershipBronze.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">{summary.membershipBronzeCount} sold</p>
+            {membershipError ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
+                <AlertCircle className="w-8 h-8 text-destructive" />
+                <p className="text-sm font-medium text-destructive">Couldn't load membership sales</p>
+                <p className="text-xs text-muted-foreground">{membershipError}</p>
               </div>
-              <div className="p-3 rounded-lg bg-slate-400/10 text-center">
-                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-slate-500" />Silver</p>
-                <p className="text-lg font-bold text-slate-600">{cs}{summary.membershipSilver.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">{summary.membershipSilverCount} sold</p>
+            ) : summary.membershipTotalCount === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
+                <Inbox className="w-8 h-8 text-muted-foreground/60" />
+                <p className="text-sm font-medium">No membership cards sold today</p>
+                <p className="text-xs text-muted-foreground">Bronze, Silver and Gold sales will appear here as they happen.</p>
               </div>
-              <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
-                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-yellow-600" />Gold</p>
-                <p className="text-lg font-bold text-yellow-700">{cs}{summary.membershipGold.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">{summary.membershipGoldCount} sold</p>
-              </div>
-              <div className="p-3 rounded-lg bg-primary/10 text-center">
-                <p className="text-xs text-muted-foreground">Total Sales</p>
-                <p className="text-lg font-bold text-primary">{cs}{summary.membershipTotal.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">{summary.membershipTotalCount} total</p>
-              </div>
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2 text-center">Includes membership cards sold from any counter today.</p>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-lg bg-orange-500/10 text-center">
+                    <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-orange-700" />Bronze</p>
+                    <p className="text-lg font-bold text-orange-700">{cs}{summary.membershipBronze.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{summary.membershipBronzeCount} sold</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-400/10 text-center">
+                    <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-slate-500" />Silver</p>
+                    <p className="text-lg font-bold text-slate-600">{cs}{summary.membershipSilver.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{summary.membershipSilverCount} sold</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
+                    <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-yellow-600" />Gold</p>
+                    <p className="text-lg font-bold text-yellow-700">{cs}{summary.membershipGold.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{summary.membershipGoldCount} sold</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-primary/10 text-center">
+                    <p className="text-xs text-muted-foreground">Total Sales</p>
+                    <p className="text-lg font-bold text-primary">{cs}{summary.membershipTotal.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{summary.membershipTotalCount} total</p>
+                  </div>
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-2 text-center">Includes membership cards sold from any counter today.</p>
+              </>
+            )}
           </CardContent>
         </Card>
       )}

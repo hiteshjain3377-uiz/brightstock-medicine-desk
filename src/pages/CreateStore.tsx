@@ -59,16 +59,20 @@ const CreateStore = () => {
   const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
   const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
+  const [gstPercent, setGstPercent] = useState<number>(0);
 
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
         .from("menufy_head_admin_settings")
-        .select("registration_fee")
+        .select("registration_fee, subscription_gst_percent")
         .limit(1)
         .maybeSingle();
       if (data && (data as any).registration_fee != null) {
         setRegistrationFee(Number((data as any).registration_fee));
+      }
+      if (data && (data as any).subscription_gst_percent != null) {
+        setGstPercent(Number((data as any).subscription_gst_percent));
       }
     };
     fetchFee();
@@ -183,7 +187,9 @@ const CreateStore = () => {
   const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.has(p.addon_key));
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = adjustedRegistrationFee + planPrice + addonsTotal;
-  const totalAmount = Math.max(0, subtotal - promoDiscount);
+  const subtotalAfterDiscount = Math.max(0, subtotal - promoDiscount);
+  const gstAmount = Math.round(subtotalAfterDiscount * gstPercent) / 100;
+  const totalAmount = Math.round((subtotalAfterDiscount + gstAmount) * 100) / 100;
 
   const validateForm = () => {
     if (!storeName.trim()) {
@@ -1290,9 +1296,19 @@ const CreateStore = () => {
                             </div>
                           );
                         })}
+                        <div className="pt-2 border-t border-border flex justify-between text-muted-foreground">
+                          <span>Subtotal</span>
+                          <span>{cs}{subtotalAfterDiscount.toFixed(2)}</span>
+                        </div>
+                        {gstPercent > 0 && (
+                          <div className="flex justify-between text-muted-foreground">
+                            <span>GST ({gstPercent}%)</span>
+                            <span>{cs}{gstAmount.toFixed(2)}</span>
+                          </div>
+                        )}
                         <div className="pt-2 border-t border-border flex justify-between font-bold text-foreground">
-                          <span>Total</span>
-                          <span className="text-primary">{cs}{totalAmount}</span>
+                          <span>Grand Total</span>
+                          <span className="text-primary">{cs}{totalAmount.toFixed(2)}</span>
                         </div>
                       </div>
 
@@ -1418,9 +1434,19 @@ const CreateStore = () => {
                               <span>-{cs}{promoDiscount}</span>
                             </div>
                           )}
+                          <div className="pt-2 border-t border-border flex justify-between text-muted-foreground">
+                            <span>Subtotal</span>
+                            <span>{cs}{subtotalAfterDiscount.toFixed(2)}</span>
+                          </div>
+                          {gstPercent > 0 && (
+                            <div className="flex justify-between text-muted-foreground">
+                              <span>GST ({gstPercent}%)</span>
+                              <span>{cs}{gstAmount.toFixed(2)}</span>
+                            </div>
+                          )}
                           <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
-                            <span>Total</span>
-                            <span className="text-primary">{cs}{totalAmount}</span>
+                            <span>Grand Total</span>
+                            <span className="text-primary">{cs}{totalAmount.toFixed(2)}</span>
                           </div>
                         </div>
                       </div>
@@ -1480,12 +1506,12 @@ const CreateStore = () => {
                         ) : paymentError ? (
                           <>
                             <RefreshCw className="w-4 h-4 mr-2" />
-                            Try payment again — {cs}{totalAmount}
+                            Try payment again — {cs}{totalAmount.toFixed(2)}
                           </>
                         ) : (
                           <>
                             <CreditCard className="w-4 h-4 mr-2" />
-                            Pay {cs}{totalAmount}
+                            Pay {cs}{totalAmount.toFixed(2)}
                           </>
                         )}
                       </Button>

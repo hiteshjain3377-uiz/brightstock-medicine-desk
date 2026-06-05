@@ -196,9 +196,8 @@ const SubscriptionCheckout = () => {
       : 0;
 
   const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - comboDiscount - promoDiscount);
-  const GST_RATE = gstPercent / 100;
-  const gstAmount = Math.round(subtotal * GST_RATE);
-  const finalPrice = subtotal + gstAmount;
+  const gstAmount = Math.round(subtotal * gstPercent) / 100;
+  const finalPrice = Math.round((subtotal + gstAmount) * 100) / 100;
 
   const isLocalTier = selectedTier === "local";
 
@@ -803,11 +802,11 @@ const SubscriptionCheckout = () => {
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
                       <span>GST ({gstPercent}%)</span>
-                      <span>{cs}{gstAmount.toLocaleString()}</span>
+                      <span>{cs}{gstAmount.toFixed(2)}</span>
                     </div>
                     <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
                       <span>Grand Total</span>
-                      <span className="text-primary">{cs}{finalPrice.toLocaleString()}</span>
+                      <span className="text-primary">{cs}{finalPrice.toFixed(2)}</span>
                     </div>
                   </div>
 

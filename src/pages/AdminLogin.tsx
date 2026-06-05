@@ -133,8 +133,18 @@ const AdminLogin = () => {
       return;
     }
 
-    // No active subscription. Subscription gone / expired → DO NOT auto-create
-    // a free trial. The admin must go through the subscription page.
+    if (store.status !== "frozen") {
+      setSubscription(null);
+      setSubscriptionStatus({
+        active: true,
+        daysLeft: null,
+        isFreeTrial: false,
+      });
+      setIsCheckingSubscription(false);
+      return;
+    }
+
+    // Only stores that are explicitly frozen are sent to the subscription page.
     setSubscriptionStatus({
       active: false,
       daysLeft: 0,

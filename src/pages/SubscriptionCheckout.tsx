@@ -802,11 +802,11 @@ const SubscriptionCheckout = () => {
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
                       <span>GST ({gstPercent}%)</span>
-                      <span>{cs}{gstAmount.toLocaleString()}</span>
+                      <span>{cs}{gstAmount.toFixed(2)}</span>
                     </div>
                     <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
                       <span>Grand Total</span>
-                      <span className="text-primary">{cs}{finalPrice.toLocaleString()}</span>
+                      <span className="text-primary">{cs}{finalPrice.toFixed(2)}</span>
                     </div>
                   </div>
 

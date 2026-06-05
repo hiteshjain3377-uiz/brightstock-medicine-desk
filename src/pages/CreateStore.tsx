@@ -59,16 +59,20 @@ const CreateStore = () => {
   const [step, setStep] = useState<"form" | "email-verify" | "plan" | "payment" | "success">("form");
   const [registrationFee, setRegistrationFee] = useState(DEFAULT_REGISTRATION_FEE);
   const [showRegFeeInfo, setShowRegFeeInfo] = useState(false);
+  const [gstPercent, setGstPercent] = useState<number>(0);
 
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
         .from("menufy_head_admin_settings")
-        .select("registration_fee")
+        .select("registration_fee, subscription_gst_percent")
         .limit(1)
         .maybeSingle();
       if (data && (data as any).registration_fee != null) {
         setRegistrationFee(Number((data as any).registration_fee));
+      }
+      if (data && (data as any).subscription_gst_percent != null) {
+        setGstPercent(Number((data as any).subscription_gst_percent));
       }
     };
     fetchFee();

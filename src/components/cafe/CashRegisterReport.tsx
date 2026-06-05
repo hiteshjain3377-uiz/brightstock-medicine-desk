@@ -826,6 +826,131 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     fetchExistingCounters();
   };
 
+  const exportToExcel = () => {
+    if (!summary) {
+      toast({ title: "Nothing to export", variant: "destructive" });
+      return;
+    }
+    const dateLabel = format(new Date(selectedDate), 'dd MMM yyyy');
+    const cc = currentCounter;
+    const ccSales = cc ? getCounterSales(cc.counter_name) : null;
+    const expCash = cc ? (cc.opening_balance || 0) + (ccSales?.cashSales || 0) : 0;
+    const actualCashNum = cc ? (parseFloat(cc.actual_cash || "0") || 0) : 0;
+    const diff = actualCashNum - expCash;
+
+    const meta = [
+      { Field: "Store", Value: storeInfo?.name || "" },
+      { Field: "Date", Value: dateLabel },
+      { Field: "Counter", Value: cc?.counter_name || "" },
+      { Field: "Cashier", Value: cc?.cashier_name || "" },
+      { Field: "Generated", Value: format(new Date(), 'dd/MM/yyyy hh:mm a') },
+    ];
+
+    const salesSummary = [
+      { Metric: "Total Orders", Value: summary.totalOrders },
+      { Metric: "Total Sales", Value: Number(summary.totalSales.toFixed(2)) },
+      { Metric: "Tax Collected", Value: Number(summary.taxCollected.toFixed(2)) },
+      { Metric: "Discounts Given", Value: Number(summary.discountsGiven.toFixed(2)) },
+      { Metric: "Dine-In Sales", Value: Number(summary.dineInSales.toFixed(2)) },
+      { Metric: "Takeaway Sales", Value: Number(summary.takeawaySales.toFixed(2)) },
+      { Metric: "Delivery Sales", Value: Number(summary.deliverySales.toFixed(2)) },
+    ];
+
+    const paymentBreakdown = [
+      { Method: "Cash", Orders: summary.cashOrderCount, Amount: Number(summary.cashSales.toFixed(2)) },
+      { Method: "UPI", Orders: summary.upiOrderCount, Amount: Number(summary.upiSales.toFixed(2)) },
+      { Method: "Card", Orders: summary.cardOrderCount, Amount: Number(summary.cardSales.toFixed(2)) },
+      ...(walletActive ? [{ Method: "Wallet", Orders: summary.walletOrderCount, Amount: Number(summary.walletSales.toFixed(2)) }] : []),
+      { Method: "Other", Orders: 0, Amount: Number(summary.otherSales.toFixed(2)) },
+    ];
+
+    const dues = [
+      { Metric: "Dues Orders", Value: summary.duesCount },
+      { Metric: "Dues Total", Value: Number(summary.duesTotal.toFixed(2)) },
+    ];
+
+    const sheets: { name: string; data: any[]; cols?: { wch: number }[] }[] = [
+      { name: "Report Info", data: meta, cols: [{ wch: 18 }, { wch: 30 }] },
+      { name: "Sales Summary", data: salesSummary, cols: [{ wch: 22 }, { wch: 18 }] },
+      { name: "Payment Methods", data: paymentBreakdown, cols: [{ wch: 14 }, { wch: 10 }, { wch: 14 }] },
+      { name: "Dues (Khata)", data: dues, cols: [{ wch: 18 }, { wch: 18 }] },
+    ];
+
+    if (walletActive) {
+      sheets.push({
+        name: "Wallet Recharges",
+        data: [
+          { Method: "Cash", Recharges: summary.rechargeCashCount, Amount: Number(summary.rechargeCash.toFixed(2)) },
+          { Method: "UPI", Recharges: summary.rechargeUpiCount, Amount: Number(summary.rechargeUpi.toFixed(2)) },
+          { Method: "Card", Recharges: summary.rechargeCardCount, Amount: Number(summary.rechargeCard.toFixed(2)) },
+          { Method: "Other", Recharges: summary.rechargeOtherCount, Amount: Number(summary.rechargeOther.toFixed(2)) },
+          { Method: "TOTAL", Recharges: summary.rechargeCount, Amount: Number(summary.rechargeTotal.toFixed(2)) },
+        ],
+        cols: [{ wch: 14 }, { wch: 12 }, { wch: 14 }],
+      });
+    }
+
+    if (membershipActive) {
+      sheets.push({
+        name: "Membership Cards",
+        data: [
+          { Tier: "Bronze", Sold: summary.membershipBronzeCount, Amount: Number(summary.membershipBronze.toFixed(2)) },
+          { Tier: "Silver", Sold: summary.membershipSilverCount, Amount: Number(summary.membershipSilver.toFixed(2)) },
+          { Tier: "Gold", Sold: summary.membershipGoldCount, Amount: Number(summary.membershipGold.toFixed(2)) },
+          { Tier: "TOTAL", Sold: summary.membershipTotalCount, Amount: Number(summary.membershipTotal.toFixed(2)) },
+        ],
+        cols: [{ wch: 12 }, { wch: 10 }, { wch: 14 }],
+      });
+    }
+
+    if (cc) {
+      sheets.push({
+        name: "Cash Reconciliation",
+        data: [
+          { Metric: "Counter", Value: cc.counter_name },
+          { Metric: "Cashier", Value: cc.cashier_name || "" },
+          { Metric: "Opening Balance", Value: Number((cc.opening_balance || 0).toFixed(2)) },
+          { Metric: "Cash Sales", Value: Number((ccSales?.cashSales || 0).toFixed(2)) },
+          { Metric: "Expected Cash", Value: Number(expCash.toFixed(2)) },
+          { Metric: "Actual Cash", Value: Number(actualCashNum.toFixed(2)) },
+          { Metric: "Difference", Value: Number(diff.toFixed(2)) },
+          { Metric: "Status", Value: diff === 0 ? "Balanced" : diff > 0 ? "Surplus" : "Shortage" },
+        ],
+        cols: [{ wch: 20 }, { wch: 22 }],
+      });
+    }
+
+    if (counterSummaries.size > 0) {
+      const perCounterRows: any[] = [];
+      counterSummaries.forEach((v, k) => {
+        perCounterRows.push({
+          Counter: k,
+          Orders: v.totalOrders,
+          "Total Sales": Number(v.totalSales.toFixed(2)),
+          Cash: Number(v.cashSales.toFixed(2)),
+          UPI: Number(v.upiSales.toFixed(2)),
+          Card: Number(v.cardSales.toFixed(2)),
+          ...(walletActive ? { Wallet: Number(v.walletSales.toFixed(2)) } : {}),
+        });
+      });
+      sheets.push({
+        name: "Per Counter",
+        data: perCounterRows,
+        cols: [{ wch: 16 }, { wch: 8 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }],
+      });
+    }
+
+    const wb = XLSX.utils.book_new();
+    sheets.forEach(s => {
+      const ws = XLSX.utils.json_to_sheet(s.data);
+      if (s.cols) ws['!cols'] = s.cols;
+      XLSX.utils.book_append_sheet(wb, ws, s.name);
+    });
+    const fileName = `Cash_Register_${format(new Date(selectedDate), 'ddMMyyyy')}${cc ? `_${cc.counter_name.replace(/\s+/g, '')}` : ''}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+    toast({ title: "Export Successful", description: `Downloaded ${fileName}` });
+  };
+
   const printReport = () => {
     if (!reportRef.current || !currentCounter) return;
 

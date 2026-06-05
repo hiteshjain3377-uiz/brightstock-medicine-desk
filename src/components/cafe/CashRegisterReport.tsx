@@ -82,6 +82,14 @@ interface DailySummary {
   rechargeUpiCount: number;
   rechargeCardCount: number;
   rechargeOtherCount: number;
+  membershipBronze: number;
+  membershipSilver: number;
+  membershipGold: number;
+  membershipTotal: number;
+  membershipBronzeCount: number;
+  membershipSilverCount: number;
+  membershipGoldCount: number;
+  membershipTotalCount: number;
 }
 
 interface CounterSummary {
@@ -130,8 +138,11 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasWalletAddon = hasAddon("virtual_wallet");
+  const hasMembershipAddon = hasAddon("membership");
   const [walletEnabled, setWalletEnabled] = useState(false);
+  const [membershipEnabled, setMembershipEnabled] = useState(false);
   const walletActive = walletEnabled && hasWalletAddon;
+  const membershipActive = membershipEnabled && hasMembershipAddon;
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();
@@ -251,6 +262,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       });
       setWalletEnabled(!!(data as any).wallet_enabled);
     }
+    const { data: memSettings } = await (supabase as any)
+      .from("menufy_membership_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setMembershipEnabled(!!memSettings?.is_enabled);
   };
 
   const fetchPendingOrders = async () => {
@@ -299,6 +316,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       rechargeTotal: 0, rechargeCount: 0,
       rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0,
       rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0,
+      membershipBronze: 0, membershipSilver: 0, membershipGold: 0, membershipTotal: 0,
+      membershipBronzeCount: 0, membershipSilverCount: 0, membershipGoldCount: 0, membershipTotalCount: 0,
     };
 
     const perCounter = new Map<string, CounterSummary>();
@@ -398,6 +417,26 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         default: calcSummary.rechargeOther += amt; calcSummary.rechargeOtherCount++;
       }
     });
+
+    // Membership card sales in window, grouped by tier
+    const { data: memberships } = await (supabase as any)
+      .from("menufy_customer_memberships")
+      .select("tier, amount_paid, payment_status")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart2)
+      .lt("created_at", bdEnd2)
+      .in("payment_status", ["completed", "paid"]);
+    (memberships || []).forEach((m: any) => {
+      const amt = Number(m.amount_paid || 0);
+      calcSummary.membershipTotal += amt;
+      calcSummary.membershipTotalCount += 1;
+      switch (String(m.tier || "").toLowerCase()) {
+        case "bronze": calcSummary.membershipBronze += amt; calcSummary.membershipBronzeCount++; break;
+        case "silver": calcSummary.membershipSilver += amt; calcSummary.membershipSilverCount++; break;
+        case "gold": calcSummary.membershipGold += amt; calcSummary.membershipGoldCount++; break;
+      }
+    });
+
 
     setSummary(calcSummary);
     setCounterSummaries(perCounter);
@@ -1209,7 +1248,41 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                 </Card>
               )}
 
-
+              {/* Membership Card Sales by Tier */}
+              {membershipActive && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Crown className="w-5 h-5 text-amber-600" />
+                      Membership Card Sales
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      <div className="p-3 rounded-lg bg-orange-500/10 text-center">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-orange-700" />Bronze</p>
+                        <p className="text-xl font-bold text-orange-700">{cs}{summary.membershipBronze.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.membershipBronzeCount} sold</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-slate-400/10 text-center">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-slate-500" />Silver</p>
+                        <p className="text-xl font-bold text-slate-600">{cs}{summary.membershipSilver.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.membershipSilverCount} sold</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
+                        <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-yellow-600" />Gold</p>
+                        <p className="text-xl font-bold text-yellow-700">{cs}{summary.membershipGold.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.membershipGoldCount} sold</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-primary/10 text-center">
+                        <p className="text-xs text-muted-foreground">Total Membership Sales</p>
+                        <p className="text-xl font-bold text-primary">{cs}{summary.membershipTotal.toLocaleString()}</p>
+                        <p className="text-xs text-muted-foreground">{summary.membershipTotalCount} total</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Counter Contribution Breakdown */}
               {counterSummaries.size > 0 && (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown
 } from "lucide-react";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const CurrencyIcon = getCurrencyIcon(cs);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWalletAddon = hasAddon("virtual_wallet");
+  const hasMembershipAddon = hasAddon("membership");
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];
@@ -39,20 +40,24 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [openingBalance, setOpeningBalance] = useState(0);
   const [actualCash, setActualCash] = useState("");
   const [existingRecord, setExistingRecord] = useState<any>(null);
-  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 });
+  const [summary, setSummary] = useState({ cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0, membershipBronze: 0, membershipSilver: 0, membershipGold: 0, membershipTotal: 0, membershipBronzeCount: 0, membershipSilverCount: 0, membershipGoldCount: 0, membershipTotalCount: 0 });
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
+  const [membershipEnabled, setMembershipEnabled] = useState(false);
   const openingSaved = !!existingRecord;
   const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
+  const membershipActive = membershipEnabled && hasMembershipAddon;
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
     supabase.from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
       .then(({ data }) => setWalletEnabled(!!(data as any)?.wallet_enabled));
+    (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle()
+      .then(({ data }: any) => setMembershipEnabled(!!data?.is_enabled));
   }, [storeId]);
 
   useEffect(() => {
@@ -144,7 +149,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       .in("payment_status", ["paid", "partial", "due"])
       .eq("counter_name", counterName);
 
-    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0 };
+    const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0, membershipBronze: 0, membershipSilver: 0, membershipGold: 0, membershipTotal: 0, membershipBronzeCount: 0, membershipSilverCount: 0, membershipGoldCount: 0, membershipTotalCount: 0 };
     (orders || []).forEach((o: any) => {
       // Total sales counts the full bill regardless of payment status (paid,
       // partial, or fully on khata). Payment-method KPIs still use only what
@@ -199,8 +204,28 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }
     });
 
+    // Membership card sales today (store-wide; surfaces sales from any counter)
+    const { data: memberships } = await (supabase as any)
+      .from("menufy_customer_memberships")
+      .select("tier, amount_paid, payment_status")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .in("payment_status", ["completed", "paid"]);
+    (memberships || []).forEach((m: any) => {
+      const amt = Number(m.amount_paid || 0);
+      s.membershipTotal += amt;
+      s.membershipTotalCount += 1;
+      switch (String(m.tier || "").toLowerCase()) {
+        case "bronze": s.membershipBronze += amt; s.membershipBronzeCount++; break;
+        case "silver": s.membershipSilver += amt; s.membershipSilverCount++; break;
+        case "gold": s.membershipGold += amt; s.membershipGoldCount++; break;
+      }
+    });
+
     setSummary(s);
   };
+
 
   const expectedCash = openingBalance + summary.cashSales;
   const difference = (parseFloat(actualCash || "0") || 0) - expectedCash;
@@ -389,7 +414,40 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         </Card>
       )}
 
-
+      {membershipActive && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-600" />Membership Card Sales
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="p-3 rounded-lg bg-orange-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-orange-700" />Bronze</p>
+                <p className="text-lg font-bold text-orange-700">{cs}{summary.membershipBronze.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipBronzeCount} sold</p>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-400/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-slate-500" />Silver</p>
+                <p className="text-lg font-bold text-slate-600">{cs}{summary.membershipSilver.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipSilverCount} sold</p>
+              </div>
+              <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-yellow-600" />Gold</p>
+                <p className="text-lg font-bold text-yellow-700">{cs}{summary.membershipGold.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipGoldCount} sold</p>
+              </div>
+              <div className="p-3 rounded-lg bg-primary/10 text-center">
+                <p className="text-xs text-muted-foreground">Total Sales</p>
+                <p className="text-lg font-bold text-primary">{cs}{summary.membershipTotal.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipTotalCount} total</p>
+              </div>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2 text-center">Includes membership cards sold from any counter today.</p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Reconciliation Form */}
       <Card>

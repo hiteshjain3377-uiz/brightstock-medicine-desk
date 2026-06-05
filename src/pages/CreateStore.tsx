@@ -31,6 +31,7 @@ import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
 import bisionLogo from "@/assets/bisionn-logo.png";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 
 const DEFAULT_REGISTRATION_FEE = 789;
 

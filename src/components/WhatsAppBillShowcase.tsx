@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-icon.png";
+import { AddonTermsDialog, WHATSAPP_BILL_TERMS } from "@/components/AddonTermsDialog";
 
 const WhatsAppBillShowcase = () => {
   const [isSending, setIsSending] = useState(false);
@@ -116,6 +117,8 @@ const WhatsAppBillShowcase = () => {
           </span>
           Watch Demo
         </button>
+        <AddonTermsDialog title={WHATSAPP_BILL_TERMS.title} sections={WHATSAPP_BILL_TERMS.sections} variant="emerald" />
+
       </div>
 
       <Dialog open={showVideo} onOpenChange={setShowVideo}>

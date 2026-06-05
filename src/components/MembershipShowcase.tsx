@@ -4,6 +4,7 @@ import { ShieldCheck, Sparkles, Trophy, Play, Crown, Gift, Calendar, Percent } f
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+import { AddonTermsDialog, LOYALTY_TERMS } from "@/components/AddonTermsDialog";
 
 type Tier = "bronze" | "silver" | "gold";
 
@@ -164,6 +165,8 @@ const MembershipShowcase = () => {
             </span>
             Watch Demo
           </button>
+          <AddonTermsDialog title="Membership Program Terms & Conditions" sections={LOYALTY_TERMS.sections} />
+
         </div>
 
         <Dialog open={showVideo} onOpenChange={setShowVideo}>

@@ -141,6 +141,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const hasMembershipAddon = hasAddon("membership");
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [membershipEnabled, setMembershipEnabled] = useState(false);
+  const [membershipError, setMembershipError] = useState<string | null>(null);
   const walletActive = walletEnabled && hasWalletAddon;
   const membershipActive = membershipEnabled && hasMembershipAddon;
   const CurrencyIcon = getCurrencyIcon(cs);

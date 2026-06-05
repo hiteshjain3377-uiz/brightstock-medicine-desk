@@ -44,6 +44,8 @@ import {
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
+import * as XLSX from "xlsx";
+import { FileSpreadsheet } from "lucide-react";
 
 interface CashRegisterReportProps {
   storeId: string;

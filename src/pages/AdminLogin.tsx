@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 
 import { ForgotPasswordDialog } from "@/components/admin/ForgotPasswordDialog";
 
@@ -89,6 +90,11 @@ const AdminLogin = () => {
             navigate("/admin/dashboard");
             return;
           } else if (data && data.status === "frozen") {
+            const activeMainSubscription = await activateStoreIfMainPlanActive(data.id);
+            if (activeMainSubscription) {
+              navigate("/admin/dashboard");
+              return;
+            }
             // Frozen store - redirect to subscription page
             navigate("/subscription");
             return;
@@ -129,6 +135,7 @@ const AdminLogin = () => {
     }
 
     if (activeSub) {
+      await activateStoreIfMainPlanActive(store.id);
       setSubscription(activeSub);
       const endDate = activeSub.end_date ? new Date(activeSub.end_date) : null;
       const today = new Date();

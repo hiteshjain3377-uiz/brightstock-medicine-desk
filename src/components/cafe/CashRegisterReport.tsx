@@ -419,24 +419,31 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       }
     });
 
-    // Membership card sales in window, grouped by tier
-    const { data: memberships } = await (supabase as any)
-      .from("menufy_customer_memberships")
-      .select("tier, amount_paid, payment_status")
-      .eq("store_id", storeId)
-      .gte("created_at", bdStart2)
-      .lt("created_at", bdEnd2)
-      .in("payment_status", ["completed", "paid"]);
-    (memberships || []).forEach((m: any) => {
-      const amt = Number(m.amount_paid || 0);
-      calcSummary.membershipTotal += amt;
-      calcSummary.membershipTotalCount += 1;
-      switch (String(m.tier || "").toLowerCase()) {
-        case "bronze": calcSummary.membershipBronze += amt; calcSummary.membershipBronzeCount++; break;
-        case "silver": calcSummary.membershipSilver += amt; calcSummary.membershipSilverCount++; break;
-        case "gold": calcSummary.membershipGold += amt; calcSummary.membershipGoldCount++; break;
+    if (membershipActive) {
+      try {
+        const { data: memberships, error: mErr } = await (supabase as any)
+          .from("menufy_customer_memberships")
+          .select("tier, amount_paid, payment_status")
+          .eq("store_id", storeId)
+          .gte("created_at", bdStart2)
+          .lt("created_at", bdEnd2)
+          .in("payment_status", ["completed", "paid"]);
+        if (mErr) throw mErr;
+        (memberships || []).forEach((m: any) => {
+          const amt = Number(m.amount_paid || 0);
+          calcSummary.membershipTotal += amt;
+          calcSummary.membershipTotalCount += 1;
+          switch (String(m.tier || "").toLowerCase()) {
+            case "bronze": calcSummary.membershipBronze += amt; calcSummary.membershipBronzeCount++; break;
+            case "silver": calcSummary.membershipSilver += amt; calcSummary.membershipSilverCount++; break;
+            case "gold": calcSummary.membershipGold += amt; calcSummary.membershipGoldCount++; break;
+          }
+        });
+        setMembershipError(null);
+      } catch (e: any) {
+        setMembershipError(e?.message || "Failed to load membership sales");
       }
-    });
+    }
 
 
     setSummary(calcSummary);

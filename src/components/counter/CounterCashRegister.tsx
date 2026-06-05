@@ -31,6 +31,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const CurrencyIcon = getCurrencyIcon(cs);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWalletAddon = hasAddon("virtual_wallet");
+  const hasMembershipAddon = hasAddon("membership");
 
   const { toast } = useToast();
   const today = new Date().toISOString().split("T")[0];

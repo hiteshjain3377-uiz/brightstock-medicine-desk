@@ -4,6 +4,7 @@ import { Gift, Check, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import menufyLogo from "@/assets/menufy-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+import { AddonTermsDialog, LOYALTY_TERMS } from "@/components/AddonTermsDialog";
 
 const STAMP_COUNT = 10;
 const STAMPED_INDEXES = [0, 1, 2];
@@ -60,6 +61,8 @@ const LoyaltyCardShowcase = () => {
             </span>
             Watch Demo
           </button>
+          <AddonTermsDialog title={LOYALTY_TERMS.title} sections={LOYALTY_TERMS.sections} />
+
         </div>
 
         <Dialog open={showVideo} onOpenChange={setShowVideo}>

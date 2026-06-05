@@ -4,6 +4,7 @@ import { Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
 import walletBrandLogo from "@/assets/wallet-brand-logo.png";
+import { AddonTermsDialog, WALLET_TERMS } from "@/components/AddonTermsDialog";
 
 interface CoinProps {
   delay: number;
@@ -202,6 +203,8 @@ const VirtualWalletShowcase = () => {
             </span>
             Watch Demo
           </button>
+          <AddonTermsDialog title={WALLET_TERMS.title} sections={WALLET_TERMS.sections} />
+
         </div>
 
         <Dialog open={showVideo} onOpenChange={setShowVideo}>

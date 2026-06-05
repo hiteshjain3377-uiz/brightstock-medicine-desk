@@ -429,7 +429,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               <Card
                 key={ss.id}
                 className={cn(
-                  "group relative overflow-hidden rounded-[2rem] border bg-white shadow-none",
+                  "group relative overflow-hidden rounded-[2rem] border border-border bg-card text-card-foreground shadow-sm",
                   isCurrentApp && "ring-2 ring-primary/20"
                 )}
               >
@@ -459,7 +459,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     <CardTitle className="text-[2rem] font-bold leading-none tracking-tight lowercase">
                       {displayName}
                     </CardTitle>
-                    <CardDescription className="mx-auto max-w-[16rem] text-base leading-8 text-foreground/70">
+                    <CardDescription className="mx-auto max-w-[16rem] text-base leading-8 text-muted-foreground">
                       {ps.description || "Launch this connected software from your dashboard."}
                     </CardDescription>
                   </div>
@@ -504,7 +504,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       </div>
                     </div>
                   ) : isCurrentApp ? (
-                    <div className="mb-4 rounded-full border border-border/60 bg-background/70 px-4 py-3 text-center text-sm font-medium text-foreground/70">
+                    <div className="mb-4 rounded-full border border-border bg-muted/40 px-4 py-3 text-center text-sm font-medium text-muted-foreground">
                       You&apos;re here
                     </div>
                   ) : hasUrl ? (

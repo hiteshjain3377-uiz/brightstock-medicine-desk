@@ -56,6 +56,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
     supabase.from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
       .then(({ data }) => setWalletEnabled(!!(data as any)?.wallet_enabled));
+    (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle()
+      .then(({ data }: any) => setMembershipEnabled(!!data?.is_enabled));
   }, [storeId]);
 
   useEffect(() => {

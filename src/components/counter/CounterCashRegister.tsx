@@ -74,6 +74,13 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }, () => {
         fetchSales();
       })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_order_items'
+      }, () => {
+        fetchSales();
+      })
       .subscribe();
 
     // Business-day rollover tick: re-fetch every 30s and force a reload when
@@ -91,7 +98,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     }, 30_000);
 
     return () => { supabase.removeChannel(channel); clearInterval(tick); };
-  }, [storeId, counterName, storeHours]);
+  }, [storeId, counterName, storeHours, membershipActive]);
 
   const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
 
@@ -208,23 +215,55 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     // Membership card sales today (store-wide; surfaces sales from any counter)
     if (membershipActive) {
       try {
-        const { data: memberships, error: mErr } = await (supabase as any)
-          .from("menufy_customer_memberships")
-          .select("tier, amount_paid, payment_status, start_date, created_at")
+        const { data: paidOrders, error: orderErr } = await (supabase as any)
+          .from("menufy_orders")
+          .select("id")
           .eq("store_id", storeId)
-          .or(`and(start_date.gte.${bdStart},start_date.lt.${bdEnd}),and(created_at.gte.${bdStart},created_at.lt.${bdEnd})`)
-          .in("payment_status", ["completed", "paid"]);
-        if (mErr) throw mErr;
-        (memberships || []).forEach((m: any) => {
-          const amt = Number(m.amount_paid || 0);
+          .gte("created_at", bdStart)
+          .lt("created_at", bdEnd)
+          .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+          .in("payment_status", ["paid", "partial"]);
+        if (orderErr) throw orderErr;
+        const paidOrderIds = (paidOrders || []).map((o: any) => o.id).filter(Boolean);
+        const membershipOrderItems: any[] = [];
+        for (let i = 0; i < paidOrderIds.length; i += 100) {
+          const { data: items, error: itemErr } = await (supabase as any)
+            .from("menufy_order_items")
+            .select("order_id, item_name, total_price")
+            .in("order_id", paidOrderIds.slice(i, i + 100))
+            .ilike("item_name", "%membership%");
+          if (itemErr) throw itemErr;
+          membershipOrderItems.push(...(items || []));
+        }
+        membershipOrderItems.forEach((m: any) => {
+          const name = String(m.item_name || "").toLowerCase();
+          const amt = Number(m.total_price || 0);
           s.membershipTotal += amt;
           s.membershipTotalCount += 1;
-          switch (String(m.tier || "").toLowerCase()) {
-            case "bronze": s.membershipBronze += amt; s.membershipBronzeCount++; break;
-            case "silver": s.membershipSilver += amt; s.membershipSilverCount++; break;
-            case "gold": s.membershipGold += amt; s.membershipGoldCount++; break;
+          switch (true) {
+            case name.includes("bronze"): s.membershipBronze += amt; s.membershipBronzeCount++; break;
+            case name.includes("silver"): s.membershipSilver += amt; s.membershipSilverCount++; break;
+            case name.includes("gold"): s.membershipGold += amt; s.membershipGoldCount++; break;
           }
         });
+        if (membershipOrderItems.length === 0) {
+          const { data: memberships, error: mErr } = await (supabase as any)
+            .from("menufy_customer_memberships")
+            .select("tier, amount_paid, payment_status, start_date, created_at, updated_at")
+            .eq("store_id", storeId)
+            .in("payment_status", ["completed", "paid"]);
+          if (mErr) throw mErr;
+          (memberships || []).filter((m: any) => [m.start_date, m.created_at, m.updated_at].some((d) => d && d >= bdStart && d < bdEnd)).forEach((m: any) => {
+            const amt = Number(m.amount_paid || 0);
+            s.membershipTotal += amt;
+            s.membershipTotalCount += 1;
+            switch (String(m.tier || "").toLowerCase()) {
+              case "bronze": s.membershipBronze += amt; s.membershipBronzeCount++; break;
+              case "silver": s.membershipSilver += amt; s.membershipSilverCount++; break;
+              case "gold": s.membershipGold += amt; s.membershipGoldCount++; break;
+            }
+          });
+        }
         setMembershipError(null);
       } catch (e: any) {
         setMembershipError(e?.message || "Failed to load membership sales");

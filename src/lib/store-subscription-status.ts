@@ -5,7 +5,7 @@ export interface MainSubscriptionStatus {
   plan_type: string;
   end_date: string | null;
   payment_status: string;
-  amount: number | null;
+  amount: number;
 }
 
 const ACTIVE_PAYMENT_STATUSES = ["completed", "paid"];

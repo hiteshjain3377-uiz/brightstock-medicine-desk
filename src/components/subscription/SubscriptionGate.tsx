@@ -19,6 +19,7 @@ import { format, addMonths, differenceInDays } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, FREE_TRIAL_MONTHS, type SubscriptionPlan } from "@/lib/subscription-plans";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncStoreById, syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
+import { getActiveMainSubscription } from "@/lib/store-subscription-status";
 
 interface SubscriptionGateProps {
   storeId: string;
@@ -95,26 +96,14 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     if (!opts?.silent) setIsLoading(true);
 
 
-    const { data: subs } = await supabase
-      .from("menufy_store_subscriptions")
-      .select("*")
-      .eq("store_id", storeId)
-      .order("created_at", { ascending: false });
+    const activeSub = await getActiveMainSubscription(storeId);
 
-    if (subs && subs.length > 0) {
-      const activeSub = subs.find(s => {
-        if (s.payment_status !== "completed") return false;
-        if (!s.end_date) return true;
-        return new Date(s.end_date) > new Date();
-      });
-
-      if (activeSub) {
-        setSubscription(activeSub);
-        await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
-        void syncStoreById("head-admin", storeId);
-        setIsLoading(false);
-        return;
-      }
+    if (activeSub) {
+      setSubscription(activeSub);
+      await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
+      void syncStoreById("head-admin", storeId);
+      setIsLoading(false);
+      return;
     }
 
     // No active subscription. Free trials are ONLY created by the fresh

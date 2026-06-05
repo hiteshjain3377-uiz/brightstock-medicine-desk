@@ -96,6 +96,8 @@ const App = () => (
               <Route path="/checkout/subscription" element={<SubscriptionCheckout />} />
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/checkout" element={<SubscriptionCheckout />} />
+              <Route path="/checkout/addons" element={<AddonCheckout />} />
+              <Route path="/subscription/addons" element={<AddonCheckout />} />
               <Route path="/create-store" element={<CreateStore />} />
               <Route path="/store-signup" element={<StoreSignup />} />
               <Route path="/store-signup/pay" element={<StoreSignupPay />} />

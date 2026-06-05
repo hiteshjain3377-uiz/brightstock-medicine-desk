@@ -426,26 +426,54 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     if (membershipActive) {
       try {
-        // Use start_date — memberships upsert on (store_id, customer_phone),
-        // so created_at can remain old on renewals while start_date refreshes
-        // to "now" on every sale.
-        const { data: memberships, error: mErr } = await (supabase as any)
-          .from("menufy_customer_memberships")
-          .select("tier, amount_paid, payment_status, start_date, created_at")
-          .eq("store_id", storeId)
-          .or(`and(start_date.gte.${bdStart2},start_date.lt.${bdEnd2}),and(created_at.gte.${bdStart2},created_at.lt.${bdEnd2})`)
-          .in("payment_status", ["completed", "paid"]);
-        if (mErr) throw mErr;
-        (memberships || []).forEach((m: any) => {
-          const amt = Number(m.amount_paid || 0);
+        // POS adds membership fees as bill line-items, so the cash register
+        // must count paid orders that contain a Membership item. Customer
+        // membership rows are only the active card record and can be renewed
+        // or removed before checkout, so they are not reliable sales receipts.
+        const paidOrderIds = (orders || [])
+          .filter((o: any) => ["paid", "partial"].includes(String(o.payment_status || "").toLowerCase()))
+          .map((o: any) => o.id)
+          .filter(Boolean);
+        const membershipOrderItems: any[] = [];
+        for (let i = 0; i < paidOrderIds.length; i += 100) {
+          const { data: items, error: itemErr } = await (supabase as any)
+            .from("menufy_order_items")
+            .select("order_id, item_name, total_price")
+            .in("order_id", paidOrderIds.slice(i, i + 100))
+            .ilike("item_name", "%membership%");
+          if (itemErr) throw itemErr;
+          membershipOrderItems.push(...(items || []));
+        }
+        membershipOrderItems.forEach((m: any) => {
+          const name = String(m.item_name || "").toLowerCase();
+          const amt = Number(m.total_price || 0);
           calcSummary.membershipTotal += amt;
           calcSummary.membershipTotalCount += 1;
-          switch (String(m.tier || "").toLowerCase()) {
+          switch (true) {
+            case name.includes("bronze"): calcSummary.membershipBronze += amt; calcSummary.membershipBronzeCount++; break;
+            case name.includes("silver"): calcSummary.membershipSilver += amt; calcSummary.membershipSilverCount++; break;
+            case name.includes("gold"): calcSummary.membershipGold += amt; calcSummary.membershipGoldCount++; break;
+          }
+        });
+        if (membershipOrderItems.length === 0) {
+          const { data: memberships, error: mErr } = await (supabase as any)
+            .from("menufy_customer_memberships")
+            .select("tier, amount_paid, payment_status, start_date, created_at, updated_at")
+            .eq("store_id", storeId)
+            .or(`and(start_date.gte.${bdStart2},start_date.lt.${bdEnd2}),and(created_at.gte.${bdStart2},created_at.lt.${bdEnd2}),and(updated_at.gte.${bdStart2},updated_at.lt.${bdEnd2})`)
+            .in("payment_status", ["completed", "paid"]);
+          if (mErr) throw mErr;
+          (memberships || []).forEach((m: any) => {
+            const amt = Number(m.amount_paid || 0);
+            calcSummary.membershipTotal += amt;
+            calcSummary.membershipTotalCount += 1;
+            switch (String(m.tier || "").toLowerCase()) {
             case "bronze": calcSummary.membershipBronze += amt; calcSummary.membershipBronzeCount++; break;
             case "silver": calcSummary.membershipSilver += amt; calcSummary.membershipSilverCount++; break;
             case "gold": calcSummary.membershipGold += amt; calcSummary.membershipGoldCount++; break;
-          }
-        });
+            }
+          });
+        }
         setMembershipError(null);
       } catch (e: any) {
         setMembershipError(e?.message || "Failed to load membership sales");

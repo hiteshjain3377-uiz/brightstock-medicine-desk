@@ -20,6 +20,7 @@ import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
+import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
@@ -105,9 +106,14 @@ const SubscriptionPage = () => {
 
         if (!data || error) { localStorage.removeItem("currentStore"); navigate("/admin/login"); return; }
 
-        setStore(data);
-        setStoreId(data.id);
-        setIsFrozen(data.status === "frozen");
+        const activeMainSubscription = data.status === "frozen"
+          ? await activateStoreIfMainPlanActive(data.id)
+          : null;
+        const resolvedStore = activeMainSubscription ? { ...data, status: "active" } : data;
+
+        setStore(resolvedStore);
+        setStoreId(resolvedStore.id);
+        setIsFrozen(resolvedStore.status === "frozen");
 
         const { data: subs } = await supabase
           .from("menufy_store_subscriptions")

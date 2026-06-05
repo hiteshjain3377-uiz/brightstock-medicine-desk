@@ -45,6 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { refreshStorageMode } from "@/lib/storage-mode";
+import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -127,8 +128,13 @@ const AdminDashboard = () => {
           .single();
         
         if (fullStore) {
-          // If store is frozen, redirect to subscription page
+          // If store is frozen, only keep it frozen when the main plan is expired.
+          // Expired add-ons must never freeze the store.
           if (fullStore.status === "frozen") {
+            const activeMainSubscription = await activateStoreIfMainPlanActive(fullStore.id);
+            if (activeMainSubscription) {
+              fullStore.status = "active";
+            } else {
             // Keep store in localStorage so subscription page can access it
             localStorage.setItem("currentStore", JSON.stringify({
               id: fullStore.id,
@@ -137,6 +143,7 @@ const AdminDashboard = () => {
             }));
             navigate("/subscription");
             return;
+            }
           }
           // Seed local-routing context: every operational supabase.from(...) call
           // in cafe screens uses this store id to decide cloud vs IndexedDB.
@@ -243,9 +250,11 @@ const AdminDashboard = () => {
         schema: 'public',
         table: 'menufy_stores',
         filter: `id=eq.${storeData.id}`
-      }, (payload) => {
+      }, async (payload) => {
         const newStatus = (payload.new as any)?.status;
         if (newStatus === 'frozen') {
+          const activeMainSubscription = await activateStoreIfMainPlanActive(storeData.id);
+          if (activeMainSubscription) return;
           navigate("/subscription");
         }
       })

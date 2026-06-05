@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { activateStoreIfMainPlanActive, getActiveMainSubscription } from "@/lib/store-subscription-status";
 
 import { ForgotPasswordDialog } from "@/components/admin/ForgotPasswordDialog";
 
@@ -89,6 +90,11 @@ const AdminLogin = () => {
             navigate("/admin/dashboard");
             return;
           } else if (data && data.status === "frozen") {
+            const activeMainSubscription = await activateStoreIfMainPlanActive(data.id);
+            if (activeMainSubscription) {
+              navigate("/admin/dashboard");
+              return;
+            }
             // Frozen store - redirect to subscription page
             navigate("/subscription");
             return;
@@ -109,26 +115,10 @@ const AdminLogin = () => {
   const checkSubscription = async (store: StoreData) => {
     setIsCheckingSubscription(true);
 
-    // Pull ALL subscriptions (any status) so we can tell if this store has
-    // ever had one. Free trials are ONLY granted at fresh account creation —
-    // never silently re-granted at login.
-    const { data: allSubs } = await supabase
-      .from("menufy_store_subscriptions")
-      .select("*")
-      .eq("store_id", store.id)
-      .order("created_at", { ascending: false });
-
-    let activeSub: Subscription | null = null;
-
-    if (allSubs && allSubs.length > 0) {
-      activeSub = allSubs.find((s) => {
-        if (s.payment_status !== "completed") return false;
-        if (!s.end_date) return true;
-        return new Date(s.end_date) > new Date();
-      }) || null;
-    }
+    const activeSub = await getActiveMainSubscription(store.id);
 
     if (activeSub) {
+      await activateStoreIfMainPlanActive(store.id);
       setSubscription(activeSub);
       const endDate = activeSub.end_date ? new Date(activeSub.end_date) : null;
       const today = new Date();

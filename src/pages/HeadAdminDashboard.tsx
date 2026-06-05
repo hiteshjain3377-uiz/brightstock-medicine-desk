@@ -46,6 +46,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useSuperAdminAutoSync } from "@/hooks/useSuperAdminAutoSync";
 import { pushStoreDeletion, syncStoreById } from "@/lib/superadmin-sync";
 import { clearHeadAdminCreds, getHeadAdminCreds } from "@/lib/head-admin-session";
@@ -133,8 +134,26 @@ const HeadAdminDashboard = () => {
   useSuperAdminAutoSync("head-admin");
 
   useEffect(() => {
-    if (!getHeadAdminCreds()) navigate("/head-admin/login", { replace: true });
-  }, [navigate]);
+    const verifySession = async () => {
+      const creds = getHeadAdminCreds();
+      if (!creds) {
+        navigate("/head-admin/login", { replace: true });
+        return;
+      }
+
+      const { data, error } = await edgeClient.functions.invoke("verify-head-admin-login", {
+        body: creds,
+      });
+
+      if (error || !data?.valid) {
+        clearHeadAdminCreds();
+        toast({ title: "Session expired", description: "Please sign in again before uploading files.", variant: "destructive" });
+        navigate("/head-admin/login", { replace: true });
+      }
+    };
+
+    void verifySession();
+  }, [navigate, toast]);
 
   useEffect(() => {
     fetchStores();

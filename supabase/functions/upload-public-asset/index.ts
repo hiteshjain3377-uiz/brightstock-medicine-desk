@@ -32,9 +32,15 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
 
-  const url = Deno.env.get('SUPABASE_URL')!
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  if (!url || !serviceKey) return json({ error: 'server_misconfigured' }, 500)
+  const hostUrl =
+    Deno.env.get('NEW_HOST_SUPABASE_URL') ??
+    Deno.env.get('HOST_SUPABASE_URL') ??
+    Deno.env.get('SUPABASE_URL')
+  const hostKey =
+    Deno.env.get('NEW_HOST_SERVICE_ROLE_KEY') ??
+    Deno.env.get('HOST_SERVICE_ROLE_KEY') ??
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!hostUrl || !hostKey) return json({ error: 'server_misconfigured' }, 500)
 
   let body: any
   try {
@@ -62,7 +68,8 @@ Deno.serve(async (req) => {
   if (bytes.byteLength === 0) return json({ error: 'empty_file' }, 400)
   if (bytes.byteLength > MAX_BYTES) return json({ error: 'file_too_large' }, 400)
 
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } })
+  const admin = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
+  const storageBucket = bucket === 'store-logos' ? 'menufy-store-logos' : 'menufy-software-logos'
 
   // --- Authorization ---
   if (bucket === 'store-logos') {
@@ -94,13 +101,13 @@ Deno.serve(async (req) => {
   }
 
   const { error: uploadError } = await admin.storage
-    .from(bucket)
+    .from(storageBucket)
     .upload(fileName, bytes, { contentType, upsert: true })
 
   if (uploadError) {
     return json({ error: 'upload_failed', detail: uploadError.message }, 500)
   }
 
-  const { data: pub } = admin.storage.from(bucket).getPublicUrl(fileName)
+  const { data: pub } = admin.storage.from(storageBucket).getPublicUrl(fileName)
   return json({ success: true, path: fileName, publicUrl: pub.publicUrl })
 })

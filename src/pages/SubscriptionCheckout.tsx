@@ -25,6 +25,7 @@ import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import { PaymentStatusPanel, type PaymentVerificationStatus } from "@/components/subscription/PaymentStatusPanel";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 
 interface AddonPlanRow {
   id: string;

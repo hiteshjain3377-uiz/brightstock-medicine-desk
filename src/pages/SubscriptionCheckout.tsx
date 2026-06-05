@@ -196,9 +196,8 @@ const SubscriptionCheckout = () => {
       : 0;
 
   const subtotal = Math.max(0, adjustedPlanPrice + addonsTotal - comboDiscount - promoDiscount);
-  const GST_RATE = gstPercent / 100;
-  const gstAmount = Math.round(subtotal * GST_RATE);
-  const finalPrice = subtotal + gstAmount;
+  const gstAmount = Math.round(subtotal * gstPercent) / 100;
+  const finalPrice = Math.round((subtotal + gstAmount) * 100) / 100;
 
   const isLocalTier = selectedTier === "local";
 

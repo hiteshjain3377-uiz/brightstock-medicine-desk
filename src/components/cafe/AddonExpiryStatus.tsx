@@ -229,7 +229,7 @@ export const AddonExpiryStatus = ({ storeId }: AddonExpiryStatusProps) => {
             )}
 
             <Button
-              onClick={() => navigate("/subscription")}
+              onClick={() => navigate(`/checkout/addons?storeId=${storeId}`)}
               className="w-full"
               variant={anyExpiring ? "destructive" : "default"}
             >

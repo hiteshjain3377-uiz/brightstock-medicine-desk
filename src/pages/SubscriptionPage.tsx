@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { addMonths } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";

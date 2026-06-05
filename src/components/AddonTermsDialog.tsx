@@ -1,7 +1,7 @@
 import { useState, ReactNode } from "react";
 import { Info } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 interface AddonTermsDialogProps {
   title: string;
@@ -42,7 +42,10 @@ export const AddonTermsDialog = ({
             <DialogTitle>{title}</DialogTitle>
             <p className="text-xs text-muted-foreground mt-1">Effective Date: {effectiveDate}</p>
           </DialogHeader>
-          <ScrollArea className="max-h-[70vh] pr-4">
+          <div
+            className="max-h-[70vh] overflow-y-auto overscroll-contain pr-4"
+            onWheel={(e) => e.stopPropagation()}
+          >
             <div className="space-y-5 text-sm text-foreground/90 leading-relaxed">
               {sections.map((s, i) => (
                 <section key={i}>
@@ -51,7 +54,7 @@ export const AddonTermsDialog = ({
                 </section>
               ))}
             </div>
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
     </>

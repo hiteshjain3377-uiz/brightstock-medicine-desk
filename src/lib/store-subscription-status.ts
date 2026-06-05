@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 export interface MainSubscriptionStatus {
   id: string;
   plan_type: string;
+  start_date: string | null;
   end_date: string | null;
   payment_status: string;
   amount: number;
@@ -19,7 +20,7 @@ export const isActiveMainSubscription = (subscription: MainSubscriptionStatus) =
 export async function getActiveMainSubscription(storeId: string) {
   const { data } = await supabase
     .from("menufy_store_subscriptions")
-    .select("id, plan_type, end_date, payment_status, amount, created_at")
+    .select("id, plan_type, start_date, end_date, payment_status, amount, created_at")
     .eq("store_id", storeId)
     .order("created_at", { ascending: false });
 

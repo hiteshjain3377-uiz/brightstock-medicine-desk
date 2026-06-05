@@ -504,7 +504,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       </div>
                     </div>
                   ) : isCurrentApp ? (
-                    <div className="mb-4 rounded-full border border-border/60 bg-background/70 px-4 py-3 text-center text-sm font-medium text-foreground/70">
+                    <div className="mb-4 rounded-full border border-border bg-muted/40 px-4 py-3 text-center text-sm font-medium text-muted-foreground">
                       You&apos;re here
                     </div>
                   ) : hasUrl ? (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle
 } from "lucide-react";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";

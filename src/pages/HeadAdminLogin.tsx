@@ -55,7 +55,7 @@ const HeadAdminLogin = () => {
         return;
       }
 
-      saveHeadAdminCreds({ accessCode, password });
+      saveHeadAdminCreds({ accessCode: accessCode.trim(), password: password.trim() });
       toast({ title: "Access Granted", description: "Redirecting to dashboard..." });
       setTimeout(() => navigate("/head-admin/dashboard"), 500);
     } catch {

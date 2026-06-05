@@ -82,6 +82,14 @@ interface DailySummary {
   rechargeUpiCount: number;
   rechargeCardCount: number;
   rechargeOtherCount: number;
+  membershipBronze: number;
+  membershipSilver: number;
+  membershipGold: number;
+  membershipTotal: number;
+  membershipBronzeCount: number;
+  membershipSilverCount: number;
+  membershipGoldCount: number;
+  membershipTotalCount: number;
 }
 
 interface CounterSummary {

@@ -1694,12 +1694,12 @@ const StoreSignup = () => {
                         ) : paymentError ? (
                           <>
                             <RefreshCw className="w-4 h-4 mr-2" />
-                            Try payment again — {cs}{totalAmount}
+                            Try payment again — {cs}{totalAmount.toFixed(2)}
                           </>
                         ) : (
                           <>
                             <CreditCard className="w-4 h-4 mr-2" />
-                            Pay {cs}{totalAmount}
+                            Pay {cs}{totalAmount.toFixed(2)}
                           </>
                         )}
                       </Button>

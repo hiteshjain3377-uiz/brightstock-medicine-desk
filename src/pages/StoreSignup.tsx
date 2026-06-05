@@ -1494,7 +1494,7 @@ const StoreSignup = () => {
                       </Button>
                       {totalAmount > 0 && (
                         <p className="text-xs text-muted-foreground text-center mt-2">
-                          We'll email a secure Razorpay payment link for {cs}{totalAmount} to{" "}
+                          We'll email a secure Razorpay payment link for {cs}{totalAmount.toFixed(2)} to{" "}
                           <span className="font-medium text-foreground">
                             {storeEmail || "your store email"}
                           </span>

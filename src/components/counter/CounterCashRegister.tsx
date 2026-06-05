@@ -46,9 +46,11 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [isSavingOpening, setIsSavingOpening] = useState(false);
   const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
+  const [membershipEnabled, setMembershipEnabled] = useState(false);
   const openingSaved = !!existingRecord;
   const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
+  const membershipActive = membershipEnabled && hasMembershipAddon;
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);

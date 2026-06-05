@@ -429,7 +429,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
               <Card
                 key={ss.id}
                 className={cn(
-                  "group relative overflow-hidden rounded-[2rem] border bg-white shadow-none",
+                  "group relative overflow-hidden rounded-[2rem] border border-border bg-card text-card-foreground shadow-sm",
                   isCurrentApp && "ring-2 ring-primary/20"
                 )}
               >

@@ -414,7 +414,40 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         </Card>
       )}
 
-
+      {membershipActive && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-600" />Membership Card Sales
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="p-3 rounded-lg bg-orange-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-orange-700" />Bronze</p>
+                <p className="text-lg font-bold text-orange-700">{cs}{summary.membershipBronze.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipBronzeCount} sold</p>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-400/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-slate-500" />Silver</p>
+                <p className="text-lg font-bold text-slate-600">{cs}{summary.membershipSilver.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipSilverCount} sold</p>
+              </div>
+              <div className="p-3 rounded-lg bg-yellow-500/10 text-center">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Crown className="w-3 h-3 text-yellow-600" />Gold</p>
+                <p className="text-lg font-bold text-yellow-700">{cs}{summary.membershipGold.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipGoldCount} sold</p>
+              </div>
+              <div className="p-3 rounded-lg bg-primary/10 text-center">
+                <p className="text-xs text-muted-foreground">Total Sales</p>
+                <p className="text-lg font-bold text-primary">{cs}{summary.membershipTotal.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">{summary.membershipTotalCount} total</p>
+              </div>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2 text-center">Includes membership cards sold from any counter today.</p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Reconciliation Form */}
       <Card>

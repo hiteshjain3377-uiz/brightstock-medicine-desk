@@ -47,6 +47,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [upiTransactionId, setUpiTransactionId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [canAccessDashboard, setCanAccessDashboard] = useState(false);
 
   useEffect(() => {
     checkSubscription();
@@ -95,27 +96,30 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
   const checkSubscription = async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setIsLoading(true);
 
+    const { data: store } = await supabase
+      .from("menufy_stores")
+      .select("status")
+      .eq("id", storeId)
+      .maybeSingle();
 
     const activeSub = await getActiveMainSubscription(storeId);
 
     if (activeSub) {
       setSubscription(activeSub);
-      await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
-      void syncStoreById("head-admin", storeId);
+      setCanAccessDashboard(true);
+      if ((store as any)?.status === "frozen") {
+        await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
+        void syncStoreById("head-admin", storeId);
+      }
       setIsLoading(false);
       return;
     }
 
-    // No active subscription. Free trials are ONLY created by the fresh
-    // signup flow (CreateStore / StoreSignup). Never silently re-issue a
-    // trial here — freeze the store and route the admin to /subscription.
+    // Only frozen stores are blocked by the billing page. Active stores must
+    // never be frozen or redirected automatically just because a subscription
+    // row is missing/late to sync.
     setSubscription(null);
-    await supabase
-      .from("menufy_stores")
-      .update({ status: "frozen" })
-      .eq("id", storeId)
-      .neq("status", "frozen");
-    void syncStoreById("head-admin", storeId);
+    setCanAccessDashboard((store as any)?.status !== "frozen");
 
     setIsLoading(false);
   };
@@ -190,8 +194,8 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     );
   }
 
-  if (status?.active) {
-    const showBanner = status.daysLeft !== null && status.daysLeft <= 28;
+  if (canAccessDashboard) {
+    const showBanner = Boolean(status?.active && status.daysLeft !== null && status.daysLeft <= 28);
     return (
       <>
         {showBanner && (

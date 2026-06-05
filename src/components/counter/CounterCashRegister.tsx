@@ -204,8 +204,28 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }
     });
 
+    // Membership card sales today (store-wide; surfaces sales from any counter)
+    const { data: memberships } = await (supabase as any)
+      .from("menufy_customer_memberships")
+      .select("tier, amount_paid, payment_status")
+      .eq("store_id", storeId)
+      .gte("created_at", bdStart)
+      .lt("created_at", bdEnd)
+      .in("payment_status", ["completed", "paid"]);
+    (memberships || []).forEach((m: any) => {
+      const amt = Number(m.amount_paid || 0);
+      s.membershipTotal += amt;
+      s.membershipTotalCount += 1;
+      switch (String(m.tier || "").toLowerCase()) {
+        case "bronze": s.membershipBronze += amt; s.membershipBronzeCount++; break;
+        case "silver": s.membershipSilver += amt; s.membershipSilverCount++; break;
+        case "gold": s.membershipGold += amt; s.membershipGoldCount++; break;
+      }
+    });
+
     setSummary(s);
   };
+
 
   const expectedCash = openingBalance + summary.cashSales;
   const difference = (parseFloat(actualCash || "0") || 0) - expectedCash;

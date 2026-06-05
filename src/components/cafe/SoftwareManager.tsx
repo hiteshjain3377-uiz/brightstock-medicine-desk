@@ -534,21 +534,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                           <Plug className="h-4 w-4" />
                         </Button>
                       )}
-                      {!isCurrentApp && (
-                        <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full text-destructive hover:text-destructive" onClick={() => setDeleteTarget({ id: ss.id, name: displayName })}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {!isCurrentApp && (
-                        <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full" onClick={() => { setRenamingId(ss.id); setRenameInput(ss.custom_name || ""); }}>
-                          <Type className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {!isCurrentApp && (
-                        <Button size="icon" variant="ghost" className="h-8 w-8 rounded-full" onClick={() => { setEditingUrl(ss.id); setUrlInput(ss.custom_url || ""); }}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                      )}
+                      {/* delete / rename / edit options removed */}
                       <Switch
                         checked={true}
                         onCheckedChange={() => toggleSoftware(ss.id, true)}

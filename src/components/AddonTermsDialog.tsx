@@ -8,7 +8,9 @@ interface AddonTermsDialogProps {
   effectiveDate?: string;
   sections: { heading: string; body: ReactNode }[];
   triggerClassName?: string;
-  variant?: "destructive" | "emerald";
+  variant?: "destructive" | "emerald" | "neutral";
+  compact?: boolean;
+  label?: string;
 }
 
 export const AddonTermsDialog = ({
@@ -16,25 +18,41 @@ export const AddonTermsDialog = ({
   effectiveDate = "April 22, 2026",
   sections,
   variant = "destructive",
+  compact = false,
+  label = "Terms",
 }: AddonTermsDialogProps) => {
   const [open, setOpen] = useState(false);
 
   const styles =
     variant === "emerald"
       ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border-transparent"
+      : variant === "neutral"
+      ? "border border-border bg-background hover:bg-muted text-foreground"
       : "border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-destructive";
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`${title} information`}
-        className={`mt-5 ml-2 inline-flex items-center gap-2 rounded-full transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest ${styles}`}
-      >
-        <Info className="w-3.5 h-3.5" />
-        Terms
-      </button>
+      {compact ? (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+          aria-label={`${title} information`}
+          title={label}
+          className={`inline-flex items-center justify-center w-6 h-6 rounded-full transition-colors ${styles}`}
+        >
+          <Info className="w-3.5 h-3.5" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`${title} information`}
+          className={`mt-5 ml-2 inline-flex items-center gap-2 rounded-full transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest ${styles}`}
+        >
+          <Info className="w-3.5 h-3.5" />
+          {label}
+        </button>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

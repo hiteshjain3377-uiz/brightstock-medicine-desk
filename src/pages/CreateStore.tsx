@@ -1207,7 +1207,10 @@ const CreateStore = () => {
                       {/* Local Plans */}
                       {localPlans.length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Local Plans</p>
+                          <div className="flex items-center gap-2 mb-3">
+                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Local Plans</p>
+                            <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
+                          </div>
                           <div className="grid gap-2">
                             {localPlans.map((plan) => (
                               <button

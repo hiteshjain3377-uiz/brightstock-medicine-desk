@@ -541,18 +541,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     </div>
                   </div>
 
-                  {!isCurrentApp && !editingUrl && !renamingId && (
-                    <div className="pt-4 text-center">
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-2 text-base font-semibold text-primary transition-opacity hover:opacity-80"
-                        onClick={() => hasUrl ? launchSoftware(ps, ss) : setEditingUrl(ss.id)}
-                      >
-                        {hasUrl ? "Check it out" : "Add URL"}
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    </div>
-                  )}
+
+
                 </CardContent>
               </Card>
             );

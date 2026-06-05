@@ -459,10 +459,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     <CardTitle className="text-[2rem] font-bold leading-none tracking-tight lowercase">
                       {displayName}
                     </CardTitle>
-                    <CardDescription className="mx-auto max-w-[16rem] text-base leading-8 text-muted-foreground">
-                      Launch this connected software from your dashboard.
-                    </CardDescription>
                   </div>
+
                 </CardHeader>
 
                 <CardContent className="px-6 pb-6 pt-0">

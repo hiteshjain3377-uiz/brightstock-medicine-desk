@@ -459,10 +459,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     <CardTitle className="text-[2rem] font-bold leading-none tracking-tight lowercase">
                       {displayName}
                     </CardTitle>
-                    <CardDescription className="mx-auto max-w-[16rem] text-base leading-8 text-muted-foreground">
-                      Launch this connected software from your dashboard.
-                    </CardDescription>
                   </div>
+
                 </CardHeader>
 
                 <CardContent className="px-6 pb-6 pt-0">
@@ -543,18 +541,8 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                     </div>
                   </div>
 
-                  {!isCurrentApp && !editingUrl && !renamingId && (
-                    <div className="pt-4 text-center">
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-2 text-base font-semibold text-primary transition-opacity hover:opacity-80"
-                        onClick={() => hasUrl ? launchSoftware(ps, ss) : setEditingUrl(ss.id)}
-                      >
-                        {hasUrl ? "Check it out" : "Add URL"}
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    </div>
-                  )}
+
+
                 </CardContent>
               </Card>
             );

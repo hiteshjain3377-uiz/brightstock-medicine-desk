@@ -456,7 +456,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   )}
 
                   <div className="space-y-2">
-                    <CardTitle className="text-[2rem] font-bold leading-none tracking-tight lowercase">
+                    <CardTitle className="text-[2rem] font-bold leading-none tracking-tight">
                       {displayName}
                     </CardTitle>
                   </div>

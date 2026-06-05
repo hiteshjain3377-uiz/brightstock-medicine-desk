@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 export interface MainSubscriptionStatus {
   id: string;
   plan_type: string;
-  start_date: string | null;
+  start_date: string;
   end_date: string | null;
   payment_status: string;
   amount: number;

@@ -260,3 +260,61 @@ export const WHATSAPP_BILL_TERMS = {
     },
   ],
 };
+
+export const LOCAL_PLAN_TERMS = {
+  title: "Local Plan Terms & Conditions",
+  sections: [
+    {
+      heading: "Overview",
+      body: `These Local Plan Terms and Conditions ("Local Plan Terms") govern the use of the Local Plan offered through software powered by Bisionn. By subscribing to, activating, or using the Local Plan, the user agrees to be bound by these Terms.`,
+    },
+    {
+      heading: "1. Local Plan Overview",
+      body: `The Local Plan is designed for businesses that prefer to operate the software entirely on a single device without cloud-based data storage.\n\n• Data is stored locally within the user's browser and device.\n• Data is not synchronized with cloud servers.\n• Data is not shared across multiple devices.\n• The software is intended for use on one device at a time.\n• Internet connectivity may not be required for core functionality after setup.\n\nThe Local Plan is provided as a local-storage-based software solution and differs from cloud-hosted plans.`,
+    },
+    {
+      heading: "2. Local Data Storage",
+      body: `All business data generated through the Local Plan — including sales records, billing information, customer information, inventory records, product catalogs, orders, reports, and settings — is stored locally on the user's device and browser. Bisionn does not maintain a cloud copy, backup copy, recovery copy, or secondary copy of such data.`,
+    },
+    {
+      heading: "3. No Cloud Backup",
+      body: `The Local Plan does not include cloud storage or cloud backup services unless expressly stated otherwise. Data is not automatically backed up by Bisionn, is not replicated to Bisionn servers, cannot be restored by Bisionn if lost, and Bisionn has no access to locally stored business data.`,
+    },
+    {
+      heading: "4. Single Device Limitation",
+      body: `The Local Plan is intended for operation on a single device. Data remains tied to the device and browser where it was originally stored. Accessing the software from another device may not provide access to existing data. Device replacement may result in loss of access to locally stored records unless independently backed up by the user.`,
+    },
+    {
+      heading: "5. Events That May Cause Permanent Data Loss",
+      body: `The following events may permanently delete or corrupt locally stored data: browser cache clearing, browser storage clearing, browser reset/reinstallation, OS reinstallation, device formatting, device loss or theft, hard drive failure, device corruption, malware attacks, hardware malfunction, software conflicts, user error, factory reset, and accidental deletion. Such events may result in irreversible data loss.`,
+    },
+    {
+      heading: "6. User Responsibility for Data Protection",
+      body: `The user is solely responsible for protecting their device, maintaining data backups, exporting records, securing access credentials, maintaining antivirus and device security, and ensuring proper device maintenance. Users are encouraged to regularly create independent backups of important business data.`,
+    },
+    {
+      heading: "7. No Data Recovery Obligation",
+      body: `Because Bisionn does not store Local Plan data on its servers, Bisionn cannot recover, restore, reconstruct, retrieve, or replace data lost from a user's device. The user expressly acknowledges that lost data may be permanently unrecoverable.`,
+    },
+    {
+      heading: "8. No Liability for Data Loss",
+      body: `To the fullest extent permitted by law, Bisionn shall not be liable for loss of business data, corrupted records, missing invoices, missing customer information, lost inventory or sales records, device failures, browser-related data loss, OS or hardware failures, user mistakes, third-party software interference, or any direct or indirect losses resulting from data loss. The user assumes full responsibility for risks associated with local-only data storage.`,
+    },
+    {
+      heading: "9. No Business Continuity Guarantee",
+      body: `Bisionn does not guarantee uninterrupted access to locally stored data. Device-related failures may impact business operations. Bisionn shall not be responsible for business interruption, loss of revenue, loss of profits, or operational disruptions resulting from local data loss.`,
+    },
+    {
+      heading: "10. Upgrade to Cloud-Based Plans",
+      body: `Users who require multi-device access, cloud synchronization, remote access, centralized storage, or enhanced backup protection should consider upgrading to a cloud-enabled plan where available.`,
+    },
+    {
+      heading: "11. Limitation of Liability",
+      body: `To the maximum extent permitted by applicable law, Bisionn's total liability relating to the Local Plan shall be limited to the amount paid by the user for the Local Plan during the preceding twelve (12) months. Under no circumstances shall Bisionn be liable for loss of data, profits, business opportunities, business interruption, or consequential or indirect damages arising from local storage failures.`,
+    },
+    {
+      heading: "12. Acceptance",
+      body: `By subscribing to or using the Local Plan, the user expressly acknowledges and agrees that: data is stored locally on the user's device and browser; Bisionn does not maintain a cloud backup; Bisionn cannot recover lost data; browser resets, device failures, or storage clearing may permanently delete data; the user is solely responsible for creating backups and protecting business information; and Bisionn shall not be liable for any loss, corruption, or deletion of locally stored data.`,
+    },
+  ],
+};

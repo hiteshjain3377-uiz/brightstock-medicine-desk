@@ -460,10 +460,9 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             .from("menufy_customer_memberships")
             .select("tier, amount_paid, payment_status, start_date, created_at, updated_at")
             .eq("store_id", storeId)
-            .or(`and(start_date.gte.${bdStart2},start_date.lt.${bdEnd2}),and(created_at.gte.${bdStart2},created_at.lt.${bdEnd2}),and(updated_at.gte.${bdStart2},updated_at.lt.${bdEnd2})`)
             .in("payment_status", ["completed", "paid"]);
           if (mErr) throw mErr;
-          (memberships || []).forEach((m: any) => {
+          (memberships || []).filter((m: any) => [m.start_date, m.created_at, m.updated_at].some((d) => d && d >= bdStart2 && d < bdEnd2)).forEach((m: any) => {
             const amt = Number(m.amount_paid || 0);
             calcSummary.membershipTotal += amt;
             calcSummary.membershipTotalCount += 1;

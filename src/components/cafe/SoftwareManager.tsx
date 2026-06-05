@@ -258,6 +258,10 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     if (!ss) return;
     const turningOn = !currentActive;
     if (!turningOn) {
+      const ps = getPlatformSoftware(ss.platform_software_id);
+      const name = ss.custom_name || ps?.name || "this software";
+      const ok = window.confirm(`Disable ${name}? It will be hidden from your dashboard and any connected API key will be revoked.`);
+      if (!ok) return;
       await tryRevokeAddon(ss.platform_software_id);
     }
     const { error } = await supabase
@@ -269,6 +273,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       fetchData();
     }
   };
+
 
   const addSoftware = async (platformId: string) => {
     const { error } = await supabase

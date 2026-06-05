@@ -402,9 +402,9 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                         {(() => { const Icon = getIcon(ps.icon_name); return <Icon className="w-12 h-12 text-muted-foreground" />; })()}
                       </div>
                     )}
-                    <div className="mt-1">
-                      <p className="text-sm font-bold lowercase text-foreground">{ps.name}</p>
-                      <p className="text-xs text-muted-foreground line-clamp-3 mt-1 leading-relaxed">{ps.description}</p>
+                    <div className="mt-1 w-full min-w-0">
+                      <p className="text-sm font-bold lowercase text-foreground truncate">{ps.name}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-3 mt-1 leading-relaxed break-words">{ps.description}</p>
                     </div>
                     <span className="text-xs text-foreground font-semibold flex items-center gap-1 mt-auto pt-2">
                       Add it <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />

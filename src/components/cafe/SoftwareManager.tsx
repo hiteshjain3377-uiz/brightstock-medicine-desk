@@ -258,6 +258,10 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
     if (!ss) return;
     const turningOn = !currentActive;
     if (!turningOn) {
+      const ps = getPlatformSoftware(ss.platform_software_id);
+      const name = ss.custom_name || ps?.name || "this software";
+      const ok = window.confirm(`Disable ${name}? It will be hidden from your dashboard and any connected API key will be revoked.`);
+      if (!ok) return;
       await tryRevokeAddon(ss.platform_software_id);
     }
     const { error } = await supabase
@@ -269,6 +273,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
       fetchData();
     }
   };
+
 
   const addSoftware = async (platformId: string) => {
     const { error } = await supabase
@@ -403,7 +408,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       </div>
                     )}
                     <div className="mt-1 w-full min-w-0">
-                      <p className="text-sm font-bold lowercase text-card-foreground truncate">{ps.name}</p>
+                      <p className="text-sm font-bold text-card-foreground truncate">{ps.name}</p>
                     </div>
                     <span className="text-xs text-primary font-semibold flex items-center gap-1 mt-auto pt-2">
                       Add it <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -456,7 +461,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                   )}
 
                   <div className="space-y-2">
-                    <CardTitle className="text-[2rem] font-bold leading-none tracking-tight lowercase">
+                    <CardTitle className="text-[2rem] font-bold leading-none tracking-tight">
                       {displayName}
                     </CardTitle>
                   </div>

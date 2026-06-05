@@ -262,6 +262,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       });
       setWalletEnabled(!!(data as any).wallet_enabled);
     }
+    const { data: memSettings } = await (supabase as any)
+      .from("menufy_membership_settings")
+      .select("is_enabled")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    setMembershipEnabled(!!memSettings?.is_enabled);
   };
 
   const fetchPendingOrders = async () => {

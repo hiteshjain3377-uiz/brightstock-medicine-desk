@@ -251,10 +251,9 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             .from("menufy_customer_memberships")
             .select("tier, amount_paid, payment_status, start_date, created_at, updated_at")
             .eq("store_id", storeId)
-            .or(`and(start_date.gte.${bdStart},start_date.lt.${bdEnd}),and(created_at.gte.${bdStart},created_at.lt.${bdEnd}),and(updated_at.gte.${bdStart},updated_at.lt.${bdEnd})`)
             .in("payment_status", ["completed", "paid"]);
           if (mErr) throw mErr;
-          (memberships || []).forEach((m: any) => {
+          (memberships || []).filter((m: any) => [m.start_date, m.created_at, m.updated_at].some((d) => d && d >= bdStart && d < bdEnd)).forEach((m: any) => {
             const amt = Number(m.amount_paid || 0);
             s.membershipTotal += amt;
             s.membershipTotalCount += 1;

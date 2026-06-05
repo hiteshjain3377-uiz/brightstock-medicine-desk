@@ -156,10 +156,31 @@ Deno.serve(async (req) => {
       );
     }
 
+    const { data: activatedStore, error: storeUpdateError } = await supabase
+      .from("menufy_stores")
+      .update({ status: "active" })
+      .eq("id", storeId)
+      .select("id, name, status")
+      .maybeSingle();
+
+    if (storeUpdateError) {
+      console.error("Store activation error:", storeUpdateError);
+      return new Response(
+        JSON.stringify({
+          error: "Store activation failed",
+          details: storeUpdateError.message,
+          verified: true,
+          subscription: insertData,
+        }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     return new Response(
       JSON.stringify({
         verified: true,
         subscription: insertData,
+        store: activatedStore,
         table: insertedTable,
         paymentId: razorpay_payment_id,
       }),

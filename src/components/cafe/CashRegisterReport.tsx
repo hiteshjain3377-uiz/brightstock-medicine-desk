@@ -1098,6 +1098,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                 </SelectContent>
               </Select>
             )}
+            {activeTab === "register" && (
+              <Button variant="outline" size="sm" className="h-8" onClick={exportToExcel} disabled={isLoading || !summary}>
+                <FileSpreadsheet className="w-4 h-4 mr-2" />
+                Export Excel
+              </Button>
+            )}
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => { fetchReport(); fetchExistingCounters(); }} disabled={isLoading}>
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>

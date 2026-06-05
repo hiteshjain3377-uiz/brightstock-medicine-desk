@@ -74,6 +74,13 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }, () => {
         fetchSales();
       })
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'menufy_order_items'
+      }, () => {
+        fetchSales();
+      })
       .subscribe();
 
     // Business-day rollover tick: re-fetch every 30s and force a reload when
@@ -91,7 +98,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     }, 30_000);
 
     return () => { supabase.removeChannel(channel); clearInterval(tick); };
-  }, [storeId, counterName, storeHours]);
+  }, [storeId, counterName, storeHours, membershipActive]);
 
   const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
 

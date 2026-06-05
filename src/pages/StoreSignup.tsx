@@ -1734,7 +1734,7 @@ const StoreSignup = () => {
               <div className="p-4 rounded-lg border border-border bg-muted/40 space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Amount</span>
-                  <span className="font-bold text-primary">{cs}{totalAmount}</span>
+                  <span className="font-bold text-primary">{cs}{totalAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Plan</span>

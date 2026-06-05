@@ -169,7 +169,14 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
           size="sm"
           variant="destructive"
           className="mt-3"
-          onClick={() => navigate("/subscription")}
+          onClick={() => {
+            const onlyAddons = items.length > 0 && items.every((i) => i.kind === "addon");
+            if (onlyAddons) {
+              navigate(`/checkout/addons?storeId=${storeId}`);
+            } else {
+              navigate("/subscription");
+            }
+          }}
         >
           Renew Now
         </Button>

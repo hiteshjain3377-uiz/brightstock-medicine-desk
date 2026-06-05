@@ -44,6 +44,7 @@ const DigitalMenu = lazyWithRetry(() => import("./pages/DigitalMenu"));
 const BillView = lazyWithRetry(() => import("./pages/BillView"));
 const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
 const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));
+const AddonCheckout = lazyWithRetry(() => import("./pages/AddonCheckout"));
 const CreateStore = lazyWithRetry(() => import("./pages/CreateStore"));
 const StoreSignup = lazyWithRetry(() => import("./pages/StoreSignup"));
 const StoreSignupPaymentCallback = lazyWithRetry(() => import("./pages/StoreSignupPaymentCallback"));
@@ -95,6 +96,8 @@ const App = () => (
               <Route path="/checkout/subscription" element={<SubscriptionCheckout />} />
               <Route path="/subscription" element={<SubscriptionPage />} />
               <Route path="/subscription/checkout" element={<SubscriptionCheckout />} />
+              <Route path="/checkout/addons" element={<AddonCheckout />} />
+              <Route path="/subscription/addons" element={<AddonCheckout />} />
               <Route path="/create-store" element={<CreateStore />} />
               <Route path="/store-signup" element={<StoreSignup />} />
               <Route path="/store-signup/pay" element={<StoreSignupPay />} />

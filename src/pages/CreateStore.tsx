@@ -1434,9 +1434,19 @@ const CreateStore = () => {
                               <span>-{cs}{promoDiscount}</span>
                             </div>
                           )}
+                          <div className="pt-2 border-t border-border flex justify-between text-muted-foreground">
+                            <span>Subtotal</span>
+                            <span>{cs}{subtotalAfterDiscount.toFixed(2)}</span>
+                          </div>
+                          {gstPercent > 0 && (
+                            <div className="flex justify-between text-muted-foreground">
+                              <span>GST ({gstPercent}%)</span>
+                              <span>{cs}{gstAmount.toFixed(2)}</span>
+                            </div>
+                          )}
                           <div className="pt-2 border-t border-border flex justify-between font-bold text-base text-foreground">
-                            <span>Total</span>
-                            <span className="text-primary">{cs}{totalAmount}</span>
+                            <span>Grand Total</span>
+                            <span className="text-primary">{cs}{totalAmount.toFixed(2)}</span>
                           </div>
                         </div>
                       </div>

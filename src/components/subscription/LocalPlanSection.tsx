@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { LOCAL_FEATURES, LOCAL_EXCLUDED_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 
 interface LocalPlanSectionProps {
   plans: SubscriptionPlan[];

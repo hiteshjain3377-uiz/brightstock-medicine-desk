@@ -403,7 +403,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       </div>
                     )}
                     <div className="mt-1 w-full min-w-0">
-                      <p className="text-sm font-bold lowercase text-card-foreground truncate">{ps.name}</p>
+                      <p className="text-sm font-bold text-card-foreground truncate">{ps.name}</p>
                     </div>
                     <span className="text-xs text-primary font-semibold flex items-center gap-1 mt-auto pt-2">
                       Add it <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />

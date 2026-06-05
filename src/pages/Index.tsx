@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, ADDON_CATALOG } from "@/lib/subscription-plans";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
 
@@ -259,8 +260,9 @@ const Index = () => {
                       </th>
                       <th className="text-left p-5 w-[24%] border border-border rounded-t-xl bg-card">
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <span className="text-xl font-bold text-foreground">Local</span>
+                            <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
                           </div>
                           <div className="text-xs text-muted-foreground">
                             ₹{localPlan?.price.toLocaleString() ?? "799"} @₹{localPlan?.perMonth ?? "266"}/mo

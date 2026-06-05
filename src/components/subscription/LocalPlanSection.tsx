@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { LOCAL_FEATURES, LOCAL_EXCLUDED_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 
 interface LocalPlanSectionProps {
   plans: SubscriptionPlan[];
@@ -40,6 +41,7 @@ export default function LocalPlanSection({
                   <Badge variant="outline" className="text-[10px] uppercase border-amber-500/60 text-amber-700 dark:text-amber-300">
                     Beta
                   </Badge>
+                  <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5 max-w-md">
                   Runs as a real installable desktop app. All your sales, inventory and khata data stay on your own computer — never sent to our cloud.

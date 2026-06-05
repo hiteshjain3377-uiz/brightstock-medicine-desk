@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { addMonths } from "date-fns";
 import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
@@ -322,7 +323,10 @@ const SubscriptionPage = () => {
                   <CardContent className="p-5 space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-lg font-bold text-foreground">Local</p>
+                        <p className="text-lg font-bold text-foreground flex items-center gap-2">
+                          Local
+                          <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
+                        </p>
                         <div className="mt-2 text-sm text-muted-foreground">
                           <span className="font-semibold text-foreground">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>
                           <span className="block">{cs}{adjustPrice(localPlan?.perMonth ?? 266).toLocaleString()}/mo</span>
@@ -330,6 +334,7 @@ const SubscriptionPage = () => {
                         </div>
                       </div>
                     </div>
+
                     <Button
                       variant="outline"
                       className="w-full rounded-full"
@@ -505,9 +510,11 @@ const SubscriptionPage = () => {
                       </th>
                       <th className="text-left p-5 border border-border rounded-t-xl bg-white dark:bg-card">
                         <div className="space-y-3">
-                          <div>
+                          <div className="flex items-center justify-between gap-2">
                             <span className="text-xl font-bold text-foreground">Local</span>
+                            <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
                           </div>
+
                           <div className="text-xs text-muted-foreground">
                             <span className="font-semibold">{cs}{adjustPrice(localPlan?.price ?? 799).toLocaleString()}</span>
                             <span> • {cs}{adjustPrice(localPlan?.perMonth ?? 266).toLocaleString()}/mo</span>

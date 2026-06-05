@@ -421,12 +421,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     if (membershipActive) {
       try {
+        // Use start_date — memberships upsert on (store_id, customer_phone),
+        // so created_at can remain old on renewals while start_date refreshes
+        // to "now" on every sale.
         const { data: memberships, error: mErr } = await (supabase as any)
           .from("menufy_customer_memberships")
-          .select("tier, amount_paid, payment_status")
+          .select("tier, amount_paid, payment_status, start_date, created_at")
           .eq("store_id", storeId)
-          .gte("created_at", bdStart2)
-          .lt("created_at", bdEnd2)
+          .or(`and(start_date.gte.${bdStart2},start_date.lt.${bdEnd2}),and(created_at.gte.${bdStart2},created_at.lt.${bdEnd2})`)
           .in("payment_status", ["completed", "paid"]);
         if (mErr) throw mErr;
         (memberships || []).forEach((m: any) => {

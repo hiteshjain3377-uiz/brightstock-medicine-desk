@@ -61,10 +61,17 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
 
+    // Treat the end date as inclusive — access stays valid through the end of that day.
+    const endOfDay = (iso: string) => {
+      const d = new Date(iso);
+      d.setHours(23, 59, 59, 999);
+      return d;
+    };
+
     if (subs && subs.length > 0) {
       const activeSub = subs.find(s => {
         if (!s.end_date) return true;
-        return new Date(s.end_date) > new Date();
+        return endOfDay(s.end_date) >= new Date();
       });
       
       if (activeSub) {
@@ -76,7 +83,8 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
 
     const storeCreated = new Date(storeCreatedAt);
     const freeTrialEnd = addMonths(storeCreated, FREE_TRIAL_MONTHS);
-    if (new Date() < freeTrialEnd) {
+    freeTrialEnd.setHours(23, 59, 59, 999);
+    if (new Date() <= freeTrialEnd) {
       setSubscription({
         id: "free_trial",
         plan_type: "starter_3",
@@ -86,6 +94,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
         amount: 0,
       });
     }
+
 
     setIsLoading(false);
   };

@@ -647,14 +647,18 @@ const SubscriptionCheckout = () => {
                 <div className="p-4 border-b border-border flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div>
-                      <h3 className="font-bold text-foreground">
+                      <h3 className="font-bold text-foreground flex items-center gap-2">
                         {selectedPlan.name} Plan
+                        {selectedTier === "local" && (
+                          <AddonTermsDialog {...LOCAL_PLAN_TERMS} compact variant="neutral" label="Local Plan Terms" />
+                        )}
                       </h3>
                       <p className="text-xs text-muted-foreground">
                         {selectedDuration} months • {cs}{adjustedPerMonth.toLocaleString()}/mo
                       </p>
                     </div>
                   </div>
+
                   <div className="flex items-center gap-1 p-0.5 rounded-full bg-secondary">
                     {tierCycle.map((t) => (
                       <button

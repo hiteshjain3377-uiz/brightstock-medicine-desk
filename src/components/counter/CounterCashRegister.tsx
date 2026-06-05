@@ -210,10 +210,9 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       try {
         const { data: memberships, error: mErr } = await (supabase as any)
           .from("menufy_customer_memberships")
-          .select("tier, amount_paid, payment_status")
+          .select("tier, amount_paid, payment_status, start_date, created_at")
           .eq("store_id", storeId)
-          .gte("created_at", bdStart)
-          .lt("created_at", bdEnd)
+          .or(`and(start_date.gte.${bdStart},start_date.lt.${bdEnd}),and(created_at.gte.${bdStart},created_at.lt.${bdEnd})`)
           .in("payment_status", ["completed", "paid"]);
         if (mErr) throw mErr;
         (memberships || []).forEach((m: any) => {

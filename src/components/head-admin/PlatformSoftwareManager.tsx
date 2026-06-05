@@ -146,7 +146,7 @@ const PlatformSoftwareManager = () => {
       reader.readAsDataURL(file);
     });
 
-    const { data: uploadRes, error } = await supabase.functions.invoke("upload-public-asset", {
+    const { data: uploadRes, error } = await edgeClient.functions.invoke("upload-public-asset", {
       body: {
         bucket: "software-logos",
         fileName,

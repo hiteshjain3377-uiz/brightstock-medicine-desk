@@ -2309,6 +2309,24 @@ export type Database = {
           },
         ]
       }
+      store_signup_gate_settings: {
+        Row: {
+          id: string
+          password: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          password?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          password?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       store_softwares: {
         Row: {
           created_at: string

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check } from "lucide-react";
 import ParentIntegration from "@/components/cafe/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
+import StoreSignupGateSettings from "@/components/head-admin/StoreSignupGateSettings";
 import { getHeadAdminCreds } from "@/lib/head-admin-session";
 
 interface HeadAdminSettingsProps {

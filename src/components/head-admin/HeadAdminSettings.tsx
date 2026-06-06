@@ -210,6 +210,9 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
         </CardContent>
       </Card>
 
+      {/* Store Signup Page Password */}
+      <StoreSignupGateSettings />
+
       {/* Countries & Pricing */}
       <CountryManagement />
 

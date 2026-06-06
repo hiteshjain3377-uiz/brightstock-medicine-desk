@@ -2,7 +2,7 @@ import { useState, type ReactNode, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Lock } from "lucide-react";
+import { Lock, Eye, EyeOff } from "lucide-react";
 
 const GATE_PASSWORD = "START-MENUFY";
 const STORAGE_KEY = "menufy-store-signup-gate";
@@ -12,6 +12,7 @@ export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
     () => sessionStorage.getItem(STORAGE_KEY) === "1",
   );
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
@@ -44,17 +45,29 @@ export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
         </div>
         <div className="space-y-2">
           <Label htmlFor="gate-password">Password</Label>
-          <Input
-            id="gate-password"
-            type="password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              if (error) setError("");
-            }}
-            autoFocus
-            placeholder="Enter password"
-          />
+          <div className="relative">
+            <Input
+              id="gate-password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError("");
+              }}
+              autoFocus
+              placeholder="Enter password"
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
         <Button type="submit" className="w-full">

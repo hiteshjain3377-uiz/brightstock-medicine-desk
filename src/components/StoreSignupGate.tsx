@@ -12,6 +12,7 @@ export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
     () => sessionStorage.getItem(STORAGE_KEY) === "1",
   );
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = (e: FormEvent) => {

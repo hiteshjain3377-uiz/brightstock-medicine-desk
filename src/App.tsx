@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
 import { OfflineIndicator } from "./components/OfflineIndicator";
+import { StoreSignupGate } from "./components/StoreSignupGate";
 
 // Auto-recover from "Failed to fetch dynamically imported module" caused by
 // stale hashed chunk names after a redeploy. We force a one-time hard reload
@@ -99,7 +100,7 @@ const App = () => (
               <Route path="/checkout/addons" element={<AddonCheckout />} />
               <Route path="/subscription/addons" element={<AddonCheckout />} />
               <Route path="/create-store" element={<CreateStore />} />
-              <Route path="/store-signup" element={<StoreSignup />} />
+              <Route path="/store-signup" element={<StoreSignupGate><StoreSignup /></StoreSignupGate>} />
               <Route path="/store-signup/pay" element={<StoreSignupPay />} />
               <Route path="/store-signup/payment-callback" element={<StoreSignupPaymentCallback />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />

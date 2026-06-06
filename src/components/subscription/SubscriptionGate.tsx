@@ -115,11 +115,25 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
       return;
     }
 
-    // Only frozen stores are blocked by the billing page. Active stores must
-    // never be frozen or redirected automatically just because a subscription
-    // row is missing/late to sync.
+    // No active subscription found. Check if there's an expired sub — if so, freeze the store.
+    const { data: anySubs } = await supabase
+      .from("menufy_store_subscriptions")
+      .select("end_date, payment_status, amount")
+      .eq("store_id", storeId)
+      .in("payment_status", ["completed", "paid"])
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    const latestSub = (anySubs || [])[0];
+    const isExpired = latestSub?.end_date && new Date(latestSub.end_date) <= new Date();
+
+    if (isExpired && (store as any)?.status !== "frozen") {
+      await supabase.from("menufy_stores").update({ status: "frozen" }).eq("id", storeId);
+      void syncStoreById("head-admin", storeId);
+    }
+
     setSubscription(null);
-    setCanAccessDashboard((store as any)?.status !== "frozen");
+    setCanAccessDashboard(!isExpired && (store as any)?.status !== "frozen");
 
     setIsLoading(false);
   };

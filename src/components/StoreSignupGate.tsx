@@ -2,9 +2,9 @@ import { useState, type ReactNode, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Lock, Eye, EyeOff } from "lucide-react";
+import { Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 
-const GATE_PASSWORD = "START-MENUFY";
 const STORAGE_KEY = "menufy-store-signup-gate";
 
 export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
@@ -14,15 +14,28 @@ export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.trim() === GATE_PASSWORD) {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-      setUnlocked(true);
-      setError("");
-    } else {
-      setError("Incorrect password. Please try again.");
+    setLoading(true);
+    setError("");
+    try {
+      const { data, error: fnError } = await edgeClient.functions.invoke(
+        "manage-store-signup-gate",
+        { body: { action: "verify", password: password.trim() } },
+      );
+      if (fnError) throw fnError;
+      if ((data as { ok?: boolean })?.ok) {
+        sessionStorage.setItem(STORAGE_KEY, "1");
+        setUnlocked(true);
+      } else {
+        setError("Incorrect password. Please try again.");
+      }
+    } catch {
+      setError("Could not verify password. Try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -70,7 +83,8 @@ export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
           Unlock
         </Button>
       </form>

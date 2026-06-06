@@ -53,3 +53,5 @@ project_id = "lbewsqjhemkaifdfwebu"
     verify_jwt = false
   [functions.pending-store-checkout]
     verify_jwt = false
+  [functions.manage-store-signup-gate]
+    verify_jwt = false

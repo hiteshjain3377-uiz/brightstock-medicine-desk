@@ -100,7 +100,7 @@ const App = () => (
               <Route path="/checkout/addons" element={<AddonCheckout />} />
               <Route path="/subscription/addons" element={<AddonCheckout />} />
               <Route path="/create-store" element={<CreateStore />} />
-              <Route path="/store-signup" element={<StoreSignup />} />
+              <Route path="/store-signup" element={<StoreSignupGate><StoreSignup /></StoreSignupGate>} />
               <Route path="/store-signup/pay" element={<StoreSignupPay />} />
               <Route path="/store-signup/payment-callback" element={<StoreSignupPaymentCallback />} />
               <Route path="/loyalty-benefits" element={<LoyaltyBenefits />} />

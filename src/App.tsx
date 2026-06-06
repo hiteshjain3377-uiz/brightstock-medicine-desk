@@ -7,6 +7,7 @@ import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
 import { OfflineIndicator } from "./components/OfflineIndicator";
+import { StoreSignupGate } from "./components/StoreSignupGate";
 
 // Auto-recover from "Failed to fetch dynamically imported module" caused by
 // stale hashed chunk names after a redeploy. We force a one-time hard reload

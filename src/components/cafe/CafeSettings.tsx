@@ -504,7 +504,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("menufy_stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 

@@ -421,20 +421,20 @@ const PlanSettings = () => {
         </TabsList>
 
         <TabsContent value="all" className="space-y-8">
-          <LocalSectionOrSeed />
-          <StarterSectionOrSeed />
-          <ProSectionOrSeed />
+          {localSection}
+          {starterSection}
+          {proSection}
           <AddonPlanSettings />
         </TabsContent>
 
         <TabsContent value="starter">
-          <StarterSectionOrSeed />
+          {starterSection}
         </TabsContent>
         <TabsContent value="pro">
-          <ProSectionOrSeed />
+          {proSection}
         </TabsContent>
         <TabsContent value="local">
-          <LocalSectionOrSeed />
+          {localSection}
         </TabsContent>
         <TabsContent value="addons">
           <AddonPlanSettings />

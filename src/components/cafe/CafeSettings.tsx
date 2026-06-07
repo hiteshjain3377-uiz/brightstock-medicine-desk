@@ -62,6 +62,7 @@ interface StoreSettings {
   google_location_url: string;
   google_review_url: string;
   gst_percentage: number;
+  gst_number: string;
   takeaway_packing_charge: number;
   upi_id: string;
   upi_name: string;

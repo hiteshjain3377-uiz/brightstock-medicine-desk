@@ -302,19 +302,13 @@ const PlanSettings = () => {
     { plan_key: "pro_12", name: "Pro", duration_months: 12, price: 5549, is_active: true, plan_tier: "pro", description: "12-month Pro plan" },
   ];
 
-  const TierSectionOrSeed = ({
-    label,
-    tier,
-    tierPlans,
-    seed,
-    emptyHint,
-  }: {
-    label: string;
-    tier: "local" | "starter" | "pro";
-    tierPlans: Plan[];
-    seed: typeof LOCAL_SEED;
-    emptyHint: string;
-  }) =>
+  const renderTierOrSeed = (
+    label: string,
+    tier: "local" | "starter" | "pro",
+    tierPlans: Plan[],
+    seed: typeof LOCAL_SEED,
+    emptyHint: string,
+  ) =>
     tierPlans.length > 0 ? (
       <TierSection label={label} plans={tierPlans} editedPlans={editedPlans} saving={saving} onSave={handleSave} onChange={handleChange} />
     ) : (
@@ -333,33 +327,9 @@ const PlanSettings = () => {
       </div>
     );
 
-  const LocalSectionOrSeed = () => (
-    <TierSectionOrSeed
-      label="Local"
-      tier="local"
-      tierPlans={localPlans}
-      seed={LOCAL_SEED}
-      emptyHint="Local plans aren't set up yet. Data stays on the customer's device; only license checks go online."
-    />
-  );
-  const StarterSectionOrSeed = () => (
-    <TierSectionOrSeed
-      label="Starter"
-      tier="starter"
-      tierPlans={starterPlans}
-      seed={STARTER_SEED}
-      emptyHint="Starter plans aren't set up yet. Create the default 3 / 6 / 12-month Starter plans to begin editing."
-    />
-  );
-  const ProSectionOrSeed = () => (
-    <TierSectionOrSeed
-      label="Pro"
-      tier="pro"
-      tierPlans={proPlans}
-      seed={PRO_SEED}
-      emptyHint="Pro plans aren't set up yet. Create the default 3 / 6 / 12-month Pro plans to begin editing."
-    />
-  );
+  const localSection = renderTierOrSeed("Local", "local", localPlans, LOCAL_SEED, "Local plans aren't set up yet. Data stays on the customer's device; only license checks go online.");
+  const starterSection = renderTierOrSeed("Starter", "starter", starterPlans, STARTER_SEED, "Starter plans aren't set up yet. Create the default 3 / 6 / 12-month Starter plans to begin editing.");
+  const proSection = renderTierOrSeed("Pro", "pro", proPlans, PRO_SEED, "Pro plans aren't set up yet. Create the default 3 / 6 / 12-month Pro plans to begin editing.");
 
   return (
     <div className="space-y-6">

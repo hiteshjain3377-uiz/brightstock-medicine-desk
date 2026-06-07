@@ -90,6 +90,7 @@ interface StoreSettings {
   address: string | null;
   contact_number: string | null;
   gst_percentage: number;
+  gst_number: string | null;
   upi_id: string | null;
   upi_name: string | null;
   logo_url: string | null;

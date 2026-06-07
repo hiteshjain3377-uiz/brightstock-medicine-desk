@@ -104,12 +104,13 @@ const BillView = () => {
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
           .from("menufy_stores")
-          .select("currency_symbol, tagline, gst_percentage")
+          .select("currency_symbol, tagline, gst_percentage, gst_number")
           .eq("id", parsed.store_id)
           .maybeSingle();
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
         if (storeData?.tagline) setStoreTagline(storeData.tagline);
         if ((storeData as any)?.gst_percentage) setStoreGstPercent(Number((storeData as any).gst_percentage) || 0);
+        if ((storeData as any)?.gst_number) setStoreGstNumber(String((storeData as any).gst_number));
       }
       setLoading(false);
     };

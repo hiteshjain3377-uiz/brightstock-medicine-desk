@@ -128,6 +128,7 @@ interface StoreSettings {
   address: string | null;
   contact_number: string | null;
   gst_percentage: number;
+  gst_number: string | null;
   takeaway_packing_charge: number;
   upi_id: string | null;
   upi_name: string | null;
@@ -440,7 +441,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug").eq("id", storeId).maybeSingle(),
+      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug").eq("id", storeId).maybeSingle(),
       supabase.from("menufy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
@@ -491,6 +492,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         address: storeRes.data.address,
         contact_number: storeRes.data.contact_number,
         gst_percentage: storeRes.data.gst_percentage || 0,
+        gst_number: (storeRes.data as any).gst_number || null,
         takeaway_packing_charge: storeRes.data.takeaway_packing_charge || 0,
         upi_id: storeRes.data.upi_id,
         upi_name: storeRes.data.upi_name,
@@ -2911,6 +2913,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     upiId: storeSettings.upi_id,
                     upiName: storeSettings.upi_name,
                     logoUrl: storeSettings.logo_url,
+                    gstNumber: storeSettings.gst_number,
                   }}
                   receipt={{
                     orderNumber: lastOrderData.orderNumber,

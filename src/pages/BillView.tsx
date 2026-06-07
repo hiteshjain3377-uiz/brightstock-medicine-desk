@@ -51,6 +51,7 @@ const BillView = () => {
   const [notFound, setNotFound] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState("₹");
   const [storeTagline, setStoreTagline] = useState<string | null>(null);
+  const [storeGstNumber, setStoreGstNumber] = useState<string | null>(null);
   const [storeGstPercent, setStoreGstPercent] = useState<number>(0);
 
   useEffect(() => {
@@ -103,12 +104,13 @@ const BillView = () => {
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
           .from("menufy_stores")
-          .select("currency_symbol, tagline, gst_percentage")
+          .select("currency_symbol, tagline, gst_percentage, gst_number")
           .eq("id", parsed.store_id)
           .maybeSingle();
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
         if (storeData?.tagline) setStoreTagline(storeData.tagline);
         if ((storeData as any)?.gst_percentage) setStoreGstPercent(Number((storeData as any).gst_percentage) || 0);
+        if ((storeData as any)?.gst_number) setStoreGstNumber(String((storeData as any).gst_number));
       }
       setLoading(false);
     };
@@ -212,6 +214,7 @@ const BillView = () => {
                 <div className="text-[11px] mt-2 opacity-90 leading-snug">{bill.store_address}</div>
               )}
               {bill.store_phone && <div className="text-[11px] mt-0.5 opacity-90">📞 {bill.store_phone}</div>}
+              {storeGstNumber && <div className="text-[11px] mt-0.5 font-semibold tracking-wide opacity-95">GSTIN: {storeGstNumber}</div>}
 
               <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full bg-white/20 backdrop-blur">
                 <span className="w-1.5 h-1.5 rounded-full bg-white" />

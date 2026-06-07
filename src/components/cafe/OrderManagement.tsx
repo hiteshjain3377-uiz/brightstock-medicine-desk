@@ -90,6 +90,7 @@ interface StoreSettings {
   address: string | null;
   contact_number: string | null;
   gst_percentage: number;
+  gst_number: string | null;
   upi_id: string | null;
   upi_name: string | null;
   logo_url: string | null;
@@ -181,7 +182,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const fetchStoreSettings = async () => {
     const { data } = await supabase
       .from("menufy_stores")
-      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format")
+      .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format")
       .eq("id", storeId)
       .single();
     
@@ -192,6 +193,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         address: data.address,
         contact_number: data.contact_number,
         gst_percentage: data.gst_percentage || 0,
+        gst_number: (data as any).gst_number || null,
         upi_id: data.upi_id,
         upi_name: data.upi_name,
         logo_url: (data as any).logo_url,
@@ -445,6 +447,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         upiId: storeSettings.upi_id,
         upiName: storeSettings.upi_name,
         logoUrl: storeSettings.logo_url,
+        gstNumber: storeSettings.gst_number,
       },
       receipt: {
         orderNumber: order.order_number,
@@ -1328,6 +1331,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   upiId: storeSettings.upi_id,
                   upiName: storeSettings.upi_name,
                   logoUrl: storeSettings.logo_url,
+                  gstNumber: storeSettings.gst_number,
                 }}
               />
             </div>

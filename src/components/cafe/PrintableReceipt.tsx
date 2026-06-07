@@ -124,6 +124,9 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
           {store.phone && (
             <div style={{ fontSize: "8px" }}>Tel: {store.phone}</div>
           )}
+          {store.gstNumber && (
+            <div style={{ fontSize: "8px", fontWeight: "bold" }}>GSTIN: {store.gstNumber}</div>
+          )}
         </div>
 
         {/* Order Info */}

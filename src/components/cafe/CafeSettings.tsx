@@ -62,6 +62,7 @@ interface StoreSettings {
   google_location_url: string;
   google_review_url: string;
   gst_percentage: number;
+  gst_number: string;
   takeaway_packing_charge: number;
   upi_id: string;
   upi_name: string;
@@ -262,6 +263,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     google_location_url: "",
     google_review_url: "",
     gst_percentage: 0,
+    gst_number: "",
     takeaway_packing_charge: 0,
     upi_id: "",
     upi_name: "",
@@ -502,7 +504,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("menufy_stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -517,6 +519,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           google_location_url: data.google_location_url || "",
           google_review_url: (data as any).google_review_url || "",
           gst_percentage: data.gst_percentage || 0,
+          gst_number: (data as any).gst_number || "",
           takeaway_packing_charge: data.takeaway_packing_charge || 0,
           upi_id: data.upi_id || "",
           upi_name: data.upi_name || "",
@@ -615,6 +618,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           google_location_url: settings.google_location_url,
           google_review_url: settings.google_review_url,
           gst_percentage: settings.gst_percentage,
+          gst_number: settings.gst_number?.trim() || null,
           takeaway_packing_charge: settings.takeaway_packing_charge,
           upi_id: settings.upi_id,
           upi_name: settings.upi_name,
@@ -1502,6 +1506,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="gst_number">GST Number (Optional)</Label>
+              <Input
+                id="gst_number"
+                value={settings.gst_number}
+                onChange={(e) => handleChange("gst_number", e.target.value.toUpperCase())}
+                placeholder="e.g., 22AAAAA0000A1Z5"
+                maxLength={20}
+              />
+              <p className="text-xs text-muted-foreground">If provided, displayed on all bills below the store phone number</p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="packing">Takeaway Packing Charge ({cs})</Label>
               <Input
                 id="packing"
@@ -1514,6 +1530,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               />
               <p className="text-xs text-muted-foreground">Added to takeaway orders</p>
             </div>
+
 
           </CardContent>
         </Card>

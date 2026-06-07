@@ -51,6 +51,7 @@ const BillView = () => {
   const [notFound, setNotFound] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState("₹");
   const [storeTagline, setStoreTagline] = useState<string | null>(null);
+  const [storeGstNumber, setStoreGstNumber] = useState<string | null>(null);
   const [storeGstPercent, setStoreGstPercent] = useState<number>(0);
 
   useEffect(() => {

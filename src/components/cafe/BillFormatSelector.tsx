@@ -244,6 +244,7 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
           ${store.tagline ? `<div style="font-size:8px;">${store.tagline}</div>` : ""}
           ${store.address ? `<div style="font-size:8px;">${store.address}</div>` : ""}
           ${store.phone ? `<div style="font-size:8px;">Tel: ${store.phone}</div>` : ""}
+          ${store.gstNumber ? `<div style="font-size:8px;font-weight:bold;">GSTIN: ${store.gstNumber}</div>` : ""}
         </div>
 
         <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">

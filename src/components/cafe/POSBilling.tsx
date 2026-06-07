@@ -128,6 +128,7 @@ interface StoreSettings {
   address: string | null;
   contact_number: string | null;
   gst_percentage: number;
+  gst_number: string | null;
   takeaway_packing_charge: number;
   upi_id: string | null;
   upi_name: string | null;

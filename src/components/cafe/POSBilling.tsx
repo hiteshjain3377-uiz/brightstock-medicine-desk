@@ -492,6 +492,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         address: storeRes.data.address,
         contact_number: storeRes.data.contact_number,
         gst_percentage: storeRes.data.gst_percentage || 0,
+        gst_number: (storeRes.data as any).gst_number || null,
         takeaway_packing_charge: storeRes.data.takeaway_packing_charge || 0,
         upi_id: storeRes.data.upi_id,
         upi_name: storeRes.data.upi_name,

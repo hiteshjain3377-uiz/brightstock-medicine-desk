@@ -214,6 +214,7 @@ const BillView = () => {
                 <div className="text-[11px] mt-2 opacity-90 leading-snug">{bill.store_address}</div>
               )}
               {bill.store_phone && <div className="text-[11px] mt-0.5 opacity-90">📞 {bill.store_phone}</div>}
+              {storeGstNumber && <div className="text-[11px] mt-0.5 font-semibold tracking-wide opacity-95">GSTIN: {storeGstNumber}</div>}
 
               <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full bg-white/20 backdrop-blur">
                 <span className="w-1.5 h-1.5 rounded-full bg-white" />

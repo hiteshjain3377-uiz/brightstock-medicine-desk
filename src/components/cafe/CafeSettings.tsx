@@ -1506,6 +1506,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="gst_number">GST Number (Optional)</Label>
+              <Input
+                id="gst_number"
+                value={settings.gst_number}
+                onChange={(e) => handleChange("gst_number", e.target.value.toUpperCase())}
+                placeholder="e.g., 22AAAAA0000A1Z5"
+                maxLength={20}
+              />
+              <p className="text-xs text-muted-foreground">If provided, displayed on all bills below the store phone number</p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="packing">Takeaway Packing Charge ({cs})</Label>
               <Input
                 id="packing"
@@ -1518,6 +1530,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               />
               <p className="text-xs text-muted-foreground">Added to takeaway orders</p>
             </div>
+
 
           </CardContent>
         </Card>

@@ -2913,6 +2913,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     upiId: storeSettings.upi_id,
                     upiName: storeSettings.upi_name,
                     logoUrl: storeSettings.logo_url,
+                    gstNumber: storeSettings.gst_number,
                   }}
                   receipt={{
                     orderNumber: lastOrderData.orderNumber,

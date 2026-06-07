@@ -447,6 +447,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         upiId: storeSettings.upi_id,
         upiName: storeSettings.upi_name,
         logoUrl: storeSettings.logo_url,
+        gstNumber: storeSettings.gst_number,
       },
       receipt: {
         orderNumber: order.order_number,

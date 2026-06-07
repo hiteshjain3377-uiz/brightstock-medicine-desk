@@ -153,6 +153,7 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
           ${store.tagline ? `<p style="margin:2px 0;font-size:11px;color:#666;">${store.tagline}</p>` : ""}
           ${store.address ? `<p style="margin:2px 0;font-size:11px;color:#666;">${store.address}</p>` : ""}
           ${store.phone ? `<p style="margin:2px 0;font-size:11px;color:#666;">Tel: ${store.phone}</p>` : ""}
+          ${store.gstNumber ? `<p style="margin:2px 0;font-size:11px;font-weight:bold;">GSTIN: ${store.gstNumber}</p>` : ""}
           <p style="margin:8px 0 0;font-size:14px;font-weight:bold;letter-spacing:2px;">TAX INVOICE</p>
         </div>
 

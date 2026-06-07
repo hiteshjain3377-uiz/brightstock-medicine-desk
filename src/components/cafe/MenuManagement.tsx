@@ -599,7 +599,6 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Bestseller": "No",
         "Prep Time (min)": 5,
         "Tax %": 5,
-        "Variants": "Small: 100, Medium: 150, Large: 200",
         "Customization Name 1": "Extra Sugar",
         "Customization Price 1": 10,
         "Customization Name 2": "Whipped Cream",
@@ -618,7 +617,6 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Bestseller": "Yes",
         "Prep Time (min)": 7,
         "Tax %": 5,
-        "Variants": "",
         "Customization Name 1": "Extra Ice Cream",
         "Customization Price 1": 30,
         "Customization Name 2": "",
@@ -637,7 +635,6 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         "Bestseller": "No",
         "Prep Time (min)": 12,
         "Tax %": 5,
-        "Variants": "Single: 180, Double: 280",
         "Customization Name 1": "Extra Cheese",
         "Customization Price 1": 30,
         "Customization Name 2": "",
@@ -651,7 +648,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     const ws = XLSX.utils.json_to_sheet(templateData, {
       header: [
         "Category", "Item Name", "Description", "Price", "Type (Veg/Non-Veg)",
-        "Available", "Bestseller", "Prep Time (min)", "Tax %", "Variants",
+        "Available", "Bestseller", "Prep Time (min)", "Tax %",
         "Customization Name 1", "Customization Price 1",
         "Customization Name 2", "Customization Price 2",
         "Customization Name 3", "Customization Price 3",
@@ -664,9 +661,10 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
     // Set column widths
     ws['!cols'] = [
       { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 10 }, { wch: 18 },
-      { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 8 }, { wch: 30 },
+      { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 8 },
       { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 20 }, { wch: 18 }, { wch: 30 },
     ];
+
     
     XLSX.writeFile(wb, "menu_template.xlsx");
     toast({ title: "Template downloaded!", description: "Fill in your menu items and upload" });

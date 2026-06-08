@@ -836,16 +836,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const updated = [...cart];
       updated[existingIndex].quantity += 1;
       updated[existingIndex].totalPrice = updated[existingIndex].quantity * price;
+      cartCountRef.current = updated.length;
       setCart(updated);
     } else {
-      setCart([...cart, {
+      const updated = [...cart, {
         id: `${item.id}-${variant?.id || 'base'}-${Date.now()}`,
         menuItem: item,
         variant,
         quantity: 1,
         modifiers: selectedModifiers,
         totalPrice: price,
-      }]);
+      }];
+      cartCountRef.current = updated.length;
+      setCart(updated);
     }
   };
 

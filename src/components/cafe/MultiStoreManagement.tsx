@@ -188,11 +188,11 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
 
       handleCloseDialog();
       fetchLinkedStores();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error linking store:", error);
       toast({
         title: "Error",
-        description: "Failed to link store. Please try again.",
+        description: error?.message || "Failed to link store. Please try again.",
         variant: "destructive",
       });
     } finally {

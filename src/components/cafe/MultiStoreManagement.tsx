@@ -75,24 +75,34 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
 
   const fetchLinkedStores = async () => {
     try {
-      const { data, error } = await supabase
+      const { data: links, error } = await supabase
         .from("menufy_linked_stores")
-        .select(`
-          id,
-          linked_store_id,
-          linked_at,
-          store:linked_store_id (id, name, access_code)
-        `)
+        .select("id, linked_store_id, linked_at")
         .eq("primary_store_id", storeId);
 
       if (error) throw error;
 
-      const formattedData = (data || []).map((item: any) => ({
-        id: item.id,
-        linked_store_id: item.linked_store_id,
-        linked_at: item.linked_at,
-        store: item.store,
-      })) as LinkedStore[];
+      const ids = (links || []).map((l: any) => l.linked_store_id);
+      let storesById: Record<string, { id: string; name: string; access_code: string }> = {};
+      if (ids.length > 0) {
+        const { data: stores, error: sErr } = await supabase
+          .from("menufy_stores")
+          .select("id, name, access_code")
+          .in("id", ids);
+        if (sErr) throw sErr;
+        storesById = Object.fromEntries(
+          (stores || []).map((s: any) => [s.id, s as { id: string; name: string; access_code: string }])
+        );
+      }
+
+      const formattedData: LinkedStore[] = (links || [])
+        .filter((l: any) => storesById[l.linked_store_id])
+        .map((l: any) => ({
+          id: l.id,
+          linked_store_id: l.linked_store_id,
+          linked_at: l.linked_at,
+          store: storesById[l.linked_store_id],
+        }));
 
       setLinkedStores(formattedData);
     } catch (error) {
@@ -178,11 +188,11 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
 
       handleCloseDialog();
       fetchLinkedStores();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error linking store:", error);
       toast({
         title: "Error",
-        description: "Failed to link store. Please try again.",
+        description: error?.message || "Failed to link store. Please try again.",
         variant: "destructive",
       });
     } finally {

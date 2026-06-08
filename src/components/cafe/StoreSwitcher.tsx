@@ -39,38 +39,50 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
 
   const fetchLinkedStores = async () => {
     try {
-      // Fetch stores linked TO this store (where this is primary)
       const { data: linkedToMe, error: error1 } = await supabase
         .from("menufy_linked_stores")
-        .select(`
-          id,
-          store:linked_store_id (id, name)
-        `)
+        .select("id, linked_store_id")
         .eq("primary_store_id", currentStoreId);
 
-      // Fetch stores that linked this store (where this is linked)
       const { data: linkedFromMe, error: error2 } = await supabase
         .from("menufy_linked_stores")
-        .select(`
-          id,
-          store:primary_store_id (id, name)
-        `)
+        .select("id, primary_store_id")
         .eq("linked_store_id", currentStoreId);
 
       if (error1) console.error("Error fetching linked stores:", error1);
       if (error2) console.error("Error fetching parent stores:", error2);
 
-      const allLinked = [
-        ...(linkedToMe || []),
-        ...(linkedFromMe || [])
-      ].map((item: any) => ({
-        id: item.id,
-        store: item.store
-      })) as LinkedStore[];
+      const otherIds = Array.from(
+        new Set([
+          ...((linkedToMe || []) as any[]).map((r) => r.linked_store_id),
+          ...((linkedFromMe || []) as any[]).map((r) => r.primary_store_id),
+        ])
+      ).filter(Boolean);
 
-      // Remove duplicates
-      const uniqueStores = allLinked.filter((store, index, self) =>
-        index === self.findIndex((s) => s.store.id === store.store.id)
+      let storesById: Record<string, { id: string; name: string }> = {};
+      if (otherIds.length > 0) {
+        const { data: stores } = await supabase
+          .from("menufy_stores")
+          .select("id, name")
+          .in("id", otherIds);
+        storesById = Object.fromEntries(
+          (stores || []).map((s: any) => [s.id, s as { id: string; name: string }])
+        );
+      }
+
+      const allLinked: LinkedStore[] = [
+        ...((linkedToMe || []) as any[]).map((r) => ({
+          id: r.id,
+          store: storesById[r.linked_store_id],
+        })),
+        ...((linkedFromMe || []) as any[]).map((r) => ({
+          id: r.id,
+          store: storesById[r.primary_store_id],
+        })),
+      ].filter((x) => x.store);
+
+      const uniqueStores = allLinked.filter(
+        (store, index, self) => index === self.findIndex((s) => s.store.id === store.store.id)
       );
 
       setLinkedStores(uniqueStores);

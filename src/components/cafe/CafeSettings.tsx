@@ -158,7 +158,6 @@ const SharedLinkBlock = ({ icon, label, passwordField, password, onChange, linkP
   toast: (opts: any) => void;
 }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [storeIdCopied, setStoreIdCopied] = useState(false);
   return (
     <div className="space-y-3 p-4 border rounded-lg">
       <div className="flex items-center gap-2">

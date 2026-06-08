@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -228,6 +228,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [upgradeFeatureName, setUpgradeFeatureName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [storeIdCopied, setStoreIdCopied] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
   const [saving, setSaving] = useState(false);
   const [showZomatoKey, setShowZomatoKey] = useState(false);
@@ -1401,6 +1402,44 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               />
               <p className="text-xs text-muted-foreground">Displayed on digital menu and bills</p>
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="store-id" className="flex items-center gap-2">
+                <Fingerprint className="w-4 h-4" />
+                Store ID
+              </Label>
+              <div className="relative">
+                <Input
+                  id="store-id"
+                  value={storeId || ""}
+                  readOnly
+                  disabled
+                  className="pr-10 font-mono text-xs"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                  onClick={async () => {
+                    if (!storeId) return;
+                    try {
+                      await navigator.clipboard.writeText(storeId);
+                      setStoreIdCopied(true);
+                      toast({ title: "Copied", description: "Store ID copied to clipboard." });
+                      setTimeout(() => setStoreIdCopied(false), 2000);
+                    } catch {
+                      toast({ title: "Copy failed", variant: "destructive" });
+                    }
+                  }}
+                  title="Copy Store ID"
+                >
+                  {storeIdCopied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Unique identifier for your store. Cannot be changed.</p>
+            </div>
+
 
             <div className="space-y-2">
               <Label htmlFor="tagline">Tagline</Label>

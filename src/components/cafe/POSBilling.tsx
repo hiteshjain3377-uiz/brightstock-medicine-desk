@@ -376,7 +376,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (!isSpaceShortcut(e)) return;
       if (isCheckoutOpen) return;
       if (cartCountRef.current === 0) return;
-      if (isTypingTarget(e.target)) return;
       stopSpaceActivation(e);
       setIsCheckoutOpen(true);
     };

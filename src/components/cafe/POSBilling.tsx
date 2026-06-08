@@ -190,6 +190,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const cartCountRef = useRef(0);
   const [focusedItemIdx, setFocusedItemIdx] = useState(0);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const checkoutDialogRef = useRef<HTMLDivElement>(null);
@@ -302,6 +303,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [walletApplyInput, setWalletApplyInput] = useState<string>("");
 
   useEffect(() => {
+    cartCountRef.current = cart.length;
+  }, [cart.length]);
+
+  useEffect(() => {
     fetchData();
     fetchPastCustomers();
     fetchCounters();
@@ -348,30 +353,46 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   }, [counterName]);
 
   // Global Space shortcut → open "Add Order" (Complete Order) dialog.
-  // Ignored when typing in inputs, when checkout dialog is already open, or when cart is empty.
+  // Capture phase is intentional: focused buttons fire their own keyboard click
+  // later, so Space must be intercepted before any variant/add-on chip sees it.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== " " && e.code !== "Space") return;
-      if (isCheckoutOpen) return;
-      if (cart.length === 0) return;
-      const t = e.target as HTMLElement | null;
-      const tag = t?.tagName;
-      const editable = t?.isContentEditable;
-      if (editable) return;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      // Space is the dedicated Add Order shortcut — never activate a focused
-      // button (e.g. variant/size chips). Blur it so the browser doesn't
-      // also fire its click handler.
-      if (tag === "BUTTON") {
-        try { (t as HTMLButtonElement).blur(); } catch {}
-      }
+    const isTypingTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      const tag = el?.tagName;
+      return !!el?.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    };
+
+    const stopSpaceActivation = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      e.stopImmediatePropagation();
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active.tagName !== "BODY") active.blur();
+    };
+
+    const isSpaceShortcut = (e: KeyboardEvent) => e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isSpaceShortcut(e)) return;
+      if (isCheckoutOpen) return;
+      if (cartCountRef.current === 0) return;
+      stopSpaceActivation(e);
       setIsCheckoutOpen(true);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [cart.length, isCheckoutOpen]);
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!isSpaceShortcut(e)) return;
+      if (isTypingTarget(e.target)) return;
+      stopSpaceActivation(e);
+    };
+
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+    };
+  }, [isCheckoutOpen]);
 
 
   const fetchCounters = async () => {
@@ -715,6 +736,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const n = filteredItems.length;
     if (!n) return;
     const key = e.key;
+    const isSpaceKey = key === " " || key === "Space" || key === "Spacebar" || e.code === "Space";
     let next = focusedItemIdx;
     if (key === "ArrowRight") next = Math.min(n - 1, focusedItemIdx + 1);
     else if (key === "ArrowLeft") next = Math.max(0, focusedItemIdx - 1);
@@ -734,13 +756,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
       e.preventDefault();
       return;
-    } else if (key === " ") {
-      // Prevent space from selecting the item; space is reserved for Pay/Add Order buttons
-      const target = e.target as HTMLElement;
-      if (target && target.tagName === "BUTTON" && target !== e.currentTarget) {
-        return;
-      }
+    } else if (isSpaceKey) {
+      // Space is reserved for Add Order and must never activate nested add-on chips.
       e.preventDefault();
+      e.stopPropagation();
       return;
     } else return;
     e.preventDefault();
@@ -754,7 +773,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   // it must NOT activate the currently focused button (Table, Payment Method, etc.).
   // Typing inside text/number inputs is unaffected.
   const handleCheckoutDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== " " && e.code !== "Space") return;
+    if (e.key !== " " && e.key !== "Space" && e.key !== "Spacebar" && e.code !== "Space") return;
     const target = e.target as HTMLElement;
     const tag = target.tagName;
     const inputType = ((target as HTMLInputElement).type || "").toLowerCase();
@@ -816,16 +835,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const updated = [...cart];
       updated[existingIndex].quantity += 1;
       updated[existingIndex].totalPrice = updated[existingIndex].quantity * price;
+      cartCountRef.current = updated.length;
       setCart(updated);
     } else {
-      setCart([...cart, {
+      const updated = [...cart, {
         id: `${item.id}-${variant?.id || 'base'}-${Date.now()}`,
         menuItem: item,
         variant,
         quantity: 1,
         modifiers: selectedModifiers,
         totalPrice: price,
-      }]);
+      }];
+      cartCountRef.current = updated.length;
+      setCart(updated);
     }
   };
 
@@ -1908,15 +1930,30 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           key={mod.id}
                           role="button"
                           tabIndex={0}
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
+                            (document.activeElement as HTMLElement | null)?.blur();
                             addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
                           }}
                           onKeyDown={(e) => {
-                            if (e.key !== "Enter" && e.key !== " ") return;
+                            if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (cart.length > 0) setIsCheckoutOpen(true);
+                              return;
+                            }
+                            if (e.key !== "Enter") return;
                             e.preventDefault();
                             e.stopPropagation();
                             addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
+                          }}
+                          onKeyUp={(e) => {
+                            if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (cart.length > 0) setIsCheckoutOpen(true);
+                            }
                           }}
                           className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
                         >
@@ -1934,9 +1971,25 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           variant="outline"
                           size="sm"
                           className="h-6 text-xs px-2"
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
+                            (document.activeElement as HTMLElement | null)?.blur();
                             handleAddItemClick(item, v);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (cart.length > 0) setIsCheckoutOpen(true);
+                            }
+                          }}
+                          onKeyUp={(e) => {
+                            if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (cart.length > 0) setIsCheckoutOpen(true);
+                            }
                           }}
                         >
                           {v.name} {cs}{v.price}

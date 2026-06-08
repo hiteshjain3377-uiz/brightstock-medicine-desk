@@ -1403,6 +1403,44 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="store-id" className="flex items-center gap-2">
+                <Fingerprint className="w-4 h-4" />
+                Store ID
+              </Label>
+              <div className="relative">
+                <Input
+                  id="store-id"
+                  value={storeId || ""}
+                  readOnly
+                  disabled
+                  className="pr-10 font-mono text-xs"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                  onClick={async () => {
+                    if (!storeId) return;
+                    try {
+                      await navigator.clipboard.writeText(storeId);
+                      setStoreIdCopied(true);
+                      toast({ title: "Copied", description: "Store ID copied to clipboard." });
+                      setTimeout(() => setStoreIdCopied(false), 2000);
+                    } catch {
+                      toast({ title: "Copy failed", variant: "destructive" });
+                    }
+                  }}
+                  title="Copy Store ID"
+                >
+                  {storeIdCopied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Unique identifier for your store. Cannot be changed.</p>
+            </div>
+
+
+            <div className="space-y-2">
               <Label htmlFor="tagline">Tagline</Label>
               <Input
                 id="tagline"

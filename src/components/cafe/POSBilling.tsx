@@ -190,6 +190,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const cartCountRef = useRef(0);
   const [focusedItemIdx, setFocusedItemIdx] = useState(0);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const checkoutDialogRef = useRef<HTMLDivElement>(null);
@@ -302,6 +303,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [walletApplyInput, setWalletApplyInput] = useState<string>("");
 
   useEffect(() => {
+    cartCountRef.current = cart.length;
+  }, [cart.length]);
+
+  useEffect(() => {
     fetchData();
     fetchPastCustomers();
     fetchCounters();
@@ -370,7 +375,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const onKeyDown = (e: KeyboardEvent) => {
       if (!isSpaceShortcut(e)) return;
       if (isCheckoutOpen) return;
-      if (cart.length === 0) return;
+      if (cartCountRef.current === 0) return;
       if (isTypingTarget(e.target)) return;
       stopSpaceActivation(e);
       setIsCheckoutOpen(true);
@@ -388,7 +393,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", onKeyUp, true);
     };
-  }, [cart.length, isCheckoutOpen]);
+  }, [isCheckoutOpen]);
 
 
   const fetchCounters = async () => {

@@ -359,9 +359,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const editable = t?.isContentEditable;
       if (editable) return;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      // Let space activate an already-focused button natively
-      if (tag === "BUTTON") return;
+      // Space is the dedicated Add Order shortcut — never activate a focused
+      // button (e.g. variant/size chips). Blur it so the browser doesn't
+      // also fire its click handler.
+      if (tag === "BUTTON") {
+        try { (t as HTMLButtonElement).blur(); } catch {}
+      }
       e.preventDefault();
+      e.stopPropagation();
       setIsCheckoutOpen(true);
     };
     window.addEventListener("keydown", onKey);

@@ -1923,6 +1923,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           key={mod.id}
                           role="button"
                           tabIndex={0}
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
                             addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
@@ -1938,6 +1939,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                             e.preventDefault();
                             e.stopPropagation();
                             addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
+                          }}
+                          onKeyUp={(e) => {
+                            if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (cart.length > 0) setIsCheckoutOpen(true);
+                            }
                           }}
                           className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-foreground hover:border-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
                         >
@@ -1955,11 +1963,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           variant="outline"
                           size="sm"
                           className="h-6 text-xs px-2"
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleAddItemClick(item, v);
                           }}
                           onKeyDown={(e) => {
+                            if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              if (cart.length > 0) setIsCheckoutOpen(true);
+                            }
+                          }}
+                          onKeyUp={(e) => {
                             if (e.key === " " || e.key === "Space" || e.key === "Spacebar" || e.code === "Space") {
                               e.preventDefault();
                               e.stopPropagation();

@@ -1926,6 +1926,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
+                            (document.activeElement as HTMLElement | null)?.blur();
                             addToCart(item, undefined, [{ name: mod.name, price: Number(mod.price) || 0 }]);
                           }}
                           onKeyDown={(e) => {
@@ -1966,6 +1967,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
+                            (document.activeElement as HTMLElement | null)?.blur();
                             handleAddItemClick(item, v);
                           }}
                           onKeyDown={(e) => {

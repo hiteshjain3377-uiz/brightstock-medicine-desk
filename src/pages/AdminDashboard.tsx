@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
@@ -41,6 +41,7 @@ import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 
 import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
+import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
@@ -96,6 +97,7 @@ const AdminDashboard = () => {
     { id: "orders", label: "Orders", icon: ClipboardList },
     ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
     { id: "customers", label: "Customers", icon: Users },
+    { id: "discounts", label: "Discounts", icon: Percent },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
@@ -325,6 +327,8 @@ const AdminDashboard = () => {
         return <InventoryManagement storeId={storeData.id} />;
       case "customers":
         return <CustomerManagement storeId={storeData.id} />;
+      case "discounts":
+        return <DiscountsReport storeId={storeData.id} />;
       case "cashregister":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
       case "cashcounters":

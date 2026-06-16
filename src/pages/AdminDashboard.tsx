@@ -41,6 +41,7 @@ import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 
 import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
+import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";

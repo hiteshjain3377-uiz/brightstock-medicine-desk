@@ -327,6 +327,8 @@ const AdminDashboard = () => {
         return <InventoryManagement storeId={storeData.id} />;
       case "customers":
         return <CustomerManagement storeId={storeData.id} />;
+      case "discounts":
+        return <DiscountsReport storeId={storeData.id} />;
       case "cashregister":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="register" hideTabs={["counters"]} />;
       case "cashcounters":

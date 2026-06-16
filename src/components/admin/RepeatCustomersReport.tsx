@@ -419,7 +419,16 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
               min={2}
               max={100}
               value={threshold}
-              onChange={(e) => setThreshold(Math.max(2, Number(e.target.value) || 2))}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v === "") return;
+                const n = Number(v);
+                if (!Number.isNaN(n)) setThreshold(n);
+              }}
+              onBlur={(e) => {
+                const n = Number(e.target.value);
+                setThreshold(Math.min(100, Math.max(2, Number.isNaN(n) ? 2 : n)));
+              }}
               className="w-20 h-9"
             />
           </div>

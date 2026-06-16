@@ -72,6 +72,7 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
   const [customFrom, setCustomFrom] = useState<Date | undefined>();
   const [customTo, setCustomTo] = useState<Date | undefined>();
   const [threshold, setThreshold] = useState<number>(2);
+  const [thresholdInput, setThresholdInput] = useState("2");
   const [search, setSearch] = useState("");
   const [bucketFilter, setBucketFilter] = useState<BucketId | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("totalSpent");
@@ -418,16 +419,19 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
               type="number"
               min={2}
               max={100}
-              value={threshold}
+              value={thresholdInput}
               onChange={(e) => {
                 const v = e.target.value;
+                setThresholdInput(v);
                 if (v === "") return;
                 const n = Number(v);
-                if (!Number.isNaN(n)) setThreshold(n);
+                if (!Number.isNaN(n)) setThreshold(Math.min(100, Math.max(2, n)));
               }}
               onBlur={(e) => {
                 const n = Number(e.target.value);
-                setThreshold(Math.min(100, Math.max(2, Number.isNaN(n) ? 2 : n)));
+                const next = Math.min(100, Math.max(2, Number.isNaN(n) || e.target.value === "" ? 2 : n));
+                setThreshold(next);
+                setThresholdInput(String(next));
               }}
               className="w-20 h-9"
             />

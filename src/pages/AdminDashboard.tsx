@@ -97,6 +97,7 @@ const AdminDashboard = () => {
     { id: "orders", label: "Orders", icon: ClipboardList },
     ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
     { id: "customers", label: "Customers", icon: Users },
+    { id: "discounts", label: "Discounts", icon: Percent },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),

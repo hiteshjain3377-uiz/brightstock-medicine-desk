@@ -1,51 +1,14 @@
-# Repeat Customers Tab
+## Add "Local RMS" banner image to home page
 
-New **Repeat Customers** tab in the Admin Dashboard sidebar, placed right after **Discounts**. Pro-only (same gating as Discounts).
+Add the uploaded image as a full-width banner section on the home page (`src/pages/Index.tsx`), placed directly **above** the existing "Why Choose Us" image section (currently at line 93).
 
-## What the admin sees
+### Steps
+1. Register the uploaded image (`Copy of MENUfy.webp`) as a Lovable CDN asset:
+   - `lovable-assets create --file /mnt/user-uploads/Copy_of_MENUfy.webp --filename local-rms-banner.webp > src/assets/local-rms-banner.webp.asset.json`
+2. In `src/pages/Index.tsx`:
+   - Import the asset pointer: `import localRmsBanner from "@/assets/local-rms-banner.webp.asset.json";`
+   - Insert a new `<section>` immediately before the existing Why Choose Us `<section>` (line 93) that renders the image full-width, responsive (`w-full h-auto`), with descriptive alt text ("India's First Local RMS — Restaurant Management Software"), `loading="lazy"`, and matching top spacing so it sits cleanly above Why Choose Us.
 
-### Top controls
-- Date range filter: Today / 7 days / 30 days / Custom.
-- Minimum-orders threshold input (default `2`) — defines who counts as a "repeat customer".
-- Search by name or phone.
-- Excel export (multi-sheet: Summary, Repeat Customers, Frequency Buckets, Lapsed).
-
-### KPI cards
-- Total Repeat Customers
-- Repeat Rate % (repeat ÷ total unique customers)
-- Revenue from Repeats
-- Avg Orders per Repeat Customer
-- Avg Spend per Repeat Customer
-- New vs Returning split
-
-### Frequency buckets
-Cards: 2–3 orders, 4–6, 7–10, 10+. Clicking a bucket filters the table.
-
-### Ranked customer table
-Rank, Name, Phone, Total Orders, Total Spent, Avg Order Value, First Visit, Last Visit, Days Since Last Visit, Stamps, Membership. Sortable; default sort = Total Spent desc. Paginated.
-
-### Lapsed / at-risk (collapsible)
-Repeat customers who haven't returned in 30 / 60 / 90 days (three sub-tabs), each with last visit date and phone for re-engagement.
-
-## Technical details
-
-**New file:** `src/components/admin/RepeatCustomersReport.tsx`
-- Props: `{ storeId: string }`.
-- Queries `menufy_orders` for the store within the date range (status accepted/completed/paid/partial/due), groups in memory by `customer_phone`.
-- Per customer: orderCount, totalSpent, firstAt, lastAt, AOV.
-- Enrichment: `customer_stamps` and `customer_memberships` keyed by `(store_id, customer_phone)`.
-- Repeat = `orderCount >= threshold`. Repeat rate = repeat ÷ unique in range.
-- Lapsed uses lifetime last visit (independent of date filter).
-- Excel export via existing `src/lib/excel.ts` `exportSheetsToExcel`.
-- UI reuses the same Card / Table / date-range UX as `DiscountsReport.tsx`. Slim minimal design, no serifs.
-
-**Edited file:** `src/pages/AdminDashboard.tsx`
-- Add Lucide `Repeat` icon import.
-- Insert nav item `{ id: "repeat-customers", label: "Repeat Customers", icon: Repeat }` immediately after the `discounts` item.
-- Add `"repeat-customers"` to `PRO_ONLY_TABS`.
-- Add `case "repeat-customers": return <RepeatCustomersReport storeId={storeData.id} />;` in the content switch.
-
-## Out of scope
-- No DB schema changes, no new edge functions.
-- Read-only analytics — no edits to orders, stamps, or memberships.
-- Outbound messaging to lapsed customers (possible follow-up).
+### Notes
+- No other sections are touched.
+- Same single image is used for mobile and desktop (the uploaded asset is already a wide composition; we can scale responsively). If you'd like a separate mobile crop, upload one and I'll wire it the same way as the existing Why Choose Us mobile/desktop pair.

@@ -1,6 +1,7 @@
 import bisionnLogo from "@/assets/bisionn-footer-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
+import localRmsBanner from "@/assets/local-rms-banner.webp.asset.json";
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";
@@ -89,6 +90,15 @@ const Index = () => {
             </div>
           </div>
 
+
+          <section className="relative z-10 w-full bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden">
+            <img
+              src={localRmsBanner.url}
+              alt="India's First Local RMS — Restaurant Management Software"
+              className="w-full h-auto"
+              loading="lazy"
+            />
+          </section>
 
           <section className="relative z-10 w-full md:-mx-4 lg:mx-0 bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden pointer-events-none">
             <div className="block md:hidden bg-background">

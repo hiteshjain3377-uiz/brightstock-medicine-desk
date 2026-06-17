@@ -74,6 +74,22 @@ const Index = () => {
         <main className="relative z-10 flex-1">
           <Hero195 />
           <FeaturesGrid />
+
+          <section className="relative z-10 w-full bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden">
+            <img
+              src={localRmsBannerMobile.url}
+              alt="India's First Local RMS — Restaurant Management Software"
+              className="w-full h-auto block md:hidden"
+              loading="lazy"
+            />
+            <img
+              src={localRmsBanner.url}
+              alt="India's First Local RMS — Restaurant Management Software"
+              className="w-full h-auto hidden md:block"
+              loading="lazy"
+            />
+          </section>
+
           <TemplateCarousel />
 
           <div className="relative bg-background">
@@ -92,14 +108,6 @@ const Index = () => {
           </div>
 
 
-          <section className="relative z-10 w-full bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden">
-            <img
-              src={localRmsBanner.url}
-              alt="India's First Local RMS — Restaurant Management Software"
-              className="w-full h-auto"
-              loading="lazy"
-            />
-          </section>
 
           <section className="relative z-10 w-full md:-mx-4 lg:mx-0 bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden pointer-events-none">
             <div className="block md:hidden bg-background">

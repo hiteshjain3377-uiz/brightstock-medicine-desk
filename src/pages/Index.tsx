@@ -2,6 +2,7 @@ import bisionnLogo from "@/assets/bisionn-footer-logo.png";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
 import localRmsBanner from "@/assets/local-rms-banner.webp.asset.json";
+import localRmsBannerMobile from "@/assets/local-rms-banner-mobile.webp.asset.json";
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Hero195 } from "@/components/ui/hero-195";

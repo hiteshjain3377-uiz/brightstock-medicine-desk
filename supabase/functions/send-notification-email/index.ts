@@ -114,7 +114,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               </div>
               <div class="footer">
                 <p><strong>MENUfy by Bisionn</strong> — Restaurant Management Platform</p>
-                <p>For support, contact support@bisionn.com</p>
+                <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
           </div>
@@ -195,7 +195,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               </div>
               <div class="footer">
                 <p><strong>MENUfy by Bisionn</strong> — Restaurant Management Platform</p>
-                <p>For support, contact support@bisionn.com</p>
+                <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
           </div>
@@ -230,7 +230,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             </div>
             <div style="text-align: center; margin-top: 20px;">
               <p style="font-size: 11px; color: #9ca3af;">This email was sent by MENUfy by Bisionn — Restaurant Management Platform</p>
-              <p style="font-size: 10px; color: #9ca3af;">For queries, contact support@bisionn.com</p>
+              <p style="font-size: 10px; color: #9ca3af;">For queries, contact support@bisionn.in</p>
             </div>
           </div>
         </body>

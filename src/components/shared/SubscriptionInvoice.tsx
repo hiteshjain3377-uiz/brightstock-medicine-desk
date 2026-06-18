@@ -65,6 +65,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
   const printRef = useRef<HTMLDivElement>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [gstPercent, setGstPercent] = useState<number>(18);
+  const [companyGstNumber, setCompanyGstNumber] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -77,8 +78,22 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         setGstPercent(Number((data as any).subscription_gst_percent));
       }
     })();
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("menufy_head_admin_settings" as any)
+          .select("company_gst_number")
+          .maybeSingle();
+        if (active && data && (data as any).company_gst_number) {
+          setCompanyGstNumber(String((data as any).company_gst_number));
+        }
+      } catch {
+        // column may not exist yet
+      }
+    })();
     return () => { active = false; };
   }, []);
+
 
   if (!subscription) return null;
 

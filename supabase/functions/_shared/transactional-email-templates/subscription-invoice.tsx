@@ -50,7 +50,7 @@ const SubscriptionInvoiceEmail = ({
           />
         ) : null}
         <Text style={footer}>
-          For any queries, contact support@bisionn.com.
+          For any queries, contact support@bisionn.in.
         </Text>
       </Container>
     </Body>

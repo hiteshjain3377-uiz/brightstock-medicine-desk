@@ -146,7 +146,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">From</p>
             <p style="font-size:18px;font-weight:700;color:#111827;margin:0;">MENUfy by Bisionn</p>
             <p style="font-size:16px;color:#6b7280;margin:4px 0 0;">Restaurant Management Platform</p>
-            <p style="font-size:16px;color:#6b7280;margin:2px 0 0;">support@bisionn.com</p>
+            <p style="font-size:16px;color:#6b7280;margin:2px 0 0;">support@bisionn.in</p>
             ${companyGstNumber ? `<p style="font-size:16px;color:#6b7280;margin:2px 0 0;"><span style="text-transform:uppercase;letter-spacing:0.08em;">GSTIN: </span><span style="font-weight:600;color:#374151;font-family:'Courier New',monospace;">${companyGstNumber}</span></p>` : ""}
           </div>
         </div>
@@ -350,7 +350,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   <p className="text-[15px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">From</p>
                   <p className="text-[18px] font-bold text-neutral-900">MENUfy by Bisionn</p>
                   <p className="text-[16px] text-neutral-500 mt-1">Restaurant Management Platform</p>
-                  <p className="text-[16px] text-neutral-500">support@bisionn.com</p>
+                  <p className="text-[16px] text-neutral-500">support@bisionn.in</p>
                   {companyGstNumber && (
                     <p className="text-[16px] text-neutral-500 mt-0.5">
                       <span className="uppercase tracking-wider">GSTIN: </span>

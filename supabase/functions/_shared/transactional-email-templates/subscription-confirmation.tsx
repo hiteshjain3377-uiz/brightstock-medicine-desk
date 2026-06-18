@@ -194,7 +194,7 @@ const SubscriptionConfirmationEmail = ({
                 <Text style={invoiceMetaLabel}>From</Text>
                 <Text style={billToName}>MENUfy by Bisionn</Text>
                 <Text style={billToSub}>Restaurant Management Platform</Text>
-                <Text style={billToSub}>support@bisionn.com</Text>
+                <Text style={billToSub}>support@bisionn.in</Text>
               </Column>
             </Row>
 

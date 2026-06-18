@@ -351,6 +351,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   <p className="text-[18px] font-bold text-neutral-900">MENUfy by Bisionn</p>
                   <p className="text-[16px] text-neutral-500 mt-1">Restaurant Management Platform</p>
                   <p className="text-[16px] text-neutral-500">support@bisionn.com</p>
+                  {companyGstNumber && (
+                    <p className="text-[16px] text-neutral-500 mt-0.5">
+                      <span className="uppercase tracking-wider">GSTIN: </span>
+                      <span className="font-semibold text-neutral-700 font-mono">{companyGstNumber}</span>
+                    </p>
+                  )}
                 </div>
               </div>
 

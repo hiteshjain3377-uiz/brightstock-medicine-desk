@@ -250,8 +250,41 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
         </CardContent>
       </Card>
 
+      {/* Company GST Number — printed on all subscription invoices */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Receipt className="w-5 h-5" />
+            Company GST Number
+          </CardTitle>
+          <CardDescription>
+            Enter your company GSTIN. It will be shown in the “From” block of every
+            subscription / e-invoice that customers receive.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Label>GST Number (GSTIN)</Label>
+          <Input
+            placeholder={loadingGst ? "Loading..." : "e.g. 22AAAAA0000A1Z5"}
+            value={companyGstNumber}
+            onChange={(e) => setCompanyGstNumber(e.target.value.toUpperCase())}
+            maxLength={20}
+            className="font-mono uppercase"
+            disabled={loadingGst}
+          />
+          <Button onClick={handleSaveGst} disabled={savingGst || loadingGst}>
+            {savingGst ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            Save GST Number
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Leave blank to omit GST number from invoices.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Store Signup Page Password */}
       <StoreSignupGateSettings />
+
 
       {/* Countries & Pricing */}
       <CountryManagement />

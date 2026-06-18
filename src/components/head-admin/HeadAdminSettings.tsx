@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check } from "lucide-react";
+import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check, Receipt } from "lucide-react";
 import ParentIntegration from "@/components/cafe/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
 import StoreSignupGateSettings from "@/components/head-admin/StoreSignupGateSettings";
@@ -28,6 +28,46 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   const [loadingAccessCode, setLoadingAccessCode] = useState(true);
   const [showAccessCode, setShowAccessCode] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const [companyGstNumber, setCompanyGstNumber] = useState<string>("");
+  const [loadingGst, setLoadingGst] = useState(true);
+  const [savingGst, setSavingGst] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("menufy_head_admin_settings" as any)
+          .select("company_gst_number")
+          .maybeSingle();
+        if (active && data) {
+          setCompanyGstNumber(((data as any).company_gst_number ?? "") as string);
+        }
+      } catch {
+        // ignore
+      } finally {
+        if (active) setLoadingGst(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const handleSaveGst = async () => {
+    setSavingGst(true);
+    try {
+      const { error } = await supabase
+        .from("menufy_head_admin_settings" as any)
+        .update({ company_gst_number: companyGstNumber.trim() || null, updated_at: new Date().toISOString() } as any)
+        .not("id", "is", null);
+      if (error) throw error;
+      toast({ title: "GST number saved", description: "Your company GST number will now appear on all subscription invoices." });
+    } catch {
+      toast({ title: "Error", description: "Could not save GST number.", variant: "destructive" });
+    }
+    setSavingGst(false);
+  };
+
 
   useEffect(() => {
     (async () => {
@@ -210,8 +250,41 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
         </CardContent>
       </Card>
 
+      {/* Company GST Number — printed on all subscription invoices */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Receipt className="w-5 h-5" />
+            Company GST Number
+          </CardTitle>
+          <CardDescription>
+            Enter your company GSTIN. It will be shown in the “From” block of every
+            subscription / e-invoice that customers receive.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Label>GST Number (GSTIN)</Label>
+          <Input
+            placeholder={loadingGst ? "Loading..." : "e.g. 22AAAAA0000A1Z5"}
+            value={companyGstNumber}
+            onChange={(e) => setCompanyGstNumber(e.target.value.toUpperCase())}
+            maxLength={20}
+            className="font-mono uppercase"
+            disabled={loadingGst}
+          />
+          <Button onClick={handleSaveGst} disabled={savingGst || loadingGst}>
+            {savingGst ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            Save GST Number
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Leave blank to omit GST number from invoices.
+          </p>
+        </CardContent>
+      </Card>
+
       {/* Store Signup Page Password */}
       <StoreSignupGateSettings />
+
 
       {/* Countries & Pricing */}
       <CountryManagement />

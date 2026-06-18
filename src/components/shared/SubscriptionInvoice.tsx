@@ -147,6 +147,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <p style="font-size:18px;font-weight:700;color:#111827;margin:0;">MENUfy by Bisionn</p>
             <p style="font-size:16px;color:#6b7280;margin:4px 0 0;">Restaurant Management Platform</p>
             <p style="font-size:16px;color:#6b7280;margin:2px 0 0;">support@bisionn.com</p>
+            ${companyGstNumber ? `<p style="font-size:16px;color:#6b7280;margin:2px 0 0;"><span style="text-transform:uppercase;letter-spacing:0.08em;">GSTIN: </span><span style="font-weight:600;color:#374151;font-family:'Courier New',monospace;">${companyGstNumber}</span></p>` : ""}
           </div>
         </div>
 

@@ -29,6 +29,46 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   const [showAccessCode, setShowAccessCode] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const [companyGstNumber, setCompanyGstNumber] = useState<string>("");
+  const [loadingGst, setLoadingGst] = useState(true);
+  const [savingGst, setSavingGst] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from("menufy_head_admin_settings" as any)
+          .select("company_gst_number")
+          .maybeSingle();
+        if (active && data) {
+          setCompanyGstNumber(((data as any).company_gst_number ?? "") as string);
+        }
+      } catch {
+        // ignore
+      } finally {
+        if (active) setLoadingGst(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const handleSaveGst = async () => {
+    setSavingGst(true);
+    try {
+      const { error } = await supabase
+        .from("menufy_head_admin_settings" as any)
+        .update({ company_gst_number: companyGstNumber.trim() || null, updated_at: new Date().toISOString() } as any)
+        .not("id", "is", null);
+      if (error) throw error;
+      toast({ title: "GST number saved", description: "Your company GST number will now appear on all subscription invoices." });
+    } catch {
+      toast({ title: "Error", description: "Could not save GST number.", variant: "destructive" });
+    }
+    setSavingGst(false);
+  };
+
+
   useEffect(() => {
     (async () => {
       try {

@@ -1834,9 +1834,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       {/* Counter selector removed as requested */}
       {/* Menu Section */}
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
+        {/* Platform Phone Order — visible above menu on mobile/tablet only */}
+        <div className="lg:hidden mb-3">
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => setShowManualOrder(true)}
+          >
+            <Globe className="w-4 h-4 mr-2" />
+            Platform Phone Order
+          </Button>
+        </div>
         {/* Counter selector removed as requested */}
         {/* Search and Categories */}
         <div className="space-y-4 mb-4">
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
@@ -2020,8 +2032,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         style={{ ["--cart-w" as any]: `${cartWidth}px` }}
         className="w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col lg:h-full lg:max-h-full"
       >
-        {/* Phone Order Button */}
-        <div className="p-4 border-b border-border">
+        {/* Phone Order Button — desktop only (mobile/tablet has it above the menu) */}
+        <div className="hidden lg:block p-4 border-b border-border">
           <Button
             variant="outline"
             className="w-full"
@@ -2031,6 +2043,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             Platform Phone Order
             </Button>
           </div>
+
 
         {/* Cart Items */}
         <ScrollArea className="flex-1 min-h-0 p-4">

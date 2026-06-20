@@ -1834,9 +1834,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       {/* Counter selector removed as requested */}
       {/* Menu Section */}
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
+        {/* Platform Phone Order — visible above menu on mobile/tablet only */}
+        <div className="lg:hidden mb-3">
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => setShowManualOrder(true)}
+          >
+            <Globe className="w-4 h-4 mr-2" />
+            Platform Phone Order
+          </Button>
+        </div>
         {/* Counter selector removed as requested */}
         {/* Search and Categories */}
         <div className="space-y-4 mb-4">
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 

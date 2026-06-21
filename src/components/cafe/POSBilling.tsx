@@ -2270,7 +2270,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       </div>
 
       {/* Mobile/Tablet swipe-up Cart Drawer */}
-      <Drawer open={cartDrawerOpen} onOpenChange={setCartDrawerOpen}>
+      <Drawer open={cartDrawerOpen} onOpenChange={setCartDrawerOpen} handleOnly dismissible shouldScaleBackground={false}>
         <DrawerTrigger asChild>
           <button
             type="button"

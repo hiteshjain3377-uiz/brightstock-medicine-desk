@@ -192,6 +192,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const cartCountRef = useRef(0);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [focusedItemIdx, setFocusedItemIdx] = useState(0);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const checkoutDialogRef = useRef<HTMLDivElement>(null);

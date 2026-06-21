@@ -2270,7 +2270,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       </div>
 
       {/* Mobile/Tablet swipe-up Cart Drawer */}
-      <Drawer open={cartDrawerOpen} onOpenChange={setCartDrawerOpen}>
+      <Drawer open={cartDrawerOpen} onOpenChange={setCartDrawerOpen} handleOnly dismissible shouldScaleBackground={false}>
         <DrawerTrigger asChild>
           <button
             type="button"
@@ -2301,7 +2301,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <DrawerHeader className="pb-2 text-left">
             <DrawerTitle>Your Cart</DrawerTitle>
           </DrawerHeader>
-          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div data-vaul-no-drag className="flex flex-col flex-1 min-h-0 overflow-hidden [contain:layout_paint]">
             {cartPanelInner}
           </div>
         </DrawerContent>

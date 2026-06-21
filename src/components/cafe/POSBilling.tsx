@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp } from "lucide-react";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -191,6 +192,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const cartCountRef = useRef(0);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [focusedItemIdx, setFocusedItemIdx] = useState(0);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const checkoutDialogRef = useRef<HTMLDivElement>(null);
@@ -1829,8 +1831,240 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setShowMembershipDialog(false);
   };
 
+  const cartPanelInner = (
+    <>
+      {/* Phone Order Button — desktop only (mobile/tablet has it above the menu) */}
+      <div className="hidden lg:block p-4 border-b border-border">
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => setShowManualOrder(true)}
+        >
+          <Globe className="w-4 h-4 mr-2" />
+          Platform Phone Order
+        </Button>
+      </div>
+
+      {/* Cart Items */}
+      <ScrollArea className="flex-1 min-h-0 p-4">
+        {cart.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
+            <p>Cart is empty</p>
+            <p className="text-sm">Add items to start an order</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {cart.map(item => (
+              <div key={item.id} className={`rounded-lg p-3 ${item.isMembership ? "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900" : "bg-muted/50"}`}>
+                <div className="flex justify-between items-start mb-2">
+                  <div className="flex-1">
+                    <h4 className="font-medium text-sm">
+                      {item.isMembership ? item.customName : item.menuItem?.name}
+                      {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
+                    </h4>
+                    {!item.isMembership && item.modifiers.length > 0 && (
+                      <div className="mt-1 space-y-0.5">
+                        {item.modifiers.map((mod) => (
+                          <div key={`${mod.name}-${mod.price}`} className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                            <span>+ {mod.name}</span>
+                            <span>{cs}{Number(mod.price || 0).toFixed(2)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {item.isMembership && (
+                      <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => {
+                      removeFromCart(item.id);
+                      if (item.isMembership) {
+                        toast({ title: "Membership removed from bill", description: "The membership charge will not be billed." });
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4 text-destructive" />
+                  </Button>
+                </div>
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-7 w-7"
+                      onClick={() => updateQuantity(item.id, -1)}
+                    >
+                      <Minus className="w-3 h-3" />
+                    </Button>
+                    <span className="w-8 text-center font-medium">{item.quantity}</span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-7 w-7"
+                      onClick={() => updateQuantity(item.id, 1)}
+                    >
+                      <Plus className="w-3 h-3" />
+                    </Button>
+                  </div>
+                  <span className="font-bold">{cs}{item.totalPrice.toFixed(2)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </ScrollArea>
+
+      {/* Promo Code & Discounts - Pinned to Bottom */}
+      {cart.length > 0 && (
+        <div className="p-4 border-t border-border space-y-3 mt-auto bg-card">
+          {/* Progress to next milestone */}
+          {discountMilestones.length > 0 && getNextMilestone() && (
+            <div className="bg-primary/10 rounded-lg p-3">
+              <div className="flex justify-between text-sm mb-1">
+                <span>Add {cs}{round2(getNextMilestone()!.threshold - getSubtotal()).toFixed(2)} more for {getNextMilestone()!.discount_percentage}% off</span>
+              </div>
+              <div className="w-full bg-muted rounded-full h-2">
+                <div
+                  className="bg-primary h-2 rounded-full transition-all"
+                  style={{ width: `${Math.min(100, (getSubtotal() / getNextMilestone()!.threshold) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Loyalty Discount Banner */}
+          {loyaltyDiscountPercent > 0 && (
+            <div className="bg-orange-subtle rounded-lg p-3 border border-amber-200 dark:border-amber-800">
+              <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-300">
+                <Award className="w-4 h-4" />
+                <span>Loyalty: {loyaltyDiscountPercent}% off ({customerVisitCount} visits)</span>
+              </div>
+            </div>
+          )}
+
+          {/* Auto Stamp Card Reward Banner */}
+          {customerPhone.length === 10 && stampReward?.isEnabled && (
+            <div className={`rounded-lg p-3 border ${isStampRewardEligible() ? "bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-800" : "bg-muted/40 border-border"}`}>
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <Award className={`w-4 h-4 ${isStampRewardEligible() ? "text-green-600" : "text-muted-foreground"}`} />
+                {isStampRewardEligible() ? (
+                  <span className="text-green-700 dark:text-green-300">
+                    🎉 Stamp card complete! {getStampRewardLabel()} auto-applied (-{cs}{getStampRewardDiscountAmount().toFixed(2)})
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">
+                    Stamps: {customerStamps}/{stampReward.stampsRequired} — {Math.max(0, stampReward.stampsRequired - customerStamps - 1)} more order(s) for the reward
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Promo Code Input */}
+          {promoCodes.length > 0 && !appliedPromo && (
+            <div className="flex gap-2">
+              <Input
+                placeholder="Enter promo code"
+                value={promoCode}
+                onChange={e => setPromoCode(e.target.value.toUpperCase())}
+                className="flex-1"
+              />
+              <Button onClick={applyPromoCode} variant="outline">Apply</Button>
+            </div>
+          )}
+
+          {appliedPromo && (
+            <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/30 p-2 rounded-lg border border-green-200 dark:border-green-800">
+              <span className="text-sm text-green-700 dark:text-green-300">
+                <Badge variant="default" className="mr-2">{appliedPromo.code}</Badge>
+                {appliedPromo.discount_value}% off applied!
+              </span>
+              <Button variant="ghost" size="sm" onClick={removePromo} className="text-red-500 h-6">
+                <Trash2 className="w-3 h-3" />
+              </Button>
+            </div>
+          )}
+
+          <div className="space-y-1 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span>{cs}{getSubtotal().toFixed(2)}</span>
+            </div>
+            {getPackingCharge() > 0 && (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Packing Charge</span>
+                  <span>{cs}{getPackingCharge().toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between font-medium border-t pt-1">
+                  <span>Total</span>
+                  <span>{cs}{(getSubtotal() + getPackingCharge()).toFixed(2)}</span>
+                </div>
+              </>
+            )}
+            {getMilestoneMembershipPromoLines().filter(line => line.kind !== "promo").map((line) => (
+              <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-600">
+                <span className="min-w-0 break-words leading-snug">{line.label}</span>
+                <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+              </div>
+            ))}
+            {getLoyaltyDiscountAmount() > 0 && (
+              <div className="flex justify-between text-green-600">
+                <span>Loyalty Discount ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
+                <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
+              </div>
+            )}
+            {getMilestoneMembershipPromoLines().filter(line => line.kind === "promo").map((line) => (
+              <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-600">
+                <span className="min-w-0 break-words leading-snug">{line.label}</span>
+                <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
+              </div>
+            ))}
+            {(getMilestoneMembershipPromoLines().length > 0 || getLoyaltyDiscountAmount() > 0) && (
+              <div className="flex justify-between font-medium border-t pt-1">
+                <span>Taxable Value</span>
+                <span>{cs}{getNetTaxable().toFixed(2)}</span>
+              </div>
+            )}
+            {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
+              const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
+              const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
+              return (
+                <>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">CGST ({fp(g.cgstPercent)}%)</span>
+                    <span>{cs}{g.cgstAmount.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">SGST ({fp(g.sgstPercent)}%)</span>
+                    <span>{cs}{g.sgstAmount.toFixed(2)}</span>
+                  </div>
+                </>
+              );
+            })() : null}
+            <div className="flex justify-between font-bold text-lg pt-2 border-t">
+              <span>Grand Total</span>
+              <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
+            </div>
+          </div>
+
+          <Button className="w-full" size="lg" onClick={() => { setIsCheckoutOpen(true); setCartDrawerOpen(false); }}>
+            <Plus className="w-4 h-4 mr-2" />
+            Add Order
+          </Button>
+        </div>
+      )}
+    </>
+  );
+
   return (
-    <div className="flex flex-col lg:flex-row gap-4 max-w-full lg:overflow-hidden lg:h-[calc(100dvh-8rem)]">
+    <div className="flex flex-col lg:flex-row gap-4 max-w-full lg:overflow-hidden lg:h-[calc(100dvh-8rem)] pb-24 lg:pb-0">
+
       {/* Counter selector removed as requested */}
       {/* Menu Section */}
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
@@ -2027,239 +2261,52 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       >
         <div className="h-16 w-1 rounded-full bg-border group-hover:bg-primary transition-colors" />
       </div>
-      {/* Cart Section */}
+      {/* Cart Section — Desktop only (mobile/tablet uses swipe-up Drawer below) */}
       <div
         style={{ ["--cart-w" as any]: `${cartWidth}px` }}
-        className="w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex flex-col lg:h-full lg:max-h-full"
+        className="hidden lg:flex w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex-col lg:h-full lg:max-h-full"
       >
-        {/* Phone Order Button — desktop only (mobile/tablet has it above the menu) */}
-        <div className="hidden lg:block p-4 border-b border-border">
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => setShowManualOrder(true)}
-          >
-            <Globe className="w-4 h-4 mr-2" />
-            Platform Phone Order
-            </Button>
-          </div>
-
-
-        {/* Cart Items */}
-        <ScrollArea className="flex-1 min-h-0 p-4">
-          {cart.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
-              <p>Cart is empty</p>
-              <p className="text-sm">Add items to start an order</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {cart.map(item => (
-                <div key={item.id} className={`rounded-lg p-3 ${item.isMembership ? "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900" : "bg-muted/50"}`}>
-                  <div className="flex justify-between items-start mb-2">
-                    <div className="flex-1">
-                      <h4 className="font-medium text-sm">
-                        {item.isMembership ? item.customName : item.menuItem?.name}
-                        {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
-                      </h4>
-                      {!item.isMembership && item.modifiers.length > 0 && (
-                        <div className="mt-1 space-y-0.5">
-                          {item.modifiers.map((mod) => (
-                            <div key={`${mod.name}-${mod.price}`} className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                              <span>+ {mod.name}</span>
-                              <span>{cs}{Number(mod.price || 0).toFixed(2)}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {item.isMembership && (
-                        <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
-                      )}
-                    </div>
-                    <Button 
-                      variant="ghost" 
-                      size="icon"
-                      className="h-6 w-6"
-                      onClick={() => {
-                        removeFromCart(item.id);
-                        if (item.isMembership) {
-                          toast({ title: "Membership removed from bill", description: "The membership charge will not be billed." });
-                        }
-                      }}
-                    >
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </Button>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => updateQuantity(item.id, -1)}
-                      >
-                        <Minus className="w-3 h-3" />
-                      </Button>
-                      <span className="w-8 text-center font-medium">{item.quantity}</span>
-                      <Button 
-                        variant="outline" 
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => updateQuantity(item.id, 1)}
-                      >
-                        <Plus className="w-3 h-3" />
-                      </Button>
-                    </div>
-                    <span className="font-bold">{cs}{item.totalPrice.toFixed(2)}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </ScrollArea>
-
-        {/* Promo Code & Discounts - Pinned to Bottom */}
-        {cart.length > 0 && (
-          <div className="p-4 border-t border-border space-y-3 mt-auto bg-card">
-            {/* Progress to next milestone */}
-            {discountMilestones.length > 0 && getNextMilestone() && (
-              <div className="bg-primary/10 rounded-lg p-3">
-                <div className="flex justify-between text-sm mb-1">
-                  <span>Add {cs}{round2(getNextMilestone()!.threshold - getSubtotal()).toFixed(2)} more for {getNextMilestone()!.discount_percentage}% off</span>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, (getSubtotal() / getNextMilestone()!.threshold) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Loyalty Discount Banner */}
-            {loyaltyDiscountPercent > 0 && (
-              <div className="bg-orange-subtle rounded-lg p-3 border border-amber-200 dark:border-amber-800">
-                <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-300">
-                  <Award className="w-4 h-4" />
-                  <span>Loyalty: {loyaltyDiscountPercent}% off ({customerVisitCount} visits)</span>
-                </div>
-              </div>
-            )}
-
-            {/* Auto Stamp Card Reward Banner */}
-            {customerPhone.length === 10 && stampReward?.isEnabled && (
-              <div className={`rounded-lg p-3 border ${isStampRewardEligible() ? "bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-800" : "bg-muted/40 border-border"}`}>
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <Award className={`w-4 h-4 ${isStampRewardEligible() ? "text-green-600" : "text-muted-foreground"}`} />
-                  {isStampRewardEligible() ? (
-                    <span className="text-green-700 dark:text-green-300">
-                      🎉 Stamp card complete! {getStampRewardLabel()} auto-applied (-{cs}{getStampRewardDiscountAmount().toFixed(2)})
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      Stamps: {customerStamps}/{stampReward.stampsRequired} — {Math.max(0, stampReward.stampsRequired - customerStamps - 1)} more order(s) for the reward
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Promo Code Input */}
-            {promoCodes.length > 0 && !appliedPromo && (
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Enter promo code"
-                  value={promoCode}
-                  onChange={e => setPromoCode(e.target.value.toUpperCase())}
-                  className="flex-1"
-                />
-                <Button onClick={applyPromoCode} variant="outline">Apply</Button>
-              </div>
-            )}
-
-            {appliedPromo && (
-              <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/30 p-2 rounded-lg border border-green-200 dark:border-green-800">
-                <span className="text-sm text-green-700 dark:text-green-300">
-                  <Badge variant="default" className="mr-2">{appliedPromo.code}</Badge>
-                  {appliedPromo.discount_value}% off applied!
-                </span>
-                <Button variant="ghost" size="sm" onClick={removePromo} className="text-red-500 h-6">
-                  <Trash2 className="w-3 h-3" />
-                </Button>
-              </div>
-            )}
-
-            <div className="space-y-1 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{cs}{getSubtotal().toFixed(2)}</span>
-              </div>
-              {getPackingCharge() > 0 && (
-                <>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Packing Charge</span>
-                    <span>{cs}{getPackingCharge().toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between font-medium border-t pt-1">
-                    <span>Total</span>
-                    <span>{cs}{(getSubtotal() + getPackingCharge()).toFixed(2)}</span>
-                  </div>
-                </>
-              )}
-              {getMilestoneMembershipPromoLines().filter(line => line.kind !== "promo").map((line) => (
-                <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-600">
-                  <span className="min-w-0 break-words leading-snug">{line.label}</span>
-                  <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
-                </div>
-              ))}
-              {getLoyaltyDiscountAmount() > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>Loyalty Discount ({loyaltyDiscountPercent}% · {customerVisitCount} visits)</span>
-                  <span>-{cs}{getLoyaltyDiscountAmount().toFixed(2)}</span>
-                </div>
-              )}
-              {getMilestoneMembershipPromoLines().filter(line => line.kind === "promo").map((line) => (
-                <div key={line.kind} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-green-600">
-                  <span className="min-w-0 break-words leading-snug">{line.label}</span>
-                  <span className="shrink-0 tabular-nums whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
-                </div>
-              ))}
-              {(getMilestoneMembershipPromoLines().length > 0 || getLoyaltyDiscountAmount() > 0) && (
-                <div className="flex justify-between font-medium border-t pt-1">
-                  <span>Taxable Value</span>
-                  <span>{cs}{getNetTaxable().toFixed(2)}</span>
-                </div>
-              )}
-              {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
-                const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
-                const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
-                return (
-                  <>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">CGST ({fp(g.cgstPercent)}%)</span>
-                      <span>{cs}{g.cgstAmount.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">SGST ({fp(g.sgstPercent)}%)</span>
-                      <span>{cs}{g.sgstAmount.toFixed(2)}</span>
-                    </div>
-                  </>
-                );
-              })() : null}
-              <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                <span>Grand Total</span>
-                <span className="text-primary">{cs}{getTotal().toFixed(2)}</span>
-              </div>
-            </div>
-            
-            <Button className="w-full" size="lg" onClick={() => setIsCheckoutOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Order
-            </Button>
-          </div>
-        )}
+        {cartPanelInner}
       </div>
+
+      {/* Mobile/Tablet swipe-up Cart Drawer */}
+      <Drawer open={cartDrawerOpen} onOpenChange={setCartDrawerOpen}>
+        <DrawerTrigger asChild>
+          <button
+            type="button"
+            aria-label="Open cart"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-card border-t border-border shadow-[0_-4px_12px_rgba(0,0,0,0.08)] flex flex-col items-center pt-1.5 pb-3 px-4"
+          >
+            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/40 mb-2" />
+            <div className="flex items-center justify-between w-full">
+              <div className="flex items-center gap-2">
+                <ShoppingCart className="w-5 h-5 text-primary" />
+                <span className="font-medium text-sm">
+                  {cart.length === 0
+                    ? "Cart is empty"
+                    : `${cart.reduce((s, i) => s + i.quantity, 0)} item${cart.reduce((s, i) => s + i.quantity, 0) > 1 ? "s" : ""}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {cart.length > 0 && (
+                  <span className="font-bold text-primary text-sm">{cs}{getTotal().toFixed(2)}</span>
+                )}
+                <ChevronUp className="w-4 h-4 text-muted-foreground" />
+              </div>
+            </div>
+            <span className="text-[10px] text-muted-foreground mt-1">Swipe up to view cart</span>
+          </button>
+        </DrawerTrigger>
+        <DrawerContent className="max-h-[90vh]">
+          <DrawerHeader className="pb-2 text-left">
+            <DrawerTitle>Your Cart</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            {cartPanelInner}
+          </div>
+        </DrawerContent>
+      </Drawer>
+
 
       {/* Checkout Dialog */}
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>

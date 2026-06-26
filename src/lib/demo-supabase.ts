@@ -104,6 +104,52 @@ function buildSeed(): Tables {
     item(categories[3].id, "Tiramisu", 240, true, 12, ["Espresso", "Cappuccino"]),
   ];
 
+  // Variants & modifiers (customize add-ons) for common items
+  const findItem = (n: string) => items.find((x: any) => x.name === n)!;
+  const variant = (item: any, name: string, price: number, order = 0) => ({
+    id: uuid(), store_id: storeId, menu_item_id: item.id, name, price,
+    display_order: order, is_available: true, created_at: nowIso,
+  });
+  const modifier = (item: any, name: string, price: number, type = "addon") => ({
+    id: uuid(), store_id: storeId, menu_item_id: item.id, name, price,
+    modifier_type: type, is_available: true, created_at: nowIso,
+  });
+  const itemVariants: Row[] = [
+    variant(findItem("Cappuccino"), "Small", 0, 0),
+    variant(findItem("Cappuccino"), "Regular", 30, 1),
+    variant(findItem("Cappuccino"), "Large", 60, 2),
+    variant(findItem("Latte"), "Regular", 0, 0),
+    variant(findItem("Latte"), "Large", 50, 1),
+    variant(findItem("Cold Brew"), "Regular", 0, 0),
+    variant(findItem("Cold Brew"), "Large", 60, 1),
+    variant(findItem("Veg Sandwich"), "Single", 0, 0),
+    variant(findItem("Veg Sandwich"), "Double", 70, 1),
+    variant(findItem("Masala Chai"), "Small", 0, 0),
+    variant(findItem("Masala Chai"), "Large", 20, 1),
+  ];
+  const itemModifiers: Row[] = [
+    modifier(findItem("Cappuccino"), "Extra Cream", 20),
+    modifier(findItem("Cappuccino"), "Extra Shot", 30),
+    modifier(findItem("Cappuccino"), "Hazelnut Syrup", 25),
+    modifier(findItem("Latte"), "Extra Shot", 30),
+    modifier(findItem("Latte"), "Vanilla Syrup", 25),
+    modifier(findItem("Latte"), "Oat Milk", 40),
+    modifier(findItem("Espresso"), "Extra Shot", 30),
+    modifier(findItem("Mocha"), "Whipped Cream", 20),
+    modifier(findItem("Mocha"), "Extra Chocolate", 25),
+    modifier(findItem("Cold Brew"), "Vanilla Syrup", 25),
+    modifier(findItem("Masala Chai"), "Extra Ginger", 10),
+    modifier(findItem("Veg Sandwich"), "Add Cheese", 30),
+    modifier(findItem("Veg Sandwich"), "Add Mayo", 15),
+    modifier(findItem("Chicken Roll"), "Extra Spicy", 0),
+    modifier(findItem("Chicken Roll"), "Add Cheese", 30),
+    modifier(findItem("Brownie"), "With Ice Cream", 50),
+    modifier(findItem("Pasta Alfredo"), "Add Chicken", 80),
+    modifier(findItem("Pasta Alfredo"), "Extra Cheese", 30),
+  ];
+
+
+
 
   // Staff are modeled as named counters + cash-register shifts (the cashier_name
   // field). This is how the real app tracks who is on shift.

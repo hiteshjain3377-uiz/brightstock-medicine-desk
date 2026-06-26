@@ -459,8 +459,9 @@ function buildSeed(): Tables {
     menufy_store_subscriptions: [subscription],
     menufy_menu_categories: categories,
     menufy_menu_items: items,
-    menufy_item_variants: [],
-    menufy_item_modifiers: [],
+    menufy_item_variants: itemVariants,
+    menufy_item_modifiers: itemModifiers,
+
     menufy_store_counters: counters,
     menufy_cafe_tables: tables,
     menufy_table_reservations: reservations,

@@ -286,14 +286,14 @@ function buildSeed(): Tables {
 
   const store = {
     id: storeId,
-    name: "Demo Café",
+    name: "Demo Café — Bandra",
     slug: "demo-cafe",
     status: "active",
     storage_mode: "cloud",
     kitchen_display_enabled: true,
     require_customer_details: false,
     cash_counters_enabled: true,
-    address: "123 Demo Street, Mumbai",
+    address: "123 Demo Street, Bandra West, Mumbai",
     phone: "+91 90000 00000",
     email: "demo@menufy.in",
     gst_number: "27ABCDE1234F1Z5",
@@ -306,6 +306,19 @@ function buildSeed(): Tables {
     updated_at: nowIso,
     owner_user_id: DEMO_USER_ID,
   };
+
+  // Additional branches (multi-store) for the StoreSwitcher
+  const branchStores: Row[] = [
+    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "Demo Café — Andheri", slug: "demo-cafe-andheri", address: "44 Demo Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 90000 00001" },
+    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "Demo Café — Powai",   slug: "demo-cafe-powai",   address: "12 Hiranandani Gardens, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 90000 00002" },
+  ];
+  const linkedStores: Row[] = branchStores.map((b) => ({
+    id: uuid(),
+    owner_user_id: DEMO_USER_ID,
+    primary_store_id: storeId,
+    linked_store_id: b.id,
+    created_at: daysAgo(30),
+  }));
 
   const subscription = {
     id: uuid(),
@@ -321,7 +334,7 @@ function buildSeed(): Tables {
   };
 
   return {
-    menufy_stores: [store],
+    menufy_stores: [store, ...branchStores],
     menufy_store_subscriptions: [subscription],
     menufy_menu_categories: categories,
     menufy_menu_items: items,
@@ -329,25 +342,25 @@ function buildSeed(): Tables {
     menufy_item_modifiers: [],
     menufy_store_counters: counters,
     menufy_cafe_tables: tables,
-    menufy_table_reservations: [],
+    menufy_table_reservations: reservations,
     menufy_customers: customers,
-    menufy_customer_stamps: [],
-    menufy_stamp_settings: [],
-    menufy_customer_memberships: [],
-    menufy_membership_plans: [],
+    menufy_customer_stamps: customerStamps,
+    menufy_stamp_settings: stampSettings,
+    menufy_customer_memberships: customerMemberships,
+    menufy_membership_plans: membershipPlans,
     menufy_membership_settings: [],
-    menufy_promo_codes: [],
+    menufy_promo_codes: promoCodes,
     menufy_loyalty_discounts: [],
-    menufy_discount_milestones: [],
+    menufy_discount_milestones: milestones,
     menufy_orders: orders,
     menufy_order_items: orderItems,
-    menufy_expenses: [],
+    menufy_expenses: expenses,
     menufy_food_aggregators: [],
-    menufy_cash_register: [],
+    menufy_cash_register: cashRegister,
     menufy_settings: [],
     menufy_bill_records: [],
     menufy_customer_wallet_transactions: [],
-    menufy_linked_stores: [],
+    menufy_linked_stores: linkedStores,
     menufy_store_softwares: [],
     menufy_installed_addons: [],
     menufy_store_addon_subscriptions: [],

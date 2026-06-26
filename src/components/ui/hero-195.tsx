@@ -105,11 +105,12 @@ export const Hero195 = () => {
             <Button
               size="default"
               variant="outline"
-              className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
+              className="h-9 gap-1.5 rounded-full border-2 border-primary bg-transparent px-4 text-[11px] font-bold uppercase tracking-wide text-primary hover:bg-primary/10 hover:text-primary sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
               onClick={() => navigate("/demo/dashboard")}
             >
               View Live Demo
             </Button>
+
           </div>
 
           {/* Laptop Mockup - all images in DOM, toggle visibility for instant switching */}

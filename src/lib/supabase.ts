@@ -15,9 +15,30 @@ import { sharedBackendClient as cloudClient } from "@/lib/shared-backend";
 // identically to before.
 import { localFrom, localRpc, isLocalRoutable } from "./local-supabase";
 import { shouldRouteLocal, getCurrentLocalStoreId } from "./current-local-store";
+import {
+  isDemoMode,
+  demoFrom,
+  demoRpc,
+  demoChannel,
+  demoRemoveChannel,
+  demoAuth,
+  demoFunctions,
+  demoStorage,
+} from "./demo-supabase";
 
 export const supabase: typeof cloudClient = new Proxy(cloudClient, {
   get(target, prop, receiver) {
+    // ----- Demo mode short-circuit: nothing ever leaves the browser -----
+    if (isDemoMode()) {
+      if (prop === "from") return (table: string) => demoFrom(table) as any;
+      if (prop === "rpc") return (fn: string, args?: Record<string, unknown>) => demoRpc(fn, args) as any;
+      if (prop === "channel") return (name: string) => demoChannel(name);
+      if (prop === "removeChannel") return (ch: any) => demoRemoveChannel(ch);
+      if (prop === "auth") return demoAuth as any;
+      if (prop === "functions") return demoFunctions as any;
+      if (prop === "storage") return demoStorage as any;
+    }
+
     if (prop === "from") {
       return (table: string) => {
         if (isLocalRoutable(table) && shouldRouteLocal()) {

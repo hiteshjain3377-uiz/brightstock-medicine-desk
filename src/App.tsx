@@ -41,6 +41,7 @@ function lazyWithRetry<T extends ComponentType<any>>(
 // and public links (QR menu, bill, loyalty card) open fast.
 const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
+const DemoDashboard = lazyWithRetry(() => import("./pages/DemoDashboard"));
 const DigitalMenu = lazyWithRetry(() => import("./pages/DigitalMenu"));
 const BillView = lazyWithRetry(() => import("./pages/BillView"));
 const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
@@ -92,6 +93,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/demo/dashboard" element={<DemoDashboard />} />
               <Route path="/menu/:slug" element={<DigitalMenu />} />
               <Route path="/bill/:storeSlug/:orderNumber" element={<BillView />} />
               <Route path="/checkout/subscription" element={<SubscriptionCheckout />} />

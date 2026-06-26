@@ -93,14 +93,24 @@ export const Hero195 = () => {
             operations.
           </p>
 
-          {/* CTA */}
-          <Button
-            size="default"
-            className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
-            onClick={() => navigate("/create-store")}
-          >
-            Get Started
-          </Button>
+          {/* CTAs */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              size="default"
+              className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
+              onClick={() => navigate("/create-store")}
+            >
+              Get Started
+            </Button>
+            <Button
+              size="default"
+              variant="outline"
+              className="h-9 gap-1.5 rounded-full px-4 text-[11px] font-bold uppercase tracking-wide sm:h-10 sm:gap-2 sm:px-6 sm:text-xs"
+              onClick={() => navigate("/demo/dashboard")}
+            >
+              View Live Demo
+            </Button>
+          </div>
 
           {/* Laptop Mockup - all images in DOM, toggle visibility for instant switching */}
           <div className="mt-3 w-full max-w-6xl">

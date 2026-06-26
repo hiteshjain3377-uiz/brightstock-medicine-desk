@@ -43,7 +43,14 @@ function buildSeed(): Tables {
   });
   const categories = [cat("Coffee", 0), cat("Tea", 1), cat("Snacks", 2), cat("Desserts", 3)];
 
-  const item = (cat_id: string, name: string, price: number, veg = true) => ({
+  const item = (
+    cat_id: string,
+    name: string,
+    price: number,
+    veg = true,
+    stock: number | null = null,
+    pairing: string[] = [],
+  ) => ({
     id: uuid(),
     store_id: storeId,
     category_id: cat_id,
@@ -54,28 +61,49 @@ function buildSeed(): Tables {
     image_url: null,
     is_available: true,
     is_vegetarian: veg,
+    is_veg: veg,
     is_bestseller: false,
     tax_percentage: 5,
     display_order: 0,
-    stock: null,
+    stock,
+    recommended_pairing: pairing,
     created_at: nowIso,
     updated_at: nowIso,
   });
 
   const items: Row[] = [
-    item(categories[0].id, "Cappuccino", 180),
-    item(categories[0].id, "Latte", 200),
-    item(categories[0].id, "Espresso", 150),
-    item(categories[1].id, "Masala Chai", 60),
-    item(categories[1].id, "Green Tea", 80),
-    item(categories[2].id, "Veg Sandwich", 140),
-    item(categories[2].id, "Chicken Roll", 220, false),
-    item(categories[2].id, "Samosa", 40),
-    item(categories[3].id, "Brownie", 160),
-    item(categories[3].id, "Cheesecake", 220),
-    item(categories[3].id, "Ice Cream", 120),
-    item(categories[3].id, "Cookies", 90),
+    // Coffee
+    item(categories[0].id, "Cappuccino", 180, true, 45, ["Brownie", "Cookies"]),
+    item(categories[0].id, "Latte", 200, true, 38, ["Cheesecake", "Croissant"]),
+    item(categories[0].id, "Espresso", 150, true, 60, ["Cookies"]),
+    item(categories[0].id, "Americano", 140, true, 50, ["Brownie"]),
+    item(categories[0].id, "Mocha", 220, true, 30, ["Brownie", "Ice Cream"]),
+    item(categories[0].id, "Cold Brew", 240, true, 25, ["Cheesecake"]),
+    item(categories[0].id, "Hazelnut Latte", 250, true, 28, ["Cookies"]),
+    // Tea
+    item(categories[1].id, "Masala Chai", 60, true, 80, ["Samosa", "Cookies"]),
+    item(categories[1].id, "Green Tea", 80, true, 55, ["Veg Sandwich"]),
+    item(categories[1].id, "Lemon Tea", 70, true, 40, ["Cookies"]),
+    item(categories[1].id, "Iced Tea", 110, true, 35, ["Veg Sandwich"]),
+    item(categories[1].id, "Kashmiri Kahwa", 120, true, 20, ["Brownie"]),
+    // Snacks
+    item(categories[2].id, "Veg Sandwich", 140, true, 22, ["Masala Chai", "Iced Tea"]),
+    item(categories[2].id, "Chicken Roll", 220, false, 15, ["Cold Brew", "Iced Tea"]),
+    item(categories[2].id, "Samosa", 40, true, 70, ["Masala Chai"]),
+    item(categories[2].id, "Paneer Wrap", 180, true, 18, ["Iced Tea", "Cold Brew"]),
+    item(categories[2].id, "French Fries", 130, true, 40, ["Cold Brew", "Iced Tea"]),
+    item(categories[2].id, "Garlic Bread", 150, true, 25, ["Cappuccino", "Mocha"]),
+    item(categories[2].id, "Pasta Alfredo", 260, true, 16, ["Cold Brew", "Mocha"]),
+    // Desserts
+    item(categories[3].id, "Brownie", 160, true, 24, ["Cappuccino", "Mocha"]),
+    item(categories[3].id, "Cheesecake", 220, true, 14, ["Latte", "Cold Brew"]),
+    item(categories[3].id, "Ice Cream", 120, true, 50, ["Mocha", "Brownie"]),
+    item(categories[3].id, "Cookies", 90, true, 60, ["Espresso", "Masala Chai"]),
+    item(categories[3].id, "Croissant", 130, true, 28, ["Latte", "Cappuccino"]),
+    item(categories[3].id, "Chocolate Tart", 200, true, 18, ["Espresso", "Mocha"]),
+    item(categories[3].id, "Tiramisu", 240, true, 12, ["Espresso", "Cappuccino"]),
   ];
+
 
   // Staff are modeled as named counters + cash-register shifts (the cashier_name
   // field). This is how the real app tracks who is on shift.

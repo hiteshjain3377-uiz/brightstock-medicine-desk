@@ -1,0 +1,491 @@
+/**
+ * In-memory demo Supabase replacement.
+ *
+ * Active ONLY when the current pathname starts with `/demo/`. Every read/write
+ * is served from a seeded JS object graph. Nothing ever reaches the cloud.
+ * State lives in module memory so a tab refresh re-imports and resets it.
+ */
+
+export const DEMO_STORE_ID = "demo-store-00000000-0000-0000-0000";
+export const DEMO_USER_ID = "demo-user-00000000-0000-0000-0000";
+
+export function isDemoMode(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.location.pathname.startsWith("/demo/");
+}
+
+// ---------- seed ----------
+
+const nowIso = new Date().toISOString();
+const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
+
+function uuid() {
+  return "dxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+type Row = Record<string, any>;
+type Tables = Record<string, Row[]>;
+
+function buildSeed(): Tables {
+  const storeId = DEMO_STORE_ID;
+  const cat = (name: string, order: number) => ({
+    id: uuid(),
+    store_id: storeId,
+    name,
+    display_order: order,
+    is_active: true,
+    created_at: nowIso,
+    updated_at: nowIso,
+  });
+  const categories = [cat("Coffee", 0), cat("Tea", 1), cat("Snacks", 2), cat("Desserts", 3)];
+
+  const item = (cat_id: string, name: string, price: number, veg = true) => ({
+    id: uuid(),
+    store_id: storeId,
+    category_id: cat_id,
+    name,
+    description: "",
+    price,
+    cost_price: Math.round(price * 0.4),
+    image_url: null,
+    is_available: true,
+    is_vegetarian: veg,
+    is_bestseller: false,
+    tax_percentage: 5,
+    display_order: 0,
+    stock: null,
+    created_at: nowIso,
+    updated_at: nowIso,
+  });
+
+  const items: Row[] = [
+    item(categories[0].id, "Cappuccino", 180),
+    item(categories[0].id, "Latte", 200),
+    item(categories[0].id, "Espresso", 150),
+    item(categories[1].id, "Masala Chai", 60),
+    item(categories[1].id, "Green Tea", 80),
+    item(categories[2].id, "Veg Sandwich", 140),
+    item(categories[2].id, "Chicken Roll", 220, false),
+    item(categories[2].id, "Samosa", 40),
+    item(categories[3].id, "Brownie", 160),
+    item(categories[3].id, "Cheesecake", 220),
+    item(categories[3].id, "Ice Cream", 120),
+    item(categories[3].id, "Cookies", 90),
+  ];
+
+  const counters = [
+    { id: uuid(), store_id: storeId, name: "Counter 1", is_active: true, created_at: nowIso, updated_at: nowIso },
+    { id: uuid(), store_id: storeId, name: "Counter 2", is_active: true, created_at: nowIso, updated_at: nowIso },
+  ];
+
+  const tables = Array.from({ length: 6 }).map((_, i) => ({
+    id: uuid(),
+    store_id: storeId,
+    table_number: `T${i + 1}`,
+    capacity: 4,
+    status: "available",
+    is_active: true,
+    created_at: nowIso,
+    updated_at: nowIso,
+  }));
+
+  const customers = [
+    { id: uuid(), store_id: storeId, name: "Aarav Sharma", phone: "9876543210", email: null, wallet_balance: 250, created_at: daysAgo(40), updated_at: nowIso },
+    { id: uuid(), store_id: storeId, name: "Priya Patel", phone: "9876543211", email: null, wallet_balance: 0, created_at: daysAgo(28), updated_at: nowIso },
+    { id: uuid(), store_id: storeId, name: "Rahul Singh", phone: "9876543212", email: null, wallet_balance: 100, created_at: daysAgo(15), updated_at: nowIso },
+    { id: uuid(), store_id: storeId, name: "Sneha Roy", phone: "9876543213", email: null, wallet_balance: 0, created_at: daysAgo(8), updated_at: nowIso },
+  ];
+
+  // Historical orders for analytics
+  const orders: Row[] = [];
+  const orderItems: Row[] = [];
+  for (let i = 0; i < 20; i++) {
+    const d = daysAgo(Math.floor(Math.random() * 30));
+    const cust = customers[i % customers.length];
+    const it = items[i % items.length];
+    const qty = 1 + (i % 3);
+    const subtotal = it.price * qty;
+    const tax = Math.round(subtotal * 0.05);
+    const total = subtotal + tax;
+    const oid = uuid();
+    orders.push({
+      id: oid,
+      store_id: storeId,
+      order_number: `DEMO-${1000 + i}`,
+      customer_id: cust.id,
+      customer_name: cust.name,
+      customer_phone: cust.phone,
+      status: "completed",
+      order_type: i % 2 === 0 ? "dine_in" : "takeaway",
+      subtotal,
+      tax_amount: tax,
+      total_amount: total,
+      payment_status: "paid",
+      payment_method: i % 3 === 0 ? "cash" : "upi",
+      stamp_reward_discount: 0,
+      membership_discount: 0,
+      milestone_discount: 0,
+      promo_discount: 0,
+      counter_name: counters[i % 2].name,
+      created_at: d,
+      updated_at: d,
+    });
+    orderItems.push({
+      id: uuid(),
+      order_id: oid,
+      menu_item_id: it.id,
+      name: it.name,
+      quantity: qty,
+      price: it.price,
+      total: subtotal,
+      created_at: d,
+    });
+  }
+
+  const store = {
+    id: storeId,
+    name: "Demo Café",
+    slug: "demo-cafe",
+    status: "active",
+    storage_mode: "cloud",
+    kitchen_display_enabled: true,
+    require_customer_details: false,
+    cash_counters_enabled: true,
+    address: "123 Demo Street, Mumbai",
+    phone: "+91 90000 00000",
+    email: "demo@menufy.in",
+    gst_number: "27ABCDE1234F1Z5",
+    currency: "INR",
+    tax_percentage: 5,
+    access_code: "DEM001",
+    admin_password: "DEM001",
+    logo_url: null,
+    created_at: daysAgo(60),
+    updated_at: nowIso,
+    owner_user_id: DEMO_USER_ID,
+  };
+
+  const subscription = {
+    id: uuid(),
+    store_id: storeId,
+    plan_type: "pro_yearly",
+    amount: 9999,
+    payment_status: "completed",
+    start_date: daysAgo(30),
+    end_date: daysAgo(-335),
+    upi_transaction_id: "DEMO-TXN-001",
+    created_at: daysAgo(30),
+    updated_at: nowIso,
+  };
+
+  return {
+    menufy_stores: [store],
+    menufy_store_subscriptions: [subscription],
+    menufy_menu_categories: categories,
+    menufy_menu_items: items,
+    menufy_item_variants: [],
+    menufy_item_modifiers: [],
+    menufy_store_counters: counters,
+    menufy_cafe_tables: tables,
+    menufy_table_reservations: [],
+    menufy_customers: customers,
+    menufy_customer_stamps: [],
+    menufy_stamp_settings: [],
+    menufy_customer_memberships: [],
+    menufy_membership_plans: [],
+    menufy_membership_settings: [],
+    menufy_promo_codes: [],
+    menufy_loyalty_discounts: [],
+    menufy_discount_milestones: [],
+    menufy_orders: orders,
+    menufy_order_items: orderItems,
+    menufy_expenses: [],
+    menufy_food_aggregators: [],
+    menufy_cash_register: [],
+    menufy_settings: [],
+    menufy_bill_records: [],
+    menufy_customer_wallet_transactions: [],
+    menufy_linked_stores: [],
+    menufy_store_softwares: [],
+    menufy_installed_addons: [],
+    menufy_store_addon_subscriptions: [],
+    menufy_store_addon_connections: [],
+    menufy_combos: [],
+    menufy_combo_items: [],
+    menufy_occasion_menus: [],
+    menufy_occasion_menu_items: [],
+    menufy_hero_banners: [],
+    menufy_addon_plans: [],
+    menufy_subscription_plans: [],
+    menufy_support_tickets: [],
+    menufy_ticket_replies: [],
+    menufy_dashboard_banners: [],
+    menufy_stamp_reminder_logs: [],
+    menufy_head_admin_settings: [],
+  };
+}
+
+// Fresh tables each module load. Refresh wipes state.
+const tables: Tables = buildSeed();
+
+function tableOf(name: string): Row[] {
+  if (!tables[name]) tables[name] = [];
+  return tables[name];
+}
+
+// ---------- query builder ----------
+
+type FilterKind =
+  | "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "is"
+  | "in" | "like" | "ilike" | "contains" | "match" | "not";
+
+interface Filter {
+  kind: FilterKind;
+  col?: string;
+  val?: any;
+  op?: string;
+  obj?: Record<string, any>;
+}
+
+function applyFilters(rows: Row[], filters: Filter[]): Row[] {
+  return rows.filter((r) =>
+    filters.every((f) => {
+      if (f.kind === "match") return Object.entries(f.obj || {}).every(([k, v]) => r[k] === v);
+      const cur = r[f.col!];
+      switch (f.kind) {
+        case "eq": return cur === f.val;
+        case "neq": return cur !== f.val;
+        case "gt": return cur > f.val;
+        case "gte": return cur >= f.val;
+        case "lt": return cur < f.val;
+        case "lte": return cur <= f.val;
+        case "is": return cur === f.val;
+        case "in": return Array.isArray(f.val) && f.val.includes(cur);
+        case "not": return cur !== f.val;
+        case "like":
+        case "ilike": {
+          const v = String(cur ?? "");
+          const pat = String(f.val).replace(/%/g, ".*").replace(/_/g, ".");
+          return new RegExp("^" + pat + "$", f.kind === "ilike" ? "i" : "").test(v);
+        }
+        case "contains": {
+          if (!Array.isArray(cur) || !Array.isArray(f.val)) return false;
+          return (f.val as any[]).every((n) => cur.includes(n));
+        }
+      }
+      return true;
+    }),
+  );
+}
+
+function parseNestedAliases(selectCols: string | null): { alias: string; table: string }[] {
+  if (!selectCols) return [];
+  const out: { alias: string; table: string }[] = [];
+  const re = /(\w+):(menufy_\w+)\(/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(selectCols))) out.push({ alias: m[1], table: m[2] });
+  return out;
+}
+
+function makeBuilder(tableName: string) {
+  let op: "select" | "insert" | "update" | "delete" | "upsert" = "select";
+  let selectCols: string | null = null;
+  const filters: Filter[] = [];
+  let payload: Row | Row[] | undefined;
+  let patch: Row | undefined;
+  let order: { col: string; ascending: boolean } | undefined;
+  let limit: number | undefined;
+  let range: { from: number; to: number } | undefined;
+  let single = false;
+  let maybe = false;
+  let countMode: "exact" | null = null;
+  let headMode = false;
+
+  const exec = async (): Promise<{ data: any; error: any; count?: number }> => {
+    try {
+      const t = tableOf(tableName);
+
+      if (op === "insert" || op === "upsert") {
+        const rows = Array.isArray(payload) ? payload : [payload!];
+        const inserted: Row[] = [];
+        for (const raw of rows) {
+          const row: Row = { ...raw };
+          if (!row.id) row.id = uuid();
+          if (!row.created_at) row.created_at = new Date().toISOString();
+          row.updated_at = new Date().toISOString();
+          // upsert by id
+          const existingIdx = op === "upsert" ? t.findIndex((r) => r.id === row.id) : -1;
+          if (existingIdx >= 0) t[existingIdx] = { ...t[existingIdx], ...row };
+          else t.push(row);
+          inserted.push(row);
+        }
+        if (selectCols !== null) {
+          const data = single || maybe ? inserted[0] : inserted;
+          return { data, error: null };
+        }
+        return { data: null, error: null };
+      }
+
+      if (op === "delete") {
+        const matched = applyFilters(t, filters);
+        for (const r of matched) {
+          const i = t.indexOf(r);
+          if (i >= 0) t.splice(i, 1);
+        }
+        return { data: null, error: null };
+      }
+
+      if (op === "update") {
+        const matched = applyFilters(t, filters);
+        const updated: Row[] = [];
+        for (const r of matched) {
+          Object.assign(r, patch, { updated_at: new Date().toISOString() });
+          updated.push(r);
+        }
+        if (selectCols !== null) {
+          const data = single || maybe ? updated[0] : updated;
+          return { data, error: null };
+        }
+        return { data: null, error: null };
+      }
+
+      // select
+      let rows = applyFilters(t, filters);
+      if (order) {
+        rows = [...rows].sort((a, b) => {
+          const av = a[order!.col];
+          const bv = b[order!.col];
+          if (av === bv) return 0;
+          return (av > bv ? 1 : -1) * (order!.ascending ? 1 : -1);
+        });
+      }
+      const fullCount = rows.length;
+      if (range) rows = rows.slice(range.from, range.to + 1);
+      if (limit) rows = rows.slice(0, limit);
+
+      // nested joins
+      for (const { alias, table } of parseNestedAliases(selectCols)) {
+        const child = tableOf(table);
+        for (const row of rows) {
+          row[alias] = child.filter((c) => c.order_id === row.id || c.parent_id === row.id);
+        }
+      }
+
+      if (headMode) return { data: null, error: null, count: fullCount };
+      if (single) return { data: rows[0] ?? null, error: rows[0] ? null : { message: "No rows", code: "PGRST116" }, count: fullCount };
+      if (maybe) return { data: rows[0] ?? null, error: null };
+      return { data: rows, error: null, count: countMode === "exact" ? fullCount : undefined };
+    } catch (e: any) {
+      return { data: null, error: { message: e?.message ?? String(e) } };
+    }
+  };
+
+  const builder: any = {
+    select(cols?: string, opts?: { count?: "exact"; head?: boolean }) {
+      selectCols = cols ?? "*";
+      if (opts?.count) countMode = opts.count;
+      if (opts?.head) headMode = true;
+      return builder;
+    },
+    insert(p: any) { op = "insert"; payload = p; return builder; },
+    upsert(p: any) { op = "upsert"; payload = p; return builder; },
+    update(p: any) { op = "update"; patch = p; return builder; },
+    delete() { op = "delete"; return builder; },
+    eq(c: string, v: any) { filters.push({ kind: "eq", col: c, val: v }); return builder; },
+    neq(c: string, v: any) { filters.push({ kind: "neq", col: c, val: v }); return builder; },
+    gt(c: string, v: any) { filters.push({ kind: "gt", col: c, val: v }); return builder; },
+    gte(c: string, v: any) { filters.push({ kind: "gte", col: c, val: v }); return builder; },
+    lt(c: string, v: any) { filters.push({ kind: "lt", col: c, val: v }); return builder; },
+    lte(c: string, v: any) { filters.push({ kind: "lte", col: c, val: v }); return builder; },
+    is(c: string, v: any) { filters.push({ kind: "is", col: c, val: v }); return builder; },
+    in(c: string, v: any[]) { filters.push({ kind: "in", col: c, val: v }); return builder; },
+    not(c: string, _op: string, v: any) { filters.push({ kind: "not", col: c, val: v }); return builder; },
+    like(c: string, v: any) { filters.push({ kind: "like", col: c, val: v }); return builder; },
+    ilike(c: string, v: any) { filters.push({ kind: "ilike", col: c, val: v }); return builder; },
+    contains(c: string, v: any) { filters.push({ kind: "contains", col: c, val: v }); return builder; },
+    match(o: Record<string, any>) { filters.push({ kind: "match", obj: o }); return builder; },
+    filter(c: string, opName: string, v: any) {
+      const map: any = { eq: "eq", neq: "neq", gt: "gt", gte: "gte", lt: "lt", lte: "lte", like: "like", ilike: "ilike", is: "is" };
+      if (map[opName]) filters.push({ kind: map[opName], col: c, val: v });
+      return builder;
+    },
+    or() { return builder; },
+    order(col: string, opts?: { ascending?: boolean }) {
+      order = { col, ascending: opts?.ascending !== false };
+      return builder;
+    },
+    limit(n: number) { limit = n; return builder; },
+    range(from: number, to: number) { range = { from, to }; return builder; },
+    single() { single = true; return builder; },
+    maybeSingle() { maybe = true; return builder; },
+    then(onF: any, onR?: any) { return exec().then(onF, onR); },
+    catch(onR: any) { return exec().catch(onR); },
+  };
+  return builder;
+}
+
+export function demoFrom(table: string) {
+  return makeBuilder(table);
+}
+
+export function demoRpc(_fn: string, _args?: Record<string, unknown>) {
+  return Promise.resolve({ data: { status: "ok" }, error: null });
+}
+
+export function demoChannel(_name: string) {
+  const stub: any = {
+    on() { return stub; },
+    subscribe(cb?: (status: string) => void) { try { cb?.("SUBSCRIBED"); } catch {} return stub; },
+    unsubscribe() { return Promise.resolve("ok"); },
+    send() { return Promise.resolve("ok"); },
+  };
+  return stub;
+}
+
+export function demoRemoveChannel(_ch: any) {
+  return Promise.resolve("ok");
+}
+
+export const demoAuth = {
+  getSession: async () => ({
+    data: {
+      session: {
+        access_token: "demo-token",
+        refresh_token: "demo-refresh",
+        expires_in: 3600,
+        token_type: "bearer",
+        user: { id: DEMO_USER_ID, email: "demo@menufy.in", aud: "authenticated" },
+      },
+    },
+    error: null,
+  }),
+  getUser: async () => ({
+    data: { user: { id: DEMO_USER_ID, email: "demo@menufy.in", aud: "authenticated" } as any },
+    error: null,
+  }),
+  onAuthStateChange: (_cb: any) => ({
+    data: { subscription: { unsubscribe() {} } },
+  }),
+  signOut: async () => ({ error: null }),
+  signInWithPassword: async () => ({ data: { user: null, session: null }, error: null }),
+};
+
+export const demoFunctions = {
+  invoke: async (_name: string, _opts?: any) => ({ data: { status: "ok" }, error: null }),
+};
+
+export const demoStorage = {
+  from(_bucket: string) {
+    return {
+      upload: async (path: string) => ({ data: { path }, error: null }),
+      getPublicUrl: (path: string) => ({ data: { publicUrl: `/demo-asset/${path}` } }),
+      remove: async () => ({ data: [], error: null }),
+      list: async () => ({ data: [], error: null }),
+      createSignedUrl: async (path: string) => ({ data: { signedUrl: `/demo-asset/${path}` }, error: null }),
+    };
+  },
+};

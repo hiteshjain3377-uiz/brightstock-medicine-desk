@@ -238,6 +238,53 @@ function buildSeed(): Tables {
     });
   }
 
+  // Active kitchen orders for today (accepted / preparing / ready)
+  const kitchenPlan = [
+    { status: "preparing", minsAgo: 4, table: "T2", picks: [["Cappuccino", 2], ["Brownie", 1]] },
+    { status: "preparing", minsAgo: 9, table: "T5", picks: [["Veg Sandwich", 1], ["Iced Tea", 2]] },
+    { status: "accepted", minsAgo: 2, table: "T1", picks: [["Mocha", 1], ["Chocolate Tart", 1]] },
+    { status: "accepted", minsAgo: 1, table: null, picks: [["Cold Brew", 2], ["Cookies", 3]] },
+    { status: "ready", minsAgo: 14, table: "T7", picks: [["Pasta Alfredo", 1], ["Garlic Bread", 1], ["Latte", 1]] },
+    { status: "preparing", minsAgo: 6, table: "T3", picks: [["Chicken Roll", 2], ["French Fries", 1], ["Cold Brew", 1]] },
+  ];
+  kitchenPlan.forEach((k, idx) => {
+    const oid = uuid();
+    const cust = customers[idx % customers.length];
+    const ts = new Date(Date.now() - k.minsAgo * 60_000).toISOString();
+    const tbl = k.table ? tables.find((t: any) => t.table_number === k.table) : null;
+    let subtotal = 0;
+    const lineItems: Row[] = [];
+    k.picks.forEach(([nm, qty]: any) => {
+      const mi = items.find((x: any) => x.name === nm);
+      if (!mi) return;
+      const ls = (mi as any).price * qty;
+      subtotal += ls;
+      lineItems.push({
+        id: uuid(), order_id: oid, menu_item_id: (mi as any).id, name: nm,
+        quantity: qty, price: (mi as any).price, total: ls,
+        status: k.status === "ready" ? "ready" : "pending",
+        created_at: ts,
+      });
+    });
+    const tax = Math.round(subtotal * 0.05);
+    orders.push({
+      id: oid, store_id: storeId, order_number: `KIT-${200 + idx}`,
+      customer_id: cust.id, customer_name: cust.name, customer_phone: cust.phone,
+      status: k.status,
+      order_type: tbl ? "dine_in" : "takeaway",
+      table_id: tbl ? (tbl as any).id : null,
+      subtotal, tax_amount: tax, total_amount: subtotal + tax,
+      payment_status: "pending", payment_method: null,
+      stamp_reward_discount: 0, membership_discount: 0, milestone_discount: 0, promo_discount: 0,
+      counter_name: counters[idx % counters.length].name,
+      cashier_name: staff[idx % staff.length].cashier,
+      created_at: ts, updated_at: ts,
+    });
+    orderItems.push(...lineItems);
+  });
+
+
+
   // Upcoming reservation calendar — next 7 days, 1-3 per day
   const reservations: Row[] = [];
   const reservationNames = ["Anil Kumar", "Pooja Shah", "Rajesh Nair", "Kavita Bose", "Sameer Ali", "Neha Jain", "Arjun Reddy", "Ritu Saxena", "Manish Pandey"];

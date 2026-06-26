@@ -104,6 +104,52 @@ function buildSeed(): Tables {
     item(categories[3].id, "Tiramisu", 240, true, 12, ["Espresso", "Cappuccino"]),
   ];
 
+  // Variants & modifiers (customize add-ons) for common items
+  const findItem = (n: string) => items.find((x: any) => x.name === n)!;
+  const variant = (item: any, name: string, price: number, order = 0) => ({
+    id: uuid(), store_id: storeId, menu_item_id: item.id, name, price,
+    display_order: order, is_available: true, created_at: nowIso,
+  });
+  const modifier = (item: any, name: string, price: number, type = "addon") => ({
+    id: uuid(), store_id: storeId, menu_item_id: item.id, name, price,
+    modifier_type: type, is_available: true, created_at: nowIso,
+  });
+  const itemVariants: Row[] = [
+    variant(findItem("Cappuccino"), "Small", 0, 0),
+    variant(findItem("Cappuccino"), "Regular", 30, 1),
+    variant(findItem("Cappuccino"), "Large", 60, 2),
+    variant(findItem("Latte"), "Regular", 0, 0),
+    variant(findItem("Latte"), "Large", 50, 1),
+    variant(findItem("Cold Brew"), "Regular", 0, 0),
+    variant(findItem("Cold Brew"), "Large", 60, 1),
+    variant(findItem("Veg Sandwich"), "Single", 0, 0),
+    variant(findItem("Veg Sandwich"), "Double", 70, 1),
+    variant(findItem("Masala Chai"), "Small", 0, 0),
+    variant(findItem("Masala Chai"), "Large", 20, 1),
+  ];
+  const itemModifiers: Row[] = [
+    modifier(findItem("Cappuccino"), "Extra Cream", 20),
+    modifier(findItem("Cappuccino"), "Extra Shot", 30),
+    modifier(findItem("Cappuccino"), "Hazelnut Syrup", 25),
+    modifier(findItem("Latte"), "Extra Shot", 30),
+    modifier(findItem("Latte"), "Vanilla Syrup", 25),
+    modifier(findItem("Latte"), "Oat Milk", 40),
+    modifier(findItem("Espresso"), "Extra Shot", 30),
+    modifier(findItem("Mocha"), "Whipped Cream", 20),
+    modifier(findItem("Mocha"), "Extra Chocolate", 25),
+    modifier(findItem("Cold Brew"), "Vanilla Syrup", 25),
+    modifier(findItem("Masala Chai"), "Extra Ginger", 10),
+    modifier(findItem("Veg Sandwich"), "Add Cheese", 30),
+    modifier(findItem("Veg Sandwich"), "Add Mayo", 15),
+    modifier(findItem("Chicken Roll"), "Extra Spicy", 0),
+    modifier(findItem("Chicken Roll"), "Add Cheese", 30),
+    modifier(findItem("Brownie"), "With Ice Cream", 50),
+    modifier(findItem("Pasta Alfredo"), "Add Chicken", 80),
+    modifier(findItem("Pasta Alfredo"), "Extra Cheese", 30),
+  ];
+
+
+
 
   // Staff are modeled as named counters + cash-register shifts (the cashier_name
   // field). This is how the real app tracks who is on shift.
@@ -191,6 +237,53 @@ function buildSeed(): Tables {
       created_at: d,
     });
   }
+
+  // Active kitchen orders for today (accepted / preparing / ready)
+  const kitchenPlan = [
+    { status: "preparing", minsAgo: 4, table: "T2", picks: [["Cappuccino", 2], ["Brownie", 1]] },
+    { status: "preparing", minsAgo: 9, table: "T5", picks: [["Veg Sandwich", 1], ["Iced Tea", 2]] },
+    { status: "accepted", minsAgo: 2, table: "T1", picks: [["Mocha", 1], ["Chocolate Tart", 1]] },
+    { status: "accepted", minsAgo: 1, table: null, picks: [["Cold Brew", 2], ["Cookies", 3]] },
+    { status: "ready", minsAgo: 14, table: "T7", picks: [["Pasta Alfredo", 1], ["Garlic Bread", 1], ["Latte", 1]] },
+    { status: "preparing", minsAgo: 6, table: "T3", picks: [["Chicken Roll", 2], ["French Fries", 1], ["Cold Brew", 1]] },
+  ];
+  kitchenPlan.forEach((k, idx) => {
+    const oid = uuid();
+    const cust = customers[idx % customers.length];
+    const ts = new Date(Date.now() - k.minsAgo * 60_000).toISOString();
+    const tbl = k.table ? tables.find((t: any) => t.table_number === k.table) : null;
+    let subtotal = 0;
+    const lineItems: Row[] = [];
+    k.picks.forEach(([nm, qty]: any) => {
+      const mi = items.find((x: any) => x.name === nm);
+      if (!mi) return;
+      const ls = (mi as any).price * qty;
+      subtotal += ls;
+      lineItems.push({
+        id: uuid(), order_id: oid, menu_item_id: (mi as any).id, name: nm,
+        quantity: qty, price: (mi as any).price, total: ls,
+        status: k.status === "ready" ? "ready" : "pending",
+        created_at: ts,
+      });
+    });
+    const tax = Math.round(subtotal * 0.05);
+    orders.push({
+      id: oid, store_id: storeId, order_number: `KIT-${200 + idx}`,
+      customer_id: cust.id, customer_name: cust.name, customer_phone: cust.phone,
+      status: k.status,
+      order_type: tbl ? "dine_in" : "takeaway",
+      table_id: tbl ? (tbl as any).id : null,
+      subtotal, tax_amount: tax, total_amount: subtotal + tax,
+      payment_status: "pending", payment_method: null,
+      stamp_reward_discount: 0, membership_discount: 0, milestone_discount: 0, promo_discount: 0,
+      counter_name: counters[idx % counters.length].name,
+      cashier_name: staff[idx % staff.length].cashier,
+      created_at: ts, updated_at: ts,
+    });
+    orderItems.push(...lineItems);
+  });
+
+
 
   // Upcoming reservation calendar — next 7 days, 1-3 per day
   const reservations: Row[] = [];
@@ -366,8 +459,9 @@ function buildSeed(): Tables {
     menufy_store_subscriptions: [subscription],
     menufy_menu_categories: categories,
     menufy_menu_items: items,
-    menufy_item_variants: [],
-    menufy_item_modifiers: [],
+    menufy_item_variants: itemVariants,
+    menufy_item_modifiers: itemModifiers,
+
     menufy_store_counters: counters,
     menufy_cafe_tables: tables,
     menufy_table_reservations: reservations,

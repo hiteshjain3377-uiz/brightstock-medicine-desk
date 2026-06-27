@@ -77,6 +77,77 @@ const getShapeStylesFromShape = (shape: string) => {
   }
 };
 
+const TableTopPlan = ({ shape, capacity }: { shape: string; capacity: number }) => {
+  const normalizedShape = shape === "square" || shape === "circle" || shape === "rectangle" ? shape : "rectangle";
+  const styles = getShapeStylesFromShape(normalizedShape);
+  const seatCount = Math.min(Math.max(capacity || 2, 2), 12);
+  const surfaceStyle = {
+    border: `1.5px solid ${normalizedShape === "square" ? "hsl(var(--table-shape-square-border))" : normalizedShape === "circle" ? "hsl(var(--table-shape-circle-border))" : "hsl(var(--table-shape-rectangle-border))"}`,
+    background: styles.bg,
+    borderRadius: normalizedShape === "circle" ? "999px" : normalizedShape === "square" ? "5px" : "5px",
+  };
+
+  if (normalizedShape === "circle") {
+    return (
+      <div className="relative mb-0.5 h-9 w-12 shrink-0" aria-hidden="true">
+        <div className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2" style={surfaceStyle} />
+        {Array.from({ length: seatCount }).map((_, index) => {
+          const angle = (index / seatCount) * Math.PI * 2 - Math.PI / 2;
+          const x = 24 + Math.cos(angle) * 19;
+          const y = 18 + Math.sin(angle) * 14;
+          return (
+            <span
+              key={index}
+              className="absolute h-1.5 w-1.5 rounded-full border border-muted-foreground/70 bg-background"
+              style={{ left: x - 3, top: y - 3 }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  const isRectangle = normalizedShape === "rectangle";
+  const surfaceWidth = isRectangle ? (capacity >= 6 ? 42 : 36) : 28;
+  const surfaceHeight = isRectangle ? 18 : 26;
+  const topSeats = isRectangle ? Math.ceil(seatCount / 2) : Math.ceil(seatCount / 4);
+  const bottomSeats = isRectangle ? Math.floor(seatCount / 2) : Math.ceil(seatCount / 4);
+  const sideSeats = isRectangle ? 0 : Math.max(0, seatCount - topSeats - bottomSeats);
+
+  return (
+    <div className="relative mb-0.5 h-9 w-14 shrink-0" aria-hidden="true">
+      <div
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        style={{ ...surfaceStyle, width: surfaceWidth, height: surfaceHeight }}
+      />
+      {Array.from({ length: topSeats }).map((_, index) => (
+        <span
+          key={`top-${index}`}
+          className="absolute h-1.5 w-3 rounded-sm border border-muted-foreground/70 bg-background"
+          style={{ left: 28 - surfaceWidth / 2 + ((index + 0.5) * surfaceWidth) / topSeats - 6, top: 2 }}
+        />
+      ))}
+      {Array.from({ length: bottomSeats }).map((_, index) => (
+        <span
+          key={`bottom-${index}`}
+          className="absolute h-1.5 w-3 rounded-sm border border-muted-foreground/70 bg-background"
+          style={{ left: 28 - surfaceWidth / 2 + ((index + 0.5) * surfaceWidth) / bottomSeats - 6, bottom: 2 }}
+        />
+      ))}
+      {!isRectangle && Array.from({ length: sideSeats }).map((_, index) => (
+        <span
+          key={`side-${index}`}
+          className="absolute h-3 w-1.5 rounded-sm border border-muted-foreground/70 bg-background"
+          style={{
+            left: index % 2 === 0 ? 6 : 42,
+            top: sideSeats <= 2 ? 13 : 9 + Math.floor(index / 2) * 8,
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
 // Floor plan canvas for a single section
 const SectionCanvas = ({
   sectionName,
@@ -229,13 +300,14 @@ const SectionCanvas = ({
               onTouchStart={(e) => handleTouchStart(e, table)}
             >
               <div
-                className="w-full h-full flex flex-col items-center justify-center gap-0.5"
+                className="w-full h-full flex flex-col items-center justify-center gap-0"
                 style={{
                   border: styles.border,
                   background: styles.bg,
                   borderRadius: styles.radius,
                 }}
               >
+                <TableTopPlan shape={table.shape || "rectangle"} capacity={table.capacity} />
                 <span className="font-bold text-xs text-foreground leading-tight">T{table.table_number}</span>
                 <span className="text-[10px] text-muted-foreground leading-tight">{table.capacity} seats</span>
                 <span className="text-[9px] text-muted-foreground capitalize leading-tight">{sec}</span>

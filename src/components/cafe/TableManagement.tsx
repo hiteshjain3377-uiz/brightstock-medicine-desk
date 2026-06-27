@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Plus, Edit, Trash2, MoreVertical, Utensils, RefreshCw, Lock, Unlock, GripVertical, CalendarDays, Copy } from "lucide-react";
+import { Plus, Edit, Trash2, MoreVertical, Utensils, RefreshCw, Lock, Unlock, GripVertical, CalendarDays, Copy, Download } from "lucide-react";
+import html2canvas from "html2canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -288,6 +289,30 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
   const [isLayoutLocked, setIsLayoutLocked] = useState(true);
   const [reservingTable, setReservingTable] = useState<CafeTable | null>(null);
   const [deleteTableId, setDeleteTableId] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const planRef = useRef<HTMLDivElement>(null);
+
+  const handleExportPlan = async () => {
+    if (!planRef.current) return;
+    try {
+      setIsExporting(true);
+      const bg = getComputedStyle(document.body).backgroundColor || "#ffffff";
+      const canvas = await html2canvas(planRef.current, {
+        backgroundColor: bg,
+        scale: 2,
+        useCORS: true,
+      });
+      const link = document.createElement("a");
+      link.download = `floor-plan-${format(new Date(), "yyyy-MM-dd-HHmm")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      toast({ title: "Floor plan exported", description: "Saved as PNG to your downloads." });
+    } catch (err: any) {
+      toast({ title: "Export failed", description: err?.message || "Could not export floor plan", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const [newTable, setNewTable] = useState({
     table_number: "",
@@ -606,6 +631,10 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
+          <Button variant="outline" size="sm" onClick={handleExportPlan} disabled={isExporting || tables.length === 0}>
+            <Download className={`w-4 h-4 mr-2 ${isExporting ? "animate-pulse" : ""}`} />
+            {isExporting ? "Exporting..." : "Export Plan"}
+          </Button>
           <Button size="sm" onClick={() => setIsAddingTable(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Add Table
@@ -645,7 +674,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div ref={planRef} className="space-y-6 bg-background p-2 rounded-lg">
           {sectionNames.map(sec => (
             <SectionCanvas
               key={sec}

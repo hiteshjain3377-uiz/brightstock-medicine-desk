@@ -631,6 +631,10 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
             <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
             Refresh
           </Button>
+          <Button variant="outline" size="sm" onClick={handleExportPlan} disabled={isExporting || tables.length === 0}>
+            <Download className={`w-4 h-4 mr-2 ${isExporting ? "animate-pulse" : ""}`} />
+            {isExporting ? "Exporting..." : "Export Plan"}
+          </Button>
           <Button size="sm" onClick={() => setIsAddingTable(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Add Table

@@ -289,6 +289,30 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
   const [isLayoutLocked, setIsLayoutLocked] = useState(true);
   const [reservingTable, setReservingTable] = useState<CafeTable | null>(null);
   const [deleteTableId, setDeleteTableId] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const planRef = useRef<HTMLDivElement>(null);
+
+  const handleExportPlan = async () => {
+    if (!planRef.current) return;
+    try {
+      setIsExporting(true);
+      const bg = getComputedStyle(document.body).backgroundColor || "#ffffff";
+      const canvas = await html2canvas(planRef.current, {
+        backgroundColor: bg,
+        scale: 2,
+        useCORS: true,
+      });
+      const link = document.createElement("a");
+      link.download = `floor-plan-${format(new Date(), "yyyy-MM-dd-HHmm")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      toast({ title: "Floor plan exported", description: "Saved as PNG to your downloads." });
+    } catch (err: any) {
+      toast({ title: "Export failed", description: err?.message || "Could not export floor plan", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const [newTable, setNewTable] = useState({
     table_number: "",

@@ -34,27 +34,27 @@ const DemoDashboard = () => {
 
   return (
     <div className="relative">
-      <div className="sticky top-0 z-50 flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-900 sm:text-xs">
-        <div className="flex items-center gap-2 truncate">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />
-          <span className="font-semibold">Demo Mode</span>
-          <span className="hidden sm:inline opacity-80">
-            — changes are not saved. Refresh to reset.
+      <div className="pointer-events-none fixed top-3 left-1/2 z-[60] -translate-x-1/2 px-2 w-auto max-w-[calc(100vw-1rem)]">
+        <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 rounded-full border border-white/10 bg-black/85 backdrop-blur-xl px-3 py-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] text-[11px] sm:text-xs text-white">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
           </span>
-        </div>
-        <div className="flex items-center gap-2">
+          <span className="font-semibold tracking-tight">Demo Mode</span>
+          <span className="hidden sm:inline text-white/60">— not saved</span>
+          <span className="mx-1 hidden sm:inline h-3 w-px bg-white/15" />
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white/60 px-2 py-0.5 font-medium hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 transition px-2 py-0.5 font-medium"
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
           <Link
             to="/"
-            className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white/60 px-2 py-0.5 font-medium hover:bg-white"
+            className="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 transition px-2 py-0.5 font-medium"
           >
-            <ArrowLeft className="h-3 w-3" /> Exit demo
+            <ArrowLeft className="h-3 w-3" /> Exit
           </Link>
         </div>
       </div>

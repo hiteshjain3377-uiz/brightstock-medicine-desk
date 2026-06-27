@@ -41,7 +41,7 @@ const DemoDashboard = () => {
             <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
           </span>
           <span className="font-semibold tracking-tight">Demo Mode</span>
-          <span className="hidden sm:inline text-muted-foreground">— not saved</span>
+          <span className="hidden sm:inline text-muted-foreground -ml-1 sm:-ml-2">— not saved</span>
           <span className="mx-1 hidden sm:inline h-3 w-px bg-black/15 dark:bg-white/15" />
           <button
             type="button"

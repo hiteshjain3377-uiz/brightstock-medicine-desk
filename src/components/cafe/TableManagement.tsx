@@ -674,7 +674,7 @@ export const TableManagement = ({ storeId }: TableManagementProps) => {
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div ref={planRef} className="space-y-6 bg-background p-2 rounded-lg">
           {sectionNames.map(sec => (
             <SectionCanvas
               key={sec}

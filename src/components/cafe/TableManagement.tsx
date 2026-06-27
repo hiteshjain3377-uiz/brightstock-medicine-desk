@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Plus, Edit, Trash2, MoreVertical, Utensils, RefreshCw, Lock, Unlock, GripVertical, CalendarDays, Copy } from "lucide-react";
+import { Plus, Edit, Trash2, MoreVertical, Utensils, RefreshCw, Lock, Unlock, GripVertical, CalendarDays, Copy, Download } from "lucide-react";
+import html2canvas from "html2canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

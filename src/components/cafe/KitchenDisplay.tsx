@@ -121,18 +121,17 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
           ? { table_number: tableMap[o.table_id] }
           : null,
       }));
-      setOrders(enriched);
-
       const orderIds = ordersData.map((o: any) => o.id);
+      let groupedItems: Record<string, OrderItem[]> = {};
+
       if (orderIds.length > 0) {
         const { data: itemsData } = await supabase
           .from("menufy_order_items")
           .select("*")
           .in("order_id", orderIds);
 
-        if (itemsData) {
+        if (itemsData && itemsData.length > 0) {
           // Filter out inventory-tracked items — kitchen only handles menu items.
-          // An item is "inventory" if its linked menu_item has a non-null stock value.
           const menuItemIds = Array.from(
             new Set(itemsData.map((i: any) => i.menu_item_id).filter(Boolean))
           );
@@ -152,22 +151,19 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
           const kitchenItems = itemsData.filter(
             (i: any) => !i.menu_item_id || !inventoryItemIds.has(i.menu_item_id)
           );
-
-          const groupedItems: Record<string, OrderItem[]> = {};
           kitchenItems.forEach((item: any) => {
             if (!groupedItems[item.order_id]) groupedItems[item.order_id] = [];
             groupedItems[item.order_id].push(item);
           });
-          setOrderItems(groupedItems);
-
-          // Hide orders that are entirely inventory (no kitchen items left).
-          setOrders((prev) => enriched.filter((o: any) => (groupedItems[o.id]?.length || 0) > 0));
-          setIsLoading(false);
-          return;
         }
-      } else {
-        setOrderItems({});
       }
+
+      // Single state update — hide orders with no kitchen items (prevents flicker).
+      const visibleOrders = enriched.filter(
+        (o: any) => (groupedItems[o.id]?.length || 0) > 0
+      );
+      setOrders(visibleOrders);
+      setOrderItems(groupedItems);
     }
     setIsLoading(false);
   };

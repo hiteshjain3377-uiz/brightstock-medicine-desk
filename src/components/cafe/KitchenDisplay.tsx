@@ -188,11 +188,12 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "accepted":
+      case "kot_sent":
         return <Badge className="bg-orange-subtle text-orange-subtle-foreground border-orange-subtle">NEW</Badge>;
       case "preparing":
         return <Badge className="bg-blue-subtle text-blue-subtle-foreground border-blue-subtle">PREPARING</Badge>;
       case "ready":
-        return <Badge className="bg-green-subtle text-green-subtle-foreground border-green-subtle">READY</Badge>;
+        return <Badge className="bg-green-500 text-white border-green-600">READY</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }

@@ -972,9 +972,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 {/* Order Header */}
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {getOrderTypeIcon(order.order_type)}
                       <span className="font-mono font-bold">{order.order_number}</span>
+                      {order.token_number != null && (
+                        <Badge className="bg-primary text-primary-foreground font-mono text-sm px-2 py-0.5">
+                          {formatToken(order.token_number)}
+                        </Badge>
+                      )}
                     </div>
                     {order.cafe_tables?.table_number && (
                       <div className="text-sm font-medium text-primary mt-1">

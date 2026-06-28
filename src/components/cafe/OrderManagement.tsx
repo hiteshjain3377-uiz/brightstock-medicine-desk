@@ -715,6 +715,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     switch (status) {
       case "pending": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
       case "accepted": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "kot_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
       case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
       case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
       case "completed": return "bg-muted text-muted-foreground border-border";

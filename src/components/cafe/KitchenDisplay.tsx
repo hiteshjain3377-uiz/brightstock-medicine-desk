@@ -21,8 +21,12 @@ interface Order {
   status: string;
   created_at: string;
   special_instructions: string | null;
+  token_number: number | null;
   cafe_tables?: { table_number: string } | null;
 }
+
+const formatToken = (n: number | null | undefined) =>
+  n == null ? "" : `T-${String(n).padStart(3, "0")}`;
 
 interface OrderItem {
   id: string;
@@ -84,7 +88,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
       .from("menufy_orders")
       .select("*, menufy_cafe_tables(table_number)")
       .eq("store_id", storeId)
-      .in("status", ["accepted", "preparing", "ready"])
+      .in("status", ["accepted", "kot_sent", "preparing", "ready"])
       .gte("created_at", `${today}T00:00:00`)
       .order("created_at", { ascending: true });
     
@@ -184,11 +188,12 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "accepted":
+      case "kot_sent":
         return <Badge className="bg-orange-subtle text-orange-subtle-foreground border-orange-subtle">NEW</Badge>;
       case "preparing":
         return <Badge className="bg-blue-subtle text-blue-subtle-foreground border-blue-subtle">PREPARING</Badge>;
       case "ready":
-        return <Badge className="bg-green-subtle text-green-subtle-foreground border-green-subtle">READY</Badge>;
+        return <Badge className="bg-green-500 text-white border-green-600">READY</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -206,7 +211,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
   };
 
   // Group orders by status
-  const newOrders = orders.filter(o => o.status === "accepted");
+  const newOrders = orders.filter(o => o.status === "accepted" || o.status === "kot_sent");
   const preparingOrders = orders.filter(o => o.status === "preparing");
   const readyOrders = orders.filter(o => o.status === "ready");
 
@@ -282,14 +287,26 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
             const completedItems = items.filter(i => i.status === "completed").length;
             
             return (
-              <Card 
+              <Card
                 key={order.id}
                 className={`relative overflow-hidden ${
-                  order.status === "accepted" ? "border-orange-subtle animate-pulse" :
+                  order.status === "accepted" || order.status === "kot_sent" ? "border-orange-subtle animate-pulse" :
                   order.status === "preparing" ? "border-blue-subtle" :
-                  "border-green-subtle"
+                  "ring-2 ring-green-500 border-green-500 shadow-lg shadow-green-500/20"
                 }`}
               >
+                {/* Token band — most important visual */}
+                {order.token_number != null && (
+                  <div className={`flex items-center justify-between px-3 md:px-6 py-1.5 ${
+                    order.status === "ready" ? "bg-green-500 text-white" : "bg-primary text-primary-foreground"
+                  }`}>
+                    <span className="text-[10px] md:text-xs uppercase tracking-wider opacity-90">Token</span>
+                    <span className="font-mono font-extrabold text-xl md:text-3xl leading-none">
+                      {formatToken(order.token_number)}
+                    </span>
+                  </div>
+                )}
+
                 {/* Order Header - Mobile Optimized */}
                 <CardHeader className="pb-2 px-3 md:px-6 pt-3 md:pt-6">
                   <div className="flex justify-between items-start">
@@ -379,7 +396,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
 
                   {/* Action Buttons - Mobile Optimized */}
                   <div className="flex gap-2 pt-2">
-                    {order.status === "accepted" && (
+                    {(order.status === "accepted" || order.status === "kot_sent") && (
                       <Button 
                         className="flex-1 bg-blue-500 hover:bg-blue-600 h-9 md:h-10 text-xs md:text-sm"
                         onClick={() => updateOrderStatus(order.id, "preparing")}

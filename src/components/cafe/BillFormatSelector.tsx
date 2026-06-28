@@ -110,6 +110,7 @@ interface PrintData {
     customerName?: string;
     customerPhone?: string;
     tableNumber?: string;
+    tokenNumber?: number | null;
   };
   splitInfo?: { label: string; amount: number }[];
 }
@@ -156,6 +157,8 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
           ${store.gstNumber ? `<p style="margin:2px 0;font-size:11px;font-weight:bold;">GSTIN: ${store.gstNumber}</p>` : ""}
           <p style="margin:8px 0 0;font-size:14px;font-weight:bold;letter-spacing:2px;">TAX INVOICE</p>
         </div>
+
+        ${receipt.tokenNumber != null ? `<div style="border:1.5px solid #000;text-align:center;padding:4px 0;margin-bottom:10px;"><div style="font-size:10px;letter-spacing:2px;">TOKEN</div><div style="font-size:22px;font-weight:bold;line-height:1;">T-${String(receipt.tokenNumber).padStart(3,"0")}</div></div>` : ""}
 
         <table style="width:100%;font-size:12px;margin-bottom:15px;">
           <tr>
@@ -246,6 +249,9 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
           ${store.phone ? `<div style="font-size:8px;">Tel: ${store.phone}</div>` : ""}
           ${store.gstNumber ? `<div style="font-size:8px;font-weight:bold;">GSTIN: ${store.gstNumber}</div>` : ""}
         </div>
+
+        ${receipt.tokenNumber != null ? `<div style="border:1px solid #000;text-align:center;padding:2px 0;margin-bottom:4px;"><div style="font-size:8px;letter-spacing:1px;">TOKEN</div><div style="font-size:18px;font-weight:bold;line-height:1;">T-${String(receipt.tokenNumber).padStart(3,"0")}</div></div>` : ""}
+
 
         <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
           <div style="display:flex;justify-content:space-between;"><span>Bill#:</span><span style="font-weight:bold;">${receipt.orderNumber}</span></div>

@@ -31,12 +31,36 @@ const formatToken = (n: number | null | undefined) =>
 interface OrderItem {
   id: string;
   order_id: string;
+  menu_item_id?: string | null;
   item_name: string;
   quantity: number;
   modifiers: any;
   special_instructions: string | null;
   status: string;
 }
+
+const normalizeKitchenText = (value: string | null | undefined) =>
+  (value || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+const INVENTORY_CATEGORY_NAMES = new Set([
+  "inventory",
+  "raw material",
+  "raw materials",
+  "stock",
+  "stocks",
+  "supplies",
+  "ingredients",
+]);
+
+const isInventoryOnlyMenuRow = (item: any, categoryName?: string) => {
+  const normalizedCategory = normalizeKitchenText(categoryName);
+  const description = normalizeKitchenText(item?.description);
+
+  return (
+    INVENTORY_CATEGORY_NAMES.has(normalizedCategory) ||
+    description.includes("[expense:")
+  );
+};
 
 export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
   const { toast } = useToast();
@@ -131,7 +155,10 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
           .in("order_id", orderIds);
 
         if (itemsData && itemsData.length > 0) {
-          // Filter out inventory-tracked items — kitchen only handles menu items.
+          // Filter out inventory-only rows, not every stock-tracked menu item.
+          // Many real dishes also have stock tracking enabled; those must still
+          // go to KDS. Inventory-only rows are detected by raw/inventory category
+          // names or expense-backed descriptions created from stock purchases.
           const menuItemIds = Array.from(
             new Set(itemsData.map((i: any) => i.menu_item_id).filter(Boolean))
           );
@@ -139,10 +166,21 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
           if (menuItemIds.length > 0) {
             const { data: menuRows } = await supabase
               .from("menufy_menu_items")
-              .select("id, stock")
+              .select("id, category_id, description")
               .in("id", menuItemIds);
+
+            const categoryIds = Array.from(new Set((menuRows || []).map((m: any) => m.category_id).filter(Boolean)));
+            let categoryMap: Record<string, string> = {};
+            if (categoryIds.length > 0) {
+              const { data: categoryRows } = await supabase
+                .from("menufy_menu_categories")
+                .select("id, name")
+                .in("id", categoryIds);
+              (categoryRows || []).forEach((c: any) => { categoryMap[c.id] = c.name; });
+            }
+
             (menuRows || []).forEach((m: any) => {
-              if (m.stock !== null && m.stock !== undefined) {
+              if (isInventoryOnlyMenuRow(m, categoryMap[m.category_id])) {
                 inventoryItemIds.add(m.id);
               }
             });

@@ -211,7 +211,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
   };
 
   // Group orders by status
-  const newOrders = orders.filter(o => o.status === "accepted");
+  const newOrders = orders.filter(o => o.status === "accepted" || o.status === "kot_sent");
   const preparingOrders = orders.filter(o => o.status === "preparing");
   const readyOrders = orders.filter(o => o.status === "ready");
 

@@ -81,38 +81,65 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const today = new Date().toISOString().split('T')[0];
-    
-    // Fetch accepted/preparing orders for kitchen
+    // Use IST-based "today" window so orders placed late evening UTC don't drop off
+    const now = new Date();
+    const istNow = new Date(now.getTime() + (5.5 * 60 - now.getTimezoneOffset()) * 60000);
+    const istDate = istNow.toISOString().split('T')[0];
+    // Convert IST midnight back to UTC ISO for the query
+    const sinceUtc = new Date(`${istDate}T00:00:00+05:30`).toISOString();
+
+    // Fetch active kitchen orders (no embedded join — host FK may not exist)
     const { data: ordersData, error } = await supabase
       .from("menufy_orders")
-      .select("*, menufy_cafe_tables(table_number)")
+      .select("*")
       .eq("store_id", storeId)
       .in("status", ["accepted", "kot_sent", "preparing", "ready"])
-      .gte("created_at", `${today}T00:00:00`)
+      .gte("created_at", sinceUtc)
       .order("created_at", { ascending: true });
-    
-    if (!error && ordersData) {
-      setOrders(ordersData);
-      
-      // Fetch items for all orders
-      const orderIds = ordersData.map(o => o.id);
+
+    if (error) {
+      console.error("[KitchenDisplay] fetch orders failed", error);
+      setIsLoading(false);
+      return;
+    }
+
+    if (ordersData) {
+      // Fetch related tables separately
+      const tableIds = Array.from(new Set(ordersData.map((o: any) => o.table_id).filter(Boolean)));
+      let tableMap: Record<string, string> = {};
+      if (tableIds.length > 0) {
+        const { data: tableRows } = await supabase
+          .from("menufy_cafe_tables")
+          .select("id, table_number")
+          .in("id", tableIds);
+        (tableRows || []).forEach((t: any) => { tableMap[t.id] = t.table_number; });
+      }
+
+      const enriched = ordersData.map((o: any) => ({
+        ...o,
+        cafe_tables: o.table_id && tableMap[o.table_id]
+          ? { table_number: tableMap[o.table_id] }
+          : null,
+      }));
+      setOrders(enriched);
+
+      const orderIds = ordersData.map((o: any) => o.id);
       if (orderIds.length > 0) {
         const { data: itemsData } = await supabase
           .from("menufy_order_items")
           .select("*")
           .in("order_id", orderIds);
-        
+
         if (itemsData) {
           const groupedItems: Record<string, OrderItem[]> = {};
-          itemsData.forEach(item => {
-            if (!groupedItems[item.order_id]) {
-              groupedItems[item.order_id] = [];
-            }
+          itemsData.forEach((item: any) => {
+            if (!groupedItems[item.order_id]) groupedItems[item.order_id] = [];
             groupedItems[item.order_id].push(item);
           });
           setOrderItems(groupedItems);
         }
+      } else {
+        setOrderItems({});
       }
     }
     setIsLoading(false);

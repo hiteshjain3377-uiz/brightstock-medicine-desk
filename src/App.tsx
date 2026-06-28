@@ -72,6 +72,7 @@ const Unsubscribe = lazyWithRetry(() => import("./pages/Unsubscribe"));
 const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
 const Terms = lazyWithRetry(() => import("./pages/Terms"));
 const Refund = lazyWithRetry(() => import("./pages/Refund"));
+const TokenDisplay = lazyWithRetry(() => import("./pages/TokenDisplay"));
 
 const queryClient = new QueryClient();
 

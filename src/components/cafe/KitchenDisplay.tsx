@@ -21,8 +21,12 @@ interface Order {
   status: string;
   created_at: string;
   special_instructions: string | null;
+  token_number: number | null;
   cafe_tables?: { table_number: string } | null;
 }
+
+const formatToken = (n: number | null | undefined) =>
+  n == null ? "" : `T-${String(n).padStart(3, "0")}`;
 
 interface OrderItem {
   id: string;

@@ -480,7 +480,81 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         tableNumber: order.cafe_tables?.table_number,
       },
     });
+    // Mark bill_printed = true (best-effort; never block the print on this)
+    supabase
+      .from("menufy_orders")
+      .update({ bill_printed: true })
+      .eq("id", order.id)
+      .then(() => {});
   };
+
+  // Print KOT (Kitchen Order Ticket) — no prices, big token, pushes to kitchen.
+  const handlePrintKOT = async (order: Order) => {
+    const items = await fetchOrderItems(order.id);
+    const token = formatToken(order.token_number);
+    const slip = document.createElement("div");
+    slip.style.position = "fixed";
+    slip.style.left = "-99999px";
+    slip.innerHTML = `<div style="font-family:'Courier New',monospace;font-size:11px;width:58mm;padding:2mm;color:#000;background:#fff">
+      <div style="text-align:center;font-weight:bold;font-size:12px">${storeSettings?.name || ""}</div>
+      <div style="text-align:center;font-size:9px;margin-bottom:2px">*** KITCHEN COPY ***</div>
+      <div style="border:2px solid #000;padding:4px;text-align:center;margin:4px 0">
+        <div style="font-size:9px;letter-spacing:1px">TOKEN</div>
+        <div style="font-size:30px;font-weight:bold;line-height:1">${token || "—"}</div>
+      </div>
+      <div style="font-size:10px;margin-bottom:2px">
+        <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date(order.created_at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
+        ${order.cafe_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.cafe_tables.table_number}</span></div>` : ""}
+      </div>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
+        <span style="width:26px">QTY</span><span style="flex:1">ITEM</span>
+      </div>
+      <div style="padding:2px 0;font-size:11px">
+        ${items.map((it: any) => {
+          const mods = it.modifiers && typeof it.modifiers === "object"
+            ? (Array.isArray(it.modifiers)
+              ? it.modifiers.map((m: any) => m?.name).filter(Boolean).join(", ")
+              : Object.values(it.modifiers).map((v: any) => (v as any)?.name || v).filter(Boolean).join(", "))
+            : "";
+          return `<div style="margin-bottom:3px">
+            <div style="display:flex"><span style="width:26px;font-weight:bold">${it.quantity}x</span><span style="flex:1;font-weight:bold">${it.item_name}</span></div>
+            ${mods ? `<div style="padding-left:26px;font-size:9px">+ ${mods}</div>` : ""}
+            ${it.special_instructions ? `<div style="padding-left:26px;font-size:10px;font-style:italic">Note: ${it.special_instructions}</div>` : ""}
+          </div>`;
+        }).join("")}
+      </div>
+      ${order.special_instructions ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${order.special_instructions}</div>` : ""}
+      <div style="border-top:1px dashed #000;text-align:center;padding-top:3px;margin-top:2px;font-size:9px">--- END OF KOT ---</div>
+    </div>`;
+    document.body.appendChild(slip);
+
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.write(`<!DOCTYPE html><html><head><title>KOT ${token}</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}@page{size:58mm auto;margin:0}body{font-family:'Courier New',monospace;width:58mm;background:#fff;color:#000}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+</head><body>${slip.innerHTML}
+<script>window.onload=function(){setTimeout(function(){window.print();window.onafterprint=function(){window.close()}},100)}</script>
+</body></html>`);
+      win.document.close();
+    }
+    document.body.removeChild(slip);
+
+    // Mark KOT printed; if currently 'accepted', advance to 'kot_sent'.
+    const patch: Record<string, unknown> = { kot_printed: true };
+    if (order.status === "accepted") patch.status = "kot_sent";
+    await supabase.from("menufy_orders").update(patch).eq("id", order.id);
+    if (order.status === "accepted") {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === order.id ? { ...o, status: "kot_sent", kot_printed: true } : o))
+      );
+    } else {
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, kot_printed: true } : o)));
+    }
+    toast({ title: `KOT ${token} sent to kitchen` });
+  };
+
 
 
   const handleSendWhatsApp = async (order: Order) => {

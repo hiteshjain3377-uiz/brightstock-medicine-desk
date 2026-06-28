@@ -602,7 +602,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   };
 
   // Accepted statuses include all processing states
-  const acceptedStatuses = ["accepted", "preparing", "ready", "served"];
+  const acceptedStatuses = ["accepted", "kot_sent", "preparing", "ready", "served"];
   
   const filteredOrders = orders.filter(order => {
     let matchesStatus = statusFilter === "all";

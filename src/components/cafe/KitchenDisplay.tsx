@@ -396,7 +396,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
 
                   {/* Action Buttons - Mobile Optimized */}
                   <div className="flex gap-2 pt-2">
-                    {order.status === "accepted" && (
+                    {(order.status === "accepted" || order.status === "kot_sent") && (
                       <Button 
                         className="flex-1 bg-blue-500 hover:bg-blue-600 h-9 md:h-10 text-xs md:text-sm"
                         onClick={() => updateOrderStatus(order.id, "preparing")}

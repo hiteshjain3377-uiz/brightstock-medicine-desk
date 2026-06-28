@@ -110,6 +110,7 @@ interface PrintData {
     customerName?: string;
     customerPhone?: string;
     tableNumber?: string;
+    tokenNumber?: number | null;
   };
   splitInfo?: { label: string; amount: number }[];
 }

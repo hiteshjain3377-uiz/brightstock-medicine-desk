@@ -130,6 +130,23 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
           )}
         </div>
 
+        {/* Token (if present) — large, prominent, but does not change the rest of the layout */}
+        {receipt.tokenNumber != null && (
+          <div
+            style={{
+              border: "1px solid #000",
+              textAlign: "center",
+              padding: "2px 0",
+              margin: "0 0 3px 0",
+            }}
+          >
+            <div style={{ fontSize: "8px", letterSpacing: "1px" }}>TOKEN</div>
+            <div style={{ fontSize: "18px", fontWeight: "bold", lineHeight: 1 }}>
+              T-{String(receipt.tokenNumber).padStart(3, "0")}
+            </div>
+          </div>
+        )}
+
         {/* Order Info */}
         <div className="border-b border-dashed border-gray-800 pb-1 mb-1" style={{ fontSize: "9px" }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>

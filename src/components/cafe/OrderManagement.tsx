@@ -1070,14 +1070,24 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   )}
                   {acceptedStatuses.includes(order.status) && (
                     <>
-                      <Button 
-                        size="sm" 
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-orange-600 border-orange-500/40 hover:bg-orange-500/10"
+                        onClick={() => handlePrintKOT(order)}
+                        title="Print Kitchen Order Ticket (no prices) & send to kitchen"
+                      >
+                        <ChefHat className="w-4 h-4 mr-1" />
+                        KOT
+                      </Button>
+                      <Button
+                        size="sm"
                         variant="outline"
                         onClick={() => handleFormatPrint(order)}
-                        title="Print in different formats"
+                        title="Print customer bill"
                       >
                         <FileText className="w-4 h-4 mr-1" />
-                        Print
+                        Bill
                       </Button>
                     </>
                   )}

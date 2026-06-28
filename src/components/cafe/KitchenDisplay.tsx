@@ -131,12 +131,39 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
           .in("order_id", orderIds);
 
         if (itemsData) {
+          // Filter out inventory-tracked items — kitchen only handles menu items.
+          // An item is "inventory" if its linked menu_item has a non-null stock value.
+          const menuItemIds = Array.from(
+            new Set(itemsData.map((i: any) => i.menu_item_id).filter(Boolean))
+          );
+          const inventoryItemIds = new Set<string>();
+          if (menuItemIds.length > 0) {
+            const { data: menuRows } = await supabase
+              .from("menufy_menu_items")
+              .select("id, stock")
+              .in("id", menuItemIds);
+            (menuRows || []).forEach((m: any) => {
+              if (m.stock !== null && m.stock !== undefined) {
+                inventoryItemIds.add(m.id);
+              }
+            });
+          }
+
+          const kitchenItems = itemsData.filter(
+            (i: any) => !i.menu_item_id || !inventoryItemIds.has(i.menu_item_id)
+          );
+
           const groupedItems: Record<string, OrderItem[]> = {};
-          itemsData.forEach((item: any) => {
+          kitchenItems.forEach((item: any) => {
             if (!groupedItems[item.order_id]) groupedItems[item.order_id] = [];
             groupedItems[item.order_id].push(item);
           });
           setOrderItems(groupedItems);
+
+          // Hide orders that are entirely inventory (no kitchen items left).
+          setOrders((prev) => enriched.filter((o: any) => (groupedItems[o.id]?.length || 0) > 0));
+          setIsLoading(false);
+          return;
         }
       } else {
         setOrderItems({});

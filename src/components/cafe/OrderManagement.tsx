@@ -1348,7 +1348,19 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 )}
                 {acceptedStatuses.includes(selectedOrder.status) && (
                   <>
-                    <Button 
+                    <Button
+                      className="flex-1"
+                      variant="outline"
+                      onClick={() => {
+                        const ord = selectedOrder;
+                        setSelectedOrder(null);
+                        handlePrintKOT(ord);
+                      }}
+                    >
+                      <ChefHat className="w-4 h-4 mr-1" />
+                      Print KOT
+                    </Button>
+                    <Button
                       className="flex-1"
                       variant="outline"
                       onClick={() => {

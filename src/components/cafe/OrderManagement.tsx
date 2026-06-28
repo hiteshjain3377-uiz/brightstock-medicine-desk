@@ -71,7 +71,13 @@ interface Order {
   due_amount?: number | null;
   previous_dues_cleared?: number | null;
   amount_paid?: number | null;
+  token_number?: number | null;
+  kot_printed?: boolean | null;
+  bill_printed?: boolean | null;
 }
+
+export const formatToken = (n: number | null | undefined) =>
+  n == null ? "" : `T-${String(n).padStart(3, "0")}`;
 
 interface OrderItem {
   id: string;

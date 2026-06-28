@@ -158,6 +158,8 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
           <p style="margin:8px 0 0;font-size:14px;font-weight:bold;letter-spacing:2px;">TAX INVOICE</p>
         </div>
 
+        ${receipt.tokenNumber != null ? `<div style="border:1.5px solid #000;text-align:center;padding:4px 0;margin-bottom:10px;"><div style="font-size:10px;letter-spacing:2px;">TOKEN</div><div style="font-size:22px;font-weight:bold;line-height:1;">T-${String(receipt.tokenNumber).padStart(3,"0")}</div></div>` : ""}
+
         <table style="width:100%;font-size:12px;margin-bottom:15px;">
           <tr>
             <td><strong>Invoice #:</strong> ${receipt.orderNumber}</td>

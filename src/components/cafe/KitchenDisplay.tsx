@@ -88,7 +88,7 @@ export const KitchenDisplay = ({ storeId }: KitchenDisplayProps) => {
       .from("menufy_orders")
       .select("*, menufy_cafe_tables(table_number)")
       .eq("store_id", storeId)
-      .in("status", ["accepted", "preparing", "ready"])
+      .in("status", ["accepted", "kot_sent", "preparing", "ready"])
       .gte("created_at", `${today}T00:00:00`)
       .order("created_at", { ascending: true });
     

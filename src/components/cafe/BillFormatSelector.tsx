@@ -250,6 +250,9 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
           ${store.gstNumber ? `<div style="font-size:8px;font-weight:bold;">GSTIN: ${store.gstNumber}</div>` : ""}
         </div>
 
+        ${receipt.tokenNumber != null ? `<div style="border:1px solid #000;text-align:center;padding:2px 0;margin-bottom:4px;"><div style="font-size:8px;letter-spacing:1px;">TOKEN</div><div style="font-size:18px;font-weight:bold;line-height:1;">T-${String(receipt.tokenNumber).padStart(3,"0")}</div></div>` : ""}
+
+
         <div style="border-bottom:1px dashed #000;padding-bottom:4px;margin-bottom:4px;font-size:9px;">
           <div style="display:flex;justify-content:space-between;"><span>Bill#:</span><span style="font-weight:bold;">${receipt.orderNumber}</span></div>
           <div style="display:flex;justify-content:space-between;"><span>Date:</span><span>${dateStr} ${timeStr}</span></div>

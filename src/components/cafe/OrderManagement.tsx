@@ -141,6 +141,11 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
+  // Edit Order (add-only)
+  const [editOrder, setEditOrder] = useState<Order | null>(null);
+
+
+
 
   useEffect(() => {
     fetchOrders();

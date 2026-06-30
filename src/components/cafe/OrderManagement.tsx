@@ -37,6 +37,9 @@ import { encodeCustomerId } from "@/lib/customer-id";
 import { Gift, Crown, Wallet as WalletIcon } from "lucide-react";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
+import { EditOrderDialog } from "./EditOrderDialog";
+import { Pencil } from "lucide-react";
+
 
 interface Order {
   id: string;
@@ -137,6 +140,11 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
+
+  // Edit Order (add-only)
+  const [editOrder, setEditOrder] = useState<Order | null>(null);
+
+
 
 
   useEffect(() => {
@@ -698,6 +706,18 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     return matchesStatus && matchesType && matchesPlatform && matchesSearch;
   });
 
+  // Eligibility for Edit Order: QR menu origin + not yet settled in cash register.
+  const isQrMenuOrder = (o: Order) =>
+    o.order_number?.startsWith("DM") ||
+    (o.special_instructions || "").startsWith("Digital Menu Order");
+  const isEditableOrder = (o: Order) =>
+    isQrMenuOrder(o) &&
+    !o.payment_method &&
+    o.payment_status !== "paid" &&
+    o.status !== "completed" &&
+    o.status !== "rejected";
+
+
   const getOrderDiscountInput = (order: Order) => ({
     milestoneDiscount: order.milestone_discount,
     milestonePercent: order.milestone_percent,
@@ -999,8 +1019,21 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         {order.payment_method.toUpperCase()}
                       </Badge>
                     )}
+                    {isEditableOrder(order) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditOrder(order)}
+                        className="h-7 px-2 text-xs border-primary text-primary hover:bg-primary/10 animate-pulse"
+                        title="Edit Order (add items / increase quantity)"
+                      >
+                        <Pencil className="w-3 h-3 mr-1" />
+                        Edit
+                      </Button>
+                    )}
                   </div>
                 </div>
+
 
                 {/* Platform Badge */}
                 <div className="mb-3">
@@ -1458,6 +1491,19 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         </DialogContent>
       </Dialog>
 
+      {/* Edit Order (add-only) */}
+      <EditOrderDialog
+        open={!!editOrder}
+        storeId={storeId}
+        order={editOrder as any}
+        gstPercent={storeSettings?.gst_percentage || 0}
+        storeName={storeSettings?.name || ""}
+        currencySymbol={cs}
+        onClose={() => setEditOrder(null)}
+        onSaved={() => { void fetchOrders(); }}
+      />
+
     </div>
+
   );
 };

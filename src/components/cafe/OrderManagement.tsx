@@ -37,6 +37,9 @@ import { encodeCustomerId } from "@/lib/customer-id";
 import { Gift, Crown, Wallet as WalletIcon } from "lucide-react";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
+import { EditOrderDialog } from "./EditOrderDialog";
+import { Pencil } from "lucide-react";
+
 
 interface Order {
   id: string;

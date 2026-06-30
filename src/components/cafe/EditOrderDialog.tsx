@@ -60,6 +60,16 @@ export interface EditOrderDialogProps {
     order_type: string;
     cafe_tables?: { table_number: string } | null;
     special_instructions?: string | null;
+    // Discount breakdown — used to recompute totals on edit
+    milestone_discount?: number | null;
+    milestone_percent?: number | null;
+    membership_discount?: number | null;
+    membership_percent?: number | null;
+    membership_label?: string | null;
+    promo_discount?: number | null;
+    promo_code?: string | null;
+    stamp_reward_discount?: number | null;
+    stamp_reward_label?: string | null;
   } | null;
   gstPercent: number;
   storeName: string;

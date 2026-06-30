@@ -1007,8 +1007,21 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         {order.payment_method.toUpperCase()}
                       </Badge>
                     )}
+                    {isEditableOrder(order) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setEditOrder(order)}
+                        className="h-7 px-2 text-xs border-primary text-primary hover:bg-primary/10 animate-pulse"
+                        title="Edit Order (add items / increase quantity)"
+                      >
+                        <Pencil className="w-3 h-3 mr-1" />
+                        Edit
+                      </Button>
+                    )}
                   </div>
                 </div>
+
 
                 {/* Platform Badge */}
                 <div className="mb-3">

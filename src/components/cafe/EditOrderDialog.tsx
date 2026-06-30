@@ -220,7 +220,8 @@ export const EditOrderDialog = ({
 
   const newTotalDiscount = round2(newMilestoneDiscount + newMembershipDiscount + stampReward + newPromoDiscount);
   const netTaxable = Math.max(0, round2(newTaxableBase - newTotalDiscount));
-  const newTax = gstPercent > 0 ? splitGstFromTaxable(netTaxable, gstPercent).totalGstAmount : 0;
+  // Tax = round2(netTaxable * gst%); halves derived from this so total never inflates.
+  const newTax = gstPercent > 0 ? round2((netTaxable * gstPercent) / 100) : 0;
   const newTotal = round2(netTaxable + newTax);
 
   const oldTax = round2(Number(order?.tax_amount || 0));

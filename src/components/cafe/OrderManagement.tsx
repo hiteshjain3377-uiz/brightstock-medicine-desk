@@ -1491,6 +1491,19 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         </DialogContent>
       </Dialog>
 
+      {/* Edit Order (add-only) */}
+      <EditOrderDialog
+        open={!!editOrder}
+        storeId={storeId}
+        order={editOrder as any}
+        gstPercent={storeSettings?.gst_percentage || 0}
+        storeName={storeSettings?.name || ""}
+        currencySymbol={cs}
+        onClose={() => setEditOrder(null)}
+        onSaved={() => { void fetchOrders(); }}
+      />
+
     </div>
+
   );
 };

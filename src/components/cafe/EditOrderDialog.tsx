@@ -96,6 +96,7 @@ export const EditOrderDialog = ({
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [milestones, setMilestones] = useState<Array<{ threshold: number; discount_percentage: number }>>([]);
 
   useEffect(() => {
     if (!open || !order) return;
@@ -109,12 +110,14 @@ export const EditOrderDialog = ({
   const loadData = async () => {
     if (!order) return;
     setLoading(true);
-    const [itemsRes, menuRes] = await Promise.all([
+    const [itemsRes, menuRes, milestoneRes] = await Promise.all([
       supabase.from("menufy_order_items").select("id, menu_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
       supabase.from("menufy_menu_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+      supabase.from("menufy_discount_milestones").select("threshold, discount_percentage").eq("store_id", storeId).order("threshold", { ascending: true }),
     ]);
     setExisting((itemsRes.data as any) || []);
     setMenuItems(((menuRes.data as any) || []).filter((m: MenuItem) => m.price != null));
+    setMilestones(((milestoneRes.data as any) || []).map((m: any) => ({ threshold: Number(m.threshold), discount_percentage: Number(m.discount_percentage) })));
     setLoading(false);
   };
 

@@ -305,13 +305,18 @@ export const EditOrderDialog = ({
       total_after: newTotal,
     };
 
-    // Update order totals + history
+    // Update order totals + history (recompute discount breakdown too)
     const { error: updErr } = await supabase
       .from("menufy_orders")
       .update({
         subtotal: newSubtotal,
         tax_amount: newTax,
         total_amount: newTotal,
+        milestone_discount: newMilestoneDiscount,
+        milestone_percent: recomputedMilestonePct,
+        membership_discount: newMembershipDiscount,
+        promo_discount: newPromoDiscount,
+        discount_amount: newTotalDiscount,
         edit_history: [...prevHistory, auditEntry],
       })
       .eq("id", order.id);

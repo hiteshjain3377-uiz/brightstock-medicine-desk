@@ -706,6 +706,18 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     return matchesStatus && matchesType && matchesPlatform && matchesSearch;
   });
 
+  // Eligibility for Edit Order: QR menu origin + not yet settled in cash register.
+  const isQrMenuOrder = (o: Order) =>
+    o.order_number?.startsWith("DM") ||
+    (o.special_instructions || "").startsWith("Digital Menu Order");
+  const isEditableOrder = (o: Order) =>
+    isQrMenuOrder(o) &&
+    !o.payment_method &&
+    o.payment_status !== "paid" &&
+    o.status !== "completed" &&
+    o.status !== "rejected";
+
+
   const getOrderDiscountInput = (order: Order) => ({
     milestoneDiscount: order.milestone_discount,
     milestonePercent: order.milestone_percent,

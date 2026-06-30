@@ -170,7 +170,8 @@ export const EditOrderDialog = ({
   const deltaAdded = Object.values(newLines);
   const deltaIncList: DeltaInc[] = Object.entries(increments).map(([id, delta]) => ({ order_item_id: id, delta }));
 
-  // Recompute new totals
+  // ── Recompute new totals using the same cascade as POSBilling ──
+  // Cascade: milestone% → membership% → stamp(flat) → promo% → GST on net taxable
   const newSubtotalDelta =
     deltaAdded.reduce((s, l) => s + l.unit_price * l.quantity, 0) +
     deltaIncList.reduce((s, inc) => {
@@ -178,13 +179,52 @@ export const EditOrderDialog = ({
       return s + (ex ? Number(ex.unit_price) * inc.delta : 0);
     }, 0);
 
-  const oldSubtotal = Number(order?.subtotal || 0);
-  const newSubtotal = oldSubtotal + newSubtotalDelta;
-  const packing = Number(order?.packing_charge || 0);
-  const discount = Number(order?.discount_amount || 0);
-  const taxable = Math.max(0, newSubtotal + packing - discount);
-  const newTax = gstPercent > 0 ? +(taxable * gstPercent / 100).toFixed(2) : 0;
-  const newTotal = +(taxable + newTax).toFixed(2);
+  const oldSubtotal = round2(Number(order?.subtotal || 0));
+  const newSubtotal = round2(oldSubtotal + newSubtotalDelta);
+  const packing = round2(Number(order?.packing_charge || 0));
+  const oldTaxableBase = round2(oldSubtotal + packing);
+  const newTaxableBase = round2(newSubtotal + packing);
+
+  // Re-evaluate milestone tier against the new (subtotal + packing).
+  // Pick the highest threshold the new base crosses; fall back to stored percent if no milestones loaded.
+  const storedMilestonePct = Number(order?.milestone_percent || 0);
+  const recomputedMilestonePct = (() => {
+    if (milestones.length === 0) return storedMilestonePct;
+    let pct = 0;
+    for (const m of milestones) {
+      if (newTaxableBase >= m.threshold) pct = m.discount_percentage;
+    }
+    // Never go below the percent already applied — protects the customer.
+    return Math.max(pct, storedMilestonePct);
+  })();
+
+  const newMilestoneDiscount = round2((newTaxableBase * recomputedMilestonePct) / 100);
+  const afterMilestone = Math.max(0, round2(newTaxableBase - newMilestoneDiscount));
+
+  // Membership %: kept identical to original order.
+  const membershipPct = Number(order?.membership_percent || 0);
+  const newMembershipDiscount = round2((afterMilestone * membershipPct) / 100);
+  const afterMembership = Math.max(0, round2(afterMilestone - newMembershipDiscount));
+
+  // Stamp reward is a flat ₹ amount captured at original order time — does not scale.
+  const stampReward = round2(Number(order?.stamp_reward_discount || 0));
+  const afterStamp = Math.max(0, round2(afterMembership - stampReward));
+
+  // Promo: derive original promo% from old order, then re-apply on new cascaded base.
+  const oldMilestoneAmt = round2(Number(order?.milestone_discount || 0));
+  const oldMembershipAmt = round2(Number(order?.membership_discount || 0));
+  const oldPromoAmt = round2(Number(order?.promo_discount || 0));
+  const oldPromoBase = Math.max(0, round2(oldTaxableBase - oldMilestoneAmt - oldMembershipAmt - stampReward));
+  const promoPct = oldPromoAmt > 0 && oldPromoBase > 0 ? round2((oldPromoAmt / oldPromoBase) * 100) : 0;
+  const newPromoDiscount = round2((afterStamp * promoPct) / 100);
+
+  const newTotalDiscount = round2(newMilestoneDiscount + newMembershipDiscount + stampReward + newPromoDiscount);
+  const netTaxable = Math.max(0, round2(newTaxableBase - newTotalDiscount));
+  const newTax = gstPercent > 0 ? splitGstFromTaxable(netTaxable, gstPercent).totalGstAmount : 0;
+  const newTotal = round2(netTaxable + newTax);
+
+  const oldTax = round2(Number(order?.tax_amount || 0));
+  const oldGrand = round2(Number(order?.total_amount || 0));
   const hasChanges = deltaAdded.length > 0 || deltaIncList.length > 0;
 
   const handleSave = async () => {

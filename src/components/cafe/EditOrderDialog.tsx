@@ -503,17 +503,53 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
             <span>Subtotal</span>
             <span className="tabular-nums">{currencySymbol}{oldSubtotal.toFixed(2)} {hasChanges && <span className="text-primary">→ {currencySymbol}{newSubtotal.toFixed(2)}</span>}</span>
           </div>
-          {gstPercent > 0 && (
+          {packing > 0 && (
             <div className="flex justify-between text-muted-foreground">
-              <span>Tax ({gstPercent}%)</span>
-              <span className="tabular-nums">{currencySymbol}{Number(order.tax_amount || 0).toFixed(2)} {hasChanges && <span className="text-primary">→ {currencySymbol}{newTax.toFixed(2)}</span>}</span>
+              <span>Packing</span>
+              <span className="tabular-nums">{currencySymbol}{packing.toFixed(2)}</span>
+            </div>
+          )}
+          {(newMilestoneDiscount > 0 || oldMilestoneAmt > 0) && (
+            <div className="flex justify-between text-green-600">
+              <span>Milestone ({recomputedMilestonePct}%)</span>
+              <span className="tabular-nums">−{currencySymbol}{oldMilestoneAmt.toFixed(2)} {hasChanges && <span className="text-primary">→ −{currencySymbol}{newMilestoneDiscount.toFixed(2)}</span>}</span>
+            </div>
+          )}
+          {(newMembershipDiscount > 0 || oldMembershipAmt > 0) && (
+            <div className="flex justify-between text-green-600">
+              <span>{order.membership_label || "Member Discount"} ({membershipPct}%)</span>
+              <span className="tabular-nums">−{currencySymbol}{oldMembershipAmt.toFixed(2)} {hasChanges && <span className="text-primary">→ −{currencySymbol}{newMembershipDiscount.toFixed(2)}</span>}</span>
+            </div>
+          )}
+          {stampReward > 0 && (
+            <div className="flex justify-between text-green-600">
+              <span>{order.stamp_reward_label || "Stamp Reward"}</span>
+              <span className="tabular-nums">−{currencySymbol}{stampReward.toFixed(2)}</span>
+            </div>
+          )}
+          {(newPromoDiscount > 0 || oldPromoAmt > 0) && (
+            <div className="flex justify-between text-green-600">
+              <span>Promo{order.promo_code ? ` (${order.promo_code})` : ""} ({promoPct}%)</span>
+              <span className="tabular-nums">−{currencySymbol}{oldPromoAmt.toFixed(2)} {hasChanges && <span className="text-primary">→ −{currencySymbol}{newPromoDiscount.toFixed(2)}</span>}</span>
+            </div>
+          )}
+          {gstPercent > 0 && (
+            <div className="flex justify-between text-muted-foreground pt-1 border-t">
+              <span>Tax ({gstPercent}% on {currencySymbol}{netTaxable.toFixed(2)})</span>
+              <span className="tabular-nums">{currencySymbol}{oldTax.toFixed(2)} {hasChanges && <span className="text-primary">→ {currencySymbol}{newTax.toFixed(2)}</span>}</span>
             </div>
           )}
           <div className="flex justify-between font-bold text-base pt-1 border-t">
             <span>Grand Total</span>
-            <span className="tabular-nums">{currencySymbol}{Number(order.total_amount || 0).toFixed(2)} {hasChanges && <span className="text-primary">→ {currencySymbol}{newTotal.toFixed(2)}</span>}</span>
+            <span className="tabular-nums">{currencySymbol}{oldGrand.toFixed(2)} {hasChanges && <span className="text-primary">→ {currencySymbol}{newTotal.toFixed(2)}</span>}</span>
           </div>
+          {hasChanges && recomputedMilestonePct > storedMilestonePct && (
+            <p className="text-[11px] text-green-600 pt-1">
+              🎉 Order crossed a new milestone tier — {recomputedMilestonePct}% discount auto-applied.
+            </p>
+          )}
         </div>
+
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>

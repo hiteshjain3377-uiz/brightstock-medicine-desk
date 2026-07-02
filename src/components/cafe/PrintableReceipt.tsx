@@ -337,79 +337,22 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
 PrintableReceipt.displayName = "PrintableReceipt";
 
 // Helper function to print receipt - optimized for 58mm thermal printer
+import { printHtmlDocument } from "@/lib/print-html";
+
 export const printReceipt = (receiptElement: HTMLDivElement | null) => {
   if (!receiptElement) return;
-
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) return;
-
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Receipt</title>
-        <style>
-          * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-          }
-          @page {
-            size: 58mm auto;
-            margin: 0;
-          }
-          body {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 10px;
-            line-height: 1.2;
-            background: white;
-            color: black;
-            width: 58mm;
-            margin: 0;
-            padding: 0;
-          }
-          .receipt-container {
-            width: 58mm;
-            padding: 2mm;
-            margin: 0;
-          }
-          .text-center { text-align: center; }
-          .border-b { border-bottom: 1px dashed #000; }
-          .border-t { border-top: 1px dashed #000; }
-          .pb-1 { padding-bottom: 2mm; }
-          .pt-1 { padding-top: 2mm; }
-          .mb-1 { margin-bottom: 2mm; }
-          img { display: block; }
-          @media print {
-            body { 
-              width: 58mm; 
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
-            }
-            .receipt-container { 
-              width: 58mm; 
-              padding: 1mm;
-            }
-          }
-        </style>
-      </head>
-      <body>
-        <div class="receipt-container">
-          ${receiptElement.innerHTML}
-        </div>
-        <script>
-          window.onload = function() {
-            setTimeout(function() {
-              window.print();
-              window.onafterprint = function() {
-                window.close();
-              };
-            }, 100);
-          };
-        </script>
-      </body>
-    </html>
-  `);
-
-  printWindow.document.close();
+  const html = `<!DOCTYPE html><html><head><title>Receipt</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  @page{size:58mm auto;margin:0}
+  body{font-family:'Courier New',Courier,monospace;font-size:10px;line-height:1.2;background:#fff;color:#000;width:58mm}
+  .receipt-container{width:58mm;padding:2mm;margin:0}
+  .text-center{text-align:center}
+  .border-b{border-bottom:1px dashed #000}
+  .border-t{border-top:1px dashed #000}
+  .pb-1{padding-bottom:2mm}.pt-1{padding-top:2mm}.mb-1{margin-bottom:2mm}
+  img{display:block}
+  @media print{body{width:58mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-container{width:58mm;padding:1mm}}
+</style></head><body><div class="receipt-container">${receiptElement.innerHTML}</div></body></html>`;
+  printHtmlDocument(html);
 };

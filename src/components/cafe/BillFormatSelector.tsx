@@ -115,9 +115,9 @@ interface PrintData {
   splitInfo?: { label: string; amount: number }[];
 }
 
+import { printHtmlDocument } from "@/lib/print-html";
+
 export const printInFormat = (format: BillFormat, data: PrintData, currencySymbol: string = "₹") => {
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) return;
 
   const { store, receipt, splitInfo } = data;
   const discountLines = getDiscountBreakdownLines(receipt);

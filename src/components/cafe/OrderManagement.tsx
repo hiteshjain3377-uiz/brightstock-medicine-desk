@@ -998,9 +998,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       {getOrderTypeIcon(order.order_type)}
                       <span className="font-mono font-bold">{order.order_number}</span>
                       {order.token_number != null && (
-                        <Badge className="bg-primary text-primary-foreground font-mono text-sm px-2 py-0.5">
+                        <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                           {formatToken(order.token_number)}
-                        </Badge>
+                        </span>
                       )}
                     </div>
                     {order.cafe_tables?.table_number && (

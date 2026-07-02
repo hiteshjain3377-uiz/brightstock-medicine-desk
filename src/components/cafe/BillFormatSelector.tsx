@@ -115,9 +115,9 @@ interface PrintData {
   splitInfo?: { label: string; amount: number }[];
 }
 
+import { printHtmlDocument } from "@/lib/print-html";
+
 export const printInFormat = (format: BillFormat, data: PrintData, currencySymbol: string = "₹") => {
-  const printWindow = window.open("", "_blank");
-  if (!printWindow) return;
 
   const { store, receipt, splitInfo } = data;
   const discountLines = getDiscountBreakdownLines(receipt);
@@ -317,28 +317,18 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
     `;
   }
 
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>Bill - ${receipt.orderNumber}</title>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          @page { size: ${pageSize}; margin: ${isInvoice ? "5mm" : "0"}; }
-          body { font-family: ${fontFamily}; font-size: ${fontSize}; background: white; color: black; }
-          @media print {
-            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          }
-        </style>
-      </head>
-      <body>${html}
-        <script>
-          window.onload = function() {
-            setTimeout(function() { window.print(); window.onafterprint = function() { window.close(); }; }, 200);
-          };
-        </script>
-      </body>
-    </html>
-  `);
-  printWindow.document.close();
+  const fullHtml = `<!DOCTYPE html>
+<html>
+  <head>
+    <title>Bill - ${receipt.orderNumber}</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      @page { size: ${pageSize}; margin: ${isInvoice ? "5mm" : "0"}; }
+      body { font-family: ${fontFamily}; font-size: ${fontSize}; background: white; color: black; }
+      @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+    </style>
+  </head>
+  <body>${html}</body>
+</html>`;
+  printHtmlDocument(fullHtml);
 };

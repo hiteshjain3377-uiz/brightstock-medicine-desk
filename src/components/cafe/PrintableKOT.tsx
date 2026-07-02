@@ -166,19 +166,17 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
 );
 PrintableKOT.displayName = "PrintableKOT";
 
+import { printHtmlDocument } from "@/lib/print-html";
+
 export const printKOT = (el: HTMLDivElement | null) => {
   if (!el) return;
-  const w = window.open("", "_blank");
-  if (!w) return;
-  w.document.write(`<!DOCTYPE html><html><head><title>KOT</title>
+  const html = `<!DOCTYPE html><html><head><title>KOT</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:58mm auto;margin:0}
   body{font-family:'Courier New',Courier,monospace;font-size:11px;background:#fff;color:#000;width:58mm}
   .k{width:58mm;padding:2mm}
   @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="k">${el.innerHTML}</div>
-<script>window.onload=function(){setTimeout(function(){window.print();window.onafterprint=function(){window.close()}},100)}</script>
-</body></html>`);
-  w.document.close();
+</style></head><body><div class="k">${el.innerHTML}</div></body></html>`;
+  printHtmlDocument(html);
 };

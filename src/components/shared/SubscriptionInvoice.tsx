@@ -219,43 +219,25 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     </div>
   `;
 
-  const handlePrint = () => {
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Invoice ${invoiceNumber}</title>
-          <style>
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; box-sizing: border-box; }
-            html, body { margin:0; padding:0; background:#f3f2ed; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            body { padding:24px; }
-            @media print {
-              html, body { padding:0 !important; margin:0 !important; background:#ffffff; width: 210mm; }
-              @page { size: A4; margin: 0; }
-              div[style*="210mm"] { box-shadow:none !important; margin:0 !important; }
-            }
-          </style>
-        </head>
-        <body>
-          ${buildInvoiceHtml()}
-          <script>
-            var imgs = document.images;
-            function go(){ window.print(); window.onafterprint = function(){ window.close(); }; }
-            if (imgs.length === 0) { setTimeout(go, 150); }
-            else {
-              var loaded = 0, done = false;
-              for (var i = 0; i < imgs.length; i++) {
-                if (imgs[i].complete) loaded++;
-                else imgs[i].onload = imgs[i].onerror = function(){ loaded++; if (loaded >= imgs.length && !done){ done=true; setTimeout(go,150);} };
-              }
-              if (loaded >= imgs.length && !done) { done = true; setTimeout(go, 150); }
-            }
-          </script>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+  const handlePrint = async () => {
+    const { printHtmlDocument } = await import("@/lib/print-html");
+    const fullHtml = `<html>
+      <head>
+        <title>Invoice ${invoiceNumber}</title>
+        <style>
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; box-sizing: border-box; }
+          html, body { margin:0; padding:0; background:#f3f2ed; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          body { padding:24px; }
+          @media print {
+            html, body { padding:0 !important; margin:0 !important; background:#ffffff; width: 210mm; }
+            @page { size: A4; margin: 0; }
+            div[style*="210mm"] { box-shadow:none !important; margin:0 !important; }
+          }
+        </style>
+      </head>
+      <body>${buildInvoiceHtml()}</body>
+    </html>`;
+    printHtmlDocument(fullHtml);
   };
 
   const handleEmailInvoice = async () => {

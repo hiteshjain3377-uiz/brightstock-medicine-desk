@@ -120,22 +120,57 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const load = useCallback(async () => {
     if (!storeId) return;
     setLoading(true);
-    const fromIso = range.from.toISOString();
-    const toIso = range.to.toISOString();
     const fromDate = format(range.from, "yyyy-MM-dd");
     const toDate = format(range.to, "yyyy-MM-dd");
 
-    const [ops, inv, vend] = await Promise.all([
-      safeFrom<ExpenseEntry>("expenses_expenses", (q) =>
-        q.gte("expense_date", fromDate).lte("expense_date", toDate).order("expense_date", { ascending: false }).limit(5000)),
-      safeFrom<InventoryPurchase>("expenses_bill_records", (q) =>
-        q.gte("purchased_at", fromIso).lte("purchased_at", toIso).order("purchased_at", { ascending: false }).limit(5000)),
-      safeFrom<VendorRow>("expenses_vendors", (q) => q.order("name")),
-    ]);
+    // Single unified feed — split by expense_type client-side.
+    const rows = await safeFrom<any>("menufy_expenses", (q) =>
+      q.gte("expense_date", fromDate).lte("expense_date", toDate)
+       .order("expense_date", { ascending: false }).limit(10000));
+
+    const ops: ExpenseEntry[] = [];
+    const inv: InventoryPurchase[] = [];
+    const vendMap = new Map<string, VendorRow>();
+
+    for (const r of rows) {
+      if (r.vendor_name) {
+        const key = (r.vendor_id as string) || `name:${r.vendor_name}`;
+        if (!vendMap.has(key)) {
+          vendMap.set(key, { id: key, store_id: r.store_id, name: r.vendor_name, code: r.vendor_code ?? null });
+        }
+      }
+      if (r.expense_type === "inventory") {
+        inv.push({
+          id: r.id,
+          store_id: r.store_id,
+          purchased_at: r.occurred_at || `${r.expense_date}T00:00:00Z`,
+          item_name: r.item_name || r.description || "Item",
+          category: r.category ?? null,
+          vendor_id: r.vendor_id ?? null,
+          vendor_name: r.vendor_name ?? null,
+          quantity: Number(r.quantity) || 0,
+          unit_cost: Number(r.unit_cost) || 0,
+          total_cost: Number(r.total_cost) || Number(r.amount) || 0,
+        });
+      } else {
+        ops.push({
+          id: r.id,
+          store_id: r.store_id,
+          expense_date: r.expense_date,
+          amount: Number(r.amount) || 0,
+          category: r.category ?? null,
+          vendor_id: r.vendor_id ?? null,
+          vendor_name: r.vendor_name ?? null,
+          description: r.description ?? null,
+          payment_method: r.payment_method ?? null,
+          created_at: r.created_at,
+        });
+      }
+    }
 
     setOperational(ops);
     setInventory(inv);
-    setVendors(vend);
+    setVendors(Array.from(vendMap.values()).sort((a, b) => a.name.localeCompare(b.name)));
     setLoading(false);
   }, [storeId, range, safeFrom]);
 
@@ -146,11 +181,11 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     if (!storeId) return;
     const ch = supabase
       .channel(`expenses-agg-${storeId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_expenses", filter: `store_id=eq.${storeId}` }, load)
-      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_bill_records", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_expenses", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [storeId, load]);
+
 
   /* ---------- Derived ---------- */
   const inventoryTotal = useMemo(() => inventory.reduce((s, r) => s + (Number(r.total_cost) || Number(r.unit_cost) * Number(r.quantity) || 0), 0), [inventory]);

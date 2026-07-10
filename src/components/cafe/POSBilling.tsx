@@ -533,6 +533,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
         slug: (storeRes.data as any).slug || null,
         default_bill_format: (storeRes.data as any).default_bill_format || "thermal58",
+        kot_bill_print_delay_ms:
+          typeof (storeRes.data as any).kot_bill_print_delay_ms === "number"
+            ? (storeRes.data as any).kot_bill_print_delay_ms
+            : 1800,
       });
     }
 

@@ -34,7 +34,7 @@ import {
   eachDayOfInterval, eachMonthOfInterval, differenceInCalendarDays,
 } from "date-fns";
 
-/* ---------- Types (columns match the unified table + legacy expenses table) ---------- */
+/* ---------- Types (columns match the unified table + Expense Software tables) ---------- */
 type ExpenseEntry = {
   id: string;
   store_id: string;
@@ -101,7 +101,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
   const fmt = (n: number) => `${cs}${(Number(n) || 0).toFixed(2)}`;
 
-  /* ---------- Data loading (unified menufy_expenses + existing expenses rows) ---------- */
+  /* ---------- Data loading (unified menufy_expenses + connected Expense Software tables) ---------- */
   const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any): Promise<T[]> => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,18 +129,28 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
 
-    // Existing Expense Software feed in this shared backend. These rows are
+    // Existing Expense Software feed in this same shared backend. These rows are
     // operational expenses and must appear even before they are mirrored into
     // menufy_expenses.
-    const existingExpenseRows = await safeFrom<any>("expenses", (q) =>
+    const expenseSoftwareRows = await safeFrom<any>("expenses_expenses", (q) =>
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
 
+    const expenseVendors = await safeFrom<VendorRow>("expenses_vendors", (q) =>
+      q.order("name", { ascending: true }).limit(10000));
+
+    const vendorLookup = new Map(expenseVendors.map((v) => [v.id, v]));
+
     const rows = [
       ...unifiedRows,
-      ...existingExpenseRows
+      ...expenseSoftwareRows
         .filter((r) => !unifiedRows.some((u) => u.id === r.id))
-        .map((r) => ({ ...r, expense_type: "operational", source_software: "expense-software" })),
+        .map((r) => ({
+          ...r,
+          expense_type: "operational",
+          source_software: "expense-software",
+          vendor_name: r.vendor_name ?? vendorLookup.get(r.vendor_id)?.name ?? null,
+        })),
     ];
 
     const ops: ExpenseEntry[] = [];
@@ -185,7 +195,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
     setOperational(ops);
     setInventory(inv);
-    setVendors(Array.from(vendMap.values()).sort((a, b) => a.name.localeCompare(b.name)));
+    setVendors(Array.from(new Map([...expenseVendors, ...vendMap.values()].map((v) => [v.id, v])).values()).sort((a, b) => a.name.localeCompare(b.name)));
     setLoading(false);
   }, [storeId, range, safeFrom]);
 
@@ -197,7 +207,8 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const ch = supabase
       .channel(`expenses-agg-${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_expenses", filter: `store_id=eq.${storeId}` }, load)
-      .on("postgres_changes", { event: "*", schema: "public", table: "expenses", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_expenses", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_vendors", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [storeId, load]);

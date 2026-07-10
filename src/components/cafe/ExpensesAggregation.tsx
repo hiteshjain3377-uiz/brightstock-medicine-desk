@@ -72,7 +72,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const { toast } = useToast();
   const cs = useCurrency(storeId);
 
-  const [rangeKey, setRangeKey] = useState<string>("month");
+  const [rangeKey, setRangeKey] = useState<string>("all");
   const [customFrom, setCustomFrom] = useState<string>(format(startOfMonth(new Date()), "yyyy-MM-dd"));
   const [customTo, setCustomTo] = useState<string>(format(endOfMonth(new Date()), "yyyy-MM-dd"));
 
@@ -84,6 +84,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const range: Range = useMemo(() => {
     const now = new Date();
     switch (rangeKey) {
+      case "all": return { from: startOfDay(new Date("2000-01-01")), to: endOfDay(now), label: "All Time" };
       case "today": return { from: startOfDay(now), to: endOfDay(now), label: "Today" };
       case "week": return { from: startOfWeek(now), to: endOfWeek(now), label: "This Week" };
       case "month": return { from: startOfMonth(now), to: endOfMonth(now), label: "This Month" };
@@ -94,7 +95,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       case "year": return { from: startOfYear(now), to: endOfYear(now), label: "This Year" };
       case "custom":
         return { from: startOfDay(new Date(customFrom)), to: endOfDay(new Date(customTo)), label: "Custom" };
-      default: return { from: startOfMonth(now), to: endOfMonth(now), label: "This Month" };
+      default: return { from: startOfDay(new Date("2000-01-01")), to: endOfDay(now), label: "All Time" };
     }
   }, [rangeKey, customFrom, customTo]);
 
@@ -196,6 +197,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const ch = supabase
       .channel(`expenses-agg-${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_expenses", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [storeId, load]);
@@ -327,6 +329,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           <Select value={rangeKey} onValueChange={setRangeKey}>
             <SelectTrigger className="h-9 w-[150px]"><SelectValue /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="all">All Time</SelectItem>
               <SelectItem value="today">Today</SelectItem>
               <SelectItem value="week">This Week</SelectItem>
               <SelectItem value="month">This Month</SelectItem>

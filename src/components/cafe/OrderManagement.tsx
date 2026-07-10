@@ -493,7 +493,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         tableNumber: order.cafe_tables?.table_number,
         tokenNumber: order.token_number ?? null,
       },
-    });
+    }, cs, storeSettings.kot_bill_print_delay_ms);
     // Mark bill_printed = true (best-effort; never block the print on this)
     supabase
       .from("menufy_orders")

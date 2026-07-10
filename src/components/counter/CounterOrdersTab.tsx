@@ -48,6 +48,8 @@ interface Order {
   stamp_reward_discount?: number | null;
   stamp_reward_label?: string | null;
   cafe_tables?: { table_number: string } | null;
+  token_number?: number | null;
+  special_instructions?: string | null;
 }
 
 interface OrderItem {
@@ -352,7 +354,50 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .select("*")
       .eq("order_id", order.id);
     const itemsArr = items || [];
-    const fmt = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5") || "thermal58";
+    const fmt =
+      (storeSettings.default_bill_format as
+        | "thermal58"
+        | "thermal80"
+        | "a4"
+        | "a5"
+        | "kot_thermal58"
+        | "kot_thermal80") || "thermal58";
+    const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
+
+    // Validate tokenNumber: must be a finite integer in the KOT day range (101-999).
+    const rawToken = (order as any).token_number;
+    const parsedToken =
+      typeof rawToken === "number"
+        ? rawToken
+        : rawToken != null && rawToken !== "" && !Number.isNaN(Number(rawToken))
+          ? Number(rawToken)
+          : null;
+    const tokenNumber =
+      parsedToken != null &&
+      Number.isFinite(parsedToken) &&
+      Number.isInteger(parsedToken) &&
+      parsedToken >= 101 &&
+      parsedToken <= 999
+        ? parsedToken
+        : null;
+
+    // Validate orderNote: trimmed non-empty string, else null.
+    const rawNote = (order as any).special_instructions;
+    const orderNote =
+      typeof rawNote === "string" && rawNote.trim().length > 0
+        ? rawNote.trim()
+        : null;
+
+    // KOT+Bill needs a token to be useful — warn (but still print) if missing.
+    if (isKotCombo && tokenNumber == null) {
+      toast({
+        title: "Missing kitchen token",
+        description:
+          "This order has no token number; the KOT will print with '—' as the token.",
+        variant: "destructive",
+      });
+    }
+
     printInFormat(fmt, {
       store: {
         name: storeSettings.name,
@@ -386,10 +431,12 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         tableNumber: order.cafe_tables?.table_number,
-        tokenNumber: (order as any).token_number ?? null,
+        tokenNumber,
+        orderNote,
       },
     });
   };
+
 
 
   const getStatusBadge = (status: string) => {

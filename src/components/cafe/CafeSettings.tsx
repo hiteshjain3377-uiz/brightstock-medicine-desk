@@ -26,6 +26,7 @@ import { AddonExpiryStatus } from "./AddonExpiryStatus";
 import { HoldStoreCard } from "./HoldStoreCard";
 import BillFormatPreview from "./BillFormatPreview";
 import { printTestReceipt } from "@/lib/print-test-receipt";
+import { printKotBillTest } from "@/lib/print-kot-bill-test";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
@@ -1684,6 +1685,35 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 <Receipt className="w-4 h-4 mr-2" />
                 Print test receipt
               </Button>
+            </div>
+
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg bg-muted/30">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium">Test KOT + Bill sequence</p>
+                <p className="text-xs text-muted-foreground">
+                  Prints a sample kitchen KOT followed by a sample customer bill as two separate print jobs, so you can verify the ordering and the paper cut between them.
+                </p>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => printKotBillTest("58mm")}
+                >
+                  <Receipt className="w-4 h-4 mr-2" />
+                  Test 58mm
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => printKotBillTest("80mm")}
+                >
+                  <Receipt className="w-4 h-4 mr-2" />
+                  Test 80mm
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

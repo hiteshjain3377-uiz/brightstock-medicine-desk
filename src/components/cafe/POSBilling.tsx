@@ -38,6 +38,7 @@ import { round2, moneyEquals } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
+import { printInFormat } from "./BillFormatSelector";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
@@ -138,6 +139,7 @@ interface StoreSettings {
   whatsapp_bill_enabled: boolean;
   business_whatsapp_number: string | null;
   slug: string | null;
+  default_bill_format: string | null;
 }
 
 interface POSBillingProps {
@@ -469,7 +471,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug").eq("id", storeId).maybeSingle(),
+      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format").eq("id", storeId).maybeSingle(),
       supabase.from("menufy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
@@ -529,6 +531,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         whatsapp_bill_enabled: (storeRes.data as any).whatsapp_bill_enabled || false,
         business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
         slug: (storeRes.data as any).slug || null,
+        default_bill_format: (storeRes.data as any).default_bill_format || "thermal58",
       });
     }
 
@@ -1640,7 +1643,50 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handlePrintAndReset = () => {
-    printReceipt(receiptRef.current);
+    const fmt = storeSettings?.default_bill_format || "thermal58";
+    // KOT + Bill combo formats: print kitchen ticket then customer receipt.
+    if ((fmt === "kot_thermal58" || fmt === "kot_thermal80") && lastOrderData && storeSettings) {
+      const snap = lastOrderData.snapshot;
+      printInFormat(fmt as any, {
+        store: {
+          name: storeSettings.name,
+          tagline: storeSettings.tagline,
+          address: storeSettings.address,
+          phone: storeSettings.contact_number,
+          upiId: storeSettings.upi_id,
+          upiName: storeSettings.upi_name,
+          logoUrl: storeSettings.logo_url,
+          gstNumber: storeSettings.gst_number,
+        },
+        receipt: {
+          orderNumber: lastOrderData.orderNumber,
+          orderType: orderType,
+          date: new Date(),
+          items: snap?.items ?? [],
+          subtotal: snap?.subtotal ?? 0,
+          gstAmount: snap?.gstAmount ?? 0,
+          gstPercent: snap?.gstPercent ?? storeSettings.gst_percentage,
+          packingCharge: snap?.packingCharge ?? 0,
+          milestoneDiscount: snap?.milestoneDiscount ?? 0,
+          milestonePercent: snap?.milestonePercent ?? 0,
+          membershipDiscount: snap?.membershipDiscount ?? 0,
+          membershipPercent: snap?.membershipPercent ?? 0,
+          membershipLabel: snap?.membershipLabel ?? null,
+          promoDiscount: snap?.promoDiscount ?? 0,
+          promoCode: snap?.promoCode ?? null,
+          stampRewardDiscount: snap?.stampRewardDiscount ?? 0,
+          stampRewardLabel: snap?.stampRewardLabel ?? null,
+          total: snap?.total ?? 0,
+          paymentMethod: snap?.paymentMethod ?? "cash",
+          customerName: snap?.customerName,
+          customerPhone: snap?.customerPhone,
+          tableNumber: lastOrderData.tableNumber,
+          orderNote: specialInstructions || null,
+        },
+      }, cs);
+    } else {
+      printReceipt(receiptRef.current);
+    }
     // Reset after printing
     setTimeout(() => {
       setCart([]);

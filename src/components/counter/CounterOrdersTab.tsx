@@ -386,6 +386,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         tableNumber: order.cafe_tables?.table_number,
+        tokenNumber: (order as any).token_number ?? null,
       },
     });
   };

@@ -1374,6 +1374,90 @@ export type Database = {
         }
         Relationships: []
       }
+      menufy_expenses: {
+        Row: {
+          amount: number
+          bill_number: string | null
+          category: string | null
+          created_at: string
+          description: string | null
+          expense_date: string
+          expense_type: string
+          gst_rate: number
+          has_gst_bill: boolean
+          id: string
+          item_id: string | null
+          item_name: string | null
+          notes: string | null
+          occurred_at: string
+          payment_method: string | null
+          quantity: number
+          receipt_url: string | null
+          source_software: string
+          store_id: string
+          total_cost: number
+          unit_cost: number
+          updated_at: string
+          vendor_code: string | null
+          vendor_id: string | null
+          vendor_name: string | null
+        }
+        Insert: {
+          amount?: number
+          bill_number?: string | null
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          expense_date?: string
+          expense_type?: string
+          gst_rate?: number
+          has_gst_bill?: boolean
+          id?: string
+          item_id?: string | null
+          item_name?: string | null
+          notes?: string | null
+          occurred_at?: string
+          payment_method?: string | null
+          quantity?: number
+          receipt_url?: string | null
+          source_software?: string
+          store_id: string
+          total_cost?: number
+          unit_cost?: number
+          updated_at?: string
+          vendor_code?: string | null
+          vendor_id?: string | null
+          vendor_name?: string | null
+        }
+        Update: {
+          amount?: number
+          bill_number?: string | null
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          expense_date?: string
+          expense_type?: string
+          gst_rate?: number
+          has_gst_bill?: boolean
+          id?: string
+          item_id?: string | null
+          item_name?: string | null
+          notes?: string | null
+          occurred_at?: string
+          payment_method?: string | null
+          quantity?: number
+          receipt_url?: string | null
+          source_software?: string
+          store_id?: string
+          total_cost?: number
+          unit_cost?: number
+          updated_at?: string
+          vendor_code?: string | null
+          vendor_id?: string | null
+          vendor_name?: string | null
+        }
+        Relationships: []
+      }
       menufy_pending_store_payments: {
         Row: {
           amount: number

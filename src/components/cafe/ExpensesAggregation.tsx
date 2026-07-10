@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { supabase as legacySupabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,10 +103,10 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const fmt = (n: number) => `${cs}${(Number(n) || 0).toFixed(2)}`;
 
   /* ---------- Data loading (unified menufy_expenses + connected Expense Software tables) ---------- */
-  const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any): Promise<T[]> => {
+  const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any, client: any = supabase): Promise<T[]> => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await build((supabase as any).from(table).select("*").eq("store_id", storeId));
+      const { data, error } = await build((client as any).from(table).select("*").eq("store_id", storeId));
       if (error) {
         if (/relation .* does not exist|schema cache|not exist/i.test(error.message)) return [];
         console.warn(`[Expenses] ${table}:`, error.message);
@@ -136,6 +137,12 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
 
+    // Compatibility fallback for stores whose Expense Software rows are still
+    // in the existing expenses table on the original MENUfy backend.
+    const legacyExpenseRows = await safeFrom<any>("expenses", (q) =>
+      q.gte("expense_date", fromDate).lte("expense_date", toDate)
+       .order("expense_date", { ascending: false }).limit(10000), legacySupabase);
+
     const expenseVendors = await safeFrom<VendorRow>("expenses_vendors", (q) =>
       q.order("name", { ascending: true }).limit(10000));
 
@@ -143,7 +150,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
     const rows = [
       ...unifiedRows,
-      ...expenseSoftwareRows
+      ...[...expenseSoftwareRows, ...legacyExpenseRows]
         .filter((r) => !unifiedRows.some((u) => u.id === r.id))
         .map((r) => ({
           ...r,
@@ -211,6 +218,15 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       .on("postgres_changes", { event: "*", schema: "public", table: "expenses_vendors", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
+  }, [storeId, load]);
+
+  useEffect(() => {
+    if (!storeId) return;
+    const ch = legacySupabase
+      .channel(`legacy-expenses-agg-${storeId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses", filter: `store_id=eq.${storeId}` }, load)
+      .subscribe();
+    return () => { legacySupabase.removeChannel(ch); };
   }, [storeId, load]);
 
 

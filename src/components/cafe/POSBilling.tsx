@@ -138,6 +138,7 @@ interface StoreSettings {
   whatsapp_bill_enabled: boolean;
   business_whatsapp_number: string | null;
   slug: string | null;
+  default_bill_format: string | null;
 }
 
 interface POSBillingProps {

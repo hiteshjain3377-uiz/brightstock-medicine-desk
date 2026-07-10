@@ -34,7 +34,7 @@ import {
   eachDayOfInterval, eachMonthOfInterval, differenceInCalendarDays,
 } from "date-fns";
 
-/* ---------- Types (columns match `expenses_*` tables the Expense Software writes into) ---------- */
+/* ---------- Types (columns match the unified table + legacy expenses table) ---------- */
 type ExpenseEntry = {
   id: string;
   store_id: string;
@@ -100,7 +100,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
   const fmt = (n: number) => `${cs}${(Number(n) || 0).toFixed(2)}`;
 
-  /* ---------- Data loading (defensive: table may be absent until add-on installs) ---------- */
+  /* ---------- Data loading (unified menufy_expenses + existing expenses rows) ---------- */
   const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any): Promise<T[]> => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -123,10 +123,24 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const fromDate = format(range.from, "yyyy-MM-dd");
     const toDate = format(range.to, "yyyy-MM-dd");
 
-    // Single unified feed — split by expense_type client-side.
-    const rows = await safeFrom<any>("menufy_expenses", (q) =>
+    // Primary unified feed — split by expense_type client-side.
+    const unifiedRows = await safeFrom<any>("menufy_expenses", (q) =>
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
+
+    // Existing Expense Software feed in this shared backend. These rows are
+    // operational expenses and must appear even before they are mirrored into
+    // menufy_expenses.
+    const existingExpenseRows = await safeFrom<any>("expenses", (q) =>
+      q.gte("expense_date", fromDate).lte("expense_date", toDate)
+       .order("expense_date", { ascending: false }).limit(10000));
+
+    const rows = [
+      ...unifiedRows,
+      ...existingExpenseRows
+        .filter((r) => !unifiedRows.some((u) => u.id === r.id))
+        .map((r) => ({ ...r, expense_type: "operational", source_software: "expense-software" })),
+    ];
 
     const ops: ExpenseEntry[] = [];
     const inv: InventoryPurchase[] = [];
@@ -346,8 +360,8 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       {!loading && entriesCount === 0 ? (
         <Card>
           <CardContent className="py-16 text-center text-sm text-muted-foreground">
-            No expenses logged yet for this store.
-            <div className="text-xs mt-1">Install the Expense add-on from <b>My Softwares</b> to start syncing spend automatically.</div>
+            No expenses found for this store in the selected date range.
+            <div className="text-xs mt-1">Change the date range or refresh after new expenses are added.</div>
           </CardContent>
         </Card>
       ) : (

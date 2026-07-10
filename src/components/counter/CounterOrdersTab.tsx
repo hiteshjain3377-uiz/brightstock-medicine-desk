@@ -434,7 +434,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         tokenNumber,
         orderNote,
       },
-    });
+    }, cs, typeof storeSettings.kot_bill_print_delay_ms === "number" ? storeSettings.kot_bill_print_delay_ms : 1800);
   };
 
 

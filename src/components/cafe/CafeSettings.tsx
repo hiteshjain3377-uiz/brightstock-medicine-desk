@@ -663,6 +663,10 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           menu_theme: settings.menu_theme || "default",
           menu_colors_swapped: settings.menu_colors_swapped,
           default_bill_format: settings.default_bill_format || "thermal58",
+          kot_bill_print_delay_ms: Math.max(
+            0,
+            Math.min(10000, Number(settings.kot_bill_print_delay_ms) || 1800)
+          ),
         } as any)
         .eq("id", storeId);
 

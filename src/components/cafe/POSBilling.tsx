@@ -1690,9 +1690,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           customerName: snap?.customerName,
           customerPhone: snap?.customerPhone,
           tableNumber: lastOrderData.tableNumber,
+          tokenNumber: lastOrderData.tokenNumber ?? null,
           orderNote: specialInstructions || null,
         },
       }, cs, (storeSettings as any).kot_bill_print_delay_ms);
+
     } else {
       printReceipt(receiptRef.current);
     }

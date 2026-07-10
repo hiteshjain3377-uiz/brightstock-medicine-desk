@@ -125,40 +125,12 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const fromDate = format(range.from, "yyyy-MM-dd");
     const toDate = format(range.to, "yyyy-MM-dd");
 
-    // Primary unified feed — split by expense_type client-side.
-    const unifiedRows = await safeFrom<any>("menufy_expenses", (q) =>
+    // Single source of truth: the shared-backend `menufy_expenses` table.
+    // Both inventory purchases and operational expenses live in this table,
+    // differentiated by the `expense_type` column ("inventory" | "operational").
+    const rows = await safeFrom<any>("menufy_expenses", (q) =>
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
-
-    // Existing Expense Software feed in this same shared backend. These rows are
-    // operational expenses and must appear even before they are mirrored into
-    // menufy_expenses.
-    const expenseSoftwareRows = await safeFrom<any>("expenses_expenses", (q) =>
-      q.gte("expense_date", fromDate).lte("expense_date", toDate)
-       .order("expense_date", { ascending: false }).limit(10000));
-
-    // Compatibility fallback for stores whose Expense Software rows are still
-    // in the existing expenses table on the original MENUfy backend.
-    const legacyExpenseRows = await safeFrom<any>("expenses", (q) =>
-      q.gte("expense_date", fromDate).lte("expense_date", toDate)
-       .order("expense_date", { ascending: false }).limit(10000), legacySupabase);
-
-    const expenseVendors = await safeFrom<VendorRow>("expenses_vendors", (q) =>
-      q.order("name", { ascending: true }).limit(10000));
-
-    const vendorLookup = new Map(expenseVendors.map((v) => [v.id, v]));
-
-    const rows = [
-      ...unifiedRows,
-      ...[...expenseSoftwareRows, ...legacyExpenseRows]
-        .filter((r) => !unifiedRows.some((u) => u.id === r.id))
-        .map((r) => ({
-          ...r,
-          expense_type: "operational",
-          source_software: "expense-software",
-          vendor_name: r.vendor_name ?? vendorLookup.get(r.vendor_id)?.name ?? null,
-        })),
-    ];
 
     const ops: ExpenseEntry[] = [];
     const inv: InventoryPurchase[] = [];
@@ -193,7 +165,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           category: r.category ?? null,
           vendor_id: r.vendor_id ?? null,
           vendor_name: r.vendor_name ?? null,
-          description: r.description ?? null,
+          description: r.description ?? r.notes ?? null,
           payment_method: r.payment_method ?? null,
           created_at: r.created_at,
         });
@@ -202,7 +174,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
     setOperational(ops);
     setInventory(inv);
-    setVendors(Array.from(new Map([...expenseVendors, ...vendMap.values()].map((v) => [v.id, v])).values()).sort((a, b) => a.name.localeCompare(b.name)));
+    setVendors(Array.from(vendMap.values()).sort((a, b) => a.name.localeCompare(b.name)));
     setLoading(false);
   }, [storeId, range, safeFrom]);
 
@@ -214,20 +186,11 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const ch = supabase
       .channel(`expenses-agg-${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_expenses", filter: `store_id=eq.${storeId}` }, load)
-      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_expenses", filter: `store_id=eq.${storeId}` }, load)
-      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_vendors", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [storeId, load]);
 
-  useEffect(() => {
-    if (!storeId) return;
-    const ch = legacySupabase
-      .channel(`legacy-expenses-agg-${storeId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "expenses", filter: `store_id=eq.${storeId}` }, load)
-      .subscribe();
-    return () => { legacySupabase.removeChannel(ch); };
-  }, [storeId, load]);
+
 
 
   /* ---------- Derived ---------- */

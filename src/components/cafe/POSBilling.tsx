@@ -1567,7 +1567,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
+      tokenNumber: (order as any)?.token_number ?? null,
       snapshot: {
+
         items: cart.map(item => ({
           name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
           variant: item.variant?.name,

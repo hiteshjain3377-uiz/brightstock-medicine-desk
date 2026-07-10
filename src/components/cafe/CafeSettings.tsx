@@ -100,6 +100,7 @@ interface StoreSettings {
   menu_theme: string;
   menu_colors_swapped: boolean;
   default_bill_format: string;
+  kot_bill_print_delay_ms: number;
 }
 
 // Helper function to extract lat/lng from Google Maps URL

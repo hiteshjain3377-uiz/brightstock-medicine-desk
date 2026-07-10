@@ -121,10 +121,14 @@ interface PrintData {
 import { printHtmlDocument } from "@/lib/print-html";
 
 /**
- * Build a Kitchen Order Ticket (KOT) HTML document at the given thermal width.
- * No prices, big token, mirrors the KOT layout used elsewhere.
+ * Build a Kitchen Order Ticket (KOT) HTML fragment (inner body only) at the
+ * given thermal width. No prices, big token. Returned string is meant to be
+ * spliced into a full document alongside a customer bill for the KOT+Bill
+ * combo flow, which shows both in a SINGLE print preview and prints them as
+ * two pages within one print click — the thermal printer then cuts between
+ * pages using the @page rule.
  */
-function buildKotHtml(width: "58mm" | "80mm", store: PrintData["store"], receipt: PrintData["receipt"]): string {
+function buildKotFragment(width: "58mm" | "80mm", store: PrintData["store"], receipt: PrintData["receipt"]): string {
   const dateStr = receipt.date.toLocaleString("en-IN", {
     day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
   });
@@ -140,7 +144,7 @@ function buildKotHtml(width: "58mm" | "80mm", store: PrintData["store"], receipt
       </div>
     </div>`).join("");
 
-  const body = `
+  return `
     <div style="width:${width};padding:2mm;font-family:'Courier New',Courier,monospace;font-size:11px;color:#000;background:#fff">
       <div style="text-align:center;font-weight:bold;font-size:13px">${store.name}</div>
       <div style="text-align:center;font-size:9px;margin-bottom:2px">*** KITCHEN COPY ***</div>
@@ -161,39 +165,80 @@ function buildKotHtml(width: "58mm" | "80mm", store: PrintData["store"], receipt
       ${receipt.orderNote ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${receipt.orderNote}</div>` : ""}
       <div style="border-top:1px dashed #000;text-align:center;padding-top:4px;margin-top:2px;font-size:9px">--- END OF KOT ---</div>
     </div>`;
-
-  return `<!DOCTYPE html><html><head><title>KOT ${receipt.orderNumber}</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  @page{size:${width} auto;margin:0}
-  body{font-family:'Courier New',Courier,monospace;background:#fff;color:#000;width:${width}}
-  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body>${body}</body></html>`;
 }
 
-export const DEFAULT_KOT_BILL_DELAY_MS = 1800;
+// Kept exported for backward compat with any existing settings screens; the
+// delay is now a no-op because both tickets are rendered in a single job.
+export const DEFAULT_KOT_BILL_DELAY_MS = 0;
 
 export const printInFormat = (
   format: BillFormat,
   data: PrintData,
   currencySymbol: string = "₹",
-  kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS
+  _kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS
 ) => {
-
-  // KOT + Bill combo: print kitchen ticket first, then customer receipt as a
-  // separate print job so the thermal printer cuts between them.
+  // KOT + Bill combo: render BOTH the kitchen ticket and the customer receipt
+  // in ONE document so the browser shows a single print preview and a single
+  // print click spools both tickets. A CSS page-break between them tells the
+  // thermal printer to feed and cut between the KOT and the bill, so they
+  // still come out as two separate physical receipts.
   if (format === "kot_thermal58" || format === "kot_thermal80") {
     const width = format === "kot_thermal58" ? "58mm" : "80mm";
     const receiptFormat: BillFormat = format === "kot_thermal58" ? "thermal58" : "thermal80";
-    const kotHtml = buildKotHtml(width, data.store, data.receipt);
-    printHtmlDocument(kotHtml);
-    // Delay so the browser/driver processes the KOT as its own job before the
-    // receipt. Clamped to the safe range 0–10000ms so a bad setting can't stall
-    // the customer bill indefinitely.
-    const delay = Math.max(0, Math.min(10000, Number.isFinite(kotBillDelayMs) ? kotBillDelayMs : DEFAULT_KOT_BILL_DELAY_MS));
-    setTimeout(() => printInFormat(receiptFormat, data, currencySymbol, delay), delay);
+    const kotFragment = buildKotFragment(width, data.store, data.receipt);
+    const billFragment = buildBillFragment(receiptFormat, data, currencySymbol);
+    const combined = `<!DOCTYPE html><html><head><title>KOT + Bill ${data.receipt.orderNumber}</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  @page{size:${width} auto;margin:0}
+  html,body{background:#fff;color:#000;width:${width}}
+  body{font-family:'Courier New',Courier,monospace}
+  .__pb{page-break-after:always;break-after:page;height:0;overflow:hidden}
+  @media print{
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .__pb{page-break-after:always;break-after:page}
+  }
+</style></head><body>${kotFragment}<div class="__pb"></div>${billFragment}</body></html>`;
+    printHtmlDocument(combined);
     return;
   }
+
+  const fullHtml = buildBillDocument(format, data, currencySymbol);
+  printHtmlDocument(fullHtml);
+};
+
+/**
+ * Builds only the inner receipt fragment (thermal or invoice) — no <html>/<body>
+ * wrapper, no @page CSS. Used both standalone (wrapped by buildBillDocument)
+ * and combined with the KOT fragment for the KOT+Bill single-preview flow.
+ */
+function buildBillFragment(format: BillFormat, data: PrintData, currencySymbol: string): string {
+  return renderReceiptBody(format, data, currencySymbol).html;
+}
+
+function buildBillDocument(format: BillFormat, data: PrintData, currencySymbol: string): string {
+  const { html, pageSize, fontFamily, fontSize, isInvoice } = renderReceiptBody(format, data, currencySymbol);
+  return `<!DOCTYPE html>
+<html>
+  <head>
+    <title>Bill - ${data.receipt.orderNumber}</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      @page { size: ${pageSize}; margin: ${isInvoice ? "5mm" : "0"}; }
+      body { font-family: ${fontFamily}; font-size: ${fontSize}; background: white; color: black; }
+      @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+    </style>
+  </head>
+  <body>${html}</body>
+</html>`;
+}
+
+function renderReceiptBody(
+  format: BillFormat,
+  data: PrintData,
+  currencySymbol: string,
+): { html: string; pageSize: string; fontFamily: string; fontSize: string; isInvoice: boolean } {
+
 
 
   const { store, receipt, splitInfo } = data;

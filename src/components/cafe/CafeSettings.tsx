@@ -568,7 +568,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           kot_bill_print_delay_ms:
             typeof (data as any).kot_bill_print_delay_ms === "number"
               ? (data as any).kot_bill_print_delay_ms
-              : 1800,
+              : (() => {
+                  try {
+                    const stored = localStorage.getItem(
+                      `kot_bill_print_delay_ms:${storeId}`,
+                    );
+                    const n = stored ? Number(stored) : NaN;
+                    return Number.isFinite(n) ? n : 1800;
+                  } catch {
+                    return 1800;
+                  }
+                })(),
+
         });
         if ((data as any).slug) setStoreSlug((data as any).slug);
       }
@@ -617,9 +628,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         }
       }
 
-      const { error } = await supabase
-        .from("menufy_stores")
-        .update({
+      const clampedKotDelay = Math.max(
+        0,
+        Math.min(10000, Number(settings.kot_bill_print_delay_ms) || 1800)
+      );
+
+      const basePayload: Record<string, unknown> = {
           name: settings.name,
           tagline: settings.tagline,
           address: settings.address,
@@ -635,7 +649,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           menu_access_radius: settings.menu_access_radius,
           menu_open_time: settings.menu_open_time || null,
           menu_close_time: settings.menu_close_time || null,
-          // business_day_reset_time persisted in localStorage (column not yet on host DB)
           latitude: latitude,
           longitude: longitude,
           zomato_api_key: settings.zomato_api_key || null,
@@ -663,14 +676,34 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           menu_theme: settings.menu_theme || "default",
           menu_colors_swapped: settings.menu_colors_swapped,
           default_bill_format: settings.default_bill_format || "thermal58",
-          kot_bill_print_delay_ms: Math.max(
-            0,
-            Math.min(10000, Number(settings.kot_bill_print_delay_ms) || 1800)
-          ),
-        } as any)
+      };
+
+      // Try with the new kot_bill_print_delay_ms column; if the host DB
+      // hasn't had the migration applied yet, retry without it and persist
+      // the value in localStorage so the setting still works client-side.
+      let { error } = await supabase
+        .from("menufy_stores")
+        .update({ ...basePayload, kot_bill_print_delay_ms: clampedKotDelay } as any)
         .eq("id", storeId);
 
+      if (error && /kot_bill_print_delay_ms/i.test(error.message || "")) {
+        const retry = await supabase
+          .from("menufy_stores")
+          .update(basePayload as any)
+          .eq("id", storeId);
+        error = retry.error;
+      }
+
       if (error) throw error;
+
+      try {
+        localStorage.setItem(
+          `kot_bill_print_delay_ms:${storeId}`,
+          String(clampedKotDelay),
+        );
+      } catch {}
+
+
 
       // Update local state with extracted coordinates
       setSettings(prev => ({ ...prev, latitude, longitude }));

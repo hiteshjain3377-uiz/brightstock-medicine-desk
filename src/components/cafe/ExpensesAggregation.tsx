@@ -199,16 +199,20 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const vendorSpend = useMemo(() => {
     const map = new Map<string, { name: string; total: number; entries: number; last: string }>();
     const push = (name: string | null, amt: number, when: string) => {
-      const key = (name || "Unassigned").trim() || "Unassigned";
-      const cur = map.get(key) || { name: key, total: 0, entries: 0, last: when };
+      const clean = (name || "").trim();
+      if (!clean) return; // Vendor Payouts = spend actually attributed to a vendor
+      const cur = map.get(clean) || { name: clean, total: 0, entries: 0, last: when };
       cur.total += amt; cur.entries += 1;
       if (when > cur.last) cur.last = when;
-      map.set(key, cur);
+      map.set(clean, cur);
     };
-    operational.forEach((r) => push(r.vendor_name, Number(r.amount) || 0, r.expense_date));
+    // Vendor payouts are money paid to vendors — inventory purchase bills.
+    // Operational spend (rent, salaries, utilities) is tracked separately and
+    // must NOT inflate the Vendor Payouts KPI.
     inventory.forEach((r) => push(r.vendor_name, Number(r.total_cost) || Number(r.unit_cost) * Number(r.quantity) || 0, (r.purchased_at || "").slice(0, 10)));
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
-  }, [operational, inventory]);
+  }, [inventory]);
+
   const vendorTotal = useMemo(() => vendorSpend.reduce((s, v) => s + v.total, 0), [vendorSpend]);
 
   const totalSpend = inventoryTotal + operationalTotal;

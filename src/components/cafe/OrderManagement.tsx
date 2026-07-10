@@ -105,6 +105,7 @@ interface StoreSettings {
   logo_url: string | null;
   slug: string | null;
   default_bill_format: string | null;
+  kot_bill_print_delay_ms: number;
 }
 
 interface OrderManagementProps {

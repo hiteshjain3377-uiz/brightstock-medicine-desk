@@ -48,6 +48,8 @@ interface Order {
   stamp_reward_discount?: number | null;
   stamp_reward_label?: string | null;
   cafe_tables?: { table_number: string } | null;
+  token_number?: number | null;
+  special_instructions?: string | null;
 }
 
 interface OrderItem {

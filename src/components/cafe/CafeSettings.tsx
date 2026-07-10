@@ -303,6 +303,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     menu_theme: "default",
     menu_colors_swapped: false,
     default_bill_format: "thermal58",
+    kot_bill_print_delay_ms: 1800,
   });
 
   // Logo upload states

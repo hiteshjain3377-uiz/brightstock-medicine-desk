@@ -1665,6 +1665,23 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               ))}
             </RadioGroup>
             <BillFormatPreview format={settings.default_bill_format} />
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg bg-muted/30">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium">Test your printer</p>
+                <p className="text-xs text-muted-foreground">
+                  Prints a small sample receipt to verify your USB thermal printer is connected and working.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => printTestReceipt(settings.default_bill_format)}
+              >
+                <Receipt className="w-4 h-4 mr-2" />
+                Print test receipt
+              </Button>
+            </div>
           </CardContent>
         </Card>
 

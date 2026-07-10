@@ -113,13 +113,78 @@ interface PrintData {
     customerPhone?: string;
     tableNumber?: string;
     tokenNumber?: number | null;
+    orderNote?: string | null;
   };
   splitInfo?: { label: string; amount: number }[];
 }
 
 import { printHtmlDocument } from "@/lib/print-html";
 
+/**
+ * Build a Kitchen Order Ticket (KOT) HTML document at the given thermal width.
+ * No prices, big token, mirrors the KOT layout used elsewhere.
+ */
+function buildKotHtml(width: "58mm" | "80mm", store: PrintData["store"], receipt: PrintData["receipt"]): string {
+  const dateStr = receipt.date.toLocaleString("en-IN", {
+    day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
+  });
+  const token = receipt.tokenNumber != null
+    ? `T-${String(receipt.tokenNumber).padStart(3, "0")}`
+    : "—";
+
+  const itemsHtml = receipt.items.map(it => `
+    <div style="margin-bottom:3px">
+      <div style="display:flex">
+        <span style="width:28px;font-weight:bold">${it.quantity}x</span>
+        <span style="flex:1;font-weight:bold">${it.name}${it.variant ? ` (${it.variant})` : ""}</span>
+      </div>
+    </div>`).join("");
+
+  const body = `
+    <div style="width:${width};padding:2mm;font-family:'Courier New',Courier,monospace;font-size:11px;color:#000;background:#fff">
+      <div style="text-align:center;font-weight:bold;font-size:13px">${store.name}</div>
+      <div style="text-align:center;font-size:9px;margin-bottom:2px">*** KITCHEN COPY ***</div>
+      <div style="border:2px solid #000;padding:4px;text-align:center;margin:4px 0">
+        <div style="font-size:9px;letter-spacing:1px">TOKEN</div>
+        <div style="font-size:32px;font-weight:bold;line-height:1">${token}</div>
+      </div>
+      <div style="font-size:10px;margin-bottom:2px">
+        <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${receipt.orderNumber}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${dateStr}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${receipt.orderType.replace("_", " ")}</span></div>
+        ${receipt.tableNumber ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${receipt.tableNumber}</span></div>` : ""}
+      </div>
+      <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
+        <span style="width:28px">QTY</span><span style="flex:1">ITEM</span>
+      </div>
+      <div style="padding:2px 0;font-size:11px">${itemsHtml}</div>
+      ${receipt.orderNote ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${receipt.orderNote}</div>` : ""}
+      <div style="border-top:1px dashed #000;text-align:center;padding-top:4px;margin-top:2px;font-size:9px">--- END OF KOT ---</div>
+    </div>`;
+
+  return `<!DOCTYPE html><html><head><title>KOT ${receipt.orderNumber}</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  @page{size:${width} auto;margin:0}
+  body{font-family:'Courier New',Courier,monospace;background:#fff;color:#000;width:${width}}
+  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>${body}</body></html>`;
+}
+
 export const printInFormat = (format: BillFormat, data: PrintData, currencySymbol: string = "₹") => {
+
+  // KOT + Bill combo: print kitchen ticket first, then customer receipt as a
+  // separate print job so the thermal printer cuts between them.
+  if (format === "kot_thermal58" || format === "kot_thermal80") {
+    const width = format === "kot_thermal58" ? "58mm" : "80mm";
+    const receiptFormat: BillFormat = format === "kot_thermal58" ? "thermal58" : "thermal80";
+    const kotHtml = buildKotHtml(width, data.store, data.receipt);
+    printHtmlDocument(kotHtml);
+    // Delay so the browser/driver processes the KOT as its own job before the receipt.
+    setTimeout(() => printInFormat(receiptFormat, data, currencySymbol), 1800);
+    return;
+  }
+
 
   const { store, receipt, splitInfo } = data;
   const discountLines = getDiscountBreakdownLines(receipt);

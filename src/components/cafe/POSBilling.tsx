@@ -530,6 +530,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         whatsapp_bill_enabled: (storeRes.data as any).whatsapp_bill_enabled || false,
         business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
         slug: (storeRes.data as any).slug || null,
+        default_bill_format: (storeRes.data as any).default_bill_format || "thermal58",
       });
     }
 

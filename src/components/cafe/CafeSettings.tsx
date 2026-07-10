@@ -568,7 +568,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           kot_bill_print_delay_ms:
             typeof (data as any).kot_bill_print_delay_ms === "number"
               ? (data as any).kot_bill_print_delay_ms
-              : 1800,
+              : (() => {
+                  try {
+                    const stored = localStorage.getItem(
+                      `kot_bill_print_delay_ms:${storeId}`,
+                    );
+                    const n = stored ? Number(stored) : NaN;
+                    return Number.isFinite(n) ? n : 1800;
+                  } catch {
+                    return 1800;
+                  }
+                })(),
+
         });
         if ((data as any).slug) setStoreSlug((data as any).slug);
       }

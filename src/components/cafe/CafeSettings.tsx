@@ -1697,11 +1697,38 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               </Button>
             </div>
 
+            <div className="mt-3 p-3 border rounded-lg bg-muted/30 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium">KOT → Bill delay</p>
+                  <p className="text-xs text-muted-foreground">
+                    How long to wait between spooling the kitchen KOT and the customer bill in the KOT + Bill format. Increase this if your thermal printer merges the two receipts or misses the cut. Range: 0 – 10000 ms. Default: 1800 ms.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    step={100}
+                    className="w-28"
+                    value={settings.kot_bill_print_delay_ms}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      const clamped = Math.max(0, Math.min(10000, Number.isFinite(raw) ? raw : 1800));
+                      handleChange("kot_bill_print_delay_ms", clamped);
+                    }}
+                  />
+                  <span className="text-xs text-muted-foreground">ms</span>
+                </div>
+              </div>
+            </div>
+
             <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border rounded-lg bg-muted/30">
               <div className="space-y-0.5">
                 <p className="text-sm font-medium">Test KOT + Bill sequence</p>
                 <p className="text-xs text-muted-foreground">
-                  Prints a sample kitchen KOT followed by a sample customer bill as two separate print jobs, so you can verify the ordering and the paper cut between them.
+                  Prints a sample kitchen KOT followed by a sample customer bill as two separate print jobs using your configured delay, so you can tune it for your printer.
                 </p>
               </div>
               <div className="flex gap-2 flex-shrink-0">
@@ -1709,7 +1736,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => printKotBillTest("58mm")}
+                  onClick={() => printKotBillTest("58mm", settings.kot_bill_print_delay_ms)}
                 >
                   <Receipt className="w-4 h-4 mr-2" />
                   Test 58mm
@@ -1718,7 +1745,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => printKotBillTest("80mm")}
+                  onClick={() => printKotBillTest("80mm", settings.kot_bill_print_delay_ms)}
                 >
                   <Receipt className="w-4 h-4 mr-2" />
                   Test 80mm

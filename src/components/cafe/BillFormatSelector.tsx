@@ -7,7 +7,7 @@ import { getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 
 const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
 
-type BillFormat = "thermal58" | "thermal80" | "a4" | "a5";
+type BillFormat = "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80";
 
 interface BillFormatSelectorProps {
   open: boolean;
@@ -20,6 +20,8 @@ interface BillFormatSelectorProps {
 const formats: { value: BillFormat; label: string; desc: string; icon: React.ReactNode; badge?: string }[] = [
   { value: "thermal58", label: "Thermal 58mm", desc: "Compact receipt for small thermal printers", icon: <Receipt className="w-6 h-6" />, badge: "Default" },
   { value: "thermal80", label: "Thermal 80mm", desc: "Wider thermal receipt with more detail", icon: <Receipt className="w-6 h-6" /> },
+  { value: "kot_thermal58", label: "KOT + Bill 58mm", desc: "Prints kitchen KOT then customer receipt (two cuts)", icon: <Receipt className="w-6 h-6" /> },
+  { value: "kot_thermal80", label: "KOT + Bill 80mm", desc: "Prints kitchen KOT then customer receipt (two cuts)", icon: <Receipt className="w-6 h-6" /> },
   { value: "a4", label: "A4 Invoice", desc: "Full-page GST tax invoice format", icon: <FileText className="w-6 h-6" /> },
   { value: "a5", label: "A5 Half-page", desc: "Half-page bill for restaurants", icon: <FileText className="w-6 h-6" /> },
 ];

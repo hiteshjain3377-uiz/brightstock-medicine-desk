@@ -439,18 +439,6 @@ function renderReceiptBody(
     `;
   }
 
-  const fullHtml = `<!DOCTYPE html>
-<html>
-  <head>
-    <title>Bill - ${receipt.orderNumber}</title>
-    <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      @page { size: ${pageSize}; margin: ${isInvoice ? "5mm" : "0"}; }
-      body { font-family: ${fontFamily}; font-size: ${fontSize}; background: white; color: black; }
-      @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-    </style>
-  </head>
-  <body>${html}</body>
-</html>`;
-  printHtmlDocument(fullHtml);
-};
+  return { html, pageSize, fontFamily, fontSize, isInvoice };
+}
+

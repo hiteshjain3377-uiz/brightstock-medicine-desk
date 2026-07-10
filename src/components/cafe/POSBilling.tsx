@@ -1642,7 +1642,50 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handlePrintAndReset = () => {
-    printReceipt(receiptRef.current);
+    const fmt = storeSettings?.default_bill_format || "thermal58";
+    // KOT + Bill combo formats: print kitchen ticket then customer receipt.
+    if ((fmt === "kot_thermal58" || fmt === "kot_thermal80") && lastOrderData && storeSettings) {
+      const snap = lastOrderData.snapshot;
+      printInFormat(fmt as any, {
+        store: {
+          name: storeSettings.name,
+          tagline: storeSettings.tagline,
+          address: storeSettings.address,
+          phone: storeSettings.contact_number,
+          upiId: storeSettings.upi_id,
+          upiName: storeSettings.upi_name,
+          logoUrl: storeSettings.logo_url,
+          gstNumber: storeSettings.gst_number,
+        },
+        receipt: {
+          orderNumber: lastOrderData.orderNumber,
+          orderType: orderType,
+          date: new Date(),
+          items: snap?.items ?? [],
+          subtotal: snap?.subtotal ?? 0,
+          gstAmount: snap?.gstAmount ?? 0,
+          gstPercent: snap?.gstPercent ?? storeSettings.gst_percentage,
+          packingCharge: snap?.packingCharge ?? 0,
+          milestoneDiscount: snap?.milestoneDiscount ?? 0,
+          milestonePercent: snap?.milestonePercent ?? 0,
+          membershipDiscount: snap?.membershipDiscount ?? 0,
+          membershipPercent: snap?.membershipPercent ?? 0,
+          membershipLabel: snap?.membershipLabel ?? null,
+          promoDiscount: snap?.promoDiscount ?? 0,
+          promoCode: snap?.promoCode ?? null,
+          stampRewardDiscount: snap?.stampRewardDiscount ?? 0,
+          stampRewardLabel: snap?.stampRewardLabel ?? null,
+          total: snap?.total ?? 0,
+          paymentMethod: snap?.paymentMethod ?? "cash",
+          customerName: snap?.customerName,
+          customerPhone: snap?.customerPhone,
+          tableNumber: lastOrderData.tableNumber,
+          orderNote: specialInstructions || null,
+        },
+      }, cs);
+    } else {
+      printReceipt(receiptRef.current);
+    }
     // Reset after printing
     setTimeout(() => {
       setCart([]);

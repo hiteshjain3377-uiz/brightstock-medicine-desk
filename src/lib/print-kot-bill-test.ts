@@ -62,6 +62,7 @@ export function printKotBillTest(
         orderNote: "Printer test — no real order",
       },
     },
-    "₹"
+    "₹",
+    kotBillDelayMs
   );
 }

@@ -171,7 +171,14 @@ function buildKotHtml(width: "58mm" | "80mm", store: PrintData["store"], receipt
 </style></head><body>${body}</body></html>`;
 }
 
-export const printInFormat = (format: BillFormat, data: PrintData, currencySymbol: string = "₹") => {
+export const DEFAULT_KOT_BILL_DELAY_MS = 1800;
+
+export const printInFormat = (
+  format: BillFormat,
+  data: PrintData,
+  currencySymbol: string = "₹",
+  kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS
+) => {
 
   // KOT + Bill combo: print kitchen ticket first, then customer receipt as a
   // separate print job so the thermal printer cuts between them.
@@ -180,8 +187,11 @@ export const printInFormat = (format: BillFormat, data: PrintData, currencySymbo
     const receiptFormat: BillFormat = format === "kot_thermal58" ? "thermal58" : "thermal80";
     const kotHtml = buildKotHtml(width, data.store, data.receipt);
     printHtmlDocument(kotHtml);
-    // Delay so the browser/driver processes the KOT as its own job before the receipt.
-    setTimeout(() => printInFormat(receiptFormat, data, currencySymbol), 1800);
+    // Delay so the browser/driver processes the KOT as its own job before the
+    // receipt. Clamped to the safe range 0–10000ms so a bad setting can't stall
+    // the customer bill indefinitely.
+    const delay = Math.max(0, Math.min(10000, Number.isFinite(kotBillDelayMs) ? kotBillDelayMs : DEFAULT_KOT_BILL_DELAY_MS));
+    setTimeout(() => printInFormat(receiptFormat, data, currencySymbol, delay), delay);
     return;
   }
 

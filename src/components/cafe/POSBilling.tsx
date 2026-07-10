@@ -140,6 +140,7 @@ interface StoreSettings {
   business_whatsapp_number: string | null;
   slug: string | null;
   default_bill_format: string | null;
+  kot_bill_print_delay_ms: number;
 }
 
 interface POSBillingProps {
@@ -471,7 +472,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("menufy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("menufy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("menufy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format").eq("id", storeId).maybeSingle(),
+      supabase.from("menufy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
       supabase.from("menufy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
@@ -532,6 +533,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
         slug: (storeRes.data as any).slug || null,
         default_bill_format: (storeRes.data as any).default_bill_format || "thermal58",
+        kot_bill_print_delay_ms:
+          typeof (storeRes.data as any).kot_bill_print_delay_ms === "number"
+            ? (storeRes.data as any).kot_bill_print_delay_ms
+            : 1800,
       });
     }
 
@@ -1683,7 +1688,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           tableNumber: lastOrderData.tableNumber,
           orderNote: specialInstructions || null,
         },
-      }, cs);
+      }, cs, (storeSettings as any).kot_bill_print_delay_ms);
     } else {
       printReceipt(receiptRef.current);
     }

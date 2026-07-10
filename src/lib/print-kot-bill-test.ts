@@ -1,4 +1,4 @@
-import { printInFormat } from "@/components/cafe/BillFormatSelector";
+import { printInFormat, DEFAULT_KOT_BILL_DELAY_MS } from "@/components/cafe/BillFormatSelector";
 
 /**
  * Prints a sample KOT + customer bill sequence so the user can verify:
@@ -6,13 +6,18 @@ import { printInFormat } from "@/components/cafe/BillFormatSelector";
  *   2. The thermal printer cuts between them
  *   3. The KOT (kitchen copy) and the customer receipt look correct at the
  *      chosen thermal width
+ *   4. Their configured KOT → Bill delay works for their printer model
  *
  * Uses the same printInFormat pipeline the POS / Orders tab uses, so this
  * mirrors real behavior instead of a synthetic test document.
  */
-export function printKotBillTest(width: "58mm" | "80mm"): void {
+export function printKotBillTest(
+  width: "58mm" | "80mm",
+  kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS,
+): void {
   const format = width === "58mm" ? "kot_thermal58" : "kot_thermal80";
   const now = new Date();
+
 
   printInFormat(
     format as any,
@@ -57,6 +62,7 @@ export function printKotBillTest(width: "58mm" | "80mm"): void {
         orderNote: "Printer test — no real order",
       },
     },
-    "₹"
+    "₹",
+    kotBillDelayMs
   );
 }

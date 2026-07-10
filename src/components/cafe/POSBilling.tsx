@@ -245,6 +245,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [lastOrderData, setLastOrderData] = useState<{
     orderNumber: string;
     tableNumber?: string;
+    tokenNumber?: number | null;
     snapshot?: {
       items: Array<{ name: string; variant?: string; quantity: number; unitPrice: number; totalPrice: number }>;
       subtotal: number;
@@ -270,6 +271,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       remainingDuesAfter?: number;
     };
   } | null>(null);
+
   const [showReceipt, setShowReceipt] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
   const [showManualOrder, setShowManualOrder] = useState(false);
@@ -1565,7 +1567,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
+      tokenNumber: (order as any)?.token_number ?? null,
       snapshot: {
+
         items: cart.map(item => ({
           name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
           variant: item.variant?.name,
@@ -1686,9 +1690,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           customerName: snap?.customerName,
           customerPhone: snap?.customerPhone,
           tableNumber: lastOrderData.tableNumber,
+          tokenNumber: lastOrderData.tokenNumber ?? null,
           orderNote: specialInstructions || null,
         },
       }, cs, (storeSettings as any).kot_bill_print_delay_ms);
+
     } else {
       printReceipt(receiptRef.current);
     }
@@ -3107,6 +3113,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     customerName: lastOrderData.snapshot?.customerName,
                     customerPhone: lastOrderData.snapshot?.customerPhone,
                     tableNumber: lastOrderData.tableNumber,
+                    tokenNumber: lastOrderData.tokenNumber ?? null,
+
                     previousDuesCleared: lastOrderData.snapshot?.previousDuesCleared ?? 0,
                     newDueAmount: lastOrderData.snapshot?.newDueAmount ?? 0,
                     amountPaid: lastOrderData.snapshot?.amountPaid ?? 0,

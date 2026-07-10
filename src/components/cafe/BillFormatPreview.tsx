@@ -167,16 +167,40 @@ interface BillFormatPreviewProps {
 }
 
 const BillFormatPreview = ({ format, currencySymbol = "₹" }: BillFormatPreviewProps) => {
+  const isKot58 = format === "kot_thermal58";
+  const isKot80 = format === "kot_thermal80";
+  const isKotCombo = isKot58 || isKot80;
+
+  const label = format === "thermal58" ? "Thermal 58mm"
+    : format === "thermal80" ? "Thermal 80mm"
+    : format === "a4" ? "A4 GST Invoice"
+    : format === "a5" ? "A5 Half Page"
+    : isKot58 ? "KOT + Bill 58mm (2 prints, 2 cuts)"
+    : isKot80 ? "KOT + Bill 80mm (2 prints, 2 cuts)"
+    : format;
+
   return (
     <div className="mt-4 pt-4 border-t">
       <p className="text-xs text-muted-foreground text-center mb-3 font-medium">
-        Preview — {format === "thermal58" ? "Thermal 58mm" : format === "thermal80" ? "Thermal 80mm" : format === "a4" ? "A4 GST Invoice" : "A5 Half Page"}
+        Preview — {label}
       </p>
-      <div className="flex justify-center bg-muted/30 rounded-lg p-4 max-h-[400px] overflow-y-auto">
+      <div className="flex justify-center gap-4 bg-muted/30 rounded-lg p-4 max-h-[420px] overflow-y-auto">
         {format === "thermal58" && <Thermal58Preview cs={currencySymbol} />}
         {format === "thermal80" && <Thermal80Preview cs={currencySymbol} />}
         {format === "a4" && <A4Preview cs={currencySymbol} />}
         {format === "a5" && <A5Preview cs={currencySymbol} />}
+        {isKotCombo && (
+          <>
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">1. Kitchen KOT</span>
+              {isKot58 ? <Thermal58Preview cs={currencySymbol} /> : <Thermal80Preview cs={currencySymbol} />}
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">2. Customer Bill</span>
+              {isKot58 ? <Thermal58Preview cs={currencySymbol} /> : <Thermal80Preview cs={currencySymbol} />}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

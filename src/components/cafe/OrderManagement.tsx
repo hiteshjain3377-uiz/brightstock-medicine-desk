@@ -197,7 +197,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const fetchStoreSettings = async () => {
     const { data } = await supabase
       .from("menufy_stores")
-      .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format")
+      .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single();
     
@@ -214,6 +214,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         logo_url: (data as any).logo_url,
         slug: (data as any).slug || null,
         default_bill_format: (data as any).default_bill_format || "thermal58",
+        kot_bill_print_delay_ms:
+          typeof (data as any).kot_bill_print_delay_ms === "number"
+            ? (data as any).kot_bill_print_delay_ms
+            : 1800,
       });
     }
   };

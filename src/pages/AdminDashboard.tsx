@@ -41,6 +41,7 @@ import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 
 import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
+import { ExpensesAggregation } from "@/components/cafe/ExpensesAggregation";
 import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport";
 import { Badge } from "@/components/ui/badge";

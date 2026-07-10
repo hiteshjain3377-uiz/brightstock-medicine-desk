@@ -89,7 +89,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const fetchStoreSettings = async () => {
     const { data } = await supabase
       .from("menufy_stores")
-      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format")
+      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single();
     if (data) setStoreSettings(data);

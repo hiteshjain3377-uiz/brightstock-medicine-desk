@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { supabase as legacySupabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +35,7 @@ import {
   eachDayOfInterval, eachMonthOfInterval, differenceInCalendarDays,
 } from "date-fns";
 
-/* ---------- Types (columns match `expenses_*` tables the Expense Software writes into) ---------- */
+/* ---------- Types (columns match the unified table + Expense Software tables) ---------- */
 type ExpenseEntry = {
   id: string;
   store_id: string;
@@ -72,7 +73,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const { toast } = useToast();
   const cs = useCurrency(storeId);
 
-  const [rangeKey, setRangeKey] = useState<string>("month");
+  const [rangeKey, setRangeKey] = useState<string>("all");
   const [customFrom, setCustomFrom] = useState<string>(format(startOfMonth(new Date()), "yyyy-MM-dd"));
   const [customTo, setCustomTo] = useState<string>(format(endOfMonth(new Date()), "yyyy-MM-dd"));
 
@@ -84,6 +85,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const range: Range = useMemo(() => {
     const now = new Date();
     switch (rangeKey) {
+      case "all": return { from: startOfDay(new Date("2000-01-01")), to: endOfDay(now), label: "All Time" };
       case "today": return { from: startOfDay(now), to: endOfDay(now), label: "Today" };
       case "week": return { from: startOfWeek(now), to: endOfWeek(now), label: "This Week" };
       case "month": return { from: startOfMonth(now), to: endOfMonth(now), label: "This Month" };
@@ -94,17 +96,17 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       case "year": return { from: startOfYear(now), to: endOfYear(now), label: "This Year" };
       case "custom":
         return { from: startOfDay(new Date(customFrom)), to: endOfDay(new Date(customTo)), label: "Custom" };
-      default: return { from: startOfMonth(now), to: endOfMonth(now), label: "This Month" };
+      default: return { from: startOfDay(new Date("2000-01-01")), to: endOfDay(now), label: "All Time" };
     }
   }, [rangeKey, customFrom, customTo]);
 
   const fmt = (n: number) => `${cs}${(Number(n) || 0).toFixed(2)}`;
 
-  /* ---------- Data loading (defensive: table may be absent until add-on installs) ---------- */
-  const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any): Promise<T[]> => {
+  /* ---------- Data loading (unified menufy_expenses + connected Expense Software tables) ---------- */
+  const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any, client: any = supabase): Promise<T[]> => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await build((supabase as any).from(table).select("*").eq("store_id", storeId));
+      const { data, error } = await build((client as any).from(table).select("*").eq("store_id", storeId));
       if (error) {
         if (/relation .* does not exist|schema cache|not exist/i.test(error.message)) return [];
         console.warn(`[Expenses] ${table}:`, error.message);
@@ -123,10 +125,40 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const fromDate = format(range.from, "yyyy-MM-dd");
     const toDate = format(range.to, "yyyy-MM-dd");
 
-    // Single unified feed — split by expense_type client-side.
-    const rows = await safeFrom<any>("menufy_expenses", (q) =>
+    // Primary unified feed — split by expense_type client-side.
+    const unifiedRows = await safeFrom<any>("menufy_expenses", (q) =>
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
+
+    // Existing Expense Software feed in this same shared backend. These rows are
+    // operational expenses and must appear even before they are mirrored into
+    // menufy_expenses.
+    const expenseSoftwareRows = await safeFrom<any>("expenses_expenses", (q) =>
+      q.gte("expense_date", fromDate).lte("expense_date", toDate)
+       .order("expense_date", { ascending: false }).limit(10000));
+
+    // Compatibility fallback for stores whose Expense Software rows are still
+    // in the existing expenses table on the original MENUfy backend.
+    const legacyExpenseRows = await safeFrom<any>("expenses", (q) =>
+      q.gte("expense_date", fromDate).lte("expense_date", toDate)
+       .order("expense_date", { ascending: false }).limit(10000), legacySupabase);
+
+    const expenseVendors = await safeFrom<VendorRow>("expenses_vendors", (q) =>
+      q.order("name", { ascending: true }).limit(10000));
+
+    const vendorLookup = new Map(expenseVendors.map((v) => [v.id, v]));
+
+    const rows = [
+      ...unifiedRows,
+      ...[...expenseSoftwareRows, ...legacyExpenseRows]
+        .filter((r) => !unifiedRows.some((u) => u.id === r.id))
+        .map((r) => ({
+          ...r,
+          expense_type: "operational",
+          source_software: "expense-software",
+          vendor_name: r.vendor_name ?? vendorLookup.get(r.vendor_id)?.name ?? null,
+        })),
+    ];
 
     const ops: ExpenseEntry[] = [];
     const inv: InventoryPurchase[] = [];
@@ -170,7 +202,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
     setOperational(ops);
     setInventory(inv);
-    setVendors(Array.from(vendMap.values()).sort((a, b) => a.name.localeCompare(b.name)));
+    setVendors(Array.from(new Map([...expenseVendors, ...vendMap.values()].map((v) => [v.id, v])).values()).sort((a, b) => a.name.localeCompare(b.name)));
     setLoading(false);
   }, [storeId, range, safeFrom]);
 
@@ -182,8 +214,19 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const ch = supabase
       .channel(`expenses-agg-${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "menufy_expenses", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_expenses", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses_vendors", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
+  }, [storeId, load]);
+
+  useEffect(() => {
+    if (!storeId) return;
+    const ch = legacySupabase
+      .channel(`legacy-expenses-agg-${storeId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses", filter: `store_id=eq.${storeId}` }, load)
+      .subscribe();
+    return () => { legacySupabase.removeChannel(ch); };
   }, [storeId, load]);
 
 
@@ -313,6 +356,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           <Select value={rangeKey} onValueChange={setRangeKey}>
             <SelectTrigger className="h-9 w-[150px]"><SelectValue /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="all">All Time</SelectItem>
               <SelectItem value="today">Today</SelectItem>
               <SelectItem value="week">This Week</SelectItem>
               <SelectItem value="month">This Month</SelectItem>
@@ -346,8 +390,8 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       {!loading && entriesCount === 0 ? (
         <Card>
           <CardContent className="py-16 text-center text-sm text-muted-foreground">
-            No expenses logged yet for this store.
-            <div className="text-xs mt-1">Install the Expense add-on from <b>My Softwares</b> to start syncing spend automatically.</div>
+            No expenses found for this store in the selected date range.
+            <div className="text-xs mt-1">Change the date range or refresh after new expenses are added.</div>
           </CardContent>
         </Card>
       ) : (

@@ -565,6 +565,10 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           menu_theme: (data as any).menu_theme || "default",
           menu_colors_swapped: (data as any).menu_colors_swapped || false,
           default_bill_format: (data as any).default_bill_format || "thermal58",
+          kot_bill_print_delay_ms:
+            typeof (data as any).kot_bill_print_delay_ms === "number"
+              ? (data as any).kot_bill_print_delay_ms
+              : 1800,
         });
         if ((data as any).slug) setStoreSlug((data as any).slug);
       }

@@ -456,7 +456,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
     const items = await fetchOrderItems(order.id);
-    const format = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5") || "thermal58";
+    const format = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80") || "thermal58";
     printInFormat(format, {
       store: {
         name: storeSettings.name,
@@ -1108,29 +1108,37 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       </Button>
                     </>
                   )}
-                  {acceptedStatuses.includes(order.status) && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-orange-600 border-orange-500/40 hover:bg-orange-500/10"
-                        onClick={() => handlePrintKOT(order)}
-                        title="Print Kitchen Order Ticket (no prices) & send to kitchen"
-                      >
-                        <ChefHat className="w-4 h-4 mr-1" />
-                        KOT
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleFormatPrint(order)}
-                        title="Print customer bill"
-                      >
-                        <FileText className="w-4 h-4 mr-1" />
-                        Bill
-                      </Button>
-                    </>
-                  )}
+                  {acceptedStatuses.includes(order.status) && (() => {
+                    const isKotCombo =
+                      storeSettings?.default_bill_format === "kot_thermal58" ||
+                      storeSettings?.default_bill_format === "kot_thermal80";
+                    return (
+                      <>
+                        {!isKotCombo && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-orange-600 border-orange-500/40 hover:bg-orange-500/10"
+                            onClick={() => handlePrintKOT(order)}
+                            title="Print Kitchen Order Ticket (no prices) & send to kitchen"
+                          >
+                            <ChefHat className="w-4 h-4 mr-1" />
+                            KOT
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleFormatPrint(order)}
+                          title={isKotCombo ? "Print KOT + customer bill together" : "Print customer bill"}
+                        >
+                          <FileText className="w-4 h-4 mr-1" />
+                          {isKotCombo ? "KOT + Bill" : "Bill"}
+                        </Button>
+                      </>
+                    );
+                  })()}
+
                   {acceptedStatuses.includes(order.status) && order.payment_status === "paid" && order.customer_phone && (
                     <Button 
                       size="sm" 

@@ -1683,7 +1683,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           tableNumber: lastOrderData.tableNumber,
           orderNote: specialInstructions || null,
         },
-      }, cs);
+      }, cs, (storeSettings as any).kot_bill_print_delay_ms);
     } else {
       printReceipt(receiptRef.current);
     }

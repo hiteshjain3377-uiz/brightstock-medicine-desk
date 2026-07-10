@@ -70,10 +70,29 @@ export function printHtmlDocument(fullHtml: string): void {
   })();
 </script>`;
 
+    // Centering CSS — ensures thermal/A4/A5 receipts print horizontally
+    // centered on the physical paper regardless of driver page size mismatch
+    // (e.g. 58mm content on an 80mm roll, or thermal content sent to A4).
+    const centeringCss = `
+<style id="__lovable-center">
+  html, body { width: 100% !important; margin: 0 auto !important; }
+  body { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; }
+  body > * { margin-left: auto !important; margin-right: auto !important; }
+  @media print {
+    html, body { width: 100% !important; margin: 0 auto !important; }
+    body { display: flex !important; flex-direction: column !important; align-items: center !important; }
+    body > * { margin-left: auto !important; margin-right: auto !important; }
+  }
+</style>`;
+
     // Splice the auto-print script just before </body> if possible, else append.
-    const injected = /<\/body>/i.test(fullHtml)
+    let injected = /<\/body>/i.test(fullHtml)
       ? fullHtml.replace(/<\/body>/i, `${autoPrintScript}</body>`)
       : fullHtml + autoPrintScript;
+    // Inject centering CSS into <head> (or prepend if no <head>).
+    injected = /<\/head>/i.test(injected)
+      ? injected.replace(/<\/head>/i, `${centeringCss}</head>`)
+      : centeringCss + injected;
 
     const onMsg = (ev: MessageEvent) => {
       if (ev?.data?.__lovablePrintDone) {

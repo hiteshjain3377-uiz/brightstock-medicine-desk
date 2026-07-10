@@ -245,6 +245,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [lastOrderData, setLastOrderData] = useState<{
     orderNumber: string;
     tableNumber?: string;
+    tokenNumber?: number | null;
     snapshot?: {
       items: Array<{ name: string; variant?: string; quantity: number; unitPrice: number; totalPrice: number }>;
       subtotal: number;
@@ -270,6 +271,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       remainingDuesAfter?: number;
     };
   } | null>(null);
+
   const [showReceipt, setShowReceipt] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
   const [showManualOrder, setShowManualOrder] = useState(false);

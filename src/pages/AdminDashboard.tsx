@@ -40,7 +40,7 @@ import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
 import { SoftwareManager } from "@/components/cafe/SoftwareManager";
 
-import { ExpensesManagement } from "@/components/cafe/ExpensesManagement";
+import { ExpensesAggregation } from "@/components/cafe/ExpensesAggregation";
 import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport";
 import { Badge } from "@/components/ui/badge";
@@ -95,6 +95,7 @@ const AdminDashboard = () => {
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
+    { id: "expenses", label: "Expenses", icon: Receipt },
     { id: "menu", label: "Menu", icon: UtensilsCrossed },
     { id: "inventory", label: "Inventory", icon: Package },
     ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
@@ -338,7 +339,7 @@ const AdminDashboard = () => {
       case "cashcounters":
         return <CashRegisterReport storeId={storeData.id} onOpenPOSForCounter={(counterName) => { setActiveCounterName(counterName); setActiveTab("pos"); }} defaultTab="counters" hideTabs={["register"]} isPro={isPro} />;
       case "expenses":
-        return <ExpensesManagement storeId={storeData.id} />;
+        return <ExpensesAggregation storeId={storeData.id} storeName={storeData.name} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
       case "qrcodes":

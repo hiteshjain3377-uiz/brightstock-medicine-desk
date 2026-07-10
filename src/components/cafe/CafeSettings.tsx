@@ -26,6 +26,7 @@ import { AddonExpiryStatus } from "./AddonExpiryStatus";
 import { HoldStoreCard } from "./HoldStoreCard";
 import BillFormatPreview from "./BillFormatPreview";
 import { printTestReceipt } from "@/lib/print-test-receipt";
+import { printKotBillTest } from "@/lib/print-kot-bill-test";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";

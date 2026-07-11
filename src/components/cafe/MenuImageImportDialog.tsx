@@ -20,9 +20,49 @@ export interface ExtractedItem {
   name: string;
   description: string;
   price: number;
+  /** Raw string in the price input — used for validation display. */
+  priceInput: string;
   is_vegetarian: boolean;
   include: boolean;
 }
+
+const MAX_NAME = 120;
+const MAX_DESC = 400;
+const MAX_PRICE = 1_000_000;
+const MAX_CATEGORY = 80;
+
+type ItemErrors = { name?: string; price?: string; description?: string };
+type CategoryErrors = { name?: string };
+
+const validatePrice = (raw: string): { value: number; error?: string } => {
+  const s = raw.trim();
+  if (s === "") return { value: 0, error: "Price is required" };
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return { value: 0, error: "Use a number like 250 or 99.50" };
+  const n = Number(s);
+  if (!Number.isFinite(n)) return { value: 0, error: "Invalid price" };
+  if (n < 0) return { value: 0, error: "Price cannot be negative" };
+  if (n > MAX_PRICE) return { value: 0, error: `Price cannot exceed ${MAX_PRICE}` };
+  return { value: n };
+};
+
+const validateItem = (it: ExtractedItem): ItemErrors => {
+  const errs: ItemErrors = {};
+  const name = it.name.trim();
+  if (!name) errs.name = "Item name is required";
+  else if (name.length > MAX_NAME) errs.name = `Max ${MAX_NAME} characters`;
+  if (it.description.trim().length > MAX_DESC) errs.description = `Max ${MAX_DESC} characters`;
+  const p = validatePrice(it.priceInput);
+  if (p.error) errs.price = p.error;
+  return errs;
+};
+
+const validateCategory = (name: string): CategoryErrors => {
+  const errs: CategoryErrors = {};
+  const n = name.trim();
+  if (!n) errs.name = "Category name is required";
+  else if (n.length > MAX_CATEGORY) errs.name = `Max ${MAX_CATEGORY} characters`;
+  return errs;
+};
 export interface ExtractedCategory {
   name: string;
   items: ExtractedItem[];

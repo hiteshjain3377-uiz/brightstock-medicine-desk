@@ -2392,8 +2392,51 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
+        {/* KOT + Bill Mode */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Receipt className="w-5 h-5" />
+              KOT + Bill Mode
+            </CardTitle>
+            <CardDescription>
+              Restrict the Default Bill Format picker to only the KOT + Bill (58mm / 80mm) options
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Enable KOT + Bill Mode</Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the Default Bill Format section will show ONLY <strong>KOT + Bill 58mm</strong> and <strong>KOT + Bill 80mm</strong>. The plain Thermal, A4 and A5 formats will be hidden. Turn it off to go back to the full list.
+                </p>
+              </div>
+              <Switch
+                checked={kotBillMode}
+                onCheckedChange={(checked) => {
+                  setKotBillMode(checked);
+                  setKotBillModeEnabled(checked);
+                  // Reset the currently selected format if it no longer matches the mode.
+                  const current = settings.default_bill_format;
+                  const isKot = current === "kot_thermal58" || current === "kot_thermal80";
+                  if (checked && !isKot) {
+                    handleChange("default_bill_format", "kot_thermal58");
+                  } else if (!checked && isKot) {
+                    handleChange("default_bill_format", "thermal58");
+                  }
+                }}
+              />
+            </div>
+            {kotBillMode && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>KOT + Bill Mode is active. Only KOT + Bill 58mm and KOT + Bill 80mm are available as bill formats.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        {/* Stamp Card Reward */}
+
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

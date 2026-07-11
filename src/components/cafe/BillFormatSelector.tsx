@@ -45,7 +45,7 @@ export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, default
         </DialogHeader>
 
         <div className="space-y-2">
-          {formats.map(f => (
+          {visibleFormats.map(f => (
             <button
               key={f.value}
               onClick={() => setSelected(f.value)}

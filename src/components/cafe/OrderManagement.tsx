@@ -459,7 +459,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
     const items = await fetchOrderItems(order.id);
-    const format = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80") || "thermal58";
+    const rawFormat = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80") || "thermal58";
+    const format = effectiveBillFormat(rawFormat) as typeof rawFormat;
     printInFormat(format, {
       store: {
         name: storeSettings.name,

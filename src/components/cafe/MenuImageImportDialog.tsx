@@ -92,11 +92,15 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   const [importing, setImporting] = useState(false);
   const [categories, setCategories] = useState<ExtractedCategory[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
+  const [lastDataUrl, setLastDataUrl] = useState<string | null>(null);
 
   const reset = () => {
     setImagePreview(null);
     setCategories([]);
     setError(null);
+    setErrorStatus(null);
+    setLastDataUrl(null);
     setExtracting(false);
     setImporting(false);
     if (fileRef.current) fileRef.current.value = "";
@@ -119,10 +123,12 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
       return;
     }
     setError(null);
+    setErrorStatus(null);
     setCategories([]);
     try {
       const dataUrl = await readFileAsDataUrl(file);
       setImagePreview(dataUrl);
+      setLastDataUrl(dataUrl);
       await runExtract(dataUrl);
     } catch (err) {
       setError((err as Error).message || "Could not read the image.");
@@ -132,14 +138,35 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   const runExtract = async (dataUrl: string) => {
     setExtracting(true);
     setError(null);
+    setErrorStatus(null);
     try {
       const { data, error: fnErr } = await supabase.functions.invoke("extract-menu-from-image", {
         body: { imageDataUrl: dataUrl },
       });
-      if (fnErr) throw new Error(fnErr.message || "AI extraction failed");
-      const errMsg = (data as any)?.error;
+      if (fnErr) {
+        // Try to read the real status + body from FunctionsHttpError context
+        const ctx: Response | undefined = (fnErr as { context?: Response }).context;
+        let status: number | null = ctx?.status ?? null;
+        let msg = fnErr.message || "AI extraction failed";
+        if (ctx) {
+          try {
+            const body = await ctx.clone().json();
+            if (body?.error) msg = String(body.error);
+          } catch {
+            try {
+              const text = await ctx.clone().text();
+              if (text) msg = text.slice(0, 400);
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+        setErrorStatus(status);
+        throw new Error(msg);
+      }
+      const errMsg = (data as { error?: string })?.error;
       if (errMsg) throw new Error(errMsg);
-      const cats = ((data as any)?.categories ?? []) as {
+      const cats = ((data as { categories?: unknown })?.categories ?? []) as {
         name: string;
         items: { name: string; description: string; price: number; is_vegetarian: boolean }[];
       }[];
@@ -161,6 +188,43 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
       setExtracting(false);
     }
   };
+
+  const retryExtract = () => {
+    if (lastDataUrl) void runExtract(lastDataUrl);
+  };
+
+  const troubleshootingTips = (status: number | null, message: string): string[] => {
+    const tips: string[] = [];
+    const m = message.toLowerCase();
+    if (status === 413 || m.includes("too large")) {
+      tips.push("The photo is over 8 MB — resize or re-shoot at lower resolution.");
+      tips.push("On phones, share as \"Medium\" quality instead of \"Original\".");
+    } else if (status === 429 || m.includes("rate limit") || m.includes("busy")) {
+      tips.push("AI service is rate-limited. Wait 20–30 seconds and click Retry.");
+    } else if (status === 402 || m.includes("credit")) {
+      tips.push("AI credits are exhausted. Add credits from workspace billing, then retry.");
+    } else if (status === 422 || m.includes("no items") || m.includes("clearer") || m.includes("not valid json")) {
+      tips.push("The photo may be blurry, tilted, or partly out of frame.");
+      tips.push("Re-take the picture straight-on with good lighting.");
+      tips.push("Crop the image to just the menu section (no background clutter).");
+      tips.push("If the menu is handwritten or stylised, type items in manually instead.");
+    } else if (status === 400 || m.includes("data url") || m.includes("provide")) {
+      tips.push("The file didn't upload correctly. Choose the image again.");
+      tips.push("Only JPG or PNG are supported — HEIC files must be converted first.");
+    } else if (status === 500 || m.includes("not configured")) {
+      tips.push("AI service is not configured on this project. Contact support.");
+    } else if (status === 502 || m.includes("ai service error") || m.includes("empty response")) {
+      tips.push("Upstream AI service hiccupped. Click Retry — usually clears on the second try.");
+    } else if (m.includes("failed to send") || m.includes("network")) {
+      tips.push("You may be offline or on an unstable connection. Check your network and retry.");
+    } else {
+      tips.push("Click Retry. If it still fails, choose a different photo of the menu.");
+      tips.push("Make sure the image is clear, well-lit, and shows all items.");
+    }
+    tips.push("You can always add items manually from Menu Management if extraction keeps failing.");
+    return tips;
+  };
+
 
   const updateItem = (ci: number, ii: number, patch: Partial<ExtractedItem>) => {
     setCategories((prev) => {
@@ -303,8 +367,57 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
           </div>
 
           {error && (
-            <div className="rounded border border-destructive/40 bg-destructive/5 text-destructive text-sm p-3">
-              {error}
+            <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 space-y-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-destructive" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-destructive">
+                      Extraction failed
+                    </span>
+                    {errorStatus !== null && (
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30">
+                        HTTP {errorStatus}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-destructive/90 mt-1 break-words">{error}</p>
+                </div>
+              </div>
+              <div className="pl-6">
+                <p className="text-xs font-medium text-foreground mb-1">Try these fixes:</p>
+                <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
+                  {troubleshootingTips(errorStatus, error).map((tip, i) => (
+                    <li key={i}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex gap-2 pl-6 pt-1">
+                {lastDataUrl && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={retryExtract}
+                    disabled={extracting}
+                  >
+                    {extracting ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" /> Retrying…
+                      </>
+                    ) : (
+                      "Retry extraction"
+                    )}
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={extracting}
+                >
+                  Choose different image
+                </Button>
+              </div>
             </div>
           )}
 

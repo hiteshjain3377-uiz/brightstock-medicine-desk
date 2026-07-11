@@ -1006,7 +1006,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       {getOrderTypeIcon(order.order_type)}
                       <span className="font-mono font-bold">{order.order_number}</span>
-                      {order.token_number != null && (
+                      {kotMode && order.token_number != null && (
                         <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                           {formatToken(order.token_number)}
                         </span>

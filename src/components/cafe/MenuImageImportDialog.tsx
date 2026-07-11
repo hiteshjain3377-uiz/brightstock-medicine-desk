@@ -386,12 +386,32 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                 className="h-16 rounded border border-border object-cover"
               />
             )}
-            {extracting && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin" /> Reading menu…
-              </div>
-            )}
           </div>
+
+          {extracting && (
+            <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary animate-pulse" />
+                <span className="text-sm font-medium text-foreground">
+                  {extractionSteps[extractionStep]}
+                  {attempt > 0 ? ` (attempt ${attempt + 1})` : ""}…
+                </span>
+                <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+                  {elapsed}s
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-primary/10 overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-[width] duration-300 ease-out"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Reading your menu photo can take 5–20 seconds depending on size and clarity.
+                Please keep this window open.
+              </p>
+            </div>
+          )}
 
           {error && (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 space-y-2">

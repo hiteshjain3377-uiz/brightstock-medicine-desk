@@ -94,6 +94,31 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [lastDataUrl, setLastDataUrl] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+
+  // Tick a 1s timer while extracting so users see progress rather than a frozen spinner.
+  useEffect(() => {
+    if (!extracting) return;
+    setElapsed(0);
+    const startedAt = Date.now();
+    const id = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [extracting]);
+
+  // Progress steps derived from elapsed time — visual only, no fake server progress.
+  const extractionStep = elapsed < 2 ? 0 : elapsed < 6 ? 1 : elapsed < 14 ? 2 : 3;
+  const extractionSteps = [
+    "Uploading image",
+    "Reading menu with AI",
+    "Structuring items",
+    "Almost there",
+  ];
+  // Cap the bar at 92% until we get a real response — never claim "done" prematurely.
+  const progressPct = Math.min(92, Math.round((elapsed / 18) * 92));
+
 
   const reset = () => {
     setImagePreview(null);

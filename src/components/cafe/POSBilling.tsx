@@ -1567,7 +1567,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
-      tokenNumber: (order as any)?.token_number ?? null,
+      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("menufy:kot_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
       snapshot: {
 
         items: cart.map(item => ({

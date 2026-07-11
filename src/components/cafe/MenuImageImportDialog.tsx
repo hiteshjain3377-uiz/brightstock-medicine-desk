@@ -308,81 +308,150 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
             </div>
           )}
 
+          {categories.length > 0 && invalidCount > 0 && (
+            <div className="flex items-center gap-2 rounded border border-destructive/40 bg-destructive/5 text-destructive text-sm p-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>
+                {invalidCount} item{invalidCount === 1 ? "" : "s"} need attention. Fix the
+                highlighted fields before importing.
+              </span>
+            </div>
+          )}
+
           {/* Extracted items preview */}
           {categories.length > 0 && (
             <ScrollArea className="flex-1 min-h-0 border border-border rounded">
               <div className="p-3 space-y-4">
-                {categories.map((cat, ci) => (
-                  <div key={ci} className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs uppercase tracking-wider text-muted-foreground">
-                        Category
-                      </span>
-                      <Input
-                        value={cat.name}
-                        onChange={(e) => updateCategoryName(ci, e.target.value)}
-                        className="h-8 max-w-xs font-semibold"
-                      />
-                      <span className="text-xs text-muted-foreground">
-                        ({cat.items.length} item{cat.items.length === 1 ? "" : "s"})
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      {cat.items.map((it, ii) => (
-                        <div
-                          key={ii}
-                          className={`grid grid-cols-1 md:grid-cols-[auto_2fr_3fr_auto_auto_auto] gap-2 items-center border rounded p-2 ${
-                            it.include ? "bg-card" : "bg-muted/40 opacity-70"
-                          }`}
-                        >
-                          <Switch
-                            checked={it.include}
-                            onCheckedChange={(v) => updateItem(ci, ii, { include: v })}
-                            aria-label="Include"
-                          />
+                {categories.map((cat, ci) => {
+                  const catErr = categoryErrorMap[ci]?.name;
+                  return (
+                    <div key={ci} className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs uppercase tracking-wider text-muted-foreground">
+                          Category
+                        </span>
+                        <div className="flex flex-col">
                           <Input
-                            value={it.name}
-                            onChange={(e) => updateItem(ci, ii, { name: e.target.value })}
-                            placeholder="Item name"
-                            className="h-8"
+                            value={cat.name}
+                            onChange={(e) => updateCategoryName(ci, e.target.value)}
+                            className={`h-8 max-w-xs font-semibold ${
+                              catErr ? "border-destructive focus-visible:ring-destructive" : ""
+                            }`}
+                            aria-invalid={!!catErr}
                           />
-                          <Textarea
-                            value={it.description}
-                            onChange={(e) => updateItem(ci, ii, { description: e.target.value })}
-                            placeholder="Description (optional)"
-                            className="min-h-[32px] h-8 resize-none"
-                            rows={1}
-                          />
-                          <Input
-                            type="number"
-                            min={0}
-                            step="0.01"
-                            value={it.price}
-                            onChange={(e) =>
-                              updateItem(ci, ii, { price: Number(e.target.value) || 0 })
-                            }
-                            className="h-8 w-24"
-                          />
-                          <label className="flex items-center gap-1 text-xs">
-                            <Switch
-                              checked={it.is_vegetarian}
-                              onCheckedChange={(v) => updateItem(ci, ii, { is_vegetarian: v })}
-                            />
-                            Veg
-                          </label>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => removeItem(ci, ii)}
-                            title="Remove"
-                          >
-                            <Trash2 className="w-4 h-4 text-destructive" />
-                          </Button>
+                          {catErr && (
+                            <span className="text-[11px] text-destructive mt-0.5">{catErr}</span>
+                          )}
                         </div>
-                      ))}
+                        <span className="text-xs text-muted-foreground">
+                          ({cat.items.length} item{cat.items.length === 1 ? "" : "s"})
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        {cat.items.map((it, ii) => {
+                          const errs = itemErrorMap[`${ci}:${ii}`] ?? {};
+                          const hasErr = it.include && Object.keys(errs).length > 0;
+                          return (
+                            <div
+                              key={ii}
+                              className={`border rounded p-2 ${
+                                it.include ? "bg-card" : "bg-muted/40 opacity-70"
+                              } ${hasErr ? "border-destructive/60" : ""}`}
+                            >
+                              <div className="grid grid-cols-1 md:grid-cols-[auto_2fr_3fr_auto_auto_auto] gap-2 items-start">
+                                <div className="pt-1.5">
+                                  <Switch
+                                    checked={it.include}
+                                    onCheckedChange={(v) => updateItem(ci, ii, { include: v })}
+                                    aria-label="Include"
+                                  />
+                                </div>
+                                <div className="flex flex-col">
+                                  <Input
+                                    value={it.name}
+                                    onChange={(e) => updateItem(ci, ii, { name: e.target.value })}
+                                    placeholder="Item name"
+                                    className={`h-8 ${
+                                      errs.name
+                                        ? "border-destructive focus-visible:ring-destructive"
+                                        : ""
+                                    }`}
+                                    aria-invalid={!!errs.name}
+                                  />
+                                  {errs.name && (
+                                    <span className="text-[11px] text-destructive mt-0.5">
+                                      {errs.name}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex flex-col">
+                                  <Textarea
+                                    value={it.description}
+                                    onChange={(e) =>
+                                      updateItem(ci, ii, { description: e.target.value })
+                                    }
+                                    placeholder="Description (optional)"
+                                    className={`min-h-[32px] h-8 resize-none ${
+                                      errs.description
+                                        ? "border-destructive focus-visible:ring-destructive"
+                                        : ""
+                                    }`}
+                                    rows={1}
+                                    aria-invalid={!!errs.description}
+                                  />
+                                  {errs.description && (
+                                    <span className="text-[11px] text-destructive mt-0.5">
+                                      {errs.description}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex flex-col">
+                                  <Input
+                                    type="text"
+                                    inputMode="decimal"
+                                    value={it.priceInput}
+                                    onChange={(e) =>
+                                      updateItem(ci, ii, { priceInput: e.target.value })
+                                    }
+                                    placeholder="0.00"
+                                    className={`h-8 w-24 ${
+                                      errs.price
+                                        ? "border-destructive focus-visible:ring-destructive"
+                                        : ""
+                                    }`}
+                                    aria-invalid={!!errs.price}
+                                  />
+                                  {errs.price && (
+                                    <span className="text-[11px] text-destructive mt-0.5 w-28">
+                                      {errs.price}
+                                    </span>
+                                  )}
+                                </div>
+                                <label className="flex items-center gap-1 text-xs pt-2">
+                                  <Switch
+                                    checked={it.is_vegetarian}
+                                    onCheckedChange={(v) =>
+                                      updateItem(ci, ii, { is_vegetarian: v })
+                                    }
+                                  />
+                                  Veg
+                                </label>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeItem(ci, ii)}
+                                  title="Remove"
+                                >
+                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </ScrollArea>
           )}
@@ -392,10 +461,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
           <Button variant="ghost" onClick={() => handleClose(false)} disabled={importing}>
             <X className="w-4 h-4 mr-1" /> Cancel
           </Button>
-          <Button
-            onClick={handleApprove}
-            disabled={importing || extracting || selectedCount === 0}
-          >
+          <Button onClick={handleApprove} disabled={!canApprove}>
             {importing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Importing…

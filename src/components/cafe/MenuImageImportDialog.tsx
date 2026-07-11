@@ -214,7 +214,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     setErrorStatus(null);
     setCategories([]);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const dataUrl = await compressImage(file);
       setImagePreview(dataUrl);
       setLastDataUrl(dataUrl);
       await runExtract(dataUrl);
@@ -222,6 +222,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
       setError((err as Error).message || "Could not read the image.");
     }
   };
+
 
   const runExtract = async (dataUrl: string) => {
     setExtracting(true);

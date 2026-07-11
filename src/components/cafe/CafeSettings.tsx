@@ -1692,14 +1692,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               onValueChange={(v) => handleChange("default_bill_format", v)}
               className="grid grid-cols-2 md:grid-cols-3 gap-3"
             >
-              {[
+              {([
                 { value: "thermal58", label: "Thermal 58mm", desc: "Small receipt printer" },
                 { value: "thermal80", label: "Thermal 80mm", desc: "Wide receipt printer" },
                 { value: "kot_thermal58", label: "KOT + Bill 58mm", desc: "Kitchen KOT then customer bill" },
                 { value: "kot_thermal80", label: "KOT + Bill 80mm", desc: "Kitchen KOT then customer bill" },
                 { value: "a4", label: "A4 GST Invoice", desc: "Full page invoice" },
                 { value: "a5", label: "A5 Half Page", desc: "Compact invoice" },
-              ].map((fmt) => (
+              ] as const).filter((fmt) => {
+                const isKot = fmt.value === "kot_thermal58" || fmt.value === "kot_thermal80";
+                return kotBillMode ? isKot : !isKot;
+              }).map((fmt) => (
                 <label
                   key={fmt.value}
                   className={`flex flex-col items-center gap-2 p-4 border rounded-lg cursor-pointer transition-all ${

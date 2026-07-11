@@ -186,18 +186,58 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     0,
   );
 
+  const { itemErrorMap, categoryErrorMap, invalidCount } = useMemo(() => {
+    const iMap: Record<string, ItemErrors> = {};
+    const cMap: Record<number, CategoryErrors> = {};
+    let invalid = 0;
+    categories.forEach((cat, ci) => {
+      const catErrs = validateCategory(cat.name);
+      const hasIncluded = cat.items.some((it) => it.include);
+      if (hasIncluded && catErrs.name) cMap[ci] = catErrs;
+      cat.items.forEach((it, ii) => {
+        if (!it.include) return;
+        const errs = validateItem(it);
+        if (Object.keys(errs).length > 0) {
+          iMap[`${ci}:${ii}`] = errs;
+          invalid++;
+        }
+      });
+    });
+    return { itemErrorMap: iMap, categoryErrorMap: cMap, invalidCount: invalid };
+  }, [categories]);
+
+  const hasCategoryErrors = Object.keys(categoryErrorMap).length > 0;
+  const canApprove =
+    !importing && !extracting && selectedCount > 0 && invalidCount === 0 && !hasCategoryErrors;
+
   const handleApprove = async () => {
     if (selectedCount === 0) {
       toast({ title: "Nothing to import", description: "Tick at least one item.", variant: "destructive" });
       return;
     }
-    // Trim to only selected + non-empty items
+    if (invalidCount > 0 || hasCategoryErrors) {
+      toast({
+        title: "Fix highlighted fields",
+        description: `${invalidCount} item(s) need attention before import.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    // Trim to only selected + non-empty items, coerce priceInput → number
     const cleaned: ExtractedCategory[] = categories
       .map((c) => ({
         name: c.name.trim() || "Menu",
         items: c.items
           .filter((it) => it.include && it.name.trim().length > 0)
-          .map((it) => ({ ...it, name: it.name.trim(), description: it.description.trim() })),
+          .map((it) => {
+            const { value } = validatePrice(it.priceInput);
+            return {
+              ...it,
+              name: it.name.trim(),
+              description: it.description.trim(),
+              price: value,
+            };
+          }),
       }))
       .filter((c) => c.items.length > 0);
     setImporting(true);

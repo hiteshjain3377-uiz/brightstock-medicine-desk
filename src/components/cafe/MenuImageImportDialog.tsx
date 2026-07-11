@@ -147,7 +147,10 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
       setCategories(
         cats.map((c) => ({
           name: c.name,
-          items: c.items.map((it) => ({ ...it, include: true })),
+          items: c.items.map((it) => {
+            const price = Number.isFinite(it.price) && it.price >= 0 ? Number(it.price) : 0;
+            return { ...it, price, priceInput: String(price), include: true };
+          }),
         })),
       );
     } catch (err) {

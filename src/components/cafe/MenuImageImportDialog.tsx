@@ -1,0 +1,332 @@
+import { useRef, useState } from "react";
+import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { supabase } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
+
+export interface ExtractedItem {
+  name: string;
+  description: string;
+  price: number;
+  is_vegetarian: boolean;
+  include: boolean;
+}
+export interface ExtractedCategory {
+  name: string;
+  items: ExtractedItem[];
+}
+
+interface Props {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onApprove: (categories: ExtractedCategory[]) => Promise<void> | void;
+}
+
+const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
+
+const readFileAsDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error("Failed to read file"));
+    r.readAsDataURL(file);
+  });
+
+export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) => {
+  const { toast } = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [extracting, setExtracting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [categories, setCategories] = useState<ExtractedCategory[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const reset = () => {
+    setImagePreview(null);
+    setCategories([]);
+    setError(null);
+    setExtracting(false);
+    setImporting(false);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const handleClose = (v: boolean) => {
+    if (!v) reset();
+    onOpenChange(v);
+  };
+
+  const handlePickFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Not an image", description: "Please choose a JPG or PNG photo.", variant: "destructive" });
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      toast({ title: "Image too large", description: "Please upload a photo under 8 MB.", variant: "destructive" });
+      return;
+    }
+    setError(null);
+    setCategories([]);
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setImagePreview(dataUrl);
+      await runExtract(dataUrl);
+    } catch (err) {
+      setError((err as Error).message || "Could not read the image.");
+    }
+  };
+
+  const runExtract = async (dataUrl: string) => {
+    setExtracting(true);
+    setError(null);
+    try {
+      const { data, error: fnErr } = await supabase.functions.invoke("extract-menu-from-image", {
+        body: { imageDataUrl: dataUrl },
+      });
+      if (fnErr) throw new Error(fnErr.message || "AI extraction failed");
+      const errMsg = (data as any)?.error;
+      if (errMsg) throw new Error(errMsg);
+      const cats = ((data as any)?.categories ?? []) as {
+        name: string;
+        items: { name: string; description: string; price: number; is_vegetarian: boolean }[];
+      }[];
+      if (cats.length === 0) throw new Error("No items found. Try a clearer photo.");
+      setCategories(
+        cats.map((c) => ({
+          name: c.name,
+          items: c.items.map((it) => ({ ...it, include: true })),
+        })),
+      );
+    } catch (err) {
+      const msg = (err as Error).message || "Extraction failed";
+      setError(msg);
+      toast({ title: "Extraction failed", description: msg, variant: "destructive" });
+    } finally {
+      setExtracting(false);
+    }
+  };
+
+  const updateItem = (ci: number, ii: number, patch: Partial<ExtractedItem>) => {
+    setCategories((prev) => {
+      const copy = prev.map((c) => ({ ...c, items: c.items.map((i) => ({ ...i })) }));
+      copy[ci].items[ii] = { ...copy[ci].items[ii], ...patch };
+      return copy;
+    });
+  };
+
+  const removeItem = (ci: number, ii: number) => {
+    setCategories((prev) => {
+      const copy = prev.map((c) => ({ ...c, items: c.items.filter((_, x) => x !== ii) }));
+      return copy.filter((c) => c.items.length > 0);
+    });
+  };
+
+  const updateCategoryName = (ci: number, name: string) => {
+    setCategories((prev) => prev.map((c, i) => (i === ci ? { ...c, name } : c)));
+  };
+
+  const selectedCount = categories.reduce(
+    (n, c) => n + c.items.filter((i) => i.include && i.name.trim().length > 0).length,
+    0,
+  );
+
+  const handleApprove = async () => {
+    if (selectedCount === 0) {
+      toast({ title: "Nothing to import", description: "Tick at least one item.", variant: "destructive" });
+      return;
+    }
+    // Trim to only selected + non-empty items
+    const cleaned: ExtractedCategory[] = categories
+      .map((c) => ({
+        name: c.name.trim() || "Menu",
+        items: c.items
+          .filter((it) => it.include && it.name.trim().length > 0)
+          .map((it) => ({ ...it, name: it.name.trim(), description: it.description.trim() })),
+      }))
+      .filter((c) => c.items.length > 0);
+    setImporting(true);
+    try {
+      await onApprove(cleaned);
+      toast({ title: "Menu imported", description: `Added ${selectedCount} item(s).` });
+      handleClose(false);
+    } catch (err) {
+      toast({
+        title: "Import failed",
+        description: (err as Error).message || "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-4xl w-[calc(100vw-2rem)] max-h-[90vh] overflow-hidden flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <ImageIcon className="w-5 h-5" />
+            Import Menu from Image
+          </DialogTitle>
+          <DialogDescription>
+            Upload a photo of your menu. The system reads every item, then shows a preview for you
+            to review, edit and approve before anything is saved.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col gap-3">
+          {/* Upload row */}
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePickFile}
+            />
+            <Button
+              variant="outline"
+              onClick={() => fileRef.current?.click()}
+              disabled={extracting || importing}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              {imagePreview ? "Choose different image" : "Choose menu image"}
+            </Button>
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt="Menu preview"
+                className="h-16 rounded border border-border object-cover"
+              />
+            )}
+            {extracting && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" /> Reading menu…
+              </div>
+            )}
+          </div>
+
+          {error && (
+            <div className="rounded border border-destructive/40 bg-destructive/5 text-destructive text-sm p-3">
+              {error}
+            </div>
+          )}
+
+          {/* Extracted items preview */}
+          {categories.length > 0 && (
+            <ScrollArea className="flex-1 min-h-0 border border-border rounded">
+              <div className="p-3 space-y-4">
+                {categories.map((cat, ci) => (
+                  <div key={ci} className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs uppercase tracking-wider text-muted-foreground">
+                        Category
+                      </span>
+                      <Input
+                        value={cat.name}
+                        onChange={(e) => updateCategoryName(ci, e.target.value)}
+                        className="h-8 max-w-xs font-semibold"
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        ({cat.items.length} item{cat.items.length === 1 ? "" : "s"})
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {cat.items.map((it, ii) => (
+                        <div
+                          key={ii}
+                          className={`grid grid-cols-1 md:grid-cols-[auto_2fr_3fr_auto_auto_auto] gap-2 items-center border rounded p-2 ${
+                            it.include ? "bg-card" : "bg-muted/40 opacity-70"
+                          }`}
+                        >
+                          <Switch
+                            checked={it.include}
+                            onCheckedChange={(v) => updateItem(ci, ii, { include: v })}
+                            aria-label="Include"
+                          />
+                          <Input
+                            value={it.name}
+                            onChange={(e) => updateItem(ci, ii, { name: e.target.value })}
+                            placeholder="Item name"
+                            className="h-8"
+                          />
+                          <Textarea
+                            value={it.description}
+                            onChange={(e) => updateItem(ci, ii, { description: e.target.value })}
+                            placeholder="Description (optional)"
+                            className="min-h-[32px] h-8 resize-none"
+                            rows={1}
+                          />
+                          <Input
+                            type="number"
+                            min={0}
+                            step="0.01"
+                            value={it.price}
+                            onChange={(e) =>
+                              updateItem(ci, ii, { price: Number(e.target.value) || 0 })
+                            }
+                            className="h-8 w-24"
+                          />
+                          <label className="flex items-center gap-1 text-xs">
+                            <Switch
+                              checked={it.is_vegetarian}
+                              onCheckedChange={(v) => updateItem(ci, ii, { is_vegetarian: v })}
+                            />
+                            Veg
+                          </label>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => removeItem(ci, ii)}
+                            title="Remove"
+                          >
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          )}
+        </div>
+
+        <DialogFooter className="mt-3">
+          <Button variant="ghost" onClick={() => handleClose(false)} disabled={importing}>
+            <X className="w-4 h-4 mr-1" /> Cancel
+          </Button>
+          <Button
+            onClick={handleApprove}
+            disabled={importing || extracting || selectedCount === 0}
+          >
+            {importing ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Importing…
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4 mr-2" /> Approve & Import ({selectedCount})
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default MenuImageImportDialog;

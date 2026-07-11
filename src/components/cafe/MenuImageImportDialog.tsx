@@ -388,6 +388,28 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
             )}
           </div>
 
+          {!imagePreview && !extracting && !error && (
+            <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <p className="text-sm font-medium text-foreground mb-2">
+                Before uploading — quick photo checklist
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> JPG or PNG (HEIC not supported)</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Under 8 MB, ideally 1–4 MB</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Sharp focus — text clearly readable</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Bright, even lighting, no shadows</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Shot straight-on, not tilted</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> No glare, reflections, or blur</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Whole menu section in frame</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Printed text (handwritten is unreliable)</li>
+              </ul>
+              <p className="text-[11px] text-muted-foreground mt-2">
+                Tip: on phones, share as "Medium" quality rather than "Original" to stay under 8 MB.
+                For long menus, upload one section at a time for the cleanest results.
+              </p>
+            </div>
+          )}
+
           {extracting && (
             <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 space-y-2">
               <div className="flex items-center gap-2">

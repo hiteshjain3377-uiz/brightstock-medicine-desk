@@ -84,6 +84,69 @@ const readFileAsDataUrl = (file: File) =>
     r.readAsDataURL(file);
   });
 
+// Downscale/re-encode the image to keep the JSON payload well under the
+// Edge Function request-body limit. Base64 inflates bytes ~33%, and the
+// Functions runtime rejects requests over a few MB, which surfaces to the
+// client as "Failed to send a request to the Edge Function". A ~1600px
+// JPEG at quality 0.82 comfortably fits while staying readable for OCR.
+const MAX_EDGE = 1600;
+const TARGET_MAX_BYTES = 3 * 1024 * 1024; // ~3 MB source → ~4 MB base64
+
+const compressImage = async (file: File): Promise<string> => {
+  // Small files that are already JPEG/PNG and under the target size — send as-is.
+  if (file.size <= TARGET_MAX_BYTES && /jpeg|jpg|png|webp/i.test(file.type)) {
+    return readFileAsDataUrl(file);
+  }
+  const bitmap = await (async () => {
+    if ("createImageBitmap" in window) {
+      try {
+        return await createImageBitmap(file);
+      } catch {
+        /* fall through to <img> path */
+      }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.decoding = "async";
+      await new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = () => rej(new Error("Could not decode image"));
+        img.src = url;
+      });
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  })();
+
+  const w = (bitmap as ImageBitmap).width ?? (bitmap as HTMLImageElement).naturalWidth;
+  const h = (bitmap as ImageBitmap).height ?? (bitmap as HTMLImageElement).naturalHeight;
+  if (!w || !h) throw new Error("Could not read image dimensions");
+  const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+  const tw = Math.max(1, Math.round(w * scale));
+  const th = Math.max(1, Math.round(h * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D not supported");
+  ctx.drawImage(bitmap as CanvasImageSource, 0, 0, tw, th);
+  if ("close" in bitmap && typeof (bitmap as ImageBitmap).close === "function") {
+    (bitmap as ImageBitmap).close();
+  }
+
+  // Try decreasing quality until we hit the target size.
+  for (const q of [0.82, 0.7, 0.6, 0.5]) {
+    const dataUrl = canvas.toDataURL("image/jpeg", q);
+    // dataUrl length ≈ base64 payload length; keep < ~4 MB
+    if (dataUrl.length < 4_000_000) return dataUrl;
+  }
+  return canvas.toDataURL("image/jpeg", 0.45);
+};
+
+
 export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) => {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -151,7 +214,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     setErrorStatus(null);
     setCategories([]);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const dataUrl = await compressImage(file);
       setImagePreview(dataUrl);
       setLastDataUrl(dataUrl);
       await runExtract(dataUrl);
@@ -159,6 +222,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
       setError((err as Error).message || "Could not read the image.");
     }
   };
+
 
   const runExtract = async (dataUrl: string) => {
     setExtracting(true);

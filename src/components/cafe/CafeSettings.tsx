@@ -319,6 +319,10 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [membershipModuleSaving, setMembershipModuleSaving] = useState(false);
 
+  // KOT + Bill mode (modular toggle) — controls whether the default-bill-format
+  // picker shows the plain thermal/A4/A5 options or ONLY the KOT + Bill options.
+  const [kotBillMode, setKotBillMode] = useState<boolean>(() => isKotBillModeEnabled());
+
   useEffect(() => {
     fetchSettings();
     fetchStampModule();

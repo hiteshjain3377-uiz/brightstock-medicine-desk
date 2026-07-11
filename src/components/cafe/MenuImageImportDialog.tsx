@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X, AlertCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X, AlertCircle, Sparkles } from "lucide-react";
 import {
   Dialog,
   DialogContent,

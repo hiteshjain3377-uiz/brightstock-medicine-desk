@@ -1120,7 +1120,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       );
                     return (
                       <>
-                        {!isKotCombo && (
+                        {kotMode && !isKotCombo && (
                           <Button
                             size="sm"
                             variant="outline"

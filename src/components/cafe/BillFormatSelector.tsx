@@ -29,7 +29,10 @@ const formats: { value: BillFormat; label: string; desc: string; icon: React.Rea
 
 export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, defaultFormat = "thermal58" , currencySymbol = "₹"
 }: BillFormatSelectorProps) => {
-  const [selected, setSelected] = useState<BillFormat>(defaultFormat);
+  const visibleFormats = filterFormatsByKotBillMode(formats);
+  const [selected, setSelected] = useState<BillFormat>(
+    visibleFormats.some((f) => f.value === defaultFormat) ? defaultFormat : (visibleFormats[0]?.value ?? defaultFormat)
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -145,6 +145,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   // Edit Order (add-only)
   const [editOrder, setEditOrder] = useState<Order | null>(null);
+  const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
+  useEffect(() => subscribeKotBillMode(setKotMode), []);
 
 
 

@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { supabase } from "@/lib/supabase";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 export interface ExtractedItem {
@@ -229,7 +229,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     setError(null);
     setErrorStatus(null);
     try {
-      const { data, error: fnErr } = await supabase.functions.invoke("extract-menu-from-image", {
+      const { data, error: fnErr } = await edgeClient.functions.invoke("extract-menu-from-image", {
         body: { imageDataUrl: dataUrl },
       });
       if (fnErr) {

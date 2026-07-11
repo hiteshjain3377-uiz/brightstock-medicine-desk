@@ -355,7 +355,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .select("*")
       .eq("order_id", order.id);
     const itemsArr = items || [];
-    const fmt =
+    const rawFmt =
       (storeSettings.default_bill_format as
         | "thermal58"
         | "thermal80"
@@ -363,6 +363,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         | "a5"
         | "kot_thermal58"
         | "kot_thermal80") || "thermal58";
+    const fmt = effectiveBillFormat(rawFmt) as typeof rawFmt;
     const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
 
     // Validate tokenNumber: must be a finite integer in the KOT day range (101-999).

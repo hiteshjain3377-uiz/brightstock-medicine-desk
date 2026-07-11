@@ -126,13 +126,25 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
   const [imageImportOpen, setImageImportOpen] = useState(false);
 
   // Bulk-insert menu items extracted from an image (after admin approval).
+  // Skips categories/items that already exist (case-insensitive name match)
+  // so re-importing a menu photo never duplicates existing entries.
   const handleApproveImageImport = async (extracted: ExtractedCategory[]) => {
     let itemsAdded = 0;
+    let itemsSkipped = 0;
     let categoriesCreated = 0;
+    let categoriesReused = 0;
     const localCategories: Category[] = [...categories];
     const categoryByName = new Map<string, Category>(
       localCategories.map((c) => [c.name.trim().toLowerCase(), c]),
     );
+    // Existing item names per category_id (lowercased, trimmed) for dedup.
+    const itemNamesByCategory = new Map<string, Set<string>>();
+    for (const it of menuItems) {
+      const cid = it.category_id;
+      if (!cid) continue;
+      if (!itemNamesByCategory.has(cid)) itemNamesByCategory.set(cid, new Set());
+      itemNamesByCategory.get(cid)!.add((it.name || "").trim().toLowerCase());
+    }
 
     for (const cat of extracted) {
       const key = cat.name.trim().toLowerCase();
@@ -155,9 +167,21 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         localCategories.push(category);
         categoryByName.set(key, category);
         categoriesCreated++;
+      } else {
+        categoriesReused++;
       }
 
+      const existingNames =
+        itemNamesByCategory.get(category.id) ?? new Set<string>();
+      itemNamesByCategory.set(category.id, existingNames);
+
       for (const it of cat.items) {
+        const itemKey = (it.name || "").trim().toLowerCase();
+        if (!itemKey) continue;
+        if (existingNames.has(itemKey)) {
+          itemsSkipped++;
+          continue;
+        }
         const { data: newItem, error: itemError } = await supabase
           .from("menufy_menu_items")
           .insert({
@@ -180,6 +204,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         }
         if (newItem) {
           setMenuItems((prev) => [...prev, newItem as MenuItem]);
+          existingNames.add(itemKey);
           itemsAdded++;
         }
       }
@@ -187,14 +212,28 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
 
     setCategories(localCategories);
     setExpandedCategories(new Set(localCategories.map((c) => c.id)));
-    toast({
-      title: "Menu imported",
-      description: `Added ${itemsAdded} item${itemsAdded === 1 ? "" : "s"}${
-        categoriesCreated > 0 ? ` and ${categoriesCreated} new categor${categoriesCreated === 1 ? "y" : "ies"}` : ""
-      }.`,
-    });
+    const parts: string[] = [];
+    parts.push(`Added ${itemsAdded} item${itemsAdded === 1 ? "" : "s"}`);
+    if (categoriesCreated > 0) {
+      parts.push(
+        `${categoriesCreated} new categor${categoriesCreated === 1 ? "y" : "ies"}`,
+      );
+    }
+    const skipParts: string[] = [];
+    if (itemsSkipped > 0) {
+      skipParts.push(`${itemsSkipped} duplicate item${itemsSkipped === 1 ? "" : "s"}`);
+    }
+    if (categoriesReused > 0) {
+      skipParts.push(
+        `${categoriesReused} existing categor${categoriesReused === 1 ? "y" : "ies"} reused`,
+      );
+    }
+    const description =
+      parts.join(", ") + (skipParts.length ? `. Skipped: ${skipParts.join(", ")}.` : ".");
+    toast({ title: "Menu imported", description });
     fetchMenuData();
   };
+
 
   useEffect(() => {
     fetchMenuData();

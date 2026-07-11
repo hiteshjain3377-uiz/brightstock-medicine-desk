@@ -1096,6 +1096,19 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             onChange={handleExcelUpload}
             className="hidden"
           />
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setImageImportOpen(true)}
+            className="text-xs md:text-sm h-8 md:h-9"
+            title="Upload a photo of your menu and let the system extract items automatically"
+          >
+            <ImageIcon className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" />
+            <span className="hidden sm:inline">Import from Image</span>
+            <span className="sm:hidden">Img</span>
+          </Button>
+          
           
           <Button variant="outline" size="sm" onClick={() => setIsAddingCategory(true)} className="text-xs md:text-sm h-8 md:h-9">
             <Plus className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1" />

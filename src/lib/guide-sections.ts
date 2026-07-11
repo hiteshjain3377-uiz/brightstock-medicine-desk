@@ -1035,31 +1035,40 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Print KOT only",
         steps: [
-          "Open the Orders tab and locate the order card.",
-          "Click the orange 'KOT' button to send just the kitchen ticket.",
-          "The KOT includes: TOKEN block, order number, time, order type, table, items with quantities, modifiers, notes.",
-          "If you add more items later via Edit Order, an 'Additional KOT' with only the new items is printed automatically.",
-          "The standalone KOT button is only shown when the store's default bill format is a plain Thermal / A4 / A5 (not the KOT + Bill combo)."
+          "Step 1 — Prerequisite: Settings → General → Default Bill Format is set to a plain format (Thermal 58mm, Thermal 80mm, A4 or A5). The standalone KOT button appears only in this mode.",
+          "Step 2 — Also confirm Settings → Modular Settings → KOT + Bill Mode is turned ON, otherwise the KOT button and token badges are hidden everywhere.",
+          "Step 3 — Take the order in POS as usual and click Place Order. The order lands on the Orders tab with an auto-assigned token (T-###).",
+          "Step 4 — Open the Orders tab, find the new order card, and click the orange KOT button.",
+          "Step 5 — Your browser's print dialog opens with the 58mm kitchen slip (no prices). Pick your kitchen printer and confirm.",
+          "Step 6 — The kitchen slip prints with: TOKEN block, order number, time, order type, table number, and each item with quantity, modifiers and special instructions.",
+          "Step 7 — When the customer is ready to pay, click the Bill button on the same order to print the customer receipt separately.",
+          "Step 8 — If you later add more items via Edit Order → Save, an 'Additional KOT' with only the new items prints automatically (marked ADD-ON ITEMS ONLY). No duplicate items are re-sent to the kitchen.",
+          "Tip — If nothing prints, allow pop-ups for this site in your browser and make sure a default printer is set in the OS."
         ]
       },
       {
         tab: "Print Customer Bill",
         steps: [
-          "Click the 'Bill' button on any accepted order to print the customer receipt.",
-          "The receipt uses the store's Default Bill Format (Settings → General → Default Bill Format).",
-          "Available formats: Thermal 58mm, Thermal 80mm, A4 GST Invoice, A5 Half-Page, KOT + Bill 58mm, KOT + Bill 80mm.",
-          "Enable browser pop-ups if the print dialog doesn't appear.",
-          "The bill is also available as a shareable link and can be sent to customers on WhatsApp."
+          "Step 1 — Set Settings → General → Default Bill Format to your preferred plain format (Thermal 58mm / 80mm / A4 GST Invoice / A5 Half-Page).",
+          "Step 2 — On the Orders tab, click the Bill button on any accepted order.",
+          "Step 3 — The receipt opens in the print dialog with items, taxes, discounts, payment method and (if enabled) a UPI QR code.",
+          "Step 4 — Pick your receipt printer and confirm.",
+          "Step 5 — To resend the same bill later, click Bill again — or use the WhatsApp Bill button to share a hosted link with the customer."
         ]
       },
       {
-        tab: "KOT + Bill combo",
+        tab: "KOT + Bill (one-click combo)",
         steps: [
-          "When the default bill format is KOT + Bill 58mm or KOT + Bill 80mm, clicking 'KOT + Bill' prints BOTH slips back-to-back on the same thermal printer.",
-          "Slip 1: Kitchen KOT (no prices, big token, item list).",
-          "Slip 2: Customer bill (prices, taxes, payment method, QR / UPI).",
-          "The gap between the two prints is controlled by 'KOT + Bill print delay' in Settings — increase it (e.g. 2500ms) if your printer cuts the receipts wrong or merges them.",
-          "This mode is ideal for single-printer stores where the counter and kitchen share one thermal printer."
+          "Step 1 — Turn ON Settings → Modular Settings → KOT + Bill Mode. This enables the combo formats and the token workflow.",
+          "Step 2 — In Settings → General → Default Bill Format, choose KOT + Bill 58mm or KOT + Bill 80mm to match your printer roll.",
+          "Step 3 — Set Settings → KOT + Bill print delay (default 1800ms). Increase to 2500–3000ms if your printer cuts the two slips wrong or merges them into one.",
+          "Step 4 — Click Save Settings.",
+          "Step 5 — Take the order in POS and click Place Order. The order gets an auto-assigned token (T-###) shown as a red badge on the order card.",
+          "Step 6 — Open the Orders tab and click the KOT + Bill button on the order card.",
+          "Step 7 — The printer prints two slips back-to-back on the same roll:\n   • Slip 1 — Kitchen KOT (no prices, big TOKEN, item list, modifiers, notes).\n   • Slip 2 — Customer Bill (prices, taxes, discounts, payment method, UPI QR, TOKEN block on top).",
+          "Step 8 — Tear off both slips: hand the KOT to the kitchen, hand the bill to the customer.",
+          "Step 9 — If you edit the order later and add items, an Additional KOT with only the new items is printed automatically on Save.",
+          "Tip — This flow is designed for single-printer stores where the counter and kitchen share one thermal printer. If you have separate printers, use 'Print KOT only' + 'Print Customer Bill' instead."
         ]
       },
       {

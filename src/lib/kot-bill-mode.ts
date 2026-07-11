@@ -42,3 +42,40 @@ export function filterFormatsByKotBillMode<T extends { value: string }>(all: T[]
     return kotOnly ? isKot : !isKot;
   });
 }
+
+/**
+ * Returns the format that should actually be used for printing. When KOT + Bill
+ * mode is OFF, any stored `kot_thermal*` format is downgraded to the equivalent
+ * plain thermal format so the customer bill prints alone (no kitchen ticket,
+ * no token block).
+ */
+export function effectiveBillFormat<T extends string | null | undefined>(fmt: T): string {
+  const f = (fmt || "thermal58") as string;
+  if (!isKotBillModeEnabled()) {
+    if (f === "kot_thermal58") return "thermal58";
+    if (f === "kot_thermal80") return "thermal80";
+  }
+  return f;
+}
+
+/**
+ * True when order tokens (T-###) should be visible on the app and printed on
+ * bills. Tokens are part of the KOT + Bill flow, so they follow the toggle.
+ */
+export function shouldShowToken(): boolean {
+  return isKotBillModeEnabled();
+}
+
+/** Subscribe to KOT+Bill mode changes (same tab + other tabs). */
+export function subscribeKotBillMode(cb: (enabled: boolean) => void): () => void {
+  const local = (e: Event) => cb(Boolean((e as CustomEvent).detail));
+  const cross = (e: StorageEvent) => {
+    if (e.key === "menufy:kot_bill_mode_enabled") cb(e.newValue === "1");
+  };
+  window.addEventListener("menufy:kot-bill-mode-change", local as EventListener);
+  window.addEventListener("storage", cross);
+  return () => {
+    window.removeEventListener("menufy:kot-bill-mode-change", local as EventListener);
+    window.removeEventListener("storage", cross);
+  };
+}

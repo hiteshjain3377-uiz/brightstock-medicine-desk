@@ -39,6 +39,7 @@ import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-walle
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
 import { EditOrderDialog } from "./EditOrderDialog";
 import { Pencil } from "lucide-react";
+import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
 
 
 interface Order {
@@ -144,6 +145,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   // Edit Order (add-only)
   const [editOrder, setEditOrder] = useState<Order | null>(null);
+  const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
+  useEffect(() => subscribeKotBillMode(setKotMode), []);
 
 
 
@@ -456,7 +459,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
     const items = await fetchOrderItems(order.id);
-    const format = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80") || "thermal58";
+    const rawFormat = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80") || "thermal58";
+    const format = effectiveBillFormat(rawFormat) as typeof rawFormat;
     printInFormat(format, {
       store: {
         name: storeSettings.name,
@@ -491,7 +495,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         tableNumber: order.cafe_tables?.table_number,
-        tokenNumber: order.token_number ?? null,
+        tokenNumber: kotMode ? (order.token_number ?? null) : null,
       },
     }, cs, storeSettings.kot_bill_print_delay_ms);
     // Mark bill_printed = true (best-effort; never block the print on this)
@@ -1002,7 +1006,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       {getOrderTypeIcon(order.order_type)}
                       <span className="font-mono font-bold">{order.order_number}</span>
-                      {order.token_number != null && (
+                      {kotMode && order.token_number != null && (
                         <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                           {formatToken(order.token_number)}
                         </span>
@@ -1110,11 +1114,13 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   )}
                   {acceptedStatuses.includes(order.status) && (() => {
                     const isKotCombo =
-                      storeSettings?.default_bill_format === "kot_thermal58" ||
-                      storeSettings?.default_bill_format === "kot_thermal80";
+                      kotMode && (
+                        storeSettings?.default_bill_format === "kot_thermal58" ||
+                        storeSettings?.default_bill_format === "kot_thermal80"
+                      );
                     return (
                       <>
-                        {!isKotCombo && (
+                        {kotMode && !isKotCombo && (
                           <Button
                             size="sm"
                             variant="outline"

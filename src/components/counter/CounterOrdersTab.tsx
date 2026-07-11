@@ -18,6 +18,7 @@ import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/cafe/BillFormatSelector";
+import { effectiveBillFormat, shouldShowToken } from "@/lib/kot-bill-mode";
 
 interface Order {
   id: string;
@@ -354,7 +355,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .select("*")
       .eq("order_id", order.id);
     const itemsArr = items || [];
-    const fmt =
+    const rawFmt =
       (storeSettings.default_bill_format as
         | "thermal58"
         | "thermal80"
@@ -362,6 +363,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         | "a5"
         | "kot_thermal58"
         | "kot_thermal80") || "thermal58";
+    const fmt = effectiveBillFormat(rawFmt) as typeof rawFmt;
     const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
 
     // Validate tokenNumber: must be a finite integer in the KOT day range (101-999).
@@ -431,7 +433,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         tableNumber: order.cafe_tables?.table_number,
-        tokenNumber,
+        tokenNumber: shouldShowToken() ? tokenNumber : null,
         orderNote,
       },
     }, cs, typeof storeSettings.kot_bill_print_delay_ms === "number" ? storeSettings.kot_bill_print_delay_ms : 1800);

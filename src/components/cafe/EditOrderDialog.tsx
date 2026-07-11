@@ -392,7 +392,7 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 flex-wrap">
             Edit Order {order.order_number}
-            {order.token_number != null && (
+            {shouldShowToken() && order.token_number != null && (
               <Badge className="bg-primary text-primary-foreground font-mono">{formatToken(order.token_number)}</Badge>
             )}
             <Badge variant="outline" className="ml-2">Add-Only</Badge>

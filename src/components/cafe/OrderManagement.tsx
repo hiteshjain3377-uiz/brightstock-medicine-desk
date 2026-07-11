@@ -1114,8 +1114,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   )}
                   {acceptedStatuses.includes(order.status) && (() => {
                     const isKotCombo =
-                      storeSettings?.default_bill_format === "kot_thermal58" ||
-                      storeSettings?.default_bill_format === "kot_thermal80";
+                      kotMode && (
+                        storeSettings?.default_bill_format === "kot_thermal58" ||
+                        storeSettings?.default_bill_format === "kot_thermal80"
+                      );
                     return (
                       <>
                         {!isKotCombo && (

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Printer, FileText, Receipt } from "lucide-react";
 import { getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
+import { filterFormatsByKotBillMode } from "@/lib/kot-bill-mode";
 
 const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
 
@@ -28,7 +29,10 @@ const formats: { value: BillFormat; label: string; desc: string; icon: React.Rea
 
 export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, defaultFormat = "thermal58" , currencySymbol = "₹"
 }: BillFormatSelectorProps) => {
-  const [selected, setSelected] = useState<BillFormat>(defaultFormat);
+  const visibleFormats = filterFormatsByKotBillMode(formats);
+  const [selected, setSelected] = useState<BillFormat>(
+    visibleFormats.some((f) => f.value === defaultFormat) ? defaultFormat : (visibleFormats[0]?.value ?? defaultFormat)
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -41,7 +45,7 @@ export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, default
         </DialogHeader>
 
         <div className="space-y-2">
-          {formats.map(f => (
+          {visibleFormats.map(f => (
             <button
               key={f.value}
               onClick={() => setSelected(f.value)}

@@ -45,6 +45,7 @@ import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import type { AddonKey } from "@/lib/subscription-plans";
 import { IdCard } from "lucide-react";
+import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/kot-bill-mode";
 
 interface CafeSettingsProps {
   storeId: string;
@@ -317,6 +318,10 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   // Membership Plans module toggle (stored in membership_settings.is_enabled)
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [membershipModuleSaving, setMembershipModuleSaving] = useState(false);
+
+  // KOT + Bill mode (modular toggle) — controls whether the default-bill-format
+  // picker shows the plain thermal/A4/A5 options or ONLY the KOT + Bill options.
+  const [kotBillMode, setKotBillMode] = useState<boolean>(() => isKotBillModeEnabled());
 
   useEffect(() => {
     fetchSettings();
@@ -1687,14 +1692,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               onValueChange={(v) => handleChange("default_bill_format", v)}
               className="grid grid-cols-2 md:grid-cols-3 gap-3"
             >
-              {[
+              {([
                 { value: "thermal58", label: "Thermal 58mm", desc: "Small receipt printer" },
                 { value: "thermal80", label: "Thermal 80mm", desc: "Wide receipt printer" },
                 { value: "kot_thermal58", label: "KOT + Bill 58mm", desc: "Kitchen KOT then customer bill" },
                 { value: "kot_thermal80", label: "KOT + Bill 80mm", desc: "Kitchen KOT then customer bill" },
                 { value: "a4", label: "A4 GST Invoice", desc: "Full page invoice" },
                 { value: "a5", label: "A5 Half Page", desc: "Compact invoice" },
-              ].map((fmt) => (
+              ] as const).filter((fmt) => {
+                const isKot = fmt.value === "kot_thermal58" || fmt.value === "kot_thermal80";
+                return kotBillMode ? isKot : !isKot;
+              }).map((fmt) => (
                 <label
                   key={fmt.value}
                   className={`flex flex-col items-center gap-2 p-4 border rounded-lg cursor-pointer transition-all ${
@@ -2384,8 +2392,51 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
+        {/* KOT + Bill Mode */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Receipt className="w-5 h-5" />
+              KOT + Bill Mode
+            </CardTitle>
+            <CardDescription>
+              Restrict the Default Bill Format picker to only the KOT + Bill (58mm / 80mm) options
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Enable KOT + Bill Mode</Label>
+                <p className="text-sm text-muted-foreground">
+                  When enabled, the Default Bill Format section will show ONLY <strong>KOT + Bill 58mm</strong> and <strong>KOT + Bill 80mm</strong>. The plain Thermal, A4 and A5 formats will be hidden. Turn it off to go back to the full list.
+                </p>
+              </div>
+              <Switch
+                checked={kotBillMode}
+                onCheckedChange={(checked) => {
+                  setKotBillMode(checked);
+                  setKotBillModeEnabled(checked);
+                  // Reset the currently selected format if it no longer matches the mode.
+                  const current = settings.default_bill_format;
+                  const isKot = current === "kot_thermal58" || current === "kot_thermal80";
+                  if (checked && !isKot) {
+                    handleChange("default_bill_format", "kot_thermal58");
+                  } else if (!checked && isKot) {
+                    handleChange("default_bill_format", "thermal58");
+                  }
+                }}
+              />
+            </div>
+            {kotBillMode && (
+              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>KOT + Bill Mode is active. Only KOT + Bill 58mm and KOT + Bill 80mm are available as bill formats.</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        {/* Stamp Card Reward */}
+
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

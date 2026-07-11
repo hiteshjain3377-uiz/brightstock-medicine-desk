@@ -414,7 +414,11 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["bill format", "receipt format", "thermal", "compact bill", "detailed bill", "receipt"],
-    answer: `**Bill / Receipt Formats:**\n\n1. Go to **Settings → General**\n2. Find **"Default Bill Format"**\n3. Choose from:\n   - **Compact** — Minimal, saves paper\n   - **Detailed** — Full breakdown with taxes\n   - **Thermal** — Optimized for 80mm receipt printers\n4. Preview each format before selecting\n5. Click **Save Settings**\n\n💡 Use thermal format for receipt printers. Compact is great for takeaway.`
+    answer: `**Bill / Receipt Formats:**\n\n1. Go to **Settings → General → Default Bill Format**\n2. Choose from:\n   - **Thermal 58mm / 80mm** — plain customer receipt\n   - **KOT + Bill 58mm / 80mm** — kitchen KOT followed by the customer bill in one print click\n   - **A4 GST Invoice** — full page tax invoice\n   - **A5 Half Page** — compact invoice\n3. Click **Save Settings**\n\n💡 Which formats are visible depends on the **KOT + Bill Mode** toggle in Modular Settings — see the "KOT + Bill Mode" help topic.`
+  },
+  {
+    keywords: ["kot bill mode", "kot + bill mode", "modular kot", "only kot bill", "hide thermal", "kot bill toggle"],
+    answer: `**KOT + Bill Mode (Modular Setting):**\n\nA modular toggle that restricts the **Default Bill Format** picker.\n\n**Where to find it:**\n1. Go to **Settings → Modular Settings**\n2. Locate the **KOT + Bill Mode** card\n3. Turn the switch ON or OFF\n\n**Behaviour:**\n• **ON** → only **KOT + Bill 58mm** and **KOT + Bill 80mm** appear as bill formats. The plain Thermal, A4 and A5 formats are hidden everywhere (Settings + print preview dialogs in POS and Orders).\n• **OFF** (default) → the KOT + Bill options are hidden and only the standard Thermal / A4 / A5 formats are available.\n\n💡 Enable this on stores that always print a kitchen KOT + customer bill together, so the staff can't accidentally pick a plain thermal receipt.`
   },
   {
     keywords: ["platform order", "zomato", "swiggy", "online order", "food delivery", "manual order"],

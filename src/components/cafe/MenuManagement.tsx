@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Plus, Edit, Trash2, MoreVertical, ChevronDown, ChevronRight, Leaf, Star, Upload, Download, Search, X, UtensilsCrossed, Package, List, LayoutGrid, Eye, Flame, Pen } from "lucide-react";
+import { Plus, Edit, Trash2, MoreVertical, ChevronDown, ChevronRight, Leaf, Star, Upload, Download, Search, X, UtensilsCrossed, Package, List, LayoutGrid, Eye, Flame, Pen, Image as ImageIcon } from "lucide-react";
+import MenuImageImportDialog, { ExtractedCategory } from "./MenuImageImportDialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

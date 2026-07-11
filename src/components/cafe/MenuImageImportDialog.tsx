@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X, AlertCircle } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X, AlertCircle, Sparkles } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -94,6 +94,31 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [lastDataUrl, setLastDataUrl] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+
+  // Tick a 1s timer while extracting so users see progress rather than a frozen spinner.
+  useEffect(() => {
+    if (!extracting) return;
+    setElapsed(0);
+    const startedAt = Date.now();
+    const id = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [extracting]);
+
+  // Progress steps derived from elapsed time — visual only, no fake server progress.
+  const extractionStep = elapsed < 2 ? 0 : elapsed < 6 ? 1 : elapsed < 14 ? 2 : 3;
+  const extractionSteps = [
+    "Uploading image",
+    "Reading menu with AI",
+    "Structuring items",
+    "Almost there",
+  ];
+  // Cap the bar at 92% until we get a real response — never claim "done" prematurely.
+  const progressPct = Math.min(92, Math.round((elapsed / 18) * 92));
+
 
   const reset = () => {
     setImagePreview(null);
@@ -190,7 +215,9 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   };
 
   const retryExtract = () => {
-    if (lastDataUrl) void runExtract(lastDataUrl);
+    if (!lastDataUrl) return;
+    setAttempt((a) => a + 1);
+    void runExtract(lastDataUrl);
   };
 
   const troubleshootingTips = (status: number | null, message: string): string[] => {
@@ -359,12 +386,32 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                 className="h-16 rounded border border-border object-cover"
               />
             )}
-            {extracting && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin" /> Reading menu…
-              </div>
-            )}
           </div>
+
+          {extracting && (
+            <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary animate-pulse" />
+                <span className="text-sm font-medium text-foreground">
+                  {extractionSteps[extractionStep]}
+                  {attempt > 0 ? ` (attempt ${attempt + 1})` : ""}…
+                </span>
+                <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+                  {elapsed}s
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-primary/10 overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-[width] duration-300 ease-out"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Reading your menu photo can take 5–20 seconds depending on size and clarity.
+                Please keep this window open.
+              </p>
+            </div>
+          )}
 
           {error && (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 space-y-2">

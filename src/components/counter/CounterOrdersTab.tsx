@@ -18,6 +18,7 @@ import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/cafe/BillFormatSelector";
+import { effectiveBillFormat, shouldShowToken } from "@/lib/kot-bill-mode";
 
 interface Order {
   id: string;

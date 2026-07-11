@@ -367,8 +367,57 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
           </div>
 
           {error && (
-            <div className="rounded border border-destructive/40 bg-destructive/5 text-destructive text-sm p-3">
-              {error}
+            <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 space-y-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-destructive" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-destructive">
+                      Extraction failed
+                    </span>
+                    {errorStatus !== null && (
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30">
+                        HTTP {errorStatus}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-destructive/90 mt-1 break-words">{error}</p>
+                </div>
+              </div>
+              <div className="pl-6">
+                <p className="text-xs font-medium text-foreground mb-1">Try these fixes:</p>
+                <ul className="list-disc pl-4 text-xs text-muted-foreground space-y-0.5">
+                  {troubleshootingTips(errorStatus, error).map((tip, i) => (
+                    <li key={i}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex gap-2 pl-6 pt-1">
+                {lastDataUrl && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={retryExtract}
+                    disabled={extracting}
+                  >
+                    {extracting ? (
+                      <>
+                        <Loader2 className="w-3 h-3 mr-1 animate-spin" /> Retrying…
+                      </>
+                    ) : (
+                      "Retry extraction"
+                    )}
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={extracting}
+                >
+                  Choose different image
+                </Button>
+              </div>
             </div>
           )}
 

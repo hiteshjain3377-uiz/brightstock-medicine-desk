@@ -433,7 +433,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         tableNumber: order.cafe_tables?.table_number,
-        tokenNumber,
+        tokenNumber: shouldShowToken() ? tokenNumber : null,
         orderNote,
       },
     }, cs, typeof storeSettings.kot_bill_print_delay_ms === "number" ? storeSettings.kot_bill_print_delay_ms : 1800);

@@ -215,7 +215,9 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   };
 
   const retryExtract = () => {
-    if (lastDataUrl) void runExtract(lastDataUrl);
+    if (!lastDataUrl) return;
+    setAttempt((a) => a + 1);
+    void runExtract(lastDataUrl);
   };
 
   const troubleshootingTips = (status: number | null, message: string): string[] => {

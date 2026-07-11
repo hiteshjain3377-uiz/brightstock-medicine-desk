@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Plus, Edit, Trash2, MoreVertical, ChevronDown, ChevronRight, Leaf, Star, Upload, Download, Search, X, UtensilsCrossed, Package, List, LayoutGrid, Eye, Flame, Pen } from "lucide-react";
+import { Plus, Edit, Trash2, MoreVertical, ChevronDown, ChevronRight, Leaf, Star, Upload, Download, Search, X, UtensilsCrossed, Package, List, LayoutGrid, Eye, Flame, Pen, Image as ImageIcon } from "lucide-react";
+import MenuImageImportDialog, { ExtractedCategory } from "./MenuImageImportDialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,6 +123,78 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
   const [isUploading, setIsUploading] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "table">("list");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [imageImportOpen, setImageImportOpen] = useState(false);
+
+  // Bulk-insert menu items extracted from an image (after admin approval).
+  const handleApproveImageImport = async (extracted: ExtractedCategory[]) => {
+    let itemsAdded = 0;
+    let categoriesCreated = 0;
+    const localCategories: Category[] = [...categories];
+    const categoryByName = new Map<string, Category>(
+      localCategories.map((c) => [c.name.trim().toLowerCase(), c]),
+    );
+
+    for (const cat of extracted) {
+      const key = cat.name.trim().toLowerCase();
+      let category = categoryByName.get(key);
+      if (!category) {
+        const { data: newCat, error: catError } = await supabase
+          .from("menufy_menu_categories")
+          .insert({
+            store_id: storeId,
+            name: cat.name.trim() || "Menu",
+            display_order: localCategories.length,
+          })
+          .select()
+          .single();
+        if (catError || !newCat) {
+          console.error("Category insert failed", catError);
+          throw new Error(`Could not create category "${cat.name}": ${catError?.message ?? "unknown error"}`);
+        }
+        category = newCat as Category;
+        localCategories.push(category);
+        categoryByName.set(key, category);
+        categoriesCreated++;
+      }
+
+      for (const it of cat.items) {
+        const { data: newItem, error: itemError } = await supabase
+          .from("menufy_menu_items")
+          .insert({
+            store_id: storeId,
+            category_id: category.id,
+            name: it.name,
+            description: it.description || null,
+            price: Number(it.price) || 0,
+            is_vegetarian: !!it.is_vegetarian,
+            is_available: true,
+            is_bestseller: false,
+            preparation_time: 15,
+            tax_percentage: 0,
+          })
+          .select()
+          .single();
+        if (itemError) {
+          console.error("Item insert failed", itemError, it);
+          continue;
+        }
+        if (newItem) {
+          setMenuItems((prev) => [...prev, newItem as MenuItem]);
+          itemsAdded++;
+        }
+      }
+    }
+
+    setCategories(localCategories);
+    setExpandedCategories(new Set(localCategories.map((c) => c.id)));
+    toast({
+      title: "Menu imported",
+      description: `Added ${itemsAdded} item${itemsAdded === 1 ? "" : "s"}${
+        categoriesCreated > 0 ? ` and ${categoriesCreated} new categor${categoriesCreated === 1 ? "y" : "ies"}` : ""
+      }.`,
+    });
+    fetchMenuData();
+  };
 
   useEffect(() => {
     fetchMenuData();
@@ -1023,6 +1096,19 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             onChange={handleExcelUpload}
             className="hidden"
           />
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setImageImportOpen(true)}
+            className="text-xs md:text-sm h-8 md:h-9"
+            title="Upload a photo of your menu and let the system extract items automatically"
+          >
+            <ImageIcon className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1.5" />
+            <span className="hidden sm:inline">Import from Image</span>
+            <span className="sm:hidden">Img</span>
+          </Button>
+          
           
           <Button variant="outline" size="sm" onClick={() => setIsAddingCategory(true)} className="text-xs md:text-sm h-8 md:h-9">
             <Plus className="w-3.5 h-3.5 md:w-4 md:h-4 mr-1" />
@@ -1679,6 +1765,11 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         </DialogContent>
       </Dialog>
 
+      <MenuImageImportDialog
+        open={imageImportOpen}
+        onOpenChange={setImageImportOpen}
+        onApprove={handleApproveImageImport}
+      />
     </div>
   );
 };

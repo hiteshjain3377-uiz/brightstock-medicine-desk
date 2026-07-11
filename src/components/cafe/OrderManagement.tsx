@@ -495,7 +495,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
         tableNumber: order.cafe_tables?.table_number,
-        tokenNumber: order.token_number ?? null,
+        tokenNumber: kotMode ? (order.token_number ?? null) : null,
       },
     }, cs, storeSettings.kot_bill_print_delay_ms);
     // Mark bill_printed = true (best-effort; never block the print on this)

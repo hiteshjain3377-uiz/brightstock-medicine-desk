@@ -587,14 +587,23 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                                     </span>
                                   )}
                                 </div>
-                                <label className="flex items-center gap-1 text-xs pt-2">
+                                <label className="flex items-center gap-1.5 text-xs pt-2 whitespace-nowrap">
                                   <Switch
                                     checked={it.is_vegetarian}
                                     onCheckedChange={(v) =>
                                       updateItem(ci, ii, { is_vegetarian: v })
                                     }
+                                    aria-label={it.is_vegetarian ? "Vegetarian" : "Non-vegetarian"}
                                   />
-                                  Veg
+                                  <span
+                                    className={`inline-block w-2 h-2 rounded-sm border ${
+                                      it.is_vegetarian
+                                        ? "border-green-600 bg-green-500"
+                                        : "border-red-600 bg-red-500"
+                                    }`}
+                                    aria-hidden
+                                  />
+                                  {it.is_vegetarian ? "Veg" : "Non-Veg"}
                                 </label>
                                 <Button
                                   variant="ghost"

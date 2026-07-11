@@ -1765,6 +1765,11 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
         </DialogContent>
       </Dialog>
 
+      <MenuImageImportDialog
+        open={imageImportOpen}
+        onOpenChange={setImageImportOpen}
+        onApprove={handleApproveImageImport}
+      />
     </div>
   );
 };

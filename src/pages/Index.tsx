@@ -1,4 +1,4 @@
-import bisionnLogo from "@/assets/bisionn-footer-logo.png";
+import bisionnLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
 import whyChooseUsImage from "@/assets/why-choose-us.webp";
 import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
 import localRmsBanner from "@/assets/local-rms-banner.webp.asset.json";
@@ -451,9 +451,9 @@ const Index = () => {
 
         <footer className="relative z-10 bg-primary pt-2 pb-6 text-center text-xs md:text-sm -mt-px">
           <img
-            src={bisionnLogo}
+            src={bisionnLogo.url}
             alt="Bisionn logo"
-            className="mx-auto mb-1 h-24 w-auto object-contain md:h-28"
+            className="mx-auto mb-1 h-7 w-auto object-contain md:h-8"
           />
           <p className="mb-1 text-white/80">© 2025 MENUfy. All rights reserved.</p>
           <a

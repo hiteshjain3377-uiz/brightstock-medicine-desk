@@ -18,7 +18,10 @@ import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/cafe/BillFormatSelector";
-import { effectiveBillFormat, shouldShowToken } from "@/lib/kot-bill-mode";
+import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
+
+const formatToken = (n: number | null | undefined) =>
+  n == null ? "" : `T-${String(n).padStart(3, "0")}`;
 
 interface Order {
   id: string;
@@ -81,6 +84,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
+
+  const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
+  useEffect(() => subscribeKotBillMode(setKotMode), []);
 
   useEffect(() => {
     fetchStoreSettings();
@@ -512,7 +518,14 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     <Utensils className="w-4 h-4 text-muted-foreground" />
                     <span className="font-bold text-sm">{order.order_number}</span>
                   </div>
-                  {getStatusBadge(order.status)}
+                  <div className="flex flex-col items-end gap-1">
+                    {getStatusBadge(order.status)}
+                    {kotMode && order.token_number != null && (
+                      <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold">
+                        {formatToken(order.token_number)}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
 
                 {/* Table info */}
@@ -585,11 +598,15 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     </>
                   )}
 
-                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
-                      <FileText className="w-3 h-3 mr-1" /> Print
-                    </Button>
-                  )}
+                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (() => {
+                    const fmt = effectiveBillFormat(storeSettings?.default_bill_format);
+                    const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
+                    return (
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
+                        <FileText className="w-3 h-3 mr-1" /> {isKotCombo ? "KOT + Bill" : "Bill"}
+                      </Button>
+                    );
+                  })()}
                 </div>
 
                 {/* Share buttons */}
@@ -786,7 +803,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                       handleFormatPrint(ord);
                     }}
                   >
-                    <FileText className="w-4 h-4 mr-1" /> Print Bill
+                    <FileText className="w-4 h-4 mr-1" /> {(() => { const fmt = effectiveBillFormat(storeSettings?.default_bill_format); return fmt === "kot_thermal58" || fmt === "kot_thermal80" ? "Print KOT + Bill" : "Print Bill"; })()}
                   </Button>
                 )}
                 {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (

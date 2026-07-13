@@ -476,18 +476,39 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
 
 
-  const getStatusBadge = (status: string) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending":
-        return <Badge className="bg-orange-500 text-white border-0 text-xs font-bold uppercase">Pending</Badge>;
-      case "accepted":
-        return <Badge className="bg-green-600 text-white border-0 text-xs font-bold uppercase">Accepted</Badge>;
-      case "rejected":
-        return <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold uppercase">Rejected</Badge>;
-      case "completed":
-        return <Badge className="bg-muted text-muted-foreground border-0 text-xs font-bold uppercase">Completed</Badge>;
-      default:
-        return <Badge variant="outline" className="text-xs uppercase">{status}</Badge>;
+      case "pending": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "accepted": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "kot_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
+      case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "served": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "completed": return "bg-muted text-muted-foreground border-border";
+      case "rejected": return "bg-destructive/20 text-destructive border-destructive/30";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
+  const getStatusBadge = (status: string) => (
+    <Badge className={getStatusColor(status)}>{status?.toUpperCase()}</Badge>
+  );
+
+  const getPaymentMethodIcon = (method: string | null) => {
+    switch (method?.toLowerCase()) {
+      case "cash": return <WalletIcon className="w-3 h-3" />;
+      case "upi": return <Smartphone className="w-3 h-3" />;
+      case "card": return <CreditCard className="w-3 h-3" />;
+      default: return null;
+    }
+  };
+
+  const getOrderTypeIcon = (type: string) => {
+    switch (type) {
+      case "dine_in": return <Utensils className="w-4 h-4" />;
+      case "takeaway": return <Coffee className="w-4 h-4" />;
+      case "delivery": return <Truck className="w-4 h-4" />;
+      default: return null;
     }
   };
 

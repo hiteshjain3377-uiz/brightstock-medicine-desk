@@ -157,16 +157,16 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [storeId]);
+  }, [storeId, dateFrom, dateTo]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const since = startOfDay(subDays(new Date(), 7)).toISOString();
     const { data, error } = await supabase
       .from("menufy_orders")
       .select("*")
       .eq("store_id", storeId)
-      .gte("created_at", since)
+      .gte("created_at", dateFrom.toISOString())
+      .lte("created_at", dateTo.toISOString())
       .order("created_at", { ascending: false })
       .limit(500);
 

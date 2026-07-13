@@ -513,16 +513,21 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
             <Card key={order.id} className="relative">
               <CardContent className="p-4 space-y-3">
                 {/* Header */}
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <Utensils className="w-4 h-4 text-muted-foreground" />
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <Utensils className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span className="font-bold text-sm">{order.order_number}</span>
-                  </div>
-                  <div className="flex flex-col items-end gap-1">
-                    {getStatusBadge(order.status)}
                     {kotMode && order.token_number != null && (
                       <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold">
                         {formatToken(order.token_number)}
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    {getStatusBadge(order.status)}
+                    {order.payment_method && (
+                      <Badge variant="outline" className="text-xs uppercase font-semibold">
+                        {order.payment_method}
                       </Badge>
                     )}
                   </div>

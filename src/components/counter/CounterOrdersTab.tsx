@@ -718,11 +718,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <p className="text-sm font-medium text-primary">Table {order.cafe_tables.table_number}</p>
                 )}
 
-                {/* Order type */}
-                <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                  <Store className="w-3 h-3 mr-1" />
-                  {order.order_type === "dine_in" ? "In-Store" : order.order_type.replace("_", " ")}
-                </Badge>
+                {/* Platform / order-type badge */}
+                {getPlatformBadge(order)}
 
                 {/* Customer info */}
                 {order.customer_name && (

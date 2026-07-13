@@ -571,13 +571,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     );
   };
 
-  const tabs: { key: TabFilter; label: string; color: string }[] = [
-    { key: "all", label: "ALL", color: "text-foreground" },
-    { key: "pending", label: "PENDING", color: "text-orange-500" },
-    { key: "accepted", label: "ACCEPTED", color: "text-green-600" },
-    { key: "rejected", label: "REJECTED", color: "text-destructive" },
-    { key: "completed", label: "COMPLETED", color: "text-primary" },
-  ];
 
   return (
     <div className="space-y-4">

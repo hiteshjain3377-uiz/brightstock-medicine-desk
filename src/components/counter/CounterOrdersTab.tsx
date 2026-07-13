@@ -781,8 +781,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                 )}
 
                 {/* Actions */}
-                <div className="flex gap-2 pt-1">
-                  <Button size="sm" variant="outline" className="flex-1" onClick={() => viewOrderDetails(order)}>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button size="sm" variant="outline" className="flex-1 min-w-[90px]" onClick={() => viewOrderDetails(order)}>
                     <Eye className="w-3 h-3 mr-1" /> View
                   </Button>
 
@@ -790,7 +790,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     <>
                       <Button
                         size="sm"
-                        className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
+                        className="flex-1 min-w-[90px] bg-primary hover:bg-primary/90 text-primary-foreground"
                         onClick={() => handleAcceptOrder(order)}
                       >
                         <CheckCircle className="w-3 h-3 mr-1" /> Accept
@@ -810,38 +810,34 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     const fmt = effectiveBillFormat(storeSettings?.default_bill_format);
                     const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
                     return (
-                      <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
+                      <Button size="sm" variant="outline" className="flex-1 min-w-[90px]" onClick={() => handleFormatPrint(order)}>
                         <FileText className="w-3 h-3 mr-1" /> {isKotCombo ? "KOT + Bill" : "Bill"}
                       </Button>
                     );
                   })()}
+
+                  {order.customer_phone && ["accepted","preparing","ready","served","completed"].includes(order.status) && order.payment_status === "paid" && (
+                    <Button size="sm" variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(order)} title="Share bill on WhatsApp">
+                      <MessageCircle className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {order.customer_phone && stampModuleEnabled && (
+                    <Button size="sm" variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(order)} title="Share loyalty card on WhatsApp">
+                      <Gift className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {order.customer_phone && membershipModuleEnabled && (
+                    <Button size="sm" variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(order)} title="Share membership card on WhatsApp">
+                      <Crown className="w-4 h-4" />
+                    </Button>
+                  )}
+                  {order.customer_phone && walletModuleEnabled && (
+                    <Button size="sm" variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(order)} title="Share wallet link on WhatsApp">
+                      <WalletIcon className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
 
-                {/* Share buttons */}
-                {order.customer_phone && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {["accepted","preparing","ready","served","completed"].includes(order.status) && order.payment_status === "paid" && (
-                      <Button size="sm" variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(order)} title="Share bill on WhatsApp">
-                        <MessageCircle className="w-4 h-4" />
-                      </Button>
-                    )}
-                    {stampModuleEnabled && (
-                      <Button size="sm" variant="outline" className="text-amber-600 border-amber-500/40 hover:bg-amber-500/10" onClick={() => handleShareLoyaltyCard(order)} title="Share loyalty card on WhatsApp">
-                        <Gift className="w-4 h-4" />
-                      </Button>
-                    )}
-                    {membershipModuleEnabled && (
-                      <Button size="sm" variant="outline" className="text-purple-600 border-purple-500/40 hover:bg-purple-500/10" onClick={() => handleShareMembershipCard(order)} title="Share membership card on WhatsApp">
-                        <Crown className="w-4 h-4" />
-                      </Button>
-                    )}
-                    {walletModuleEnabled && (
-                      <Button size="sm" variant="outline" className="text-blue-600 border-blue-500/40 hover:bg-blue-500/10" onClick={() => handleShareWalletLink(order)} title="Share wallet link on WhatsApp">
-                        <WalletIcon className="w-4 h-4" />
-                      </Button>
-                    )}
-                  </div>
-                )}
             </div>
           ))}
         </div>

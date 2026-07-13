@@ -842,8 +842,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     )}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+            </div>
           ))}
         </div>
       )}

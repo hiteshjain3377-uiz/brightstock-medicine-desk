@@ -518,7 +518,14 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     <Utensils className="w-4 h-4 text-muted-foreground" />
                     <span className="font-bold text-sm">{order.order_number}</span>
                   </div>
-                  {getStatusBadge(order.status)}
+                  <div className="flex flex-col items-end gap-1">
+                    {getStatusBadge(order.status)}
+                    {kotMode && order.token_number != null && (
+                      <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold">
+                        {formatToken(order.token_number)}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
 
                 {/* Table info */}

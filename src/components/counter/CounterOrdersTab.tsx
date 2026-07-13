@@ -803,7 +803,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                       handleFormatPrint(ord);
                     }}
                   >
-                    <FileText className="w-4 h-4 mr-1" /> Print Bill
+                    <FileText className="w-4 h-4 mr-1" /> {(() => { const fmt = effectiveBillFormat(storeSettings?.default_bill_format); return fmt === "kot_thermal58" || fmt === "kot_thermal80" ? "Print KOT + Bill" : "Print Bill"; })()}
                   </Button>
                 )}
                 {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (

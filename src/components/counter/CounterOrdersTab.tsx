@@ -1,17 +1,21 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { format, startOfDay, subDays } from "date-fns";
+import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { useCurrency } from "@/hooks/useCurrency";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { encodeCustomerId } from "@/lib/customer-id";

@@ -709,36 +709,43 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredOrders.map(order => (
-            <Card key={order.id} className="relative">
-              <CardContent className="p-4 space-y-3">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <Utensils className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <span className="font-bold text-sm">{order.order_number}</span>
+            <div
+              key={order.id}
+              className="bg-card border border-border rounded-lg p-4 hover:border-primary/50 transition-colors space-y-3"
+            >
+              {/* Header */}
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {getOrderTypeIcon(order.order_type)}
+                    <span className="font-mono font-bold">{order.order_number}</span>
                     {kotMode && order.token_number != null && (
-                      <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold">
+                      <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                         {formatToken(order.token_number)}
-                      </Badge>
+                      </span>
                     )}
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    {getStatusBadge(order.status)}
-                    {order.payment_method && (
-                      <Badge variant="outline" className="text-xs uppercase font-semibold">
-                        {order.payment_method}
-                      </Badge>
-                    )}
-                  </div>
+                  {order.cafe_tables?.table_number && (
+                    <div className="text-sm font-medium text-primary mt-1">
+                      Table {order.cafe_tables.table_number}
+                    </div>
+                  )}
                 </div>
+                <div className="flex flex-col items-end gap-1">
+                  <Badge className={getStatusColor(order.status)}>
+                    {order.status?.toUpperCase()}
+                  </Badge>
+                  {order.payment_method && acceptedStatuses.includes(order.status) && (
+                    <Badge variant="outline" className="text-xs flex items-center gap-1">
+                      {getPaymentMethodIcon(order.payment_method)}
+                      {order.payment_method.toUpperCase()}
+                    </Badge>
+                  )}
+                </div>
+              </div>
 
-                {/* Table info */}
-                {order.cafe_tables?.table_number && (
-                  <p className="text-sm font-medium text-primary">Table {order.cafe_tables.table_number}</p>
-                )}
-
-                {/* Platform / order-type badge */}
-                {getPlatformBadge(order)}
+              {/* Platform badge */}
+              <div className="mb-3">{getPlatformBadge(order)}</div>
 
                 {/* Customer info */}
                 {order.customer_name && (

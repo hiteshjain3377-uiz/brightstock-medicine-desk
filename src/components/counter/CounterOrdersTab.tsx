@@ -687,22 +687,26 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         </Popover>
       </div>
 
-      {/* Tabs row */}
-      <div className="flex items-center border-b border-border">
-        {tabs.map(tab => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveFilter(tab.key)}
-            className={`flex-1 py-3 text-center text-sm font-semibold transition-colors relative ${
-              activeFilter === tab.key
-                ? `${tab.color} border-b-2 border-current`
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tab.label} ({counts[tab.key]})
-          </button>
-        ))}
-      </div>
+      {/* Status Tabs — admin styling */}
+      <Tabs value={activeFilter} onValueChange={(v) => setActiveFilter(v as TabFilter)}>
+        <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1">
+          <TabsTrigger value="all" className="flex-1 min-w-[70px] text-xs sm:text-sm">
+            ALL ({counts.all})
+          </TabsTrigger>
+          <TabsTrigger value="pending" className="flex-1 min-w-[70px] text-xs sm:text-sm text-yellow-500">
+            PENDING ({counts.pending})
+          </TabsTrigger>
+          <TabsTrigger value="accepted" className="flex-1 min-w-[70px] text-xs sm:text-sm text-green-500">
+            ACCEPTED ({counts.accepted})
+          </TabsTrigger>
+          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-destructive">
+            REJECTED ({counts.rejected})
+          </TabsTrigger>
+          <TabsTrigger value="completed" className="flex-1 min-w-[70px] text-xs sm:text-sm text-blue-500">
+            COMPLETED ({counts.completed})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {/* Orders Grid */}
       {filteredOrders.length === 0 && !isLoading ? (

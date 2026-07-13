@@ -1,17 +1,21 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { format, startOfDay, subDays } from "date-fns";
+import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { useCurrency } from "@/hooks/useCurrency";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { encodeCustomerId } from "@/lib/customer-id";
@@ -88,6 +92,30 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
   useEffect(() => subscribeKotBillMode(setKotMode), []);
 
+  // Search / filters / date range (mirrors admin Orders tab)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [platformFilter, setPlatformFilter] = useState<string>("all");
+  const [datePreset, setDatePreset] = useState<string>("7days");
+  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(subDays(new Date(), 7)));
+  const [dateTo, setDateTo] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const handleDatePreset = (preset: string) => {
+    setDatePreset(preset);
+    const now = new Date();
+    switch (preset) {
+      case "today":
+        setDateFrom(startOfDay(now)); setDateTo(now); break;
+      case "7days":
+        setDateFrom(startOfDay(subDays(now, 7))); setDateTo(now); break;
+      case "month":
+        setDateFrom(startOfMonth(now)); setDateTo(now); break;
+      case "year":
+        setDateFrom(startOfYear(now)); setDateTo(now); break;
+    }
+  };
+
   useEffect(() => {
     fetchStoreSettings();
     fetchModuleFlags();
@@ -129,16 +157,16 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [storeId]);
+  }, [storeId, dateFrom, dateTo]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const since = startOfDay(subDays(new Date(), 7)).toISOString();
     const { data, error } = await supabase
       .from("menufy_orders")
       .select("*")
       .eq("store_id", storeId)
-      .gte("created_at", since)
+      .gte("created_at", dateFrom.toISOString())
+      .lte("created_at", dateTo.toISOString())
       .order("created_at", { ascending: false })
       .limit(500);
 
@@ -462,17 +490,63 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     }
   };
 
-  // Filter orders
-  const filteredOrders = activeFilter === "all"
-    ? orders
-    : orders.filter(o => o.status === activeFilter);
+  // Filter orders (status tab + type + platform + search)
+  const acceptedStatuses = ["accepted", "preparing", "ready", "served"];
+  const filteredOrders = orders.filter(order => {
+    let matchesStatus = activeFilter === "all";
+    if (activeFilter === "accepted") matchesStatus = acceptedStatuses.includes(order.status);
+    else if (activeFilter !== "all") matchesStatus = order.status === activeFilter;
+
+    const matchesType = typeFilter === "all" || order.order_type === typeFilter;
+    const matchesPlatform =
+      platformFilter === "all" ||
+      (platformFilter === "instore" && !order.is_online_order) ||
+      (platformFilter !== "instore" && order.online_platform?.toLowerCase() === platformFilter);
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      order.order_number.toLowerCase().includes(q) ||
+      order.customer_name?.toLowerCase().includes(q) ||
+      order.customer_phone?.includes(searchQuery);
+    return matchesStatus && matchesType && matchesPlatform && matchesSearch;
+  });
 
   const counts = {
     all: orders.length,
     pending: orders.filter(o => o.status === "pending").length,
-    accepted: orders.filter(o => ["accepted", "preparing", "ready", "served"].includes(o.status)).length,
+    accepted: orders.filter(o => acceptedStatuses.includes(o.status)).length,
     rejected: orders.filter(o => o.status === "rejected").length,
     completed: orders.filter(o => o.status === "completed").length,
+  };
+
+  const getPlatformBadge = (order: Order) => {
+    if (!order.is_online_order || !order.online_platform) {
+      return (
+        <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30">
+          <Store className="w-3 h-3 mr-1" /> In-Store
+        </Badge>
+      );
+    }
+    const platform = order.online_platform.toLowerCase();
+    if (platform === "zomato") {
+      return (
+        <Badge className="text-xs bg-red-500/20 text-red-500 border-red-500/30">
+          <Globe className="w-3 h-3 mr-1" /> Zomato
+        </Badge>
+      );
+    }
+    if (platform === "swiggy") {
+      return (
+        <Badge className="text-xs bg-orange-500/20 text-orange-500 border-orange-500/30">
+          <Globe className="w-3 h-3 mr-1" /> Swiggy
+        </Badge>
+      );
+    }
+    return (
+      <Badge className="text-xs bg-blue-500/20 text-blue-500 border-blue-500/30">
+        <Globe className="w-3 h-3 mr-1" /> {order.online_platform}
+      </Badge>
+    );
   };
 
   const tabs: { key: TabFilter; label: string; color: string }[] = [
@@ -485,6 +559,112 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   return (
     <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">Orders</h2>
+          <p className="text-muted-foreground">Track and manage all incoming orders</p>
+        </div>
+        <Button variant="outline" onClick={fetchOrders} disabled={isLoading}>
+          <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+          Refresh
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col gap-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by order number, customer..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <div className="flex gap-2">
+          <Select value={platformFilter} onValueChange={setPlatformFilter}>
+            <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
+              <SelectValue placeholder="Platform" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Platforms</SelectItem>
+              <SelectItem value="instore">In-Store</SelectItem>
+              <SelectItem value="zomato">Zomato</SelectItem>
+              <SelectItem value="swiggy">Swiggy</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="flex-1 sm:w-40 sm:flex-none">
+              <SelectValue placeholder="Order Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="dine_in">Dine In</SelectItem>
+              <SelectItem value="takeaway">Takeaway</SelectItem>
+              <SelectItem value="delivery">Delivery</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Date Filters */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-sm font-medium text-muted-foreground">Quick:</span>
+        {[
+          { key: "today", label: "Today" },
+          { key: "7days", label: "Last 7 Days" },
+          { key: "month", label: "This Month" },
+          { key: "year", label: "This Year" },
+        ].map(p => (
+          <Button
+            key={p.key}
+            variant={datePreset === p.key ? "default" : "outline"}
+            size="sm"
+            onClick={() => handleDatePreset(p.key)}
+          >
+            {p.label}
+          </Button>
+        ))}
+        <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
+          <PopoverTrigger asChild>
+            <Button variant={datePreset === "custom" ? "default" : "outline"} size="sm" className="gap-1.5">
+              <CalendarIcon className="w-3.5 h-3.5" />
+              {datePreset === "custom"
+                ? `${format(dateFrom, "MMM d")} - ${format(dateTo, "MMM d, yyyy")}`
+                : "Custom Range"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <div className="flex flex-col sm:flex-row">
+              <div className="p-3 border-b sm:border-b-0 sm:border-r">
+                <p className="text-xs font-medium text-muted-foreground mb-2">From</p>
+                <Calendar mode="single" selected={dateFrom} onSelect={(d) => d && setDateFrom(startOfDay(d))} initialFocus />
+              </div>
+              <div className="p-3">
+                <p className="text-xs font-medium text-muted-foreground mb-2">To</p>
+                <Calendar
+                  mode="single"
+                  selected={dateTo}
+                  onSelect={(d) => {
+                    if (d) {
+                      const end = new Date(d);
+                      end.setHours(23, 59, 59, 999);
+                      setDateTo(end);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            <div className="p-3 border-t flex justify-end">
+              <Button size="sm" onClick={() => { setDatePreset("custom"); setShowDatePicker(false); }}>
+                Apply
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+
       {/* Tabs row */}
       <div className="flex items-center border-b border-border">
         {tabs.map(tab => (
@@ -538,11 +718,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <p className="text-sm font-medium text-primary">Table {order.cafe_tables.table_number}</p>
                 )}
 
-                {/* Order type */}
-                <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                  <Store className="w-3 h-3 mr-1" />
-                  {order.order_type === "dine_in" ? "In-Store" : order.order_type.replace("_", " ")}
-                </Badge>
+                {/* Platform / order-type badge */}
+                {getPlatformBadge(order)}
 
                 {/* Customer info */}
                 {order.customer_name && (

@@ -598,11 +598,15 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     </>
                   )}
 
-                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
-                      <FileText className="w-3 h-3 mr-1" /> Print
-                    </Button>
-                  )}
+                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (() => {
+                    const fmt = effectiveBillFormat(storeSettings?.default_bill_format);
+                    const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
+                    return (
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => handleFormatPrint(order)}>
+                        <FileText className="w-3 h-3 mr-1" /> {isKotCombo ? "KOT + Bill" : "Bill"}
+                      </Button>
+                    );
+                  })()}
                 </div>
 
                 {/* Share buttons */}

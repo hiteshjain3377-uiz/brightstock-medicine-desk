@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -475,18 +476,39 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
 
 
-  const getStatusBadge = (status: string) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending":
-        return <Badge className="bg-orange-500 text-white border-0 text-xs font-bold uppercase">Pending</Badge>;
-      case "accepted":
-        return <Badge className="bg-green-600 text-white border-0 text-xs font-bold uppercase">Accepted</Badge>;
-      case "rejected":
-        return <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold uppercase">Rejected</Badge>;
-      case "completed":
-        return <Badge className="bg-muted text-muted-foreground border-0 text-xs font-bold uppercase">Completed</Badge>;
-      default:
-        return <Badge variant="outline" className="text-xs uppercase">{status}</Badge>;
+      case "pending": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "accepted": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "kot_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
+      case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "served": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
+      case "completed": return "bg-muted text-muted-foreground border-border";
+      case "rejected": return "bg-destructive/20 text-destructive border-destructive/30";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
+  const getStatusBadge = (status: string) => (
+    <Badge className={getStatusColor(status)}>{status?.toUpperCase()}</Badge>
+  );
+
+  const getPaymentMethodIcon = (method: string | null) => {
+    switch (method?.toLowerCase()) {
+      case "cash": return <WalletIcon className="w-3 h-3" />;
+      case "upi": return <Smartphone className="w-3 h-3" />;
+      case "card": return <CreditCard className="w-3 h-3" />;
+      default: return null;
+    }
+  };
+
+  const getOrderTypeIcon = (type: string) => {
+    switch (type) {
+      case "dine_in": return <Utensils className="w-4 h-4" />;
+      case "takeaway": return <Coffee className="w-4 h-4" />;
+      case "delivery": return <Truck className="w-4 h-4" />;
+      default: return null;
     }
   };
 
@@ -549,13 +571,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     );
   };
 
-  const tabs: { key: TabFilter; label: string; color: string }[] = [
-    { key: "all", label: "ALL", color: "text-foreground" },
-    { key: "pending", label: "PENDING", color: "text-orange-500" },
-    { key: "accepted", label: "ACCEPTED", color: "text-green-600" },
-    { key: "rejected", label: "REJECTED", color: "text-destructive" },
-    { key: "completed", label: "COMPLETED", color: "text-primary" },
-  ];
 
   return (
     <div className="space-y-4">
@@ -665,22 +680,26 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         </Popover>
       </div>
 
-      {/* Tabs row */}
-      <div className="flex items-center border-b border-border">
-        {tabs.map(tab => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveFilter(tab.key)}
-            className={`flex-1 py-3 text-center text-sm font-semibold transition-colors relative ${
-              activeFilter === tab.key
-                ? `${tab.color} border-b-2 border-current`
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tab.label} ({counts[tab.key]})
-          </button>
-        ))}
-      </div>
+      {/* Status Tabs — admin styling */}
+      <Tabs value={activeFilter} onValueChange={(v) => setActiveFilter(v as TabFilter)}>
+        <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1">
+          <TabsTrigger value="all" className="flex-1 min-w-[70px] text-xs sm:text-sm">
+            ALL ({counts.all})
+          </TabsTrigger>
+          <TabsTrigger value="pending" className="flex-1 min-w-[70px] text-xs sm:text-sm text-yellow-500">
+            PENDING ({counts.pending})
+          </TabsTrigger>
+          <TabsTrigger value="accepted" className="flex-1 min-w-[70px] text-xs sm:text-sm text-green-500">
+            ACCEPTED ({counts.accepted})
+          </TabsTrigger>
+          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-destructive">
+            REJECTED ({counts.rejected})
+          </TabsTrigger>
+          <TabsTrigger value="completed" className="flex-1 min-w-[70px] text-xs sm:text-sm text-blue-500">
+            COMPLETED ({counts.completed})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {/* Orders Grid */}
       {filteredOrders.length === 0 && !isLoading ? (
@@ -690,36 +709,43 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredOrders.map(order => (
-            <Card key={order.id} className="relative">
-              <CardContent className="p-4 space-y-3">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <Utensils className="w-4 h-4 text-muted-foreground shrink-0" />
-                    <span className="font-bold text-sm">{order.order_number}</span>
+            <div
+              key={order.id}
+              className="bg-card border border-border rounded-lg p-4 hover:border-primary/50 transition-colors space-y-3"
+            >
+              {/* Header */}
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {getOrderTypeIcon(order.order_type)}
+                    <span className="font-mono font-bold">{order.order_number}</span>
                     {kotMode && order.token_number != null && (
-                      <Badge className="bg-destructive text-destructive-foreground border-0 text-xs font-bold">
+                      <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                         {formatToken(order.token_number)}
-                      </Badge>
+                      </span>
                     )}
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    {getStatusBadge(order.status)}
-                    {order.payment_method && (
-                      <Badge variant="outline" className="text-xs uppercase font-semibold">
-                        {order.payment_method}
-                      </Badge>
-                    )}
-                  </div>
+                  {order.cafe_tables?.table_number && (
+                    <div className="text-sm font-medium text-primary mt-1">
+                      Table {order.cafe_tables.table_number}
+                    </div>
+                  )}
                 </div>
+                <div className="flex flex-col items-end gap-1">
+                  <Badge className={getStatusColor(order.status)}>
+                    {order.status?.toUpperCase()}
+                  </Badge>
+                  {order.payment_method && acceptedStatuses.includes(order.status) && (
+                    <Badge variant="outline" className="text-xs flex items-center gap-1">
+                      {getPaymentMethodIcon(order.payment_method)}
+                      {order.payment_method.toUpperCase()}
+                    </Badge>
+                  )}
+                </div>
+              </div>
 
-                {/* Table info */}
-                {order.cafe_tables?.table_number && (
-                  <p className="text-sm font-medium text-primary">Table {order.cafe_tables.table_number}</p>
-                )}
-
-                {/* Platform / order-type badge */}
-                {getPlatformBadge(order)}
+              {/* Platform badge */}
+              <div className="mb-3">{getPlatformBadge(order)}</div>
 
                 {/* Customer info */}
                 {order.customer_name && (
@@ -816,8 +842,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                     )}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+            </div>
           ))}
         </div>
       )}

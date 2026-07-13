@@ -92,6 +92,30 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
   useEffect(() => subscribeKotBillMode(setKotMode), []);
 
+  // Search / filters / date range (mirrors admin Orders tab)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [platformFilter, setPlatformFilter] = useState<string>("all");
+  const [datePreset, setDatePreset] = useState<string>("7days");
+  const [dateFrom, setDateFrom] = useState<Date>(startOfDay(subDays(new Date(), 7)));
+  const [dateTo, setDateTo] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const handleDatePreset = (preset: string) => {
+    setDatePreset(preset);
+    const now = new Date();
+    switch (preset) {
+      case "today":
+        setDateFrom(startOfDay(now)); setDateTo(now); break;
+      case "7days":
+        setDateFrom(startOfDay(subDays(now, 7))); setDateTo(now); break;
+      case "month":
+        setDateFrom(startOfMonth(now)); setDateTo(now); break;
+      case "year":
+        setDateFrom(startOfYear(now)); setDateTo(now); break;
+    }
+  };
+
   useEffect(() => {
     fetchStoreSettings();
     fetchModuleFlags();

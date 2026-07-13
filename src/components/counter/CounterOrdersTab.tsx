@@ -85,6 +85,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
+  const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
+  useEffect(() => subscribeKotBillMode(setKotMode), []);
+
   useEffect(() => {
     fetchStoreSettings();
     fetchModuleFlags();

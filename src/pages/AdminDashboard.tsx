@@ -95,21 +95,19 @@ const AdminDashboard = () => {
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
-    // { id: "expenses", label: "Expenses", icon: Receipt },
-    { id: "menu", label: "Menu", icon: UtensilsCrossed },
-    { id: "inventory", label: "Inventory", icon: Package },
-    ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
-    { id: "customers", label: "Customers", icon: Users },
-    // { id: "discounts", label: "Discounts", icon: Percent },
-    // { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
-    
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    { id: "promotions", label: "Promotions", icon: Gift },
+    ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
+    { id: "menu", label: "Menu", icon: UtensilsCrossed },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
+    { id: "inventory", label: "Inventory", icon: Package },
+    { id: "customers", label: "Customers", icon: Users },
+    { id: "promotions", label: "Promotions", icon: Gift },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
-    
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
+    // Hidden: { id: "expenses", label: "Expenses", icon: Receipt },
+    // Hidden: { id: "discounts", label: "Discounts", icon: Percent },
+    // Hidden: { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
   ];
 
   // Filter: hide cloud-only tabs on Local plan; mark Pro-only tabs as locked otherwise.

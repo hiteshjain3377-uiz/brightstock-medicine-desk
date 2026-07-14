@@ -1136,6 +1136,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             className="hidden"
           />
 
+          {/* Import from Image - temporarily hidden, functionality preserved
           <Button
             variant="outline"
             size="sm"
@@ -1147,6 +1148,7 @@ export const MenuManagement = ({ storeId }: MenuManagementProps) => {
             <span className="hidden sm:inline">Import from Image</span>
             <span className="sm:hidden">Img</span>
           </Button>
+          */}
           
           
           <Button variant="outline" size="sm" onClick={() => setIsAddingCategory(true)} className="text-xs md:text-sm h-8 md:h-9">

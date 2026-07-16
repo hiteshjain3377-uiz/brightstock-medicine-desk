@@ -122,6 +122,22 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
     if (!error && data) {
       setTickets(data);
+      const ids = data.map((t) => t.id);
+      if (ids.length) {
+        const { data: adminReplies } = await supabase
+          .from("menufy_ticket_replies")
+          .select("ticket_id, created_at")
+          .in("ticket_id", ids)
+          .eq("is_admin_reply", true)
+          .order("created_at", { ascending: false });
+        if (adminReplies) {
+          const map: Record<string, string> = {};
+          for (const r of adminReplies as { ticket_id: string; created_at: string }[]) {
+            if (!map[r.ticket_id]) map[r.ticket_id] = r.created_at;
+          }
+          setLatestAdminReplyAt(map);
+        }
+      }
     }
   };
 

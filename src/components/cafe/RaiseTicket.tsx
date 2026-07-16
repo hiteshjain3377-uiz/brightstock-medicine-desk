@@ -360,7 +360,15 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="new">New Ticket</TabsTrigger>
-            <TabsTrigger value="tickets">My Tickets ({tickets.length})</TabsTrigger>
+            <TabsTrigger value="tickets" className="relative">
+              My Tickets ({tickets.length})
+              {tickets.some((t) => hasUnreadReply(t.id)) && (
+                <span className="relative ml-2 flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+                </span>
+              )}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="new" className="space-y-4 mt-4">

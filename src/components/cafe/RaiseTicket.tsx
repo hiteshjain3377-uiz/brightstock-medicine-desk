@@ -313,6 +313,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const viewTicketDetails = (ticket: Ticket) => {
     setSelectedTicket(ticket);
     fetchReplies(ticket.id);
+    markTicketSeen(ticket.id);
   };
 
   const getStatusBadge = (status: string) => {

@@ -101,8 +101,13 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'menufy_ticket_replies' },
         (payload) => {
-          if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
+          const row = payload.new as { ticket_id: string; is_admin_reply: boolean; created_at: string };
+          if (row.is_admin_reply) {
+            setLatestAdminReplyAt((prev) => ({ ...prev, [row.ticket_id]: row.created_at }));
+          }
+          if (selectedTicket && row.ticket_id === selectedTicket.id) {
             fetchReplies(selectedTicket.id);
+            if (row.is_admin_reply) markTicketSeen(selectedTicket.id);
           }
         }
       )

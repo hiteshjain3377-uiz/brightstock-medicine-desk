@@ -54,7 +54,33 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const [replyImagePreview, setReplyImagePreview] = useState<string | null>(null);
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  
+  const [latestAdminReplyAt, setLatestAdminReplyAt] = useState<Record<string, string>>({});
+  const lastSeenKey = `menufy-ticket-lastseen-${storeId}`;
+  const [lastSeen, setLastSeen] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(`menufy-ticket-lastseen-${storeId}`) || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  const hasUnreadReply = (ticketId: string) => {
+    const latest = latestAdminReplyAt[ticketId];
+    if (!latest) return false;
+    const seen = lastSeen[ticketId];
+    return !seen || new Date(seen) < new Date(latest);
+  };
+
+  const markTicketSeen = (ticketId: string) => {
+    const next = { ...lastSeen, [ticketId]: new Date().toISOString() };
+    setLastSeen(next);
+    try {
+      localStorage.setItem(lastSeenKey, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
   const [newTicket, setNewTicket] = useState({
     subject: "",
     description: "",
@@ -75,8 +101,13 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'menufy_ticket_replies' },
         (payload) => {
-          if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
+          const row = payload.new as { ticket_id: string; is_admin_reply: boolean; created_at: string };
+          if (row.is_admin_reply) {
+            setLatestAdminReplyAt((prev) => ({ ...prev, [row.ticket_id]: row.created_at }));
+          }
+          if (selectedTicket && row.ticket_id === selectedTicket.id) {
             fetchReplies(selectedTicket.id);
+            if (row.is_admin_reply) markTicketSeen(selectedTicket.id);
           }
         }
       )
@@ -96,6 +127,22 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
     if (!error && data) {
       setTickets(data);
+      const ids = data.map((t) => t.id);
+      if (ids.length) {
+        const { data: adminReplies } = await supabase
+          .from("menufy_ticket_replies")
+          .select("ticket_id, created_at")
+          .in("ticket_id", ids)
+          .eq("is_admin_reply", true)
+          .order("created_at", { ascending: false });
+        if (adminReplies) {
+          const map: Record<string, string> = {};
+          for (const r of adminReplies as { ticket_id: string; created_at: string }[]) {
+            if (!map[r.ticket_id]) map[r.ticket_id] = r.created_at;
+          }
+          setLatestAdminReplyAt(map);
+        }
+      }
     }
   };
 
@@ -266,6 +313,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const viewTicketDetails = (ticket: Ticket) => {
     setSelectedTicket(ticket);
     fetchReplies(ticket.id);
+    markTicketSeen(ticket.id);
   };
 
   const getStatusBadge = (status: string) => {
@@ -312,7 +360,15 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="new">New Ticket</TabsTrigger>
-            <TabsTrigger value="tickets">My Tickets ({tickets.length})</TabsTrigger>
+            <TabsTrigger value="tickets" className="relative">
+              My Tickets ({tickets.length})
+              {tickets.some((t) => hasUnreadReply(t.id)) && (
+                <span className="relative ml-2 flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+                </span>
+              )}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="new" className="space-y-4 mt-4">
@@ -521,6 +577,16 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                     >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-2">
+                          {hasUnreadReply(ticket.id) && (
+                            <span
+                              className="relative flex h-2.5 w-2.5"
+                              title="New reply from support team"
+                              aria-label="New reply"
+                            >
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
+                            </span>
+                          )}
                           <h4 className="font-medium">{ticket.subject}</h4>
                           {ticket.image_url && (
                             <Badge variant="outline" className="text-xs">

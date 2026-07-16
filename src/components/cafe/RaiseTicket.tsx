@@ -71,14 +71,18 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     return !seen || new Date(seen) < new Date(latest);
   };
 
-  const markTicketSeen = (ticketId: string) => {
-    const next = { ...lastSeen, [ticketId]: new Date().toISOString() };
-    setLastSeen(next);
-    try {
-      localStorage.setItem(lastSeenKey, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
+  const markTicketSeen = (ticketId: string, seenAt?: string) => {
+    const latest = latestAdminReplyAt[ticketId];
+    const timestamp = seenAt || latest || new Date().toISOString();
+    setLastSeen((prev) => {
+      const next = { ...prev, [ticketId]: timestamp };
+      try {
+        localStorage.setItem(lastSeenKey, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
   };
 
   const [newTicket, setNewTicket] = useState({
@@ -146,7 +150,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     }
   };
 
-  const fetchReplies = async (ticketId: string) => {
+  const fetchReplies = async (ticketId: string, markSeen = false) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
       .from("menufy_ticket_replies")
@@ -156,6 +160,12 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
     if (!error && data) {
       setReplies(data);
+      const latestAdminReply = [...data]
+        .reverse()
+        .find((reply) => reply.is_admin_reply);
+      if (markSeen && latestAdminReply) {
+        markTicketSeen(ticketId, latestAdminReply.created_at);
+      }
     }
     setIsLoadingReplies(false);
   };
@@ -312,7 +322,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
   const viewTicketDetails = (ticket: Ticket) => {
     setSelectedTicket(ticket);
-    fetchReplies(ticket.id);
+    fetchReplies(ticket.id, true);
     markTicketSeen(ticket.id);
   };
 

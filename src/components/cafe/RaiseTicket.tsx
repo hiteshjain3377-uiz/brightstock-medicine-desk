@@ -54,7 +54,33 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const [replyImagePreview, setReplyImagePreview] = useState<string | null>(null);
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  
+  const [latestAdminReplyAt, setLatestAdminReplyAt] = useState<Record<string, string>>({});
+  const lastSeenKey = `menufy-ticket-lastseen-${storeId}`;
+  const [lastSeen, setLastSeen] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(`menufy-ticket-lastseen-${storeId}`) || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  const hasUnreadReply = (ticketId: string) => {
+    const latest = latestAdminReplyAt[ticketId];
+    if (!latest) return false;
+    const seen = lastSeen[ticketId];
+    return !seen || new Date(seen) < new Date(latest);
+  };
+
+  const markTicketSeen = (ticketId: string) => {
+    const next = { ...lastSeen, [ticketId]: new Date().toISOString() };
+    setLastSeen(next);
+    try {
+      localStorage.setItem(lastSeenKey, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
   const [newTicket, setNewTicket] = useState({
     subject: "",
     description: "",

@@ -569,6 +569,16 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                     >
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-2">
+                          {hasUnreadReply(ticket.id) && (
+                            <span
+                              className="relative flex h-2.5 w-2.5"
+                              title="New reply from support team"
+                              aria-label="New reply"
+                            >
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
+                            </span>
+                          )}
                           <h4 className="font-medium">{ticket.subject}</h4>
                           {ticket.image_url && (
                             <Badge variant="outline" className="text-xs">

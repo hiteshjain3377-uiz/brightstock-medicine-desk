@@ -1,19 +1,28 @@
-// Extract menu items from a photo of a restaurant menu using Lovable AI Gateway.
+// Extract menu items from a photo of a restaurant menu using Google Gemini API directly.
+// Uses the store owner's own GOOGLE_GEMINI_API_KEY secret (free tier eligible) —
+// NOT Lovable AI Gateway, so no Lovable AI credits are consumed.
+//
+// To rotate/change the key in the future: update the GOOGLE_GEMINI_API_KEY
+// secret in the project's backend settings. No code changes required.
+//
 // Input : { imageDataUrl: "data:image/...;base64,..." }
 // Output: { categories: [{ name, items: [{ name, description, price, is_vegetarian }]}], totalItems }
-//
-// This function is designed to fail loudly with helpful error messages so the
-// UI never has to guess why extraction failed.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const MAX_IMAGE_BYTES_APPROX = 12_000_000; // ~8 MB raw → ~12 MB base64
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const key = Deno.env.get("LOVABLE_API_KEY");
-    if (!key) return json({ error: "AI service is not configured on this project." }, 500);
+    const key = Deno.env.get("GOOGLE_GEMINI_API_KEY");
+    if (!key) {
+      return json(
+        { error: "Google Gemini API key is not configured on this project." },
+        500,
+      );
+    }
 
     if (req.method !== "POST") return json({ error: "POST required" }, 405);
 
@@ -30,6 +39,14 @@ Deno.serve(async (req) => {
       return json({ error: "Image is too large. Please upload a photo under 8 MB." }, 413);
     }
 
+    // Split data URL: "data:image/jpeg;base64,AAAA..." → mimeType + base64 bytes
+    const match = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!match) {
+      return json({ error: "Invalid image data URL format." }, 400);
+    }
+    const mimeType = match[1];
+    const base64Data = match[2];
+
     const prompt = [
       "You are given a photo of a restaurant menu. Extract EVERY menu item you can clearly read.",
       "",
@@ -45,53 +62,56 @@ Deno.serve(async (req) => {
       "- Trim whitespace. Keep names short (max ~120 chars) and descriptions short (max ~400 chars).",
     ].join("\n");
 
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`;
+
+    const aiRes = await fetch(geminiUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": key,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "You extract structured menu data from restaurant menu photos. Always output valid JSON matching the requested schema.",
-          },
+        contents: [
           {
             role: "user",
-            content: [
-              { type: "text", text: prompt },
-              { type: "image_url", image_url: { url: imageDataUrl } },
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType, data: base64Data } },
             ],
           },
         ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.2,
+        },
       }),
     });
 
     if (aiRes.status === 429) {
       return json(
-        { error: "AI is busy right now (rate limited). Please try again in a moment." },
+        { error: "Google Gemini rate limit hit. Please try again in a moment." },
         429,
       );
     }
-    if (aiRes.status === 402) {
+    if (aiRes.status === 401 || aiRes.status === 403) {
+      const detail = await aiRes.text().catch(() => "");
+      console.error("[extract-menu-from-image] auth error", aiRes.status, detail);
       return json(
-        { error: "AI credits exhausted. Please add credits from workspace billing settings." },
-        402,
+        { error: "Google Gemini rejected the API key. Please verify the GOOGLE_GEMINI_API_KEY secret." },
+        401,
       );
     }
     if (!aiRes.ok) {
       const detail = await aiRes.text().catch(() => "");
-      console.error("[extract-menu-from-image] gateway error", aiRes.status, detail);
-      return json({ error: `AI service error (${aiRes.status}). Please try again.` }, 502);
+      console.error("[extract-menu-from-image] gemini error", aiRes.status, detail);
+      return json({ error: `Gemini API error (${aiRes.status}). Please try again.` }, 502);
     }
 
     const aiJson = await aiRes.json().catch(() => null);
-    const content = aiJson?.choices?.[0]?.message?.content;
-    if (typeof content !== "string" || content.trim() === "") {
+    const content = aiJson?.candidates?.[0]?.content?.parts
+      ?.map((p: any) => p?.text ?? "")
+      .join("")
+      .trim();
+
+    if (typeof content !== "string" || content === "") {
+      console.error("[extract-menu-from-image] empty gemini response", JSON.stringify(aiJson));
       return json({ error: "AI returned an empty response. Please try again." }, 502);
     }
 
@@ -99,7 +119,6 @@ Deno.serve(async (req) => {
     try {
       parsed = JSON.parse(content);
     } catch {
-      // Some models wrap JSON in ```json ...``` fences — strip and retry once.
       const fenced = content.replace(/^```(?:json)?\s*|\s*```$/gi, "").trim();
       try {
         parsed = JSON.parse(fenced);

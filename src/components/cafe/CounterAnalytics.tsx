@@ -175,7 +175,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     });
     const perfArr = Object.values(perfMap).map(p => ({
       ...p,
-      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0,
+      avgOrderValue: p.totalOrders > 0 ? p.totalSales / p.totalOrders : 0,
     })).sort((a, b) => b.totalSales - a.totalSales);
     setCounterPerf(perfArr);
 
@@ -426,7 +426,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
                   <p className="text-xs text-muted-foreground">Orders</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold">{cs}{cp.avgOrderValue}</p>
+                  <p className="text-lg font-bold">{cs}{cp.avgOrderValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                   <p className="text-xs text-muted-foreground">Avg Order</p>
                 </div>
               </div>

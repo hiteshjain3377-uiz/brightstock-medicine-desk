@@ -175,7 +175,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     });
     const perfArr = Object.values(perfMap).map(p => ({
       ...p,
-      avgOrderValue: p.totalOrders > 0 ? Math.round(p.totalSales / p.totalOrders) : 0,
+      avgOrderValue: p.totalOrders > 0 ? p.totalSales / p.totalOrders : 0,
     })).sort((a, b) => b.totalSales - a.totalSales);
     setCounterPerf(perfArr);
 

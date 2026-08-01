@@ -90,7 +90,7 @@ const Index = () => {
             />
           </section>
 
-          <TemplateCarousel />
+
 
           <div className="relative bg-background">
             <div className="sticky top-0 bg-background">

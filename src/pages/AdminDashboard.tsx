@@ -14,7 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle, applyAdminTheme, getStoredAdminTheme } from "@/components/ThemeToggle";
 
 import { CafeDashboard } from "@/components/cafe/CafeDashboard";
-import { MenuManagement } from "@/components/cafe/MenuManagement";
 import { POSBilling } from "@/components/cafe/POSBilling";
 import { POSKeyboardShortcutsHelp } from "@/components/cafe/POSKeyboardShortcutsHelp";
 import { OrderManagement } from "@/components/cafe/OrderManagement";
@@ -25,9 +24,6 @@ import QRCodeManager from "@/components/cafe/QRCodeManager";
 import { CafeSettings } from "@/components/cafe/CafeSettings";
 
 
-import { KitchenDisplay } from "@/components/cafe/KitchenDisplay";
-import { TablesTab } from "@/components/cafe/TablesTab";
-import { ReservationManagement } from "@/components/cafe/ReservationManagement";
 import { CustomerManagement } from "@/components/cafe/CustomerManagement";
 import { InventoryManagement } from "@/components/cafe/InventoryManagement";
 import { StoreSwitcher } from "@/components/cafe/StoreSwitcher";
@@ -60,10 +56,8 @@ const AdminDashboard = () => {
   const [storeData, setStoreData] = useState<{ id: string; name: string; created_at?: string } | null>(null);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
-  const [newReservationAlertCount, setNewReservationAlertCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [kitchenDisplayEnabled, setKitchenDisplayEnabled] = useState(false);
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
@@ -71,7 +65,6 @@ const AdminDashboard = () => {
   useEffect(() => {
     activeTabRef.current = activeTab;
     if (activeTab === 'orders') setNewOrderAlertCount(0);
-    if (activeTab === 'reservations') setNewReservationAlertCount(0);
   }, [activeTab]);
 
   // Dark mode is scoped to Store Admin only. Apply on mount, clear on unmount.
@@ -90,14 +83,10 @@ const AdminDashboard = () => {
   const allNavItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
-    { id: "tables", label: "Tables", icon: Armchair },
-    { id: "reservations", label: "Reservations", icon: CalendarDays },
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    ...(kitchenDisplayEnabled ? [{ id: "kitchen", label: "Kitchen", icon: ChefHat }] : []),
-    { id: "menu", label: "Menu", icon: UtensilsCrossed },
     { id: "qrcodes", label: "QR Menu", icon: QrCode },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "customers", label: "Customers", icon: Users },
@@ -153,7 +142,6 @@ const AdminDashboard = () => {
           setCurrentLocalStoreId(fullStore.id);
           await refreshStorageMode(fullStore.id);
           setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
-          setKitchenDisplayEnabled((fullStore as any).kitchen_display_enabled || false);
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
         } else {
@@ -167,18 +155,6 @@ const AdminDashboard = () => {
     };
     loadStore();
   }, [navigate]);
-
-  const fetchKitchenSetting = async (storeId: string) => {
-    const { data } = await supabase
-      .from("menufy_stores")
-      .select("kitchen_display_enabled")
-      .eq("id", storeId)
-      .single();
-    
-    if (data) {
-      setKitchenDisplayEnabled((data as any).kitchen_display_enabled || false);
-    }
-  };
 
   // Fetch pending order count
   useEffect(() => {
@@ -210,29 +186,6 @@ const AdminDashboard = () => {
         fetchPendingCount();
         if (payload.eventType === 'INSERT' && activeTabRef.current !== 'orders') {
           setNewOrderAlertCount((c) => c + 1);
-        }
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [storeData?.id]);
-
-  // Track new reservations for badge alert on Reservations tab
-  useEffect(() => {
-    if (!storeData?.id) return;
-
-    const channel = supabase
-      .channel('new-reservation-alerts')
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'menufy_table_reservations',
-        filter: `store_id=eq.${storeData.id}`
-      }, () => {
-        if (activeTabRef.current !== 'reservations') {
-          setNewReservationAlertCount((c) => c + 1);
         }
       })
       .subscribe();
@@ -301,10 +254,6 @@ const AdminDashboard = () => {
             <CafeAnalytics storeId={storeData.id} />
           </div>
         );
-      case "tables":
-        return <TablesTab storeId={storeData.id} />;
-      case "reservations":
-        return <ReservationManagement storeId={storeData.id} />;
       case "pos":
         return (
           <div className="space-y-4">
@@ -318,12 +267,8 @@ const AdminDashboard = () => {
             <POSBilling storeId={storeData.id} counterName={activeCounterName} />
           </div>
         );
-      case "menu":
-        return <MenuManagement storeId={storeData.id} />;
       case "orders":
         return <OrderManagement storeId={storeData.id} />;
-      case "kitchen":
-        return <KitchenDisplay storeId={storeData.id} />;
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
       case "customers":
@@ -347,7 +292,7 @@ const AdminDashboard = () => {
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":
-        return <CafeSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onKitchenSettingChange={setKitchenDisplayEnabled} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} />;
+        return <CafeSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} />;
       default:
         return <CafeDashboard storeId={storeData.id} />;
     }
@@ -413,14 +358,6 @@ const AdminDashboard = () => {
                 <span className="text-[10px] font-bold uppercase tracking-wide text-destructive animate-pulse ml-1">
                   New
                 </span>
-              )}
-              {item.id === "reservations" && newReservationAlertCount > 0 && !isLocked && (
-                <Badge className={cn(
-                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground animate-pulse ring-2 ring-destructive/40",
-                  !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
-                )}>
-                  {newReservationAlertCount}
-                </Badge>
               )}
             </button>
           );
@@ -498,7 +435,6 @@ const AdminDashboard = () => {
         <OrderNotification 
           storeId={storeData.id} 
           onNavigateToOrders={() => setActiveTab("orders")}
-          onNavigateToReservations={() => setActiveTab("reservations")}
         />
 
         {/* Mobile Header */}

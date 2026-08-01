@@ -260,8 +260,4 @@ export const isEffectiveLocalPlan = (
 ): boolean => getTierFromSubscription(planType, marker) === "local";
 
 // Sidebar nav items that require Pro tier
-export const PRO_ONLY_TABS = [
-  "tables",
-  "reservations",
-  "kitchen",
-];
+export const PRO_ONLY_TABS: string[] = [];

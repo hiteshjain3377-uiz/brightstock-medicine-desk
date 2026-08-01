@@ -31,8 +31,8 @@ export default defineConfig(({ mode }) => {
       devOptions: { enabled: false },
       includeAssets: ["favicon.ico", "icons/menufy-icon-192.png", "icons/menufy-icon-512.png", "icons/apple-touch-icon.png"],
       manifest: {
-        name: "MENUfy by Bisionn",
-        short_name: "MENUfy",
+        name: "SALEzy by Bisionn",
+        short_name: "SALEzy",
         description: "Restaurant Management Software",
         theme_color: "#C0392B",
         background_color: "#ffffff",

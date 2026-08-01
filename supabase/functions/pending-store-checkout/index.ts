@@ -1,4 +1,4 @@
-// Public endpoint that powers the MENUfy-branded payment page shown after a
+// Public endpoint that powers the SALEzy-branded payment page shown after a
 // customer clicks "Proceed to Pay" in the payment-request email.
 //
 // Two actions:

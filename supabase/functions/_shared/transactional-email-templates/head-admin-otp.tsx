@@ -14,7 +14,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'MENUfy by Bisionn'
+const SITE_NAME = 'SALEzy by Bisionn'
 const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
 
 interface HeadAdminOtpProps {
@@ -29,7 +29,7 @@ const HeadAdminOtpEmail = ({ otp, expiresInMinutes = 10 }: HeadAdminOtpProps) =>
     <Body style={main}>
       <Container style={container}>
         <Section style={{ textAlign: 'center' as const, marginBottom: '24px' }}>
-          <Img src={LOGO_URL} alt="MENUfy" width="160" style={{ height: 'auto', display: 'inline-block' }} />
+          <Img src={LOGO_URL} alt="SALEzy" width="160" style={{ height: 'auto', display: 'inline-block' }} />
         </Section>
 
         <Heading style={h1}>Head Admin Password Reset</Heading>

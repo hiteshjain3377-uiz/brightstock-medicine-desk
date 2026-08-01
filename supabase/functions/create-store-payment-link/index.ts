@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
       })
       .eq("id", pendingId);
 
-    // 3. Send our own MENUfy-branded payment request email (don't rely on Razorpay's template)
+    // 3. Send our own SALEzy-branded payment request email (don't rely on Razorpay's template)
     try {
       const storeName =
         (signupData as any)?.storeName ||
@@ -171,9 +171,9 @@ Deno.serve(async (req) => {
         null;
       const planLabel =
         (description && String(description)) ||
-        `${(signupData as any)?.selectedPlan?.name || "MENUfy"} — Store Registration`;
+        `${(signupData as any)?.selectedPlan?.name || "SALEzy"} — Store Registration`;
 
-      // The email points customers to the MENUfy-branded checkout page —
+      // The email points customers to the SALEzy-branded checkout page —
       // NOT the raw Razorpay short URL — so they see plan features + price
       // breakdown before paying, then the standard Razorpay popup opens.
       const menufyPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;

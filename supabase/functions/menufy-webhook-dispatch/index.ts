@@ -1,4 +1,4 @@
-// Dispatches webhook events from MENUfy to a connected add-on's webhook endpoint.
+// Dispatches webhook events from SALEzy to a connected add-on's webhook endpoint.
 // Signs payload with HMAC-SHA256 (secret = the API key hash) and retries up to 3x.
 //
 // Body: { store_id, software_id, event, data }
@@ -69,8 +69,8 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-MENUfy-Signature": signature,
-            "X-MENUfy-Event": event,
+            "X-SALEzy-Signature": signature,
+            "X-SALEzy-Event": event,
           },
           body,
         });

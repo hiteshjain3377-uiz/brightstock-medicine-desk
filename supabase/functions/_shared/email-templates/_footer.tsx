@@ -15,7 +15,7 @@ export const BrandFooter = () => (
       width="120"
       style={footerLogo}
     />
-    <Text style={copyText}>© 2025 MENUfy. All rights reserved.</Text>
+    <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
     <Link href="http://bleuaiofficial.in/" style={poweredBy}>
       POWERED BY BLEU
     </Link>

@@ -94,7 +94,7 @@ function MembershipCard({ tier, name, cardNumber, memberSince }: CardProps) {
       <div className="relative z-30 h-full flex flex-col justify-between text-white" style={{ transform: "translateZ(50px)" }}>
         <div className="flex justify-between items-start">
           <div className="space-y-1">
-            <img src={menufyLogo} alt="MENUfy" className="h-6 sm:h-8 w-auto object-contain brightness-0 invert opacity-90" />
+            <img src={menufyLogo} alt="SALEzy" className="h-6 sm:h-8 w-auto object-contain brightness-0 invert opacity-90" />
             <p className="text-base sm:text-xl font-bold tracking-tight">{config.title}</p>
           </div>
           <Icon className={`w-8 h-8 sm:w-10 sm:h-10 ${config.accent} drop-shadow-lg opacity-90`} />

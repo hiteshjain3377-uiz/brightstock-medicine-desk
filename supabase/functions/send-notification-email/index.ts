@@ -76,7 +76,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               <div class="body">
                 <p class="greeting">
                   Dear <strong>${employeeName}</strong>,<br/><br/>
-                  Welcome to <strong>MENUfy by Bisionn</strong>! Your store <strong>"${details?.storeName || ''}"</strong> is now live and ready to go. Below are your login credentials — please keep them safe.
+                  Welcome to <strong>SALEzy by Bisionn</strong>! Your store <strong>"${details?.storeName || ''}"</strong> is now live and ready to go. Below are your login credentials — please keep them safe.
                 </p>
 
                 <div class="info-card">
@@ -113,7 +113,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                 </p>
               </div>
               <div class="footer">
-                <p><strong>MENUfy by Bisionn</strong> — Restaurant Management Platform</p>
+                <p><strong>SALEzy by Bisionn</strong> — Restaurant Management Platform</p>
                 <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
@@ -164,7 +164,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               <div class="body">
                 <p class="greeting">
                   Dear <strong>${employeeName}</strong>,<br/><br/>
-                  Thank you for subscribing to <strong>MENUfy by Bisionn</strong>. Your subscription for <strong>"${details?.storeName || ''}"</strong> has been confirmed and is now active.
+                  Thank you for subscribing to <strong>SALEzy by Bisionn</strong>. Your subscription for <strong>"${details?.storeName || ''}"</strong> has been confirmed and is now active.
                 </p>
 
                 <div class="plan-card">
@@ -194,7 +194,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                 ${invoiceHtml ? `<div style="margin-top: 16px;">${invoiceHtml}</div>` : ''}
               </div>
               <div class="footer">
-                <p><strong>MENUfy by Bisionn</strong> — Restaurant Management Platform</p>
+                <p><strong>SALEzy by Bisionn</strong> — Restaurant Management Platform</p>
                 <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
@@ -222,14 +222,14 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             <div class="email-card">
               <p class="email-intro">
                 Dear <strong>${employeeName}</strong>,<br/>
-                Please find your subscription invoice attached below. This is an auto-generated e-bill from MENUfy by Bisionn.
+                Please find your subscription invoice attached below. This is an auto-generated e-bill from SALEzy by Bisionn.
               </p>
               <div class="invoice-wrapper">
                 ${invoiceHtml || ""}
               </div>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-              <p style="font-size: 11px; color: #9ca3af;">This email was sent by MENUfy by Bisionn — Restaurant Management Platform</p>
+              <p style="font-size: 11px; color: #9ca3af;">This email was sent by SALEzy by Bisionn — Restaurant Management Platform</p>
               <p style="font-size: 10px; color: #9ca3af;">For queries, contact support@bisionn.in</p>
             </div>
           </div>
@@ -309,7 +309,7 @@ const handler = async (req: Request): Promise<Response> => {
     const html = getEmailHtml(type, employeeName, details, invoiceHtml);
 
     const emailResponse = await resend.emails.send({
-      from: "MENUfy by Bisionn <onboarding@resend.dev>",
+      from: "SALEzy by Bisionn <onboarding@resend.dev>",
       to: [to],
       subject: subject,
       html: html,

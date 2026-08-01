@@ -38,7 +38,7 @@ export const SignupEmail = ({
     <Body style={main}>
       <Container style={container}>
         <Section style={logoSection}>
-          <Img src={LOGO_URL} alt="MENUfy" width="140" style={logo} />
+          <Img src={LOGO_URL} alt="SALEzy" width="140" style={logo} />
         </Section>
         <Heading style={h1}>Confirm your email</Heading>
         <Text style={text}>

@@ -52,21 +52,21 @@ export const FeaturesGrid = () => {
           {/* Desktop (1024px+) */}
           <img
             src={featuresBentoDesktop}
-            alt="MENUfy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Menu"
+            alt="SALEzy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Menu"
             className="hidden lg:block w-full h-auto rounded-2xl"
             loading="lazy"
           />
           {/* Tablet (640px–1023px) */}
           <img
             src={featuresBentoTablet}
-            alt="MENUfy Features"
+            alt="SALEzy Features"
             className="hidden sm:block lg:hidden w-full h-auto rounded-2xl"
             loading="lazy"
           />
           {/* Mobile (<640px) */}
           <img
             src={featuresBentoMobile}
-            alt="MENUfy Features"
+            alt="SALEzy Features"
             className="block sm:hidden w-full h-auto rounded-2xl"
             loading="lazy"
           />
@@ -94,7 +94,7 @@ export const FeaturesGrid = () => {
           <div className="flex justify-end">
             <img
               src={S5}
-              alt="MENUfy Table Management on Desktop"
+              alt="SALEzy Table Management on Desktop"
               className="w-full h-auto"
               loading="lazy"
             />

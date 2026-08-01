@@ -1,10 +1,10 @@
-// Called from MENUfy Store Admin → My Softwares → Add Software → <Add-on>
+// Called from SALEzy Store Admin → My Softwares → Add Software → <Add-on>
 // when the client pastes an API key issued by the add-on (e.g. Accountancy).
 //
 // Flow:
 //   1. Look up the add-on definition in `platform_softwares` by id.
 //   2. POST `${addon_base_url}/verify` with `Authorization: Bearer <pasted_key>`
-//      and a small JSON body identifying this MENUfy branch.
+//      and a small JSON body identifying this SALEzy branch.
 //   3. On 200 → store an `installed_addons` row (encrypted key + hash).
 //   4. Return granted_permissions to the UI.
 
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     if (swErr || !software) return jsonResponse({ error: "Add-on not found" }, 404);
     if (!software.addon_supabase_url) {
       return jsonResponse({
-        error: "This add-on hasn't published a base URL yet. Ask MENUfy HeadAdmin to set it.",
+        error: "This add-on hasn't published a base URL yet. Ask SALEzy HeadAdmin to set it.",
       }, 400);
     }
 
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     const prefix = raw.slice(0, Math.min(12, raw.length));
     const encrypted = await encryptApiKey(raw);
 
-    // Mint an INBOUND key — used by the add-on to write back into MENUfy
+    // Mint an INBOUND key — used by the add-on to write back into SALEzy
     // (e.g. expense line-items → inventory). Shown to the operator ONCE.
     const inboundRandom = crypto.getRandomValues(new Uint8Array(24));
     const inboundRaw = `menufy_in_${store.id.slice(0, 8)}_${Array.from(inboundRandom)

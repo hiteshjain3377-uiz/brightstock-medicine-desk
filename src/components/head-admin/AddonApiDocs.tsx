@@ -52,8 +52,8 @@ export default function AddonApiDocs() {
           <CardTitle>Add-on Integration API</CardTitle>
         </div>
         <CardDescription>
-          Reference for add-on softwares connecting to MENUfy. The add-on generates a unique
-          API key per store; the store admin pastes it into MENUfy. MENUfy stores only the
+          Reference for add-on softwares connecting to SALEzy. The add-on generates a unique
+          API key per store; the store admin pastes it into SALEzy. SALEzy stores only the
           SHA-256 hash and verifies it on every request.
         </CardDescription>
       </CardHeader>
@@ -126,9 +126,9 @@ export default function AddonApiDocs() {
           </div>
           <p className="text-sm text-muted-foreground">
             When a software has <code className="text-xs">webhook_endpoint</code> configured and
-            <code className="text-xs"> webhook_enabled</code>, MENUfy POSTs JSON to that endpoint
+            <code className="text-xs"> webhook_enabled</code>, SALEzy POSTs JSON to that endpoint
             on relevant events. Signed with HMAC-SHA256 (key = stored API-key hash) in
-            <code className="text-xs"> X-MENUfy-Signature</code>. Up to 3 retries with 5s delay.
+            <code className="text-xs"> X-SALEzy-Signature</code>. Up to 3 retries with 5s delay.
           </p>
           <div className="rounded-md border divide-y">
             {EVENTS.map((ev) => (
@@ -141,8 +141,8 @@ export default function AddonApiDocs() {
           <div className="rounded-md bg-muted p-3 text-xs font-mono mt-2">
             <pre className="whitespace-pre-wrap">{`POST <your endpoint>
 Content-Type: application/json
-X-MENUfy-Event: order.completed
-X-MENUfy-Signature: <hex-hmac-sha256>
+X-SALEzy-Event: order.completed
+X-SALEzy-Signature: <hex-hmac-sha256>
 
 {
   "event": "order.completed",
@@ -159,10 +159,10 @@ X-MENUfy-Signature: <hex-hmac-sha256>
             <ShieldCheck className="h-4 w-4" /> Security notes
           </div>
           <ul className="text-sm text-muted-foreground list-disc pl-5 space-y-1">
-            <li>API keys are generated on the add-on side, pasted into MENUfy once, and only the SHA-256 hash is stored.</li>
+            <li>API keys are generated on the add-on side, pasted into SALEzy once, and only the SHA-256 hash is stored.</li>
             <li>Per-endpoint access is enforced by the software's <code className="text-xs">data_permissions</code> list.</li>
             <li>Toggling a store's software off immediately revokes the key.</li>
-            <li>Verify webhook signatures with HMAC-SHA256 using the same hashed key MENUfy stored.</li>
+            <li>Verify webhook signatures with HMAC-SHA256 using the same hashed key SALEzy stored.</li>
           </ul>
         </section>
       </CardContent>

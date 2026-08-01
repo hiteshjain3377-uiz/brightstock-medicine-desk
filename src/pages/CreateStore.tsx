@@ -283,7 +283,7 @@ const CreateStore = () => {
       await edgeClient.functions.invoke("send-notification-email", {
         body: {
           to: storeEmail.trim().toLowerCase(),
-          subject: "🎉 Welcome to MENUfy — Your Store is Live!",
+          subject: "🎉 Welcome to SALEzy — Your Store is Live!",
           employeeName: ownerName.trim() || storeName.trim(),
           type: "store_created",
           details: {
@@ -741,7 +741,7 @@ const CreateStore = () => {
             <div className="text-center mb-8">
               <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">Create Your Store</h1>
               <p className="text-muted-foreground mt-2">
-                Register your business on MENUfy in a few simple steps.
+                Register your business on SALEzy in a few simple steps.
               </p>
             </div>
 
@@ -858,7 +858,7 @@ const CreateStore = () => {
                 <Card className="border border-border lg:sticky lg:top-6">
                   <CardContent className="p-6 space-y-5">
                     <div className="flex justify-center pb-2">
-                      <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 w-auto" />
+                      <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                     </div>
 
                     <div className="space-y-3">
@@ -911,7 +911,7 @@ const CreateStore = () => {
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="MENUfy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
+                <img src={menufyLogo} alt="SALEzy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-4">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
@@ -1252,7 +1252,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 w-auto" />
+                        <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>
@@ -1397,7 +1397,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={menufyLogo} alt="MENUfy by Bisionn" className="h-12 w-auto" />
+                        <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>
@@ -1596,7 +1596,7 @@ const CreateStore = () => {
             alt="Bisionn Logo"
             className="h-8 w-auto object-contain mb-3 opacity-90"
           />
-          <p className="text-muted-foreground text-sm mb-1">© 2025 MENUfy. All rights reserved.</p>
+          <p className="text-muted-foreground text-sm mb-1">© 2025 SALEzy. All rights reserved.</p>
           <a
             href="http://bleuaiofficial.in/"
             target="_blank"
@@ -1637,7 +1637,7 @@ const CreateStore = () => {
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <p className="text-muted-foreground">
-              MENUfy charges a small one-time registration fee to keep the platform safe, reliable
+              SALEzy charges a small one-time registration fee to keep the platform safe, reliable
               and sustainable for genuine restaurant owners. Here's exactly where it goes and why
               it matters:
             </p>

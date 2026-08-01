@@ -238,7 +238,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
               <DialogTitle className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5" /> Choose Your Plan
               </DialogTitle>
-              <DialogDescription>Select a subscription plan to continue using MENUfy</DialogDescription>
+              <DialogDescription>Select a subscription plan to continue using SALEzy</DialogDescription>
             </DialogHeader>
             
             {!selectedPlan ? (

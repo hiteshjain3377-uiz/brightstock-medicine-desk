@@ -101,7 +101,7 @@ const LoyaltyCardShowcase = () => {
                 <div className="space-y-0.5 sm:space-y-1">
                   <img
                     src={menufyLogo}
-                    alt="MENUfy"
+                    alt="SALEzy"
                     className="h-6 sm:h-10 w-auto object-contain brightness-0 invert opacity-90"
                   />
                   <p className="text-sm sm:text-lg font-bold tracking-tight text-white/90">Loyalty Card</p>

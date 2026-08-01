@@ -16,7 +16,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'MENUfy by Bisionn'
+const SITE_NAME = 'SALEzy by Bisionn'
 const SITE_URL = 'https://menufy.bisionn.in'
 const LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
@@ -176,7 +176,7 @@ const SubscriptionExpiryEmail = ({
               width="120"
               style={footerLogo}
             />
-            <Text style={copyText}>© 2025 MENUfy. All rights reserved.</Text>
+            <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
             <Link href="http://bleuaiofficial.in/" style={poweredBy}>
               POWERED BY BLEU
             </Link>

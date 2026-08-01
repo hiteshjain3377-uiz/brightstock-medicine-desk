@@ -1,4 +1,4 @@
-// Generic outbound dispatcher: pushes a MENUfy event to every add-on that
+// Generic outbound dispatcher: pushes a SALEzy event to every add-on that
 // the given store has installed and that has the matching permission.
 //
 // Replaces the narrower `menufy-webhook-dispatch` function — the old one

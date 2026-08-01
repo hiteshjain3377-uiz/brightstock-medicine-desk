@@ -16,7 +16,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'MENUfy by Bisionn'
+const SITE_NAME = 'SALEzy by Bisionn'
 const LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
 const BISIONN_LOGO_URL =
@@ -47,7 +47,7 @@ const AccessCodeRecoveryEmail = ({
     <Html lang="en" dir="ltr">
       <Head />
       <Preview>
-        Your MENUfy access {count === 1 ? 'code' : 'codes'} for{' '}
+        Your SALEzy access {count === 1 ? 'code' : 'codes'} for{' '}
         {count === 1 ? stores[0]?.name || 'your store' : `${count} stores`}
       </Preview>
       <Body style={main}>
@@ -65,7 +65,7 @@ const AccessCodeRecoveryEmail = ({
             <Text style={greetingText}>{greeting}</Text>
             <Text style={paragraph}>
               We received a request to recover the access{' '}
-              {count === 1 ? 'code' : 'codes'} for your MENUfy{' '}
+              {count === 1 ? 'code' : 'codes'} for your SALEzy{' '}
               {count === 1 ? 'store' : 'stores'}. Below{' '}
               {count === 1 ? 'is the access code' : `are the access codes for all ${count} stores`}{' '}
               registered to your name.
@@ -119,7 +119,7 @@ const AccessCodeRecoveryEmail = ({
               width="120"
               style={footerLogo}
             />
-            <Text style={copyText}>© 2025 MENUfy. All rights reserved.</Text>
+            <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
             <Link href="http://bleuaiofficial.in/" style={poweredBy}>
               POWERED BY BLEU
             </Link>
@@ -134,8 +134,8 @@ export const template = {
   component: AccessCodeRecoveryEmail,
   subject: (data: Record<string, any>) => {
     const count = Array.isArray(data?.stores) ? data.stores.length : 0
-    if (count === 1) return `🔑 Your MENUfy access code for ${data.stores[0]?.name || 'your store'}`
-    return `🔑 Your MENUfy access codes (${count} stores)`
+    if (count === 1) return `🔑 Your SALEzy access code for ${data.stores[0]?.name || 'your store'}`
+    return `🔑 Your SALEzy access codes (${count} stores)`
   },
   displayName: 'Access Code Recovery',
   previewData: {

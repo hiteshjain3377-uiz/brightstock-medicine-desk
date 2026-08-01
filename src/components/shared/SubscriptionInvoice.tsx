@@ -122,7 +122,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         <!-- Header -->
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14mm;">
           <div>
-            <img src="${window.location.origin}${menufyLogo}" alt="MENUfy" style="height:72px;display:block;" onerror="this.style.display='none'" />
+            <img src="${window.location.origin}${menufyLogo}" alt="SALEzy" style="height:72px;display:block;" onerror="this.style.display='none'" />
           </div>
           <div style="text-align:right;">
             <p style="font-size:42px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 10px;line-height:1;">Invoice</p>
@@ -144,7 +144,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </div>
           <div style="text-align:right;">
             <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">From</p>
-            <p style="font-size:18px;font-weight:700;color:#111827;margin:0;">MENUfy by Bisionn</p>
+            <p style="font-size:18px;font-weight:700;color:#111827;margin:0;">SALEzy by Bisionn</p>
             <p style="font-size:16px;color:#6b7280;margin:4px 0 0;">Restaurant Management Platform</p>
             <p style="font-size:16px;color:#6b7280;margin:2px 0 0;">support@bisionn.in</p>
             ${companyGstNumber ? `<p style="font-size:16px;color:#6b7280;margin:2px 0 0;"><span style="text-transform:uppercase;letter-spacing:0.08em;">GSTIN: </span><span style="font-weight:600;color:#374151;font-family:'Courier New',monospace;">${companyGstNumber}</span></p>` : ""}
@@ -209,7 +209,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <div style="text-align:right;">
-              <p style="margin:0;color:#374151;font-weight:600;font-size:16px;">MENUfy by Bisionn</p>
+              <p style="margin:0;color:#374151;font-weight:600;font-size:16px;">SALEzy by Bisionn</p>
               <p style="margin:2px 0 0;color:#9ca3af;font-size:15px;letter-spacing:0.06em;">Restaurant Management Platform</p>
             </div>
             <img src="${window.location.origin}/bisionn-logo.png" alt="Bisionn" style="height:30px;display:block;" onerror="this.style.display='none'" />
@@ -302,7 +302,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <div className="px-[18mm] pt-[18mm] pb-[12mm] flex-1">
               <div className="flex items-center justify-between mb-10">
                 <div>
-                  <img src={menufyLogo} alt="MENUfy" className="h-16" />
+                  <img src={menufyLogo} alt="SALEzy" className="h-16" />
                 </div>
                 <div className="text-right">
                   <p className="text-[38px] font-extrabold tracking-[0.18em] uppercase text-neutral-800 leading-none mb-2">Invoice</p>
@@ -330,7 +330,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 </div>
                 <div className="text-right">
                   <p className="text-[15px] uppercase tracking-[0.18em] text-neutral-400 mb-1.5">From</p>
-                  <p className="text-[18px] font-bold text-neutral-900">MENUfy by Bisionn</p>
+                  <p className="text-[18px] font-bold text-neutral-900">SALEzy by Bisionn</p>
                   <p className="text-[16px] text-neutral-500 mt-1">Restaurant Management Platform</p>
                   <p className="text-[16px] text-neutral-500">support@bisionn.in</p>
                   {companyGstNumber && (
@@ -426,7 +426,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <p className="text-neutral-700 font-semibold text-[16px]">MENUfy by Bisionn</p>
+                    <p className="text-neutral-700 font-semibold text-[16px]">SALEzy by Bisionn</p>
                     <p className="text-neutral-400 text-[15px] tracking-wider">Restaurant Management Platform</p>
                   </div>
                   <img src={bisionnLogo} alt="Bisionn" className="h-6" />

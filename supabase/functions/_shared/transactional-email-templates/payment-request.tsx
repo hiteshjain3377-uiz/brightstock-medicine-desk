@@ -15,7 +15,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'MENUfy by Bisionn'
+const SITE_NAME = 'SALEzy by Bisionn'
 const LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
 
@@ -50,12 +50,12 @@ const PaymentRequestEmail = ({
     <Head />
     <Preview>
       Complete your payment of {formatAmount(amount, currencySymbol)} to activate
-      {storeName ? ` ${storeName}` : ' your store'} on MENUfy
+      {storeName ? ` ${storeName}` : ' your store'} on SALEzy
     </Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={brandBar}>
-          <Img src={LOGO_URL} alt="MENUfy" width="160" style={logo} />
+          <Img src={LOGO_URL} alt="SALEzy" width="160" style={logo} />
         </Section>
 
         <Section style={badge}>
@@ -122,7 +122,7 @@ const PaymentRequestEmail = ({
             width="120"
             style={brandFooterLogo}
           />
-          <Text style={brandFooterCopy}>© 2025 MENUfy. All rights reserved.</Text>
+          <Text style={brandFooterCopy}>© 2025 SALEzy. All rights reserved.</Text>
           <a href="http://bleuaiofficial.in/" style={brandFooterLink}>
             POWERED BY BLEU
           </a>
@@ -137,7 +137,7 @@ export const template = {
   subject: (data: Record<string, any>) => {
     const sym = data?.currencySymbol || '₹'
     const amt = formatAmount(data?.amount, sym)
-    return `Complete your payment ${amt} — MENUfy Store Registration`
+    return `Complete your payment ${amt} — SALEzy Store Registration`
   },
   displayName: 'Store Registration – Payment Request',
   previewData: {

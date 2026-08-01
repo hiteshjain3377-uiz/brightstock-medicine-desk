@@ -1,6 +1,6 @@
 // Verify a Local-plan desktop install's license.
 //
-// Called by the MENUfy desktop app on launch + once per day.
+// Called by the SALEzy desktop app on launch + once per day.
 // Input  : { install_id, license_key }
 // Output : { valid, expires_at, plan_key, grace_days }
 //

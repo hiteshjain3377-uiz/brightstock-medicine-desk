@@ -17,7 +17,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'MENUfy by Bisionn'
+const SITE_NAME = 'SALEzy by Bisionn'
 const SITE_URL = 'https://menufy.bisionn.in'
 const LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
@@ -103,7 +103,7 @@ const SubscriptionConfirmationEmail = ({
         <Container style={container}>
           {/* Brand header */}
           <Section style={brandBar}>
-            <Img src={LOGO_URL} alt="MENUfy" width="160" style={logo} />
+            <Img src={LOGO_URL} alt="SALEzy" width="160" style={logo} />
           </Section>
 
           <Section style={celebrateBadge}>
@@ -192,7 +192,7 @@ const SubscriptionConfirmationEmail = ({
               </Column>
               <Column align="right">
                 <Text style={invoiceMetaLabel}>From</Text>
-                <Text style={billToName}>MENUfy by Bisionn</Text>
+                <Text style={billToName}>SALEzy by Bisionn</Text>
                 <Text style={billToSub}>Restaurant Management Platform</Text>
                 <Text style={billToSub}>support@bisionn.in</Text>
               </Column>
@@ -307,7 +307,7 @@ const SubscriptionConfirmationEmail = ({
               style={brandFooterLogo}
             />
             <Text style={brandFooterCopy}>
-              © 2025 MENUfy. All rights reserved.
+              © 2025 SALEzy. All rights reserved.
             </Text>
             <a href="http://bleuaiofficial.in/" style={brandFooterLink}>
               POWERED BY BLEU
@@ -323,8 +323,8 @@ export const template = {
   component: SubscriptionConfirmationEmail,
   subject: (data: Record<string, any>) =>
     data?.planLabel
-      ? `✅ Subscription Confirmed — ${data.planLabel} | MENUfy E-Bill`
-      : '✅ Subscription Confirmed — Your MENUfy E-Bill',
+      ? `✅ Subscription Confirmed — ${data.planLabel} | SALEzy E-Bill`
+      : '✅ Subscription Confirmed — Your SALEzy E-Bill',
   displayName: 'Subscription Confirmation + E-Bill',
   previewData: {
     ownerName: 'Rahul',

@@ -2320,43 +2320,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
         {/* Tab 3: Modules */}
         <TabsContent value="modules">
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Kitchen Display Settings */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ChefHat className="w-5 h-5" />
-              Kitchen Display System
-            </CardTitle>
-            <CardDescription>Enable or disable the Kitchen Display System (KDS) for order management</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="space-y-1">
-                <Label className="font-medium">Enable Kitchen Display</Label>
-                <p className="text-sm text-muted-foreground">
-                  When enabled, a Kitchen tab will appear in the navigation where kitchen staff can view and manage incoming orders in real-time.
-                </p>
-              </div>
-              <Switch
-                checked={settings.kitchen_display_enabled}
-                onCheckedChange={(checked) => {
-                  if (!isPro && checked) {
-                    showProFeatureDialog("Kitchen Display System");
-                    return;
-                  }
-                  handleChange("kitchen_display_enabled", checked);
-                  onKitchenSettingChange?.(checked);
-                }}
-              />
-            </div>
-            {settings.kitchen_display_enabled && (
-              <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Kitchen Display is active. The Kitchen tab will appear in the sidebar after saving.</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
         {/* Cash Counters */}
         <Card className="md:col-span-2">
@@ -2642,18 +2605,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <Link2 className="w-5 h-5" />
               Shared External Links
             </CardTitle>
-            <CardDescription>Share password-protected links for Menu, Inventory, Orders, Kitchen Display, Reservations, and Customers with your staff</CardDescription>
+            <CardDescription>Share password-protected links for Inventory, Orders, Order Display, and Customers with your staff</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <SharedLinkBlock
-              icon={<UtensilsCrossed className="w-4 h-4 text-primary" />}
-              label="Menu Management Link"
-              passwordField="menu_link_password"
-              password={settings.menu_link_password}
-              onChange={handleChange}
-              linkPath={`/shared/menu/${storeId}`}
-              toast={toast}
-            />
             <SharedLinkBlock
               icon={<Package className="w-4 h-4 text-primary" />}
               label="Inventory Management Link"
@@ -2672,24 +2626,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               linkPath={`/shared/orders/${storeId}`}
               toast={toast}
             />
-            {settings.kitchen_display_enabled ? (
-              <SharedLinkBlock
-                icon={<ChefHat className="w-4 h-4 text-primary" />}
-                label="Kitchen Display Link"
-                passwordField="kitchen_link_password"
-                password={settings.kitchen_link_password}
-                onChange={handleChange}
-                linkPath={`/shared/kitchen/${storeId}`}
-                toast={toast}
-              />
-            ) : (
-              <div className="p-4 rounded-lg border border-dashed border-muted-foreground/30 bg-muted/30">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ChefHat className="w-4 h-4" />
-                  <span>Kitchen Display Link — Enable the Kitchen Display System in Modules tab to configure this link.</span>
-                </div>
-              </div>
-            )}
 
             <SharedLinkBlock
               icon={<Monitor className="w-4 h-4 text-primary" />}
@@ -2701,26 +2637,6 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               toast={toast}
             />
 
-            <div className="relative">
-              {!isPro && (
-                <div className="absolute inset-0 z-10 bg-background/60 backdrop-blur-[1px] rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer" onClick={() => {
-                  setUpgradeFeatureName("Reservation Management Link");
-                  setShowUpgradeDialog(true);
-                }}>
-                  <Lock className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-medium text-muted-foreground">Upgrade to Pro to access this</span>
-                </div>
-              )}
-              <SharedLinkBlock
-                icon={<CalendarDays className="w-4 h-4 text-primary" />}
-                label="Reservation Management Link"
-                passwordField="reservation_link_password"
-                password={settings.reservation_link_password}
-                onChange={handleChange}
-                linkPath={`/shared/reservations/${storeId}`}
-                toast={toast}
-              />
-            </div>
 
             <SharedLinkBlock
               icon={<Users className="w-4 h-4 text-primary" />}

@@ -1,5 +1,5 @@
 // SharedBackend client — points at the consolidated Supabase project that hosts
-// data for MENUfy + other softwares. Tables are namespaced with the `menufy_`
+// data for SALEzy + other softwares. Tables are namespaced with the `menufy_`
 // prefix and storage buckets with the `menufy-` prefix.
 //
 // NOTE: Edge functions are NOT yet migrated to SharedBackend. For any

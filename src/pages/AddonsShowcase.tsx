@@ -166,7 +166,7 @@ const AddonsShowcase = () => {
             All Add-on Features, in one place.
           </h1>
           <p className="mt-5 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Powerful retention, billing, and revenue add-ons that plug directly into your MENUfy store.
+            Powerful retention, billing, and revenue add-ons that plug directly into your SALEzy store.
             Pick exactly what you need — or bundle them together at a discounted combo price.
           </p>
         </div>

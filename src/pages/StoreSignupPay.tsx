@@ -1,10 +1,10 @@
-// MENUfy-branded payment page. Customers land here from the "Proceed to Pay"
+// SALEzy-branded payment page. Customers land here from the "Proceed to Pay"
 // button in the payment-request email. They see:
 //   • their store name + the plan/add-ons being purchased
 //   • a clean price breakdown (registration fee, plan, add-ons, total)
 //   • the list of features included
 // Clicking "Pay Now" opens the standard Razorpay JS checkout popup with the
-// same Bisionn branding used everywhere else in MENUfy.
+// same Bisionn branding used everywhere else in SALEzy.
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -150,7 +150,7 @@ const StoreSignupPay = () => {
         ...getRazorpayBranding(),
         description: summary.plan
           ? `${summary.plan.name} • ${summary.plan.duration} months`
-          : "MENUfy Store Registration",
+          : "SALEzy Store Registration",
         prefill: {
           name: summary.ownerName || "",
           email: summary.ownerEmail,
@@ -270,7 +270,7 @@ const StoreSignupPay = () => {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Brand header */}
         <div className="flex flex-col items-center text-center gap-3">
-          <img src={menufyLogo} alt="MENUfy" className="h-14 w-auto" />
+          <img src={menufyLogo} alt="SALEzy" className="h-14 w-auto" />
           <Badge
             variant="secondary"
             className="uppercase tracking-[0.2em] text-[10px] font-bold bg-rose-100 text-rose-700 hover:bg-rose-100"
@@ -281,7 +281,7 @@ const StoreSignupPay = () => {
             Complete your payment
           </h1>
           <p className="text-sm text-muted-foreground max-w-lg">
-            You're one step away from going live on MENUfy. Review your plan
+            You're one step away from going live on SALEzy. Review your plan
             and pay securely — your store is created automatically the moment
             payment is confirmed.
           </p>
@@ -469,7 +469,7 @@ const StoreSignupPay = () => {
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} MENUfy by Bisionn. Your store is
+          © {new Date().getFullYear()} SALEzy by Bisionn. Your store is
           activated automatically once payment is confirmed.
         </p>
       </div>

@@ -1,10 +1,10 @@
-// MENUfy brand palette — derived from the dashboard
+// SALEzy brand palette — derived from the dashboard
 export const COLORS = {
   bg: "#FAF7F2",      // warm cream background
   surface: "#FFFFFF",
   ink: "#1B1410",     // deep coffee ink
   inkSoft: "#5A4A42",
-  primary: "#B8242C", // MENUfy red
+  primary: "#B8242C", // SALEzy red
   primarySoft: "#FCE7E9",
   accent: "#F4B731",  // warm mustard
   line: "#E9E1D4",

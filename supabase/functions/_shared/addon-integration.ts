@@ -1,4 +1,4 @@
-// Shared helpers for the MENUfy ↔ Add-on integration layer.
+// Shared helpers for the SALEzy ↔ Add-on integration layer.
 // Used by: addon-connect, addon-revoke, menufy-api, menufy-webhook-dispatch.
 
 export const corsHeaders = {

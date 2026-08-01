@@ -1,4 +1,4 @@
-// One-shot migrator: copies this MENUfy project's public tables and storage
+// One-shot migrator: copies this SALEzy project's public tables and storage
 // objects into the new host project, prefixing tables with `menufy_` and
 // buckets with `menufy-`. No auth users to migrate (verified empty).
 //

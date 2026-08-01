@@ -1118,7 +1118,7 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Plan Overview",
         steps: [
-          "MENUfy offers three subscription tiers: Starter, Pro, and Local (Desktop).",
+          "SALEzy offers three subscription tiers: Starter, Pro, and Local (Desktop).",
           "Starter includes core POS, inventory, analytics, and digital menu (1 theme).",
           "Pro includes everything in Starter PLUS Tables, Reservations, Kitchen Display (KDS), multiple counters, multiple menu themes, geo-fencing, and advanced customer insights.",
           "Local is a desktop-only plan — all data stays on your PC via SQLite (no cloud).",
@@ -1179,7 +1179,7 @@ export const guideSections: GuideSection[] = [
         tab: "Check Status",
         steps: [
           "Your current plan and expiry date are shown on the Dashboard under 'Subscription Status'.",
-          "Ask the MENUfy Assistant: 'What is my current plan?'",
+          "Ask the SALEzy Assistant: 'What is my current plan?'",
           "If expiring within 28 days, you'll see a warning badge.",
           "If expired, the store is frozen and redirected to the subscription page — no data is deleted."
         ]
@@ -1260,14 +1260,14 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: "assistant",
-    title: "MENUfy Assistant",
+    title: "SALEzy Assistant",
     icon: Bot,
     description: "AI-powered assistant to help you manage your store with natural language.",
     subGuides: [
       {
         tab: "Getting Started",
         steps: [
-          "Click the 'MENUfy Assistant' tab from the sidebar.",
+          "Click the 'SALEzy Assistant' tab from the sidebar.",
           "You'll see a chat interface — type your question or command.",
           "The assistant understands natural language, so just ask normally.",
           "Example: 'How do I add a menu item?' or 'Show me today's orders'.",
@@ -1316,50 +1316,50 @@ export const guideSections: GuideSection[] = [
     id: "download-app",
     title: "Download & Install App",
     icon: Download,
-    description: "Install MENUfy on Windows, Mac, Android, and iOS devices.",
+    description: "Install SALEzy on Windows, Mac, Android, and iOS devices.",
     subGuides: [
       {
         tab: "Windows",
         steps: [
-          "Open MENUfy in Google Chrome or Microsoft Edge browser.",
+          "Open SALEzy in Google Chrome or Microsoft Edge browser.",
           "Look for the install icon (⊕) in the address bar at the top right.",
-          "Alternatively, click the 3-dot menu (⋮) → 'Install MENUfy'.",
+          "Alternatively, click the 3-dot menu (⋮) → 'Install SALEzy'.",
           "Click 'Install' in the confirmation popup.",
-          "MENUfy will now open as a standalone desktop app — no browser bars!",
-          "Find MENUfy in your Start Menu or Desktop for quick access."
+          "SALEzy will now open as a standalone desktop app — no browser bars!",
+          "Find SALEzy in your Start Menu or Desktop for quick access."
         ]
       },
       {
         tab: "Mac",
         steps: [
-          "Open MENUfy in Google Chrome browser.",
+          "Open SALEzy in Google Chrome browser.",
           "Click the install icon (⊕) in the address bar at the top right.",
-          "Or go to 3-dot menu (⋮) → 'Install MENUfy'.",
+          "Or go to 3-dot menu (⋮) → 'Install SALEzy'.",
           "Click 'Install' in the popup.",
-          "MENUfy appears in your Applications folder and Launchpad.",
+          "SALEzy appears in your Applications folder and Launchpad.",
           "Open it anytime like a native Mac app."
         ]
       },
       {
         tab: "Android",
         steps: [
-          "Open MENUfy in Google Chrome on your Android phone or tablet.",
+          "Open SALEzy in Google Chrome on your Android phone or tablet.",
           "You may see an 'Add to Home Screen' banner — tap it to install instantly.",
           "If no banner appears, tap the 3-dot menu (⋮) at the top right.",
           "Tap 'Add to Home Screen' or 'Install App'.",
           "Tap 'Install' or 'Add' to confirm.",
-          "MENUfy icon will appear on your home screen — tap to open like any app."
+          "SALEzy icon will appear on your home screen — tap to open like any app."
         ]
       },
       {
         tab: "iOS / iPhone / iPad",
         steps: [
-          "Open MENUfy in Safari (must use Safari, not Chrome or other browsers).",
+          "Open SALEzy in Safari (must use Safari, not Chrome or other browsers).",
           "Tap the Share button (⬆️ square with arrow) at the bottom of the screen.",
           "Scroll down in the share menu and tap 'Add to Home Screen'.",
           "Optionally edit the app name, then tap 'Add' in the top right.",
-          "MENUfy icon appears on your home screen.",
-          "Open it to use MENUfy as a full-screen app without Safari controls."
+          "SALEzy icon appears on your home screen.",
+          "Open it to use SALEzy as a full-screen app without Safari controls."
         ]
       },
       {
@@ -1375,7 +1375,7 @@ export const guideSections: GuideSection[] = [
       }
     ],
     tips: [
-      "Install MENUfy on your billing device for the best POS experience.",
+      "Install SALEzy on your billing device for the best POS experience.",
       "On iOS, you must use Safari — other browsers don't support 'Add to Home Screen'.",
       "The installed app updates automatically, so you always have the latest features."
     ]

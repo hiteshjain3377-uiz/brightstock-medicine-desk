@@ -15,7 +15,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
-const SITE_NAME = 'MENUfy by Bisionn'
+const SITE_NAME = 'SALEzy by Bisionn'
 const SITE_URL = 'https://menufy.bisionn.in'
 const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
 
@@ -34,7 +34,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
     <Body style={main}>
       <Container style={container}>
         <Section style={brandBar}>
-          <Img src={LOGO_URL} alt="MENUfy" width="160" style={logo} />
+          <Img src={LOGO_URL} alt="SALEzy" width="160" style={logo} />
         </Section>
 
         <Section style={celebrateBadge}>
@@ -106,7 +106,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
             width="120"
             style={brandFooterLogo}
           />
-          <Text style={brandFooterCopy}>© 2025 MENUfy. All rights reserved.</Text>
+          <Text style={brandFooterCopy}>© 2025 SALEzy. All rights reserved.</Text>
           <a href="http://bleuaiofficial.in/" style={brandFooterLink}>POWERED BY BLEU</a>
         </Section>
       </Container>
@@ -118,8 +118,8 @@ export const template = {
   component: WelcomeEmail,
   subject: (data: Record<string, any>) =>
     data?.storeName
-      ? `🎉 Congratulations! ${data.storeName} is live on MENUfy`
-      : '🎉 Congratulations! Your store is live on MENUfy',
+      ? `🎉 Congratulations! ${data.storeName} is live on SALEzy`
+      : '🎉 Congratulations! Your store is live on SALEzy',
   displayName: 'Store Created – Congratulations Email',
   previewData: {
     name: 'Rahul',

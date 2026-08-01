@@ -33,7 +33,7 @@ export const RecoveryEmail = ({
     <Body style={main}>
       <Container style={container}>
         <Section style={logoSection}>
-          <Img src={LOGO_URL} alt="MENUfy" width="140" style={logo} />
+          <Img src={LOGO_URL} alt="SALEzy" width="140" style={logo} />
         </Section>
         <Heading style={h1}>Reset your password</Heading>
         <Text style={text}>

@@ -1961,17 +1961,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Download className="w-5 h-5" />
-              Download MENUfy App
+              Download SALEzy App
             </CardTitle>
             <CardDescription>
-              Install MENUfy on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
+              Install SALEzy on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {isInstalled ? (
               <div className="flex items-center gap-2 text-green-600 font-medium">
                 <CheckCircle2 className="w-5 h-5" />
-                MENUfy is installed on your device
+                SALEzy is installed on your device
               </div>
             ) : (
               <>
@@ -1980,7 +1980,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     if (canInstall) {
                       const accepted = await promptInstall();
                       if (accepted) {
-                        toast({ title: "MENUfy installed successfully!", description: "You can now launch MENUfy from your home screen or desktop." });
+                        toast({ title: "SALEzy installed successfully!", description: "You can now launch SALEzy from your home screen or desktop." });
                       }
                     } else {
                       toast({ title: "Install via browser", description: "Use Chrome or Edge and look for the install icon (⊕) in your browser's address bar. On iOS, use Safari → Share → Add to Home Screen." });

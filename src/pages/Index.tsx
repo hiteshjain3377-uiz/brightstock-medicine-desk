@@ -455,7 +455,7 @@ const Index = () => {
             alt="Bisionn logo"
             className="mx-auto mb-1 h-7 w-auto object-contain md:h-8"
           />
-          <p className="mb-1 text-white/80">© 2025 MENUfy. All rights reserved.</p>
+          <p className="mb-1 text-white/80">© 2025 SALEzy. All rights reserved.</p>
           <a
             href="http://bleuaiofficial.in/"
             target="_blank"

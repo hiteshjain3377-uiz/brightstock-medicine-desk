@@ -34,7 +34,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Generating store OTP for email:", normalizedEmailLookup, "storeId:", storeId);
 
-    // Business OTP rows live in the shared MENUfy data backend; email queue
+    // Business OTP rows live in the shared SALEzy data backend; email queue
     // tables/RPCs live in this Lovable Cloud backend.
     const hostSupabase = createClient(getHostUrl(), getHostServiceRoleKey(), {
       auth: { persistSession: false },
@@ -132,7 +132,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const greetingName = ownerName?.trim() ? escapeHtml(ownerName.trim()) : "there";
 
-    const subject = "Verify your email — MENUfy Store Registration";
+    const subject = "Verify your email — SALEzy Store Registration";
     const html = `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -147,7 +147,7 @@ const handler = async (req: Request): Promise<Response> => {
           <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #eeeeee;border-radius:12px;overflow:hidden;">
             <tr>
               <td align="center" style="padding:32px 40px 8px 40px;">
-                <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png" alt="MENUfy" width="160" style="display:block;height:auto;margin:0 auto;" />
+                <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" />
               </td>
             </tr>
             <tr>
@@ -157,7 +157,7 @@ const handler = async (req: Request): Promise<Response> => {
             </tr>
             <tr>
               <td style="padding:16px 40px 0 40px;">
-                <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;color:#3a3a3a;">Welcome to <strong>MENUfy by Bisionn</strong>!</p>
+                <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;color:#3a3a3a;">Welcome to <strong>SALEzy by Bisionn</strong>!</p>
                 <p style="margin:0;font-size:15px;line-height:1.6;color:#3a3a3a;">To complete your store registration, please verify your email address using the code below:</p>
               </td>
             </tr>
@@ -176,7 +176,7 @@ const handler = async (req: Request): Promise<Response> => {
             </tr>
             <tr>
               <td style="padding:32px 40px 16px 40px;">
-                <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The MENUfy Team</p>
+                <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The SALEzy Team</p>
                 <p style="margin:0;font-size:13px;color:#888888;">menufy.bisionn.in</p>
               </td>
             </tr>
@@ -191,7 +191,7 @@ const handler = async (req: Request): Promise<Response> => {
                   <tr>
                     <td align="center">
                       <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
-                      <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 MENUfy. All rights reserved.</p>
+                      <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 SALEzy. All rights reserved.</p>
                       <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU</a>
                     </td>
                   </tr>
@@ -207,7 +207,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const text = `Hi ${ownerName?.trim() || "there"},
 
-Welcome to MENUfy by Bisionn!
+Welcome to SALEzy by Bisionn!
 
 To complete your store registration, please verify your email address using the code below:
 
@@ -217,7 +217,7 @@ This code expires in 10 minutes.
 
 If you did not request this, please ignore this email.
 
-— The MENUfy Team
+— The SALEzy Team
 menufy.bisionn.in`;
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -273,7 +273,7 @@ menufy.bisionn.in`;
       queue_name: "transactional_emails",
       payload: {
         to: normalizedEmail,
-        from: "MENUfy <noreply@notify.menufy.bisionn.in>",
+        from: "SALEzy <noreply@notify.menufy.bisionn.in>",
         sender_domain: "notify.menufy.bisionn.in",
         subject,
         html,

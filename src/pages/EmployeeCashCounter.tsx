@@ -210,7 +210,7 @@ const EmployeeCashCounter = () => {
               </Button>
             </div>
 
-            <p className="text-[10px] text-muted-foreground text-center">Powered by MENUfy</p>
+            <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
           </CardContent>
         </Card>
       </div>
@@ -274,8 +274,8 @@ const EmployeeCashCounter = () => {
         </nav>
 
         <div className="p-3 border-t border-border flex flex-col items-center gap-1">
-          <img src="/menufy-logo.png" alt="MENUfy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <p className="text-[10px] text-muted-foreground text-center">Powered by MENUfy</p>
+          <img src="/menufy-logo.png" alt="SALEzy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
         </div>
       </aside>
 

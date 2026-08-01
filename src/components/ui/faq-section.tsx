@@ -8,9 +8,9 @@ import { Badge } from "@/components/ui/badge";
 
 const faqs = [
   {
-    question: "What is MENUfy and how does it work?",
+    question: "What is SALEzy and how does it work?",
     answer:
-      "MENUfy is an all-in-one digital restaurant management platform. It provides QR code digital menus, a powerful POS billing system, kitchen display, analytics, and more — all accessible from any device with no app download required.",
+      "SALEzy is an all-in-one digital restaurant management platform. It provides QR code digital menus, a powerful POS billing system, kitchen display, analytics, and more — all accessible from any device with no app download required.",
   },
   {
     question: "Do my customers need to download an app?",
@@ -20,7 +20,7 @@ const faqs = [
   {
     question: "Can I manage multiple stores from one account?",
     answer:
-      "Absolutely. MENUfy's multi-store management lets you oversee menus, orders, analytics, and staff across all your locations from a single dashboard.",
+      "Absolutely. SALEzy's multi-store management lets you oversee menus, orders, analytics, and staff across all your locations from a single dashboard.",
   },
   {
     question: "How does the Kitchen Display System (KDS) work?",
@@ -30,7 +30,7 @@ const faqs = [
   {
     question: "Is there a free trial available?",
     answer:
-      "Yes! You can explore MENUfy with a free trial to experience all core features before committing to a subscription plan. No credit card required to get started.",
+      "Yes! You can explore SALEzy with a free trial to experience all core features before committing to a subscription plan. No credit card required to get started.",
   },
   {
     question: "How secure is my restaurant data?",

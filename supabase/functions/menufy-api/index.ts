@@ -1,4 +1,4 @@
-// MENUfy public REST API consumed by add-on softwares.
+// SALEzy public REST API consumed by add-on softwares.
 // Auth: Authorization: Bearer mfy_live_xxx — verified by SHA-256 hash match
 // against store_addon_connections. Permission per endpoint enforced by data_permissions.
 //
@@ -466,7 +466,7 @@ Deno.serve(async (req) => {
           .eq("id", ctx.connection_id)
           .maybeSingle();
 
-        // Mint an inbound key on first verify so the add-on can push back into MENUfy.
+        // Mint an inbound key on first verify so the add-on can push back into SALEzy.
         const wantsInventoryWrite =
           (conn?.data_permissions ?? []).includes("inventory") ||
           (conn?.data_permissions ?? []).includes("inventory.write") ||
@@ -500,7 +500,7 @@ Deno.serve(async (req) => {
           connected_at: conn?.connected_at ?? null,
           api_version: "v1",
           default_timezone: DEFAULT_TZ,
-          // Inbound (push back into MENUfy) — raw key only returned the first time.
+          // Inbound (push back into SALEzy) — raw key only returned the first time.
           inbound_api_key: mintedRaw,
           inbound_api_key_prefix: inboundPrefix,
           inbound_endpoint: inboundEndpoint,

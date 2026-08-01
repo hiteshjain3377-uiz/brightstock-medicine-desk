@@ -1,4 +1,4 @@
-// Revokes a (store, software) connection: marks status revoked in MENUfy,
+// Revokes a (store, software) connection: marks status revoked in SALEzy,
 // updates the add-on's Supabase row to revoked, fires connection.revoked webhook.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";

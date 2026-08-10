@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import { Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
-import walletBrandLogo from "@/assets/wallet-brand-logo.png";
+import walletBrandLogo from "@/assets/salezy-logo.png";
 import { AddonTermsDialog, WALLET_TERMS } from "@/components/AddonTermsDialog";
 
 interface CoinProps {
@@ -153,9 +153,9 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
               className="absolute inset-0 w-2/3 h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 pointer-events-none z-10"
             />
 
-            <div className="absolute inset-2 border-2 border-dashed border-red-500/80 rounded-md pointer-events-none" />
+            <div className="absolute inset-2 border-2 border-dashed border-[#5b9bf3]/80 rounded-md pointer-events-none" />
 
-            <div className="absolute bottom-4 left-8 w-24 h-24 pointer-events-none drop-shadow-lg">
+            <div className="absolute bottom-6 left-6 w-32 h-12 pointer-events-none drop-shadow-lg rounded-md bg-white/95 px-2 py-1.5">
               <img src={walletBrandLogo} alt="" className="w-full h-full object-contain" />
             </div>
 
@@ -164,7 +164,7 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-zinc-400 via-zinc-100 to-zinc-500 border border-zinc-300 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5),0_4px_10px_rgba(0,0,0,0.3)] flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-zinc-900/20" />
                 </div>
-                <div className="absolute inset-1 border-2 border-dashed border-red-500/70 rounded-l-md pointer-events-none" />
+                <div className="absolute inset-1 border-2 border-dashed border-[#5b9bf3]/70 rounded-l-md pointer-events-none" />
               </div>
             </div>
 

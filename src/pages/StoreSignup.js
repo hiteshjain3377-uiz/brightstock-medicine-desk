@@ -29,7 +29,7 @@ import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } f
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
-import bisionLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
+import bisionnLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
 import onionLogoAsset from "@/assets/onion-logo.png.asset.json";
 import { Link } from "react-router-dom";
 const DEFAULT_REGISTRATION_FEE = 789;
@@ -1546,7 +1546,7 @@ const StoreSignup = () => {
 
           {/* Center Section - Bisionn Logo and Powered By */}
           <div className="flex flex-col items-center order-first sm:order-none">
-            <img src={bisionLogo.url} alt="Bisionn logo" className="h-7 w-auto object-contain sm:h-10 md:h-12 mb-1.5"/>
+            <img src={bisionnLogo.url} alt="Bisionn logo" className="h-7 w-auto object-contain sm:h-10 md:h-12 mb-1.5"/>
             <span className="text-[8px] sm:text-[9px] md:text-[11px] font-black uppercase tracking-[0.2em] text-white">
               POWERED BY BISIONN
             </span>

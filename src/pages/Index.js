@@ -207,8 +207,6 @@ const Index = () => {
         })}
                     </tbody>
                   </table>
-                </div>
-
               </div>
 
               <div className="hidden sm:block overflow-x-auto">
@@ -328,6 +326,7 @@ const Index = () => {
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6">
                 <Shield className="w-4 h-4"/>
                 <span>Secure payment • Instant activation after verification</span>
+              </div>
               </div>
             </div>
           </section>

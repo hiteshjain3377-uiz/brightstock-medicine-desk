@@ -184,7 +184,7 @@ const VirtualWalletShowcase = () => {
     <section className="py-12 md:py-20 bg-background">
       <div className="mx-auto px-4 md:px-8 lg:px-12 max-w-7xl">
         <div className="relative z-30 text-center mb-10 md:mb-14">
-          <span className="inline-flex items-center rounded-full border border-destructive/30 bg-destructive/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-destructive shadow-sm mb-4">
+          <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary shadow-sm mb-4">
             Virtual Wallet
           </span>
           <h2 className="text-3xl md:text-5xl font-extrabold mb-3 text-foreground leading-tight">
@@ -196,9 +196,9 @@ const VirtualWalletShowcase = () => {
           <button
             type="button"
             onClick={() => setShowVideo(true)}
-            className="mt-5 inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-destructive"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 hover:bg-primary/20 transition-colors px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary"
           >
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-destructive text-white">
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white">
               <Play className="w-3 h-3 fill-white" />
             </span>
             Watch Demo

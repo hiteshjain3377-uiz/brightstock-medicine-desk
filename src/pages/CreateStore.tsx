@@ -951,7 +951,7 @@ const CreateStore = () => {
 
                   {otp.errorMessage && (
                     <div className="text-center">
-                      <p className="text-destructive text-sm font-medium">{otp.errorMessage}</p>
+                      <p className="text-primary text-sm font-medium">{otp.errorMessage}</p>
                     </div>
                   )}
 
@@ -978,7 +978,7 @@ const CreateStore = () => {
                     </Button>
                   ) : (
                     <Button
-                      className="w-full h-11 text-base rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                      className="w-full h-11 text-base rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground"
                       onClick={handleVerifyOtp}
                       disabled={otp.verifyDisabled}
                     >
@@ -1485,11 +1485,11 @@ const CreateStore = () => {
                       </div>
 
                       {paymentError && !isProcessingPayment && (
-                        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3">
+                        <div className="rounded-md border border-primary/30 bg-primary/5 p-3">
                           <div className="flex items-start gap-2">
-                            <AlertTriangle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+                            <AlertTriangle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
-                              <p className="text-xs font-semibold text-destructive">Payment didn't go through</p>
+                              <p className="text-xs font-semibold text-primary">Payment didn't go through</p>
                               <p className="text-[11px] text-muted-foreground leading-snug">{paymentError}</p>
                               <p className="text-[11px] text-muted-foreground/80">Your store details are saved — just retry below.</p>
                             </div>

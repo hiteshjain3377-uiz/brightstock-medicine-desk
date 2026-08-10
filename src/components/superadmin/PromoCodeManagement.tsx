@@ -289,7 +289,7 @@ const PromoCodeManagement = () => {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Switch checked={code.is_active} onCheckedChange={() => handleToggle(code)} />
-                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => setDeleteCode(code)}>
+                    <Button variant="ghost" size="icon" className="text-primary hover:text-primary" onClick={() => setDeleteCode(code)}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -441,7 +441,7 @@ const PromoCodeManagement = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} className="bg-primary text-primary-foreground hover:bg-primary/90">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

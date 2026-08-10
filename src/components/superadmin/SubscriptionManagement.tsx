@@ -704,7 +704,7 @@ const SubscriptionManagement = () => {
                       {sub && sub.payment_status !== "cancelled" && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button size="sm" variant="ghost" className="h-8 text-xs text-destructive">
+                            <Button size="sm" variant="ghost" className="h-8 text-xs text-primary">
                               Remove
                             </Button>
                           </AlertDialogTrigger>

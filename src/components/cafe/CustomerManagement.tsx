@@ -798,14 +798,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
-        <Card className={totalDues > 0 ? "border-destructive/30" : ""}>
+        <Card className={totalDues > 0 ? "border-primary/30" : ""}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                <Wallet className="w-5 h-5 text-destructive" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Wallet className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-destructive" : ""}`}>
+                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-primary" : ""}`}>
                   {cs}{totalDues.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -974,7 +974,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 gap-1 border-destructive/30 text-destructive hover:bg-destructive/10 dark:hover:bg-muted"
+                          className="h-7 gap-1 border-primary/30 text-primary hover:bg-primary/10 dark:hover:bg-muted"
                           onClick={() => openDuesDialog(customer)}
                           title="View khata ledger"
                         >
@@ -1366,19 +1366,19 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-destructive dark:text-foreground" /> Khata Ledger
+              <Wallet className="w-4 h-4 text-primary dark:text-foreground" /> Khata Ledger
             </DialogTitle>
           </DialogHeader>
           {duesTarget && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between border rounded-lg p-3 bg-destructive/10 dark:bg-muted">
+              <div className="flex items-center justify-between border rounded-lg p-3 bg-primary/10 dark:bg-muted">
                 <div>
                   <div className="text-sm font-semibold">{duesTarget.name}</div>
                   <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">Outstanding</div>
-                  <div className="text-lg font-bold text-destructive dark:text-foreground">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
+                  <div className="text-lg font-bold text-primary dark:text-foreground">{cs}{(duesTarget.dues_balance || 0).toFixed(2)}</div>
                 </div>
               </div>
               {(duesTarget.dues_balance || 0) > 0 && (
@@ -1448,13 +1448,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                             <td className="p-2">
                               <Badge
                                 variant="secondary"
-                                className={isAdd ? "bg-destructive/10 text-destructive dark:bg-muted dark:text-foreground" : "bg-green-subtle text-green-subtle-foreground dark:bg-muted dark:text-foreground"}
+                                className={isAdd ? "bg-primary/10 text-primary dark:bg-muted dark:text-foreground" : "bg-green-subtle text-green-subtle-foreground dark:bg-muted dark:text-foreground"}
                               >
                                 {isAdd ? "Added" : e.event_type === "clear_full" ? "Cleared (Full)" : "Cleared (Partial)"}
                               </Badge>
                               {e.order_number && <div className="text-xs text-muted-foreground mt-0.5">#{e.order_number}</div>}
                             </td>
-                            <td className={`p-2 text-right font-medium ${isAdd ? "text-destructive dark:text-foreground" : "text-green-subtle-foreground dark:text-foreground"}`}>
+                            <td className={`p-2 text-right font-medium ${isAdd ? "text-primary dark:text-foreground" : "text-green-subtle-foreground dark:text-foreground"}`}>
                               {isAdd ? "+" : "-"}{cs}{Number(e.amount).toFixed(2)}
                             </td>
                             <td className="p-2 text-right tabular-nums">{cs}{Number(e.balance_after).toFixed(2)}</td>

@@ -409,7 +409,7 @@ export const DiscountsReport = ({ storeId }: Props) => {
                     <AmountCell value={r.membership_discount} fmt={fmt} />
                     <AmountCell value={r.milestone_discount} fmt={fmt} />
                     <AmountCell value={r.promo_discount} fmt={fmt} />
-                    <TableCell className="text-right tabular-nums text-destructive font-medium">{fmt(disc)}</TableCell>
+                    <TableCell className="text-right tabular-nums text-primary font-medium">{fmt(disc)}</TableCell>
                     <TableCell className="text-right tabular-nums text-primary font-semibold">{fmt(r.total_amount)}</TableCell>
                     <TableCell className="text-right tabular-nums">{pct.toFixed(1)}%</TableCell>
                   </TableRow>
@@ -455,7 +455,7 @@ export const DiscountsReport = ({ storeId }: Props) => {
                   <AmountCell value={c.membership} fmt={fmt} />
                   <AmountCell value={c.milestone} fmt={fmt} />
                   <AmountCell value={c.promo} fmt={fmt} />
-                  <TableCell className="text-right tabular-nums font-semibold text-destructive">{fmt(c.total)}</TableCell>
+                  <TableCell className="text-right tabular-nums font-semibold text-primary">{fmt(c.total)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -467,7 +467,7 @@ export const DiscountsReport = ({ storeId }: Props) => {
 };
 
 const AmountCell = ({ value, fmt }: { value: number; fmt: (n: number) => string }) => (
-  <TableCell className={cn("text-right tabular-nums", value > 0 ? "text-destructive" : "text-muted-foreground")}>
+  <TableCell className={cn("text-right tabular-nums", value > 0 ? "text-primary" : "text-muted-foreground")}>
     {value > 0 ? fmt(value) : "—"}
   </TableCell>
 );
@@ -478,7 +478,7 @@ const KpiCard = ({ label, value, accent }: { label: string; value: string; accen
     <div className={cn(
       "text-xl font-bold mt-1",
       accent === "primary" && "text-primary",
-      accent === "destructive" && "text-destructive",
+      accent === "destructive" && "text-primary",
     )}>{value}</div>
   </Card>
 );

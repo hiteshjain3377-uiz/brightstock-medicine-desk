@@ -152,7 +152,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
 
   return (
     <>
-      <Card className={progressInfo.isExpiringSoon ? "border-destructive" : ""}>
+      <Card className={progressInfo.isExpiringSoon ? "border-primary" : ""}>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -194,7 +194,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
                 </div>
                 <Progress 
                   value={progressInfo.progress} 
-                  className={`h-3 ${progressInfo.isExpiringSoon ? "[&>div]:bg-yellow-500" : progressInfo.isExpired ? "[&>div]:bg-destructive" : ""}`}
+                  className={`h-3 ${progressInfo.isExpiringSoon ? "[&>div]:bg-yellow-500" : progressInfo.isExpired ? "[&>div]:bg-primary" : ""}`}
                 />
               </div>
 
@@ -222,10 +222,10 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
               </div>
 
               {progressInfo.isExpiringSoon && progressInfo.daysLeft <= 30 && (
-                <div className="flex items-start gap-3 p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-                  <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                  <AlertTriangle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <p className="font-medium text-destructive">Subscription Expiring Soon!</p>
+                    <p className="font-medium text-primary">Subscription Expiring Soon!</p>
                     <p className="text-sm text-muted-foreground">
                       Your subscription will expire in {progressInfo.daysLeft} days. Recharge now to continue using all features.
                     </p>

@@ -124,7 +124,7 @@ export const AddonExpiryStatus = ({ storeId }: AddonExpiryStatusProps) => {
   const hasAny = rows.length > 0;
 
   return (
-    <Card className={anyExpiring ? "border-destructive/40" : ""}>
+    <Card className={anyExpiring ? "border-primary/40" : ""}>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">
@@ -215,10 +215,10 @@ export const AddonExpiryStatus = ({ storeId }: AddonExpiryStatusProps) => {
             </div>
 
             {anyExpiring && (
-              <div className="flex items-start gap-3 p-3 bg-destructive/10 border border-destructive/30 rounded-lg">
-                <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                <AlertTriangle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                 <div className="space-y-1 text-sm">
-                  <p className="font-medium text-destructive">
+                  <p className="font-medium text-primary">
                     Some add-ons are expiring or expired
                   </p>
                   <p className="text-muted-foreground">

@@ -296,7 +296,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     order_display_link_password: "",
     reservation_link_password: "",
     customer_link_password: "",
-    menu_primary_color: "#c12534",
+    menu_primary_color: "#003a77",
     menu_bg_color: "#001635",
     menu_logo_url: "",
     menu_theme: "default",
@@ -562,7 +562,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           order_display_link_password: (data as any).order_display_link_password || "",
           reservation_link_password: (data as any).reservation_link_password || "",
           customer_link_password: (data as any).customer_link_password || "",
-          menu_primary_color: (data as any).menu_primary_color || "#c12534",
+          menu_primary_color: (data as any).menu_primary_color || "#003a77",
           menu_bg_color: (data as any).menu_bg_color || "#001635",
           menu_logo_url: (data as any).menu_logo_url || "",
           menu_theme: (data as any).menu_theme || "default",
@@ -1393,7 +1393,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     <button
                       type="button"
                       onClick={handleRemoveLogo}
-                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                       title="Remove logo"
                     >
                       <X className="w-3 h-3" />
@@ -1707,7 +1707,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   key={fmt.value}
                   className={`flex flex-col items-center gap-2 p-4 border rounded-lg cursor-pointer transition-all ${
                     settings.default_bill_format === fmt.value
-                      ? "border-[#c12534] bg-[#c12534]/5 ring-1 ring-[#c12534]"
+                      ? "border-[#003a77] bg-[#003a77]/5 ring-1 ring-[#003a77]"
                       : "border-border hover:border-muted-foreground/30"
                   }`}
                 >
@@ -1822,7 +1822,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
                   {otp.errorMessage && (
                     <div className="pt-1">
-                      <p className="text-destructive text-xs font-medium">{otp.errorMessage}</p>
+                      <p className="text-primary text-xs font-medium">{otp.errorMessage}</p>
                     </div>
                   )}
                 </div>
@@ -2178,12 +2178,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     </div>
                   )}
                   <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => { handleChange("menu_theme", "default"); handleChange("menu_bg_color", "#001635"); handleChange("menu_primary_color", "#c12534"); }}
+                    <button type="button" onClick={() => { handleChange("menu_theme", "default"); handleChange("menu_bg_color", "#001635"); handleChange("menu_primary_color", "#003a77"); }}
                       className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.menu_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
                       <div className="relative group">
                         <div className="flex rounded-md overflow-hidden w-16 h-10 border border-border">
                           <div className="w-1/2 h-full" style={{ backgroundColor: "#001635" }} />
-                          <div className="w-1/2 h-full" style={{ backgroundColor: "#c12534" }} />
+                          <div className="w-1/2 h-full" style={{ backgroundColor: "#003a77" }} />
                         </div>
                         <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme("default"); }}
                           className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
@@ -2300,7 +2300,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               onApply={() => {
                 if (previewTheme) {
                   const themeMap: Record<string, { bg: string; primary: string }> = {
-                    default: { bg: "#001635", primary: "#c12534" },
+                    default: { bg: "#001635", primary: "#003a77" },
                     comic: { bg: "#FFF9C4", primary: "#FF1744" },
                     minimal: { bg: "#FFFFFF", primary: "#111111" },
                     elegant: { bg: "#FFFDF7", primary: "#D4AF37" },

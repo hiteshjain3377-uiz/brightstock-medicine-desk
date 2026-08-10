@@ -81,9 +81,9 @@ const text = {
   lineHeight: '1.6',
   margin: '0 0 20px',
 }
-const link = { color: '#c12534', textDecoration: 'underline' }
+const link = { color: '#003a77', textDecoration: 'underline' }
 const button = {
-  backgroundColor: '#c12534',
+  backgroundColor: '#003a77',
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: '600' as const,

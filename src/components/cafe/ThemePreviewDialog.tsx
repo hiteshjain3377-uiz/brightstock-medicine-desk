@@ -213,7 +213,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
         const fgMuted = swapped ? 'rgba(0,22,53,0.35)' : 'rgba(255,255,255,0.3)';
         const border = swapped ? 'rgba(0,22,53,0.15)' : 'rgba(255,255,255,0.1)';
         const cardBg = swapped ? 'rgba(0,22,53,0.05)' : 'rgba(255,255,255,0.05)';
-        const accent = '#c12534';
+        const accent = '#003a77';
         return {
           bg, fg, fgMuted, border, cardBg, accent,
           headerBg: bg, cartBg: accent, cartFg: "#FFF",

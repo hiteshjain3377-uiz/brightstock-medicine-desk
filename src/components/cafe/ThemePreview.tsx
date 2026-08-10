@@ -339,7 +339,7 @@ const ThemePreview = ({ theme, storeName, swapped = false }: ThemePreviewProps) 
   const defFgMuted = swapped ? 'rgba(0,22,53,0.35)' : 'rgba(255,255,255,0.3)';
   const defCardBg = swapped ? 'rgba(0,22,53,0.05)' : 'rgba(255,255,255,0.05)';
   const defBorder = swapped ? 'rgba(0,22,53,0.15)' : 'rgba(255,255,255,0.1)';
-  const accent = '#c12534';
+  const accent = '#003a77';
 
   return (
     <div className="rounded-lg overflow-hidden flex flex-col" style={{ height: PREVIEW_HEIGHT, border: `1px solid ${defBorder}`, backgroundColor: defBg }}>

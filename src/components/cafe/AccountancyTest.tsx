@@ -291,7 +291,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
           {r.ok ? (
             <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100"><CheckCircle2 className="w-3 h-3 mr-1" />HTTP {r.status}</Badge>
           ) : (
-            <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />HTTP {r.status}</Badge>
+            <Badge variant="default"><XCircle className="w-3 h-3 mr-1" />HTTP {r.status}</Badge>
           )}
           <span className="text-muted-foreground">{r.ms}ms</span>
         </div>
@@ -398,7 +398,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
                         </p>
                       </div>
                       <Button size="icon" variant="ghost" onClick={() => removeBranch(b.id)}>
-                        <Trash2 className="w-4 h-4 text-destructive" />
+                        <Trash2 className="w-4 h-4 text-primary" />
                       </Button>
                     </div>
                   ))}
@@ -480,7 +480,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
                           <CheckCircle2 className="w-3 h-3 mr-1" />OK
                         </Badge>
                       ) : (
-                        <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Error</Badge>
+                        <Badge variant="default"><XCircle className="w-3 h-3 mr-1" />Error</Badge>
                       )}
                     </div>
                     {r.status === "ok" && r.totals ? (
@@ -492,7 +492,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
                         <div><span className="text-muted-foreground">Net</span><br />{fmt(r.totals.net)}</div>
                       </div>
                     ) : (
-                      <p className="text-xs text-destructive">{r.errorMessage}</p>
+                      <p className="text-xs text-primary">{r.errorMessage}</p>
                     )}
                   </div>
                 ))}

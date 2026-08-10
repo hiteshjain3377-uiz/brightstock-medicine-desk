@@ -575,7 +575,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={confirmDelete} className="bg-primary text-primary-foreground hover:bg-primary/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -688,7 +688,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
                       variant="outline"
                       onClick={disconnectAddon}
                       disabled={disconnecting}
-                      className="gap-2 text-destructive hover:text-destructive"
+                      className="gap-2 text-primary hover:text-primary"
                     >
                       {disconnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unplug className="w-4 h-4" />}
                       Disconnect

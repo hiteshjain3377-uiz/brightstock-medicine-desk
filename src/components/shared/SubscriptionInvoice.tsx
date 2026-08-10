@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import SALEzyLogo from "@/assets/SALEzy-logo.png";
+import SALEzyLogo from "@/assets/salezy-logo.png";
 import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

@@ -586,8 +586,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         </Card>
         <Card>
           <CardContent className="pt-4 pb-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-              <PackageX className="w-5 h-5 text-destructive" />
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <PackageX className="w-5 h-5 text-primary" />
             </div>
             <div>
               <p className="text-2xl font-bold">{outOfStock}</p>
@@ -716,7 +716,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                             className={cn(
                               "px-2 py-1 rounded text-sm font-medium cursor-pointer hover:opacity-80 transition",
                               item.stock === null ? "bg-muted text-muted-foreground" :
-                              item.stock <= 0 ? "bg-destructive/10 text-destructive" :
+                              item.stock <= 0 ? "bg-primary/10 text-primary" :
                               item.stock <= lowStockThreshold ? "bg-yellow-500/10 text-yellow-700" :
                               "bg-green-500/10 text-green-700"
                             )}
@@ -749,7 +749,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => openEdit(item)}>
                             <Edit2 className="w-4 h-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setDeleteTarget({ id: item.id, name: item.name })}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-primary hover:text-primary" onClick={() => setDeleteTarget({ id: item.id, name: item.name })}>
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
@@ -882,7 +882,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={handleDelete} className="bg-primary text-primary-foreground hover:bg-primary/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

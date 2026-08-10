@@ -214,7 +214,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
       <>
         {showBanner && (
           <div className={`fixed top-14 lg:top-0 left-0 right-0 z-40 flex justify-center pointer-events-none`}>
-            <div className={`pointer-events-auto mt-2 mx-4 inline-flex items-center gap-3 rounded-full border px-5 py-2 text-sm font-medium shadow-lg backdrop-blur-md ${status.daysLeft <= 7 ? 'bg-destructive/95 border-destructive-foreground/20 text-destructive-foreground' : 'bg-yellow-500/95 border-yellow-900/20 text-yellow-950'}`}>
+            <div className={`pointer-events-auto mt-2 mx-4 inline-flex items-center gap-3 rounded-full border px-5 py-2 text-sm font-medium shadow-lg backdrop-blur-md ${status.daysLeft <= 7 ? 'bg-primary/95 border-primary-foreground/20 text-primary-foreground' : 'bg-yellow-500/95 border-yellow-900/20 text-yellow-950'}`}>
               <Clock className="w-4 h-4 shrink-0" />
               <span className="whitespace-nowrap">
                 {status.isFreeTrial ? "Free trial" : "Subscription"} expires in <strong>{status.daysLeft} day{status.daysLeft !== 1 ? 's' : ''}</strong>

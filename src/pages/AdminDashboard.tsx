@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import salezyLogo from "@/assets/salezy-logo.png";
-import salezyIcon from "@/assets/favicon.png";
+import salezyIcon from "@/assets/salezy-icon.png";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
@@ -347,7 +347,7 @@ const AdminDashboard = () => {
               )}
               {item.id === "orders" && pendingOrderCount > 0 && !isLocked && (
                 <Badge className={cn(
-                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-destructive text-destructive-foreground",
+                  "h-5 min-w-5 px-1.5 flex items-center justify-center text-xs bg-primary text-primary-foreground",
                   newOrderAlertCount > 0 && "animate-pulse ring-2 ring-destructive/40",
                   !isMobile && sidebarCollapsed ? "absolute -top-1 -right-1" : "ml-auto"
                 )}>
@@ -355,7 +355,7 @@ const AdminDashboard = () => {
                 </Badge>
               )}
               {item.id === "orders" && newOrderAlertCount > 0 && !isLocked && (isMobile || !sidebarCollapsed) && (
-                <span className="text-[10px] font-bold uppercase tracking-wide text-destructive animate-pulse ml-1">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-primary animate-pulse ml-1">
                   New
                 </span>
               )}
@@ -394,7 +394,7 @@ const AdminDashboard = () => {
                 <Button 
                   variant="ghost" 
                   size="icon"
-                  className="w-full h-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="w-full h-8 text-primary hover:text-primary hover:bg-primary/10"
                   onClick={handleLogout}
                 >
                   <LogOut className="w-4 h-4" />
@@ -412,7 +412,7 @@ const AdminDashboard = () => {
             <Button 
               variant="ghost" 
               size="sm"
-              className="w-full h-8 justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+              className="w-full h-8 justify-start text-primary hover:text-primary hover:bg-primary/10"
               onClick={handleLogout}
             >
               <LogOut className="w-4 h-4 mr-2" />

@@ -547,7 +547,7 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
                   <TableCell className="text-right text-xs whitespace-nowrap">{format(new Date(c.firstAt), "dd MMM yy")}</TableCell>
                   <TableCell className="text-right text-xs whitespace-nowrap">{format(new Date(c.lastAt), "dd MMM yy")}</TableCell>
                   <TableCell className="text-right tabular-nums">
-                    <span className={cn(c.daysSince >= 30 ? "text-destructive" : "text-foreground")}>{c.daysSince}d</span>
+                    <span className={cn(c.daysSince >= 30 ? "text-primary" : "text-foreground")}>{c.daysSince}d</span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {c.stamps !== null ? `${c.stamps}` : "—"}
@@ -628,7 +628,7 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
                       <TableCell className="text-right tabular-nums">{c.orders}</TableCell>
                       <TableCell className="text-right tabular-nums">{fmt(c.totalSpent)}</TableCell>
                       <TableCell className="text-right text-xs whitespace-nowrap">{format(new Date(c.lastAt), "dd MMM yy")}</TableCell>
-                      <TableCell className="text-right tabular-nums text-destructive">{c.daysSince}d</TableCell>
+                      <TableCell className="text-right tabular-nums text-primary">{c.daysSince}d</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -656,7 +656,7 @@ const KpiCard = ({
     <div className={cn(
       "text-xl font-bold mt-1",
       accent === "primary" && "text-primary",
-      accent === "destructive" && "text-destructive",
+      accent === "destructive" && "text-primary",
     )}>
       {value}
     </div>

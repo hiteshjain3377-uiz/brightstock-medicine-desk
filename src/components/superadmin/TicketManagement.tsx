@@ -296,7 +296,7 @@ const TicketManagement = () => {
                           <Store className="w-3 h-3 text-muted-foreground" />
                           <span className="text-xs text-muted-foreground truncate">{ticket.store_name}</span>
                           {isTicketOverdue(ticket) && (
-                            <Badge variant="destructive" className="text-[10px] px-1.5 py-0">Overdue</Badge>
+                            <Badge variant="default" className="text-[10px] px-1.5 py-0">Overdue</Badge>
                           )}
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">
@@ -371,7 +371,7 @@ const TicketManagement = () => {
                   {replyImagePreview && (
                     <div className="relative inline-block">
                       <img src={replyImagePreview} alt="Preview" className="h-16 rounded border" />
-                      <button onClick={clearReplyImage} className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground rounded-full p-0.5">
+                      <button onClick={clearReplyImage} className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground rounded-full p-0.5">
                         <X className="w-3 h-3" />
                       </button>
                     </div>

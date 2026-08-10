@@ -130,7 +130,7 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
   const hasExpired = items.some((i) => i.daysLeft <= 0);
 
   return (
-    <Alert variant="destructive" className="border-destructive/50 bg-destructive/5">
+    <Alert variant="default" className="border-primary/50 bg-primary/5">
       <AlertTriangle className="h-5 w-5" />
       <AlertTitle className="flex items-center gap-2">
         {hasExpired
@@ -154,9 +154,9 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
               <span
                 className={`font-semibold whitespace-nowrap ${
                   i.daysLeft <= 0
-                    ? "text-destructive"
+                    ? "text-primary"
                     : i.daysLeft <= 7
-                      ? "text-destructive"
+                      ? "text-primary"
                       : "text-yellow-600 dark:text-yellow-500"
                 }`}
               >
@@ -167,7 +167,7 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
         </div>
         <Button
           size="sm"
-          variant="destructive"
+          variant="default"
           className="mt-3"
           onClick={() => {
             const onlyAddons = items.length > 0 && items.every((i) => i.kind === "addon");

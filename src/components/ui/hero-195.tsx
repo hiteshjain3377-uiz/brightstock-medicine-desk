@@ -3,7 +3,7 @@ import { ArrowRight, LayoutDashboard, BarChart3, Receipt, ShoppingCart, Boxes } 
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import SALEzyLogo from "@/assets/SALEzy-logo.png";
+import SALEzyLogo from "@/assets/salezy-logo.png";
 
 const tabs = [
   {

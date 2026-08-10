@@ -28,7 +28,7 @@ export const AddonTermsDialog = ({
       ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border-transparent"
       : variant === "neutral"
       ? "border border-border bg-background hover:bg-muted text-foreground"
-      : "border border-destructive/30 bg-destructive/10 hover:bg-destructive/20 text-destructive";
+      : "border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary";
 
   return (
     <>

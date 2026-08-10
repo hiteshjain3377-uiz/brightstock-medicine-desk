@@ -26,7 +26,7 @@ import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 
-const ADDON_HIGHLIGHT = "#c12534";
+const ADDON_HIGHLIGHT = "#003a77";
 
 const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
   whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
@@ -245,7 +245,7 @@ const SubscriptionPage = () => {
             localStorage.removeItem("currentStore");
             navigate("/admin/login");
           }}
-          className="gap-2 text-muted-foreground hover:text-destructive"
+          className="gap-2 text-muted-foreground hover:text-primary"
         >
           <LogOut className="w-4 h-4" /> Logout
         </Button>
@@ -285,7 +285,7 @@ const SubscriptionPage = () => {
                   Pick a plan. Start growing. It's that simple.
                 </p>
                 {(isFrozen || isUpgrade) && (
-                  <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-destructive/10 text-destructive text-sm font-medium">
+                  <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium">
                     <AlertCircle className="w-4 h-4" />
                     {isFrozen
                       ? `Store "${store?.name}" is frozen — subscribe to reactivate`
@@ -309,7 +309,7 @@ const SubscriptionPage = () => {
                   >
                     {d} Months
                     {d === 12 && (
-                      <Badge variant="destructive" className="absolute -top-2 -right-1 text-[10px] px-2 py-0 h-4">
+                      <Badge variant="default" className="absolute -top-2 -right-1 text-[10px] px-2 py-0 h-4">
                         Best
                       </Badge>
                     )}

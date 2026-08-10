@@ -1949,7 +1949,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       }
                     }}
                   >
-                    <Trash2 className="w-4 h-4 text-destructive" />
+                    <Trash2 className="w-4 h-4 text-primary" />
                   </Button>
                 </div>
                 <div className="flex justify-between items-center">
@@ -2409,7 +2409,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">
-                <Label>Customer Name {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
+                <Label>Customer Name {requireCustomerDetails && <span className="text-primary">*</span>}</Label>
                 <Input 
                   data-pos-field
                   placeholder={requireCustomerDetails ? "Required" : "Optional"}
@@ -2463,7 +2463,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 )}
               </div>
               <div>
-                <Label>Phone Number {requireCustomerDetails && <span className="text-destructive">*</span>}</Label>
+                <Label>Phone Number {requireCustomerDetails && <span className="text-primary">*</span>}</Label>
                 <div className="flex gap-2">
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
@@ -2493,7 +2493,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         const endDate = (checkoutMembership as any).end_date;
                         const expired = endDate && new Date(endDate).getTime() < Date.now();
                         return endDate ? (
-                          <span className={`text-xs ${expired ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                          <span className={`text-xs ${expired ? "text-primary font-medium" : "text-muted-foreground"}`}>
                             · {expired ? "EXPIRED on" : "valid till"} {new Date(endDate).toLocaleDateString()}
                           </span>
                         ) : null;
@@ -2628,7 +2628,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           value={markDueInput}
                           onChange={(e) => setMarkDueInput(e.target.value.replace(/[^0-9.]/g, ""))}
                           onWheel={(e) => (e.target as HTMLInputElement).blur()}
-                          className={`h-9 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                          className={`h-9 ${exceeds || isNegative ? "border-primary focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds || isNegative}
                         />
                         <Button
@@ -2643,12 +2643,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       </div>
                     </div>
                     {exceeds && (
-                      <div className="text-xs font-medium text-destructive">
+                      <div className="text-xs font-medium text-primary">
                         Due amount cannot exceed bill total of {cs}{total.toFixed(2)}.
                       </div>
                     )}
                     {isNegative && (
-                      <div className="text-xs font-medium text-destructive">
+                      <div className="text-xs font-medium text-primary">
                         Due amount must be zero or more.
                       </div>
                     )}
@@ -2724,7 +2724,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           value={walletApplyInput}
                           onChange={(e) => setWalletApplyInput(e.target.value.replace(/[^0-9.]/g, ""))}
                           onWheel={(e) => (e.currentTarget as HTMLInputElement).blur()}
-                          className={`h-9 ${exceeds ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                          className={`h-9 ${exceeds ? "border-primary focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds}
                         />
                         <Button
@@ -2774,7 +2774,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         </div>
                       )}
                       {exceeds && (
-                        <div className="text-xs font-medium text-destructive">
+                        <div className="text-xs font-medium text-primary">
                           Cannot exceed {cs}{maxWallet.toFixed(2)} (wallet balance / payable amount).
                         </div>
                       )}
@@ -3273,7 +3273,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             })()}
 
             {existingMembership && (
-              <div className={`rounded-lg border p-3 text-sm ${membershipMode === "overwrite" ? "border-destructive/40 bg-destructive/10" : "border-amber-500/40 bg-amber-500/10"}`}>
+              <div className={`rounded-lg border p-3 text-sm ${membershipMode === "overwrite" ? "border-primary/40 bg-primary/10" : "border-amber-500/40 bg-amber-500/10"}`}>
                 {membershipMode === "extend" ? (
                   <>
                     <div className="font-medium">Active {existingMembership.tier.toUpperCase()} membership found</div>

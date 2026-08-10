@@ -97,7 +97,7 @@ const PairingAutocomplete = ({
             <Badge
               key={i}
               variant="secondary"
-              className="text-xs gap-1 cursor-pointer hover:bg-destructive/20"
+              className="text-xs gap-1 cursor-pointer hover:bg-primary/20"
               onClick={() => removePairing(i)}
             >
               {p}

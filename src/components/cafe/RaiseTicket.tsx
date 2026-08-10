@@ -425,7 +425,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                   />
                   <Button
                     type="button"
-                    variant="destructive"
+                    variant="default"
                     size="icon"
                     className="absolute -top-2 -right-2 h-6 w-6"
                     onClick={removeImage}
@@ -544,7 +544,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                       {replyImagePreview && (
                         <div className="relative inline-block">
                           <img src={replyImagePreview} alt="Preview" className="max-w-[120px] max-h-[80px] rounded-md border border-border object-cover" />
-                          <Button type="button" variant="destructive" size="icon" className="absolute -top-2 -right-2 h-5 w-5" onClick={() => { setReplyImage(null); setReplyImagePreview(null); }}>
+                          <Button type="button" variant="default" size="icon" className="absolute -top-2 -right-2 h-5 w-5" onClick={() => { setReplyImage(null); setReplyImagePreview(null); }}>
                             <X className="w-3 h-3" />
                           </Button>
                         </div>

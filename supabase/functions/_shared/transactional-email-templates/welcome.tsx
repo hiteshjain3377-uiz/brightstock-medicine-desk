@@ -150,7 +150,7 @@ const celebrateLabel = {
   fontSize: '12px',
   fontWeight: '700' as const,
   letterSpacing: '3px',
-  color: '#c12534',
+  color: '#003a77',
   margin: '0',
 }
 const h1 = {
@@ -185,7 +185,7 @@ const featureItem = {
   margin: '0',
 }
 const button = {
-  backgroundColor: '#c12534',
+  backgroundColor: '#003a77',
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: '600' as const,
@@ -257,6 +257,6 @@ const credentialLabel = {
 const credentialValue = {
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   fontWeight: '700' as const,
-  color: '#c12534',
+  color: '#003a77',
   letterSpacing: '0.5px',
 }

@@ -162,7 +162,7 @@ const EmployeeCashCounter = () => {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
-            <p className="text-xl font-bold text-destructive">Store not found</p>
+            <p className="text-xl font-bold text-primary">Store not found</p>
             <p className="text-muted-foreground mt-2">This link may be invalid or expired.</p>
           </CardContent>
         </Card>
@@ -201,7 +201,7 @@ const EmployeeCashCounter = () => {
                   autoFocus
                 />
                 {passwordError && (
-                  <p className="text-sm text-destructive">{passwordError}</p>
+                  <p className="text-sm text-primary">{passwordError}</p>
                 )}
               </div>
               <Button className="w-full" onClick={handlePasswordSubmit}>
@@ -264,7 +264,7 @@ const EmployeeCashCounter = () => {
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="flex-1 text-left">{item.label}</span>
                 {item.value === "orders" && newOrderAlertCount > 0 && !isActive && (
-                  <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold animate-pulse ring-2 ring-destructive/40">
+                  <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold animate-pulse ring-2 ring-destructive/40">
                     {newOrderAlertCount}
                   </span>
                 )}

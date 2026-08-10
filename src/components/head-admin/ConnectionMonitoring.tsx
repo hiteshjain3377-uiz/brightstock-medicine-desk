@@ -142,7 +142,7 @@ const ConnectionMonitoring = () => {
                       {l.response_status ? ` • HTTP ${l.response_status}` : ""}
                     </div>
                     {l.error && (
-                      <div className="text-[11px] text-destructive mt-1 truncate">{l.error}</div>
+                      <div className="text-[11px] text-primary mt-1 truncate">{l.error}</div>
                     )}
                   </div>
                   <Badge variant={statusColor(status) as any}>{status}</Badge>

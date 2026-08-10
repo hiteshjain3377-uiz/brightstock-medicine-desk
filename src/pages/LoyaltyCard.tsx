@@ -167,7 +167,7 @@ const LoyaltyCard = () => {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="max-w-md w-full rounded-2xl border border-border bg-card p-8 text-center space-y-3 shadow-sm">
-          <AlertCircle className="w-10 h-10 text-destructive mx-auto" />
+          <AlertCircle className="w-10 h-10 text-primary mx-auto" />
           <h1 className="text-xl font-bold">Card Unavailable</h1>
           <p className="text-sm text-muted-foreground">{error || "Unknown error"}</p>
         </div>
@@ -177,7 +177,7 @@ const LoyaltyCard = () => {
 
   const remaining = Math.max(data.stampsRequired - data.stamps, 0);
   const ready = remaining === 0 && data.stamps > 0;
-  const BRAND = "#c12534";
+  const BRAND = "#003a77";
 
   return (
     <div className="min-h-screen p-4 sm:p-6 flex items-center justify-center bg-white text-neutral-900">
@@ -311,10 +311,10 @@ function InteractiveLoyaltyCard({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#c12534]"
+        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#003a77]"
       >
         {/* Background Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#a81d2b] via-[#c12534] to-[#a81d2b] z-0" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#002d66] via-[#003a77] to-[#002d66] z-0" />
         {/* Texture overlay */}
         <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
         {/* Dynamic shine */}

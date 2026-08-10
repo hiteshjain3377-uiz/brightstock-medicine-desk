@@ -202,8 +202,8 @@ const PaymentCallback = () => {
 
         {state.kind === "error" && (
           <div className="flex flex-col items-center text-center space-y-4">
-            <div className="w-14 h-14 bg-destructive/10 rounded-full flex items-center justify-center">
-              <AlertTriangle className="w-7 h-7 text-destructive" />
+            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
+              <AlertTriangle className="w-7 h-7 text-primary" />
             </div>
             <h2 className="text-xl font-bold">We hit a snag</h2>
             <p className="text-muted-foreground text-sm">{state.message}</p>

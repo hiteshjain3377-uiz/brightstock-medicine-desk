@@ -270,8 +270,8 @@ const SuperAdminAnalytics = () => {
       <div className="grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="Assigned" value={ticketStats.total} icon={Users} />
         <KpiCard label="Resolved" value={ticketStats.resolved} icon={CheckCircle2} />
-        <KpiCard label="Delayed" value={ticketStats.overdue} icon={AlertTriangle} accent={ticketStats.overdue > 0 ? "text-destructive" : undefined} />
-        <KpiCard label="Delayed %" value={`${ticketStats.delayedPct}%`} icon={Percent} accent={ticketStats.delayedPct > 20 ? "text-destructive" : undefined} />
+        <KpiCard label="Delayed" value={ticketStats.overdue} icon={AlertTriangle} accent={ticketStats.overdue > 0 ? "text-primary" : undefined} />
+        <KpiCard label="Delayed %" value={`${ticketStats.delayedPct}%`} icon={Percent} accent={ticketStats.delayedPct > 20 ? "text-primary" : undefined} />
         <KpiCard label="Open" value={ticketStats.open} icon={AlertCircle} />
         <KpiCard label="In Progress" value={ticketStats.inProgress} icon={Clock} />
       </div>
@@ -283,7 +283,7 @@ const SuperAdminAnalytics = () => {
         <KpiCard label="Assigned" value={queryStats.total} icon={MessageSquare} />
         <KpiCard label="Converted" value={queryStats.converted} sub={`${queryStats.conversionPct}% conversion`} icon={Target} accent={queryStats.converted > 0 ? "text-[hsl(var(--green-subtle-foreground))]" : undefined} />
         <KpiCard label="Conversion %" value={`${queryStats.conversionPct}%`} icon={Percent} />
-        <KpiCard label="Delayed" value={queryStats.overdue} icon={AlertTriangle} accent={queryStats.overdue > 0 ? "text-destructive" : undefined} />
+        <KpiCard label="Delayed" value={queryStats.overdue} icon={AlertTriangle} accent={queryStats.overdue > 0 ? "text-primary" : undefined} />
         <KpiCard label="Active" value={queryStats.active} icon={Workflow} />
         <KpiCard label="Hold" value={queryStats.hold} icon={CirclePause} />
       </div>

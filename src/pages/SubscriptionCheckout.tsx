@@ -691,7 +691,7 @@ const SubscriptionCheckout = () => {
                     >
                       {d} mo
                       {d === 12 && (
-                        <Badge variant="destructive" className="absolute -top-2 -right-2 text-[9px] px-1.5 py-0 h-4">
+                        <Badge variant="default" className="absolute -top-2 -right-2 text-[9px] px-1.5 py-0 h-4">
                           Best
                         </Badge>
                       )}

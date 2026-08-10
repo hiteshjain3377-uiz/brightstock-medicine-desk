@@ -1424,7 +1424,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
           </div>
         </div>
         {messages.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setMessages([])} className="text-muted-foreground hover:text-destructive">
+          <Button variant="ghost" size="sm" onClick={() => setMessages([])} className="text-muted-foreground hover:text-primary">
             <Trash2 className="w-4 h-4 mr-1" /> Clear
           </Button>
         )}

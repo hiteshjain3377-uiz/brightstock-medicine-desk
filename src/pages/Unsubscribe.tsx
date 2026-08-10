@@ -141,7 +141,7 @@ const Unsubscribe = () => {
 
           {(state.status === "invalid" || state.status === "error") && (
             <div className="flex flex-col items-center gap-3 py-4 text-center">
-              <XCircle className="w-10 h-10 text-destructive" />
+              <XCircle className="w-10 h-10 text-primary" />
               <h3 className="font-semibold">Something went wrong</h3>
               <p className="text-sm text-muted-foreground">{state.message}</p>
             </div>

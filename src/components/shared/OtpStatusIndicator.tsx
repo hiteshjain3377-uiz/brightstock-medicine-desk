@@ -34,7 +34,7 @@ export function OtpStatusIndicator({
     >
       {/* Expiry / expired */}
       {otp.expired ? (
-        <p className="text-destructive text-xs font-medium">
+        <p className="text-primary text-xs font-medium">
           Code expired. Please request a new code.
         </p>
       ) : otp.expirySeconds > 0 && !otp.lockedOut ? (
@@ -43,7 +43,7 @@ export function OtpStatusIndicator({
           <span
             className={cn(
               "font-semibold tabular-nums",
-              otp.expirySeconds <= 60 ? "text-destructive" : "text-foreground",
+              otp.expirySeconds <= 60 ? "text-primary" : "text-foreground",
             )}
           >
             {otp.formatMmSs(otp.expirySeconds)}
@@ -56,7 +56,7 @@ export function OtpStatusIndicator({
         <p
           className={cn(
             "text-xs font-medium tabular-nums",
-            attemptsLow ? "text-destructive" : "text-muted-foreground",
+            attemptsLow ? "text-primary" : "text-muted-foreground",
           )}
         >
           {otp.attemptsRemaining} of {totalAttempts} attempt

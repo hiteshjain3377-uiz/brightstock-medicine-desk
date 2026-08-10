@@ -230,7 +230,7 @@ const BannerSection = ({
                       onChange={(e) => updateImage(banner, e)}
                     />
                     <Switch checked={banner.is_active} onCheckedChange={() => toggleBanner(banner)} />
-                    <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeleteTarget(banner)}>
+                    <Button variant="ghost" size="icon" className="text-primary" onClick={() => setDeleteTarget(banner)}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
@@ -249,7 +249,7 @@ const BannerSection = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={deleteBanner} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={deleteBanner} className="bg-primary text-primary-foreground">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

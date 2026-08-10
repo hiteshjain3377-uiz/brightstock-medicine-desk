@@ -101,7 +101,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 text-destructive hover:text-destructive"
+                      className="h-7 w-7 text-primary hover:text-primary"
                       onClick={() => setDeleteTarget(agg)}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={confirmDelete} className="bg-primary text-primary-foreground hover:bg-primary/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

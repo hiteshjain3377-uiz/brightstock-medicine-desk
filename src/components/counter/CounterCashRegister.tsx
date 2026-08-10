@@ -471,8 +471,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <CardContent>
             {membershipError ? (
               <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-                <AlertCircle className="w-8 h-8 text-destructive" />
-                <p className="text-sm font-medium text-destructive">Couldn't load membership sales</p>
+                <AlertCircle className="w-8 h-8 text-primary" />
+                <p className="text-sm font-medium text-primary">Couldn't load membership sales</p>
                 <p className="text-xs text-muted-foreground">{membershipError}</p>
               </div>
             ) : summary.membershipTotalCount === 0 ? (

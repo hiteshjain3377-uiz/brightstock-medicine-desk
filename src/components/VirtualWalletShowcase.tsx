@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import { Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
-import walletBrandLogo from "@/assets/salezy-logo-white.png";
+import walletBrandLogo from "@/assets/salezy-logo.png";
 import { AddonTermsDialog, WALLET_TERMS } from "@/components/AddonTermsDialog";
 
 interface CoinProps {
@@ -155,7 +155,7 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
 
             <div className="absolute inset-2 border-2 border-dashed border-[#5b9bf3]/80 rounded-md pointer-events-none" />
 
-            <div className="absolute bottom-6 left-6 w-32 h-14 pointer-events-none drop-shadow-lg">
+            <div className="absolute bottom-6 left-6 w-32 h-12 pointer-events-none drop-shadow-lg rounded-md bg-white/95 px-2 py-1.5">
               <img src={walletBrandLogo} alt="" className="w-full h-full object-contain" />
             </div>
 

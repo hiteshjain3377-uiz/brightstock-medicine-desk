@@ -167,7 +167,7 @@ const LoyaltyCard = () => {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-background">
         <div className="max-w-md w-full rounded-2xl border border-border bg-card p-8 text-center space-y-3 shadow-sm">
-          <AlertCircle className="w-10 h-10 text-destructive mx-auto" />
+          <AlertCircle className="w-10 h-10 text-primary mx-auto" />
           <h1 className="text-xl font-bold">Card Unavailable</h1>
           <p className="text-sm text-muted-foreground">{error || "Unknown error"}</p>
         </div>

@@ -212,7 +212,7 @@ const CountryManagement = () => {
                         <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
                           <Pencil className="w-4 h-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDelete(c.id)}>
+                        <Button variant="ghost" size="icon" className="text-primary" onClick={() => handleDelete(c.id)}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>

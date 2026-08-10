@@ -201,7 +201,7 @@ const MenuAccessGate = ({
         return <Clock className="h-8 w-8 text-amber-500" />;
       case "location":
       default:
-        return <MapPin className="h-8 w-8 text-destructive" />;
+        return <MapPin className="h-8 w-8 text-primary" />;
     }
   };
 
@@ -211,7 +211,7 @@ const MenuAccessGate = ({
         return "bg-amber-500/10";
       case "location":
       default:
-        return "bg-destructive/10";
+        return "bg-primary/10";
     }
   };
 

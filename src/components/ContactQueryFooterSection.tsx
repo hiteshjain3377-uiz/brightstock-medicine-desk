@@ -133,7 +133,7 @@ const ContactQueryFooterSection = () => {
                   placeholder="Your full name"
                   maxLength={100}
                 />
-                {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+                {errors.name ? <p className="text-sm text-primary">{errors.name}</p> : null}
               </div>
 
               <div className="space-y-2">
@@ -146,7 +146,7 @@ const ContactQueryFooterSection = () => {
                   placeholder="you@example.com"
                   maxLength={255}
                 />
-                {errors.email ? <p className="text-sm text-destructive">{errors.email}</p> : null}
+                {errors.email ? <p className="text-sm text-primary">{errors.email}</p> : null}
               </div>
             </div>
 
@@ -160,7 +160,7 @@ const ContactQueryFooterSection = () => {
                   placeholder="+91 XXXXXX3210"
                   maxLength={20}
                 />
-                {errors.phoneNumber ? <p className="text-sm text-destructive">{errors.phoneNumber}</p> : null}
+                {errors.phoneNumber ? <p className="text-sm text-primary">{errors.phoneNumber}</p> : null}
               </div>
 
               <div className="space-y-2">
@@ -172,7 +172,7 @@ const ContactQueryFooterSection = () => {
                   placeholder="Kolkata"
                   maxLength={80}
                 />
-                {errors.city ? <p className="text-sm text-destructive">{errors.city}</p> : null}
+                {errors.city ? <p className="text-sm text-primary">{errors.city}</p> : null}
               </div>
 
               <div className="space-y-2">
@@ -184,7 +184,7 @@ const ContactQueryFooterSection = () => {
                   placeholder="Business name"
                   maxLength={120}
                 />
-                {errors.businessName ? <p className="text-sm text-destructive">{errors.businessName}</p> : null}
+                {errors.businessName ? <p className="text-sm text-primary">{errors.businessName}</p> : null}
               </div>
             </div>
 

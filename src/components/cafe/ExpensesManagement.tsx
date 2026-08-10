@@ -303,7 +303,7 @@ export function ExpensesManagement({ storeId }: { storeId: string }) {
                     <TableCell className="text-right font-medium">₹{Number(r.amount).toFixed(2)}</TableCell>
                     <TableCell>
                       <Button variant="ghost" size="icon" onClick={() => onDelete(r.id)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <Trash2 className="h-4 w-4 text-primary" />
                       </Button>
                     </TableCell>
                   </TableRow>

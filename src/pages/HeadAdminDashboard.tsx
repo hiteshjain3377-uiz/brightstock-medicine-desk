@@ -346,14 +346,14 @@ const HeadAdminDashboard = () => {
         {!isMobile && sidebarCollapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogout}>
+              <Button variant="ghost" size="icon" className="w-full text-primary hover:text-primary hover:bg-primary/10" onClick={handleLogout}>
                 <LogOut className="w-4 h-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">Logout</TooltipContent>
           </Tooltip>
         ) : (
-          <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogout}>
+          <Button variant="ghost" className="w-full justify-start text-primary hover:text-primary hover:bg-primary/10" onClick={handleLogout}>
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>
@@ -417,8 +417,8 @@ const HeadAdminDashboard = () => {
               <div className="mb-3 grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
                 <KpiCard label="Assigned" value={dashboardKpis.ticketStats.total} icon={Users} />
                 <KpiCard label="Resolved" value={dashboardKpis.ticketStats.resolved} icon={CheckCircle2} />
-                <KpiCard label="Delayed" value={dashboardKpis.ticketStats.overdue} icon={AlertTriangle} accent={dashboardKpis.ticketStats.overdue > 0 ? "text-destructive" : undefined} />
-                <KpiCard label="Delayed %" value={`${dashboardKpis.ticketStats.delayedPct}%`} icon={Percent} accent={dashboardKpis.ticketStats.delayedPct > 20 ? "text-destructive" : undefined} />
+                <KpiCard label="Delayed" value={dashboardKpis.ticketStats.overdue} icon={AlertTriangle} accent={dashboardKpis.ticketStats.overdue > 0 ? "text-primary" : undefined} />
+                <KpiCard label="Delayed %" value={`${dashboardKpis.ticketStats.delayedPct}%`} icon={Percent} accent={dashboardKpis.ticketStats.delayedPct > 20 ? "text-primary" : undefined} />
                 <KpiCard label="Open" value={dashboardKpis.ticketStats.open} icon={AlertCircle} />
                 <KpiCard label="In Progress" value={dashboardKpis.ticketStats.inProgress} icon={Clock} />
               </div>
@@ -428,7 +428,7 @@ const HeadAdminDashboard = () => {
                 <KpiCard label="Assigned" value={dashboardKpis.queryStats.total} icon={MessageSquare} />
                 <KpiCard label="Converted" value={dashboardKpis.queryStats.converted} sub={`${dashboardKpis.queryStats.conversionPct}%`} icon={Target} />
                 <KpiCard label="Conversion %" value={`${dashboardKpis.queryStats.conversionPct}%`} icon={Percent} />
-                <KpiCard label="Delayed" value={dashboardKpis.queryStats.overdue} icon={AlertTriangle} accent={dashboardKpis.queryStats.overdue > 0 ? "text-destructive" : undefined} />
+                <KpiCard label="Delayed" value={dashboardKpis.queryStats.overdue} icon={AlertTriangle} accent={dashboardKpis.queryStats.overdue > 0 ? "text-primary" : undefined} />
                 <KpiCard label="Active" value={dashboardKpis.queryStats.active} icon={Workflow} />
                 <KpiCard label="Hold" value={dashboardKpis.queryStats.hold} icon={CirclePause} />
               </div>
@@ -516,7 +516,7 @@ const HeadAdminDashboard = () => {
                               ) : (
                                 <DropdownMenuItem onClick={() => handleResumeStore(store)}><Play className="w-4 h-4 mr-2" />Resume</DropdownMenuItem>
                               )}
-                              <DropdownMenuItem className="text-destructive" onClick={() => setDeleteConfirmStore(store)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
+                              <DropdownMenuItem className="text-primary" onClick={() => setDeleteConfirmStore(store)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
@@ -655,7 +655,7 @@ const HeadAdminDashboard = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteStore} className="bg-destructive text-destructive-foreground">Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteStore} className="bg-primary text-primary-foreground">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

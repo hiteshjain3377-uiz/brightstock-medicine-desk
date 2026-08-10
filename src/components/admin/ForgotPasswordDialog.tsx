@@ -325,7 +325,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
 
               <div className="text-center space-y-1 pt-1">
                 {expired ? (
-                  <p className="text-destructive text-xs font-medium">
+                  <p className="text-primary text-xs font-medium">
                     Code expired. Please request a new code.
                   </p>
                 ) : (
@@ -334,7 +334,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
                     <span
                       className={cn(
                         "font-semibold tabular-nums",
-                        expirySeconds <= 60 ? "text-destructive" : "text-foreground",
+                        expirySeconds <= 60 ? "text-primary" : "text-foreground",
                       )}
                     >
                       {formatMmSs(expirySeconds)}
@@ -346,7 +346,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
                   <p
                     className={cn(
                       "text-xs font-medium tabular-nums",
-                      attemptsLow ? "text-destructive" : "text-muted-foreground",
+                      attemptsLow ? "text-primary" : "text-muted-foreground",
                     )}
                   >
                     {attemptsRemaining} of {MAX_ATTEMPTS} attempts remaining
@@ -354,7 +354,7 @@ export const ForgotPasswordDialog = ({ open, onOpenChange }: ForgotPasswordDialo
                 )}
 
                 {lockedOut && (
-                  <p className="text-destructive text-xs font-medium">
+                  <p className="text-primary text-xs font-medium">
                     Too many incorrect attempts. Please request a new code.
                   </p>
                 )}

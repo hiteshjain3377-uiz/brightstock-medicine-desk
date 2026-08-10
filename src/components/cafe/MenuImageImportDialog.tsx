@@ -500,21 +500,21 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
           )}
 
           {error && (
-            <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 space-y-2">
+            <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 space-y-2">
               <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-destructive" />
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-semibold text-destructive">
+                    <span className="text-sm font-semibold text-primary">
                       Extraction failed
                     </span>
                     {errorStatus !== null && (
-                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30">
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
                         HTTP {errorStatus}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-destructive/90 mt-1 break-words">{error}</p>
+                  <p className="text-sm text-primary/90 mt-1 break-words">{error}</p>
                 </div>
               </div>
               <div className="pl-6">
@@ -555,7 +555,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
           )}
 
           {categories.length > 0 && invalidCount > 0 && (
-            <div className="flex items-center gap-2 rounded border border-destructive/40 bg-destructive/5 text-destructive text-sm p-2">
+            <div className="flex items-center gap-2 rounded border border-primary/40 bg-primary/5 text-primary text-sm p-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>
                 {invalidCount} item{invalidCount === 1 ? "" : "s"} need attention. Fix the
@@ -581,12 +581,12 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                             value={cat.name}
                             onChange={(e) => updateCategoryName(ci, e.target.value)}
                             className={`h-8 max-w-xs font-semibold ${
-                              catErr ? "border-destructive focus-visible:ring-destructive" : ""
+                              catErr ? "border-primary focus-visible:ring-destructive" : ""
                             }`}
                             aria-invalid={!!catErr}
                           />
                           {catErr && (
-                            <span className="text-[11px] text-destructive mt-0.5">{catErr}</span>
+                            <span className="text-[11px] text-primary mt-0.5">{catErr}</span>
                           )}
                         </div>
                         <span className="text-xs text-muted-foreground">
@@ -602,7 +602,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                               key={ii}
                               className={`border rounded p-2 ${
                                 it.include ? "bg-card" : "bg-muted/40 opacity-70"
-                              } ${hasErr ? "border-destructive/60" : ""}`}
+                              } ${hasErr ? "border-primary/60" : ""}`}
                             >
                               <div className="grid grid-cols-1 md:grid-cols-[auto_2fr_3fr_auto_auto_auto] gap-2 items-start">
                                 <div className="pt-1.5">
@@ -619,13 +619,13 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                                     placeholder="Item name"
                                     className={`h-8 ${
                                       errs.name
-                                        ? "border-destructive focus-visible:ring-destructive"
+                                        ? "border-primary focus-visible:ring-destructive"
                                         : ""
                                     }`}
                                     aria-invalid={!!errs.name}
                                   />
                                   {errs.name && (
-                                    <span className="text-[11px] text-destructive mt-0.5">
+                                    <span className="text-[11px] text-primary mt-0.5">
                                       {errs.name}
                                     </span>
                                   )}
@@ -639,14 +639,14 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                                     placeholder="Description (optional)"
                                     className={`min-h-[32px] h-8 resize-none ${
                                       errs.description
-                                        ? "border-destructive focus-visible:ring-destructive"
+                                        ? "border-primary focus-visible:ring-destructive"
                                         : ""
                                     }`}
                                     rows={1}
                                     aria-invalid={!!errs.description}
                                   />
                                   {errs.description && (
-                                    <span className="text-[11px] text-destructive mt-0.5">
+                                    <span className="text-[11px] text-primary mt-0.5">
                                       {errs.description}
                                     </span>
                                   )}
@@ -662,13 +662,13 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                                     placeholder="0.00"
                                     className={`h-8 w-24 ${
                                       errs.price
-                                        ? "border-destructive focus-visible:ring-destructive"
+                                        ? "border-primary focus-visible:ring-destructive"
                                         : ""
                                     }`}
                                     aria-invalid={!!errs.price}
                                   />
                                   {errs.price && (
-                                    <span className="text-[11px] text-destructive mt-0.5 w-28">
+                                    <span className="text-[11px] text-primary mt-0.5 w-28">
                                       {errs.price}
                                     </span>
                                   )}
@@ -697,7 +697,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                                   onClick={() => removeItem(ci, ii)}
                                   title="Remove"
                                 >
-                                  <Trash2 className="w-4 h-4 text-destructive" />
+                                  <Trash2 className="w-4 h-4 text-primary" />
                                 </Button>
                               </div>
                             </div>

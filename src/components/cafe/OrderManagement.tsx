@@ -748,7 +748,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
       case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
       case "completed": return "bg-muted text-muted-foreground border-border";
-      case "rejected": return "bg-destructive/20 text-destructive border-destructive/30";
+      case "rejected": return "bg-primary/20 text-primary border-primary/30";
       default: return "bg-muted text-muted-foreground";
     }
   };
@@ -979,7 +979,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           <TabsTrigger value="accepted" className="flex-1 min-w-[70px] text-xs sm:text-sm text-green-500">
             ACCEPTED ({orderCounts.accepted})
           </TabsTrigger>
-          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-destructive">
+          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-primary">
             REJECTED ({orderCounts.rejected})
           </TabsTrigger>
           <TabsTrigger value="completed" className="flex-1 min-w-[70px] text-xs sm:text-sm text-blue-500">
@@ -1105,7 +1105,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       </Button>
                       <Button 
                         size="sm" 
-                        variant="destructive"
+                        variant="default"
                         onClick={() => updateOrderStatus(order.id, "rejected")}
                       >
                         <XCircle className="w-4 h-4" />
@@ -1392,7 +1392,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       Accept
                     </Button>
                     <Button 
-                      variant="destructive"
+                      variant="default"
                       onClick={() => updateOrderStatus(selectedOrder.id, "rejected")}
                     >
                       <XCircle className="w-4 h-4 mr-1" />

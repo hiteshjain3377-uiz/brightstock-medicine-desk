@@ -158,7 +158,7 @@ const SharedOrderDisplay = () => {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
-            <p className="text-xl font-bold text-destructive">Store not found</p>
+            <p className="text-xl font-bold text-primary">Store not found</p>
             <p className="text-muted-foreground mt-2">This link may be invalid or expired.</p>
           </CardContent>
         </Card>
@@ -194,7 +194,7 @@ const SharedOrderDisplay = () => {
                   onKeyDown={(e) => e.key === "Enter" && handlePasswordSubmit()}
                   autoFocus
                 />
-                {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
+                {passwordError && <p className="text-sm text-primary">{passwordError}</p>}
               </div>
               <Button className="w-full" onClick={handlePasswordSubmit}>
                 <Lock className="w-4 h-4 mr-2" />

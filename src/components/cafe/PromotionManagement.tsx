@@ -605,7 +605,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                       variant="ghost"
                       size="icon"
                       onClick={() => setDeleteTarget({ type: "promo", id: promo.id, label: `promo code "${promo.code}"` })}
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      className="text-primary hover:text-primary hover:bg-primary/10"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -719,7 +719,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                     variant="ghost"
                     size="icon"
                     onClick={() => setDeleteTarget({ type: "milestone", id: milestone.id, label: `milestone ${cs}${milestone.threshold}` })}
-                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    className="text-primary hover:text-primary hover:bg-primary/10"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -977,7 +977,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={handleConfirmDelete} className="bg-primary text-primary-foreground hover:bg-primary/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

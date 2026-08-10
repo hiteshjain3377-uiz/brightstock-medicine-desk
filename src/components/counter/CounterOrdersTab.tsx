@@ -485,7 +485,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
       case "served": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
       case "completed": return "bg-muted text-muted-foreground border-border";
-      case "rejected": return "bg-destructive/20 text-destructive border-destructive/30";
+      case "rejected": return "bg-primary/20 text-primary border-primary/30";
       default: return "bg-muted text-muted-foreground";
     }
   };
@@ -692,7 +692,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
           <TabsTrigger value="accepted" className="flex-1 min-w-[70px] text-xs sm:text-sm text-green-500">
             ACCEPTED ({counts.accepted})
           </TabsTrigger>
-          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-destructive">
+          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-primary">
             REJECTED ({counts.rejected})
           </TabsTrigger>
           <TabsTrigger value="completed" className="flex-1 min-w-[70px] text-xs sm:text-sm text-blue-500">
@@ -798,7 +798,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                       <Button
                         size="icon"
                         variant="outline"
-                        className="text-destructive border-destructive/30 hover:bg-destructive/10"
+                        className="text-primary border-primary/30 hover:bg-primary/10"
                         onClick={() => handleRejectOrder(order)}
                       >
                         <XCircle className="w-4 h-4" />

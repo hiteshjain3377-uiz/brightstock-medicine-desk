@@ -317,7 +317,7 @@ const PlatformSoftwareManager = () => {
                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(sw)}>
                       <Pencil className="w-3.5 h-3.5" />
                     </Button>
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => setDeleteConfirm(sw)}>
+                    <Button size="icon" variant="ghost" className="h-7 w-7 text-primary hover:text-primary" onClick={() => setDeleteConfirm(sw)}>
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
@@ -372,7 +372,7 @@ const PlatformSoftwareManager = () => {
                     <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => fileInputRef.current?.click()}>
                       Change
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive" onClick={removeLogo}>
+                    <Button size="sm" variant="ghost" className="h-7 text-xs text-primary" onClick={removeLogo}>
                       <X className="w-3 h-3" />
                     </Button>
                   </div>
@@ -496,7 +496,7 @@ const PlatformSoftwareManager = () => {
           <p className="text-sm text-muted-foreground">This will also remove it from all stores. This action cannot be undone.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleDelete}>Delete</Button>
+            <Button variant="default" onClick={handleDelete}>Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

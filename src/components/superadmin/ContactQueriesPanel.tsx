@@ -361,7 +361,7 @@ const ContactQueriesPanel = () => {
                         </Badge>
                         <Badge variant="outline" className="text-[10px]">{formatLeadStageLabel(item.lead_stage)}</Badge>
                         {overdue && (
-                          <Badge variant="destructive" className="gap-1 text-[10px]">
+                          <Badge variant="default" className="gap-1 text-[10px]">
                             <AlertTriangle className="h-3 w-3" /> Overdue
                           </Badge>
                         )}

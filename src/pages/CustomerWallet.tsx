@@ -103,7 +103,7 @@ const CustomerWallet = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-6">
         <div className="max-w-sm w-full text-center space-y-3">
-          <AlertCircle className="w-10 h-10 mx-auto text-destructive" />
+          <AlertCircle className="w-10 h-10 mx-auto text-primary" />
           <p className="text-sm text-muted-foreground">{error || "Wallet unavailable."}</p>
         </div>
       </div>

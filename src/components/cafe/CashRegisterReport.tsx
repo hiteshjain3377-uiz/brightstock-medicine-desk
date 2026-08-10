@@ -1435,8 +1435,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                   <CardContent>
                     {membershipError ? (
                       <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-                        <AlertCircle className="w-10 h-10 text-destructive" />
-                        <p className="text-sm font-medium text-destructive">Couldn't load membership sales</p>
+                        <AlertCircle className="w-10 h-10 text-primary" />
+                        <p className="text-sm font-medium text-primary">Couldn't load membership sales</p>
                         <p className="text-xs text-muted-foreground">{membershipError}</p>
                       </div>
                     ) : summary.membershipTotalCount === 0 ? (
@@ -1651,7 +1651,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                           <Share2 className="w-3.5 h-3.5 mr-1" /> Share Link
                         </Button>
                         <Button
-                          variant="destructive"
+                          variant="default"
                           size="sm"
                           onClick={() => {
                             setCounterToDelete(sc.id);
@@ -1872,7 +1872,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-destructive" />
+              <Trash2 className="w-5 h-5 text-primary" />
               Delete Counter?
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -1881,7 +1881,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setCounterToDelete(null)}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={removeCounter} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={removeCounter} className="bg-primary text-primary-foreground hover:bg-primary/90">
               Delete Counter
             </AlertDialogAction>
           </AlertDialogFooter>

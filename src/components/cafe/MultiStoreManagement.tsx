@@ -302,7 +302,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      className="text-primary hover:text-primary hover:bg-primary/10"
                       onClick={() => confirmUnlink(linked.id, linked.store.name)}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -419,7 +419,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleConfirmUnlink}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 Unlink Store
               </AlertDialogAction>

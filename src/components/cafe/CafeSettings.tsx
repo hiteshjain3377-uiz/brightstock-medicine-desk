@@ -1393,7 +1393,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     <button
                       type="button"
                       onClick={handleRemoveLogo}
-                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                       title="Remove logo"
                     >
                       <X className="w-3 h-3" />
@@ -1822,7 +1822,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
                   {otp.errorMessage && (
                     <div className="pt-1">
-                      <p className="text-destructive text-xs font-medium">{otp.errorMessage}</p>
+                      <p className="text-primary text-xs font-medium">{otp.errorMessage}</p>
                     </div>
                   )}
                 </div>

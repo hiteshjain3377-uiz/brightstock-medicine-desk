@@ -29,7 +29,7 @@ interface SubscriptionInvoiceProps {
 }
 
 const ACCENT = "#e94e3c";
-const FOOTER_BG = "#bfd7fa";
+const FOOTER_BG = "#ddedfc";
 
 const ADDON_LABELS: Record<string, string> = {
   whatsapp_bill: "WhatsApp Bill Sharing",

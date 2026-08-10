@@ -39,10 +39,10 @@ export const buildLoyaltyCardUrl = (storeId: string, phone: string) => {
   const id = encodeCustomerId(storeId, phone);
   // Use the production domain so the link works from WhatsApp on customer phones.
   const origin =
-    typeof window !== "undefined" && window.location.hostname.includes("menufy.bisionn.in")
-      ? "https://menufy.bisionn.in"
+    typeof window !== "undefined" && window.location.hostname.includes("salezy.bisionn.in")
+      ? "https://salezy.bisionn.in"
       : typeof window !== "undefined"
         ? window.location.origin
-        : "https://menufy.bisionn.in";
+        : "https://salezy.bisionn.in";
   return `${origin}/loyalty-card/${id}`;
 };

@@ -17,7 +17,7 @@ import {
   Play,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import menufyLogo from "@/assets/menufy-icon.png";
+import salezyLogo from "@/assets/favicon.png";
 import { AddonTermsDialog, WHATSAPP_BILL_TERMS } from "@/components/AddonTermsDialog";
 
 const WhatsAppBillShowcase = () => {
@@ -175,7 +175,7 @@ const WhatsAppBillShowcase = () => {
                   <div className="bg-[#128c7e] pt-10 pb-3 px-4 text-white flex items-center gap-3 shadow-md z-30">
                     <div className="w-9 h-9 rounded-full overflow-hidden border border-white/20 shadow-sm">
                       <img
-                        src={menufyLogo}
+                        src={salezyLogo}
                         alt="SALEzy"
                         className="w-full h-full object-cover"
                       />

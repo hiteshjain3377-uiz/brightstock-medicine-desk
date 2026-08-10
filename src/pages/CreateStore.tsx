@@ -1,6 +1,6 @@
 import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
-import menufyLogo from "@/assets/menufy-logo.png";
+import salezyLogo from "@/assets/salezy-logo.png";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet, Play, Info, ShieldAlert, Users, Server, Headphones, Ban } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -709,7 +709,7 @@ const CreateStore = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-background">
       <img
-        src={menufyLogo}
+        src={salezyLogo}
         alt=""
         aria-hidden="true"
         loading="eager"
@@ -860,7 +860,7 @@ const CreateStore = () => {
                 <Card className="border border-border lg:sticky lg:top-6">
                   <CardContent className="p-6 space-y-5">
                     <div className="flex justify-center pb-2">
-                      <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
+                      <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                     </div>
 
                     <div className="space-y-3">
@@ -913,7 +913,7 @@ const CreateStore = () => {
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="SALEzy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
+                <img src={salezyLogo} alt="SALEzy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-4">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
@@ -1254,7 +1254,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
+                        <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>
@@ -1399,7 +1399,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
+                        <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>

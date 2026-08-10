@@ -22,7 +22,7 @@ import {
   ADDON_CATALOG,
   type AddonKey,
 } from "@/lib/subscription-plans";
-import menufyLogo from "@/assets/salezy-logo.png";
+import salezyLogo from "@/assets/salezy-logo.png";
 
 interface AddonLine {
   addon_key: string;
@@ -270,7 +270,7 @@ const StoreSignupPay = () => {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Brand header */}
         <div className="flex flex-col items-center text-center gap-3">
-          <img src={menufyLogo} alt="SALEzy" className="h-14 w-auto" />
+          <img src={salezyLogo} alt="SALEzy" className="h-14 w-auto" />
           <Badge
             variant="secondary"
             className="uppercase tracking-[0.2em] text-[10px] font-bold bg-rose-100 text-rose-700 hover:bg-rose-100"

@@ -689,7 +689,7 @@ export const guideSections: GuideSection[] = [
           "Customer phone number is captured at billing in POS.",
           "Each completed order automatically adds 1 stamp to that phone number.",
           "Customers can check their stamp count via the e-loyalty card link.",
-          "The link format is: menufy.bisionn.in/loyalty-card/{customer-id}.",
+          "The link format is: salezy.bisionn.in/loyalty-card/{customer-id}.",
           "Share the link via WhatsApp bill or print it on receipts."
         ]
       },

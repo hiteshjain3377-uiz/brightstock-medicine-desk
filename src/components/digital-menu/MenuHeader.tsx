@@ -29,7 +29,7 @@ const MenuHeader = ({ store, menuPrimaryColor, menuBgColor }: MenuHeaderProps) =
             <div className="text-center">
               <h1
                 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight"
-                style={{ color: '#c12534' }}
+                style={{ color: '#003a77' }}
               >
                 {store.name}
               </h1>
@@ -50,7 +50,7 @@ const MenuHeader = ({ store, menuPrimaryColor, menuBgColor }: MenuHeaderProps) =
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[10px] md:text-xs transition-colors hover:opacity-80"
-              style={{ color: menuPrimaryColor || '#c12534' }}
+              style={{ color: menuPrimaryColor || '#003a77' }}
             >
               <MapPin className="h-3 w-3" />
               <span>View Location</span>

@@ -88,10 +88,10 @@ const LoyaltyCardShowcase = () => {
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            className="group relative w-full max-w-2xl aspect-[1.5/1] sm:aspect-[1.6/1] rounded-3xl px-4 sm:px-10 py-4 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#c12534]"
+            className="group relative w-full max-w-2xl aspect-[1.5/1] sm:aspect-[1.6/1] rounded-3xl px-4 sm:px-10 py-4 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#003a77]"
           >
             {/* Background gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#c12534] via-[#e03548] to-[#9a1d2a] z-0" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#003a77] via-[#004a8f] to-[#002a5f] z-0" />
             <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
 
             {/* Content */}

@@ -251,7 +251,7 @@ const CustomerReservation = () => {
     );
   }
 
-  const primaryColor = store?.menu_primary_color || "#c12534";
+  const primaryColor = store?.menu_primary_color || "#003a77";
   const today = startOfDay(new Date());
 
   return (

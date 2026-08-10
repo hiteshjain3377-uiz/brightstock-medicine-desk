@@ -137,7 +137,7 @@ const getThemeConfig = (theme: string | null | undefined, swapped: boolean, menu
       };
     default: {
       // Default theme with optional custom colors
-      const primary = menuPrimaryColor || '#c12534';
+      const primary = menuPrimaryColor || '#003a77';
       const bg = swapped ? '#FFFFFF' : (menuBgColor || '#001635');
       const fg = swapped ? (menuTextColor || '#111111') : (menuTextColor || '#FFFFFF');
       const cardBg = menuCardColor || (swapped ? '#F3F4F6' : 'rgba(255,255,255,0.06)');

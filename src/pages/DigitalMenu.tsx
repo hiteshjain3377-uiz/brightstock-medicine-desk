@@ -1225,8 +1225,8 @@ const DigitalMenu = () => {
       {/* Background effects - only for default theme */}
       {!isComic && !isMinimal && !isElegant && !isCoffee && !isFresh && !isCloud && (
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.menu_primary_color ? `${store.menu_primary_color}12` : '#c1253412' }} />
-          <div className="absolute bottom-1/4 right-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.menu_primary_color ? `${store.menu_primary_color}12` : '#c1253412', animationDelay: "1.5s" }} />
+          <div className="absolute top-1/4 left-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.menu_primary_color ? `${store.menu_primary_color}12` : '#003a7712' }} />
+          <div className="absolute bottom-1/4 right-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.menu_primary_color ? `${store.menu_primary_color}12` : '#003a7712', animationDelay: "1.5s" }} />
         </div>
       )}
 
@@ -1749,7 +1749,7 @@ const DigitalMenu = () => {
                     fontWeight: 700,
                     borderRadius: '12px',
                   } : {
-                    backgroundColor: isSwapped ? '#c12534' : '#c12534',
+                    backgroundColor: isSwapped ? '#003a77' : '#003a77',
                     color: '#FFFFFF',
                     borderRadius: '12px',
                   }}
@@ -2024,7 +2024,7 @@ const DigitalMenu = () => {
                           <button
                             onClick={() => openCustomizeDialog(item)}
                             className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
-                            style={isComic ? { backgroundColor: '#FFD600', color: '#000' } : isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.1)' : '#E5E7EB', color: isSwapped ? '#FFFFFF' : '#6B7280' } : isElegant ? { backgroundColor: 'rgba(212, 175, 55, 0.15)', color: '#D4AF37', borderRadius: '2px' } : isCoffee ? { backgroundColor: 'rgba(112, 52, 36, 0.2)', color: '#703424' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)', color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { backgroundColor: 'rgba(124,185,232,0.15)', color: '#7CB9E8' } : { backgroundColor: isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)', color: isSwapped ? '#c12534' : '#c12534' }}
+                            style={isComic ? { backgroundColor: '#FFD600', color: '#000' } : isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.1)' : '#E5E7EB', color: isSwapped ? '#FFFFFF' : '#6B7280' } : isElegant ? { backgroundColor: 'rgba(212, 175, 55, 0.15)', color: '#D4AF37', borderRadius: '2px' } : isCoffee ? { backgroundColor: 'rgba(112, 52, 36, 0.2)', color: '#703424' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)', color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { backgroundColor: 'rgba(124,185,232,0.15)', color: '#7CB9E8' } : { backgroundColor: isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)', color: isSwapped ? '#003a77' : '#003a77' }}
                           >
                             <Plus className="h-2.5 w-2.5" />
                           </button>
@@ -2092,7 +2092,7 @@ const DigitalMenu = () => {
                     className="h-full rounded-full transition-all duration-700"
                     style={{
                       width: `${Math.min(getNextMilestone()!.progress, 100)}%`,
-                      backgroundColor: isComic ? '#e53935' : isMinimal ? (isSwapped ? '#FFFFFF' : '#111111') : isElegant ? '#D4AF37' : isCoffee ? '#5e2c1e' : isFresh ? (isSwapped ? '#fff6d5' : '#134230') : isCloud ? '#7CB9E8' : '#c12534'
+                      backgroundColor: isComic ? '#004a8f' : isMinimal ? (isSwapped ? '#FFFFFF' : '#111111') : isElegant ? '#D4AF37' : isCoffee ? '#5e2c1e' : isFresh ? (isSwapped ? '#fff6d5' : '#134230') : isCloud ? '#7CB9E8' : '#003a77'
                     }}
                   />
                 </div>
@@ -2169,7 +2169,7 @@ const DigitalMenu = () => {
                       : isCoffee ? { backgroundColor: '#38220F', color: '#ECE0D1', fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 700 }
                       : isFresh ? { backgroundColor: isSwapped ? '#fff6d5' : '#134230', color: isSwapped ? '#134230' : '#fff6d5', borderRadius: '999px', fontWeight: 600 }
                       : isCloud ? { backgroundColor: '#7CB9E8', color: '#FFFFFF', fontFamily: "'Quicksand', sans-serif", fontWeight: 700, borderRadius: '999px' }
-                      : { backgroundColor: '#c12534', color: '#FFFFFF', fontWeight: 600 }
+                      : { backgroundColor: '#003a77', color: '#FFFFFF', fontWeight: 600 }
                     }
                   >
                     {applyingPromo ? (
@@ -2676,7 +2676,7 @@ const DigitalMenu = () => {
                 fontWeight: 700,
                 boxShadow: '0 4px 16px rgba(124, 185, 232, 0.35)',
               } : {
-                backgroundColor: '#c12534',
+                backgroundColor: '#003a77',
                 color: '#FFFFFF',
                 fontWeight: 600,
                 boxShadow: '0 4px 16px rgba(193, 37, 52, 0.3)',

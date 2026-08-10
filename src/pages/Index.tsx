@@ -25,7 +25,7 @@ import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialo
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
 
-const ADDON_HIGHLIGHT = "#c12534";
+const ADDON_HIGHLIGHT = "#003a77";
 
 const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
   whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },

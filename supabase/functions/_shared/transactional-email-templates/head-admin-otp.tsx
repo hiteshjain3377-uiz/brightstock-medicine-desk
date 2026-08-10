@@ -91,7 +91,7 @@ const otpCode = {
   fontSize: '36px',
   fontWeight: '700' as const,
   letterSpacing: '8px',
-  color: '#c12534',
+  color: '#003a77',
   margin: 0,
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
 }

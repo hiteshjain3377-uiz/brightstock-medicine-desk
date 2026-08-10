@@ -164,7 +164,7 @@ const badgeLabel = {
   fontSize: '12px',
   fontWeight: '700' as const,
   letterSpacing: '3px',
-  color: '#c12534',
+  color: '#003a77',
   margin: '0',
 }
 const h1 = {
@@ -202,7 +202,7 @@ const rowValue = {
 const amountValue = {
   fontSize: '24px',
   fontWeight: '700' as const,
-  color: '#c12534',
+  color: '#003a77',
   margin: '0',
 }
 const divider = {
@@ -210,7 +210,7 @@ const divider = {
   margin: '14px 0 10px',
 }
 const button = {
-  backgroundColor: '#c12534',
+  backgroundColor: '#003a77',
   color: '#ffffff',
   fontSize: '15px',
   fontWeight: '600' as const,
@@ -226,7 +226,7 @@ const fallbackText = {
   wordBreak: 'break-all' as const,
 }
 const fallbackLink = {
-  color: '#c12534',
+  color: '#003a77',
   textDecoration: 'underline',
 }
 const noteText = {

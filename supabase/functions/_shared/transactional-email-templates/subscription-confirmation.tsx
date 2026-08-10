@@ -24,7 +24,7 @@ const LOGO_URL =
 const BISIONN_LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 
-const ACCENT = '#c12534'
+const ACCENT = '#003a77'
 const FOOTER_BG = '#fef2f2'
 
 interface SubscriptionConfirmationProps {

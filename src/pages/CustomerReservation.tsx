@@ -384,7 +384,7 @@ const CustomerReservation = () => {
                 : "text-red-600"
             )}
             style={{
-              backgroundColor: availableTables.length > 0 ? "#ecfdf5" : "#fef2f2",
+              backgroundColor: availableTables.length > 0 ? "#ecfdf5" : "#bfd7fa",
               border: `1px solid ${availableTables.length > 0 ? "#bbf7d0" : "#fecaca"}`,
             }}
           >

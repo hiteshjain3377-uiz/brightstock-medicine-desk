@@ -242,7 +242,6 @@ const AddonsShowcase = () => {
                 </div>
               </div>
             </section>
-
           );
         })}
       </div>

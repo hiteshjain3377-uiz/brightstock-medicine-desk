@@ -265,8 +265,6 @@ const Index = () => {
                     </tbody>
                   </table>
               </div>
-            </div>
-          </section>
 
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm border-separate border-spacing-x-3 border-spacing-y-0">

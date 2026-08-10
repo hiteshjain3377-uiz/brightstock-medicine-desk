@@ -1588,7 +1588,6 @@ const CreateStore = () => {
               </Button>
             </div>
           )}
-          </div>
         )}
       </main>
       <footer className="relative z-10 bg-primary py-6 px-4">

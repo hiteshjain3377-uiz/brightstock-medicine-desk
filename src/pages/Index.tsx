@@ -424,8 +424,8 @@ const Index = () => {
                 <Shield className="w-4 h-4" />
                 <span>Secure payment • Instant activation after verification</span>
               </div>
-              </div>
-            </section>
+            </div>
+          </section>
 
           <FAQSection />
           <ContactQueryFooterSection />

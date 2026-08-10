@@ -11,7 +11,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-white text-foreground">
       <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full">
         <div className="mb-8 w-full">
           <img 

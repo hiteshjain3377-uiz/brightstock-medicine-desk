@@ -1834,7 +1834,8 @@ const StoreSignup = () => {
               </Button>
             </div>
           )}
-        )}
+          </div>
+        ) }
       </main>
       <footer className="relative z-10 bg-primary py-6 px-4">
         <div className="w-full px-4 md:px-8 flex flex-col sm:flex-row items-center sm:justify-between gap-6 sm:gap-4 md:gap-8">

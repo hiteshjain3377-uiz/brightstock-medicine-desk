@@ -425,9 +425,7 @@ const Index = () => {
                 <span>Secure payment • Instant activation after verification</span>
               </div>
               </div>
-              </div>
-            </div>
-          </section>
+            </section>
 
           <FAQSection />
           <ContactQueryFooterSection />

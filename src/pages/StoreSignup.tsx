@@ -71,7 +71,7 @@ const StoreSignup = () => {
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
-        .from("menufy_head_admin_settings")
+        .from("SALEzy_head_admin_settings")
         .select("registration_fee, subscription_gst_percent")
         .limit(1)
         .maybeSingle();
@@ -115,7 +115,7 @@ const StoreSignup = () => {
 
   useEffect(() => {
     supabase
-      .from("menufy_supported_countries")
+      .from("SALEzy_supported_countries")
       .select("*")
       .eq("is_active", true)
       .order("country_name")
@@ -140,7 +140,7 @@ const StoreSignup = () => {
 
   useEffect(() => {
     supabase
-      .from("menufy_addon_plans" as any)
+      .from("SALEzy_addon_plans" as any)
       .select("id, addon_key, price, duration_months, is_active")
       .eq("is_active", true)
       .eq("duration_months", 12)
@@ -431,7 +431,7 @@ const StoreSignup = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("menufy_registration_promo_codes")
+      .from("SALEzy_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -506,7 +506,7 @@ const StoreSignup = () => {
       const password = accessCode;
 
       const { data: newStore, error } = await supabase
-        .from("menufy_stores")
+        .from("SALEzy_stores")
         .insert({
           name: storeName.trim(),
           email: storeEmail.trim().toLowerCase(),
@@ -558,7 +558,7 @@ const StoreSignup = () => {
         endDate.setMonth(endDate.getMonth() + selectedPlan.duration);
 
         const { data: newSub } = await supabase
-          .from("menufy_store_subscriptions")
+          .from("SALEzy_store_subscriptions")
           .insert({
             store_id: newStore.id,
             plan_type: isFreeTrial ? "starter_3" : selectedPlan.id,
@@ -608,7 +608,7 @@ const StoreSignup = () => {
           };
         });
         const { error: addonErr } = await supabase
-          .from("menufy_store_addon_subscriptions" as any)
+          .from("SALEzy_store_addon_subscriptions" as any)
           .insert(addonRows);
         if (addonErr) console.error("Add-on activation failed:", addonErr);
         else await enableStoreAddonFeatures(newStore.id, selectedAddonPlans.map((p) => p.addon_key as AddonKey));
@@ -632,7 +632,7 @@ const StoreSignup = () => {
         },
       }).catch((err) => console.error("Welcome email enqueue failed:", err));
 
-      await supabase.from("menufy_store_registration_requests").insert({
+      await supabase.from("SALEzy_store_registration_requests").insert({
         store_name: storeName.trim(),
         owner_name: ownerName.trim(),
         owner_email: ownerEmail.trim().toLowerCase() || storeEmail.trim().toLowerCase(),
@@ -654,13 +654,13 @@ const StoreSignup = () => {
 
       if (appliedPromoId) {
         const { data: promoData } = await supabase
-          .from("menufy_registration_promo_codes")
+          .from("SALEzy_registration_promo_codes")
           .select("used_count")
           .eq("id", appliedPromoId)
           .single();
         if (promoData) {
           await supabase
-            .from("menufy_registration_promo_codes")
+            .from("SALEzy_registration_promo_codes")
             .update({ used_count: ((promoData as any).used_count || 0) + 1 })
             .eq("id", appliedPromoId);
         }

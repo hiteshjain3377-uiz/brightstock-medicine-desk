@@ -7,7 +7,7 @@ pass on **all four surfaces**: POS dialog, Printable receipt, WhatsApp e-bill
 ## Setup
 - Logged-in store with `gst_percentage` configured.
 - A test customer with a known 10-digit phone.
-- Seed a previous balance of **₹400** for that phone in `menufy_customer_dues`.
+- Seed a previous balance of **₹400** for that phone in `SALEzy_customer_dues`.
 - Open `docs/host-migrations/002_dues_audit_log.sql` is applied (otherwise
   audit-log inserts will silently fail — by design).
 
@@ -26,7 +26,7 @@ pass on **all four surfaces**: POS dialog, Printable receipt, WhatsApp e-bill
 7. **Printable receipt** dialog shows the dues block under the totals.
 8. Open the WhatsApp link → **BillView** shows the same dues block.
 9. Orders tab → open the order → detail dialog shows the dues block.
-10. `menufy_dues_audit_log` has a row with `action = 'clear_all'`,
+10. `SALEzy_dues_audit_log` has a row with `action = 'clear_all'`,
     `previous_dues_cleared = 400`, `new_due_amount = 0`,
     `remaining_dues_after = 0`.
 

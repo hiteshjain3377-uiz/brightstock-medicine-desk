@@ -1,12 +1,12 @@
 import { supabase } from "@/lib/supabase";
 
-export type MenufyWalletTransactionType = "recharge" | "deduct" | "refund";
+export type SALEzyWalletTransactionType = "recharge" | "deduct" | "refund";
 
-export interface MenufyWalletTransactionInput {
+export interface SALEzyWalletTransactionInput {
   storeId: string;
   customerPhone: string;
   customerName?: string | null;
-  type: MenufyWalletTransactionType;
+  type: SALEzyWalletTransactionType;
   amount: number;
   paymentMethod?: string | null;
   note?: string | null;
@@ -15,7 +15,7 @@ export interface MenufyWalletTransactionInput {
   orderNumber?: string | null;
 }
 
-export interface MenufyWalletTransactionResult {
+export interface SALEzyWalletTransactionResult {
   status: "ok";
   balance: number;
   previousBalance: number;
@@ -27,12 +27,12 @@ const roundMoney = (value: number) => Math.round(value * 100) / 100;
 const isMissingWalletRpc = (error: unknown) => {
   const message = String((error as { message?: string } | null)?.message ?? "").toLowerCase();
   return (
-    message.includes("apply_menufy_wallet_transaction") &&
+    message.includes("apply_SALEzy_wallet_transaction") &&
     (message.includes("schema cache") || message.includes("could not find the function"))
   );
 };
 
-const normalizeRpcResult = (data: unknown): MenufyWalletTransactionResult => {
+const normalizeRpcResult = (data: unknown): SALEzyWalletTransactionResult => {
   const result = (data ?? {}) as Record<string, unknown>;
   const status = String(result.status ?? "ok");
 
@@ -51,7 +51,7 @@ const normalizeRpcResult = (data: unknown): MenufyWalletTransactionResult => {
   };
 };
 
-const insertWalletLedger = async (input: MenufyWalletTransactionInput, customerId: string, balance: number) => {
+const insertWalletLedger = async (input: SALEzyWalletTransactionInput, customerId: string, balance: number) => {
   const fullLedgerRow = {
     store_id: input.storeId,
     customer_id: customerId,
@@ -68,7 +68,7 @@ const insertWalletLedger = async (input: MenufyWalletTransactionInput, customerI
   };
 
   const { error } = await (supabase as any)
-    .from("menufy_customer_wallet_transactions")
+    .from("SALEzy_customer_wallet_transactions")
     .insert(fullLedgerRow);
 
   if (!error) return;
@@ -86,22 +86,22 @@ const insertWalletLedger = async (input: MenufyWalletTransactionInput, customerI
   };
 
   const { error: legacyError } = await (supabase as any)
-    .from("menufy_customer_wallet_transactions")
+    .from("SALEzy_customer_wallet_transactions")
     .insert(legacyLedgerRow);
 
   if (legacyError) throw legacyError;
 };
 
 const applyWalletTransactionDirectly = async (
-  input: MenufyWalletTransactionInput,
-): Promise<MenufyWalletTransactionResult> => {
+  input: SALEzyWalletTransactionInput,
+): Promise<SALEzyWalletTransactionResult> => {
   const phone = input.customerPhone.trim();
   if (!input.storeId || phone.length !== 10 || !input.amount || input.amount <= 0) {
     throw new Error("Invalid wallet recharge details");
   }
 
   const { data: existing, error: lookupError } = await (supabase as any)
-    .from("menufy_customers")
+    .from("SALEzy_customers")
     .select("id, name, wallet_balance")
     .eq("store_id", input.storeId)
     .eq("phone", phone)
@@ -113,7 +113,7 @@ const applyWalletTransactionDirectly = async (
 
   if (!customer) {
     const { data: inserted, error: insertError } = await (supabase as any)
-      .from("menufy_customers")
+      .from("SALEzy_customers")
       .insert({
         store_id: input.storeId,
         phone,
@@ -127,7 +127,7 @@ const applyWalletTransactionDirectly = async (
     customer = inserted;
   } else if (input.customerName && !customer.name) {
     await (supabase as any)
-      .from("menufy_customers")
+      .from("SALEzy_customers")
       .update({ name: input.customerName })
       .eq("id", customer.id);
   }
@@ -143,7 +143,7 @@ const applyWalletTransactionDirectly = async (
   }
 
   const { error: updateError } = await (supabase as any)
-    .from("menufy_customers")
+    .from("SALEzy_customers")
     .update({ wallet_balance: nextBalance })
     .eq("id", customer.id);
 
@@ -159,9 +159,9 @@ const applyWalletTransactionDirectly = async (
   };
 };
 
-export const applyMenufyWalletTransaction = async (
-  input: MenufyWalletTransactionInput,
-): Promise<MenufyWalletTransactionResult> => {
+export const applySALEzyWalletTransaction = async (
+  input: SALEzyWalletTransactionInput,
+): Promise<SALEzyWalletTransactionResult> => {
   const args = {
     _store_id: input.storeId,
     _customer_phone: input.customerPhone.trim(),
@@ -175,7 +175,7 @@ export const applyMenufyWalletTransaction = async (
     _order_number: input.orderNumber || null,
   };
 
-  const { data, error } = await (supabase as any).rpc("apply_menufy_wallet_transaction", args);
+  const { data, error } = await (supabase as any).rpc("apply_SALEzy_wallet_transaction", args);
 
   if (!error) return normalizeRpcResult(data);
   if (!isMissingWalletRpc(error)) throw error;

@@ -39,7 +39,7 @@ const Intro: React.FC = () => {
             marginBottom: 18,
           }}
         >
-          MENUfy · Quick Guide
+          SALEzy · Quick Guide
         </div>
 
         <div

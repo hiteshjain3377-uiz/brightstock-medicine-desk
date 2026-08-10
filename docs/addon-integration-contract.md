@@ -1,7 +1,7 @@
-# MENUfy ↔ Add-on Integration Contract (v1)
+# SALEzy ↔ Add-on Integration Contract (v1)
 
 This document is the public spec every add-on (Accountancy, Payroll,
-Attendance, Purchase, etc.) must implement so MENUfy stores can connect to
+Attendance, Purchase, etc.) must implement so SALEzy stores can connect to
 it on a per-branch basis without any custom integration work per add-on.
 
 The same spec also applies to any future source software that wants to
@@ -13,7 +13,7 @@ identical roles.
 ## Roles
 
 - **Source software** — owns the operational data (orders, expenses,
-  cash register, customers). MENUfy is the reference implementation.
+  cash register, customers). SALEzy is the reference implementation.
 - **Add-on** — wants to consume that data (Accountancy, Payroll, …). The
   add-on **issues** the API key.
 - **Branch** — one physical location of one client. One installed add-on
@@ -39,7 +39,7 @@ prefix; it shows the raw key once at generation.
 
 ## Endpoints the add-on MUST expose
 
-Base URL is whatever the add-on publishes (HeadAdmin sets it on MENUfy's
+Base URL is whatever the add-on publishes (HeadAdmin sets it on SALEzy's
 side as `platform_softwares.addon_supabase_url`).
 
 ### `POST {base_url}/verify`
@@ -54,8 +54,8 @@ Authorization: Bearer <pasted_key>
 Content-Type: application/json
 
 {
-  "source_software_slug": "menufy",
-  "source_store_id": "uuid-of-the-menufy-store",
+  "source_software_slug": "SALEzy",
+  "source_store_id": "uuid-of-the-SALEzy-store",
   "source_store_name": "Andheri Outlet"
 }
 ```
@@ -83,12 +83,12 @@ Request:
 ```http
 POST /ingest
 Authorization: Bearer <pasted_key>
-X-Source-Software: menufy
+X-Source-Software: SALEzy
 X-Source-Store: <store_id>
 X-Event: order.completed
 
 {
-  "source_software": "menufy",
+  "source_software": "SALEzy",
   "source_store_id": "...",
   "event": "order.completed",
   "occurred_at": "2026-05-01T10:11:12Z",
@@ -123,26 +123,26 @@ response, the source MUST NOT push that event.
 
 ---
 
-## What MENUfy stores at rest
+## What SALEzy stores at rest
 
 Table `installed_addons`:
 
 - `api_key_hash` — SHA-256 of the pasted key (used for fast lookup).
 - `api_key_encrypted` — AES-GCM ciphertext of the raw key. Required so
-  MENUfy can re-emit the key in the `Authorization` header when pushing.
+  SALEzy can re-emit the key in the `Authorization` header when pushing.
   The encryption key is derived (SHA-256) from `SUPABASE_SERVICE_ROLE_KEY`
   unless `ADDON_KEY_ENCRYPTION_SECRET` is provided.
 - `granted_permissions` — exactly what `/verify` returned.
 
 The raw key is shown to the user only once (at the add-on side, when
-generated). MENUfy never logs the raw key.
+generated). SALEzy never logs the raw key.
 
 ---
 
 ## Backwards-compatible direction (legacy)
 
-The original direction — MENUfy generating `mfy_live_…` keys and the
-add-on calling `menufy-api/{verify,sales,orders,…}` — still works and is
+The original direction — SALEzy generating `mfy_live_…` keys and the
+add-on calling `SALEzy-api/{verify,sales,orders,…}` — still works and is
 unchanged. Both directions can coexist for the same `(store, software)`
 pair if you want both pull and push.
 
@@ -152,11 +152,11 @@ pair if you want both pull and push.
 
 This is the contract every consuming add-on (Accountancy, Payroll, etc.) MUST
 follow so the numbers shown in the add-on match the source of truth in
-MENUfy. If you ignore these rules, your KPI cards will drift.
+SALEzy. If you ignore these rules, your KPI cards will drift.
 
 ### 1. Use `/sales` totals as source of truth
 
-`GET /menufy-api/sales` now returns:
+`GET /SALEzy-api/sales` now returns:
 
 ```json
 {
@@ -198,7 +198,7 @@ Pass one of:
 
 ### 3. `basis`
 
-- `basis=dashboard` (default) — matches MENUfy's Analytics cards
+- `basis=dashboard` (default) — matches SALEzy's Analytics cards
   (all non-cancelled active orders).
 - `basis=paid` — financial books only (paid orders). Use this for
   Accountancy ledgers.
@@ -211,7 +211,7 @@ returned rows are fewer than `limit` or you reach `count`.
 
 ### 5. Realtime push
 
-MENUfy now pushes complete payloads for these events:
+SALEzy now pushes complete payloads for these events:
 
 - `order.created` — manual platform/online order created.
 - `order.completed` — POS order placed, order completed in OrderManagement,
@@ -229,15 +229,15 @@ to avoid double-counting if both pull and push are enabled.
 ### 6. Reconciliation
 
 For any date range shown in the add-on UI, also fetch
-`GET /menufy-api/sales?...&basis=dashboard` and display the difference
+`GET /SALEzy-api/sales?...&basis=dashboard` and display the difference
 between local stored totals and `totals.*`. If non-zero, expose a
-"Re-sync from MENUfy" button.
+"Re-sync from SALEzy" button.
 
 ---
 
 ## Reverse channel — Add-on writes back into the source (v1.1)
 
-Source softwares (MENUfy, Salon, Medicine, …) issue an **inbound key**
+Source softwares (SALEzy, Salon, Medicine, …) issue an **inbound key**
 to each add-on at install time. The add-on uses it to write specific data
 back into the source store. Today only one reverse permission exists:
 `inventory.write` (used by the Expense add-on to mirror expense line-items
@@ -245,13 +245,13 @@ into Inventory).
 
 ### Receiving the inbound key
 
-The source's install response (in MENUfy that's `addon-install`) returns,
+The source's install response (in SALEzy that's `addon-install`) returns,
 in addition to the existing fields:
 
 ```json
 {
-  "inbound_api_key": "menufy_in_<store8>_<rand32>",
-  "inbound_api_key_prefix": "menufy_in_xxxxx",
+  "inbound_api_key": "SALEzy_in_<store8>_<rand32>",
+  "inbound_api_key_prefix": "SALEzy_in_xxxxx",
   "inbound_permissions": ["inventory.write"],
   "inbound_endpoint": "https://<source-project>.supabase.co/functions/v1/addon-inbound-inventory"
 }

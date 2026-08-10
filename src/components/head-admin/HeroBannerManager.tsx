@@ -85,7 +85,7 @@ const BannerSection = ({
     setUploading(true);
     const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
     const { error: uploadError } = await supabase.storage
-      .from("menufy-store-logos")
+      .from("SALEzy-store-logos")
       .upload(fileName, file, { upsert: true });
 
     if (uploadError) {
@@ -94,7 +94,7 @@ const BannerSection = ({
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
+    const { data: urlData } = supabase.storage.from("SALEzy-store-logos").getPublicUrl(fileName);
     const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : displayOrderOffset;
 
     const { error: insertError } = await callManage("insert", tableName, {
@@ -138,7 +138,7 @@ const BannerSection = ({
 
     const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
     const { error: uploadError } = await supabase.storage
-      .from("menufy-store-logos")
+      .from("SALEzy-store-logos")
       .upload(fileName, file, { upsert: true });
 
     if (uploadError) {
@@ -146,7 +146,7 @@ const BannerSection = ({
       return;
     }
 
-    const { data: urlData } = supabase.storage.from("menufy-store-logos").getPublicUrl(fileName);
+    const { data: urlData } = supabase.storage.from("SALEzy-store-logos").getPublicUrl(fileName);
     const { error } = await callManage("update", tableName, {
       id: banner.id,
       payload: { image_url: urlData.publicUrl },
@@ -263,7 +263,7 @@ const HeroBannerManager = () => {
       <BannerSection
         title="Hero Banners (16:6)"
         description="Hero banner images shown on the My Softwares tab. Recommended ratio: 16:6."
-        tableName="menufy_hero_banners"
+        tableName="SALEzy_hero_banners"
         filePrefix="hero-banner"
         aspectClass="aspect-[16/6]"
         previewWidthClass="w-48"
@@ -272,7 +272,7 @@ const HeroBannerManager = () => {
       <BannerSection
         title="Dashboard Slider (3:4)"
         description="Portrait images shown in the admin dashboard side slider. Recommended ratio: 3:4."
-        tableName="menufy_hero_banners"
+        tableName="SALEzy_hero_banners"
         filePrefix="dashboard-banner"
         aspectClass="aspect-[3/4]"
         previewWidthClass="w-24"

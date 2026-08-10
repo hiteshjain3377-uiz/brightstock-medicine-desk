@@ -97,7 +97,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     // the is_counter_origin flag set, but any order with a counter assigned
     // belongs in counter analytics.
     const { data: rawOrders } = await (supabase as any)
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("id, total_amount, amount_paid, due_amount, wallet_paid_amount, payment_status, counter_name, created_at, payment_method, is_counter_origin")
       .eq("store_id", storeId)
       .gte("created_at", startIso)
@@ -206,7 +206,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
 
     // Fetch in batches if needed (max 1000)
     const { data: orderItems } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("order_id, item_name, quantity, total_price")
       .in("order_id", orderIds.slice(0, 500));
 

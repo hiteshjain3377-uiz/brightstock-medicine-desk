@@ -102,7 +102,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
 
   const fmt = (n: number) => `${cs}${(Number(n) || 0).toFixed(2)}`;
 
-  /* ---------- Data loading (unified menufy_expenses + connected Expense Software tables) ---------- */
+  /* ---------- Data loading (unified SALEzy_expenses + connected Expense Software tables) ---------- */
   const safeFrom = useCallback(async <T,>(table: string, build: (q: any) => any, client: any = supabase): Promise<T[]> => {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -125,10 +125,10 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const fromDate = format(range.from, "yyyy-MM-dd");
     const toDate = format(range.to, "yyyy-MM-dd");
 
-    // Single source of truth: the shared-backend `menufy_expenses` table.
+    // Single source of truth: the shared-backend `SALEzy_expenses` table.
     // Both inventory purchases and operational expenses live in this table,
     // differentiated by the `expense_type` column ("inventory" | "operational").
-    const rows = await safeFrom<any>("menufy_expenses", (q) =>
+    const rows = await safeFrom<any>("SALEzy_expenses", (q) =>
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
 
@@ -185,7 +185,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     if (!storeId) return;
     const ch = supabase
       .channel(`expenses-agg-${storeId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_expenses", filter: `store_id=eq.${storeId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_expenses", filter: `store_id=eq.${storeId}` }, load)
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [storeId, load]);

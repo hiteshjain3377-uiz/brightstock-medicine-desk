@@ -19,23 +19,23 @@ All files are **idempotent** — safe to re-run.
 |---|------|------|---------|
 | 1 | `000_baseline.sql`         | 2026-05-17 | Consolidated schema baseline (customer dues, orders/bill_records dues columns, ledger, RPC). |
 | 2 | `000_baseline_buckets.sql` | 2026-05-17 | Storage buckets + RLS (`store-logos`, `bills`, `software-logos`, `employee-faces`). |
-| 3 | `2026-05-18_local_plan_types.sql` | 2026-05-18 | Allow `local_3` / `local_6` / `local_12` in `menufy_store_subscriptions.plan_type`. |
-| 4 | `2026-05-18_virtual_wallet.sql` | 2026-05-18 | Virtual Wallet add-on: `wallet_balance` + `wallet_link` on `menufy_customers`, `menufy_customer_wallet_transactions` table, `apply_menufy_wallet_transaction` RPC, seeded plans. |
-| 5 | `2026-05-18_addon_combo_price.sql` | 2026-05-18 | Add `addon_combo_price` to `menufy_head_admin_settings` — combo bundle price applied when customer selects all 4 add-ons at checkout. |
-| 6 | `2026-05-18_wallet_module_toggle.sql` | 2026-05-18 | Add `wallet_enabled` boolean on `menufy_stores` — Virtual Wallet module toggle on cafe Settings → Modules. |
-| 7 | `2026-05-18_wallet_rpc_v2.sql` | 2026-05-18 | Rewrite `apply_menufy_wallet_transaction` to accept `_store_id` + `_customer_phone` (auto-creates customer) and adds `customer_phone/customer_name/counter_name/order_number` columns to `menufy_customer_wallet_transactions`. |
+| 3 | `2026-05-18_local_plan_types.sql` | 2026-05-18 | Allow `local_3` / `local_6` / `local_12` in `SALEzy_store_subscriptions.plan_type`. |
+| 4 | `2026-05-18_virtual_wallet.sql` | 2026-05-18 | Virtual Wallet add-on: `wallet_balance` + `wallet_link` on `SALEzy_customers`, `SALEzy_customer_wallet_transactions` table, `apply_SALEzy_wallet_transaction` RPC, seeded plans. |
+| 5 | `2026-05-18_addon_combo_price.sql` | 2026-05-18 | Add `addon_combo_price` to `SALEzy_head_admin_settings` — combo bundle price applied when customer selects all 4 add-ons at checkout. |
+| 6 | `2026-05-18_wallet_module_toggle.sql` | 2026-05-18 | Add `wallet_enabled` boolean on `SALEzy_stores` — Virtual Wallet module toggle on cafe Settings → Modules. |
+| 7 | `2026-05-18_wallet_rpc_v2.sql` | 2026-05-18 | Rewrite `apply_SALEzy_wallet_transaction` to accept `_store_id` + `_customer_phone` (auto-creates customer) and adds `customer_phone/customer_name/counter_name/order_number` columns to `SALEzy_customer_wallet_transactions`. |
 
 > Add new rows above this line as `YYYY-MM-DD_<feature>.sql` files are added.
 
 ## What is NOT in this folder (yet)
 
-The very first host bootstrap (creating `menufy_orders`, `menufy_bill_records`,
-`menufy_customers`, `menufy_software_*`, federation tables, etc.) was done via
+The very first host bootstrap (creating `SALEzy_orders`, `SALEzy_bill_records`,
+`SALEzy_customers`, `SALEzy_software_*`, federation tables, etc.) was done via
 ad-hoc prompts before this folder existed. If you are setting up a **brand-new
 empty Supabase project**, run those original bootstrap prompts first:
 
 - `docs/accountancy-app-bootstrap-prompt.md`
-- The salon / MENUfy host bootstrap prompts you previously ran
+- The salon / SALEzy host bootstrap prompts you previously ran
 
 Then run everything in this folder.
 

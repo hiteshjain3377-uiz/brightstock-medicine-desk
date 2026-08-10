@@ -1,4 +1,4 @@
-// MENUfy desktop shell (Tauri 2).
+// SALEzy desktop shell (Tauri 2).
 //
 // Owns the local SQLite file at <app_data_dir>/shop.db and exposes a small set
 // of commands the React app can call via @tauri-apps/api/core `invoke()`.
@@ -151,5 +151,5 @@ fn main() {
             install_id
         ])
         .run(tauri::generate_context!())
-        .expect("error while running MENUfy desktop");
+        .expect("error while running SALEzy desktop");
 }

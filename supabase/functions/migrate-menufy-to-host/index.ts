@@ -1,6 +1,6 @@
 // One-shot migrator: copies this SALEzy project's public tables and storage
-// objects into the new host project, prefixing tables with `menufy_` and
-// buckets with `menufy-`. No auth users to migrate (verified empty).
+// objects into the new host project, prefixing tables with `SALEzy_` and
+// buckets with `SALEzy-`. No auth users to migrate (verified empty).
 //
 // Invoke with: { phase: "tables" | "storage" | "verify", from_table?: string }
 
@@ -39,7 +39,7 @@ async function copyTable(name: string) {
     if (error) return { name, copied, error: error.message };
     if (!data || data.length === 0) break;
     const { error: insErr } = await dst
-      .from(`menufy_${name}`)
+      .from(`SALEzy_${name}`)
       .upsert(data, { onConflict: "id", ignoreDuplicates: false });
     if (insErr) return { name, copied, error: insErr.message };
     copied += data.length;
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
       const dst = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
       const rows = [];
       for (const t of TABLES) {
-        const [s, d] = await Promise.all([countRows(src, t), countRows(dst, `menufy_${t}`)]);
+        const [s, d] = await Promise.all([countRows(src, t), countRows(dst, `SALEzy_${t}`)]);
         rows.push({ table: t, source: s, host: d, match: s === d });
       }
       return json({

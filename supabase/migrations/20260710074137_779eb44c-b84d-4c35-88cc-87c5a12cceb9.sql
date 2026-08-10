@@ -1,10 +1,10 @@
--- Unified expenses feed for MENUfy Admin Dashboard "Expenses" tab.
+-- Unified expenses feed for SALEzy Admin Dashboard "Expenses" tab.
 -- The Expense add-on writes one row per spend event (inventory purchase or
 -- operational expense) into this table. Storing both in one shape lets the
 -- Expenses tab render totals, vendor rollups and trend charts from a single
 -- source instead of joining separate tables.
 
-CREATE TABLE IF NOT EXISTS public.menufy_expenses (
+CREATE TABLE IF NOT EXISTS public.SALEzy_expenses (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   store_id          uuid NOT NULL,
   source_software   text NOT NULL DEFAULT 'expense-software',
@@ -35,31 +35,31 @@ CREATE TABLE IF NOT EXISTS public.menufy_expenses (
   updated_at        timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_menufy_expenses_store_date
-  ON public.menufy_expenses(store_id, expense_date DESC);
-CREATE INDEX IF NOT EXISTS idx_menufy_expenses_store_type
-  ON public.menufy_expenses(store_id, expense_type);
-CREATE INDEX IF NOT EXISTS idx_menufy_expenses_vendor
-  ON public.menufy_expenses(store_id, vendor_name);
+CREATE INDEX IF NOT EXISTS idx_SALEzy_expenses_store_date
+  ON public.SALEzy_expenses(store_id, expense_date DESC);
+CREATE INDEX IF NOT EXISTS idx_SALEzy_expenses_store_type
+  ON public.SALEzy_expenses(store_id, expense_type);
+CREATE INDEX IF NOT EXISTS idx_SALEzy_expenses_vendor
+  ON public.SALEzy_expenses(store_id, vendor_name);
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.menufy_expenses TO authenticated;
-GRANT SELECT ON public.menufy_expenses TO anon;
-GRANT ALL ON public.menufy_expenses TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.SALEzy_expenses TO authenticated;
+GRANT SELECT ON public.SALEzy_expenses TO anon;
+GRANT ALL ON public.SALEzy_expenses TO service_role;
 
-ALTER TABLE public.menufy_expenses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_expenses ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "menufy_expenses read" ON public.menufy_expenses;
-CREATE POLICY "menufy_expenses read" ON public.menufy_expenses
+DROP POLICY IF EXISTS "SALEzy_expenses read" ON public.SALEzy_expenses;
+CREATE POLICY "SALEzy_expenses read" ON public.SALEzy_expenses
   FOR SELECT TO anon, authenticated USING (true);
 
-DROP POLICY IF EXISTS "menufy_expenses write" ON public.menufy_expenses;
-CREATE POLICY "menufy_expenses write" ON public.menufy_expenses
+DROP POLICY IF EXISTS "SALEzy_expenses write" ON public.SALEzy_expenses;
+CREATE POLICY "SALEzy_expenses write" ON public.SALEzy_expenses
   FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
-CREATE TRIGGER trg_menufy_expenses_updated_at
-  BEFORE UPDATE ON public.menufy_expenses
+CREATE TRIGGER trg_SALEzy_expenses_updated_at
+  BEFORE UPDATE ON public.SALEzy_expenses
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 DO $$ BEGIN
-  ALTER PUBLICATION supabase_realtime ADD TABLE public.menufy_expenses;
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.SALEzy_expenses;
 EXCEPTION WHEN duplicate_object THEN NULL; WHEN OTHERS THEN NULL; END $$;

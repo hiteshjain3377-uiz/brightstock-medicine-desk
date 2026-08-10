@@ -17,7 +17,7 @@ import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'SALEzy by Bisionn'
 const LOGO_URL =
-  'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
+  'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
 
 interface PaymentRequestEmailProps {
   ownerName?: string

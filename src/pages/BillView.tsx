@@ -63,7 +63,7 @@ const BillView = () => {
       let data: any[] | null = null;
       if (token) {
         const { data: byToken } = await supabase
-          .from("menufy_bill_records")
+          .from("SALEzy_bill_records")
           .select("*")
           .ilike("id", `${token}%`)
           .limit(1);
@@ -72,7 +72,7 @@ const BillView = () => {
 
       if (!data) {
         const { data: bySlug } = await supabase
-          .from("menufy_bill_records")
+          .from("SALEzy_bill_records")
           .select("*")
           .eq("store_slug", slugParam)
           .eq("order_number", orderParam)
@@ -103,7 +103,7 @@ const BillView = () => {
         };
         setBill(parsed as BillRecord);
         const { data: storeData } = await supabase
-          .from("menufy_stores")
+          .from("SALEzy_stores")
           .select("currency_symbol, tagline, gst_percentage, gst_number")
           .eq("id", parsed.store_id)
           .maybeSingle();

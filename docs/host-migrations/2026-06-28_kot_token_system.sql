@@ -5,22 +5,22 @@
 -- trigger so EVERY order-creation channel (POS, QR scan, waiter, platform
 -- webhooks, manual) gets a token automatically without any client-side change.
 --
--- Business day window uses menufy_stores.business_day_reset_time (IST), the
+-- Business day window uses SALEzy_stores.business_day_reset_time (IST), the
 -- same rollover that powers analytics and the cash counter.
 --
 -- Idempotent: safe to re-run.
 
-ALTER TABLE public.menufy_orders
+ALTER TABLE public.SALEzy_orders
   ADD COLUMN IF NOT EXISTS token_number  integer,
   ADD COLUMN IF NOT EXISTS kot_printed   boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS bill_printed  boolean NOT NULL DEFAULT false;
 
-CREATE INDEX IF NOT EXISTS idx_menufy_orders_store_token_created
-  ON public.menufy_orders (store_id, created_at DESC)
+CREATE INDEX IF NOT EXISTS idx_SALEzy_orders_store_token_created
+  ON public.SALEzy_orders (store_id, created_at DESC)
   WHERE token_number IS NOT NULL;
 
 -- ---------- Token assignment trigger ----------
-CREATE OR REPLACE FUNCTION public.assign_menufy_order_token()
+CREATE OR REPLACE FUNCTION public.assign_SALEzy_order_token()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -45,7 +45,7 @@ BEGIN
     BEGIN
       SELECT COALESCE(business_day_reset_time, '00:00:00'::time)
         INTO reset_time
-      FROM public.menufy_stores
+      FROM public.SALEzy_stores
       WHERE id = NEW.store_id;
     EXCEPTION WHEN OTHERS THEN
       reset_time := '00:00:00';
@@ -67,7 +67,7 @@ BEGIN
 
   SELECT COALESCE(MAX(token_number), 100)
     INTO max_token
-  FROM public.menufy_orders
+  FROM public.SALEzy_orders
   WHERE store_id = NEW.store_id
     AND created_at >= bd_start
     AND created_at <  bd_end
@@ -82,11 +82,11 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_assign_menufy_order_token ON public.menufy_orders;
-CREATE TRIGGER trg_assign_menufy_order_token
-  BEFORE INSERT ON public.menufy_orders
+DROP TRIGGER IF EXISTS trg_assign_SALEzy_order_token ON public.SALEzy_orders;
+CREATE TRIGGER trg_assign_SALEzy_order_token
+  BEFORE INSERT ON public.SALEzy_orders
   FOR EACH ROW
-  EXECUTE FUNCTION public.assign_menufy_order_token();
+  EXECUTE FUNCTION public.assign_SALEzy_order_token();
 
 -- ---------- Backfill tokens for existing rows (best effort, grouped by IST date) ----------
 DO $$
@@ -99,13 +99,13 @@ DECLARE
 BEGIN
   FOR r IN
     SELECT id, store_id, created_at
-    FROM public.menufy_orders
+    FROM public.SALEzy_orders
     WHERE token_number IS NULL
     ORDER BY store_id, created_at
   LOOP
     SELECT COALESCE(business_day_reset_time, '00:00:00'::time)
       INTO reset_time
-    FROM public.menufy_stores WHERE id = r.store_id;
+    FROM public.SALEzy_stores WHERE id = r.store_id;
     reset_time := COALESCE(reset_time, '00:00:00'::time);
 
     bd_start := date_trunc('day', r.created_at AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata';
@@ -113,13 +113,13 @@ BEGIN
 
     SELECT COALESCE(MAX(token_number), 100) + 1
       INTO counter
-    FROM public.menufy_orders
+    FROM public.SALEzy_orders
     WHERE store_id = r.store_id
       AND created_at >= bd_start AND created_at < bd_end
       AND token_number IS NOT NULL;
 
     IF counter > 999 THEN counter := 101; END IF;
 
-    UPDATE public.menufy_orders SET token_number = counter WHERE id = r.id;
+    UPDATE public.SALEzy_orders SET token_number = counter WHERE id = r.id;
   END LOOP;
 END $$;

@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
   if (bytes.byteLength > MAX_BYTES) return json({ error: 'file_too_large' }, 400)
 
   const admin = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
-  const storageBucket = bucket === 'store-logos' ? 'menufy-store-logos' : 'menufy-software-logos'
+  const storageBucket = bucket === 'store-logos' ? 'SALEzy-store-logos' : 'SALEzy-software-logos'
 
   // --- Authorization ---
   if (bucket === 'store-logos') {
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
     if (!storeId || !accessCode) return json({ error: 'missing_store_credentials' }, 401)
 
     const { data: store, error } = await admin
-      .from('menufy_stores')
+      .from('SALEzy_stores')
       .select('id, access_code')
       .eq('id', storeId)
       .maybeSingle()
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     if (!accessCode || !password) return json({ error: 'missing_admin_credentials' }, 401)
 
     const { data: settings, error } = await admin
-      .from('menufy_head_admin_settings')
+      .from('SALEzy_head_admin_settings')
       .select('access_code, password')
       .limit(1)
       .maybeSingle()

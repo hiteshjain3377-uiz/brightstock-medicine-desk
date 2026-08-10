@@ -1,6 +1,6 @@
 
 -- Lock down legacy 'bills' bucket: remove public read/write, make private.
--- The app uses 'menufy-bills' on the host project; this local bucket is residual.
+-- The app uses 'SALEzy-bills' on the host project; this local bucket is residual.
 DROP POLICY IF EXISTS "Anyone can read bills" ON storage.objects;
 DROP POLICY IF EXISTS "Anyone can upload bills" ON storage.objects;
 UPDATE storage.buckets SET public = false WHERE id = 'bills';

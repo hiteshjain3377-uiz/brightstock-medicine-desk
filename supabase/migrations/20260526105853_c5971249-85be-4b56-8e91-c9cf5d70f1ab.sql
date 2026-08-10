@@ -26,32 +26,32 @@ BEGIN
 END $$;
 
 -- ========================================================================
--- 2. menufy_dashboard_banners — keep public SELECT for active, lock writes
+-- 2. SALEzy_dashboard_banners — keep public SELECT for active, lock writes
 -- ========================================================================
-DROP POLICY IF EXISTS "Public can view active dashboard banners" ON public.menufy_dashboard_banners;
-DROP POLICY IF EXISTS "Anyone can view all dashboard banners (admin)" ON public.menufy_dashboard_banners;
-DROP POLICY IF EXISTS "Anyone can insert dashboard banners" ON public.menufy_dashboard_banners;
-DROP POLICY IF EXISTS "Anyone can update dashboard banners" ON public.menufy_dashboard_banners;
-DROP POLICY IF EXISTS "Anyone can delete dashboard banners" ON public.menufy_dashboard_banners;
+DROP POLICY IF EXISTS "Public can view active dashboard banners" ON public.SALEzy_dashboard_banners;
+DROP POLICY IF EXISTS "Anyone can view all dashboard banners (admin)" ON public.SALEzy_dashboard_banners;
+DROP POLICY IF EXISTS "Anyone can insert dashboard banners" ON public.SALEzy_dashboard_banners;
+DROP POLICY IF EXISTS "Anyone can update dashboard banners" ON public.SALEzy_dashboard_banners;
+DROP POLICY IF EXISTS "Anyone can delete dashboard banners" ON public.SALEzy_dashboard_banners;
 
 CREATE POLICY "Public can view active dashboard banners"
-  ON public.menufy_dashboard_banners FOR SELECT
+  ON public.SALEzy_dashboard_banners FOR SELECT
   USING (is_active = true);
 
 -- ========================================================================
--- 3. menufy_hero_banners — add public SELECT (active), keep writes locked
+-- 3. SALEzy_hero_banners — add public SELECT (active), keep writes locked
 -- ========================================================================
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='menufy_hero_banners') THEN
-    EXECUTE 'ALTER TABLE public.menufy_hero_banners ENABLE ROW LEVEL SECURITY';
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='SALEzy_hero_banners') THEN
+    EXECUTE 'ALTER TABLE public.SALEzy_hero_banners ENABLE ROW LEVEL SECURITY';
     IF NOT EXISTS (
       SELECT 1 FROM pg_policies
-      WHERE schemaname='public' AND tablename='menufy_hero_banners'
+      WHERE schemaname='public' AND tablename='SALEzy_hero_banners'
         AND policyname='Public can view active hero banners'
     ) THEN
       EXECUTE $p$CREATE POLICY "Public can view active hero banners"
-        ON public.menufy_hero_banners FOR SELECT
+        ON public.SALEzy_hero_banners FOR SELECT
         USING (COALESCE(is_active, true) = true)$p$;
     END IF;
   END IF;

@@ -80,7 +80,7 @@ const AdminLogin = () => {
           const store = JSON.parse(storedStore);
           // Verify store still exists and is active
           const { data, error } = await supabase
-            .from("menufy_stores")
+            .from("SALEzy_stores")
             .select("id, name, status")
             .eq("id", store.id)
             .maybeSingle();
@@ -179,7 +179,7 @@ const AdminLogin = () => {
 
     // Look up store by access code
     const { data: store, error } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("id, name, email, status, access_code, admin_password, created_at")
       .eq("access_code", storeCode.toUpperCase())
       .maybeSingle();
@@ -248,7 +248,7 @@ const AdminLogin = () => {
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { error } = await supabase
-      .from("menufy_store_subscriptions")
+      .from("SALEzy_store_subscriptions")
       .insert({
         store_id: authenticatedStore.id,
         plan_type: selectedPlan.id,

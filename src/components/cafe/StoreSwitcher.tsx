@@ -40,12 +40,12 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
   const fetchLinkedStores = async () => {
     try {
       const { data: linkedToMe, error: error1 } = await supabase
-        .from("menufy_linked_stores")
+        .from("SALEzy_linked_stores")
         .select("id, linked_store_id")
         .eq("primary_store_id", currentStoreId);
 
       const { data: linkedFromMe, error: error2 } = await supabase
-        .from("menufy_linked_stores")
+        .from("SALEzy_linked_stores")
         .select("id, primary_store_id")
         .eq("linked_store_id", currentStoreId);
 
@@ -62,7 +62,7 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
       let storesById: Record<string, { id: string; name: string }> = {};
       if (otherIds.length > 0) {
         const { data: stores } = await supabase
-          .from("menufy_stores")
+          .from("SALEzy_stores")
           .select("id, name")
           .in("id", otherIds);
         storesById = Object.fromEntries(

@@ -1,7 +1,7 @@
 // Generic outbound dispatcher: pushes a SALEzy event to every add-on that
 // the given store has installed and that has the matching permission.
 //
-// Replaces the narrower `menufy-webhook-dispatch` function — the old one
+// Replaces the narrower `SALEzy-webhook-dispatch` function — the old one
 // dispatched to add-ons configured in `platform_softwares` directly.
 // This one reads from `installed_addons` (per-branch, with the add-on's own
 // API key) and POSTs to `${addon_base_url}/ingest`.
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     );
 
     const envelope = {
-      source_software: "menufy",
+      source_software: "SALEzy",
       source_store_id: store_id,
       event,
       occurred_at: new Date().toISOString(),
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
           headers: {
             Authorization: `Bearer ${raw}`,
             "Content-Type": "application/json",
-            "X-Source-Software": "menufy",
+            "X-Source-Software": "SALEzy",
             "X-Source-Store": store_id,
             "X-Event": event,
           },

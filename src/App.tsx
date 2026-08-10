@@ -24,7 +24,7 @@ function lazyWithRetry<T extends ComponentType<any>>(
         /Failed to fetch dynamically imported module/i.test(msg) ||
         /Importing a module script failed/i.test(msg) ||
         /ChunkLoadError/i.test(msg);
-      const KEY = "__menufy_chunk_reload__";
+      const KEY = "__SALEzy_chunk_reload__";
       if (isChunkError && !sessionStorage.getItem(KEY)) {
         sessionStorage.setItem(KEY, "1");
         window.location.reload();

@@ -18,7 +18,7 @@ import { corsHeaders, jsonResponse, sha256Hex } from "../_shared/addon-integrati
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
 // SUPABASE_URL is kept ONLY to build externally-callable function endpoints
-// (which still live on the Lovable Cloud project). All `menufy_*` DB reads/writes
+// (which still live on the Lovable Cloud project). All `SALEzy_*` DB reads/writes
 // go through the host helper, which targets NEW_HOST_*.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const HOST_URL = getHostUrl();
@@ -490,7 +490,7 @@ Deno.serve(async (req) => {
           inboundPerms = ["inventory.write"];
         }
 
-        const inboundEndpoint = `${SUPABASE_URL}/functions/v1/menufy-api/inventory-ingest`;
+        const inboundEndpoint = `${SUPABASE_URL}/functions/v1/SALEzy-api/inventory-ingest`;
 
         return jsonResponse({
           verified: true,

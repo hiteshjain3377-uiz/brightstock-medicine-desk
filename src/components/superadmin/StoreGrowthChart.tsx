@@ -27,7 +27,7 @@ const StoreGrowthChart = ({ title = "Stores Added", subtitle = "Stores created o
     const fetchStores = async () => {
       setLoading(true);
       const { data: localStores } = await supabase
-        .from("menufy_stores")
+        .from("SALEzy_stores")
         .select("id, created_at");
 
       setStores((localStores || []).map((s) => ({ ...s })));

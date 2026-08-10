@@ -1,1 +1,1 @@
-DROP POLICY IF EXISTS "Pending payments readable by anyone (by id lookup)" ON public.menufy_pending_store_payments;
+DROP POLICY IF EXISTS "Pending payments readable by anyone (by id lookup)" ON public.SALEzy_pending_store_payments;

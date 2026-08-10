@@ -26,7 +26,7 @@ const hostClient = () =>
 async function verifyHeadAdmin(accessCode: string, password: string) {
   if (!accessCode || !password) return false;
   const { data } = await hostClient()
-    .from("menufy_head_admin_settings")
+    .from("SALEzy_head_admin_settings")
     .select("access_code, password")
     .maybeSingle();
   if (!data) return false;
@@ -47,10 +47,10 @@ async function getCurrentPassword(): Promise<string> {
   // seed if missing
   const { data: ins } = await c
     .from("store_signup_gate_settings")
-    .insert({ password: "START-MENUFY" })
+    .insert({ password: "START-SALEzy" })
     .select("password")
     .single();
-  return String(ins?.password || "START-MENUFY");
+  return String(ins?.password || "START-SALEzy");
 }
 
 Deno.serve(async (req) => {

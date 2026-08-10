@@ -100,7 +100,7 @@ export async function fetchStoreOperatingHours(
   resetTime: string | null;
 }> {
   const { data } = await supabase
-    .from("menufy_stores")
+    .from("SALEzy_stores")
     .select("menu_open_time, menu_close_time")
     .eq("id", storeId)
     .single();

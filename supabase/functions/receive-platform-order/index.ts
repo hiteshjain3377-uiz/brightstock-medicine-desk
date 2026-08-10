@@ -75,7 +75,7 @@ serve(async (req) => {
 
     // Find store by API key
     const { data: store, error: storeError } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("id, name")
       .eq(keyColumn, apiKey)
       .single();
@@ -100,7 +100,7 @@ serve(async (req) => {
     startOfDay.setHours(0, 0, 0, 0);
     
     const { count } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("*", { count: "exact", head: true })
       .eq("store_id", store.id)
       .gte("created_at", startOfDay.toISOString());
@@ -109,7 +109,7 @@ serve(async (req) => {
 
     // Create order
     const { data: order, error: orderError } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .insert({
         store_id: store.id,
         order_number: orderNumber,
@@ -152,7 +152,7 @@ serve(async (req) => {
       }));
 
       const { error: itemsError } = await supabase
-        .from("menufy_order_items")
+        .from("SALEzy_order_items")
         .insert(orderItems);
 
       if (itemsError) {

@@ -1,9 +1,9 @@
-# Wiring Add-on Events from MENUfy (Source-Software Side)
+# Wiring Add-on Events from SALEzy (Source-Software Side)
 
 If the Accountancy / Payroll / Ledger add-on shows orders but **not**
 expenses, customers, or cash-register data, the cause is almost always
 that the source software never **pushed** those events. The PULL REST
-endpoints (`/menufy-api/expenses`, `/customers`, `/cash-register`,
+endpoints (`/SALEzy-api/expenses`, `/customers`, `/cash-register`,
 `/inventory`, `/staff`) work, but the add-on usually consumes data from
 the realtime push stream first and only falls back to PULL on demand.
 
@@ -15,13 +15,13 @@ This doc lists every place the source software MUST call
 
 | Data       | Realtime PUSH                | PULL endpoint                    |
 | ---------- | ---------------------------- | -------------------------------- |
-| orders     | `order.created` / `order.completed` | `/menufy-api/orders`       |
-| sales      | (derived from orders)        | `/menufy-api/sales`              |
-| expenses   | `expense.created`            | `/menufy-api/expenses`           |
-| cash       | `cash_register.closed`       | `/menufy-api/cash-register`      |
-| customers  | `customer.created`           | `/menufy-api/customers`          |
-| inventory  | — (PULL only, on demand)     | `/menufy-api/inventory`          |
-| staff      | — (PULL only, on demand)     | `/menufy-api/staff`              |
+| orders     | `order.created` / `order.completed` | `/SALEzy-api/orders`       |
+| sales      | (derived from orders)        | `/SALEzy-api/sales`              |
+| expenses   | `expense.created`            | `/SALEzy-api/expenses`           |
+| cash       | `cash_register.closed`       | `/SALEzy-api/cash-register`      |
+| customers  | `customer.created`           | `/SALEzy-api/customers`          |
+| inventory  | — (PULL only, on demand)     | `/SALEzy-api/inventory`          |
+| staff      | — (PULL only, on demand)     | `/SALEzy-api/staff`              |
 
 `fireAddonEvent` is fire-and-forget; it never blocks the user flow and
 silently no-ops if the store has no installed add-ons.
@@ -100,8 +100,8 @@ and the cash register report (pending → paid path). All push
 
 They change rarely and the add-on can fetch them on demand:
 
-- `GET /menufy-api/inventory`
-- `GET /menufy-api/staff`
+- `GET /SALEzy-api/inventory`
+- `GET /SALEzy-api/staff`
 
 If a remix wants realtime stock movement, add custom event names
 (e.g. `inventory.adjusted`) and extend `EVENT_PERMISSION` in
@@ -119,11 +119,11 @@ For Accountancy / Ledger / Payroll the canonical set is:
 ```
 
 - For **add-on-issued** keys (`acc_live_…`): the add-on's `/verify`
-  response must list those slugs. MENUfy stores them verbatim in
+  response must list those slugs. SALEzy stores them verbatim in
   `installed_addons.granted_permissions`. To upgrade existing
   connections without reinstalling, the add-on can re-issue the key or
   the operator can update the row.
-- For **MENUfy-issued** keys (`mfy_live_…`): set them in HeadAdmin →
+- For **SALEzy-issued** keys (`mfy_live_…`): set them in HeadAdmin →
   Connected Softwares → \[Add-on\] → Data Permissions; existing rows in
   `store_addon_connections.data_permissions` need a one-off update.
 
@@ -134,7 +134,7 @@ For Accountancy / Ledger / Payroll the canonical set is:
 3. Confirm `installed_addons.last_pushed_at` updates and `last_error`
    stays `null`.
 4. From the Accountancy app, also call
-   `GET /menufy-api/expenses?preset=this_month` — should return the
+   `GET /SALEzy-api/expenses?preset=this_month` — should return the
    same row.
-5. Reconcile against `/menufy-api/sales?basis=paid` totals per the
+5. Reconcile against `/SALEzy-api/sales?basis=paid` totals per the
    accuracy contract in `docs/addon-integration-contract.md`.

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Port DB functions + triggers from old host to new host (menufy_* tables)
+-- Port DB functions + triggers from old host to new host (SALEzy_* tables)
 -- =============================================================================
 -- Run this in the NEW project (tgvnfnsrmbupoginoyqm) SQL editor.
 -- Idempotent — safe to re-run. All functions are CREATE OR REPLACE; triggers
@@ -38,7 +38,7 @@ BEGIN
   LOOP
     suffix := lpad(floor(random() * 1000)::text, 3, '0');
     candidate := prefix || suffix;
-    IF NOT EXISTS (SELECT 1 FROM public.menufy_stores WHERE access_code = candidate) THEN
+    IF NOT EXISTS (SELECT 1 FROM public.SALEzy_stores WHERE access_code = candidate) THEN
       RETURN candidate;
     END IF;
     attempts := attempts + 1;
@@ -62,9 +62,9 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_menufy_stores_autofill_access_code ON public.menufy_stores;
-CREATE TRIGGER trg_menufy_stores_autofill_access_code
-  BEFORE INSERT ON public.menufy_stores
+DROP TRIGGER IF EXISTS trg_SALEzy_stores_autofill_access_code ON public.SALEzy_stores;
+CREATE TRIGGER trg_SALEzy_stores_autofill_access_code
+  BEFORE INSERT ON public.SALEzy_stores
   FOR EACH ROW EXECUTE FUNCTION public.autofill_store_access_code();
 
 -- =============================================================================
@@ -75,7 +75,7 @@ RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   IF NEW.slug IS NULL THEN
     NEW.slug := lower(regexp_replace(NEW.name, '[^a-zA-Z0-9]+', '-', 'g'));
-    WHILE EXISTS (SELECT 1 FROM public.menufy_stores WHERE slug = NEW.slug AND id != NEW.id) LOOP
+    WHILE EXISTS (SELECT 1 FROM public.SALEzy_stores WHERE slug = NEW.slug AND id != NEW.id) LOOP
       NEW.slug := NEW.slug || '-' || substr(md5(random()::text), 1, 4);
     END LOOP;
   END IF;
@@ -83,9 +83,9 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_menufy_stores_generate_slug ON public.menufy_stores;
-CREATE TRIGGER trg_menufy_stores_generate_slug
-  BEFORE INSERT ON public.menufy_stores
+DROP TRIGGER IF EXISTS trg_SALEzy_stores_generate_slug ON public.SALEzy_stores;
+CREATE TRIGGER trg_SALEzy_stores_generate_slug
+  BEFORE INSERT ON public.SALEzy_stores
   FOR EACH ROW EXECUTE FUNCTION public.generate_store_slug();
 
 -- =============================================================================
@@ -99,11 +99,11 @@ SET search_path = public
 AS $$
 BEGIN
   IF NEW.menu_item_id IS NOT NULL THEN
-    UPDATE public.menufy_menu_items
+    UPDATE public.SALEzy_menu_items
     SET stock = GREATEST(stock - NEW.quantity, 0)
     WHERE id = NEW.menu_item_id AND stock IS NOT NULL;
 
-    UPDATE public.menufy_menu_items
+    UPDATE public.SALEzy_menu_items
     SET is_available = false
     WHERE id = NEW.menu_item_id AND stock IS NOT NULL AND stock <= 0;
   END IF;
@@ -111,9 +111,9 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_menufy_order_items_deduct_stock ON public.menufy_order_items;
-CREATE TRIGGER trg_menufy_order_items_deduct_stock
-  AFTER INSERT ON public.menufy_order_items
+DROP TRIGGER IF EXISTS trg_SALEzy_order_items_deduct_stock ON public.SALEzy_order_items;
+CREATE TRIGGER trg_SALEzy_order_items_deduct_stock
+  AFTER INSERT ON public.SALEzy_order_items
   FOR EACH ROW EXECUTE FUNCTION public.deduct_stock_on_order();
 
 -- =============================================================================
@@ -129,7 +129,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  _row public.menufy_customer_stamps%ROWTYPE;
+  _row public.SALEzy_customer_stamps%ROWTYPE;
   _new_stamps integer;
   _new_earned integer;
   _reward_earned boolean := false;
@@ -139,19 +139,19 @@ BEGIN
   END IF;
 
   BEGIN
-    INSERT INTO public.menufy_stamp_credit_log (order_id, store_id, customer_phone)
+    INSERT INTO public.SALEzy_stamp_credit_log (order_id, store_id, customer_phone)
     VALUES (_order_id, _store_id, _customer_phone);
   EXCEPTION WHEN unique_violation THEN
     RETURN jsonb_build_object('status', 'already_credited_for_order');
   END;
 
-  SELECT * INTO _row FROM public.menufy_customer_stamps
+  SELECT * INTO _row FROM public.SALEzy_customer_stamps
    WHERE store_id = _store_id AND customer_phone = _customer_phone FOR UPDATE;
 
   IF NOT FOUND THEN
     _new_stamps := 1;
     _reward_earned := (_new_stamps >= _stamps_required);
-    INSERT INTO public.menufy_customer_stamps (
+    INSERT INTO public.SALEzy_customer_stamps (
       store_id, customer_phone, customer_name, stamps, total_earned, last_stamp_at
     ) VALUES (
       _store_id, _customer_phone, _customer_name,
@@ -166,7 +166,7 @@ BEGIN
   _new_earned := COALESCE(_row.total_earned,0) + 1;
   _reward_earned := (_new_stamps >= _stamps_required);
 
-  UPDATE public.menufy_customer_stamps
+  UPDATE public.SALEzy_customer_stamps
   SET stamps = CASE WHEN _reward_earned THEN 0 ELSE _new_stamps END,
       total_earned = _new_earned,
       customer_name = COALESCE(_customer_name, customer_name),
@@ -189,7 +189,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  _row public.menufy_customer_stamps%ROWTYPE;
+  _row public.SALEzy_customer_stamps%ROWTYPE;
   _new_stamps integer;
   _new_earned integer;
 BEGIN
@@ -199,14 +199,14 @@ BEGIN
 
   IF _order_id IS NOT NULL THEN
     BEGIN
-      INSERT INTO public.menufy_stamp_revert_log (order_id, store_id, customer_phone)
+      INSERT INTO public.SALEzy_stamp_revert_log (order_id, store_id, customer_phone)
       VALUES (_order_id, _store_id, _customer_phone);
     EXCEPTION WHEN unique_violation THEN
       RETURN jsonb_build_object('status','already_reverted_for_order');
     END;
   END IF;
 
-  SELECT * INTO _row FROM public.menufy_customer_stamps
+  SELECT * INTO _row FROM public.SALEzy_customer_stamps
    WHERE store_id = _store_id AND customer_phone = _customer_phone FOR UPDATE;
 
   IF NOT FOUND THEN RETURN jsonb_build_object('status','no_row'); END IF;
@@ -218,7 +218,7 @@ BEGIN
   _new_stamps := GREATEST(COALESCE(_row.stamps,0) - 1, 0);
   _new_earned := GREATEST(COALESCE(_row.total_earned,0) - 1, 0);
 
-  UPDATE public.menufy_customer_stamps
+  UPDATE public.SALEzy_customer_stamps
   SET stamps = _new_stamps, total_earned = _new_earned, updated_at = now()
   WHERE id = _row.id;
 
@@ -241,7 +241,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  _row public.menufy_customers%ROWTYPE;
+  _row public.SALEzy_customers%ROWTYPE;
   _new_balance numeric(10,2);
 BEGIN
   IF _customer_id IS NULL OR _amount IS NULL OR _amount <= 0 THEN
@@ -251,7 +251,7 @@ BEGIN
     RETURN jsonb_build_object('status','invalid_type');
   END IF;
 
-  SELECT * INTO _row FROM public.menufy_customers WHERE id = _customer_id FOR UPDATE;
+  SELECT * INTO _row FROM public.SALEzy_customers WHERE id = _customer_id FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('status','customer_not_found'); END IF;
 
   IF _type = 'deduct' THEN
@@ -263,11 +263,11 @@ BEGIN
     _new_balance := COALESCE(_row.wallet_balance,0) + _amount;
   END IF;
 
-  UPDATE public.menufy_customers
+  UPDATE public.SALEzy_customers
   SET wallet_balance = _new_balance, updated_at = now()
   WHERE id = _customer_id;
 
-  INSERT INTO public.menufy_customer_wallet_transactions
+  INSERT INTO public.SALEzy_customer_wallet_transactions
     (store_id, customer_id, type, amount, balance_after, order_id, payment_method, note, created_by)
   VALUES
     (_row.store_id, _customer_id, _type, _amount, _new_balance, _order_id, _payment_method, _note, _created_by);
@@ -328,24 +328,24 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_menufy_contact_queries_validate ON public.menufy_contact_queries;
-CREATE TRIGGER trg_menufy_contact_queries_validate
-  BEFORE INSERT OR UPDATE ON public.menufy_contact_queries
+DROP TRIGGER IF EXISTS trg_SALEzy_contact_queries_validate ON public.SALEzy_contact_queries;
+CREATE TRIGGER trg_SALEzy_contact_queries_validate
+  BEFORE INSERT OR UPDATE ON public.SALEzy_contact_queries
   FOR EACH ROW EXECUTE FUNCTION public.validate_contact_query();
 
 CREATE OR REPLACE FUNCTION public.sync_contact_query_comment_preview()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    UPDATE public.menufy_contact_queries
+    UPDATE public.SALEzy_contact_queries
        SET last_comment_preview = NEW.comment_text, updated_at = now()
      WHERE id = NEW.query_id;
     RETURN NEW;
   END IF;
   IF TG_OP = 'DELETE' THEN
-    UPDATE public.menufy_contact_queries
+    UPDATE public.SALEzy_contact_queries
        SET last_comment_preview = (
-         SELECT comment_text FROM public.menufy_contact_query_comments
+         SELECT comment_text FROM public.SALEzy_contact_query_comments
           WHERE query_id = OLD.query_id ORDER BY created_at DESC LIMIT 1
        ), updated_at = now()
      WHERE id = OLD.query_id;
@@ -355,9 +355,9 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_menufy_contact_query_comments_sync ON public.menufy_contact_query_comments;
-CREATE TRIGGER trg_menufy_contact_query_comments_sync
-  AFTER INSERT OR DELETE ON public.menufy_contact_query_comments
+DROP TRIGGER IF EXISTS trg_SALEzy_contact_query_comments_sync ON public.SALEzy_contact_query_comments;
+CREATE TRIGGER trg_SALEzy_contact_query_comments_sync
+  AFTER INSERT OR DELETE ON public.SALEzy_contact_query_comments
   FOR EACH ROW EXECUTE FUNCTION public.sync_contact_query_comment_preview();
 
 -- =============================================================================

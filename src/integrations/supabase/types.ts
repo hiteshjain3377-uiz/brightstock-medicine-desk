@@ -1347,7 +1347,7 @@ export type Database = {
           },
         ]
       }
-      menufy_dashboard_banners: {
+      SALEzy_dashboard_banners: {
         Row: {
           created_at: string
           display_order: number
@@ -1374,7 +1374,7 @@ export type Database = {
         }
         Relationships: []
       }
-      menufy_expenses: {
+      SALEzy_expenses: {
         Row: {
           amount: number
           bill_number: string | null
@@ -1458,7 +1458,7 @@ export type Database = {
         }
         Relationships: []
       }
-      menufy_pending_store_payments: {
+      SALEzy_pending_store_payments: {
         Row: {
           amount: number
           created_at: string

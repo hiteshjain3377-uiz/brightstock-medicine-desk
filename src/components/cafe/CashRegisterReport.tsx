@@ -20,7 +20,7 @@ import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
-import { applyMenufyWalletTransaction } from "@/lib/menufy-wallet";
+import { applySALEzyWalletTransaction } from "@/lib/SALEzy-wallet";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { MarkAsDueDialog } from "./MarkAsDueDialog";
 import {
@@ -211,7 +211,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .channel(`cash-register-orders-${storeId}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'menufy_orders', filter: `store_id=eq.${storeId}` },
+        { event: '*', schema: 'public', table: 'SALEzy_orders', filter: `store_id=eq.${storeId}` },
         () => {
           fetchPendingOrders();
           fetchReport();
@@ -219,7 +219,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       )
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'menufy_order_items' },
+        { event: '*', schema: 'public', table: 'SALEzy_order_items' },
         () => fetchReport()
       )
       .subscribe();
@@ -229,7 +229,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
   const fetchExistingCounters = async () => {
     const { data } = await supabase
-      .from("menufy_cash_register")
+      .from("SALEzy_cash_register")
       .select("id, counter_name, cashier_name, opening_balance, actual_cash, closed_at")
       .eq("store_id", storeId)
       .eq("date", selectedDate)
@@ -254,7 +254,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
   const fetchStoreInfo = async () => {
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name, address, slug, whatsapp_bill_enabled, wallet_enabled, logo_url, contact_number")
       .eq("id", storeId)
       .single();
@@ -271,7 +271,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       setWalletEnabled(!!(data as any).wallet_enabled);
     }
     const { data: memSettings } = await (supabase as any)
-      .from("menufy_membership_settings")
+      .from("SALEzy_membership_settings")
       .select("is_enabled")
       .eq("store_id", storeId)
       .maybeSingle();
@@ -281,7 +281,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const fetchPendingOrders = async () => {
     const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("id, order_number, customer_name, customer_phone, total_amount, created_at, order_type")
       .eq("store_id", storeId)
       .gte("created_at", bdStart)
@@ -300,7 +300,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     
     const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
     const { data: orders, error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("*")
       .eq("store_id", storeId)
       .gte("created_at", bdStart2)
@@ -395,7 +395,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     // Dues aggregation: any order in window with due_amount > 0
     const { data: dueOrders } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("due_amount")
       .eq("store_id", storeId)
       .gte("created_at", bdStart2)
@@ -408,7 +408,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     // Wallet recharges in window, grouped by payment method
     const { data: recharges } = await (supabase as any)
-      .from("menufy_customer_wallet_transactions")
+      .from("SALEzy_customer_wallet_transactions")
       .select("amount, payment_method")
       .eq("store_id", storeId)
       .eq("type", "recharge")
@@ -439,7 +439,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         const membershipOrderItems: any[] = [];
         for (let i = 0; i < paidOrderIds.length; i += 100) {
           const { data: items, error: itemErr } = await (supabase as any)
-            .from("menufy_order_items")
+            .from("SALEzy_order_items")
             .select("order_id, item_name, total_price")
             .in("order_id", paidOrderIds.slice(i, i + 100))
             .ilike("item_name", "%membership%");
@@ -459,7 +459,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         });
         if (membershipOrderItems.length === 0) {
           const { data: memberships, error: mErr } = await (supabase as any)
-            .from("menufy_customer_memberships")
+            .from("SALEzy_customer_memberships")
             .select("tier, amount_paid, payment_status, start_date, created_at, updated_at")
             .eq("store_id", storeId)
             .in("payment_status", ["completed", "paid"]);
@@ -491,7 +491,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     setProcessingPayment(orderId);
     
     const { data: orderData } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("*")
       .eq("id", orderId)
       .single();
@@ -504,7 +504,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         return;
       }
       try {
-        await applyMenufyWalletTransaction({
+        await applySALEzyWalletTransaction({
           storeId: storeId!,
           customerPhone: phone,
           customerName: (orderData as any)?.customer_name || null,
@@ -526,7 +526,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     // Admin-side settlements must not appear under any counter bucket.
     updatePayload.counter_name = null;
     const { error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update(updatePayload)
       .eq("id", orderId);
 
@@ -539,7 +539,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     // Clear counter-origin flag too (best-effort if column not migrated yet).
     try {
       await (supabase as any)
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .update({ is_counter_origin: false })
         .eq("id", orderId);
     } catch (e) {
@@ -547,7 +547,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
     
     if (orderData?.table_id) {
-      await supabase.from("menufy_cafe_tables").update({ status: "available" }).eq("id", orderData.table_id);
+      await supabase.from("SALEzy_cafe_tables").update({ status: "available" }).eq("id", orderData.table_id);
     }
     
     const paidOrder = pendingOrders.find(o => o.id === orderId);
@@ -596,7 +596,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
 
     const { data: fetchedItems } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("item_name, quantity, total_price")
       .eq("order_id", order.id);
 
@@ -605,7 +605,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     })) || [];
 
     const { data: fullOrder } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("subtotal, tax_amount, discount_amount")
       .eq("id", order.id)
       .maybeSingle();
@@ -640,7 +640,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   // Store counters management (persistent config)
   const fetchStoreCounters = async () => {
     const { data } = await supabase
-      .from("menufy_store_counters")
+      .from("SALEzy_store_counters")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at");
@@ -667,7 +667,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       toast({ title: "Counter name already exists", variant: "destructive" });
       return;
     }
-    const { error } = await supabase.from("menufy_store_counters").insert({
+    const { error } = await supabase.from("SALEzy_store_counters").insert({
       store_id: storeId,
       counter_name: newCounterName.trim(),
       cashier_name: newCashierName.trim() || null,
@@ -697,7 +697,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const updateStoreCounter = async () => {
     if (!editingCounter) return;
     const { error } = await supabase
-      .from("menufy_store_counters")
+      .from("SALEzy_store_counters")
       .update({
         cashier_name: editCounterCashier.trim() || null,
         password: editCounterPassword.trim() || null,
@@ -726,14 +726,14 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     if (!counterToDelete) return;
     // Delete from store_counters table
     await supabase
-      .from("menufy_store_counters")
+      .from("SALEzy_store_counters")
       .delete()
       .eq("id", counterToDelete);
     // Also clean up cash_register entries
     const deletedCounter = storeCounters.find((c: any) => c.id === counterToDelete);
     if (deletedCounter) {
       await supabase
-        .from("menufy_cash_register")
+        .from("SALEzy_cash_register")
         .delete()
         .eq("store_id", storeId)
         .eq("date", selectedDate)
@@ -779,7 +779,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const diff = actualCashNum - expCash;
 
     const { error } = await supabase
-      .from("menufy_cash_register")
+      .from("SALEzy_cash_register")
       .upsert({
         store_id: storeId,
         date: selectedDate,

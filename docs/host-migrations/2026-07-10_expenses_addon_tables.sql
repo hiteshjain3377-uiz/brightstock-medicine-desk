@@ -1,7 +1,7 @@
 -- 2026-07-10 — Expense Add-on tables (shared backend)
 --
 -- The Admin Dashboard "Expenses" tab reads from three tables populated by
--- the MENUfy Expense Software add-on. Every table is scoped by store_id so a
+-- the SALEzy Expense Software add-on. Every table is scoped by store_id so a
 -- branch only ever sees its own spend.
 --
 -- Sources aggregated in the UI:

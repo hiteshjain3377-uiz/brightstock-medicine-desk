@@ -1,6 +1,6 @@
 -- 2026-05-30 — Store Hold feature
 --
--- Adds a "hold" toggle to menufy_stores. When a store is on hold:
+-- Adds a "hold" toggle to SALEzy_stores. When a store is on hold:
 --   • Every feature (POS, Orders, Digital Menu, Cash Counter, external links…)
 --     is blocked.
 --   • Subscription + add-on timelines freeze (we pause the countdown by
@@ -12,12 +12,12 @@
 --
 -- Idempotent — safe to re-run.
 
-ALTER TABLE public.menufy_stores
+ALTER TABLE public.SALEzy_stores
   ADD COLUMN IF NOT EXISTS is_on_hold boolean NOT NULL DEFAULT false;
 
-ALTER TABLE public.menufy_stores
+ALTER TABLE public.SALEzy_stores
   ADD COLUMN IF NOT EXISTS hold_started_at timestamptz NULL;
 
-CREATE INDEX IF NOT EXISTS idx_menufy_stores_is_on_hold
-  ON public.menufy_stores (is_on_hold)
+CREATE INDEX IF NOT EXISTS idx_SALEzy_stores_is_on_hold
+  ON public.SALEzy_stores (is_on_hold)
   WHERE is_on_hold = true;

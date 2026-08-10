@@ -1,4 +1,4 @@
-# MENUfy Desktop (Tauri shell) — starter kit
+# SALEzy Desktop (Tauri shell) — starter kit
 
 This folder is the **Phase 2 starter kit** for the Local plan. It will NOT
 build inside Lovable's sandbox (no Rust toolchain). You must `git pull` the
@@ -30,9 +30,9 @@ The DB file lives at:
 
 | OS      | Path                                                       |
 | ------- | ---------------------------------------------------------- |
-| Windows | `%APPDATA%\in.bisionn.menufy\shop.db`                      |
-| macOS   | `~/Library/Application Support/in.bisionn.menufy/shop.db`  |
-| Linux   | `~/.local/share/in.bisionn.menufy/shop.db`                 |
+| Windows | `%APPDATA%\in.bisionn.SALEzy\shop.db`                      |
+| macOS   | `~/Library/Application Support/in.bisionn.SALEzy/shop.db`  |
+| Linux   | `~/.local/share/in.bisionn.SALEzy/shop.db`                 |
 
 ## One-time setup on your machine
 
@@ -81,7 +81,7 @@ Output: `src-tauri/target/release/bundle/...`
 Tauri needs platform icons in `src-tauri/icons/`. Generate them once:
 
 ```bash
-npx @tauri-apps/cli icon ./public/icons/menufy-icon-512.png
+npx @tauri-apps/cli icon ./public/icons/SALEzy-icon-512.png
 ```
 
 ## Code signing (required for distribution)
@@ -95,7 +95,7 @@ npx @tauri-apps/cli icon ./public/icons/menufy-icon-512.png
 
 The `plugins.updater.endpoints` URL in `tauri.conf.json` should point to a
 JSON manifest hosted on your site or in a public Supabase storage bucket.
-Generate a signing keypair with `npx tauri signer generate -w ~/.tauri/menufy.key`
+Generate a signing keypair with `npx tauri signer generate -w ~/.tauri/SALEzy.key`
 and put the **public** key in `tauri.conf.json > plugins.updater.pubkey`.
 
 ## React-side wiring (do this after the first successful `tauri dev`)
@@ -115,7 +115,7 @@ and put the **public** key in `tauri.conf.json > plugins.updater.pubkey`.
 Lovable. It expects (and you must add later via a migration):
 
 ```sql
-ALTER TABLE menufy_store_subscriptions
+ALTER TABLE SALEzy_store_subscriptions
   ADD COLUMN IF NOT EXISTS install_id TEXT;
 ```
 

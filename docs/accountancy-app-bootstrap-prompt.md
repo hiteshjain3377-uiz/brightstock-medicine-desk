@@ -2,7 +2,7 @@
 
 Copy everything below the line into a brand-new Lovable project. It is a
 single, self-contained prompt that builds the Accountancy add-on app
-end-to-end so any source software (MENUfy, Salon, Hotel, Medicine, …)
+end-to-end so any source software (SALEzy, Salon, Hotel, Medicine, …)
 can plug in with zero per-integration code.
 
 ---
@@ -25,8 +25,8 @@ Do NOT enable email auto-confirm.
 HeadAdmin curates the list of source softwares this Accountancy app can ingest from.
 Columns:
 - `id uuid pk`
-- `name text` (e.g. "MENUfy")
-- `slug text unique` (e.g. "menufy")
+- `name text` (e.g. "SALEzy")
+- `slug text unique` (e.g. "SALEzy")
 - `logo_url text`
 - `description text`
 - `default_permissions text[]` (e.g. `{"sales","orders","expenses","cash_register"}`)

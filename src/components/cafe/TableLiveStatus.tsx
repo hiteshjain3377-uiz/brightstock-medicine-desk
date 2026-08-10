@@ -35,7 +35,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
         {
           event: '*',
           schema: 'public',
-          table: 'menufy_cafe_tables',
+          table: 'SALEzy_cafe_tables',
           filter: `store_id=eq.${storeId}`,
         },
         (payload) => {
@@ -64,7 +64,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
   const fetchTables = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("menufy_cafe_tables")
+      .from("SALEzy_cafe_tables")
       .select("*")
       .eq("store_id", storeId)
       .order("table_number");
@@ -78,7 +78,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
 
   const updateTableStatus = async (tableId: string, status: string) => {
     const { error } = await supabase
-      .from("menufy_cafe_tables")
+      .from("SALEzy_cafe_tables")
       .update({ status })
       .eq("id", tableId);
 

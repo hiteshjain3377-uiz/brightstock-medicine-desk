@@ -70,7 +70,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
 
   // Save bill record to database and get the inserted id
   const { data: inserted } = await supabase
-    .from("menufy_bill_records")
+    .from("SALEzy_bill_records")
     .insert({
       store_id: storeId || storeSlug,
       store_slug: storeSlug,

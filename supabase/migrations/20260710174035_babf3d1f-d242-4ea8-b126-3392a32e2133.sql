@@ -1,24 +1,24 @@
 
 -- 1) Lock down expenses tables
 DROP POLICY IF EXISTS "expenses dashboard read" ON public.expenses;
-DROP POLICY IF EXISTS "menufy_expenses read" ON public.menufy_expenses;
-DROP POLICY IF EXISTS "menufy_expenses write" ON public.menufy_expenses;
+DROP POLICY IF EXISTS "SALEzy_expenses read" ON public.SALEzy_expenses;
+DROP POLICY IF EXISTS "SALEzy_expenses write" ON public.SALEzy_expenses;
 
 ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_expenses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_expenses ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.expenses FROM anon, authenticated;
-REVOKE ALL ON public.menufy_expenses FROM anon, authenticated;
+REVOKE ALL ON public.SALEzy_expenses FROM anon, authenticated;
 GRANT ALL ON public.expenses TO service_role;
-GRANT ALL ON public.menufy_expenses TO service_role;
+GRANT ALL ON public.SALEzy_expenses TO service_role;
 
--- 2) Remove menufy_expenses from realtime publication
+-- 2) Remove SALEzy_expenses from realtime publication
 DO $$ BEGIN
   IF EXISTS (
     SELECT 1 FROM pg_publication_tables
-    WHERE pubname='supabase_realtime' AND schemaname='public' AND tablename='menufy_expenses'
+    WHERE pubname='supabase_realtime' AND schemaname='public' AND tablename='SALEzy_expenses'
   ) THEN
-    ALTER PUBLICATION supabase_realtime DROP TABLE public.menufy_expenses;
+    ALTER PUBLICATION supabase_realtime DROP TABLE public.SALEzy_expenses;
   END IF;
 END $$;
 

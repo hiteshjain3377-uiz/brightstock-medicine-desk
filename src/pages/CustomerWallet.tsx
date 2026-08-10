@@ -52,15 +52,15 @@ const CustomerWallet = () => {
       const { storeId, customerId } = decoded;
       try {
         const [storeRes, custRes, txnRes] = await Promise.all([
-          supabase.from("menufy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("SALEzy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
           supabase
-            .from("menufy_customers")
+            .from("SALEzy_customers")
             .select("name, phone, wallet_balance")
             .eq("id", customerId)
             .eq("store_id", storeId)
             .maybeSingle(),
           supabase
-            .from("menufy_customer_wallet_transactions")
+            .from("SALEzy_customer_wallet_transactions")
             .select("id, type, amount, balance_after, note, payment_method, created_at")
             .eq("customer_id", customerId)
             .eq("store_id", storeId)

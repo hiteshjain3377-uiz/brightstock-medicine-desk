@@ -114,7 +114,7 @@ const AdminDashboard = () => {
         const store = JSON.parse(stored);
         // Fetch full store data including created_at and status
         const { data: fullStore } = await supabase
-          .from("menufy_stores")
+          .from("SALEzy_stores")
           .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
           .single();
@@ -163,7 +163,7 @@ const AdminDashboard = () => {
     const fetchPendingCount = async () => {
       const today = new Date().toISOString().split('T')[0];
       const { count } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeData.id)
         .eq("status", "pending")
@@ -180,7 +180,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'menufy_orders',
+        table: 'SALEzy_orders',
         filter: `store_id=eq.${storeData.id}`
       }, (payload) => {
         fetchPendingCount();
@@ -204,7 +204,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', {
         event: 'UPDATE',
         schema: 'public',
-        table: 'menufy_stores',
+        table: 'SALEzy_stores',
         filter: `id=eq.${storeData.id}`
       }, async (payload) => {
         const newStatus = (payload.new as any)?.status;

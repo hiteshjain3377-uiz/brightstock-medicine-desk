@@ -167,9 +167,9 @@ const MembershipCard = () => {
       const { storeId, phone } = decoded;
       try {
         const [storeRes, memRes] = await Promise.all([
-          supabase.from("menufy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
+          supabase.from("SALEzy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
           (supabase as any)
-            .from("menufy_customer_memberships")
+            .from("SALEzy_customer_memberships")
             .select("*")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)
@@ -186,7 +186,7 @@ const MembershipCard = () => {
           return;
         }
         const planRes = await (supabase as any)
-          .from("menufy_membership_plans")
+          .from("SALEzy_membership_plans")
           .select("*")
           .eq("store_id", storeId)
           .eq("tier", memRes.data.tier)

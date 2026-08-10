@@ -1,4 +1,4 @@
-# Migrate MENUfy → New Shared Supabase Backend
+# Migrate SALEzy → New Shared Supabase Backend
 
 This is the end-to-end runbook. Follow it top-to-bottom. Anywhere it says
 "**YOU**" you do it manually; "**LOVABLE**" means I do it from chat.
@@ -6,7 +6,7 @@ This is the end-to-end runbook. Follow it top-to-bottom. Anywhere it says
 Prefix convention in the new project (already baked into the existing
 `docs/host-migrations/*.sql`):
 
-- `menufy_*`     — this MENUfy app
+- `SALEzy_*`     — this SALEzy app
 - `superadmin_*` — the SuperAdmin Hub
 - `addon1_*`     — Addon1
 - `expense_*`    — Expense
@@ -20,8 +20,8 @@ Prefix convention in the new project (already baked into the existing
 After Phase 3 cutover the system runs as a **clean two-project split**:
 
 **New Supabase project (`tgvnfnsrmbupoginoyqm`) — DATA**
-- All `menufy_*` tables (and `superadmin_*`, `addon1_*`, … as those ship)
-- All `menufy-*` storage buckets
+- All `SALEzy_*` tables (and `superadmin_*`, `addon1_*`, … as those ship)
+- All `SALEzy-*` storage buckets
 - `auth.users` (the only auth source of truth for the frontend)
 - Frontend (`src/integrations/supabase/client.ts`) talks directly here for
   reads / writes / auth / storage / realtime.
@@ -82,7 +82,7 @@ correct as-is.
    - Enable **Google** (paste your existing Google OAuth client ID + secret;
      same credentials work).
 4. (Optional) In the new project's Authentication settings, set
-   "Site URL" to your production domain (e.g. `https://menufy.bisionn.in`).
+   "Site URL" to your production domain (e.g. `https://SALEzy.bisionn.in`).
 
 ---
 
@@ -102,19 +102,19 @@ docs/host-migrations/
 ├── 2026-05-18_wallet_rpc_v2.sql
 ├── 2026-05-18_counter_origin_flag.sql
 ├── 2026-05-18_order_display_link.sql
-└── 2026-05-21_menufy_auth_scaffold.sql   ← Phase 4 (run after Phase 3 cutover)
+└── 2026-05-21_SALEzy_auth_scaffold.sql   ← Phase 4 (run after Phase 3 cutover)
 ```
 
-Each file is idempotent — safe to re-run. They create the `menufy_*` tables,
-storage buckets (`menufy-store-logos`, `menufy-bills`,
-`menufy-software-logos`, `menufy-employee-faces`), RLS policies, and DB
+Each file is idempotent — safe to re-run. They create the `SALEzy_*` tables,
+storage buckets (`SALEzy-store-logos`, `SALEzy-bills`,
+`SALEzy-software-logos`, `SALEzy-employee-faces`), RLS policies, and DB
 functions.
 
 > ⚠️ If you ran an older version of `000_baseline_buckets.sql` that created
 > unprefixed buckets (`store-logos`, `bills`, `software-logos`,
 > `employee-faces`), re-run the updated file, then open the new project's
 > Storage dashboard and **delete those four unprefixed buckets manually**.
-> They are not used by anything — the migrator writes only to `menufy-*`.
+> They are not used by anything — the migrator writes only to `SALEzy-*`.
 
 ---
 
@@ -151,17 +151,17 @@ proceeding.
 
 ---
 
-## Phase 3 — Cutover the MENUfy frontend (LOVABLE)
+## Phase 3 — Cutover the SALEzy frontend (LOVABLE)
 
 Once you confirm Phase 2 verified clean, tell me **"data verified, do the
 cutover"** and I will:
 
 1. Rewrite `src/integrations/supabase/client.ts` (and the .env values) to
    point at `NEW_HOST_*`.
-2. Run a project-wide rename of every `supabase.from("X")` → `supabase.from("menufy_X")` for the 50+ tables in `tables.ts`.
+2. Run a project-wide rename of every `supabase.from("X")` → `supabase.from("SALEzy_X")` for the 50+ tables in `tables.ts`.
 3. Update every edge function that references tables (`razorpay-*`,
    `verify-head-admin-login`, `check-subscription-expiry`, `send-store-otp`,
-   `verify-store-otp`, etc.) to use `menufy_*` names.
+   `verify-store-otp`, etc.) to use `SALEzy_*` names.
 4. Delete `src/lib/shared-backend.ts` and inline its usages.
 5. Re-add runtime secrets in the new project that edge functions need
    (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RESEND_API_KEY`,
@@ -176,30 +176,30 @@ should not place orders.
 
 A single Supabase project has **one** `auth.users` table. To make each
 software behave like it has its own user base, the scaffold lives in
-**`docs/host-migrations/2026-05-21_menufy_auth_scaffold.sql`** and is
+**`docs/host-migrations/2026-05-21_SALEzy_auth_scaffold.sql`** and is
 idempotent — run it in the new project's SQL editor after Phase 3.
 
 What it creates:
 
-- `menufy_app_role` enum — values: `head_admin`, `store_admin`, `employee`.
-- `menufy_profiles` — 1:1 with `auth.users` for MENUfy members
+- `SALEzy_app_role` enum — values: `head_admin`, `store_admin`, `employee`.
+- `SALEzy_profiles` — 1:1 with `auth.users` for SALEzy members
   (`user_id`, `display_name`, `email`, `store_id`).
-- `menufy_user_roles` — many-to-many; the **only** source of truth for
+- `SALEzy_user_roles` — many-to-many; the **only** source of truth for
   roles (never store roles on profiles — that's a privilege-escalation
   footgun).
-- `public.has_menufy_role(uuid, menufy_app_role)` security-definer function
-  (+ `has_menufy_role_for_store` and `is_menufy_member` helpers). Use these
-  in every menufy_* RLS policy to avoid recursion.
-- `on_auth_user_created_menufy` trigger — auto-creates a
-  `menufy_profiles` row when `auth.users` is inserted with
-  `raw_user_meta_data->>'app' = 'menufy'`. Signups from other softwares
+- `public.has_SALEzy_role(uuid, SALEzy_app_role)` security-definer function
+  (+ `has_SALEzy_role_for_store` and `is_SALEzy_member` helpers). Use these
+  in every SALEzy_* RLS policy to avoid recursion.
+- `on_auth_user_created_SALEzy` trigger — auto-creates a
+  `SALEzy_profiles` row when `auth.users` is inserted with
+  `raw_user_meta_data->>'app' = 'SALEzy'`. Signups from other softwares
   are ignored.
 - RLS on the two new tables (self-read/update + head_admin-all).
 
 What it intentionally does NOT do:
 
-- Does NOT rewrite existing `menufy_*` table RLS to require a
-  `menufy_profiles` row. Today MENUfy login still uses `access_code +
+- Does NOT rewrite existing `SALEzy_*` table RLS to require a
+  `SALEzy_profiles` row. Today SALEzy login still uses `access_code +
   admin_password` via `verify-head-admin-login`; no rows exist in
   `auth.users` for store admins. Tightening RLS now would lock everyone
   out. That's a separate opt-in migration once admins/employees actually
@@ -208,7 +208,7 @@ What it intentionally does NOT do:
 Same pattern for sibling softwares: each gets its own
 `superadmin_app_role` / `addon1_app_role` / `expense_app_role` /
 `crm_app_role` enum, `*_profiles`, `*_user_roles`, and `has_*_role()`
-function. A user signed up in MENUfy cannot read SuperAdmin data unless
+function. A user signed up in SALEzy cannot read SuperAdmin data unless
 an admin also inserts them into `superadmin_profiles` + `superadmin_user_roles`.
 
 
@@ -218,7 +218,7 @@ an admin also inserts them into `superadmin_profiles` + `superadmin_user_roles`.
 
 After 1–2 weeks of stable running on the new backend, you can:
 
-- Disable / delete the current Lovable Cloud project (the old MENUfy DB).
+- Disable / delete the current Lovable Cloud project (the old SALEzy DB).
 - Delete the old `anetgvxlfdtyjdtzjmsa` shared backend if it's no longer
   used.
 - Rotate the `HOST_*` secrets out (we'll only keep `NEW_HOST_*` or rename
@@ -234,5 +234,5 @@ After 1–2 weeks of stable running on the new backend, you can:
 - [ ] Phase 1 — DDL run on new project
 - [ ] Phase 2 — Data copied + verified
 - [ ] Phase 3 — Frontend cutover
-- [x] Phase 4 — Per-software auth scaffold written (`2026-05-21_menufy_auth_scaffold.sql`)
+- [x] Phase 4 — Per-software auth scaffold written (`2026-05-21_SALEzy_auth_scaffold.sql`)
 - [ ] Phase 5 — Old project decommissioned

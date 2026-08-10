@@ -1,11 +1,11 @@
 -- ============================================================================
--- PRE-BASELINE: Base menufy_* table skeletons for NEW host Supabase project
--- Auto-generated from old MENUfy project's public schema.
+-- PRE-BASELINE: Base SALEzy_* table skeletons for NEW host Supabase project
+-- Auto-generated from old SALEzy project's public schema.
 -- Run this FIRST on the new project, then 000_baseline.sql, then the dated migrations.
 -- Fully idempotent: every CREATE TABLE uses IF NOT EXISTS.
 -- ============================================================================
 
-CREATE TABLE IF NOT EXISTS public.menufy_addon_plans (
+CREATE TABLE IF NOT EXISTS public.SALEzy_addon_plans (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     addon_key text NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_addon_plans (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_bill_records (
+CREATE TABLE IF NOT EXISTS public.SALEzy_bill_records (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id text NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_bill_records (
     order_type text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_cafe_tables (
+CREATE TABLE IF NOT EXISTS public.SALEzy_cafe_tables (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_cafe_tables (
     shape text DEFAULT 'rectangle'::text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_cash_register (
+CREATE TABLE IF NOT EXISTS public.SALEzy_cash_register (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_cash_register (
     cashier_name text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_combo_items (
+CREATE TABLE IF NOT EXISTS public.SALEzy_combo_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     combo_id uuid NOT NULL,
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_combo_items (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_combos (
+CREATE TABLE IF NOT EXISTS public.SALEzy_combos (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_combos (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_contact_queries (
+CREATE TABLE IF NOT EXISTS public.SALEzy_contact_queries (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_contact_queries (
     last_comment_preview text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_contact_query_comments (
+CREATE TABLE IF NOT EXISTS public.SALEzy_contact_query_comments (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     query_id uuid NOT NULL,
@@ -143,7 +143,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_contact_query_comments (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_customer_memberships (
+CREATE TABLE IF NOT EXISTS public.SALEzy_customer_memberships (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_customer_memberships (
     CONSTRAINT customer_memberships_tier_check CHECK ((tier = ANY (ARRAY['bronze'::text, 'silver'::text, 'gold'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_customer_stamps (
+CREATE TABLE IF NOT EXISTS public.SALEzy_customer_stamps (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -176,7 +176,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_customer_stamps (
     CONSTRAINT customer_stamps_non_negative CHECK ((stamps >= 0))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_customer_wallet_transactions (
+CREATE TABLE IF NOT EXISTS public.SALEzy_customer_wallet_transactions (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_customer_wallet_transactions (
     CONSTRAINT customer_wallet_transactions_type_check CHECK ((type = ANY (ARRAY['recharge'::text, 'deduct'::text, 'refund'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_customers (
+CREATE TABLE IF NOT EXISTS public.SALEzy_customers (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -212,7 +212,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_customers (
     wallet_link text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_discount_milestones (
+CREATE TABLE IF NOT EXISTS public.SALEzy_discount_milestones (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -222,7 +222,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_discount_milestones (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_email_send_log (
+CREATE TABLE IF NOT EXISTS public.SALEzy_email_send_log (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     message_id text,
@@ -235,7 +235,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_email_send_log (
     CONSTRAINT email_send_log_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'suppressed'::text, 'failed'::text, 'bounced'::text, 'complained'::text, 'dlq'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_email_send_state (
+CREATE TABLE IF NOT EXISTS public.SALEzy_email_send_state (
 
     id integer DEFAULT 1 NOT NULL,
     retry_after_until timestamp with time zone,
@@ -247,7 +247,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_email_send_state (
     CONSTRAINT email_send_state_id_check CHECK ((id = 1))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_email_unsubscribe_tokens (
+CREATE TABLE IF NOT EXISTS public.SALEzy_email_unsubscribe_tokens (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     token text NOT NULL,
@@ -256,7 +256,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_email_unsubscribe_tokens (
     used_at timestamp with time zone
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_expenses (
+CREATE TABLE IF NOT EXISTS public.SALEzy_expenses (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -272,7 +272,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_expenses (
     gst_rate numeric DEFAULT 0 NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_food_aggregators (
+CREATE TABLE IF NOT EXISTS public.SALEzy_food_aggregators (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -281,7 +281,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_food_aggregators (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_head_admin_settings (
+CREATE TABLE IF NOT EXISTS public.SALEzy_head_admin_settings (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     access_code text DEFAULT 'HEADADMIN2024'::text NOT NULL,
@@ -293,7 +293,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_head_admin_settings (
     subscription_gst_percent numeric DEFAULT 18 NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_hero_banners (
+CREATE TABLE IF NOT EXISTS public.SALEzy_hero_banners (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     image_url text NOT NULL,
@@ -303,7 +303,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_hero_banners (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_installed_addons (
+CREATE TABLE IF NOT EXISTS public.SALEzy_installed_addons (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -326,7 +326,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_installed_addons (
     inbound_last_used_at timestamp with time zone
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_item_modifiers (
+CREATE TABLE IF NOT EXISTS public.SALEzy_item_modifiers (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -338,7 +338,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_item_modifiers (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_item_variants (
+CREATE TABLE IF NOT EXISTS public.SALEzy_item_variants (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -350,7 +350,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_item_variants (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_linked_stores (
+CREATE TABLE IF NOT EXISTS public.SALEzy_linked_stores (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     primary_store_id uuid NOT NULL,
@@ -358,7 +358,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_linked_stores (
     linked_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_loyalty_discounts (
+CREATE TABLE IF NOT EXISTS public.SALEzy_loyalty_discounts (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -368,7 +368,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_loyalty_discounts (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_membership_plans (
+CREATE TABLE IF NOT EXISTS public.SALEzy_membership_plans (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -385,7 +385,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_membership_plans (
     CONSTRAINT membership_plans_tier_check CHECK ((tier = ANY (ARRAY['bronze'::text, 'silver'::text, 'gold'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_membership_settings (
+CREATE TABLE IF NOT EXISTS public.SALEzy_membership_settings (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -394,7 +394,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_membership_settings (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_menu_categories (
+CREATE TABLE IF NOT EXISTS public.SALEzy_menu_categories (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -407,7 +407,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_menu_categories (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_menu_items (
+CREATE TABLE IF NOT EXISTS public.SALEzy_menu_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -431,7 +431,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_menu_items (
     expense_id uuid
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_occasion_menu_items (
+CREATE TABLE IF NOT EXISTS public.SALEzy_occasion_menu_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     occasion_menu_id uuid NOT NULL,
@@ -440,7 +440,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_occasion_menu_items (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_occasion_menus (
+CREATE TABLE IF NOT EXISTS public.SALEzy_occasion_menus (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -456,7 +456,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_occasion_menus (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_order_items (
+CREATE TABLE IF NOT EXISTS public.SALEzy_order_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     order_id uuid NOT NULL,
@@ -473,7 +473,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_order_items (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_orders (
+CREATE TABLE IF NOT EXISTS public.SALEzy_orders (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -512,7 +512,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_orders (
     stamp_reward_label text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_platform_softwares (
+CREATE TABLE IF NOT EXISTS public.SALEzy_platform_softwares (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
@@ -531,7 +531,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_platform_softwares (
     webhook_endpoint text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_promo_codes (
+CREATE TABLE IF NOT EXISTS public.SALEzy_promo_codes (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -549,7 +549,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_promo_codes (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_registration_promo_codes (
+CREATE TABLE IF NOT EXISTS public.SALEzy_registration_promo_codes (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     code text NOT NULL,
@@ -569,7 +569,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_registration_promo_codes (
     applicable_plan_ids text[]
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_stamp_credit_log (
+CREATE TABLE IF NOT EXISTS public.SALEzy_stamp_credit_log (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     order_id uuid NOT NULL,
@@ -578,7 +578,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_stamp_credit_log (
     credited_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_stamp_reminder_logs (
+CREATE TABLE IF NOT EXISTS public.SALEzy_stamp_reminder_logs (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -592,7 +592,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_stamp_reminder_logs (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_stamp_revert_log (
+CREATE TABLE IF NOT EXISTS public.SALEzy_stamp_revert_log (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     order_id uuid NOT NULL,
@@ -601,7 +601,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_stamp_revert_log (
     reverted_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_stamp_settings (
+CREATE TABLE IF NOT EXISTS public.SALEzy_stamp_settings (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -619,7 +619,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_stamp_settings (
     CONSTRAINT stamp_settings_reward_type_check CHECK ((reward_type = ANY (ARRAY['flat'::text, 'percentage'::text, 'free_item'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_addon_connections (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_addon_connections (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -641,7 +641,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_addon_connections (
     CONSTRAINT store_addon_connections_status_check CHECK ((status = ANY (ARRAY['active'::text, 'revoked'::text, 'suspended'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_addon_subscriptions (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_addon_subscriptions (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -656,7 +656,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_addon_subscriptions (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_admin_otp (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_admin_otp (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     email text NOT NULL,
@@ -668,7 +668,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_admin_otp (
     attempts integer DEFAULT 0 NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_counters (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_counters (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -681,7 +681,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_counters (
     can_sell_membership boolean DEFAULT true NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_registration_requests (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_registration_requests (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_name text NOT NULL,
@@ -708,7 +708,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_registration_requests (
     second_owner_whatsapp_number text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_softwares (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_softwares (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -720,7 +720,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_softwares (
     custom_name text
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_store_subscriptions (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_subscriptions (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -737,7 +737,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_store_subscriptions (
     CONSTRAINT store_subscriptions_plan_type_check CHECK ((plan_type = ANY (ARRAY['1_month'::text, '3_months'::text, '6_months'::text, '12_months'::text, 'lifetime'::text, 'starter_3'::text, 'starter_6'::text, 'starter_12'::text, 'growth_3'::text, 'growth_6'::text, 'growth_12'::text, 'pro_3'::text, 'pro_6'::text, 'pro_12'::text, 'local_3'::text, 'local_6'::text, 'local_12'::text, 'local_lifetime'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_stores (
+CREATE TABLE IF NOT EXISTS public.SALEzy_stores (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text NOT NULL,
@@ -811,7 +811,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_stores (
     CONSTRAINT stores_storage_mode_check CHECK ((storage_mode = ANY (ARRAY['cloud'::text, 'local'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_subscription_plans (
+CREATE TABLE IF NOT EXISTS public.SALEzy_subscription_plans (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     plan_key text NOT NULL,
@@ -825,7 +825,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_subscription_plans (
     plan_tier text DEFAULT 'starter'::text NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_support_tickets (
+CREATE TABLE IF NOT EXISTS public.SALEzy_support_tickets (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -844,7 +844,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_support_tickets (
     assigned_executive_id uuid
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_supported_countries (
+CREATE TABLE IF NOT EXISTS public.SALEzy_supported_countries (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     country_name text NOT NULL,
@@ -860,7 +860,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_supported_countries (
     updated_at timestamp with time zone DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_suppressed_emails (
+CREATE TABLE IF NOT EXISTS public.SALEzy_suppressed_emails (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     email text NOT NULL,
@@ -870,7 +870,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_suppressed_emails (
     CONSTRAINT suppressed_emails_reason_check CHECK ((reason = ANY (ARRAY['unsubscribe'::text, 'bounce'::text, 'complaint'::text])))
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_table_reservations (
+CREATE TABLE IF NOT EXISTS public.SALEzy_table_reservations (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -886,7 +886,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_table_reservations (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_ticket_replies (
+CREATE TABLE IF NOT EXISTS public.SALEzy_ticket_replies (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     ticket_id uuid NOT NULL,
@@ -897,7 +897,7 @@ CREATE TABLE IF NOT EXISTS public.menufy_ticket_replies (
     manager_access_id uuid
 );
 
-CREATE TABLE IF NOT EXISTS public.menufy_webhook_logs (
+CREATE TABLE IF NOT EXISTS public.SALEzy_webhook_logs (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid,
@@ -916,286 +916,286 @@ CREATE TABLE IF NOT EXISTS public.menufy_webhook_logs (
 
 -- Primary keys
 DO $$ BEGIN
-  ALTER TABLE public.menufy_addon_plans ADD CONSTRAINT menufy_addon_plans_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_addon_plans ADD CONSTRAINT SALEzy_addon_plans_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_bill_records ADD CONSTRAINT menufy_bill_records_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_bill_records ADD CONSTRAINT SALEzy_bill_records_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_cafe_tables ADD CONSTRAINT menufy_cafe_tables_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_cafe_tables ADD CONSTRAINT SALEzy_cafe_tables_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_cash_register ADD CONSTRAINT menufy_cash_register_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_cash_register ADD CONSTRAINT SALEzy_cash_register_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_combo_items ADD CONSTRAINT menufy_combo_items_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_combo_items ADD CONSTRAINT SALEzy_combo_items_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_combos ADD CONSTRAINT menufy_combos_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_combos ADD CONSTRAINT SALEzy_combos_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_contact_queries ADD CONSTRAINT menufy_contact_queries_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_contact_queries ADD CONSTRAINT SALEzy_contact_queries_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_contact_query_comments ADD CONSTRAINT menufy_contact_query_comments_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_contact_query_comments ADD CONSTRAINT SALEzy_contact_query_comments_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_customer_memberships ADD CONSTRAINT menufy_customer_memberships_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_customer_memberships ADD CONSTRAINT SALEzy_customer_memberships_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_customer_stamps ADD CONSTRAINT menufy_customer_stamps_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_customer_stamps ADD CONSTRAINT SALEzy_customer_stamps_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_customer_wallet_transactions ADD CONSTRAINT menufy_customer_wallet_transactions_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_customer_wallet_transactions ADD CONSTRAINT SALEzy_customer_wallet_transactions_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_customers ADD CONSTRAINT menufy_customers_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_customers ADD CONSTRAINT SALEzy_customers_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_discount_milestones ADD CONSTRAINT menufy_discount_milestones_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_discount_milestones ADD CONSTRAINT SALEzy_discount_milestones_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_email_send_log ADD CONSTRAINT menufy_email_send_log_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_email_send_log ADD CONSTRAINT SALEzy_email_send_log_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_email_send_state ADD CONSTRAINT menufy_email_send_state_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_email_send_state ADD CONSTRAINT SALEzy_email_send_state_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_email_unsubscribe_tokens ADD CONSTRAINT menufy_email_unsubscribe_tokens_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_email_unsubscribe_tokens ADD CONSTRAINT SALEzy_email_unsubscribe_tokens_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_expenses ADD CONSTRAINT menufy_expenses_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_expenses ADD CONSTRAINT SALEzy_expenses_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_food_aggregators ADD CONSTRAINT menufy_food_aggregators_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_food_aggregators ADD CONSTRAINT SALEzy_food_aggregators_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_head_admin_settings ADD CONSTRAINT menufy_head_admin_settings_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_head_admin_settings ADD CONSTRAINT SALEzy_head_admin_settings_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_hero_banners ADD CONSTRAINT menufy_hero_banners_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_hero_banners ADD CONSTRAINT SALEzy_hero_banners_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_installed_addons ADD CONSTRAINT menufy_installed_addons_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_installed_addons ADD CONSTRAINT SALEzy_installed_addons_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_item_modifiers ADD CONSTRAINT menufy_item_modifiers_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_item_modifiers ADD CONSTRAINT SALEzy_item_modifiers_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_item_variants ADD CONSTRAINT menufy_item_variants_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_item_variants ADD CONSTRAINT SALEzy_item_variants_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_linked_stores ADD CONSTRAINT menufy_linked_stores_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_linked_stores ADD CONSTRAINT SALEzy_linked_stores_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_loyalty_discounts ADD CONSTRAINT menufy_loyalty_discounts_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_loyalty_discounts ADD CONSTRAINT SALEzy_loyalty_discounts_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_membership_plans ADD CONSTRAINT menufy_membership_plans_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_membership_plans ADD CONSTRAINT SALEzy_membership_plans_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_membership_settings ADD CONSTRAINT menufy_membership_settings_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_membership_settings ADD CONSTRAINT SALEzy_membership_settings_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_menu_categories ADD CONSTRAINT menufy_menu_categories_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_menu_categories ADD CONSTRAINT SALEzy_menu_categories_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_menu_items ADD CONSTRAINT menufy_menu_items_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_menu_items ADD CONSTRAINT SALEzy_menu_items_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_occasion_menu_items ADD CONSTRAINT menufy_occasion_menu_items_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_occasion_menu_items ADD CONSTRAINT SALEzy_occasion_menu_items_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_occasion_menus ADD CONSTRAINT menufy_occasion_menus_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_occasion_menus ADD CONSTRAINT SALEzy_occasion_menus_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_order_items ADD CONSTRAINT menufy_order_items_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_order_items ADD CONSTRAINT SALEzy_order_items_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_orders ADD CONSTRAINT menufy_orders_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_orders ADD CONSTRAINT SALEzy_orders_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_platform_softwares ADD CONSTRAINT menufy_platform_softwares_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_platform_softwares ADD CONSTRAINT SALEzy_platform_softwares_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_promo_codes ADD CONSTRAINT menufy_promo_codes_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_promo_codes ADD CONSTRAINT SALEzy_promo_codes_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_registration_promo_codes ADD CONSTRAINT menufy_registration_promo_codes_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_registration_promo_codes ADD CONSTRAINT SALEzy_registration_promo_codes_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_credit_log ADD CONSTRAINT menufy_stamp_credit_log_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_stamp_credit_log ADD CONSTRAINT SALEzy_stamp_credit_log_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_reminder_logs ADD CONSTRAINT menufy_stamp_reminder_logs_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_stamp_reminder_logs ADD CONSTRAINT SALEzy_stamp_reminder_logs_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_revert_log ADD CONSTRAINT menufy_stamp_revert_log_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_stamp_revert_log ADD CONSTRAINT SALEzy_stamp_revert_log_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_settings ADD CONSTRAINT menufy_stamp_settings_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_stamp_settings ADD CONSTRAINT SALEzy_stamp_settings_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_addon_connections ADD CONSTRAINT menufy_store_addon_connections_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_addon_connections ADD CONSTRAINT SALEzy_store_addon_connections_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_addon_subscriptions ADD CONSTRAINT menufy_store_addon_subscriptions_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_addon_subscriptions ADD CONSTRAINT SALEzy_store_addon_subscriptions_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_admin_otp ADD CONSTRAINT menufy_store_admin_otp_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_admin_otp ADD CONSTRAINT SALEzy_store_admin_otp_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_counters ADD CONSTRAINT menufy_store_counters_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_counters ADD CONSTRAINT SALEzy_store_counters_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_registration_requests ADD CONSTRAINT menufy_store_registration_requests_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_registration_requests ADD CONSTRAINT SALEzy_store_registration_requests_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_softwares ADD CONSTRAINT menufy_store_softwares_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_softwares ADD CONSTRAINT SALEzy_store_softwares_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_subscriptions ADD CONSTRAINT menufy_store_subscriptions_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_subscriptions ADD CONSTRAINT SALEzy_store_subscriptions_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stores ADD CONSTRAINT menufy_stores_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_stores ADD CONSTRAINT SALEzy_stores_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_subscription_plans ADD CONSTRAINT menufy_subscription_plans_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_subscription_plans ADD CONSTRAINT SALEzy_subscription_plans_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_support_tickets ADD CONSTRAINT menufy_support_tickets_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_support_tickets ADD CONSTRAINT SALEzy_support_tickets_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_supported_countries ADD CONSTRAINT menufy_supported_countries_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_supported_countries ADD CONSTRAINT SALEzy_supported_countries_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_suppressed_emails ADD CONSTRAINT menufy_suppressed_emails_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_suppressed_emails ADD CONSTRAINT SALEzy_suppressed_emails_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_table_reservations ADD CONSTRAINT menufy_table_reservations_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_table_reservations ADD CONSTRAINT SALEzy_table_reservations_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_ticket_replies ADD CONSTRAINT menufy_ticket_replies_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_ticket_replies ADD CONSTRAINT SALEzy_ticket_replies_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_webhook_logs ADD CONSTRAINT menufy_webhook_logs_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_webhook_logs ADD CONSTRAINT SALEzy_webhook_logs_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 
 -- Unique constraints
 DO $$ BEGIN
-  ALTER TABLE public.menufy_addon_plans ADD CONSTRAINT menufy_addon_plans_addon_key_duration_months_key UNIQUE (addon_key, duration_months);
+  ALTER TABLE public.SALEzy_addon_plans ADD CONSTRAINT SALEzy_addon_plans_addon_key_duration_months_key UNIQUE (addon_key, duration_months);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_cash_register ADD CONSTRAINT menufy_cash_register_store_id_date_counter_name_key UNIQUE (store_id, date, counter_name);
+  ALTER TABLE public.SALEzy_cash_register ADD CONSTRAINT SALEzy_cash_register_store_id_date_counter_name_key UNIQUE (store_id, date, counter_name);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_customer_memberships ADD CONSTRAINT menufy_customer_memberships_store_id_customer_phone_key UNIQUE (store_id, customer_phone);
+  ALTER TABLE public.SALEzy_customer_memberships ADD CONSTRAINT SALEzy_customer_memberships_store_id_customer_phone_key UNIQUE (store_id, customer_phone);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_customer_stamps ADD CONSTRAINT menufy_customer_stamps_store_phone_unique UNIQUE (store_id, customer_phone);
+  ALTER TABLE public.SALEzy_customer_stamps ADD CONSTRAINT SALEzy_customer_stamps_store_phone_unique UNIQUE (store_id, customer_phone);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_email_unsubscribe_tokens ADD CONSTRAINT menufy_email_unsubscribe_tokens_email_key UNIQUE (email);
+  ALTER TABLE public.SALEzy_email_unsubscribe_tokens ADD CONSTRAINT SALEzy_email_unsubscribe_tokens_email_key UNIQUE (email);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_email_unsubscribe_tokens ADD CONSTRAINT menufy_email_unsubscribe_tokens_token_key UNIQUE (token);
+  ALTER TABLE public.SALEzy_email_unsubscribe_tokens ADD CONSTRAINT SALEzy_email_unsubscribe_tokens_token_key UNIQUE (token);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_linked_stores ADD CONSTRAINT menufy_linked_stores_primary_store_id_linked_store_id_key UNIQUE (primary_store_id, linked_store_id);
+  ALTER TABLE public.SALEzy_linked_stores ADD CONSTRAINT SALEzy_linked_stores_primary_store_id_linked_store_id_key UNIQUE (primary_store_id, linked_store_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_loyalty_discounts ADD CONSTRAINT menufy_loyalty_discounts_store_id_visit_threshold_key UNIQUE (store_id, visit_threshold);
+  ALTER TABLE public.SALEzy_loyalty_discounts ADD CONSTRAINT SALEzy_loyalty_discounts_store_id_visit_threshold_key UNIQUE (store_id, visit_threshold);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_membership_plans ADD CONSTRAINT menufy_membership_plans_store_id_tier_key UNIQUE (store_id, tier);
+  ALTER TABLE public.SALEzy_membership_plans ADD CONSTRAINT SALEzy_membership_plans_store_id_tier_key UNIQUE (store_id, tier);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_membership_settings ADD CONSTRAINT menufy_membership_settings_store_id_key UNIQUE (store_id);
+  ALTER TABLE public.SALEzy_membership_settings ADD CONSTRAINT SALEzy_membership_settings_store_id_key UNIQUE (store_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_occasion_menu_items ADD CONSTRAINT menufy_occasion_menu_items_occasion_menu_id_menu_item_id_key UNIQUE (occasion_menu_id, menu_item_id);
+  ALTER TABLE public.SALEzy_occasion_menu_items ADD CONSTRAINT SALEzy_occasion_menu_items_occasion_menu_id_menu_item_id_key UNIQUE (occasion_menu_id, menu_item_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_registration_promo_codes ADD CONSTRAINT menufy_registration_promo_codes_code_key UNIQUE (code);
+  ALTER TABLE public.SALEzy_registration_promo_codes ADD CONSTRAINT SALEzy_registration_promo_codes_code_key UNIQUE (code);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_credit_log ADD CONSTRAINT menufy_stamp_credit_log_order_id_key UNIQUE (order_id);
+  ALTER TABLE public.SALEzy_stamp_credit_log ADD CONSTRAINT SALEzy_stamp_credit_log_order_id_key UNIQUE (order_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_revert_log ADD CONSTRAINT menufy_stamp_revert_log_order_id_key UNIQUE (order_id);
+  ALTER TABLE public.SALEzy_stamp_revert_log ADD CONSTRAINT SALEzy_stamp_revert_log_order_id_key UNIQUE (order_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stamp_settings ADD CONSTRAINT menufy_stamp_settings_store_id_key UNIQUE (store_id);
+  ALTER TABLE public.SALEzy_stamp_settings ADD CONSTRAINT SALEzy_stamp_settings_store_id_key UNIQUE (store_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_store_counters ADD CONSTRAINT menufy_store_counters_store_id_counter_name_key UNIQUE (store_id, counter_name);
+  ALTER TABLE public.SALEzy_store_counters ADD CONSTRAINT SALEzy_store_counters_store_id_counter_name_key UNIQUE (store_id, counter_name);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stores ADD CONSTRAINT menufy_stores_access_code_key UNIQUE (access_code);
+  ALTER TABLE public.SALEzy_stores ADD CONSTRAINT SALEzy_stores_access_code_key UNIQUE (access_code);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_stores ADD CONSTRAINT menufy_stores_slug_key UNIQUE (slug);
+  ALTER TABLE public.SALEzy_stores ADD CONSTRAINT SALEzy_stores_slug_key UNIQUE (slug);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_subscription_plans ADD CONSTRAINT menufy_subscription_plans_plan_key_key UNIQUE (plan_key);
+  ALTER TABLE public.SALEzy_subscription_plans ADD CONSTRAINT SALEzy_subscription_plans_plan_key_key UNIQUE (plan_key);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.menufy_suppressed_emails ADD CONSTRAINT menufy_suppressed_emails_email_key UNIQUE (email);
+  ALTER TABLE public.SALEzy_suppressed_emails ADD CONSTRAINT SALEzy_suppressed_emails_email_key UNIQUE (email);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 
 -- Enable RLS on all tables (policies added by 000_baseline.sql and later migrations)
-ALTER TABLE public.menufy_addon_plans ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_bill_records ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_cafe_tables ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_cash_register ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_combo_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_combos ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_contact_queries ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_contact_query_comments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_customer_memberships ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_customer_stamps ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_customer_wallet_transactions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_customers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_discount_milestones ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_email_send_log ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_email_send_state ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_email_unsubscribe_tokens ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_expenses ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_food_aggregators ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_head_admin_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_hero_banners ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_installed_addons ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_item_modifiers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_item_variants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_linked_stores ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_loyalty_discounts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_membership_plans ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_membership_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_menu_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_menu_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_occasion_menu_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_occasion_menus ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_order_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_orders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_platform_softwares ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_promo_codes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_registration_promo_codes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_stamp_credit_log ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_stamp_reminder_logs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_stamp_revert_log ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_stamp_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_addon_connections ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_addon_subscriptions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_admin_otp ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_counters ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_registration_requests ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_softwares ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_store_subscriptions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_stores ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_subscription_plans ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_support_tickets ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_supported_countries ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_suppressed_emails ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_table_reservations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_ticket_replies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menufy_webhook_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_addon_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_bill_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_cafe_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_cash_register ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_combo_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_combos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_contact_queries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_contact_query_comments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_customer_memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_customer_stamps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_customer_wallet_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_customers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_discount_milestones ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_email_send_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_email_send_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_email_unsubscribe_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_expenses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_food_aggregators ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_head_admin_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_hero_banners ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_installed_addons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_item_modifiers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_item_variants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_linked_stores ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_loyalty_discounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_membership_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_membership_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_menu_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_menu_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_occasion_menu_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_occasion_menus ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_platform_softwares ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_promo_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_registration_promo_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_stamp_credit_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_stamp_reminder_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_stamp_revert_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_stamp_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_addon_connections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_addon_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_admin_otp ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_counters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_registration_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_softwares ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_stores ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_subscription_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_support_tickets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_supported_countries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_suppressed_emails ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_table_reservations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_ticket_replies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_webhook_logs ENABLE ROW LEVEL SECURITY;

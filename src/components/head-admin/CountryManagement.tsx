@@ -67,7 +67,7 @@ const CountryManagement = () => {
   const fetchCountries = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("menufy_supported_countries")
+      .from("SALEzy_supported_countries")
       .select("*")
       .order("country_name");
     if (!error && data) setCountries(data as any);
@@ -116,14 +116,14 @@ const CountryManagement = () => {
     };
 
     if (editingId) {
-      const { error } = await supabase.from("menufy_supported_countries").update(record).eq("id", editingId);
+      const { error } = await supabase.from("SALEzy_supported_countries").update(record).eq("id", editingId);
       if (error) {
         toast({ title: "Error updating country", variant: "destructive" });
       } else {
         toast({ title: "Country updated" });
       }
     } else {
-      const { error } = await supabase.from("menufy_supported_countries").insert(record);
+      const { error } = await supabase.from("SALEzy_supported_countries").insert(record);
       if (error) {
         toast({ title: "Error adding country", description: error.message, variant: "destructive" });
       } else {
@@ -137,7 +137,7 @@ const CountryManagement = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("menufy_supported_countries").delete().eq("id", id);
+    const { error } = await supabase.from("SALEzy_supported_countries").delete().eq("id", id);
     if (error) {
       toast({ title: "Error deleting country", variant: "destructive" });
     } else {

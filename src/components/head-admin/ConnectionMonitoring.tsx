@@ -44,10 +44,10 @@ const ConnectionMonitoring = () => {
   const load = async () => {
     setLoading(true);
     const [{ data: conns }, { data: stores }, { data: sws }, { data: webhookLogs }] = await Promise.all([
-      supabase.from("menufy_store_addon_connections").select("*").order("connected_at", { ascending: false }),
-      supabase.from("menufy_stores").select("id, name"),
-      supabase.from("menufy_platform_softwares").select("id, name"),
-      supabase.from("menufy_webhook_logs" as any).select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("SALEzy_store_addon_connections").select("*").order("connected_at", { ascending: false }),
+      supabase.from("SALEzy_stores").select("id, name"),
+      supabase.from("SALEzy_platform_softwares").select("id, name"),
+      supabase.from("SALEzy_webhook_logs" as any).select("*").order("created_at", { ascending: false }).limit(100),
     ]);
     const sMap: Record<string, string> = {};
     (stores || []).forEach((s: any) => { sMap[s.id] = s.name; });

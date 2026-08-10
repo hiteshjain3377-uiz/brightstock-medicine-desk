@@ -35,7 +35,7 @@ const SharedCustomerManagement = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name")
       .eq("id", storeId!)
       .single();
@@ -52,7 +52,7 @@ const SharedCustomerManagement = () => {
   const checkPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("customer_link_password" as any)
       .eq("id", storeId!)
       .single();
@@ -76,7 +76,7 @@ const SharedCustomerManagement = () => {
     }
 
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("customer_link_password" as any)
       .eq("id", storeId!)
       .single();

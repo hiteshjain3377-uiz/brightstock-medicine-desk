@@ -59,7 +59,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
     if (!storeId) return;
     (async () => {
       const { data } = await supabase
-        .from("menufy_stores")
+        .from("SALEzy_stores")
         .select("name, email")
         .eq("id", storeId)
         .maybeSingle();
@@ -150,7 +150,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
 
           // Activate add-on for THIS store only
           const { error: insertError } = await supabase
-            .from("menufy_store_addon_subscriptions" as any)
+            .from("SALEzy_store_addon_subscriptions" as any)
             .insert({
               store_id: storeId,
               addon_key: plan.addon_key,
@@ -227,7 +227,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
   useEffect(() => {
     const fetchPlans = async () => {
       const { data } = await supabase
-        .from("menufy_addon_plans" as any)
+        .from("SALEzy_addon_plans" as any)
         .select("*")
         .eq("is_active", true)
         .order("duration_months", { ascending: true });

@@ -19,7 +19,7 @@ export const isActiveMainSubscription = (subscription: MainSubscriptionStatus) =
 
 export async function getActiveMainSubscription(storeId: string) {
   const { data } = await supabase
-    .from("menufy_store_subscriptions")
+    .from("SALEzy_store_subscriptions")
     .select("id, plan_type, start_date, end_date, payment_status, amount, created_at")
     .eq("store_id", storeId)
     .order("created_at", { ascending: false });
@@ -32,7 +32,7 @@ export async function activateStoreIfMainPlanActive(storeId: string) {
   if (!activeSubscription) return null;
 
   await supabase
-    .from("menufy_stores")
+    .from("SALEzy_stores")
     .update({ status: "active" })
     .eq("id", storeId)
     .eq("status", "frozen");

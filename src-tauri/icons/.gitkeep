@@ -1,7 +1,7 @@
-# MENUfy Desktop icons go here.
+# SALEzy Desktop icons go here.
 #
 # Generate via:
-#   npx @tauri-apps/cli icon ./public/icons/menufy-icon-512.png
+#   npx @tauri-apps/cli icon ./public/icons/SALEzy-icon-512.png
 #
 # Expected files after generation:
 #   32x32.png

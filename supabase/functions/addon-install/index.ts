@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          source_software_slug: "menufy",
+          source_software_slug: "SALEzy",
           source_store_id: store.id,
           source_store_name: store.name,
         }),
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
     // Mint an INBOUND key — used by the add-on to write back into SALEzy
     // (e.g. expense line-items → inventory). Shown to the operator ONCE.
     const inboundRandom = crypto.getRandomValues(new Uint8Array(24));
-    const inboundRaw = `menufy_in_${store.id.slice(0, 8)}_${Array.from(inboundRandom)
+    const inboundRaw = `SALEzy_in_${store.id.slice(0, 8)}_${Array.from(inboundRandom)
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("")}`;
     const inboundHash = await sha256Hex(inboundRaw);

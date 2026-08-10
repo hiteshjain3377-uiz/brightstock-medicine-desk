@@ -34,8 +34,8 @@ const resetPreviewPwaState = async () => {
   // Only reload once per context, and only if we actually purged something
   // (avoids reload loops on fresh visits to public routes).
   const previewResetKey = isPublicCustomerRoute
-    ? "__menufy_public_pwa_reset__"
-    : "__menufy_preview_pwa_reset__";
+    ? "__SALEzy_public_pwa_reset__"
+    : "__SALEzy_preview_pwa_reset__";
   if ((hadRegistrations || hadCaches) && !window.sessionStorage.getItem(previewResetKey)) {
     window.sessionStorage.setItem(previewResetKey, "done");
     window.location.reload();

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import salezyLogo from "@/assets/salezy-logo.png";
-import salezyIcon from "@/assets/favicon.png";
+import salezyIcon from "@/assets/salezy-icon.png";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 

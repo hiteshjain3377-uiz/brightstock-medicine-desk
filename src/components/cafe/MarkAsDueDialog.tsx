@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { Loader2, BookMarked, Wallet, Smartphone, CreditCard, Coins } from "lucide-react";
-import { applySALEzyWalletTransaction } from "@/lib/SALEzy-wallet";
+import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 
 interface MarkAsDueOrder {
   id: string;

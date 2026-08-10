@@ -27,7 +27,7 @@ const PaymentCallback = () => {
       setState({ kind: "error", message: "Missing payment reference." });
       return;
     }
-    const cachedResult = sessionStorage.getItem(`menufy-payment-result-${pendingId}`);
+    const cachedResult = sessionStorage.getItem(`salezy-payment-result-${pendingId}`);
     if (cachedResult) {
       try {
         const parsed = JSON.parse(cachedResult);

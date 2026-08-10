@@ -346,14 +346,14 @@ const HeadAdminDashboard = () => {
         {!isMobile && sidebarCollapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="w-full text-primary hover:text-primary hover:bg-primary/10" onClick={handleLogout}>
+              <Button variant="ghost" size="icon" className="w-full text-red-600 hover:text-red-700 hover:bg-red-50" onClick={handleLogout}>
                 <LogOut className="w-4 h-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">Logout</TooltipContent>
           </Tooltip>
         ) : (
-          <Button variant="ghost" className="w-full justify-start text-primary hover:text-primary hover:bg-primary/10" onClick={handleLogout}>
+          <Button variant="ghost" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50" onClick={handleLogout}>
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>

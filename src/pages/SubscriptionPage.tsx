@@ -245,7 +245,7 @@ const SubscriptionPage = () => {
             localStorage.removeItem("currentStore");
             navigate("/admin/login");
           }}
-          className="gap-2 text-muted-foreground hover:text-primary"
+          className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
         >
           <LogOut className="w-4 h-4" /> Logout
         </Button>

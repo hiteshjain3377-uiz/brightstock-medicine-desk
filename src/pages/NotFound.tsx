@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import BrandFooter from "@/components/BrandFooter";
+import errorIllustration from "@/assets/404-error-illustration.png.asset.json";
 
 const NotFound = () => {
   const location = useLocation();
@@ -10,13 +11,20 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <div className="text-center flex-1 flex flex-col items-center justify-center">
-        <h1 className="text-4xl font-bold text-primary mb-2">SALEzy</h1>
-        <h2 className="mb-4 text-6xl font-bold text-foreground">404</h2>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
+    <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white">
+      <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full">
+        <div className="mb-8 w-full">
+          <img 
+            src={errorIllustration.url} 
+            alt="Page not found" 
+            className="w-full h-auto max-h-[60vh] object-contain mx-auto"
+          />
+        </div>
+        <a 
+          href="/" 
+          className="inline-flex items-center justify-center rounded-full bg-[#003a77] px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-[#003a77]/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          Go to Homepage
         </a>
       </div>
       <BrandFooter />

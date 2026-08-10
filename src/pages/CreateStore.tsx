@@ -30,7 +30,7 @@ import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
-import bisionLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
+import bisionnLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
 import onionLogoAsset from "@/assets/onion-logo.png.asset.json";
 import { Link } from "react-router-dom";
 import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";

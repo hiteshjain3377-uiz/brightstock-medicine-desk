@@ -181,7 +181,7 @@ const text = {
   margin: '0 0 20px',
 }
 const invoiceBox = {
-  backgroundColor: '#bfd7fa',
+  backgroundColor: '#ddedfc',
   borderRadius: '12px',
   padding: '20px 24px',
   margin: '24px 0',

@@ -724,7 +724,7 @@ const SubscriptionPage = () => {
                     Send {cs}{adjustPrice(selectedPlan.price).toLocaleString()} to the UPI ID below and enter the transaction ID
                   </p>
                   <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-center font-mono text-lg mb-4">
-                    menufy@upi
+                    salezy@upi
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="txnId">UPI Transaction ID *</Label>

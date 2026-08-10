@@ -1,6 +1,6 @@
 import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
-import menufyLogo from "@/assets/menufy-logo.png";
+import menufyLogo from "@/assets/salezy-logo.png";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet, Play, Info, ShieldAlert, Users, Server, Headphones, Ban } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

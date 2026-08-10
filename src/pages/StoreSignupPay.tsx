@@ -197,7 +197,7 @@ const StoreSignupPay = () => {
             }
             if (data?.accessCode && data?.password) {
               sessionStorage.setItem(
-                `menufy-payment-result-${pendingId}`,
+                `salezy-payment-result-${pendingId}`,
                 JSON.stringify(data),
               );
             }

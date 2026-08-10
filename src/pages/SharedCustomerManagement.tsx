@@ -173,7 +173,7 @@ const SharedCustomerManagement = () => {
               <p className="text-xs text-muted-foreground">Customer Management</p>
             </div>
           </div>
-          <img src="/menufy-logo.png" alt="SALEzy" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src="/salezy-logo.png" alt="SALEzy" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         </div>
       </div>
       <div className="p-4 md:p-6">

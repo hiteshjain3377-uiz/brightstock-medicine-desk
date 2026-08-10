@@ -43,7 +43,7 @@
     --gradient-primary: hsl(211 100% 23%);
     --gradient-dark: hsl(211 100% 97%);
     --shadow-glow: 0 0 40px hsl(211 100% 23% / 0.1);
-    --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.06);
+    --shadow-card: 0 4px 24px hsl(211 100% 23% / 0.08);
 
     /* Tertiary colors */
     --green-subtle: 107 40% 92%;
@@ -117,7 +117,7 @@
     --gradient-primary: hsl(211 100% 33%);
     --gradient-dark: hsl(0 0% 8%);
     --shadow-glow: 0 0 40px hsl(211 100% 33% / 0.2);
-    --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.5);
+    --shadow-card: 0 4px 24px hsl(211 100% 5% / 0.6);
 
     --green-subtle: 107 30% 15%;
     --green-subtle-foreground: 107 50% 75%;

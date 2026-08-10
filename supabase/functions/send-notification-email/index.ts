@@ -108,7 +108,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                   <div class="tip-item">Explore POS billing and order management</div>
                 </div>
 
-                <p style="font-size: 12px; color: #ef4444; background: #fef2f2; padding: 12px; border-radius: 8px; text-align: center;">
+                <p style="font-size: 12px; color: #ef4444; background: #bfd7fa; padding: 12px; border-radius: 8px; text-align: center;">
                   ⚠️ <strong>Important:</strong> Do not share your access code and password with anyone. Change your password from the settings after first login.
                 </p>
               </div>

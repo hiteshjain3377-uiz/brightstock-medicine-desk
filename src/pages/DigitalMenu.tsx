@@ -1620,8 +1620,8 @@ const DigitalMenu = () => {
                           border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? 'rgba(124,185,232,0.4)' : 'rgba(124,185,232,0.15)'}`,
                           borderRadius: '12px',
                         } : {
-                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(0,0,0,0.04)' : 'rgba(193,37,52,0.1)') : 'transparent',
-                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(0,0,0,0.15)' : 'rgba(193,37,52,0.3)') : (isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)')}`,
+                          backgroundColor: selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(0,0,0,0.04)' : 'rgba(0, 58, 119,0.1)') : 'transparent',
+                          border: `1px solid ${selectedModifiers.some(m => m.id === mod.id) ? (isSwapped ? 'rgba(0,0,0,0.15)' : 'rgba(0, 58, 119,0.3)') : (isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)')}`,
                         }}
                       >
                         <div className="flex items-center gap-2">
@@ -2085,7 +2085,7 @@ const DigitalMenu = () => {
                     : isCoffee ? { backgroundColor: 'rgba(94, 44, 30, 0.15)' }
                     : isFresh ? { backgroundColor: isSwapped ? 'rgba(255,246,213,0.15)' : 'rgba(19,66,48,0.15)' }
                     : isCloud ? { backgroundColor: 'rgba(124, 185, 232, 0.2)' }
-                    : { backgroundColor: isSwapped ? 'rgba(193, 37, 52, 0.15)' : 'rgba(193, 37, 52, 0.15)' }
+                    : { backgroundColor: isSwapped ? 'rgba(0, 58, 119, 0.15)' : 'rgba(0, 58, 119, 0.15)' }
                   }
                 >
                   <div
@@ -2679,7 +2679,7 @@ const DigitalMenu = () => {
                 backgroundColor: '#003a77',
                 color: '#FFFFFF',
                 fontWeight: 600,
-                boxShadow: '0 4px 16px rgba(193, 37, 52, 0.3)',
+                boxShadow: '0 4px 16px rgba(0, 58, 119, 0.3)',
               }}
             >
               {isSubmitting ? (

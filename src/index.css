@@ -18,10 +18,10 @@
     --primary: 211 100% 23%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 75% 97%;
+    --secondary: 211 87% 86%;
     --secondary-foreground: 215 28% 17%;
 
-    --muted: 0 10% 95%;
+    --muted: 211 30% 95%;
     --muted-foreground: 215 16% 47%;
 
     --accent: 211 100% 23%;
@@ -39,7 +39,7 @@
     /* Custom tokens */
     --glow-primary: 211 100% 23%;
     --surface-elevated: 0 0% 100%;
-    --surface-hover: 0 10% 97%;
+    --surface-hover: 211 30% 97%;
     --gradient-primary: hsl(211 100% 23%);
     --gradient-dark: hsl(211 100% 97%);
     --shadow-glow: 0 0 40px hsl(211 100% 23% / 0.1);
@@ -76,7 +76,7 @@
     --sidebar-foreground: 215 28% 17%;
     --sidebar-primary: 211 100% 23%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 75% 97%;
+    --sidebar-accent: 211 87% 86%;
     --sidebar-accent-foreground: 215 28% 17%;
     --sidebar-border: 0 0% 90%;
     --sidebar-ring: 211 100% 23%;

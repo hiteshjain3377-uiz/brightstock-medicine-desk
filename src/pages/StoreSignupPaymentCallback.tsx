@@ -42,7 +42,7 @@ const PaymentCallback = () => {
           return;
         }
       } catch {
-        sessionStorage.removeItem(`menufy-payment-result-${pendingId}`);
+        sessionStorage.removeItem(`salezy-payment-result-${pendingId}`);
       }
     }
     try {

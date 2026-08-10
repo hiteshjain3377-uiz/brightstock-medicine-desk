@@ -277,7 +277,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     fetchWalletAnalytics();
     (async () => {
       try {
-        const { data } = await (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle();
+        const { data } = await (supabase as any).from("SALEzy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle();
         setWalletEnabled(!!(data as any)?.wallet_enabled);
       } catch { setWalletEnabled(false); }
     })();
@@ -314,17 +314,17 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const hourlyBuckets = isSingleDay ? getHourlyBuckets(fromRaw, toRaw) : [];
 
       const [duesRes, auditAllRes, auditRangeRes, auditAfterRes] = await Promise.all([
-        (supabase as any).from("menufy_customer_dues").select("balance").eq("store_id", storeId),
-        (supabase as any).from("menufy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
+        (supabase as any).from("SALEzy_customer_dues").select("balance").eq("store_id", storeId),
+        (supabase as any).from("SALEzy_dues_audit_log").select("previous_dues_cleared").eq("store_id", storeId),
         (supabase as any)
-          .from("menufy_dues_audit_log")
+          .from("SALEzy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
           .gte("created_at", rangeStartIso)
           .lt("created_at", rangeEndExclusiveIso),
         // Audit entries AFTER the selected range — used to walk back the current outstanding to range-end
         (supabase as any)
-          .from("menufy_dues_audit_log")
+          .from("SALEzy_dues_audit_log")
           .select("previous_dues_cleared, new_due_amount, created_at")
           .eq("store_id", storeId)
           .gte("created_at", rangeEndExclusiveIso),
@@ -408,7 +408,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       const hourlyBuckets = isSingleDay ? getHourlyBuckets(a, b) : [];
 
       const { data } = await (supabase as any)
-        .from("menufy_customer_wallet_transactions")
+        .from("SALEzy_customer_wallet_transactions")
         .select("type, amount, created_at")
         .eq("store_id", storeId)
         .gte("created_at", a.toISOString())
@@ -471,7 +471,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
     // Fetch all accepted/completed orders for the year (including accepted, preparing, ready, completed, delivered)
     const { data: ordersRaw, error: ordersErr } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("*")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready", "completed", "delivered"])
@@ -488,7 +488,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       let itemsByOrder: Record<string, any[]> = {};
       if (orderIds.length > 0) {
         const { data: items } = await supabase
-          .from("menufy_order_items")
+          .from("SALEzy_order_items")
           .select("*")
           .in("order_id", orderIds);
         (items || []).forEach((it: any) => {
@@ -497,7 +497,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       }
       orders = ordersRaw.map((o: any) => ({
         ...o,
-        menufy_order_items: itemsByOrder[o.id] || [],
+        SALEzy_order_items: itemsByOrder[o.id] || [],
       }));
       setAllOrders(orders);
     }
@@ -540,7 +540,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       // Calculate top 20 items
       const itemMap = new Map<string, { quantity: number; revenue: number }>();
       filteredOrders.forEach(order => {
-        ((order.menufy_order_items ?? order.order_items) as any[])?.forEach(item => {
+        ((order.SALEzy_order_items ?? order.order_items) as any[])?.forEach(item => {
           const existing = itemMap.get(item.item_name) || { quantity: 0, revenue: 0 };
           itemMap.set(item.item_name, {
             quantity: existing.quantity + item.quantity,
@@ -678,12 +678,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
     // Fetch category sales
     const { data: categories } = await supabase
-      .from("menufy_menu_categories")
+      .from("SALEzy_menu_categories")
       .select("id, name")
       .eq("store_id", storeId);
 
     const { data: menuItems } = await supabase
-      .from("menufy_menu_items")
+      .from("SALEzy_menu_items")
       .select("id, name, category_id")
       .eq("store_id", storeId);
 
@@ -700,7 +700,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
       });
 
       filteredOrders.forEach(order => {
-        ((order.menufy_order_items ?? order.order_items) as any[])?.forEach(item => {
+        ((order.SALEzy_order_items ?? order.order_items) as any[])?.forEach(item => {
           const menuItem = menuItems.find(m => m.id === item.menu_item_id);
           if (menuItem && menuItem.category_id) {
             const catData = categoryMap.get(menuItem.category_id);

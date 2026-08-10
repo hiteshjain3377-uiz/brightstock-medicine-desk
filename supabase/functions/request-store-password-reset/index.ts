@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const host = createClient(hostUrl, hostKey, { auth: { persistSession: false } });
 
     const { data: store, error } = await host
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("id, name, access_code, email, owner_email, owner_name")
       .eq("access_code", accessCode)
       .maybeSingle();

@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
     // 1. Insert pending record (gets the id we'll embed in the callback URL)
     const { data: pending, error: insErr } = await supabase
-      .from("menufy_pending_store_payments")
+      .from("SALEzy_pending_store_payments")
       .insert({
         store_email: storeEmail.trim().toLowerCase(),
         signup_data: signupData,
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     const pendingId = pending.id as string;
     const origin = (callbackOrigin && typeof callbackOrigin === "string")
       ? callbackOrigin.replace(/\/$/, "")
-      : "https://menufy.bisionn.in";
+      : "https://SALEzy.bisionn.in";
     const callbackUrl = `${origin}/store-signup/payment-callback?pending_id=${pendingId}`;
 
     // 2. Create Razorpay Payment Link
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
           checkout: {
             name: "Bisionn",
             description: (description || "Store Registration").slice(0, 255),
-            image: "https://menufy.bisionn.in/bisionn-logo.jpeg",
+            image: "https://SALEzy.bisionn.in/bisionn-logo.jpeg",
             theme: { color: "#ffffff" },
             prefill: {
               name: ownerName || "",
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
     if (!rpRes.ok) {
       console.error("Razorpay payment_links error:", rpData);
       await supabase
-        .from("menufy_pending_store_payments")
+        .from("SALEzy_pending_store_payments")
         .update({ status: "failed" })
         .eq("id", pendingId);
       return new Response(
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
     }
 
     await supabase
-      .from("menufy_pending_store_payments")
+      .from("SALEzy_pending_store_payments")
       .update({
         razorpay_payment_link_id: rpData.id,
         razorpay_payment_link_url: rpData.short_url,
@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
       // The email points customers to the SALEzy-branded checkout page —
       // NOT the raw Razorpay short URL — so they see plan features + price
       // breakdown before paying, then the standard Razorpay popup opens.
-      const menufyPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;
+      const SALEzyPaymentUrl = `${origin}/store-signup/pay?pending_id=${pendingId}`;
 
       const emailRes = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
         method: "POST",
@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
             planLabel,
             amount,
             currencySymbol: currency === "INR" ? "₹" : currency,
-            paymentUrl: menufyPaymentUrl,
+            paymentUrl: SALEzyPaymentUrl,
             expiresInHours: 24,
           },
         }),
@@ -204,7 +204,7 @@ Deno.serve(async (req) => {
         const errText = await emailRes.text();
         console.error("payment-request email failed:", emailRes.status, errText);
         await supabase
-          .from("menufy_pending_store_payments")
+          .from("SALEzy_pending_store_payments")
           .update({ status: "email_failed" })
           .eq("id", pendingId);
         return new Response(
@@ -217,7 +217,7 @@ Deno.serve(async (req) => {
     } catch (e) {
       console.error("payment-request email enqueue failed:", e);
       await supabase
-        .from("menufy_pending_store_payments")
+        .from("SALEzy_pending_store_payments")
         .update({ status: "email_failed" })
         .eq("id", pendingId);
       return new Response(

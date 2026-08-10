@@ -35,11 +35,11 @@ export const decodeWalletId = (
 export const buildWalletUrl = (storeId: string, customerId: string) => {
   const id = encodeWalletId(storeId, customerId);
   const origin =
-    typeof window !== "undefined" && window.location.hostname.includes("menufy.bisionn.in")
-      ? "https://menufy.bisionn.in"
+    typeof window !== "undefined" && window.location.hostname.includes("salezy.bisionn.in")
+      ? "https://salezy.bisionn.in"
       : typeof window !== "undefined"
         ? window.location.origin
-        : "https://menufy.bisionn.in";
+        : "https://salezy.bisionn.in";
   return `${origin}/wallet/${id}`;
 };
 

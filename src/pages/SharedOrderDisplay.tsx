@@ -59,7 +59,7 @@ const SharedOrderDisplay = () => {
       .channel("order-display-realtime")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "menufy_orders", filter: `store_id=eq.${storeId}` },
+        { event: "*", schema: "public", table: "SALEzy_orders", filter: `store_id=eq.${storeId}` },
         () => fetchOrders()
       )
       .subscribe();
@@ -72,7 +72,7 @@ const SharedOrderDisplay = () => {
 
   const loadStore = async () => {
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select(
         "name, tagline, menu_theme, menu_colors_swapped, menu_primary_color, menu_bg_color, order_display_link_password"
       )
@@ -116,8 +116,8 @@ const SharedOrderDisplay = () => {
   const fetchOrders = async () => {
     const today = new Date().toISOString().split("T")[0];
     const { data } = await supabase
-      .from("menufy_orders")
-      .select("id, order_number, status, created_at, menufy_cafe_tables(table_number)")
+      .from("SALEzy_orders")
+      .select("id, order_number, status, created_at, SALEzy_cafe_tables(table_number)")
       .eq("store_id", storeId!)
       .in("status", ["accepted", "preparing", "ready"])
       .gte("created_at", `${today}T00:00:00`)
@@ -126,7 +126,7 @@ const SharedOrderDisplay = () => {
       setOrders(
         data.map((o: any) => ({
           ...o,
-          cafe_tables: o.menufy_cafe_tables,
+          cafe_tables: o.SALEzy_cafe_tables,
         }))
       );
     }

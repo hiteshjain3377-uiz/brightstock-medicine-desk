@@ -1,6 +1,6 @@
 // SharedBackend client — points at the consolidated Supabase project that hosts
-// data for SALEzy + other softwares. Tables are namespaced with the `menufy_`
-// prefix and storage buckets with the `menufy-` prefix.
+// data for SALEzy + other softwares. Tables are namespaced with the `SALEzy_`
+// prefix and storage buckets with the `SALEzy-` prefix.
 //
 // NOTE: Edge functions are NOT yet migrated to SharedBackend. For any
 // `supabase.functions.invoke(...)` call, import the legacy client from
@@ -57,7 +57,7 @@ export const supabase: typeof cloudClient = new Proxy(cloudClient, {
           const sid = getCurrentLocalStoreId();
           if (
             sid &&
-            (fn === "apply_menufy_customer_due" || fn === "apply_menufy_wallet_transaction")
+            (fn === "apply_SALEzy_customer_due" || fn === "apply_SALEzy_wallet_transaction")
           ) {
             return localRpc(sid, fn, args);
           }

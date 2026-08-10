@@ -61,7 +61,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
         {
           event: "*",
           schema: "public",
-          table: "menufy_store_subscriptions",
+          table: "SALEzy_store_subscriptions",
           filter: `store_id=eq.${storeId}`,
         },
         refresh,
@@ -71,7 +71,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
         {
           event: "*",
           schema: "public",
-          table: "menufy_stores",
+          table: "SALEzy_stores",
           filter: `id=eq.${storeId}`,
         },
         refresh,
@@ -97,7 +97,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     if (!opts?.silent) setIsLoading(true);
 
     const { data: store } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("status")
       .eq("id", storeId)
       .maybeSingle();
@@ -108,7 +108,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
       setSubscription(activeSub);
       setCanAccessDashboard(true);
       if ((store as any)?.status === "frozen") {
-        await supabase.from("menufy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
+        await supabase.from("SALEzy_stores").update({ status: "active" }).eq("id", storeId).eq("status", "frozen");
         void syncStoreById("head-admin", storeId);
       }
       setIsLoading(false);
@@ -117,7 +117,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
     // No active subscription found. Check if there's an expired sub — if so, freeze the store.
     const { data: anySubs } = await supabase
-      .from("menufy_store_subscriptions")
+      .from("SALEzy_store_subscriptions")
       .select("end_date, payment_status, amount")
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid"])
@@ -128,7 +128,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     const isExpired = latestSub?.end_date && new Date(latestSub.end_date) <= new Date();
 
     if (isExpired && (store as any)?.status !== "frozen") {
-      await supabase.from("menufy_stores").update({ status: "frozen" }).eq("id", storeId);
+      await supabase.from("SALEzy_stores").update({ status: "frozen" }).eq("id", storeId);
       void syncStoreById("head-admin", storeId);
     }
 
@@ -167,7 +167,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("menufy_store_subscriptions")
+      .from("SALEzy_store_subscriptions")
       .insert({
         store_id: storeId,
         plan_type: selectedPlan.id,
@@ -290,7 +290,7 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
                 <div className="p-4 border rounded-lg space-y-3">
                   <h4 className="font-medium">Pay via UPI</h4>
-                  <div className="p-3 bg-muted rounded-lg text-center font-mono text-lg">menufy@upi</div>
+                  <div className="p-3 bg-muted rounded-lg text-center font-mono text-lg">SALEzy@upi</div>
                   <div className="space-y-2">
                     <Label htmlFor="txnId">UPI Transaction ID</Label>
                     <Input id="txnId" placeholder="Enter your UPI transaction ID" value={upiTransactionId} onChange={(e) => setUpiTransactionId(e.target.value)} />

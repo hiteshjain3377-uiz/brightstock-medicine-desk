@@ -132,7 +132,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       // Cleared today + week + added this week from audit log
       const { data: audit } = await (supabase as any)
-        .from("menufy_dues_audit_log")
+        .from("SALEzy_dues_audit_log")
         .select("action, amount_paid, previous_dues_cleared, new_due_amount, created_at")
         .eq("store_id", storeId)
         .gte("created_at", sevenDaysAgo);
@@ -152,7 +152,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       // Ageing — for each customer with dues > 0, find oldest event in current debt run
       const { data: ledger } = await (supabase as any)
-        .from("menufy_customer_due_ledger")
+        .from("SALEzy_customer_due_ledger")
         .select("customer_phone, balance_after, created_at")
         .eq("store_id", storeId)
         .order("created_at", { ascending: true });
@@ -187,9 +187,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
   const fetchStoreMeta = async () => {
     try {
       const [storeRes, settingsRes] = await Promise.all([
-        (supabase as any).from("menufy_stores").select("name, wallet_enabled").eq("id", storeId).maybeSingle(),
+        (supabase as any).from("SALEzy_stores").select("name, wallet_enabled").eq("id", storeId).maybeSingle(),
         supabase
-          .from("menufy_stamp_settings")
+          .from("SALEzy_stamp_settings")
           .select("stamps_required, reward_type, reward_value, reward_label, reward_max_discount, is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
@@ -219,40 +219,40 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       // Aggregate customer data from orders + stamps + reminder logs + memberships + dues in parallel
       const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes, walletsRes] = await Promise.all([
         supabase
-          .from("menufy_orders")
+          .from("SALEzy_orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
           .eq("store_id", storeId)
           .not("customer_phone", "is", null)
           .neq("customer_phone", ""),
         supabase
-          .from("menufy_customer_stamps")
+          .from("SALEzy_customer_stamps")
           .select("customer_phone, stamps")
           .eq("store_id", storeId),
         (supabase as any)
-          .from("menufy_stamp_reminder_logs")
+          .from("SALEzy_stamp_reminder_logs")
           .select("customer_phone, channel, sent_at")
           .eq("store_id", storeId)
           .order("sent_at", { ascending: false }),
         (supabase as any)
-          .from("menufy_customer_memberships")
+          .from("SALEzy_customer_memberships")
           .select("customer_phone, tier, end_date, birth_date")
           .eq("store_id", storeId),
         (supabase as any)
-          .from("menufy_membership_plans")
+          .from("SALEzy_membership_plans")
           .select("tier, price, duration_months, is_enabled, birthday_discount_percentage, special_discount_percentage")
           .eq("store_id", storeId)
           .eq("is_enabled", true),
         (supabase as any)
-          .from("menufy_membership_settings")
+          .from("SALEzy_membership_settings")
           .select("is_enabled")
           .eq("store_id", storeId)
           .maybeSingle(),
         (supabase as any)
-          .from("menufy_customer_dues")
+          .from("SALEzy_customer_dues")
           .select("customer_phone, balance")
           .eq("store_id", storeId),
         (supabase as any)
-          .from("menufy_customers")
+          .from("SALEzy_customers")
           .select("id, phone, wallet_balance")
           .eq("store_id", storeId),
       ]);
@@ -409,7 +409,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
     // Log the reminder before opening WhatsApp
     try {
-      const { error: logError } = await (supabase as any).from("menufy_stamp_reminder_logs").insert({
+      const { error: logError } = await (supabase as any).from("SALEzy_stamp_reminder_logs").insert({
         store_id: storeId,
         customer_phone: c.phone,
         customer_name: c.name,
@@ -490,7 +490,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     const end = new Date(start);
     end.setMonth(end.getMonth() + (plan.duration_months || 12));
     const { error } = await (supabase as any)
-      .from("menufy_customer_memberships")
+      .from("SALEzy_customer_memberships")
       .upsert(
         {
           store_id: storeId,
@@ -536,11 +536,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     const birth = editBirth ? editBirth : null;
     setEditSaving(true);
     try {
-      // 1. Propagate phone change across all related menufy_* tables
+      // 1. Propagate phone change across all related SALEzy_* tables
       if (newPhone !== oldPhone) {
         // Ensure no other customer already has this phone
         const { data: clash } = await (supabase as any)
-          .from("menufy_orders")
+          .from("SALEzy_orders")
           .select("id")
           .eq("store_id", storeId)
           .eq("customer_phone", newPhone)
@@ -551,16 +551,16 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           return;
         }
         const tables = [
-          "menufy_orders",
-          "menufy_customer_memberships",
-          "menufy_customer_stamps",
-          "menufy_customer_dues",
-          "menufy_customer_due_ledger",
-          "menufy_stamp_reminder_logs",
-          "menufy_stamp_credit_log",
-          "menufy_stamp_revert_log",
-          "menufy_bill_records",
-          "menufy_table_reservations",
+          "SALEzy_orders",
+          "SALEzy_customer_memberships",
+          "SALEzy_customer_stamps",
+          "SALEzy_customer_dues",
+          "SALEzy_customer_due_ledger",
+          "SALEzy_stamp_reminder_logs",
+          "SALEzy_stamp_credit_log",
+          "SALEzy_stamp_revert_log",
+          "SALEzy_bill_records",
+          "SALEzy_table_reservations",
         ];
         for (const t of tables) {
           await (supabase as any)
@@ -569,9 +569,9 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             .eq("store_id", storeId)
             .eq("customer_phone", oldPhone);
         }
-        // menufy_customers (wallet) uses "phone" column
+        // SALEzy_customers (wallet) uses "phone" column
         await (supabase as any)
-          .from("menufy_customers")
+          .from("SALEzy_customers")
           .update({ phone: newPhone })
           .eq("store_id", storeId)
           .eq("phone", oldPhone);
@@ -580,20 +580,20 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       // 2. Save birthday — update existing membership row first
       if (birth !== (editTarget.birth_date ? editTarget.birth_date.slice(0, 10) : null)) {
         const { data: existing } = await (supabase as any)
-          .from("menufy_customer_memberships")
+          .from("SALEzy_customer_memberships")
           .select("id")
           .eq("store_id", storeId)
           .eq("customer_phone", newPhone)
           .maybeSingle();
         if (existing && (existing as any).id) {
           await (supabase as any)
-            .from("menufy_customer_memberships")
+            .from("SALEzy_customer_memberships")
             .update({ birth_date: birth })
             .eq("id", (existing as any).id);
         } else if (birth) {
           // No membership row — create a minimal placeholder to hold the birthday
           await (supabase as any)
-            .from("menufy_customer_memberships")
+            .from("SALEzy_customer_memberships")
             .insert({
               store_id: storeId,
               customer_phone: newPhone,
@@ -624,7 +624,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
   const reloadLedger = async (phone: string) => {
     const { data } = await (supabase as any)
-      .from("menufy_customer_due_ledger")
+      .from("SALEzy_customer_due_ledger")
       .select("id, event_type, amount, balance_after, order_number, created_at")
       .eq("store_id", storeId)
       .eq("customer_phone", phone)
@@ -650,7 +650,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setWalletTxnsLoading(true);
     try {
       const { data } = await (supabase as any)
-        .from("menufy_customer_wallet_transactions")
+        .from("SALEzy_customer_wallet_transactions")
         .select("id, type, amount, balance_after, payment_method, note, created_at")
         .eq("store_id", storeId)
         .eq("customer_id", c.wallet_customer_id)
@@ -687,7 +687,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
     setClearingDues(true);
     try {
       const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
-      const { data, error } = await (supabase as any).rpc("apply_menufy_customer_due", {
+      const { data, error } = await (supabase as any).rpc("apply_SALEzy_customer_due", {
         _store_id: storeId,
         _customer_phone: duesTarget.phone,
         _customer_name: duesTarget.name,
@@ -698,7 +698,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       });
       if (error) throw error;
       try {
-        await (supabase as any).from("menufy_dues_audit_log").insert({
+        await (supabase as any).from("SALEzy_dues_audit_log").insert({
           store_id: storeId,
           order_id: null,
           order_number: null,

@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import type { AddonKey } from "@/lib/subscription-plans";
 
-async function enableModuleSetting(table: "menufy_stamp_settings" | "menufy_membership_settings", storeId: string) {
+async function enableModuleSetting(table: "SALEzy_stamp_settings" | "SALEzy_membership_settings", storeId: string) {
   const { data: existing, error: selectError } = await (supabase as any)
     .from(table)
     .select("id")
@@ -34,16 +34,16 @@ export async function enableStoreAddonFeatures(storeId: string, addonKeys: Addon
   if (keys.includes("virtual_wallet")) storePatch.wallet_enabled = true;
 
   const { error: storeError } = await (supabase as any)
-    .from("menufy_stores")
+    .from("SALEzy_stores")
     .update(storePatch)
     .eq("id", storeId);
   if (storeError) throw storeError;
 
   if (keys.includes("loyalty_card")) {
-    await enableModuleSetting("menufy_stamp_settings", storeId);
+    await enableModuleSetting("SALEzy_stamp_settings", storeId);
   }
 
   if (keys.includes("membership")) {
-    await enableModuleSetting("menufy_membership_settings", storeId);
+    await enableModuleSetting("SALEzy_membership_settings", storeId);
   }
 }

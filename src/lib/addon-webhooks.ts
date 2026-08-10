@@ -1,5 +1,5 @@
 // Fire-and-forget webhook dispatch to all connected add-ons that subscribe to a given event.
-// Lookup is server-side in the menufy-webhook-dispatch Edge Function — we just need to
+// Lookup is server-side in the SALEzy-webhook-dispatch Edge Function — we just need to
 // call it once per (software_id) connection that the store has active for this event.
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { getStorageModeSync } from "@/lib/storage-mode";

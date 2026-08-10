@@ -90,7 +90,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     fetchDashboardData();
     const channel = supabase
       .channel('orders-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'menufy_orders', filter: `store_id=eq.${storeId}` }, () => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'SALEzy_orders', filter: `store_id=eq.${storeId}` }, () => {
         fetchDashboardData();
       })
       .subscribe();
@@ -121,11 +121,11 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
 
     const [todayRes, yesterdayRes, recentRes, pendingRes, weekRes] = await Promise.all([
-      supabase.from("menufy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),
-      supabase.from("menufy_orders").select("total_amount, status").eq("store_id", storeId).gte("created_at", yesterdayStart).lt("created_at", yesterdayEnd),
-      supabase.from("menufy_orders").select("id, order_number, total_amount, order_type, status, created_at, customer_name").eq("store_id", storeId).order("created_at", { ascending: false }).limit(10),
-      supabase.from("menufy_orders").select("status").eq("store_id", storeId).in("status", ["pending", "preparing"]),
-      supabase.from("menufy_orders").select("total_amount, created_at, order_type, status").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
+      supabase.from("SALEzy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),
+      supabase.from("SALEzy_orders").select("total_amount, status").eq("store_id", storeId).gte("created_at", yesterdayStart).lt("created_at", yesterdayEnd),
+      supabase.from("SALEzy_orders").select("id, order_number, total_amount, order_type, status, created_at, customer_name").eq("store_id", storeId).order("created_at", { ascending: false }).limit(10),
+      supabase.from("SALEzy_orders").select("status").eq("store_id", storeId).in("status", ["pending", "preparing"]),
+      supabase.from("SALEzy_orders").select("total_amount, created_at, order_type, status").eq("store_id", storeId).gte("created_at", `${sevenDaysAgo}T00:00:00`),
     ]);
 
     // Only count orders that the store has acted on (accepted onward). Pending

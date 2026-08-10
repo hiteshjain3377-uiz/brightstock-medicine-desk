@@ -1,6 +1,6 @@
 import { getRazorpayBranding } from "@/lib/razorpay-branding";
 import { useState, useEffect, useRef } from "react";
-import menufyLogo from "@/assets/menufy-logo.png";
+import salezyLogo from "@/assets/salezy-logo.png";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Store, Check, Sparkles, Camera, RefreshCw, AlertTriangle, Copy, Eye, EyeOff, ArrowLeft, Smartphone, Building2, CreditCard, Shield, IndianRupee, Mail, Globe, Puzzle, MessageSquare, Gift, Crown, Wallet, Play, Info, ShieldAlert, Users, Server, Headphones, Ban } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -67,7 +67,7 @@ const CreateStore = () => {
   useEffect(() => {
     const fetchFee = async () => {
       const { data } = await supabase
-        .from("menufy_head_admin_settings")
+        .from("SALEzy_head_admin_settings")
         .select("registration_fee, subscription_gst_percent")
         .limit(1)
         .maybeSingle();
@@ -111,7 +111,7 @@ const CreateStore = () => {
 
   useEffect(() => {
     supabase
-      .from("menufy_supported_countries")
+      .from("SALEzy_supported_countries")
       .select("*")
       .eq("is_active", true)
       .order("country_name")
@@ -135,7 +135,7 @@ const CreateStore = () => {
 
   useEffect(() => {
     supabase
-      .from("menufy_addon_plans" as any)
+      .from("SALEzy_addon_plans" as any)
       .select("id, addon_key, price, duration_months, is_active")
       .eq("is_active", true)
       .eq("duration_months", 12)
@@ -305,7 +305,7 @@ const CreateStore = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("menufy_registration_promo_codes")
+      .from("SALEzy_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -380,7 +380,7 @@ const CreateStore = () => {
       const password = accessCode;
 
       const { data: newStore, error } = await supabase
-        .from("menufy_stores")
+        .from("SALEzy_stores")
         .insert({
           name: storeName.trim(),
           email: storeEmail.trim().toLowerCase(),
@@ -432,7 +432,7 @@ const CreateStore = () => {
         endDate.setMonth(endDate.getMonth() + selectedPlan.duration);
 
         const { data: newSub } = await supabase
-          .from("menufy_store_subscriptions")
+          .from("SALEzy_store_subscriptions")
           .insert({
             store_id: newStore.id,
             plan_type: selectedPlan.id,
@@ -482,7 +482,7 @@ const CreateStore = () => {
           };
         });
         const { error: addonErr } = await supabase
-          .from("menufy_store_addon_subscriptions" as any)
+          .from("SALEzy_store_addon_subscriptions" as any)
           .insert(addonRows);
         if (addonErr) console.error("Add-on activation failed:", addonErr);
         else await enableStoreAddonFeatures(newStore.id, selectedAddonPlans.map((p) => p.addon_key as AddonKey));
@@ -506,7 +506,7 @@ const CreateStore = () => {
         },
       }).catch((err) => console.error("Welcome email enqueue failed:", err));
 
-      await supabase.from("menufy_store_registration_requests").insert({
+      await supabase.from("SALEzy_store_registration_requests").insert({
         store_name: storeName.trim(),
         owner_name: ownerName.trim(),
         owner_email: ownerEmail.trim().toLowerCase() || storeEmail.trim().toLowerCase(),
@@ -528,13 +528,13 @@ const CreateStore = () => {
 
       if (appliedPromoId) {
         const { data: promoData } = await supabase
-          .from("menufy_registration_promo_codes")
+          .from("SALEzy_registration_promo_codes")
           .select("used_count")
           .eq("id", appliedPromoId)
           .single();
         if (promoData) {
           await supabase
-            .from("menufy_registration_promo_codes")
+            .from("SALEzy_registration_promo_codes")
             .update({ used_count: ((promoData as any).used_count || 0) + 1 })
             .eq("id", appliedPromoId);
         }
@@ -709,7 +709,7 @@ const CreateStore = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-background">
       <img
-        src={menufyLogo}
+        src={salezyLogo}
         alt=""
         aria-hidden="true"
         loading="eager"
@@ -860,7 +860,7 @@ const CreateStore = () => {
                 <Card className="border border-border lg:sticky lg:top-6">
                   <CardContent className="p-6 space-y-5">
                     <div className="flex justify-center pb-2">
-                      <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
+                      <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                     </div>
 
                     <div className="space-y-3">
@@ -913,7 +913,7 @@ const CreateStore = () => {
           {step === "email-verify" && (
             <div className="space-y-5 max-w-lg mx-auto">
               <div className="flex justify-center mb-2">
-                <img src={menufyLogo} alt="SALEzy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
+                <img src={salezyLogo} alt="SALEzy" loading="eager" fetchPriority="high" decoding="async" className="h-14 object-contain " />
               </div>
               <div className="text-center mb-4">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto ring-2 ring-primary/30 mb-4">
@@ -1254,7 +1254,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
+                        <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>
@@ -1399,7 +1399,7 @@ const CreateStore = () => {
                   <Card className="border border-border lg:sticky lg:top-6">
                     <CardContent className="p-6 space-y-5">
                       <div className="flex justify-center pb-2">
-                        <img src={menufyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
+                        <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 w-auto" />
                       </div>
 
                       <div>

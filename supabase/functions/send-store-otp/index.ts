@@ -57,7 +57,7 @@ const handler = async (req: Request): Promise<Response> => {
     // ---- Rate limiting ----
     const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
     const { data: recentOtps, error: recentError } = await hostSupabase
-      .from("menufy_store_admin_otp")
+      .from("SALEzy_store_admin_otp")
       .select("created_at")
       .eq("email", normalizedEmailLookup)
       .gte("created_at", windowStart)
@@ -108,7 +108,7 @@ const handler = async (req: Request): Promise<Response> => {
     // delayed/out-of-order, so deleting the previous row can make the code the user
     // just received look "incorrect" if a newer code was generated meanwhile.
     await hostSupabase
-      .from("menufy_store_admin_otp")
+      .from("SALEzy_store_admin_otp")
       .update({ verified: true })
       .eq("email", normalizedEmailLookup)
       .eq("verified", false)
@@ -116,7 +116,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Store OTP in database
     const { data: insertedOtp, error: insertError } = await hostSupabase
-      .from("menufy_store_admin_otp")
+      .from("SALEzy_store_admin_otp")
       .insert({
         email: normalizedEmailLookup,
         otp_code: otpCode,
@@ -147,7 +147,7 @@ const handler = async (req: Request): Promise<Response> => {
           <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #eeeeee;border-radius:12px;overflow:hidden;">
             <tr>
               <td align="center" style="padding:32px 40px 8px 40px;">
-                <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" />
+                <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" />
               </td>
             </tr>
             <tr>
@@ -177,7 +177,7 @@ const handler = async (req: Request): Promise<Response> => {
             <tr>
               <td style="padding:32px 40px 16px 40px;">
                 <p style="margin:0 0 4px 0;font-size:14px;color:#1a1a1a;font-weight:600;">— The SALEzy Team</p>
-                <p style="margin:0;font-size:13px;color:#888888;">menufy.bisionn.in</p>
+                <p style="margin:0;font-size:13px;color:#888888;">salezy.bisionn.in</p>
               </td>
             </tr>
             <tr>
@@ -218,7 +218,7 @@ This code expires in 10 minutes.
 If you did not request this, please ignore this email.
 
 — The SALEzy Team
-menufy.bisionn.in`;
+salezy.bisionn.in`;
 
     const normalizedEmail = email.trim().toLowerCase();
     const generateToken = () => {
@@ -273,8 +273,8 @@ menufy.bisionn.in`;
       queue_name: "transactional_emails",
       payload: {
         to: normalizedEmail,
-        from: "SALEzy <noreply@notify.menufy.bisionn.in>",
-        sender_domain: "notify.menufy.bisionn.in",
+        from: "SALEzy <noreply@notify.salezy.bisionn.in>",
+        sender_domain: "notify.salezy.bisionn.in",
         subject,
         html,
         text,

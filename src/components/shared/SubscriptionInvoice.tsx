@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import menufyLogo from "@/assets/menufy-logo.png";
+import SALEzyLogo from "@/assets/SALEzy-logo.png";
 import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -71,7 +71,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     let active = true;
     (async () => {
       const { data } = await supabase
-        .from("menufy_store_settings" as any)
+        .from("SALEzy_store_settings" as any)
         .select("subscription_gst_percent")
         .maybeSingle();
       if (active && data && (data as any).subscription_gst_percent != null) {
@@ -81,7 +81,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     (async () => {
       try {
         const { data } = await supabase
-          .from("menufy_head_admin_settings" as any)
+          .from("SALEzy_head_admin_settings" as any)
           .select("company_gst_number")
           .maybeSingle();
         if (active && data && (data as any).company_gst_number) {
@@ -122,7 +122,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         <!-- Header -->
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14mm;">
           <div>
-            <img src="${window.location.origin}${menufyLogo}" alt="SALEzy" style="height:72px;display:block;" onerror="this.style.display='none'" />
+            <img src="${window.location.origin}${SALEzyLogo}" alt="SALEzy" style="height:72px;display:block;" onerror="this.style.display='none'" />
           </div>
           <div style="text-align:right;">
             <p style="font-size:42px;font-weight:800;letter-spacing:0.18em;color:#1f2937;text-transform:uppercase;margin:0 0 10px;line-height:1;">Invoice</p>
@@ -302,7 +302,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             <div className="px-[18mm] pt-[18mm] pb-[12mm] flex-1">
               <div className="flex items-center justify-between mb-10">
                 <div>
-                  <img src={menufyLogo} alt="SALEzy" className="h-16" />
+                  <img src={SALEzyLogo} alt="SALEzy" className="h-16" />
                 </div>
                 <div className="text-right">
                   <p className="text-[38px] font-extrabold tracking-[0.18em] uppercase text-neutral-800 leading-none mb-2">Invoice</p>

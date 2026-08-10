@@ -342,7 +342,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["stamp card", "stamp", "loyalty card", "digital stamp", "punch card", "stamp reward", "stamp settings", "stamps", "redeem stamp", "stamp reminder", "e-loyalty"],
-    answer: `**Stamp Card (Digital Loyalty):**\n\nReward repeat customers — every visit earns a stamp, complete the card to claim a reward.\n\n**Setting Up:**\n1. Go to **Settings → Modules** and enable **"Stamp Card"**\n2. Open the **Stamp Card** settings card\n3. Set **Stamps Required** (e.g. 10 stamps = 1 reward)\n4. Choose **Reward Type**: Flat discount, Percentage, or Free Item\n5. Enter the reward value (e.g. ₹100 off, 20%, or pick a menu item)\n6. Optionally set a max discount cap for percentage rewards\n7. Add a reward label (e.g. "Free Coffee" or "₹100 Off")\n8. Toggle **Enabled** and save\n\n**Earning Stamps:**\n• Customer phone number is captured at billing\n• Each completed order automatically adds **1 stamp** to that phone\n• Customers check their stamp count via the e-loyalty card link:\n  \`menufy.bisionn.in/loyalty-card/{customer-id}\`\n• Share the link via WhatsApp bill or print on receipts\n\n**Redeeming Rewards:**\n1. When a customer reaches the required stamps, they see **"Reward Ready"**\n2. At billing, apply the stamp reward — discount or free item is auto-applied\n3. After redemption, the stamp counter resets to zero\n4. Total earned and redeemed are tracked per customer\n\n**Reminders:**\n• Send WhatsApp reminders showing "X more visits to your reward!"\n• Each reminder is logged with timestamp and stamp count\n• System tracks the last reminder sent to avoid over-messaging\n\n💡 Keep the reward valuable but achievable (7-10 stamps works best). Free item rewards drive higher repeat visits than flat discounts.`
+    answer: `**Stamp Card (Digital Loyalty):**\n\nReward repeat customers — every visit earns a stamp, complete the card to claim a reward.\n\n**Setting Up:**\n1. Go to **Settings → Modules** and enable **"Stamp Card"**\n2. Open the **Stamp Card** settings card\n3. Set **Stamps Required** (e.g. 10 stamps = 1 reward)\n4. Choose **Reward Type**: Flat discount, Percentage, or Free Item\n5. Enter the reward value (e.g. ₹100 off, 20%, or pick a menu item)\n6. Optionally set a max discount cap for percentage rewards\n7. Add a reward label (e.g. "Free Coffee" or "₹100 Off")\n8. Toggle **Enabled** and save\n\n**Earning Stamps:**\n• Customer phone number is captured at billing\n• Each completed order automatically adds **1 stamp** to that phone\n• Customers check their stamp count via the e-loyalty card link:\n  \`SALEzy.bisionn.in/loyalty-card/{customer-id}\`\n• Share the link via WhatsApp bill or print on receipts\n\n**Redeeming Rewards:**\n1. When a customer reaches the required stamps, they see **"Reward Ready"**\n2. At billing, apply the stamp reward — discount or free item is auto-applied\n3. After redemption, the stamp counter resets to zero\n4. Total earned and redeemed are tracked per customer\n\n**Reminders:**\n• Send WhatsApp reminders showing "X more visits to your reward!"\n• Each reminder is logged with timestamp and stamp count\n• System tracks the last reminder sent to avoid over-messaging\n\n💡 Keep the reward valuable but achievable (7-10 stamps works best). Free item rewards drive higher repeat visits than flat discounts.`
   },
   {
     keywords: ["membership", "memberships", "membership plan", "membership plans", "bronze", "silver", "gold", "paid membership", "member discount", "members only", "birthday discount", "birthday reward", "membership tier", "activate membership", "sell membership", "member card", "membership card"],
@@ -623,7 +623,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["payment method store", "upi store creation", "net banking store", "card payment store", "how to pay registration"],
-    answer: `**Payment Methods for Store Registration:**\n\nThe store creation checkout offers 3 payment options:\n\n📱 **UPI:**\n• Pay to the displayed UPI ID (menufy@upi)\n• Enter the UPI Transaction ID after payment\n• Most popular and fastest method\n\n🏦 **Net Banking:**\n• Transfer to the displayed account\n• Enter the transaction reference number\n\n💳 **Card:**\n• Pay using debit/credit card\n• Enter the transaction ID\n\n**After Payment:**\n1. Enter the Transaction ID in the checkout form\n2. Click **Confirm Payment**\n3. Store is created immediately\n4. Super Admin verifies the payment later\n\n💡 UPI is recommended for instant processing!`
+    answer: `**Payment Methods for Store Registration:**\n\nThe store creation checkout offers 3 payment options:\n\n📱 **UPI:**\n• Pay to the displayed UPI ID (SALEzy@upi)\n• Enter the UPI Transaction ID after payment\n• Most popular and fastest method\n\n🏦 **Net Banking:**\n• Transfer to the displayed account\n• Enter the transaction reference number\n\n💳 **Card:**\n• Pay using debit/credit card\n• Enter the transaction ID\n\n**After Payment:**\n1. Enter the Transaction ID in the checkout form\n2. Click **Confirm Payment**\n3. Store is created immediately\n4. Super Admin verifies the payment later\n\n💡 UPI is recommended for instant processing!`
   },
   {
     keywords: ["store frozen", "frozen store", "expired subscription", "store inactive", "store disabled"],
@@ -631,7 +631,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["store hold", "on hold", "pause store", "paused store", "hold store", "freeze temporarily", "is_on_hold", "hold subscription", "pause subscription", "store paused"],
-    answer: `**Store Hold (Pause Subscription):**\n\nStore Hold lets a Super Admin temporarily **pause** a store without cancelling its subscription or losing any data. Useful for renovations, seasonal closures, payment disputes, or owner-requested breaks.\n\n**What Happens When a Store is On Hold:**\n• 🔒 A non-dismissible **"Store is on hold"** overlay locks the admin dashboard\n• 🚫 No new orders, POS billing, or settings changes can be made\n• 📅 Subscription & add-on timelines are **paused** — no days are consumed while on hold\n• ⏱️ The hold start time is recorded (\`hold_started_at\`)\n• ✅ All data (menu, orders, customers, dues, stamps, wallets) is fully preserved\n• 🌐 The customer-facing digital menu behaviour follows the store's existing access rules\n\n**How It Works Technically:**\n• Controlled by two columns on \`menufy_stores\`: \`is_on_hold\` (boolean) and \`hold_started_at\` (timestamp)\n• The dashboard subscribes via realtime — hold/release reflects **instantly** across all open tabs\n• When the hold is released, the held duration is added back to the subscription end date so the store doesn't lose paid days\n\n**Putting a Store On Hold (Super Admin):**\n1. Open **Super Admin → Stores**\n2. Find the store and open its detail panel\n3. Toggle **"Put store on hold"**\n4. Confirm — the overlay appears for that store immediately\n\n**Releasing a Hold:**\n1. Open the same store in Super Admin\n2. Toggle **"Release hold"**\n3. The overlay disappears in real time and the subscription end date is extended by the held duration\n\n**Hold vs Frozen — Key Difference:**\n• **On Hold** = intentional, reversible pause. Timeline is paused. No days lost.\n• **Frozen** = subscription expired or payment rejected. Timeline keeps running. Store must renew to reactivate.\n\n💡 Use Hold for short-term pauses (renovation, holiday). Use subscription expiry/freeze only for non-payment.`
+    answer: `**Store Hold (Pause Subscription):**\n\nStore Hold lets a Super Admin temporarily **pause** a store without cancelling its subscription or losing any data. Useful for renovations, seasonal closures, payment disputes, or owner-requested breaks.\n\n**What Happens When a Store is On Hold:**\n• 🔒 A non-dismissible **"Store is on hold"** overlay locks the admin dashboard\n• 🚫 No new orders, POS billing, or settings changes can be made\n• 📅 Subscription & add-on timelines are **paused** — no days are consumed while on hold\n• ⏱️ The hold start time is recorded (\`hold_started_at\`)\n• ✅ All data (menu, orders, customers, dues, stamps, wallets) is fully preserved\n• 🌐 The customer-facing digital menu behaviour follows the store's existing access rules\n\n**How It Works Technically:**\n• Controlled by two columns on \`SALEzy_stores\`: \`is_on_hold\` (boolean) and \`hold_started_at\` (timestamp)\n• The dashboard subscribes via realtime — hold/release reflects **instantly** across all open tabs\n• When the hold is released, the held duration is added back to the subscription end date so the store doesn't lose paid days\n\n**Putting a Store On Hold (Super Admin):**\n1. Open **Super Admin → Stores**\n2. Find the store and open its detail panel\n3. Toggle **"Put store on hold"**\n4. Confirm — the overlay appears for that store immediately\n\n**Releasing a Hold:**\n1. Open the same store in Super Admin\n2. Toggle **"Release hold"**\n3. The overlay disappears in real time and the subscription end date is extended by the held duration\n\n**Hold vs Frozen — Key Difference:**\n• **On Hold** = intentional, reversible pause. Timeline is paused. No days lost.\n• **Frozen** = subscription expired or payment rejected. Timeline keeps running. Store must renew to reactivate.\n\n💡 Use Hold for short-term pauses (renovation, holiday). Use subscription expiry/freeze only for non-payment.`
   },
   {
 
@@ -648,7 +648,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["due", "dues", "khata", "credit", "udhaar", "udhar", "pay later", "mark due", "clear due", "previous due", "outstanding", "due bill", "due payment", "partial pay", "partial clear", "register due", "add due", "customer due", "due history", "khaata", "khatabook"],
-    answer: `**Dues / Khata (Pay Later / Credit Bills):**\n\nLet trusted customers run a tab and pay later — track every paisa across POS, receipt, WhatsApp bill, and order detail.\n\n**Use Cases:**\n• Regular customers who pay weekly/monthly instead of per-bill\n• Office tiffin and corporate accounts with running tabs\n• Walk-ins short on cash — accept partial payment, carry the rest as due\n• Replace paper khata / udhaar registers with a digital, auditable ledger\n\n**Step 1 — Capture the Customer:**\n1. Open the **POS** tab and add items to the cart\n2. Enter the customer's **10-digit phone number** (name is auto-filled if known)\n3. The **Previous Dues** panel appears showing any past outstanding balance\n\n**Step 2 — Choose a Dues Action:**\nThree actions are always available in the dues block:\n\n• **Skip** — Don't touch dues this bill. Just take the bill payment.\n• **Clear All** — Customer pays this bill **+ full previous balance**. CTA becomes \`Pay ₹(bill + previous due)\`.\n• **Partial Clear** — Type any amount in the Partial field to clear part of the old balance. CTA becomes \`Pay ₹(bill + partial)\`. Remaining stays as outstanding.\n• **Mark Due** — Don't take payment for this bill. The full bill amount is added to the customer's outstanding. CTA flips to red \`Due ₹(bill)\`.\n\nYou can combine them — e.g. **Clear All + Mark Due** in the same order clears the old balance and books today's bill as a fresh due.\n\n**Step 3 — Confirm:**\n1. Pick payment method (Cash / UPI / Card) only for the amount being paid now\n2. Click **Confirm**\n3. The toast lists all four numbers: Previous Dues Cleared, Amount Paid Now, New Due, Outstanding After This Bill\n4. For pure **Mark Due** orders, no receipt dialog opens (by design) — the order is saved and visible in Orders\n\n**Where the Dues Block Shows (4 surfaces — always identical):**\n• 🧾 **POS receipt dialog** — printed for the customer\n• 🖨️ **Printable receipt** — paper / thermal copy\n• 💬 **WhatsApp e-bill** at \`/bill/{slug}/{order}\` — customer can re-open anytime\n• 📋 **Order Management → order detail dialog** — for your records\n\nEach surface shows: Previous Dues Cleared, Amount Paid Now, New Due, Outstanding After This Bill.\n\n**Viewing & Following Up on Dues:**\n1. Open **Customers** tab — every customer shows their current outstanding\n2. Open a customer to see full order history and dues timeline\n3. Filter Orders by **On-Khata** badge to see all due-marked bills\n4. Use the audit log (\`menufy_dues_audit_log\`) — every clear / partial / mark / due_and_clear is timestamped with the staff name\n\n**Parity Rule (always holds):**\n\`amount_paid = bill_total + previous_dues_cleared - new_due_amount\`\n\`outstanding = max(0, previous_due_balance - cleared + new_due)\`\nIf the math doesn't balance, POS blocks the order with a destructive toast — no bad data ever hits the database.\n\n💡 **Tips:**\n• Always capture the customer's phone — dues are tracked by phone number\n• Use **Partial Clear** for cash flow — collect what they have, carry rest\n• Send the WhatsApp bill — customer sees their own outstanding instantly\n• Combine with **Virtual Wallet** for the opposite flow: customer prepays instead of owing`
+    answer: `**Dues / Khata (Pay Later / Credit Bills):**\n\nLet trusted customers run a tab and pay later — track every paisa across POS, receipt, WhatsApp bill, and order detail.\n\n**Use Cases:**\n• Regular customers who pay weekly/monthly instead of per-bill\n• Office tiffin and corporate accounts with running tabs\n• Walk-ins short on cash — accept partial payment, carry the rest as due\n• Replace paper khata / udhaar registers with a digital, auditable ledger\n\n**Step 1 — Capture the Customer:**\n1. Open the **POS** tab and add items to the cart\n2. Enter the customer's **10-digit phone number** (name is auto-filled if known)\n3. The **Previous Dues** panel appears showing any past outstanding balance\n\n**Step 2 — Choose a Dues Action:**\nThree actions are always available in the dues block:\n\n• **Skip** — Don't touch dues this bill. Just take the bill payment.\n• **Clear All** — Customer pays this bill **+ full previous balance**. CTA becomes \`Pay ₹(bill + previous due)\`.\n• **Partial Clear** — Type any amount in the Partial field to clear part of the old balance. CTA becomes \`Pay ₹(bill + partial)\`. Remaining stays as outstanding.\n• **Mark Due** — Don't take payment for this bill. The full bill amount is added to the customer's outstanding. CTA flips to red \`Due ₹(bill)\`.\n\nYou can combine them — e.g. **Clear All + Mark Due** in the same order clears the old balance and books today's bill as a fresh due.\n\n**Step 3 — Confirm:**\n1. Pick payment method (Cash / UPI / Card) only for the amount being paid now\n2. Click **Confirm**\n3. The toast lists all four numbers: Previous Dues Cleared, Amount Paid Now, New Due, Outstanding After This Bill\n4. For pure **Mark Due** orders, no receipt dialog opens (by design) — the order is saved and visible in Orders\n\n**Where the Dues Block Shows (4 surfaces — always identical):**\n• 🧾 **POS receipt dialog** — printed for the customer\n• 🖨️ **Printable receipt** — paper / thermal copy\n• 💬 **WhatsApp e-bill** at \`/bill/{slug}/{order}\` — customer can re-open anytime\n• 📋 **Order Management → order detail dialog** — for your records\n\nEach surface shows: Previous Dues Cleared, Amount Paid Now, New Due, Outstanding After This Bill.\n\n**Viewing & Following Up on Dues:**\n1. Open **Customers** tab — every customer shows their current outstanding\n2. Open a customer to see full order history and dues timeline\n3. Filter Orders by **On-Khata** badge to see all due-marked bills\n4. Use the audit log (\`SALEzy_dues_audit_log\`) — every clear / partial / mark / due_and_clear is timestamped with the staff name\n\n**Parity Rule (always holds):**\n\`amount_paid = bill_total + previous_dues_cleared - new_due_amount\`\n\`outstanding = max(0, previous_due_balance - cleared + new_due)\`\nIf the math doesn't balance, POS blocks the order with a destructive toast — no bad data ever hits the database.\n\n💡 **Tips:**\n• Always capture the customer's phone — dues are tracked by phone number\n• Use **Partial Clear** for cash flow — collect what they have, carry rest\n• Send the WhatsApp bill — customer sees their own outstanding instantly\n• Combine with **Virtual Wallet** for the opposite flow: customer prepays instead of owing`
   },
   {
     keywords: ["virtual wallet", "wallet", "prepay", "prepaid", "recharge wallet", "wallet recharge", "wallet balance", "deduct wallet", "wallet link", "customer wallet", "digital wallet", "store wallet", "wallet topup", "top up", "wallet payment", "pay from wallet", "wallet history", "wallet transaction", "enable wallet", "wallet addon", "wallet add-on"],
@@ -668,7 +668,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("id, total_amount, status, order_type, payment_method")
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`)
@@ -706,7 +706,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
       const { data: items, error } = await supabase
-        .from("menufy_order_items")
+        .from("SALEzy_order_items")
         .select("item_name, quantity, order_id, total_price")
         .gte("created_at", thirtyDaysAgo);
 
@@ -714,7 +714,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       // Filter by store - get order ids for this store
       const { data: storeOrders } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("id")
         .eq("store_id", storeId)
         .gte("created_at", thirtyDaysAgo);
@@ -749,7 +749,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["total customer", "how many customer", "customer count", "customer summary"],
     fetch: async (storeId: string, cs: string) => {
       const { data: customers, error } = await supabase
-        .from("menufy_customers")
+        .from("SALEzy_customers")
         .select("id, name, total_orders, total_spent, is_vip, loyalty_points")
         .eq("store_id", storeId)
         .order("total_spent", { ascending: false });
@@ -784,11 +784,11 @@ const DATA_QUERIES: DataQuery[] = [
 
       const [{ data: tables, error: tablesError }, { data: reservations, error: reservationsError }] = await Promise.all([
         supabase
-          .from("menufy_cafe_tables")
+          .from("SALEzy_cafe_tables")
           .select("id, table_number, status, capacity, section")
           .eq("store_id", storeId),
         supabase
-          .from("menufy_table_reservations")
+          .from("SALEzy_table_reservations")
           .select("table_id, reservation_time, duration_minutes")
           .eq("store_id", storeId)
           .eq("reservation_date", today)
@@ -845,8 +845,8 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["menu count", "how many item", "menu summary", "total item", "menu overview"],
     fetch: async (storeId: string, cs: string) => {
       const [{ data: categories }, { data: items }] = await Promise.all([
-        supabase.from("menufy_menu_categories").select("id, name").eq("store_id", storeId),
-        supabase.from("menufy_menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
+        supabase.from("SALEzy_menu_categories").select("id, name").eq("store_id", storeId),
+        supabase.from("SALEzy_menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
       ]);
 
       if (!categories || !items) return "❌ Could not fetch menu data. Please try again.";
@@ -881,7 +881,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("order_number, customer_name, total_amount, order_type, created_at, status")
         .eq("store_id", storeId)
         .in("status", ["pending", "preparing"])
@@ -907,7 +907,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: registers, error } = await supabase
-        .from("menufy_cash_register")
+        .from("SALEzy_cash_register")
         .select("*")
         .eq("store_id", storeId)
         .eq("date", today);
@@ -934,7 +934,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["store name", "my store", "store info", "store detail", "what is my store", "which store"],
     fetch: async (storeId: string, cs: string) => {
       const { data: store, error } = await supabase
-        .from("menufy_stores")
+        .from("SALEzy_stores")
         .select("name, address, email, contact_number, owner_name, currency, slug, tagline")
         .eq("id", storeId)
         .single();
@@ -962,7 +962,7 @@ const DATA_QUERIES: DataQuery[] = [
       weekStart.setDate(now.getDate() - now.getDay());
       const weekStartStr = weekStart.toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("id, total_amount, status, created_at")
         .eq("store_id", storeId)
         .gte("created_at", `${weekStartStr}T00:00:00`);
@@ -1005,7 +1005,7 @@ const DATA_QUERIES: DataQuery[] = [
       const monthName = targetMonth.toLocaleString("en-IN", { month: "long", year: "numeric" });
 
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("id, total_amount, status")
         .eq("store_id", storeId)
         .gte("created_at", targetMonth.toISOString())
@@ -1028,7 +1028,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["recent order", "last order", "last 5 order", "latest order", "show order"],
     fetch: async (storeId: string, cs: string) => {
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("order_number, customer_name, total_amount, order_type, status, payment_method, created_at")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })
@@ -1052,7 +1052,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("payment_method, total_amount")
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`)
@@ -1086,7 +1086,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["low stock", "out of stock", "stock alert", "stock warning", "running low"],
     fetch: async (storeId: string, cs: string) => {
       const { data: items, error } = await supabase
-        .from("menufy_menu_items")
+        .from("SALEzy_menu_items")
         .select("name, stock, is_available")
         .eq("store_id", storeId)
         .not("stock", "is", null)
@@ -1120,7 +1120,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["active promo", "active promotion", "promo code", "active coupon", "show promo", "show promotion"],
     fetch: async (storeId: string, cs: string) => {
       const { data: promos, error } = await supabase
-        .from("menufy_promo_codes")
+        .from("SALEzy_promo_codes")
         .select("code, description, discount_type, discount_value, min_order_value, max_discount, usage_limit, used_count, valid_until, is_active")
         .eq("store_id", storeId)
         .eq("is_active", true);
@@ -1145,7 +1145,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const today = new Date().toISOString().split("T")[0];
       const { data: reservations, error } = await supabase
-        .from("menufy_table_reservations")
+        .from("SALEzy_table_reservations")
         .select("customer_name, customer_phone, party_size, reservation_time, status, notes, table_id")
         .eq("store_id", storeId)
         .eq("reservation_date", today)
@@ -1174,7 +1174,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       // Fetch current subscription
       const { data: subs, error } = await supabase
-        .from("menufy_store_subscriptions")
+        .from("SALEzy_store_subscriptions")
         .select("plan_type, start_date, end_date, payment_status, amount")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })
@@ -1182,7 +1182,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       // Fetch dynamic plan prices
       const { data: dbPlans } = await supabase
-        .from("menufy_subscription_plans")
+        .from("SALEzy_subscription_plans")
         .select("plan_key, price, duration_months, plan_tier")
         .eq("is_active", true);
 
@@ -1248,7 +1248,7 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["active combo", "show combo", "combo list", "my combo"],
     fetch: async (storeId: string, cs: string) => {
       const { data: combos, error } = await supabase
-        .from("menufy_combos")
+        .from("SALEzy_combos")
         .select("name, description, price, original_price, is_active, valid_until")
         .eq("store_id", storeId)
         .eq("is_active", true);
@@ -1271,7 +1271,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
       const { data: orders, error } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("created_at")
         .eq("store_id", storeId)
         .gte("created_at", sevenDaysAgo);

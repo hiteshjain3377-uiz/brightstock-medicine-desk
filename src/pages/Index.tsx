@@ -46,7 +46,7 @@ const Index = () => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from("menufy_addon_plans" as any)
+        .from("SALEzy_addon_plans" as any)
         .select("addon_key, duration_months, price")
         .eq("is_active", true);
       setAddonPlans((data as any) || []);

@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const client = createClient(hostUrl, hostKey);
 
     const { data, error } = await client
-      .from("menufy_head_admin_settings")
+      .from("SALEzy_head_admin_settings")
       .select("access_code, password")
       .maybeSingle();
 

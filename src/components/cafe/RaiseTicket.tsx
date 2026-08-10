@@ -55,10 +55,10 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [latestAdminReplyAt, setLatestAdminReplyAt] = useState<Record<string, string>>({});
-  const lastSeenKey = `menufy-ticket-lastseen-${storeId}`;
+  const lastSeenKey = `SALEzy-ticket-lastseen-${storeId}`;
   const [lastSeen, setLastSeen] = useState<Record<string, string>>(() => {
     try {
-      return JSON.parse(localStorage.getItem(`menufy-ticket-lastseen-${storeId}`) || "{}");
+      return JSON.parse(localStorage.getItem(`SALEzy-ticket-lastseen-${storeId}`) || "{}");
     } catch {
       return {};
     }
@@ -98,12 +98,12 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       .channel('admin-ticket-updates')
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'menufy_support_tickets', filter: `store_id=eq.${storeId}` },
+        { event: '*', schema: 'public', table: 'SALEzy_support_tickets', filter: `store_id=eq.${storeId}` },
         () => fetchTickets()
       )
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'menufy_ticket_replies' },
+        { event: 'INSERT', schema: 'public', table: 'SALEzy_ticket_replies' },
         (payload) => {
           const row = payload.new as { ticket_id: string; is_admin_reply: boolean; created_at: string };
           if (row.is_admin_reply) {
@@ -124,7 +124,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
   const fetchTickets = async () => {
     const { data, error } = await supabase
-      .from("menufy_support_tickets")
+      .from("SALEzy_support_tickets")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });
@@ -134,7 +134,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       const ids = data.map((t) => t.id);
       if (ids.length) {
         const { data: adminReplies } = await supabase
-          .from("menufy_ticket_replies")
+          .from("SALEzy_ticket_replies")
           .select("ticket_id, created_at")
           .in("ticket_id", ids)
           .eq("is_admin_reply", true)
@@ -153,7 +153,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const fetchReplies = async (ticketId: string, markSeen = false) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
-      .from("menufy_ticket_replies")
+      .from("SALEzy_ticket_replies")
       .select("*")
       .eq("ticket_id", ticketId)
       .order("created_at", { ascending: true });
@@ -207,7 +207,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     const fileName = `${storeId}/${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("menufy_bills")
+      .from("SALEzy_bills")
       .upload(fileName, imageFile);
 
     if (uploadError) {
@@ -216,7 +216,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       return null;
     }
 
-    const { data } = supabase.storage.from("menufy-bills").getPublicUrl(fileName);
+    const { data } = supabase.storage.from("SALEzy-bills").getPublicUrl(fileName);
     setIsUploading(false);
     return data.publicUrl;
   };
@@ -238,7 +238,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       imageUrl = await uploadImage();
     }
 
-    const { data: createdTicket, error } = await supabase.from("menufy_support_tickets").insert({
+    const { data: createdTicket, error } = await supabase.from("SALEzy_support_tickets").insert({
       store_id: storeId,
       store_name: storeName,
       subject: newTicket.subject,
@@ -293,18 +293,18 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     if (replyImage) {
       const ext = replyImage.name.split(".").pop();
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("menufy_bills")
+        .from("SALEzy_bills")
         .upload(`ticket-reply-store-${Date.now()}.${ext}`, replyImage);
       if (uploadError) {
         toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
         setIsSendingReply(false);
         return;
       }
-      const { data: urlData } = supabase.storage.from("menufy-bills").getPublicUrl(uploadData.path);
+      const { data: urlData } = supabase.storage.from("SALEzy-bills").getPublicUrl(uploadData.path);
       imageUrl = urlData.publicUrl;
     }
 
-    const { error } = await supabase.from("menufy_ticket_replies").insert({
+    const { error } = await supabase.from("SALEzy_ticket_replies").insert({
       ticket_id: selectedTicket.id,
       message: newReply || "📎 Image attached",
       is_admin_reply: false,

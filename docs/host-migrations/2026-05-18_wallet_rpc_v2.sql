@@ -1,24 +1,24 @@
 -- 2026-05-18 — Virtual Wallet RPC v2
--- Replaces apply_menufy_wallet_transaction() with the signature the client
+-- Replaces apply_SALEzy_wallet_transaction() with the signature the client
 -- actually calls: store_id + customer_phone (+ optional customer_name) instead
--- of pre-resolved customer_id. Auto-creates the menufy_customers row if missing.
--- Also adds extra audit columns to menufy_customer_wallet_transactions.
+-- of pre-resolved customer_id. Auto-creates the SALEzy_customers row if missing.
+-- Also adds extra audit columns to SALEzy_customer_wallet_transactions.
 -- Idempotent: safe to re-run.
 
 -- 1) Extra audit columns on the transactions log
-ALTER TABLE public.menufy_customer_wallet_transactions
+ALTER TABLE public.SALEzy_customer_wallet_transactions
   ADD COLUMN IF NOT EXISTS customer_phone text,
   ADD COLUMN IF NOT EXISTS customer_name text,
   ADD COLUMN IF NOT EXISTS counter_name text,
   ADD COLUMN IF NOT EXISTS order_number text;
 
 -- 2) Drop the old signature if present (different arg list)
-DROP FUNCTION IF EXISTS public.apply_menufy_wallet_transaction(
+DROP FUNCTION IF EXISTS public.apply_SALEzy_wallet_transaction(
   uuid, text, numeric, uuid, text, text, text
 );
 
 -- 3) New signature matching client (POSBilling + WalletRechargeDialog)
-CREATE OR REPLACE FUNCTION public.apply_menufy_wallet_transaction(
+CREATE OR REPLACE FUNCTION public.apply_SALEzy_wallet_transaction(
   _store_id uuid,
   _customer_phone text,
   _customer_name text DEFAULT NULL,
@@ -36,7 +36,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  _cust public.menufy_customers%ROWTYPE;
+  _cust public.SALEzy_customers%ROWTYPE;
   _new_balance numeric(10,2);
   _phone text;
 BEGIN
@@ -49,16 +49,16 @@ BEGIN
   END IF;
 
   SELECT * INTO _cust
-  FROM public.menufy_customers
+  FROM public.SALEzy_customers
   WHERE store_id = _store_id AND phone = _phone
   FOR UPDATE;
 
   IF NOT FOUND THEN
-    INSERT INTO public.menufy_customers (store_id, phone, name, wallet_balance)
+    INSERT INTO public.SALEzy_customers (store_id, phone, name, wallet_balance)
     VALUES (_store_id, _phone, _customer_name, 0)
     RETURNING * INTO _cust;
   ELSIF _customer_name IS NOT NULL AND (COALESCE(_cust.name,'') = '') THEN
-    UPDATE public.menufy_customers SET name = _customer_name WHERE id = _cust.id;
+    UPDATE public.SALEzy_customers SET name = _customer_name WHERE id = _cust.id;
   END IF;
 
   IF _type = 'deduct' THEN
@@ -70,12 +70,12 @@ BEGIN
     _new_balance := COALESCE(_cust.wallet_balance, 0) + _amount;
   END IF;
 
-  UPDATE public.menufy_customers
+  UPDATE public.SALEzy_customers
      SET wallet_balance = _new_balance,
          updated_at = now()
    WHERE id = _cust.id;
 
-  INSERT INTO public.menufy_customer_wallet_transactions
+  INSERT INTO public.SALEzy_customer_wallet_transactions
     (store_id, customer_id, customer_phone, customer_name, type, amount,
      balance_after, order_id, order_number, payment_method, note, counter_name)
   VALUES

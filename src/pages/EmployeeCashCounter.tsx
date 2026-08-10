@@ -52,7 +52,7 @@ const EmployeeCashCounter = () => {
       .channel(`counter-new-order-alert-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "menufy_orders", filter: `store_id=eq.${storeId}` },
+        { event: "INSERT", schema: "public", table: "SALEzy_orders", filter: `store_id=eq.${storeId}` },
         () => {
           if (activeTabRef.current !== "orders") {
             setNewOrderAlertCount((c) => c + 1);
@@ -81,7 +81,7 @@ const EmployeeCashCounter = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name, logo_url")
       .eq("id", storeId!)
       .single();
@@ -101,7 +101,7 @@ const EmployeeCashCounter = () => {
   const checkCounterPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("menufy_store_counters")
+      .from("SALEzy_store_counters")
       .select("password")
       .eq("store_id", storeId!)
       .eq("counter_name", decodedCounterName)
@@ -128,7 +128,7 @@ const EmployeeCashCounter = () => {
     }
 
     const { data } = await supabase
-      .from("menufy_store_counters")
+      .from("SALEzy_store_counters")
       .select("password")
       .eq("store_id", storeId!)
       .eq("counter_name", decodedCounterName)
@@ -274,7 +274,7 @@ const EmployeeCashCounter = () => {
         </nav>
 
         <div className="p-3 border-t border-border flex flex-col items-center gap-1">
-          <img src="/menufy-logo.png" alt="SALEzy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src="/salezy-logo.png" alt="SALEzy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
         </div>
       </aside>

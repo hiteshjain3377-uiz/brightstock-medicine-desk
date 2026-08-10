@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
         const addonClient = createClient(software.addon_supabase_url, software.addon_supabase_anon_key, {
           auth: { persistSession: false },
         });
-        await addonClient.from("menufy_connections")
+        await addonClient.from("SALEzy_connections")
           .update({ status: "revoked", revoked_at: new Date().toISOString() })
           .eq("store_id", store_id);
       } catch (_) { /* non-fatal */ }
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 
     if (software?.webhook_enabled && software?.webhook_endpoint) {
       try {
-        await admin.functions.invoke("menufy-webhook-dispatch", {
+        await admin.functions.invoke("SALEzy-webhook-dispatch", {
           body: {
             store_id,
             software_id,

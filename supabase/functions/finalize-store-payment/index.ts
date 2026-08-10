@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const hostSupabase = createHostClient();
 
     const { data: pending, error: loadErr } = await localSupabase
-      .from("menufy_pending_store_payments")
+      .from("SALEzy_pending_store_payments")
       .select("*")
       .eq("id", pendingId)
       .maybeSingle();
@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: newStore, error: storeErr } = await hostSupabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .insert(storeRow)
       .select()
       .single();
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
       // shows the plan price (₹X) and never the combined registration + add-ons total.
       planAmount = Number(sd.planPrice) || 0;
       const { data: newSub } = await hostSupabase
-        .from("menufy_store_subscriptions")
+        .from("SALEzy_store_subscriptions")
         .insert({
           store_id: newStore.id,
           plan_type: sd.selectedPlan.id,
@@ -218,11 +218,11 @@ Deno.serve(async (req) => {
           upi_transaction_id: paymentId,
         };
       });
-      await hostSupabase.from("menufy_store_addon_subscriptions").insert(addonRows);
+      await hostSupabase.from("SALEzy_store_addon_subscriptions").insert(addonRows);
     }
 
     // Registration request audit row
-    await hostSupabase.from("menufy_store_registration_requests").insert({
+    await hostSupabase.from("SALEzy_store_registration_requests").insert({
       store_name: storeName,
       owner_name: storeRow.owner_name,
       owner_email: storeRow.owner_email || storeEmail,
@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
 
     // Mark pending paid
     await localSupabase
-      .from("menufy_pending_store_payments")
+      .from("SALEzy_pending_store_payments")
       .update({
         status: "paid",
         created_store_id: newStore.id,
@@ -266,7 +266,7 @@ Deno.serve(async (req) => {
       }).catch((e) => console.error(`${templateName} email failed:`, e));
     };
 
-    const loginUrl = `${(sd.callbackOrigin || "https://menufy.bisionn.in").replace(/\/$/, "")}/admin/login`;
+    const loginUrl = `${(sd.callbackOrigin || "https://SALEzy.bisionn.in").replace(/\/$/, "")}/admin/login`;
 
     // Congratulations / Welcome email
     sendEmail("welcome", `welcome-${newStore.id}`, {

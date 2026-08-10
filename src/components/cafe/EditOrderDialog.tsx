@@ -112,9 +112,9 @@ export const EditOrderDialog = ({
     if (!order) return;
     setLoading(true);
     const [itemsRes, menuRes, milestoneRes] = await Promise.all([
-      supabase.from("menufy_order_items").select("id, menu_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
-      supabase.from("menufy_menu_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
-      supabase.from("menufy_discount_milestones").select("threshold, discount_percentage").eq("store_id", storeId).order("threshold", { ascending: true }),
+      supabase.from("SALEzy_order_items").select("id, menu_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
+      supabase.from("SALEzy_menu_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+      supabase.from("SALEzy_discount_milestones").select("threshold, discount_percentage").eq("store_id", storeId).order("threshold", { ascending: true }),
     ]);
     setExisting((itemsRes.data as any) || []);
     setMenuItems(((menuRes.data as any) || []).filter((m: MenuItem) => m.price != null));
@@ -235,7 +235,7 @@ export const EditOrderDialog = ({
 
     // Re-check payment lock
     const { data: latest, error: chkErr } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("payment_status, payment_method, status, edit_history")
       .eq("id", order.id)
       .single();
@@ -263,7 +263,7 @@ export const EditOrderDialog = ({
       const newQty = ex.quantity + inc.delta;
       const newTotal = +(Number(ex.unit_price) * newQty).toFixed(2);
       const { error } = await supabase
-        .from("menufy_order_items")
+        .from("SALEzy_order_items")
         .update({ quantity: newQty, total_price: newTotal })
         .eq("id", ex.id);
       if (error) {
@@ -283,7 +283,7 @@ export const EditOrderDialog = ({
         unit_price: l.unit_price,
         total_price: +(l.unit_price * l.quantity).toFixed(2),
       }));
-      const { error } = await supabase.from("menufy_order_items").insert(rows);
+      const { error } = await supabase.from("SALEzy_order_items").insert(rows);
       if (error) {
         toast({ title: "Failed to add items", description: error.message, variant: "destructive" });
         setSaving(false);
@@ -309,7 +309,7 @@ export const EditOrderDialog = ({
 
     // Update order totals + history (recompute discount breakdown too)
     const { error: updErr } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update({
         subtotal: newSubtotal,
         tax_amount: newTax,

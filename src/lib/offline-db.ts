@@ -1,6 +1,6 @@
 import { openDB, type IDBPDatabase } from "idb";
 
-const DB_NAME = "menufy-offline";
+const DB_NAME = "SALEzy-offline";
 const DB_VERSION = 1;
 
 interface OfflineOrder {

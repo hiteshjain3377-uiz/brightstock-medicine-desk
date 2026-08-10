@@ -33,7 +33,7 @@ function generateRawApiKey(storeId: string): string {
   return `mfy_live_${storePrefix}_${random}`;
 }
 
-const MENUFY_API_BASE = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/menufy-api`;
+const SALEzy_API_BASE = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/SALEzy-api`;
 
 const ENDPOINTS = [
   { key: "verify", label: "Verify", path: "/verify" },
@@ -168,7 +168,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
   };
 
   const callApi = async (key: string, path: string): Promise<{ ok: boolean; status: number; body: any }> => {
-    const res = await fetch(`${MENUFY_API_BASE}${path}`, {
+    const res = await fetch(`${SALEzy_API_BASE}${path}`, {
       headers: { Authorization: `Bearer ${key}` },
     });
     let body: any = null;
@@ -266,7 +266,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
     setResults((r) => ({ ...r, [key]: "loading" }));
     const t0 = performance.now();
     try {
-      const res = await fetch(`${MENUFY_API_BASE}${path}`, {
+      const res = await fetch(`${SALEzy_API_BASE}${path}`, {
         headers: { Authorization: `Bearer ${singleKey.trim()}` },
       });
       const ms = Math.round(performance.now() - t0);

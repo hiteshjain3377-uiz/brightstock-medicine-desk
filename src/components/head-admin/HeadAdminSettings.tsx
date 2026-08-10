@@ -38,7 +38,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     (async () => {
       try {
         const { data } = await supabase
-          .from("menufy_head_admin_settings" as any)
+          .from("SALEzy_head_admin_settings" as any)
           .select("company_gst_number")
           .maybeSingle();
         if (active && data) {
@@ -57,7 +57,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     setSavingGst(true);
     try {
       const { error } = await supabase
-        .from("menufy_head_admin_settings" as any)
+        .from("SALEzy_head_admin_settings" as any)
         .update({ company_gst_number: companyGstNumber.trim() || null, updated_at: new Date().toISOString() } as any)
         .not("id", "is", null);
       if (error) throw error;
@@ -115,7 +115,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     setSaving(true);
     try {
       const { data: settings, error: fetchError } = await supabase
-        .from("menufy_head_admin_settings")
+        .from("SALEzy_head_admin_settings")
         .select("password")
         .single();
 
@@ -128,7 +128,7 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
       }
 
       const { error: updateError } = await supabase
-        .from("menufy_head_admin_settings")
+        .from("SALEzy_head_admin_settings")
         .update({ password: newPassword, updated_at: new Date().toISOString() })
         .eq("password", currentPassword);
 

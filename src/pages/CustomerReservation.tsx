@@ -70,7 +70,7 @@ const CustomerReservation = () => {
 
   const loadStore = async () => {
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("id, name, address, contact_number, logo_url, menu_primary_color")
       .eq("slug", storeSlug!)
       .eq("status", "active")
@@ -92,7 +92,7 @@ const CustomerReservation = () => {
 
     // Get all tables that can fit the party
     const { data: allTables } = await supabase
-      .from("menufy_cafe_tables")
+      .from("SALEzy_cafe_tables")
       .select("id, table_number, capacity, section")
       .eq("store_id", store.id)
       .gte("capacity", size)
@@ -105,7 +105,7 @@ const CustomerReservation = () => {
 
     // Get reservations for that date/time to exclude occupied tables
     const { data: existingReservations } = await supabase
-      .from("menufy_table_reservations")
+      .from("SALEzy_table_reservations")
       .select("table_id, reservation_time, duration_minutes")
       .eq("store_id", store.id)
       .eq("reservation_date", dateStr)
@@ -147,7 +147,7 @@ const CustomerReservation = () => {
     const bestTable = availableTables[0];
     const dateStr = format(date, "yyyy-MM-dd");
 
-    const { error } = await supabase.from("menufy_table_reservations").insert({
+    const { error } = await supabase.from("SALEzy_table_reservations").insert({
       store_id: store!.id,
       table_id: bestTable.id,
       customer_name: name.trim(),

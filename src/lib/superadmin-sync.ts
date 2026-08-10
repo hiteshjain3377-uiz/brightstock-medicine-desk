@@ -206,7 +206,7 @@ export async function pushStoreDirectory(configStoreId: string, directory: Recor
 export async function syncStoreById(configStoreId: string, storeId: string) {
   try {
     const { data, error } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select(STORE_SYNC_FIELDS)
       .eq("id", storeId)
       .maybeSingle();
@@ -229,7 +229,7 @@ export async function syncStoreById(configStoreId: string, storeId: string) {
 export async function syncSubscriptionAndTransactionById(configStoreId: string, subscriptionId: string) {
   try {
     const { data, error } = await supabase
-      .from("menufy_store_subscriptions")
+      .from("SALEzy_store_subscriptions")
       .select("*")
       .eq("id", subscriptionId)
       .maybeSingle();
@@ -242,7 +242,7 @@ export async function syncSubscriptionAndTransactionById(configStoreId: string, 
     // Fetch store name for the transaction
     let storeName = "Unknown Store";
     const { data: storeData } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name, email, access_code")
       .eq("id", data.store_id)
       .maybeSingle();
@@ -282,7 +282,7 @@ export async function syncSubscriptionAndTransactionById(configStoreId: string, 
 export async function syncTicketById(configStoreId: string, ticketId: string) {
   try {
     const { data, error } = await supabase
-      .from("menufy_support_tickets" as any)
+      .from("SALEzy_support_tickets" as any)
       .select("*")
       .eq("id", ticketId)
       .maybeSingle();
@@ -301,7 +301,7 @@ export async function syncTicketById(configStoreId: string, ticketId: string) {
 export async function syncLeadById(configStoreId: string, leadId: string) {
   try {
     const { data, error } = await supabase
-      .from("menufy_contact_queries")
+      .from("SALEzy_contact_queries")
       .select("*")
       .eq("id", leadId)
       .maybeSingle();

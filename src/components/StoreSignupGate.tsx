@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 
-const STORAGE_KEY = "menufy-store-signup-gate";
+const STORAGE_KEY = "SALEzy-store-signup-gate";
 
 export const StoreSignupGate = ({ children }: { children: ReactNode }) => {
   const [unlocked, setUnlocked] = useState(

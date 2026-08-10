@@ -124,7 +124,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single();
@@ -133,9 +133,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   const fetchModuleFlags = async () => {
     const [stampRes, memRes, storeRes] = await Promise.all([
-      supabase.from("menufy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
-      (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
-      (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
+      supabase.from("SALEzy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("SALEzy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("SALEzy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
     ]);
     setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
     setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
@@ -149,7 +149,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'menufy_orders',
+        table: 'SALEzy_orders',
         filter: `store_id=eq.${storeId}`,
       }, () => {
         fetchOrders();
@@ -163,7 +163,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const fetchOrders = async () => {
     setIsLoading(true);
     const { data, error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("*")
       .eq("store_id", storeId)
       .gte("created_at", dateFrom.toISOString())
@@ -178,12 +178,12 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     }
 
     if (data && data.length > 0) {
-      // Fetch table numbers separately (no FK between menufy_orders.table_id and menufy_cafe_tables.id)
+      // Fetch table numbers separately (no FK between SALEzy_orders.table_id and SALEzy_cafe_tables.id)
       const tableIds = [...new Set(data.map((o: any) => o.table_id).filter(Boolean))];
       let tableMap: Record<string, string> = {};
       if (tableIds.length > 0) {
         const { data: tables } = await supabase
-          .from("menufy_cafe_tables")
+          .from("SALEzy_cafe_tables")
           .select("id, table_number")
           .in("id", tableIds as string[]);
         tableMap = Object.fromEntries((tables || []).map((t: any) => [t.id, t.table_number]));
@@ -204,7 +204,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const handleAcceptOrder = async (order: Order) => {
     const prevStatus = order.status;
     const { error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update({ status: "accepted" })
       .eq("id", order.id);
 
@@ -244,7 +244,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     const prevStatus = order.status;
 
     const { error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update({ status: "rejected" })
       .eq("id", order.id);
 
@@ -280,7 +280,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       return;
     }
     const { data: items } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("item_name, quantity, total_price")
       .eq("order_id", order.id);
     await generateBillPdfAndSendWhatsApp({
@@ -347,7 +347,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
     try {
       const { data, error } = await (supabase as any)
-        .from("menufy_customers")
+        .from("SALEzy_customers")
         .select("id, name, wallet_balance")
         .eq("store_id", storeId)
         .eq("phone", order.customer_phone)
@@ -365,7 +365,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const viewOrderDetails = async (order: Order) => {
     setSelectedOrder(order);
     const { data } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("*")
       .eq("order_id", order.id);
     setOrderItems(data || []);
@@ -386,7 +386,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
     const { data: items } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("*")
       .eq("order_id", order.id);
     const itemsArr = items || [];

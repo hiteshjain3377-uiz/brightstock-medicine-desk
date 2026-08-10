@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
       registerType: "autoUpdate",
       selfDestroying: true,
       devOptions: { enabled: false },
-      includeAssets: ["favicon.ico", "icons/menufy-icon-192.png", "icons/menufy-icon-512.png", "icons/apple-touch-icon.png"],
+      includeAssets: ["favicon.ico", "icons/SALEzy-icon-192.png", "icons/SALEzy-icon-512.png", "icons/apple-touch-icon.png"],
       manifest: {
         name: "SALEzy by Bisionn",
         short_name: "SALEzy",
@@ -42,13 +42,13 @@ export default defineConfig(({ mode }) => {
         scope: "/",
         icons: [
           {
-            src: "/icons/menufy-icon-192.png",
+            src: "/icons/SALEzy-icon-192.png",
             sizes: "192x192",
             type: "image/png",
             purpose: "any maskable",
           },
           {
-            src: "/icons/menufy-icon-512.png",
+            src: "/icons/SALEzy-icon-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any maskable",

@@ -83,23 +83,23 @@ const LoyaltyCard = () => {
       try {
         const [storeRes, settingsRes, stampsRes, ordersRes] = await Promise.all([
           supabase
-            .from("menufy_stores")
+            .from("SALEzy_stores")
             .select("name, logo_url, slug, menu_logo_url, menu_theme, menu_colors_swapped, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color")
             .eq("id", storeId)
             .maybeSingle(),
           supabase
-            .from("menufy_stamp_settings")
+            .from("SALEzy_stamp_settings")
             .select("stamps_required, reward_type, reward_value, reward_label")
             .eq("store_id", storeId)
             .maybeSingle(),
           supabase
-            .from("menufy_customer_stamps")
+            .from("SALEzy_customer_stamps")
             .select("stamps, customer_name")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)
             .maybeSingle(),
           supabase
-            .from("menufy_orders")
+            .from("SALEzy_orders")
             .select("customer_name")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)

@@ -9,7 +9,7 @@
  * Stored per-browser in localStorage so it survives reloads without a schema
  * change. Default is OFF.
  */
-const KEY = "menufy:kot_bill_mode_enabled";
+const KEY = "SALEzy:kot_bill_mode_enabled";
 
 export function isKotBillModeEnabled(): boolean {
   try {
@@ -24,7 +24,7 @@ export function setKotBillModeEnabled(enabled: boolean): void {
     localStorage.setItem(KEY, enabled ? "1" : "0");
     // Notify listeners in the same tab (the native `storage` event only fires
     // in *other* tabs).
-    window.dispatchEvent(new CustomEvent("menufy:kot-bill-mode-change", { detail: enabled }));
+    window.dispatchEvent(new CustomEvent("SALEzy:kot-bill-mode-change", { detail: enabled }));
   } catch {
     /* no-op */
   }
@@ -70,12 +70,12 @@ export function shouldShowToken(): boolean {
 export function subscribeKotBillMode(cb: (enabled: boolean) => void): () => void {
   const local = (e: Event) => cb(Boolean((e as CustomEvent).detail));
   const cross = (e: StorageEvent) => {
-    if (e.key === "menufy:kot_bill_mode_enabled") cb(e.newValue === "1");
+    if (e.key === "SALEzy:kot_bill_mode_enabled") cb(e.newValue === "1");
   };
-  window.addEventListener("menufy:kot-bill-mode-change", local as EventListener);
+  window.addEventListener("SALEzy:kot-bill-mode-change", local as EventListener);
   window.addEventListener("storage", cross);
   return () => {
-    window.removeEventListener("menufy:kot-bill-mode-change", local as EventListener);
+    window.removeEventListener("SALEzy:kot-bill-mode-change", local as EventListener);
     window.removeEventListener("storage", cross);
   };
 }

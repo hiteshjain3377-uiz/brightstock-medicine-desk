@@ -45,13 +45,13 @@ const TransactionHistory = () => {
 
     const channel = supabase
       .channel("transaction-history-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_subscriptions" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_store_subscriptions" }, () => {
         fetchTransactions();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_registration_requests" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_store_registration_requests" }, () => {
         fetchTransactions();
       })
-      .on("postgres_changes", { event: "*", schema: "public", table: "menufy_store_addon_subscriptions" }, () => {
+      .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_store_addon_subscriptions" }, () => {
         fetchTransactions();
       })
       .subscribe();
@@ -70,15 +70,15 @@ const TransactionHistory = () => {
       { data: addons, error: addonError },
     ] = await Promise.all([
       supabase
-        .from("menufy_store_subscriptions")
+        .from("SALEzy_store_subscriptions")
         .select("*")
         .order("created_at", { ascending: false }),
       supabase
-        .from("menufy_store_registration_requests")
+        .from("SALEzy_store_registration_requests")
         .select("*")
         .order("created_at", { ascending: false }),
       supabase
-        .from("menufy_store_addon_subscriptions" as any)
+        .from("SALEzy_store_addon_subscriptions" as any)
         .select("*")
         .order("created_at", { ascending: false }),
     ]);
@@ -93,7 +93,7 @@ const TransactionHistory = () => {
     ].filter(Boolean))];
 
     const { data: stores } = subStoreIds.length > 0
-      ? await supabase.from("menufy_stores").select("id, name, email").in("id", subStoreIds)
+      ? await supabase.from("SALEzy_stores").select("id, name, email").in("id", subStoreIds)
       : { data: [] };
 
     const storeMap = new Map((stores || []).map((s) => [s.id, s]));

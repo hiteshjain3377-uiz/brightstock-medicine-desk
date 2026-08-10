@@ -73,7 +73,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     const toDate = format(dateRange.to, 'yyyy-MM-dd');
     
     let query = supabase
-      .from("menufy_cash_register")
+      .from("SALEzy_cash_register")
       .select("id, date, opening_balance, cash_sales, upi_sales, card_sales, actual_cash, difference, closed_at, counter_name, cashier_name")
       .eq("store_id", storeId)
       .gte("date", fromDate)
@@ -110,7 +110,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     const openRows = baseRows.filter(r => !r.closed_at);
     if (openRows.length > 0) {
       let oQuery = (supabase as any)
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("total_amount, amount_paid, payment_method, payment_status, counter_name, created_at")
         .eq("store_id", storeId)
         .in("payment_status", ["paid", "partial"])
@@ -145,9 +145,9 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       });
     }
 
-    // Aggregate dues (khata) for every row from menufy_orders.due_amount
+    // Aggregate dues (khata) for every row from SALEzy_orders.due_amount
     let dQuery = (supabase as any)
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("due_amount, counter_name, created_at")
       .eq("store_id", storeId)
       .gte("created_at", fromIso)

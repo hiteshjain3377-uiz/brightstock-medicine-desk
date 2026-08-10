@@ -16,8 +16,8 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://menufy.bisionn.in'
-const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/menufy-logo.png'
+const SITE_URL = 'https://SALEzy.bisionn.in'
+const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
 
 interface WelcomeEmailProps {
   name?: string
@@ -124,7 +124,7 @@ export const template = {
   previewData: {
     name: 'Rahul',
     storeName: 'Spice Garden Cafe',
-    loginUrl: 'https://menufy.bisionn.in/admin/login',
+    loginUrl: 'https://SALEzy.bisionn.in/admin/login',
     accessCode: 'SPI-A1B2C3',
     password: 'SPI-A1B2C3',
   },

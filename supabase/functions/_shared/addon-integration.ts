@@ -1,10 +1,10 @@
 // Shared helpers for the SALEzy ↔ Add-on integration layer.
-// Used by: addon-connect, addon-revoke, menufy-api, menufy-webhook-dispatch.
+// Used by: addon-connect, addon-revoke, SALEzy-api, SALEzy-webhook-dispatch.
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-menufy-signature",
+    "authorization, x-client-info, apikey, content-type, x-SALEzy-signature",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
 };
 

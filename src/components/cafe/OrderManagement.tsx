@@ -162,7 +162,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'menufy_orders',
+        table: 'SALEzy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchOrders();
@@ -199,7 +199,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single();
@@ -227,9 +227,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchModuleFlags = async () => {
     const [stampRes, memRes, storeRes] = await Promise.all([
-      supabase.from("menufy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
-      (supabase as any).from("menufy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
-      (supabase as any).from("menufy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
+      supabase.from("SALEzy_stamp_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("SALEzy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle(),
+      (supabase as any).from("SALEzy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle(),
     ]);
     setStampModuleEnabled(!!(stampRes.data as any)?.is_enabled);
     setMembershipModuleEnabled(!!(memRes as any)?.data?.is_enabled);
@@ -240,7 +240,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     setIsLoading(true);
 
     const { data, error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .select("*")
       .eq("store_id", storeId)
       .gte("created_at", dateFrom.toISOString())
@@ -255,12 +255,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
 
     if (data) {
-      // Fetch table numbers separately (no FK between menufy_orders.table_id and menufy_cafe_tables.id)
+      // Fetch table numbers separately (no FK between SALEzy_orders.table_id and SALEzy_cafe_tables.id)
       const tableIds = Array.from(new Set(data.map((o: any) => o.table_id).filter(Boolean)));
       let tableMap: Record<string, string> = {};
       if (tableIds.length > 0) {
         const { data: tables } = await supabase
-          .from("menufy_cafe_tables")
+          .from("SALEzy_cafe_tables")
           .select("id, table_number")
           .in("id", tableIds as string[]);
         (tables || []).forEach((t: any) => { tableMap[t.id] = t.table_number; });
@@ -280,7 +280,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const fetchOrderItems = async (orderId: string) => {
     const { data } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("*")
       .eq("order_id", orderId);
     
@@ -291,7 +291,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const handleAcceptOrder = async (order: Order) => {
     const prevStatus = order.status;
     const { error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update({ 
         status: "accepted",
         payment_status: "pending"
@@ -341,7 +341,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     const prevStatus = order?.status;
 
     const { error } = await supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update(updates)
       .eq("id", orderId);
     
@@ -352,7 +352,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     
     // Update table status if order is completed and was dine-in
     if (newStatus === "completed" && order?.table_id) {
-      await supabase.from("menufy_cafe_tables").update({ status: "available" }).eq("id", order.table_id);
+      await supabase.from("SALEzy_cafe_tables").update({ status: "available" }).eq("id", order.table_id);
     }
 
     // If this is a fresh rejection (not already rejected), pull back the
@@ -500,7 +500,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }, cs, storeSettings.kot_bill_print_delay_ms);
     // Mark bill_printed = true (best-effort; never block the print on this)
     supabase
-      .from("menufy_orders")
+      .from("SALEzy_orders")
       .update({ bill_printed: true })
       .eq("id", order.id)
       .then(() => {});
@@ -562,7 +562,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     // Mark KOT printed; if currently 'accepted', advance to 'kot_sent'.
     const patch: Record<string, unknown> = { kot_printed: true };
     if (order.status === "accepted") patch.status = "kot_sent";
-    await supabase.from("menufy_orders").update(patch).eq("id", order.id);
+    await supabase.from("SALEzy_orders").update(patch).eq("id", order.id);
     if (order.status === "accepted") {
       setOrders((prev) =>
         prev.map((o) => (o.id === order.id ? { ...o, status: "kot_sent", kot_printed: true } : o))
@@ -583,7 +583,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
     // Fetch order items for the bill record
     const { data: orderItems } = await supabase
-      .from("menufy_order_items")
+      .from("SALEzy_order_items")
       .select("item_name, quantity, total_price, variant_id")
       .eq("order_id", order.id);
 
@@ -669,7 +669,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
     try {
       const { data, error } = await (supabase as any)
-        .from("menufy_customers")
+        .from("SALEzy_customers")
         .select("id, name, wallet_balance")
         .eq("store_id", storeId)
         .eq("phone", order.customer_phone)

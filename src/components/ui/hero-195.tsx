@@ -3,7 +3,7 @@ import { ArrowRight, LayoutDashboard, BarChart3, Receipt, ShoppingCart, Boxes } 
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import menufyLogo from "@/assets/menufy-logo.png";
+import SALEzyLogo from "@/assets/SALEzy-logo.png";
 
 const tabs = [
   {
@@ -73,7 +73,7 @@ export const Hero195 = () => {
 
           {/* Logo */}
           <img
-            src={menufyLogo}
+            src={SALEzyLogo}
             alt="SALEzy by Bisionn"
             className="mt-2 h-12 select-none sm:h-16"
           />

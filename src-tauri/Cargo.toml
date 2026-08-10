@@ -1,7 +1,7 @@
 [package]
-name = "menufy-desktop"
+name = "SALEzy-desktop"
 version = "0.1.0"
-description = "MENUfy by Bisionn — desktop shell (Local plan)"
+description = "SALEzy by Bisionn — desktop shell (Local plan)"
 authors = ["Bisionn"]
 license = "Proprietary"
 repository = ""

@@ -35,7 +35,7 @@ const SharedOrderManagement = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("name")
       .eq("id", storeId!)
       .single();
@@ -52,7 +52,7 @@ const SharedOrderManagement = () => {
   const checkPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("orders_link_password")
       .eq("id", storeId!)
       .single();
@@ -76,7 +76,7 @@ const SharedOrderManagement = () => {
     }
 
     const { data } = await supabase
-      .from("menufy_stores")
+      .from("SALEzy_stores")
       .select("orders_link_password")
       .eq("id", storeId!)
       .single();
@@ -173,7 +173,7 @@ const SharedOrderManagement = () => {
               <p className="text-xs text-muted-foreground">Order Management</p>
             </div>
           </div>
-          <img src="/menufy-logo.png" alt="SALEzy" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src="/salezy-logo.png" alt="SALEzy" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         </div>
       </div>
       <div className="p-4 md:p-6">

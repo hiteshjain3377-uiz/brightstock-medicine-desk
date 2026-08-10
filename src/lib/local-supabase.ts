@@ -10,7 +10,7 @@
  *   .eq .neq .in .gt .gte .lt .lte .is .not .like .ilike .contains .match
  *   .order .limit .range .single .maybeSingle
  *
- * Nested selects (`select("*, items:menufy_order_items(*)")`) are detected and
+ * Nested selects (`select("*, items:SALEzy_order_items(*)")`) are detected and
  * a follow-up read is performed for the most common case (orders ↔ order_items).
  * Anything truly exotic falls back to throwing — the caller can fall back to
  * cloud explicitly if needed.
@@ -21,44 +21,44 @@
 import { ensureLocalStore, uuid } from "@/data/indexeddb/db";
 import { sharedBackendClient } from "@/lib/shared-backend";
 
-// ---------- Table-name mapping (menufy_* → IndexedDB store) ----------
+// ---------- Table-name mapping (SALEzy_* → IndexedDB store) ----------
 
 const TABLE_MAP: Record<string, string> = {
-  menufy_orders: "orders",
-  menufy_order_items: "order_items",
-  menufy_menu_items: "menu_items",
-  menufy_menu_categories: "menu_categories",
-  menufy_categories: "menu_categories",
-  menufy_item_variants: "item_variants",
-  menufy_item_modifiers: "item_modifiers",
-  menufy_store_counters: "store_counters",
-  menufy_cafe_tables: "cafe_tables",
-  menufy_table_reservations: "table_reservations",
-  menufy_customer_stamps: "customer_stamps",
-  menufy_stamp_settings: "stamp_settings",
-  menufy_promo_codes: "promo_codes",
-  menufy_loyalty_discounts: "loyalty_discounts",
-  menufy_discount_milestones: "discount_milestones",
-  menufy_expenses: "expenses",
-  menufy_food_aggregators: "food_aggregators",
-  menufy_cash_register: "cash_register",
-  menufy_customers: "customers",
-  menufy_customer_dues: "customer_dues",
-  menufy_customer_due_ledger: "customer_due_ledger",
-  menufy_dues_audit_log: "dues_audit_log",
-  menufy_customer_memberships: "customer_memberships",
-  menufy_membership_plans: "membership_plans",
-  menufy_membership_settings: "membership_settings",
-  menufy_stamp_reminder_logs: "stamp_reminder_logs",
-  menufy_khata_entries: "khata_entries",
-  menufy_settings: "settings",
-  menufy_inventory_movements: "inventory_movements",
-  menufy_bill_records: "bill_records",
-  menufy_customer_wallet_transactions: "customer_wallet_transactions",
+  SALEzy_orders: "orders",
+  SALEzy_order_items: "order_items",
+  SALEzy_menu_items: "menu_items",
+  SALEzy_menu_categories: "menu_categories",
+  SALEzy_categories: "menu_categories",
+  SALEzy_item_variants: "item_variants",
+  SALEzy_item_modifiers: "item_modifiers",
+  SALEzy_store_counters: "store_counters",
+  SALEzy_cafe_tables: "cafe_tables",
+  SALEzy_table_reservations: "table_reservations",
+  SALEzy_customer_stamps: "customer_stamps",
+  SALEzy_stamp_settings: "stamp_settings",
+  SALEzy_promo_codes: "promo_codes",
+  SALEzy_loyalty_discounts: "loyalty_discounts",
+  SALEzy_discount_milestones: "discount_milestones",
+  SALEzy_expenses: "expenses",
+  SALEzy_food_aggregators: "food_aggregators",
+  SALEzy_cash_register: "cash_register",
+  SALEzy_customers: "customers",
+  SALEzy_customer_dues: "customer_dues",
+  SALEzy_customer_due_ledger: "customer_due_ledger",
+  SALEzy_dues_audit_log: "dues_audit_log",
+  SALEzy_customer_memberships: "customer_memberships",
+  SALEzy_membership_plans: "membership_plans",
+  SALEzy_membership_settings: "membership_settings",
+  SALEzy_stamp_reminder_logs: "stamp_reminder_logs",
+  SALEzy_khata_entries: "khata_entries",
+  SALEzy_settings: "settings",
+  SALEzy_inventory_movements: "inventory_movements",
+  SALEzy_bill_records: "bill_records",
+  SALEzy_customer_wallet_transactions: "customer_wallet_transactions",
 };
 
 const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));
-const MENU_SEED_TABLES = ["menufy_menu_categories", "menufy_menu_items", "menufy_item_variants", "menufy_item_modifiers"];
+const MENU_SEED_TABLES = ["SALEzy_menu_categories", "SALEzy_menu_items", "SALEzy_item_variants", "SALEzy_item_modifiers"];
 const menuSeedLocks = new Map<string, Promise<void>>();
 
 /** Returns true if this table should be stored locally for Local-plan stores. */
@@ -138,7 +138,7 @@ function normalizeRowForLocal(raw: Record<string, unknown>, state: BuilderState,
 }
 
 async function seedLocalMenuFromCloudIfNeeded(storeId: string) {
-  const key = `menufy:local-menu-seeded:${storeId}`;
+  const key = `SALEzy:local-menu-seeded:${storeId}`;
   try {
     if (localStorage.getItem(key) === "1") return;
   } catch {
@@ -192,7 +192,7 @@ type Op = "select" | "insert" | "update" | "delete" | "upsert";
 interface BuilderState {
   storeId: string;
   table: string;          // mapped IndexedDB store name
-  rawTable: string;       // original menufy_* name
+  rawTable: string;       // original SALEzy_* name
   op: Op;
   selectCols: string | null;
   filters: Filter[];
@@ -273,12 +273,12 @@ function makeBuilder(state: BuilderState): LocalBuilder {
       if (state.range) rows = rows.slice(state.range.from, state.range.to + 1);
       if (state.limit) rows = rows.slice(0, state.limit);
 
-      // Nested select: "*, items:menufy_order_items(*)" — perform follow-up join
-      if (state.selectCols && /\b\w+:menufy_\w+\(/.test(state.selectCols)) {
-        const matches = [...state.selectCols.matchAll(/(\w+):menufy_(\w+)\(/g)];
+      // Nested select: "*, items:SALEzy_order_items(*)" — perform follow-up join
+      if (state.selectCols && /\b\w+:SALEzy_\w+\(/.test(state.selectCols)) {
+        const matches = [...state.selectCols.matchAll(/(\w+):SALEzy_(\w+)\(/g)];
         for (const m of matches) {
           const alias = m[1];
-          const childTable = TABLE_MAP[`menufy_${m[2]}`];
+          const childTable = TABLE_MAP[`SALEzy_${m[2]}`];
           if (!childTable) continue;
           const cdb = await ensureStore(state.storeId, childTable);
           const childAll = (await cdb.getAll(childTable)) as Record<string, unknown>[];
@@ -377,10 +377,10 @@ export function localFrom(storeId: string, rawTable: string): LocalBuilder {
 }
 
 export async function localRpc(storeId: string, fn: string, args: Record<string, unknown> = {}) {
-  if (fn === "apply_menufy_wallet_transaction") {
+  if (fn === "apply_SALEzy_wallet_transaction") {
     return localApplyWalletTransaction(storeId, args);
   }
-  if (fn !== "apply_menufy_customer_due") {
+  if (fn !== "apply_SALEzy_customer_due") {
     return { data: null, error: { message: `[local-supabase] rpc ${fn} not mapped for local routing` } };
   }
 
@@ -448,7 +448,7 @@ export async function localRpc(storeId: string, fn: string, args: Record<string,
   }
 }
 
-// Local mirror of apply_menufy_wallet_transaction: maintains per-customer
+// Local mirror of apply_SALEzy_wallet_transaction: maintains per-customer
 // wallet balance + ledger entirely in the device's IndexedDB.
 async function localApplyWalletTransaction(storeId: string, args: Record<string, unknown>) {
   try {

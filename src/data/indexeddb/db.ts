@@ -1,7 +1,7 @@
 /**
  * Per-store IndexedDB database for the Local plan.
  *
- * Each store gets its own database (`menufy-local-<storeId>`) so multi-tenant
+ * Each store gets its own database (`SALEzy-local-<storeId>`) so multi-tenant
  * data inside the same browser profile stays cleanly separated.
  *
  * The schema mirrors the relevant slice of the Supabase tables so the same
@@ -138,7 +138,7 @@ export async function ensureLocalStore(storeId: string, name: string, peerStores
 }
 
 export function localDbName(storeId: string): string {
-  return `menufy-local-${storeId}`;
+  return `SALEzy-local-${storeId}`;
 }
 
 export function getLocalDb(storeId: string): Promise<IDBPDatabase> {

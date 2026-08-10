@@ -19,13 +19,13 @@ const DemoDashboard = () => {
         "currentStore",
         JSON.stringify({ id: DEMO_STORE_ID, name: "Demo Café" }),
       );
-      localStorage.setItem(`menufy:storage-mode:${DEMO_STORE_ID}`, "cloud");
+      localStorage.setItem(`SALEzy:storage-mode:${DEMO_STORE_ID}`, "cloud");
     } catch {}
     setReady(true);
     return () => {
       try {
         localStorage.removeItem("currentStore");
-        localStorage.removeItem(`menufy:storage-mode:${DEMO_STORE_ID}`);
+        localStorage.removeItem(`SALEzy:storage-mode:${DEMO_STORE_ID}`);
       } catch {}
     };
   }, []);

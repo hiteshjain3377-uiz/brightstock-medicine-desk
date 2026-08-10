@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import menufyLogo from "@/assets/menufy-logo.png";
-import menufyIcon from "@/assets/menufy-icon.png";
+import salezyLogo from "@/assets/salezy-logo.png";
+import salezyIcon from "@/assets/favicon.png";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
@@ -114,7 +114,7 @@ const AdminDashboard = () => {
         const store = JSON.parse(stored);
         // Fetch full store data including created_at and status
         const { data: fullStore } = await supabase
-          .from("menufy_stores")
+          .from("SALEzy_stores")
           .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
           .single();
@@ -163,7 +163,7 @@ const AdminDashboard = () => {
     const fetchPendingCount = async () => {
       const today = new Date().toISOString().split('T')[0];
       const { count } = await supabase
-        .from("menufy_orders")
+        .from("SALEzy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeData.id)
         .eq("status", "pending")
@@ -180,7 +180,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'menufy_orders',
+        table: 'SALEzy_orders',
         filter: `store_id=eq.${storeData.id}`
       }, (payload) => {
         fetchPendingCount();
@@ -204,7 +204,7 @@ const AdminDashboard = () => {
       .on('postgres_changes', {
         event: 'UPDATE',
         schema: 'public',
-        table: 'menufy_stores',
+        table: 'SALEzy_stores',
         filter: `id=eq.${storeData.id}`
       }, async (payload) => {
         const newStatus = (payload.new as any)?.status;
@@ -305,10 +305,10 @@ const AdminDashboard = () => {
         <div className={cn("flex items-center", sidebarCollapsed && !isMobile ? "justify-center" : "justify-start")}>
           {(isMobile || !sidebarCollapsed) ? (
             <div className="overflow-hidden">
-              <img src={menufyLogo} alt="SALEzy" className="h-12" />
+              <img src={salezyLogo} alt="SALEzy" className="h-12" />
             </div>
           ) : (
-            <img src={menufyIcon} alt="SALEzy" className="h-10 w-10 object-contain" />
+            <img src={salezyIcon} alt="SALEzy" className="h-10 w-10 object-contain" />
           )}
         </div>
       </div>
@@ -440,7 +440,7 @@ const AdminDashboard = () => {
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-20 bg-card border-b border-border flex items-center justify-between px-4 z-50">
           <div className="flex items-center gap-3">
-            <img src={menufyLogo} alt="SALEzy" className="h-12" />
+            <img src={salezyLogo} alt="SALEzy" className="h-12" />
           </div>
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>

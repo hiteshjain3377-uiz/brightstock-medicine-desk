@@ -19,7 +19,7 @@ import { isEffectiveLocalPlan } from "@/lib/subscription-plans";
 export type StorageMode = "cloud" | "local";
 
 const memCache = new Map<string, StorageMode>();
-const LS_PREFIX = "menufy:storage-mode:";
+const LS_PREFIX = "SALEzy:storage-mode:";
 
 function readLs(storeId: string): StorageMode | null {
   try {
@@ -59,7 +59,7 @@ export async function getStorageMode(storeId: string): Promise<StorageMode> {
 export async function refreshStorageMode(storeId: string): Promise<StorageMode> {
   try {
     const { data, error } = await sharedBackendClient
-      .from("menufy_store_subscriptions")
+      .from("SALEzy_store_subscriptions")
       .select("plan_type, upi_transaction_id, end_date, payment_status, created_at")
       .eq("store_id", storeId)
       .in("payment_status", ["completed", "paid"])

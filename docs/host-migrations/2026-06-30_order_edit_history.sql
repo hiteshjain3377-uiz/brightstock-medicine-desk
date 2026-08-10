@@ -1,6 +1,6 @@
 -- 2026-06-30 — Order Edit History (Add-Only Edit feature)
 --
--- Adds an edit_history JSONB column to menufy_orders to track every
+-- Adds an edit_history JSONB column to SALEzy_orders to track every
 -- post-acceptance edit (additional items, increased quantities) made
 -- from the Orders tab "Edit Order" action.
 --
@@ -18,8 +18,8 @@
 --
 -- Idempotent: safe to re-run.
 
-ALTER TABLE public.menufy_orders
+ALTER TABLE public.SALEzy_orders
   ADD COLUMN IF NOT EXISTS edit_history JSONB NOT NULL DEFAULT '[]'::jsonb;
 
-COMMENT ON COLUMN public.menufy_orders.edit_history IS
+COMMENT ON COLUMN public.SALEzy_orders.edit_history IS
   'Append-only audit log of post-acceptance order edits (added items / qty increments) from the Orders tab.';

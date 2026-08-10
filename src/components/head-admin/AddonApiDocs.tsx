@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Copy, Check, Code2, Webhook, KeyRound, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/menufy-api`;
+const BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/SALEzy-api`;
 
 const ENDPOINTS: Array<{
   path: string;

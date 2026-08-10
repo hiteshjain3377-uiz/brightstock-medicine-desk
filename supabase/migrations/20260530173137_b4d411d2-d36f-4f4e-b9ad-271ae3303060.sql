@@ -1,2 +1,2 @@
-ALTER TABLE public.menufy_pending_store_payments ADD COLUMN IF NOT EXISTS razorpay_order_id TEXT;
-CREATE INDEX IF NOT EXISTS idx_menufy_pending_store_payments_order_id ON public.menufy_pending_store_payments(razorpay_order_id);
+ALTER TABLE public.SALEzy_pending_store_payments ADD COLUMN IF NOT EXISTS razorpay_order_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_SALEzy_pending_store_payments_order_id ON public.SALEzy_pending_store_payments(razorpay_order_id);

@@ -1,4 +1,4 @@
--- MENUfy desktop (Local plan) — initial SQLite schema.
+-- SALEzy desktop (Local plan) — initial SQLite schema.
 -- Mirrors the in-scope Supabase tables, minus auth/multi-tenant columns.
 -- A single install = a single shop.
 

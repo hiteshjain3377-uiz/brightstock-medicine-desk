@@ -40,9 +40,9 @@
     --glow-primary: 211 100% 23%;
     --surface-elevated: 0 0% 100%;
     --surface-hover: 0 10% 97%;
-    --gradient-primary: hsl(354 68% 45%);
-    --gradient-dark: hsl(0 75% 97%);
-    --shadow-glow: 0 0 40px hsl(354 68% 45% / 0.1);
+    --gradient-primary: hsl(211 100% 23%);
+    --gradient-dark: hsl(211 100% 97%);
+    --shadow-glow: 0 0 40px hsl(211 100% 23% / 0.1);
     --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.06);
 
     /* Tertiary colors */

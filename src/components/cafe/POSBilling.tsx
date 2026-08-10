@@ -44,7 +44,7 @@ import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
-import { applySALEzyWalletTransaction } from "@/lib/SALEzy-wallet";
+import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
 
 interface Category {

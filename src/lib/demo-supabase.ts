@@ -484,7 +484,7 @@ function buildSeed(): Tables {
     SALEzy_customer_wallet_transactions: [],
     SALEzy_linked_stores: linkedStores,
     SALEzy_store_softwares: [],
-    salezy.installed_addons: [],
+    SALEzy_installed_addons: [],
     SALEzy_store_addon_subscriptions: [],
     SALEzy_store_addon_connections: [],
     SALEzy_combos: [],

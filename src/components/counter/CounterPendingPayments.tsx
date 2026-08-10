@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
-import { applySALEzyWalletTransaction } from "@/lib/SALEzy-wallet";
+import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { WalletRechargeDialog } from "@/components/cafe/WalletRechargeDialog";
 import { MarkAsDueDialog } from "@/components/cafe/MarkAsDueDialog";
 

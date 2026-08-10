@@ -20,7 +20,7 @@ import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
-import { applySALEzyWalletTransaction } from "@/lib/SALEzy-wallet";
+import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { MarkAsDueDialog } from "./MarkAsDueDialog";
 import {

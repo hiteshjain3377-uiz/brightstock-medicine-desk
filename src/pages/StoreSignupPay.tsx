@@ -22,7 +22,7 @@ import {
   ADDON_CATALOG,
   type AddonKey,
 } from "@/lib/subscription-plans";
-import menufyLogo from "@/assets/menufy-logo.png";
+import menufyLogo from "@/assets/salezy-logo.png";
 
 interface AddonLine {
   addon_key: string;

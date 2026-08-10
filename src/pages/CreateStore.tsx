@@ -1612,7 +1612,7 @@ const CreateStore = () => {
           {/* Center Section - Bisionn Logo and Powered By */}
           <div className="flex flex-col items-center order-first sm:order-none">
             <img
-              src={bisionLogo.url}
+              src={bisionnLogo.url}
               alt="Bisionn logo"
               className="h-7 w-auto object-contain sm:h-10 md:h-12 mb-1.5"
             />

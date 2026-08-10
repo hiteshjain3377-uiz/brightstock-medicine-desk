@@ -6,7 +6,7 @@ import LoyaltyCardShowcase from "@/components/LoyaltyCardShowcase";
 import WhatsAppBillShowcase from "@/components/WhatsAppBillShowcase";
 import MembershipShowcase from "@/components/MembershipShowcase";
 import VirtualWalletShowcase from "@/components/VirtualWalletShowcase";
-import bisionLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
+import bisionnLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
 import onionLogoAsset from "@/assets/onion-logo.png.asset.json";
 import { Link } from "react-router-dom";
 

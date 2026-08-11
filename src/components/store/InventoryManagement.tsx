@@ -187,12 +187,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       return;
     }
 
-    const autoPairings = getAutoPairings(formData.category_id, editItem?.id);
-    const manualPairings = formData.recommended_pairing
-      ? formData.recommended_pairing.split(",").map(s => s.trim()).filter(Boolean)
-      : [];
-    const finalPairings = manualPairings.length > 0 ? manualPairings : autoPairings;
-
     const payload = {
       store_id: storeId,
       name: formData.name,
@@ -203,7 +197,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       is_vegetarian: formData.is_vegetarian,
       is_bestseller: formData.is_bestseller,
       stock: parseInt(formData.stock),
-      recommended_pairing: finalPairings.length > 0 ? finalPairings : null,
       is_available: parseInt(formData.stock) > 0,
     };
 

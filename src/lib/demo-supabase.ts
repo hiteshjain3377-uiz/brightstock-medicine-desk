@@ -408,8 +408,8 @@ function buildSeed(): Tables {
 
   // Additional branches (multi-store) for the StoreSwitcher
   const branchStores: Row[] = [
-    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "Demo Café — Andheri", slug: "demo-store-andheri", address: "44 Demo Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 90000 00001" },
-    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "Demo Café — Powai",   slug: "demo-store-powai",   address: "12 Hiranandani Gardens, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 90000 00002" },
+    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "SALEzy Electronics — Andheri", slug: "demo-store-andheri", address: "44 Tech Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 98765 43211" },
+    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "SALEzy Electronics — Powai",   slug: "demo-store-powai",   address: "12 Silicon Valley, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 98765 43212" },
   ];
   const linkedStores: Row[] = branchStores.map((b) => ({
     id: uuid(),

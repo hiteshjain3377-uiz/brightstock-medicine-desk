@@ -41,13 +41,13 @@ function buildSeed(): Tables {
     created_at: nowIso,
     updated_at: nowIso,
   });
-  const categories = [cat("Coffee", 0), cat("Tea", 1), cat("Snacks", 2), cat("Desserts", 3)];
+  const categories = [cat("Electronics", 0), cat("Wearables", 1), cat("Accessories", 2), cat("Gadgets", 3)];
 
   const item = (
     cat_id: string,
     name: string,
     price: number,
-    veg = true,
+    inStock = true,
     stock: number | null = null,
     pairing: string[] = [],
   ) => ({
@@ -57,13 +57,13 @@ function buildSeed(): Tables {
     name,
     description: "",
     price,
-    cost_price: Math.round(price * 0.4),
+    cost_price: Math.round(price * 0.7),
     image_url: null,
     is_available: true,
-    is_vegetarian: veg,
-    is_veg: veg,
+    is_vegetarian: false, // Not used in retail but kept for schema compatibility
+    is_veg: false,
     is_bestseller: false,
-    tax_percentage: 5,
+    tax_percentage: 18,
     display_order: 0,
     stock,
     recommended_pairing: pairing,
@@ -72,36 +72,30 @@ function buildSeed(): Tables {
   });
 
   const items: Row[] = [
-    // Coffee
-    item(categories[0].id, "Cappuccino", 180, true, 45, ["Brownie", "Cookies"]),
-    item(categories[0].id, "Latte", 200, true, 38, ["Cheesecake", "Croissant"]),
-    item(categories[0].id, "Espresso", 150, true, 60, ["Cookies"]),
-    item(categories[0].id, "Americano", 140, true, 50, ["Brownie"]),
-    item(categories[0].id, "Mocha", 220, true, 30, ["Brownie", "Ice Cream"]),
-    item(categories[0].id, "Cold Brew", 240, true, 25, ["Cheesecake"]),
-    item(categories[0].id, "Hazelnut Latte", 250, true, 28, ["Cookies"]),
-    // Tea
-    item(categories[1].id, "Masala Chai", 60, true, 80, ["Samosa", "Cookies"]),
-    item(categories[1].id, "Green Tea", 80, true, 55, ["Veg Sandwich"]),
-    item(categories[1].id, "Lemon Tea", 70, true, 40, ["Cookies"]),
-    item(categories[1].id, "Iced Tea", 110, true, 35, ["Veg Sandwich"]),
-    item(categories[1].id, "Kashmiri Kahwa", 120, true, 20, ["Brownie"]),
-    // Snacks
-    item(categories[2].id, "Veg Sandwich", 140, true, 22, ["Masala Chai", "Iced Tea"]),
-    item(categories[2].id, "Chicken Roll", 220, false, 15, ["Cold Brew", "Iced Tea"]),
-    item(categories[2].id, "Samosa", 40, true, 70, ["Masala Chai"]),
-    item(categories[2].id, "Paneer Wrap", 180, true, 18, ["Iced Tea", "Cold Brew"]),
-    item(categories[2].id, "French Fries", 130, true, 40, ["Cold Brew", "Iced Tea"]),
-    item(categories[2].id, "Garlic Bread", 150, true, 25, ["Cappuccino", "Mocha"]),
-    item(categories[2].id, "Pasta Alfredo", 260, true, 16, ["Cold Brew", "Mocha"]),
-    // Desserts
-    item(categories[3].id, "Brownie", 160, true, 24, ["Cappuccino", "Mocha"]),
-    item(categories[3].id, "Cheesecake", 220, true, 14, ["Latte", "Cold Brew"]),
-    item(categories[3].id, "Ice Cream", 120, true, 50, ["Mocha", "Brownie"]),
-    item(categories[3].id, "Cookies", 90, true, 60, ["Espresso", "Masala Chai"]),
-    item(categories[3].id, "Croissant", 130, true, 28, ["Latte", "Cappuccino"]),
-    item(categories[3].id, "Chocolate Tart", 200, true, 18, ["Espresso", "Mocha"]),
-    item(categories[3].id, "Tiramisu", 240, true, 12, ["Espresso", "Cappuccino"]),
+    // Electronics
+    item(categories[0].id, "Smartphone X1", 45000, true, 25, ["Screen Guard", "Back Cover"]),
+    item(categories[0].id, "Laptop Pro 14", 85000, true, 10, ["Wireless Mouse", "Laptop Bag"]),
+    item(categories[0].id, "Tablet Air", 32000, true, 15, ["Stylus Pen"]),
+    item(categories[0].id, "Bluetooth Speaker", 4500, true, 40, ["Charging Cable"]),
+    item(categories[0].id, "Gaming Console", 49999, true, 8, ["Wireless Controller"]),
+    // Wearables
+    item(categories[1].id, "Smart Watch S3", 12500, true, 30, ["Extra Straps"]),
+    item(categories[1].id, "Fitness Band Z", 2999, true, 50, ["Charging Dock"]),
+    item(categories[1].id, "Wireless Earbuds", 8999, true, 45, ["Silicone Case"]),
+    item(categories[1].id, "Analog Men's Watch", 5500, true, 20, ["Leather Belt"]),
+    // Accessories
+    item(categories[2].id, "Wireless Mouse", 1200, true, 60, ["Mouse Pad"]),
+    item(categories[2].id, "Mechanical Keyboard", 3500, true, 25, ["Wrist Rest"]),
+    item(categories[2].id, "USB-C Hub", 2200, true, 35, ["HDMI Cable"]),
+    item(categories[2].id, "Screen Guard", 499, true, 100, ["Smartphone X1"]),
+    item(categories[2].id, "Back Cover", 799, true, 80, ["Smartphone X1"]),
+    item(categories[2].id, "Laptop Bag", 2500, true, 15, ["Laptop Pro 14"]),
+    // Gadgets
+    item(categories[3].id, "Smart Plug", 999, true, 55, ["Smart Bulb"]),
+    item(categories[3].id, "Smart Bulb", 799, true, 70, ["Smart Plug"]),
+    item(categories[3].id, "Power Bank 20k mAh", 1800, true, 40, ["Charging Cable"]),
+    item(categories[3].id, "Action Camera", 15000, true, 12, ["SD Card", "Tripod"]),
+    item(categories[3].id, "Mini Drone", 25000, true, 5, ["Extra Battery"]),
   ];
 
   // Variants & modifiers (customize add-ons) for common items

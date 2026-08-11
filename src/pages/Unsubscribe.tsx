@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, CheckCircle2, XCircle, MailMinus } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, MailMinus, ArrowLeft } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -18,6 +18,7 @@ type State =
 
 const Unsubscribe = () => {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const token = params.get("token");
   const [state, setState] = useState<State>({ status: "loading" });
 
@@ -84,7 +85,18 @@ const Unsubscribe = () => {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+    <main className="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-md mb-6">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={() => navigate(-1)} 
+          className="hover:bg-muted group transition-colors -ml-3"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+          Back
+        </Button>
+      </div>
       <Card className="w-full max-w-md shadow-card">
         <CardHeader className="text-center space-y-2">
           <div className="mx-auto w-12 h-12 rounded-full bg-secondary flex items-center justify-center">

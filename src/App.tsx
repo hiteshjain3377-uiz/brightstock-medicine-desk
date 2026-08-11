@@ -42,7 +42,7 @@ function lazyWithRetry<T extends ComponentType<any>>(
 const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
 const AdminDashboard = lazyWithRetry(() => import("./pages/AdminDashboard"));
 const DemoDashboard = lazyWithRetry(() => import("./pages/DemoDashboard"));
-const DigitalCatalog = lazyWithRetry(() => import("./pages/DigitalCatalog"));
+const DigitalCatalog = lazyWithRetry(() => import("./pages/DigitalMenu"));
 const BillView = lazyWithRetry(() => import("./pages/BillView"));
 const SubscriptionCheckout = lazyWithRetry(() => import("./pages/SubscriptionCheckout"));
 const SubscriptionPage = lazyWithRetry(() => import("./pages/SubscriptionPage"));

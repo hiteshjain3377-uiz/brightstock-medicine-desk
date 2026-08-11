@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Printer, FileText, Receipt } from "lucide-react";
 import { getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
-import { filterFormatsByKotBillMode } from "@/lib/order ticket-bill-mode";
+import { filterFormatsByKotBillMode } from "@/lib/kot-bill-mode";
 
 const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
 

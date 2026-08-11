@@ -3,7 +3,7 @@ import salezyLogo from "@/assets/salezy-logo.png";
 import { useNavigate } from "react-router-dom";
 import {
   Store, Plus, Copy, Check, LogOut, MoreVertical, Trash2, Mail, User, Search, X, Users, Play, Pause,
-  Phone, Building, Eye, Edit, Filter, Catalog, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
+  Phone, Building, Eye, Edit, Filter, Menu, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
   AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow, Image
 } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -34,8 +34,8 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  DropdownCatalog, DropdownCatalogContent, DropdownCatalogItem, DropdownCatalogTrigger,
-} from "@/components/ui/dropdown-catalog";
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -504,21 +504,21 @@ const HeadAdminDashboard = () => {
                             </div>
                           </div>
 
-                          <DropdownCatalog>
-                            <DropdownCatalogTrigger asChild>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button>
-                            </DropdownCatalogTrigger>
-                            <DropdownCatalogContent align="end">
-                              <DropdownCatalogItem onClick={() => setViewProfileStore(store)}><Eye className="w-4 h-4 mr-2" />View Profile</DropdownCatalogItem>
-                              <DropdownCatalogItem onClick={() => setSubHistoryStore(store)}><CreditCard className="w-4 h-4 mr-2" />Subscription History</DropdownCatalogItem>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => setViewProfileStore(store)}><Eye className="w-4 h-4 mr-2" />View Profile</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setSubHistoryStore(store)}><CreditCard className="w-4 h-4 mr-2" />Subscription History</DropdownMenuItem>
                               {store.status === "active" ? (
-                                <DropdownCatalogItem onClick={() => handleFreezeStore(store)}><Pause className="w-4 h-4 mr-2" />Freeze</DropdownCatalogItem>
+                                <DropdownMenuItem onClick={() => handleFreezeStore(store)}><Pause className="w-4 h-4 mr-2" />Freeze</DropdownMenuItem>
                               ) : (
-                                <DropdownCatalogItem onClick={() => handleResumeStore(store)}><Play className="w-4 h-4 mr-2" />Resume</DropdownCatalogItem>
+                                <DropdownMenuItem onClick={() => handleResumeStore(store)}><Play className="w-4 h-4 mr-2" />Resume</DropdownMenuItem>
                               )}
-                              <DropdownCatalogItem className="text-primary" onClick={() => setDeleteConfirmStore(store)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownCatalogItem>
-                            </DropdownCatalogContent>
-                          </DropdownCatalog>
+                              <DropdownMenuItem className="text-primary" onClick={() => setDeleteConfirmStore(store)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                     ))}

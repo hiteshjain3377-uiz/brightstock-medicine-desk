@@ -39,7 +39,7 @@ import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-walle
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
 import { EditOrderDialog } from "./EditOrderDialog";
 import { Pencil } from "lucide-react";
-import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/order ticket-bill-mode";
+import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
 
 
 interface Order {

@@ -45,7 +45,7 @@ import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import type { AddonKey } from "@/lib/subscription-plans";
 import { IdCard } from "lucide-react";
-import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/order ticket-bill-mode";
+import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/kot-bill-mode";
 
 interface StoreSettingsProps {
   storeId: string;

@@ -23,7 +23,7 @@ import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
 import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/store/BillFormatSelector";
-import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/order ticket-bill-mode";
+import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
 
 const formatToken = (n: number | null | undefined) =>
   n == null ? "" : `T-${String(n).padStart(3, "0")}`;

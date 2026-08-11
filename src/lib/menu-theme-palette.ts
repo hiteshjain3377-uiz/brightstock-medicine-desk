@@ -11,7 +11,7 @@ export type CatalogThemeKey =
   | "fresh"
   | "cloud";
 
-export interface CatalogThemePalette {
+export interface MenuThemePalette {
   key: CatalogThemeKey;
   bg: string;
   surface: string;       // card background
@@ -33,11 +33,11 @@ export interface CatalogThemePalette {
 const FONT_SANS =
   "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-export const getCatalogThemePalette = (
+export const getMenuThemePalette = (
   themeRaw?: string | null,
   swapped?: boolean | null,
   override?: { primary?: string | null; bg?: string | null; text?: string | null; card?: string | null }
-): CatalogThemePalette => {
+): MenuThemePalette => {
   const theme = (themeRaw || "default").toLowerCase() as CatalogThemeKey;
   const isSwapped = !!swapped;
 

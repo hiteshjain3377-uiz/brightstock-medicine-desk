@@ -34,39 +34,39 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import CatalogHeader from "@/components/digital-catalog/CatalogHeader";
-import ComicCatalogHeader from "@/components/digital-catalog/ComicCatalogHeader";
-import MinimalCatalogHeader from "@/components/digital-catalog/MinimalCatalogHeader";
-import ElegantCatalogHeader from "@/components/digital-catalog/ElegantCatalogHeader";
-import CatalogItemCard from "@/components/digital-catalog/CatalogItemCard";
-import ComicCatalogItemCard from "@/components/digital-catalog/ComicCatalogItemCard";
-import MinimalCatalogItemCard from "@/components/digital-catalog/MinimalCatalogItemCard";
-import ElegantCatalogItemCard from "@/components/digital-catalog/ElegantCatalogItemCard";
-import SearchAndFilters from "@/components/digital-catalog/SearchAndFilters";
-import ComicSearchAndFilters from "@/components/digital-catalog/ComicSearchAndFilters";
-import MinimalSearchAndFilters from "@/components/digital-catalog/MinimalSearchAndFilters";
-import ElegantSearchAndFilters from "@/components/digital-catalog/ElegantSearchAndFilters";
-import FloatingCart from "@/components/digital-catalog/FloatingCart";
-import ComicFloatingCart from "@/components/digital-catalog/ComicFloatingCart";
-import MinimalFloatingCart from "@/components/digital-catalog/MinimalFloatingCart";
-import ElegantFloatingCart from "@/components/digital-catalog/ElegantFloatingCart";
-import CoffeeCatalogHeader from "@/components/digital-catalog/CoffeeCatalogHeader";
-import CoffeeSearchAndFilters from "@/components/digital-catalog/CoffeeSearchAndFilters";
-import CoffeeCatalogItemCard from "@/components/digital-catalog/CoffeeCatalogItemCard";
-import CoffeeFloatingCart from "@/components/digital-catalog/CoffeeFloatingCart";
-import FreshCatalogHeader from "@/components/digital-catalog/FreshCatalogHeader";
-import FreshSearchAndFilters from "@/components/digital-catalog/FreshSearchAndFilters";
-import FreshCatalogItemCard from "@/components/digital-catalog/FreshCatalogItemCard";
-import FreshFloatingCart from "@/components/digital-catalog/FreshFloatingCart";
-import CloudCatalogHeader from "@/components/digital-catalog/CloudCatalogHeader";
-import CloudSearchAndFilters from "@/components/digital-catalog/CloudSearchAndFilters";
-import CloudCatalogItemCard from "@/components/digital-catalog/CloudCatalogItemCard";
-import CloudFloatingCart from "@/components/digital-catalog/CloudFloatingCart";
-import FloatingActions from "@/components/digital-catalog/FloatingActions";
-import CatalogChatbot from "@/components/digital-catalog/CatalogChatbot";
-import OrderConfirmation from "@/components/digital-catalog/OrderConfirmation";
+import MenuHeader from "@/components/digital-menu/MenuHeader";
+import ComicMenuHeader from "@/components/digital-menu/ComicMenuHeader";
+import MinimalMenuHeader from "@/components/digital-menu/MinimalMenuHeader";
+import ElegantMenuHeader from "@/components/digital-menu/ElegantMenuHeader";
+import MenuItemCard from "@/components/digital-menu/MenuItemCard";
+import ComicMenuItemCard from "@/components/digital-menu/ComicMenuItemCard";
+import MinimalMenuItemCard from "@/components/digital-menu/MinimalMenuItemCard";
+import ElegantMenuItemCard from "@/components/digital-menu/ElegantMenuItemCard";
+import SearchAndFilters from "@/components/digital-menu/SearchAndFilters";
+import ComicSearchAndFilters from "@/components/digital-menu/ComicSearchAndFilters";
+import MinimalSearchAndFilters from "@/components/digital-menu/MinimalSearchAndFilters";
+import ElegantSearchAndFilters from "@/components/digital-menu/ElegantSearchAndFilters";
+import FloatingCart from "@/components/digital-menu/FloatingCart";
+import ComicFloatingCart from "@/components/digital-menu/ComicFloatingCart";
+import MinimalFloatingCart from "@/components/digital-menu/MinimalFloatingCart";
+import ElegantFloatingCart from "@/components/digital-menu/ElegantFloatingCart";
+import CoffeeMenuHeader from "@/components/digital-menu/CoffeeMenuHeader";
+import CoffeeSearchAndFilters from "@/components/digital-menu/CoffeeSearchAndFilters";
+import CoffeeMenuItemCard from "@/components/digital-menu/CoffeeMenuItemCard";
+import CoffeeFloatingCart from "@/components/digital-menu/CoffeeFloatingCart";
+import FreshMenuHeader from "@/components/digital-menu/FreshMenuHeader";
+import FreshSearchAndFilters from "@/components/digital-menu/FreshSearchAndFilters";
+import FreshMenuItemCard from "@/components/digital-menu/FreshMenuItemCard";
+import FreshFloatingCart from "@/components/digital-menu/FreshFloatingCart";
+import CloudMenuHeader from "@/components/digital-menu/CloudMenuHeader";
+import CloudSearchAndFilters from "@/components/digital-menu/CloudSearchAndFilters";
+import CloudMenuItemCard from "@/components/digital-menu/CloudMenuItemCard";
+import CloudFloatingCart from "@/components/digital-menu/CloudFloatingCart";
+import FloatingActions from "@/components/digital-menu/FloatingActions";
+import MenuChatbot from "@/components/digital-menu/MenuChatbot";
+import OrderConfirmation from "@/components/digital-menu/OrderConfirmation";
 import BrandFooter from "@/components/BrandFooter";
-import CatalogAccessGate from "@/components/digital-catalog/CatalogAccessGate";
+import MenuAccessGate from "@/components/digital-menu/MenuAccessGate";
 import { cleanName } from "@/lib/utils";
 
 interface CatalogItem {
@@ -315,7 +315,7 @@ const DigitalCatalog = () => {
     if (!store?.id) return;
     
     const channel = supabase
-      .channel('digital-catalog-live')
+      .channel('digital-menu-live')
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
@@ -1207,7 +1207,7 @@ const DigitalCatalog = () => {
   const comicPrimary = isSwapped ? '#812d48' : '#FF1744';
 
   return (
-    <CatalogAccessGate
+    <MenuAccessGate
       accessType={store.catalog_access_type}
       storeLatitude={store.latitude}
       storeLongitude={store.longitude}
@@ -1243,19 +1243,19 @@ const DigitalCatalog = () => {
         {/* Header */}
         <div className="relative z-10">
           {isComic ? (
-            <ComicCatalogHeader store={store} swapped={isSwapped} />
+            <ComicMenuHeader store={store} swapped={isSwapped} />
           ) : isMinimal ? (
-            <MinimalCatalogHeader store={store} swapped={isSwapped} />
+            <MinimalMenuHeader store={store} swapped={isSwapped} />
           ) : isElegant ? (
-            <ElegantCatalogHeader store={store} swapped={isSwapped} />
+            <ElegantMenuHeader store={store} swapped={isSwapped} />
           ) : isCoffee ? (
-            <CoffeeCatalogHeader store={store} swapped={isSwapped} />
+            <CoffeeMenuHeader store={store} swapped={isSwapped} />
           ) : isFresh ? (
-            <FreshCatalogHeader store={store} swapped={isSwapped} />
+            <FreshMenuHeader store={store} swapped={isSwapped} />
           ) : isCloud ? (
-            <CloudCatalogHeader store={store} swapped={isSwapped} />
+            <CloudMenuHeader store={store} swapped={isSwapped} />
           ) : (
-            <CatalogHeader store={store} catalogPrimaryColor={store.catalog_primary_color} catalogBgColor={store.catalog_bg_color} />
+            <MenuHeader store={store} catalogPrimaryColor={store.catalog_primary_color} catalogBgColor={store.catalog_bg_color} />
           )}
         </div>
 
@@ -1437,7 +1437,7 @@ const DigitalCatalog = () => {
                     const totalQuantity = cartItemsForThis.reduce((sum, c) => sum + c.quantity, 0);
                     
                     return isComic ? (
-                      <ComicCatalogItemCard
+                      <ComicMenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1450,7 +1450,7 @@ const DigitalCatalog = () => {
                         swapped={isSwapped}
                       />
                     ) : isMinimal ? (
-                      <MinimalCatalogItemCard
+                      <MinimalMenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1463,7 +1463,7 @@ const DigitalCatalog = () => {
                         swapped={isSwapped}
                       />
                     ) : isElegant ? (
-                      <ElegantCatalogItemCard
+                      <ElegantMenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1476,7 +1476,7 @@ const DigitalCatalog = () => {
                         swapped={isSwapped}
                       />
                     ) : isCoffee ? (
-                      <CoffeeCatalogItemCard
+                      <CoffeeMenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1489,7 +1489,7 @@ const DigitalCatalog = () => {
                         swapped={isSwapped}
                       />
                     ) : isFresh ? (
-                      <FreshCatalogItemCard
+                      <FreshMenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1502,7 +1502,7 @@ const DigitalCatalog = () => {
                         swapped={isSwapped}
                       />
                     ) : isCloud ? (
-                      <CloudCatalogItemCard
+                      <CloudMenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1515,7 +1515,7 @@ const DigitalCatalog = () => {
                         swapped={isSwapped}
                       />
                     ) : (
-                      <CatalogItemCard
+                      <MenuItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -2705,7 +2705,7 @@ const DigitalCatalog = () => {
       />
 
       {/* Catalog Chatbot */}
-      <CatalogChatbot
+      <MenuChatbot
                         currencySymbol={cs}
         catalogItems={catalogItems}
         categories={categories}
@@ -2788,7 +2788,7 @@ const DigitalCatalog = () => {
       </AlertDialog>
 
     </div>
-    </CatalogAccessGate>
+    </MenuAccessGate>
   );
 };
 

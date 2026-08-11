@@ -1232,10 +1232,6 @@ const DATA_QUERIES: DataQuery[] = [
         }
       }
 
-      // Recommend Pro upgrade if on Starter
-      if (isStarter) {
-        result += `\n\n💡 **Upgrade Recommendation:**\nYou're on the **Starter** plan. Upgrade to **Pro 12-month** to unlock:\n• Table Management & Reservations\n• Operations Display (KDS)\n• CRM & Loyalty Programs\n• Multiple Catalog Themes & Cash Counters\n• WhatsApp Bill Sharing & more!\n\nGo to **Subscription** page to upgrade.`;
-      }
 
       return result;
     },

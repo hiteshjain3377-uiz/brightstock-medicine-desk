@@ -1,8 +1,8 @@
--- 2026-06-28 — KOT (Kitchen Order Ticket) & Daily Token System
+-- 2026-06-28 — Order Ticket (Operations Order Ticket) & Daily Token System
 --
 -- Adds token_number (T-101 .. T-999) per business day per store, plus
--- kot_printed / bill_printed booleans. Tokens are assigned by a BEFORE INSERT
--- trigger so EVERY order-creation channel (POS, QR scan, waiter, platform
+-- order ticket_printed / bill_printed booleans. Tokens are assigned by a BEFORE INSERT
+-- trigger so EVERY order-creation channel (POS, QR scan, sales associate, platform
 -- webhooks, manual) gets a token automatically without any client-side change.
 --
 -- Business day window uses SALEzy_stores.business_day_reset_time (IST), the
@@ -12,7 +12,7 @@
 
 ALTER TABLE public.SALEzy_orders
   ADD COLUMN IF NOT EXISTS token_number  integer,
-  ADD COLUMN IF NOT EXISTS kot_printed   boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS order ticket_printed   boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS bill_printed  boolean NOT NULL DEFAULT false;
 
 CREATE INDEX IF NOT EXISTS idx_SALEzy_orders_store_token_created

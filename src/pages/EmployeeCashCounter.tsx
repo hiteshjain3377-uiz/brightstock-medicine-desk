@@ -7,13 +7,13 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
 import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
-import { POSBilling } from "@/components/cafe/POSBilling";
-import { POSKeyboardShortcutsHelp } from "@/components/cafe/POSKeyboardShortcutsHelp";
+import { POSBilling } from "@/components/store/POSBilling";
+import { POSKeyboardShortcutsHelp } from "@/components/store/POSKeyboardShortcutsHelp";
 import { CounterOrdersTab } from "@/components/counter/CounterOrdersTab";
 import { CounterAnalytics } from "@/components/counter/CounterAnalytics";
-import { CashHistoryReport } from "@/components/cafe/CashHistoryReport";
-import { CustomerManagement } from "@/components/cafe/CustomerManagement";
-import { OrderNotification } from "@/components/cafe/OrderNotification";
+import { CashHistoryReport } from "@/components/store/CashHistoryReport";
+import { CustomerManagement } from "@/components/store/CustomerManagement";
+import { OrderNotification } from "@/components/store/OrderNotification";
 import { Clock, ShoppingBag, ListOrdered, Lock, Users, BarChart3, Calendar } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -217,7 +217,7 @@ const EmployeeCashCounter = () => {
     );
   }
 
-  const menuItems = [
+  const catalogItems = [
     { value: "register", label: "Cash Register", icon: CurrencyIcon },
     { value: "history", label: "History", icon: Calendar },
     { value: "pending", label: "Pending", icon: Clock },
@@ -248,7 +248,7 @@ const EmployeeCashCounter = () => {
         </div>
 
         <nav className="flex-1 p-2 space-y-1">
-          {menuItems.map((item) => {
+          {catalogItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.value;
             return (

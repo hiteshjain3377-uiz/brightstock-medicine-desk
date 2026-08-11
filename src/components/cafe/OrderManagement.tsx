@@ -39,7 +39,7 @@ import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-walle
 import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@/lib/order-math";
 import { EditOrderDialog } from "./EditOrderDialog";
 import { Pencil } from "lucide-react";
-import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
+import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/order ticket-bill-mode";
 
 
 interface Order {
@@ -61,7 +61,7 @@ interface Order {
   created_at: string;
   is_online_order: boolean | null;
   online_platform: string | null;
-  cafe_tables?: { table_number: string } | null;
+  store_tables?: { table_number: string } | null;
   milestone_discount?: number | null;
   milestone_percent?: number | null;
   membership_discount?: number | null;
@@ -76,7 +76,7 @@ interface Order {
   previous_dues_cleared?: number | null;
   amount_paid?: number | null;
   token_number?: number | null;
-  kot_printed?: boolean | null;
+  order ticket_printed?: boolean | null;
   bill_printed?: boolean | null;
 }
 
@@ -106,7 +106,7 @@ interface StoreSettings {
   logo_url: string | null;
   slug: string | null;
   default_bill_format: string | null;
-  kot_bill_print_delay_ms: number;
+  order ticket_bill_print_delay_ms: number;
 }
 
 interface OrderManagementProps {
@@ -145,7 +145,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   // Edit Order (add-only)
   const [editOrder, setEditOrder] = useState<Order | null>(null);
-  const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
+  const [order ticketMode, setKotMode] = useState<boolean>(shouldShowToken());
   useEffect(() => subscribeKotBillMode(setKotMode), []);
 
 
@@ -200,7 +200,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const fetchStoreSettings = async () => {
     const { data } = await supabase
       .from("SALEzy_stores")
-      .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
+      .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, order ticket_bill_print_delay_ms")
       .eq("id", storeId)
       .single();
     
@@ -217,9 +217,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         logo_url: (data as any).logo_url,
         slug: (data as any).slug || null,
         default_bill_format: (data as any).default_bill_format || "thermal58",
-        kot_bill_print_delay_ms:
-          typeof (data as any).kot_bill_print_delay_ms === "number"
-            ? (data as any).kot_bill_print_delay_ms
+        order ticket_bill_print_delay_ms:
+          typeof (data as any).order ticket_bill_print_delay_ms === "number"
+            ? (data as any).order ticket_bill_print_delay_ms
             : 1800,
       });
     }
@@ -255,12 +255,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
 
     if (data) {
-      // Fetch table numbers separately (no FK between SALEzy_orders.table_id and SALEzy_cafe_tables.id)
+      // Fetch table numbers separately (no FK between SALEzy_orders.table_id and SALEzy_store_tables.id)
       const tableIds = Array.from(new Set(data.map((o: any) => o.table_id).filter(Boolean)));
       let tableMap: Record<string, string> = {};
       if (tableIds.length > 0) {
         const { data: tables } = await supabase
-          .from("SALEzy_cafe_tables")
+          .from("SALEzy_store_tables")
           .select("id, table_number")
           .in("id", tableIds as string[]);
         (tables || []).forEach((t: any) => { tableMap[t.id] = t.table_number; });
@@ -270,7 +270,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         ...o,
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
-        cafe_tables: o.table_id && tableMap[o.table_id]
+        store_tables: o.table_id && tableMap[o.table_id]
           ? { table_number: tableMap[o.table_id] }
           : null,
       })));
@@ -350,9 +350,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       return;
     }
     
-    // Update table status if order is completed and was dine-in
+    // Update table status if order is completed and was in-store
     if (newStatus === "completed" && order?.table_id) {
-      await supabase.from("SALEzy_cafe_tables").update({ status: "available" }).eq("id", order.table_id);
+      await supabase.from("SALEzy_store_tables").update({ status: "available" }).eq("id", order.table_id);
     }
 
     // If this is a fresh rejection (not already rejected), pull back the
@@ -459,7 +459,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
     const items = await fetchOrderItems(order.id);
-    const rawFormat = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80") || "thermal58";
+    const rawFormat = (storeSettings.default_bill_format as "thermal58" | "thermal80" | "a4" | "a5" | "order ticket_thermal58" | "order ticket_thermal80") || "thermal58";
     const format = effectiveBillFormat(rawFormat) as typeof rawFormat;
     printInFormat(format, {
       store: {
@@ -494,10 +494,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
-        tableNumber: order.cafe_tables?.table_number,
-        tokenNumber: kotMode ? (order.token_number ?? null) : null,
+        tableNumber: order.store_tables?.table_number,
+        tokenNumber: order ticketMode ? (order.token_number ?? null) : null,
       },
-    }, cs, storeSettings.kot_bill_print_delay_ms);
+    }, cs, storeSettings.order ticket_bill_print_delay_ms);
     // Mark bill_printed = true (best-effort; never block the print on this)
     supabase
       .from("SALEzy_orders")
@@ -506,8 +506,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       .then(() => {});
   };
 
-  // Print KOT (Kitchen Order Ticket) — no prices, big token, pushes to kitchen.
-  const handlePrintKOT = async (order: Order) => {
+  // Print Order Ticket (Operations Order Ticket) — no prices, big token, pushes to operations.
+  const handlePrintOrder Ticket = async (order: Order) => {
     const items = await fetchOrderItems(order.id);
     const token = formatToken(order.token_number);
     const slip = document.createElement("div");
@@ -524,7 +524,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date(order.created_at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
-        ${order.cafe_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.cafe_tables.table_number}</span></div>` : ""}
+        ${order.store_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.store_tables.table_number}</span></div>` : ""}
       </div>
       <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
         <span style="width:26px">QTY</span><span style="flex:1">ITEM</span>
@@ -544,13 +544,13 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         }).join("")}
       </div>
       ${order.special_instructions ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${order.special_instructions}</div>` : ""}
-      <div style="border-top:1px dashed #000;text-align:center;padding-top:3px;margin-top:2px;font-size:9px">--- END OF KOT ---</div>
+      <div style="border-top:1px dashed #000;text-align:center;padding-top:3px;margin-top:2px;font-size:9px">--- END OF Order Ticket ---</div>
     </div>`;
     document.body.appendChild(slip);
 
     const win = window.open("", "_blank");
     if (win) {
-      win.document.write(`<!DOCTYPE html><html><head><title>KOT ${token}</title>
+      win.document.write(`<!DOCTYPE html><html><head><title>Order Ticket ${token}</title>
 <style>*{margin:0;padding:0;box-sizing:border-box}@page{size:58mm auto;margin:0}body{font-family:'Courier New',monospace;width:58mm;background:#fff;color:#000}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 </head><body>${slip.innerHTML}
 <script>window.onload=function(){setTimeout(function(){window.print();window.onafterprint=function(){window.close()}},100)}</script>
@@ -559,18 +559,18 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
     document.body.removeChild(slip);
 
-    // Mark KOT printed; if currently 'accepted', advance to 'kot_sent'.
-    const patch: Record<string, unknown> = { kot_printed: true };
-    if (order.status === "accepted") patch.status = "kot_sent";
+    // Mark Order Ticket printed; if currently 'accepted', advance to 'order ticket_sent'.
+    const patch: Record<string, unknown> = { order ticket_printed: true };
+    if (order.status === "accepted") patch.status = "order ticket_sent";
     await supabase.from("SALEzy_orders").update(patch).eq("id", order.id);
     if (order.status === "accepted") {
       setOrders((prev) =>
-        prev.map((o) => (o.id === order.id ? { ...o, status: "kot_sent", kot_printed: true } : o))
+        prev.map((o) => (o.id === order.id ? { ...o, status: "order ticket_sent", order ticket_printed: true } : o))
       );
     } else {
-      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, kot_printed: true } : o)));
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, order ticket_printed: true } : o)));
     }
-    toast({ title: `KOT ${token} sent to kitchen` });
+    toast({ title: `Order Ticket ${token} sent to operations` });
   };
 
 
@@ -694,7 +694,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   };
 
   // Accepted statuses include all processing states
-  const acceptedStatuses = ["accepted", "kot_sent", "preparing", "ready", "served"];
+  const acceptedStatuses = ["accepted", "order ticket_sent", "preparing", "ready", "served"];
   
   const filteredOrders = orders.filter(order => {
     let matchesStatus = statusFilter === "all";
@@ -715,12 +715,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     return matchesStatus && matchesType && matchesPlatform && matchesSearch;
   });
 
-  // Eligibility for Edit Order: QR menu origin + not yet settled in cash register.
-  const isQrMenuOrder = (o: Order) =>
+  // Eligibility for Edit Order: QR catalog origin + not yet settled in cash register.
+  const isQrCatalogOrder = (o: Order) =>
     o.order_number?.startsWith("DM") ||
-    (o.special_instructions || "").startsWith("Digital Menu Order");
+    (o.special_instructions || "").startsWith("Digital Catalog Order");
   const isEditableOrder = (o: Order) =>
-    isQrMenuOrder(o) &&
+    isQrCatalogOrder(o) &&
     !o.payment_method &&
     o.payment_status !== "paid" &&
     o.status !== "completed" &&
@@ -744,7 +744,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     switch (status) {
       case "pending": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
       case "accepted": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
-      case "kot_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "order ticket_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
       case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
       case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
       case "completed": return "bg-muted text-muted-foreground border-border";
@@ -846,7 +846,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       paymentMethod: receiptOrder.payment_method || "cash",
       customerName: receiptOrder.customer_name || undefined,
       customerPhone: receiptOrder.customer_phone || undefined,
-      tableNumber: receiptOrder.cafe_tables?.table_number,
+      tableNumber: receiptOrder.store_tables?.table_number,
     };
   };
 
@@ -1006,15 +1006,15 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       {getOrderTypeIcon(order.order_type)}
                       <span className="font-mono font-bold">{order.order_number}</span>
-                      {kotMode && order.token_number != null && (
+                      {order ticketMode && order.token_number != null && (
                         <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                           {formatToken(order.token_number)}
                         </span>
                       )}
                     </div>
-                    {order.cafe_tables?.table_number && (
+                    {order.store_tables?.table_number && (
                       <div className="text-sm font-medium text-primary mt-1">
-                        Table {order.cafe_tables.table_number}
+                        Table {order.store_tables.table_number}
                       </div>
                     )}
                   </div>
@@ -1114,32 +1114,32 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   )}
                   {acceptedStatuses.includes(order.status) && (() => {
                     const isKotCombo =
-                      kotMode && (
-                        storeSettings?.default_bill_format === "kot_thermal58" ||
-                        storeSettings?.default_bill_format === "kot_thermal80"
+                      order ticketMode && (
+                        storeSettings?.default_bill_format === "order ticket_thermal58" ||
+                        storeSettings?.default_bill_format === "order ticket_thermal80"
                       );
                     return (
                       <>
-                        {kotMode && !isKotCombo && (
+                        {order ticketMode && !isKotCombo && (
                           <Button
                             size="sm"
                             variant="outline"
                             className="text-orange-600 border-orange-500/40 hover:bg-orange-500/10"
-                            onClick={() => handlePrintKOT(order)}
-                            title="Print Kitchen Order Ticket (no prices) & send to kitchen"
+                            onClick={() => handlePrintOrder Ticket(order)}
+                            title="Print Operations Order Ticket (no prices) & send to operations"
                           >
                             <ChefHat className="w-4 h-4 mr-1" />
-                            KOT
+                            Order Ticket
                           </Button>
                         )}
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => handleFormatPrint(order)}
-                          title={isKotCombo ? "Print KOT + customer bill together" : "Print customer bill"}
+                          title={isKotCombo ? "Print Order Ticket + customer bill together" : "Print customer bill"}
                         >
                           <FileText className="w-4 h-4 mr-1" />
-                          {isKotCombo ? "KOT + Bill" : "Bill"}
+                          {isKotCombo ? "Order Ticket + Bill" : "Bill"}
                         </Button>
                       </>
                     );
@@ -1234,10 +1234,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
                   </div>
                 )}
-                {selectedOrder.cafe_tables?.table_number && (
+                {selectedOrder.store_tables?.table_number && (
                   <div>
                     <span className="text-muted-foreground">Table:</span>
-                    <span className="ml-2">{selectedOrder.cafe_tables.table_number}</span>
+                    <span className="ml-2">{selectedOrder.store_tables.table_number}</span>
                   </div>
                 )}
                 <div>
@@ -1408,11 +1408,11 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       onClick={() => {
                         const ord = selectedOrder;
                         setSelectedOrder(null);
-                        handlePrintKOT(ord);
+                        handlePrintOrder Ticket(ord);
                       }}
                     >
                       <ChefHat className="w-4 h-4 mr-1" />
-                      Print KOT
+                      Print Order Ticket
                     </Button>
                     <Button
                       className="flex-1"

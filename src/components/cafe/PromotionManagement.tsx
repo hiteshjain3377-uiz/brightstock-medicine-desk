@@ -82,7 +82,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [rewardItemId, setRewardItemId] = useState<string>("");
   const [rewardLabel, setRewardLabel] = useState("");
   const [minOrderValue, setMinOrderValue] = useState("");
-  const [menuItemsForReward, setMenuItemsForReward] = useState<{ id: string; name: string }[]>([]);
+  const [catalogItemsForReward, setCatalogItemsForReward] = useState<{ id: string; name: string }[]>([]);
   const [savingStamp, setSavingStamp] = useState(false);
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
 
@@ -107,7 +107,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       fetchLoyaltyDiscounts(),
       fetchStoreSettings(),
       fetchStampSettings(),
-      fetchMenuItemsForReward(),
+      fetchCatalogItemsForReward(),
       fetchMembershipModule(),
     ]);
     setLoading(false);
@@ -142,14 +142,14 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     }
   };
 
-  const fetchMenuItemsForReward = async () => {
+  const fetchCatalogItemsForReward = async () => {
     const { data } = await supabase
-      .from("SALEzy_menu_items")
+      .from("SALEzy_catalog_items")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_available", true)
       .order("name", { ascending: true });
-    setMenuItemsForReward(data || []);
+    setCatalogItemsForReward(data || []);
   };
 
   const fetchStoreSettings = async () => {
@@ -487,7 +487,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       }
     } else if (rewardType === "free_item") {
       if (!rewardItemId) {
-        toast.error("Please select a free menu item to reward");
+        toast.error("Please select a free catalog item to reward");
         return;
       }
       itemId = rewardItemId;
@@ -865,8 +865,8 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
               >
                 <RadioGroupItem value="free_item" id="reward-free-item" className="mt-1" />
                 <div>
-                  <div className="font-medium text-sm">Free menu item</div>
-                  <div className="text-xs text-muted-foreground">Pick from your menu</div>
+                  <div className="font-medium text-sm">Free catalog item</div>
+                  <div className="text-xs text-muted-foreground">Pick from your catalog</div>
                 </div>
               </label>
             </RadioGroup>
@@ -915,13 +915,13 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
           {rewardType === "free_item" && (
             <div>
-              <Label className="text-sm font-medium mb-1 block">Free menu item</Label>
+              <Label className="text-sm font-medium mb-1 block">Free catalog item</Label>
               <Select value={rewardItemId} onValueChange={setRewardItemId}>
                 <SelectTrigger>
-                  <SelectValue placeholder={menuItemsForReward.length === 0 ? "No menu items available" : "Select an item"} />
+                  <SelectValue placeholder={catalogItemsForReward.length === 0 ? "No catalog items available" : "Select an item"} />
                 </SelectTrigger>
                 <SelectContent>
-                  {menuItemsForReward.map((mi) => (
+                  {catalogItemsForReward.map((mi) => (
                     <SelectItem key={mi.id} value={mi.id}>
                       {mi.name}
                     </SelectItem>

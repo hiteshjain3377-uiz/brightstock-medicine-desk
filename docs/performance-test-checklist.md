@@ -1,8 +1,8 @@
 # Performance & Reliability Test Checklist
 
 Use this checklist after every change that touches public-facing routes
-(`/menu/:slug`, `/bill/...`, `/loyalty-card/...`) or the order placement flow
-in `src/pages/DigitalMenu.tsx`.
+(`/catalog/:slug`, `/bill/...`, `/loyalty-card/...`) or the order placement flow
+in `src/pages/DigitalCatalog.tsx`.
 
 Goal: confirm QR / public links open quickly and that the **first** order
 attempt succeeds under realistic field conditions (cold cache, weak mobile
@@ -16,8 +16,8 @@ Run each scenario against:
 
 | Env | URL pattern | Notes |
 |-----|-------------|-------|
-| Preview | `https://id-preview--<id>.lovable.app/menu/<slug>` | Latest unpublished build |
-| Published | `https://<custom-domain>/menu/<slug>` | What customers actually scan |
+| Preview | `https://id-preview--<id>.lovable.app/catalog/<slug>` | Latest unpublished build |
+| Published | `https://<custom-domain>/catalog/<slug>` | What customers actually scan |
 
 Test on:
 - Desktop Chrome (baseline)
@@ -29,20 +29,20 @@ Always start from a **cold cache**: DevTools → Network → "Disable cache" + h
 
 ## 2. QR / public link load-time checklist
 
-For `/menu/<slug>`, `/bill/<slug>/<order>`, `/loyalty-card/<id>`:
+For `/catalog/<slug>`, `/bill/<slug>/<order>`, `/loyalty-card/<id>`:
 
 - [ ] **Time to First Byte (TTFB)** < 800 ms on Slow 4G
 - [ ] **First Contentful Paint (FCP)** < 2.5 s on Slow 4G
 - [ ] **Largest Contentful Paint (LCP)** < 4.0 s on Slow 4G
 - [ ] **Time to Interactive (TTI)** < 5.0 s on Slow 4G
 - [ ] **Initial JS transferred** for the route ≤ 350 KB gzipped
-  - Verify lazy chunks: opening `/menu/...` should NOT download
+  - Verify lazy chunks: opening `/catalog/...` should NOT download
     `AdminDashboard`, `HeadAdminDashboard`, `SubscriptionCheckout`, etc.
   - Check DevTools → Network → JS, sort by size; confirm only the route's
     own chunk + shared vendor chunks are fetched.
 - [ ] No render-blocking request > 1.5 s
 - [ ] No `console.error` in the first 5 s
-- [ ] Page is visually usable (menu items / bill / stamp card visible) before
+- [ ] Page is visually usable (catalog items / bill / stamp card visible) before
   any user input is required
 
 How to measure quickly:
@@ -59,7 +59,7 @@ Target: a customer's **first tap** on "Place Order" must create the order.
 No "Failed to place order" toast on attempt #1 in any of the scenarios below.
 
 ### 3.1 Happy path (fast network)
-- [ ] Open `/menu/<slug>?table=<n>` cold
+- [ ] Open `/catalog/<slug>?table=<n>` cold
 - [ ] Add 1 item → open cart → fill name + 10-digit phone (if required)
 - [ ] Tap **Place Order** ONCE
 - [ ] Order confirmation screen appears within 3 s
@@ -68,8 +68,8 @@ No "Failed to place order" toast on attempt #1 in any of the scenarios below.
 
 ### 3.2 Slow network cold start
 DevTools → Network → "Slow 4G", Performance → 4× CPU throttle, Incognito.
-- [ ] Open `/menu/<slug>?table=<n>` from scratch
-- [ ] Immediately (as soon as menu items are visible) add an item and tap
+- [ ] Open `/catalog/<slug>?table=<n>` from scratch
+- [ ] Immediately (as soon as catalog items are visible) add an item and tap
   **Place Order** — do NOT wait for the page to "settle"
 - [ ] First attempt succeeds (no "Invalid table selection", no
   "Failed to place order")
@@ -78,10 +78,10 @@ DevTools → Network → "Slow 4G", Performance → 4× CPU throttle, Incognito.
 
 ### 3.3 Direct table-link (race condition)
 This is the regression that historically broke first attempts.
-- [ ] Hard-reload `/menu/<slug>?table=<valid_table_number>`
+- [ ] Hard-reload `/catalog/<slug>?table=<valid_table_number>`
 - [ ] Tap Place Order **before** the tables grid has obviously rendered
 - [ ] Order still places successfully (the code path now falls back to a
-  direct `cafe_tables` lookup keyed on `store_id` + `table_number`)
+  direct `store_tables` lookup keyed on `store_id` + `table_number`)
 
 ### 3.4 Transient backend hiccup
 Simulate by toggling Network "Offline" for ~400 ms during the click, or by
@@ -115,7 +115,7 @@ A change is **not** ready to ship if any of the following is true:
 - Any §2 metric regresses by more than 15 % vs. the previous published build.
 - Any §3 scenario shows a "Failed to place order" toast on the **first** tap.
 - Any duplicate `order_number` appears across the test session.
-- The initial `/menu/...` payload re-includes admin / head-admin route code
+- The initial `/catalog/...` payload re-includes admin / head-admin route code
   (regression of the lazy-loading split in `src/App.tsx`).
 
 Record metrics + pass/fail per scenario in the PR description so future

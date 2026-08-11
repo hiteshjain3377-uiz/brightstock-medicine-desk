@@ -22,7 +22,7 @@ All files are **idempotent** — safe to re-run.
 | 3 | `2026-05-18_local_plan_types.sql` | 2026-05-18 | Allow `local_3` / `local_6` / `local_12` in `SALEzy_store_subscriptions.plan_type`. |
 | 4 | `2026-05-18_virtual_wallet.sql` | 2026-05-18 | Virtual Wallet add-on: `wallet_balance` + `wallet_link` on `SALEzy_customers`, `SALEzy_customer_wallet_transactions` table, `apply_SALEzy_wallet_transaction` RPC, seeded plans. |
 | 5 | `2026-05-18_addon_combo_price.sql` | 2026-05-18 | Add `addon_combo_price` to `SALEzy_head_admin_settings` — combo bundle price applied when customer selects all 4 add-ons at checkout. |
-| 6 | `2026-05-18_wallet_module_toggle.sql` | 2026-05-18 | Add `wallet_enabled` boolean on `SALEzy_stores` — Virtual Wallet module toggle on cafe Settings → Modules. |
+| 6 | `2026-05-18_wallet_module_toggle.sql` | 2026-05-18 | Add `wallet_enabled` boolean on `SALEzy_stores` — Virtual Wallet module toggle on store Settings → Modules. |
 | 7 | `2026-05-18_wallet_rpc_v2.sql` | 2026-05-18 | Rewrite `apply_SALEzy_wallet_transaction` to accept `_store_id` + `_customer_phone` (auto-creates customer) and adds `customer_phone/customer_name/counter_name/order_number` columns to `SALEzy_customer_wallet_transactions`. |
 
 > Add new rows above this line as `YYYY-MM-DD_<feature>.sql` files are added.

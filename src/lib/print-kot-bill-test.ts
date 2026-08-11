@@ -1,21 +1,21 @@
-import { printInFormat, DEFAULT_KOT_BILL_DELAY_MS } from "@/components/cafe/BillFormatSelector";
+import { printInFormat, DEFAULT_Order Ticket_BILL_DELAY_MS } from "@/components/store/BillFormatSelector";
 
 /**
- * Prints a sample KOT + customer bill sequence so the user can verify:
+ * Prints a sample Order Ticket + customer bill sequence so the user can verify:
  *   1. The dual-job print flow spools two documents in the right order
  *   2. The thermal printer cuts between them
- *   3. The KOT (kitchen copy) and the customer receipt look correct at the
+ *   3. The Order Ticket (operations copy) and the customer receipt look correct at the
  *      chosen thermal width
- *   4. Their configured KOT → Bill delay works for their printer model
+ *   4. Their configured Order Ticket → Bill delay works for their printer model
  *
  * Uses the same printInFormat pipeline the POS / Orders tab uses, so this
  * mirrors real behavior instead of a synthetic test document.
  */
 export function printKotBillTest(
   width: "58mm" | "80mm",
-  kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS,
+  order ticketBillDelayMs: number = DEFAULT_Order Ticket_BILL_DELAY_MS,
 ): void {
-  const format = width === "58mm" ? "kot_thermal58" : "kot_thermal80";
+  const format = width === "58mm" ? "order ticket_thermal58" : "order ticket_thermal80";
   const now = new Date();
 
 
@@ -24,7 +24,7 @@ export function printKotBillTest(
     {
       store: {
         name: "PRINTER TEST STORE",
-        tagline: "KOT + Bill sequence check",
+        tagline: "Order Ticket + Bill sequence check",
         address: "123 Sample Street",
         phone: "+91 99999 99999",
         upiId: null,
@@ -63,6 +63,6 @@ export function printKotBillTest(
       },
     },
     "₹",
-    kotBillDelayMs
+    order ticketBillDelayMs
   );
 }

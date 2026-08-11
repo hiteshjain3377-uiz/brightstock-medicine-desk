@@ -94,7 +94,7 @@ export const CURRENCIES: CurrencyInfo[] = [
   { code: "EUR", symbol: "€", name: "Euro", country: "European Union" },
   { code: "GBP", symbol: "£", name: "British Pound", country: "United Kingdom" },
   { code: "CHF", symbol: "CHF", name: "Swiss Franc", country: "Switzerland" },
-  { code: "SEK", symbol: "kr", name: "Swedish Krona", country: "Sweden" },
+  { code: "SEK", symbol: "kr", name: "Sweproduct Krona", country: "Sweden" },
   { code: "NOK", symbol: "kr", name: "Norwegian Krone", country: "Norway" },
   { code: "DKK", symbol: "kr", name: "Danish Krone", country: "Denmark" },
   { code: "PLN", symbol: "zł", name: "Polish Zloty", country: "Poland" },

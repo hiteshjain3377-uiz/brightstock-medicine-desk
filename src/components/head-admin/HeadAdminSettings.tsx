@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check, Receipt } from "lucide-react";
-import ParentIntegration from "@/components/cafe/ParentIntegration";
+import ParentIntegration from "@/components/store/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
 import StoreSignupGateSettings from "@/components/head-admin/StoreSignupGateSettings";
 import { getHeadAdminCreds } from "@/lib/head-admin-session";

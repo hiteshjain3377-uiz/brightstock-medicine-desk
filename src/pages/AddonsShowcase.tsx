@@ -31,12 +31,12 @@ const ADDONS: Addon[] = [
     name: "Loyalty Card",
     tagline: "Digital stamp & rewards program",
     intro:
-      "A fully digital loyalty program built into your menu. Customers collect stamps on every visit or order and unlock a reward you choose — no plastic cards, no apps, no manual tracking.",
+      "A fully digital loyalty program built into your catalog. Customers collect stamps on every visit or order and unlock a reward you choose — no plastic cards, no apps, no manual tracking.",
     Hero: LoyaltyCardShowcase,
     useCases: [
       "Reward customers with a stamp for every visit or completed order",
       "Offer free items, percentage discounts, or flat-amount rewards on completion",
-      "Engage customers automatically through your digital menu and bill links",
+      "Engage customers automatically through your digital catalog and bill links",
       "Identify and track which customers are most loyal to your brand",
       "Send personalised offers to high-value repeat customers",
     ],
@@ -115,7 +115,7 @@ const ADDONS: Addon[] = [
     name: "Membership",
     tagline: "Bronze · Silver · Gold paid memberships",
     intro:
-      "Sell paid memberships from your menu — Bronze, Silver, or Gold tiers — with auto-applied member discounts and birthday rewards. Membership fees are collected upfront at POS, turning regulars into a predictable recurring revenue stream.",
+      "Sell paid memberships from your catalog — Bronze, Silver, or Gold tiers — with auto-applied member discounts and birthday rewards. Membership fees are collected upfront at POS, turning regulars into a predictable recurring revenue stream.",
     Hero: MembershipShowcase,
     useCases: [
       "Sell Bronze, Silver, and Gold tier memberships directly from POS",

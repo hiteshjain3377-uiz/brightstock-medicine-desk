@@ -34,42 +34,42 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import MenuHeader from "@/components/digital-menu/MenuHeader";
-import ComicMenuHeader from "@/components/digital-menu/ComicMenuHeader";
-import MinimalMenuHeader from "@/components/digital-menu/MinimalMenuHeader";
-import ElegantMenuHeader from "@/components/digital-menu/ElegantMenuHeader";
-import MenuItemCard from "@/components/digital-menu/MenuItemCard";
-import ComicMenuItemCard from "@/components/digital-menu/ComicMenuItemCard";
-import MinimalMenuItemCard from "@/components/digital-menu/MinimalMenuItemCard";
-import ElegantMenuItemCard from "@/components/digital-menu/ElegantMenuItemCard";
-import SearchAndFilters from "@/components/digital-menu/SearchAndFilters";
-import ComicSearchAndFilters from "@/components/digital-menu/ComicSearchAndFilters";
-import MinimalSearchAndFilters from "@/components/digital-menu/MinimalSearchAndFilters";
-import ElegantSearchAndFilters from "@/components/digital-menu/ElegantSearchAndFilters";
-import FloatingCart from "@/components/digital-menu/FloatingCart";
-import ComicFloatingCart from "@/components/digital-menu/ComicFloatingCart";
-import MinimalFloatingCart from "@/components/digital-menu/MinimalFloatingCart";
-import ElegantFloatingCart from "@/components/digital-menu/ElegantFloatingCart";
-import CoffeeMenuHeader from "@/components/digital-menu/CoffeeMenuHeader";
-import CoffeeSearchAndFilters from "@/components/digital-menu/CoffeeSearchAndFilters";
-import CoffeeMenuItemCard from "@/components/digital-menu/CoffeeMenuItemCard";
-import CoffeeFloatingCart from "@/components/digital-menu/CoffeeFloatingCart";
-import FreshMenuHeader from "@/components/digital-menu/FreshMenuHeader";
-import FreshSearchAndFilters from "@/components/digital-menu/FreshSearchAndFilters";
-import FreshMenuItemCard from "@/components/digital-menu/FreshMenuItemCard";
-import FreshFloatingCart from "@/components/digital-menu/FreshFloatingCart";
-import CloudMenuHeader from "@/components/digital-menu/CloudMenuHeader";
-import CloudSearchAndFilters from "@/components/digital-menu/CloudSearchAndFilters";
-import CloudMenuItemCard from "@/components/digital-menu/CloudMenuItemCard";
-import CloudFloatingCart from "@/components/digital-menu/CloudFloatingCart";
-import FloatingActions from "@/components/digital-menu/FloatingActions";
-import MenuChatbot from "@/components/digital-menu/MenuChatbot";
-import OrderConfirmation from "@/components/digital-menu/OrderConfirmation";
+import CatalogHeader from "@/components/digital-catalog/CatalogHeader";
+import ComicCatalogHeader from "@/components/digital-catalog/ComicCatalogHeader";
+import MinimalCatalogHeader from "@/components/digital-catalog/MinimalCatalogHeader";
+import ElegantCatalogHeader from "@/components/digital-catalog/ElegantCatalogHeader";
+import CatalogItemCard from "@/components/digital-catalog/CatalogItemCard";
+import ComicCatalogItemCard from "@/components/digital-catalog/ComicCatalogItemCard";
+import MinimalCatalogItemCard from "@/components/digital-catalog/MinimalCatalogItemCard";
+import ElegantCatalogItemCard from "@/components/digital-catalog/ElegantCatalogItemCard";
+import SearchAndFilters from "@/components/digital-catalog/SearchAndFilters";
+import ComicSearchAndFilters from "@/components/digital-catalog/ComicSearchAndFilters";
+import MinimalSearchAndFilters from "@/components/digital-catalog/MinimalSearchAndFilters";
+import ElegantSearchAndFilters from "@/components/digital-catalog/ElegantSearchAndFilters";
+import FloatingCart from "@/components/digital-catalog/FloatingCart";
+import ComicFloatingCart from "@/components/digital-catalog/ComicFloatingCart";
+import MinimalFloatingCart from "@/components/digital-catalog/MinimalFloatingCart";
+import ElegantFloatingCart from "@/components/digital-catalog/ElegantFloatingCart";
+import CoffeeCatalogHeader from "@/components/digital-catalog/CoffeeCatalogHeader";
+import CoffeeSearchAndFilters from "@/components/digital-catalog/CoffeeSearchAndFilters";
+import CoffeeCatalogItemCard from "@/components/digital-catalog/CoffeeCatalogItemCard";
+import CoffeeFloatingCart from "@/components/digital-catalog/CoffeeFloatingCart";
+import FreshCatalogHeader from "@/components/digital-catalog/FreshCatalogHeader";
+import FreshSearchAndFilters from "@/components/digital-catalog/FreshSearchAndFilters";
+import FreshCatalogItemCard from "@/components/digital-catalog/FreshCatalogItemCard";
+import FreshFloatingCart from "@/components/digital-catalog/FreshFloatingCart";
+import CloudCatalogHeader from "@/components/digital-catalog/CloudCatalogHeader";
+import CloudSearchAndFilters from "@/components/digital-catalog/CloudSearchAndFilters";
+import CloudCatalogItemCard from "@/components/digital-catalog/CloudCatalogItemCard";
+import CloudFloatingCart from "@/components/digital-catalog/CloudFloatingCart";
+import FloatingActions from "@/components/digital-catalog/FloatingActions";
+import CatalogChatbot from "@/components/digital-catalog/CatalogChatbot";
+import OrderConfirmation from "@/components/digital-catalog/OrderConfirmation";
 import BrandFooter from "@/components/BrandFooter";
-import MenuAccessGate from "@/components/digital-menu/MenuAccessGate";
+import CatalogAccessGate from "@/components/digital-catalog/CatalogAccessGate";
 import { cleanName } from "@/lib/utils";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -91,7 +91,7 @@ interface Category {
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available: boolean;
@@ -103,7 +103,7 @@ interface SelectedModifier {
   price: number;
 }
 
-interface CartItem extends MenuItem {
+interface CartItem extends CatalogItem {
   quantity: number;
   selectedModifiers: SelectedModifier[];
   specialInstructions: string;
@@ -122,26 +122,26 @@ interface Store {
   google_review_url: string | null;
   latitude: number | null;
   longitude: number | null;
-  menu_access_type: string;
-  menu_access_radius: number;
-  menu_open_time: string | null;
-  menu_close_time: string | null;
+  catalog_access_type: string;
+  catalog_access_radius: number;
+  catalog_open_time: string | null;
+  catalog_close_time: string | null;
   wifi_network_name: string | null;
   require_customer_details: boolean;
   whatsapp_bill_enabled: boolean;
-  menu_primary_color: string | null;
-  menu_bg_color: string | null;
-  menu_text_color: string | null;
-  menu_card_color: string | null;
-  menu_logo_url: string | null;
-  menu_theme: string;
-  menu_colors_swapped: boolean;
+  catalog_primary_color: string | null;
+  catalog_bg_color: string | null;
+  catalog_text_color: string | null;
+  catalog_card_color: string | null;
+  catalog_logo_url: string | null;
+  catalog_theme: string;
+  catalog_colors_swapped: boolean;
   currency_symbol: string | null;
   gst_percentage: number | null;
   takeaway_packing_charge: number | null;
 }
 
-interface CafeTable {
+interface StoreTable {
   id: string;
   table_number: string;
   capacity: number | null;
@@ -161,17 +161,17 @@ interface AppliedPromoCode {
   description: string | null;
 }
 
-const DigitalMenu = () => {
+const DigitalCatalog = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const tableFromUrl = searchParams.get("table");
 
   const [store, setStore] = useState<Store | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
   const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
-  const [availableTables, setAvailableTables] = useState<CafeTable[]>([]);
+  const [availableTables, setAvailableTables] = useState<StoreTable[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -184,7 +184,7 @@ const DigitalMenu = () => {
   const [notFound, setNotFound] = useState(false);
 
   // Customization dialog state
-  const [customizeItem, setCustomizeItem] = useState<MenuItem | null>(null);
+  const [customizeItem, setCustomizeItem] = useState<CatalogItem | null>(null);
   const [selectedModifiers, setSelectedModifiers] = useState<SelectedModifier[]>([]);
   const [specialInstructions, setSpecialInstructions] = useState("");
 
@@ -199,8 +199,8 @@ const DigitalMenu = () => {
   const [lastOrderTotal, setLastOrderTotal] = useState(0);
 
   // Customer details state
-  const [menuCustomerName, setMenuCustomerName] = useState("");
-  const [menuCustomerPhone, setMenuCustomerPhone] = useState("");
+  const [catalogCustomerName, setCatalogCustomerName] = useState("");
+  const [catalogCustomerPhone, setCatalogCustomerPhone] = useState("");
   const [itemToDelete, setItemToDelete] = useState<CartItem | null>(null);
 
   // Loyalty discount state
@@ -222,7 +222,7 @@ const DigitalMenu = () => {
     rewardMaxDiscount: number | null;
     rewardLabel: string;
     rewardItemId: string | null;
-    rewardItem: MenuItem | null; // resolved free item
+    rewardItem: CatalogItem | null; // resolved free item
     currentStamps: number; // before this order
     earnsRewardThisOrder: boolean; // current.stamps + 1 >= required
   }
@@ -310,16 +310,16 @@ const DigitalMenu = () => {
     }
   }, [slug]);
 
-  // Real-time subscription for tables + menu items (availability/stock)
+  // Real-time subscription for tables + catalog items (availability/stock)
   useEffect(() => {
     if (!store?.id) return;
     
     const channel = supabase
-      .channel('digital-menu-live')
+      .channel('digital-catalog-live')
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'SALEzy_cafe_tables',
+        table: 'SALEzy_store_tables',
         filter: `store_id=eq.${store.id}`
       }, () => {
         fetchAvailableTables(store.id);
@@ -327,10 +327,10 @@ const DigitalMenu = () => {
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'SALEzy_menu_items',
+        table: 'SALEzy_catalog_items',
         filter: `store_id=eq.${store.id}`,
       }, () => {
-        fetchMenuItems(store.id);
+        fetchCatalogItems(store.id);
       })
       .on('postgres_changes', {
         event: '*',
@@ -338,11 +338,11 @@ const DigitalMenu = () => {
         table: 'SALEzy_item_modifiers',
         filter: `store_id=eq.${store.id}`,
       }, () => {
-        fetchMenuItems(store.id);
+        fetchCatalogItems(store.id);
       })
       .subscribe();
 
-    const refreshTimer = window.setInterval(() => fetchMenuItems(store.id), 5000);
+    const refreshTimer = window.setInterval(() => fetchCatalogItems(store.id), 5000);
 
     return () => {
       supabase.removeChannel(channel);
@@ -355,7 +355,7 @@ const DigitalMenu = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("SALEzy_stores")
-      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color, menu_logo_url, menu_theme, menu_colors_swapped, currency_symbol, gst_percentage, takeaway_packing_charge")
+      .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, catalog_primary_color, catalog_bg_color, catalog_text_color, catalog_card_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, currency_symbol, gst_percentage, takeaway_packing_charge")
       .eq("slug", slug)
       .maybeSingle();
     
@@ -372,27 +372,27 @@ const DigitalMenu = () => {
       google_review_url: (data as any).google_review_url || null,
       latitude: data.latitude || null,
       longitude: data.longitude || null,
-      menu_access_type: (data as any).menu_access_type || "full_access",
-      menu_access_radius: (data as any).menu_access_radius || 2,
-      menu_open_time: (data as any).menu_open_time || null,
-      menu_close_time: (data as any).menu_close_time || null,
+      catalog_access_type: (data as any).catalog_access_type || "full_access",
+      catalog_access_radius: (data as any).catalog_access_radius || 2,
+      catalog_open_time: (data as any).catalog_open_time || null,
+      catalog_close_time: (data as any).catalog_close_time || null,
       wifi_network_name: (data as any).wifi_network_name || null,
       require_customer_details: (data as any).require_customer_details || false,
       whatsapp_bill_enabled: (data as any).whatsapp_bill_enabled || false,
-      menu_primary_color: (data as any).menu_primary_color || null,
-      menu_bg_color: (data as any).menu_bg_color || null,
-      menu_text_color: (data as any).menu_text_color || null,
-      menu_card_color: (data as any).menu_card_color || null,
-      menu_logo_url: (data as any).menu_logo_url || null,
-      menu_theme: (data as any).menu_theme || "default",
-      menu_colors_swapped: (data as any).menu_colors_swapped || false,
+      catalog_primary_color: (data as any).catalog_primary_color || null,
+      catalog_bg_color: (data as any).catalog_bg_color || null,
+      catalog_text_color: (data as any).catalog_text_color || null,
+      catalog_card_color: (data as any).catalog_card_color || null,
+      catalog_logo_url: (data as any).catalog_logo_url || null,
+      catalog_theme: (data as any).catalog_theme || "default",
+      catalog_colors_swapped: (data as any).catalog_colors_swapped || false,
       gst_percentage: (data as any).gst_percentage ?? 0,
       takeaway_packing_charge: (data as any).takeaway_packing_charge ?? 0,
     });
 
     await Promise.all([
       fetchCategories(data.id),
-      fetchMenuItems(data.id),
+      fetchCatalogItems(data.id),
       fetchDiscountMilestones(data.id),
       fetchAvailableTables(data.id),
       fetchLoyaltyDiscounts(data.id),
@@ -432,7 +432,7 @@ const DigitalMenu = () => {
 
   const fetchCategories = async (storeId: string) => {
     const { data } = await supabase
-      .from("SALEzy_menu_categories")
+      .from("SALEzy_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_active", true)
@@ -440,10 +440,10 @@ const DigitalMenu = () => {
     if (data) setCategories(data);
   };
 
-  const fetchMenuItems = async (storeId: string) => {
+  const fetchCatalogItems = async (storeId: string) => {
     const [{ data: itemData }, { data: modifierData }] = await Promise.all([
       supabase
-        .from("SALEzy_menu_items")
+        .from("SALEzy_catalog_items")
         .select("*")
         .eq("store_id", storeId)
         .order("display_order"),
@@ -453,52 +453,52 @@ const DigitalMenu = () => {
         .eq("store_id", storeId),
     ]);
     if (itemData) {
-      const rawItems = itemData as MenuItem[];
-      const displayableItems = getDisplayableMenuItems(rawItems);
-      const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
-      const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getMenuItemModifierLinkKey(item), item.id]));
+      const rawItems = itemData as CatalogItem[];
+      const displayableItems = getDisplayableCatalogItems(rawItems);
+      const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getCatalogItemDedupeKey(item), item.id]));
+      const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getCatalogItemModifierLinkKey(item), item.id]));
       const displayableIdBySourceId = new Map<string, string>();
       rawItems.forEach((item) => {
         const displayableId =
-          displayableIdByDedupeKey.get(getMenuItemDedupeKey(item)) ||
-          displayableIdByModifierLinkKey.get(getMenuItemModifierLinkKey(item));
+          displayableIdByDedupeKey.get(getCatalogItemDedupeKey(item)) ||
+          displayableIdByModifierLinkKey.get(getCatalogItemModifierLinkKey(item));
         if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
       });
       const displayableModifiers = ((modifierData || []) as ItemModifier[])
         .filter((modifier) => modifier.is_available !== false)
         .map((modifier) => {
-          const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
-          return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
+          const displayableId = displayableIdBySourceId.get(modifier.catalog_item_id);
+          return displayableId ? { ...modifier, catalog_item_id: displayableId } : null;
         })
         .filter((modifier): modifier is ItemModifier => Boolean(modifier));
       const uniqueDisplayableModifiers = Array.from(
         new Map(
           displayableModifiers.map((modifier) => [
-            `${modifier.menu_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
+            `${modifier.catalog_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
             modifier,
           ])
         ).values()
       );
-      setMenuItems(displayableItems);
+      setCatalogItems(displayableItems);
       setModifiers(uniqueDisplayableModifiers);
     }
   };
 
-  const normalizeMenuItemText = (value: string | null | undefined) =>
+  const normalizeCatalogItemText = (value: string | null | undefined) =>
     (value || "").trim().replace(/\s+/g, " ").toLowerCase();
 
-  const getMenuItemDedupeKey = (item: MenuItem) => [
-    normalizeMenuItemText(item.name),
-    normalizeMenuItemText(item.description),
+  const getCatalogItemDedupeKey = (item: CatalogItem) => [
+    normalizeCatalogItemText(item.name),
+    normalizeCatalogItemText(item.description),
     Number(item.price || 0).toFixed(2),
   ].join("|");
 
-  const getMenuItemModifierLinkKey = (item: Pick<MenuItem, "name">) => normalizeMenuItemText(item.name);
+  const getCatalogItemModifierLinkKey = (item: Pick<CatalogItem, "name">) => normalizeCatalogItemText(item.name);
 
-  const getDisplayableMenuItems = (items: MenuItem[]) => {
-    const groups = new Map<string, MenuItem[]>();
+  const getDisplayableCatalogItems = (items: CatalogItem[]) => {
+    const groups = new Map<string, CatalogItem[]>();
     items.forEach((item) => {
-      const key = getMenuItemDedupeKey(item);
+      const key = getCatalogItemDedupeKey(item);
       groups.set(key, [...(groups.get(key) || []), item]);
     });
     return Array.from(groups.values())
@@ -516,7 +516,7 @@ const DigitalMenu = () => {
           return a.id.localeCompare(b.id);
         })[0];
       })
-      .filter((i): i is MenuItem => Boolean(i));
+      .filter((i): i is CatalogItem => Boolean(i));
   };
 
   const fetchDiscountMilestones = async (storeId: string) => {
@@ -530,7 +530,7 @@ const DigitalMenu = () => {
 
   const fetchAvailableTables = async (storeId: string) => {
     const { data } = await supabase
-      .from("SALEzy_cafe_tables")
+      .from("SALEzy_store_tables")
       .select("id, table_number, capacity, section, status")
       .eq("store_id", storeId)
       .order("table_number");
@@ -611,16 +611,16 @@ const DigitalMenu = () => {
       const rewardType = (settings.reward_type as "flat" | "percentage" | "free_item") || "flat";
       const rewardValue = Number(settings.reward_value || 0);
 
-      let rewardItem: MenuItem | null = null;
+      let rewardItem: CatalogItem | null = null;
       if (rewardType === "free_item" && settings.reward_item_id) {
-        rewardItem = menuItems.find((m) => m.id === settings.reward_item_id) || null;
+        rewardItem = catalogItems.find((m) => m.id === settings.reward_item_id) || null;
         if (!rewardItem) {
           const { data: itemData } = await supabase
-            .from("SALEzy_menu_items")
+            .from("SALEzy_catalog_items")
             .select("*")
             .eq("id", settings.reward_item_id)
             .maybeSingle();
-          if (itemData) rewardItem = itemData as MenuItem;
+          if (itemData) rewardItem = itemData as CatalogItem;
         }
       }
 
@@ -657,10 +657,10 @@ const DigitalMenu = () => {
   };
 
   const getItemModifiers = (itemId: string) => {
-    return modifiers.filter(m => m.menu_item_id === itemId);
+    return modifiers.filter(m => m.catalog_item_id === itemId);
   };
 
-  const filteredItems = menuItems.filter((item) => {
+  const filteredItems = catalogItems.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = !selectedCategory || item.category_id === selectedCategory;
     const matchesVeg =
@@ -676,9 +676,9 @@ const DigitalMenu = () => {
       acc[cat.id] = { name: cat.name, items };
     }
     return acc;
-  }, {} as Record<string, { name: string; items: MenuItem[] }>);
+  }, {} as Record<string, { name: string; items: CatalogItem[] }>);
 
-  const openCustomizeDialog = (item: MenuItem) => {
+  const openCustomizeDialog = (item: CatalogItem) => {
     const itemMods = getItemModifiers(item.id);
     if (itemMods.length > 0) {
       setCustomizeItem(item);
@@ -699,11 +699,11 @@ const DigitalMenu = () => {
     });
   };
 
-  const addToCartDirect = (item: MenuItem, mods: SelectedModifier[], instructions: string) => {
-    const dedupeKey = getMenuItemDedupeKey(item);
+  const addToCartDirect = (item: CatalogItem, mods: SelectedModifier[], instructions: string) => {
+    const dedupeKey = getCatalogItemDedupeKey(item);
     if (item.stock !== null && item.stock !== undefined) {
       const inCart = cart
-        .filter((c) => !c.isStampReward && getMenuItemDedupeKey(c) === dedupeKey)
+        .filter((c) => !c.isStampReward && getCatalogItemDedupeKey(c) === dedupeKey)
         .reduce((s, c) => s + c.quantity, 0);
       if (inCart + 1 > item.stock) {
         toast.error(`Only ${item.stock} ${cleanName(item.name)} available in stock`);
@@ -716,7 +716,7 @@ const DigitalMenu = () => {
     const existing = cart.find(
       (c) =>
         !c.isStampReward &&
-        getMenuItemDedupeKey(c) === dedupeKey &&
+        getCatalogItemDedupeKey(c) === dedupeKey &&
         (c.specialInstructions || "") === (instructions || "") &&
         JSON.stringify([...(c.selectedModifiers || [])].map(m => m.id).sort()) === modsSignature
     );
@@ -762,12 +762,12 @@ const DigitalMenu = () => {
       return;
     }
     if (delta > 0) {
-      const menuItem = menuItems.find((m) => m.id === item.id);
-      const stock = menuItem?.stock;
+      const catalogItem = catalogItems.find((m) => m.id === item.id);
+      const stock = catalogItem?.stock;
       if (stock !== null && stock !== undefined) {
-        const dedupeKey = getMenuItemDedupeKey(item);
+        const dedupeKey = getCatalogItemDedupeKey(item);
         const inCart = cart
-          .filter((c) => !c.isStampReward && getMenuItemDedupeKey(c) === dedupeKey)
+          .filter((c) => !c.isStampReward && getCatalogItemDedupeKey(c) === dedupeKey)
           .reduce((s, c) => s + c.quantity, 0);
         if (inCart + delta > stock) {
           toast.error(`Only ${stock} ${cleanName(item.name)} available in stock`);
@@ -990,13 +990,13 @@ const DigitalMenu = () => {
     toast.success("Promo code removed");
   };
 
-  const getRecommendedItems = (item: MenuItem): MenuItem[] => {
+  const getRecommendedItems = (item: CatalogItem): CatalogItem[] => {
     if (!item.recommended_pairing || item.recommended_pairing.length === 0) return [];
     
-    return menuItems.filter(menuItem => 
+    return catalogItems.filter(catalogItem => 
       item.recommended_pairing!.some(pairing => 
-        menuItem.name.toLowerCase().includes(pairing.toLowerCase()) ||
-        pairing.toLowerCase().includes(menuItem.name.toLowerCase())
+        catalogItem.name.toLowerCase().includes(pairing.toLowerCase()) ||
+        pairing.toLowerCase().includes(catalogItem.name.toLowerCase())
       )
     ).slice(0, 3);
   };
@@ -1019,11 +1019,11 @@ const DigitalMenu = () => {
 
     // Validate customer details if required
     if (store?.require_customer_details) {
-      if (!menuCustomerName.trim()) {
+      if (!catalogCustomerName.trim()) {
         toast.error("Please enter your name");
         return;
       }
-      const phoneDigits = menuCustomerPhone.replace(/[^0-9]/g, '');
+      const phoneDigits = catalogCustomerPhone.replace(/[^0-9]/g, '');
       if (!phoneDigits || phoneDigits.length !== 10) {
         toast.error("Please enter a valid 10-digit phone number");
         return;
@@ -1033,12 +1033,12 @@ const DigitalMenu = () => {
     // Find the table by table_number to get its ID. If the local cache hasn't
     // hydrated yet (race on first click after a slow load), fall back to a
     // direct DB lookup so the first attempt no longer fails.
-    let selectedTable: CafeTable | null = null;
+    let selectedTable: StoreTable | null = null;
     if (orderType === "dine_in") {
       selectedTable = availableTables.find(t => t.table_number === customerTableNumber) || null;
       if (!selectedTable && store?.id) {
         const { data: tableRow } = await supabase
-          .from("SALEzy_cafe_tables")
+          .from("SALEzy_store_tables")
           .select("id, table_number, capacity, section, status")
           .eq("store_id", store.id)
           .eq("table_number", customerTableNumber)
@@ -1077,8 +1077,8 @@ const DigitalMenu = () => {
       ].filter(Boolean).join(', ');
 
       const orderHeader = orderType === "takeaway"
-        ? `Digital Menu Order - Takeaway`
-        : `Digital Menu Order - Table ${customerTableNumber}`;
+        ? `Digital Catalog Order - Takeaway`
+        : `Digital Catalog Order - Table ${customerTableNumber}`;
 
       // Insert with one automatic retry to absorb transient network/cold-start
       // failures that previously made the first attempt fail.
@@ -1097,8 +1097,8 @@ const DigitalMenu = () => {
             tax_amount: gstAmount,
             status: "pending",
             payment_status: "pending",
-            customer_name: menuCustomerName || null,
-            customer_phone: menuCustomerPhone || null,
+            customer_name: catalogCustomerName || null,
+            customer_phone: catalogCustomerPhone || null,
             special_instructions: `${orderHeader}${discountNotes ? ` | ${discountNotes}` : ''}`,
             milestone_discount: getMilestoneDiscountAmount() || 0,
             milestone_percent: getCurrentDiscount() || 0,
@@ -1139,7 +1139,7 @@ const DigitalMenu = () => {
 
       const orderItems = dedupedCart.map((item) => ({
         order_id: order.id,
-        menu_item_id: item.id,
+        catalog_item_id: item.id,
         item_name: item.isStampReward
           ? `🎁 ${cleanName(item.name)} (Stamp Reward)`
           : cleanName(item.name),
@@ -1183,21 +1183,21 @@ const DigitalMenu = () => {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="bg-card/80 backdrop-blur-md rounded-xl border border-border max-w-sm w-full p-6 text-center glow-border">
           <Search className="h-6 w-6 text-muted-foreground mx-auto mb-3" />
-          <h2 className="text-sm font-medium text-foreground mb-1">Menu Not Found</h2>
-          <p className="text-xs text-muted-foreground">This menu link is invalid.</p>
+          <h2 className="text-sm font-medium text-foreground mb-1">Catalog Not Found</h2>
+          <p className="text-xs text-muted-foreground">This catalog link is invalid.</p>
         </div>
       </div>
     );
   }
 
-  const isComic = store.menu_theme === 'comic';
-  const isMinimal = store.menu_theme === 'minimal';
-  const isElegant = store.menu_theme === 'elegant';
-  const isCoffee = store.menu_theme === 'coffee';
-  const isCloud = store.menu_theme === 'cloud';
+  const isComic = store.catalog_theme === 'comic';
+  const isMinimal = store.catalog_theme === 'minimal';
+  const isElegant = store.catalog_theme === 'elegant';
+  const isCoffee = store.catalog_theme === 'coffee';
+  const isCloud = store.catalog_theme === 'cloud';
   
-  const isFresh = store.menu_theme === 'fresh';
-  const isSwapped = store.menu_colors_swapped || false;
+  const isFresh = store.catalog_theme === 'fresh';
+  const isSwapped = store.catalog_colors_swapped || false;
   const isDefault = !isComic && !isMinimal && !isElegant && !isCoffee && !isFresh && !isCloud;
 
   // Comic swapped color palette
@@ -1207,26 +1207,26 @@ const DigitalMenu = () => {
   const comicPrimary = isSwapped ? '#812d48' : '#FF1744';
 
   return (
-    <MenuAccessGate
-      accessType={store.menu_access_type}
+    <CatalogAccessGate
+      accessType={store.catalog_access_type}
       storeLatitude={store.latitude}
       storeLongitude={store.longitude}
-      accessRadius={store.menu_access_radius}
+      accessRadius={store.catalog_access_radius}
       storeName={store.name}
-      menuOpenTime={store.menu_open_time}
-      menuCloseTime={store.menu_close_time}
+      catalogOpenTime={store.catalog_open_time}
+      catalogCloseTime={store.catalog_close_time}
     >
     <div
       className={`min-h-screen pb-28 ${isElegant ? (isSwapped ? 'elegant-floral-bg-swapped' : 'elegant-floral-bg') : ''} ${isCoffee ? (isSwapped ? 'coffee-grain-bg coffee-grain-bg-swapped' : 'coffee-grain-bg') : ''}`}
       style={{
-        backgroundColor: isComic ? comicBg : isMinimal ? (isSwapped ? '#111111' : '#FFFFFF') : isElegant ? (isSwapped ? '#8B7332' : '#FFFDF7') : isCoffee ? (isSwapped ? '#5e2c1e' : '#d9bd9c') : isFresh ? (isSwapped ? '#fff6d5' : '#134230') : isCloud ? (isSwapped ? '#E8F4FD' : '#F5F0E8') : isSwapped ? '#FFFFFF' : (store.menu_bg_color || '#001635'),
+        backgroundColor: isComic ? comicBg : isMinimal ? (isSwapped ? '#111111' : '#FFFFFF') : isElegant ? (isSwapped ? '#8B7332' : '#FFFDF7') : isCoffee ? (isSwapped ? '#5e2c1e' : '#d9bd9c') : isFresh ? (isSwapped ? '#fff6d5' : '#134230') : isCloud ? (isSwapped ? '#E8F4FD' : '#F5F0E8') : isSwapped ? '#FFFFFF' : (store.catalog_bg_color || '#001635'),
       }}
     >
       {/* Background effects - only for default theme */}
       {!isComic && !isMinimal && !isElegant && !isCoffee && !isFresh && !isCloud && (
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.menu_primary_color ? `${store.menu_primary_color}12` : '#003a7712' }} />
-          <div className="absolute bottom-1/4 right-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.menu_primary_color ? `${store.menu_primary_color}12` : '#003a7712', animationDelay: "1.5s" }} />
+          <div className="absolute top-1/4 left-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.catalog_primary_color ? `${store.catalog_primary_color}12` : '#003a7712' }} />
+          <div className="absolute bottom-1/4 right-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.catalog_primary_color ? `${store.catalog_primary_color}12` : '#003a7712', animationDelay: "1.5s" }} />
         </div>
       )}
 
@@ -1243,19 +1243,19 @@ const DigitalMenu = () => {
         {/* Header */}
         <div className="relative z-10">
           {isComic ? (
-            <ComicMenuHeader store={store} swapped={isSwapped} />
+            <ComicCatalogHeader store={store} swapped={isSwapped} />
           ) : isMinimal ? (
-            <MinimalMenuHeader store={store} swapped={isSwapped} />
+            <MinimalCatalogHeader store={store} swapped={isSwapped} />
           ) : isElegant ? (
-            <ElegantMenuHeader store={store} swapped={isSwapped} />
+            <ElegantCatalogHeader store={store} swapped={isSwapped} />
           ) : isCoffee ? (
-            <CoffeeMenuHeader store={store} swapped={isSwapped} />
+            <CoffeeCatalogHeader store={store} swapped={isSwapped} />
           ) : isFresh ? (
-            <FreshMenuHeader store={store} swapped={isSwapped} />
+            <FreshCatalogHeader store={store} swapped={isSwapped} />
           ) : isCloud ? (
-            <CloudMenuHeader store={store} swapped={isSwapped} />
+            <CloudCatalogHeader store={store} swapped={isSwapped} />
           ) : (
-            <MenuHeader store={store} menuPrimaryColor={store.menu_primary_color} menuBgColor={store.menu_bg_color} />
+            <CatalogHeader store={store} catalogPrimaryColor={store.catalog_primary_color} catalogBgColor={store.catalog_bg_color} />
           )}
         </div>
 
@@ -1336,12 +1336,12 @@ const DigitalMenu = () => {
               categories={categories}
               selectedCategory={selectedCategory}
               onCategoryChange={setSelectedCategory}
-              menuBgColor={store?.menu_bg_color}
+              catalogBgColor={store?.catalog_bg_color}
             />
           )}
         </div>
 
-        {/* Menu Items Grid */}
+        {/* Catalog Items Grid */}
         <div className="relative z-10 px-3 md:px-8 lg:px-12 py-4 md:py-6">
         {filteredItems.length === 0 ? (
           <div className="text-center py-10">
@@ -1432,12 +1432,12 @@ const DigitalMenu = () => {
                   {items.map((item) => {
                     const itemMods = getItemModifiers(item.id);
                     const recommendedItems = getRecommendedItems(item);
-                    const itemDedupeKey = getMenuItemDedupeKey(item);
-                    const cartItemsForThis = cart.filter(c => !c.isStampReward && getMenuItemDedupeKey(c) === itemDedupeKey);
+                    const itemDedupeKey = getCatalogItemDedupeKey(item);
+                    const cartItemsForThis = cart.filter(c => !c.isStampReward && getCatalogItemDedupeKey(c) === itemDedupeKey);
                     const totalQuantity = cartItemsForThis.reduce((sum, c) => sum + c.quantity, 0);
                     
                     return isComic ? (
-                      <ComicMenuItemCard
+                      <ComicCatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1450,7 +1450,7 @@ const DigitalMenu = () => {
                         swapped={isSwapped}
                       />
                     ) : isMinimal ? (
-                      <MinimalMenuItemCard
+                      <MinimalCatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1463,7 +1463,7 @@ const DigitalMenu = () => {
                         swapped={isSwapped}
                       />
                     ) : isElegant ? (
-                      <ElegantMenuItemCard
+                      <ElegantCatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1476,7 +1476,7 @@ const DigitalMenu = () => {
                         swapped={isSwapped}
                       />
                     ) : isCoffee ? (
-                      <CoffeeMenuItemCard
+                      <CoffeeCatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1489,7 +1489,7 @@ const DigitalMenu = () => {
                         swapped={isSwapped}
                       />
                     ) : isFresh ? (
-                      <FreshMenuItemCard
+                      <FreshCatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1502,7 +1502,7 @@ const DigitalMenu = () => {
                         swapped={isSwapped}
                       />
                     ) : isCloud ? (
-                      <CloudMenuItemCard
+                      <CloudCatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1515,7 +1515,7 @@ const DigitalMenu = () => {
                         swapped={isSwapped}
                       />
                     ) : (
-                      <MenuItemCard
+                      <CatalogItemCard
                         currencySymbol={cs}
                         key={item.id}
                         item={item}
@@ -1986,7 +1986,7 @@ const DigitalMenu = () => {
             {/* Random Items Suggestions */}
             {(() => {
               const cartItemIds = cart.map(c => c.id);
-              const suggestedItems = menuItems
+              const suggestedItems = catalogItems
                 .filter(item => !cartItemIds.includes(item.id) && item.is_available)
                 .sort(() => Math.random() - 0.5)
                 .slice(0, 4);
@@ -2205,7 +2205,7 @@ const DigitalMenu = () => {
                 </div>
               </div>
             )}
-            {store?.require_customer_details && loyaltyDiscounts.length > 0 && loyaltyDiscountPercent === 0 && menuCustomerPhone.length === 0 && (
+            {store?.require_customer_details && loyaltyDiscounts.length > 0 && loyaltyDiscountPercent === 0 && catalogCustomerPhone.length === 0 && (
               <div className={`rounded-lg p-2.5 flex items-center gap-2 ${isMinimal ? 'bg-gray-50 border border-gray-100' : ''}`}
                 style={isDefault ? { backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.05)' : 'rgba(255,246,213,0.05)', border: `1px solid ${isSwapped ? 'rgba(19,66,48,0.1)' : 'rgba(255,246,213,0.1)'}` } : isCloud ? { backgroundColor: 'rgba(124,185,232,0.08)', border: '1px solid rgba(124,185,232,0.15)' } : isCoffee ? { backgroundColor: 'rgba(94,44,30,0.05)', border: '1px solid rgba(94,44,30,0.1)' } : isElegant ? { backgroundColor: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.15)' } : {}}
               >
@@ -2244,8 +2244,8 @@ const DigitalMenu = () => {
                 >
                   <Input
                     placeholder="Your Name"
-                    value={menuCustomerName}
-                    onChange={(e) => setMenuCustomerName(e.target.value)}
+                    value={catalogCustomerName}
+                    onChange={(e) => setCatalogCustomerName(e.target.value)}
                     className="h-8 rounded-lg text-[10px]"
                     style={
                       isComic ? { backgroundColor: '#FFFFFF', border: '2px solid #000', color: '#000', borderRadius: '8px' }
@@ -2271,10 +2271,10 @@ const DigitalMenu = () => {
                     >+91</span>
                     <Input
                       placeholder="10 digit phone number"
-                      value={menuCustomerPhone}
+                      value={catalogCustomerPhone}
                       onChange={(e) => {
                         const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
-                        setMenuCustomerPhone(val);
+                        setCatalogCustomerPhone(val);
                         if (val.length === 10) {
                           checkLoyaltyDiscount(val);
                           checkStampReward(val);
@@ -2304,7 +2304,7 @@ const DigitalMenu = () => {
               </Collapsible>
             )}
 
-            {/* Order Type: Dine-in / Takeaway */}
+            {/* Order Type: In-Store / Takeaway */}
             {!tableFromUrl && (
               <div>
                 <label className={`block text-[9px] font-medium mb-1 ${isComic ? 'text-black uppercase' : isMinimal ? 'text-gray-500 uppercase tracking-wide' : ''}`}
@@ -2345,7 +2345,7 @@ const DigitalMenu = () => {
                         style={themeStyle}
                       >
                         {opt === "dine_in"
-                          ? <><UtensilsCrossed className="w-3 h-3" /> Dine-in</>
+                          ? <><UtensilsCrossed className="w-3 h-3" /> In-Store</>
                           : <><ShoppingBag className="w-3 h-3" /> Takeaway</>}
                       </button>
                     );
@@ -2354,7 +2354,7 @@ const DigitalMenu = () => {
               </div>
             )}
 
-            {/* Table Number (dine-in only) */}
+            {/* Table Number (in-store only) */}
             {orderType === "dine_in" && (tableFromUrl ? (
               <div className={`flex items-center gap-2 py-1.5 px-3 rounded-lg text-[10px] font-medium ${isComic ? 'bg-yellow-100 border-2 border-black text-black' : isMinimal ? 'bg-gray-100 text-gray-700' : isElegant ? 'bg-amber-50 text-amber-800' : ''}`}
                 style={
@@ -2701,23 +2701,23 @@ const DigitalMenu = () => {
       {/* Floating Action Buttons - Call button only */}
       <FloatingActions 
         contactNumber={store.contact_number}
-        theme={store.menu_theme}
+        theme={store.catalog_theme}
       />
 
-      {/* Menu Chatbot */}
-      <MenuChatbot
+      {/* Catalog Chatbot */}
+      <CatalogChatbot
                         currencySymbol={cs}
-        menuItems={menuItems}
+        catalogItems={catalogItems}
         categories={categories}
         cart={cart}
         storeName={store.name}
         onAddToCart={openCustomizeDialog}
-        theme={store.menu_theme}
+        theme={store.catalog_theme}
         swapped={isSwapped}
-        menuPrimaryColor={store.menu_primary_color}
-        menuBgColor={store.menu_bg_color}
-        menuTextColor={store.menu_text_color}
-        menuCardColor={store.menu_card_color}
+        catalogPrimaryColor={store.catalog_primary_color}
+        catalogBgColor={store.catalog_bg_color}
+        catalogTextColor={store.catalog_text_color}
+        catalogCardColor={store.catalog_card_color}
       />
 
       {/* Order Confirmation Modal */}
@@ -2726,16 +2726,16 @@ const DigitalMenu = () => {
         onClose={() => setShowOrderConfirmation(false)}
         googleReviewUrl={store.google_review_url}
         whatsappBillEnabled={store.whatsapp_bill_enabled}
-        customerPhone={menuCustomerPhone}
-        customerName={menuCustomerName}
+        customerPhone={catalogCustomerPhone}
+        customerName={catalogCustomerName}
         storeId={store.id}
         storeName={store.name}
         storeSlug={store.slug}
         orderNumber={lastOrderNumber}
         orderTotal={lastOrderTotal}
-        menuTheme={store.menu_theme}
-        menuColorsSwapped={isSwapped}
-        menuPrimaryColor={store.menu_primary_color}
+        catalogTheme={store.catalog_theme}
+        catalogColorsSwapped={isSwapped}
+        catalogPrimaryColor={store.catalog_primary_color}
       />
 
       {/* Delete Item Confirmation */}
@@ -2788,8 +2788,8 @@ const DigitalMenu = () => {
       </AlertDialog>
 
     </div>
-    </MenuAccessGate>
+    </CatalogAccessGate>
   );
 };
 
-export default DigitalMenu;
+export default DigitalCatalog;

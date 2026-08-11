@@ -37,7 +37,7 @@ export const StoreHoldOverlay = ({
           <h2 className="text-xl font-bold">Store is on hold</h2>
           <p className="text-sm text-muted-foreground">
             {storeName ? `${storeName} has been temporarily paused.` : "This store has been temporarily paused."} All
-            features — POS, orders, digital menu, cash counters and external links — are disabled until the
+            features — POS, orders, digital catalog, cash counters and external links — are disabled until the
             store is resumed.
           </p>
         </div>

@@ -80,7 +80,7 @@ export const Hero195 = () => {
 
           {/* Heading */}
           <h1 className="max-w-3xl text-[1.25rem] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
-            Digital Menu{" "}
+            Digital Catalog{" "}
             <br className="hidden sm:block" />
             Management{" "}
             <span className="text-primary">Made Simple</span>
@@ -88,8 +88,8 @@ export const Hero195 = () => {
 
           {/* Subtitle */}
           <p className="max-w-[20rem] text-[11px] text-muted-foreground sm:max-w-2xl sm:text-sm md:text-base leading-relaxed">
-            An all-in-one digital menu and café management platform for modern
-            businesses. Effortlessly manage stores, menus, orders and
+            An all-in-one digital catalog and café management platform for modern
+            businesses. Effortlessly manage stores, catalogs, orders and
             operations.
           </p>
 

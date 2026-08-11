@@ -1,18 +1,18 @@
 import { Plus, Star } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem { id: string; name: string; description: string | null; price: number; image_url: string | null; is_vegetarian: boolean | null; is_available: boolean | null; is_bestseller: boolean | null; category_id: string; recommended_pairing: string[] | null; }
-interface ItemModifier { id: string; menu_item_id: string; name: string; price: number; is_available: boolean; }
+interface CatalogItem { id: string; name: string; description: string | null; price: number; image_url: string | null; is_vegetarian: boolean | null; is_available: boolean | null; is_bestseller: boolean | null; category_id: string; recommended_pairing: string[] | null; }
+interface ItemModifier { id: string; catalog_item_id: string; name: string; price: number; is_available: boolean; }
 
-interface CoffeeMenuItemCardProps {
-  item: MenuItem; modifiers: ItemModifier[]; totalQuantity: number; recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void; onAddRecommended: (item: MenuItem) => void; index: number; swapped?: boolean;
+interface CoffeeCatalogItemCardProps {
+  item: CatalogItem; modifiers: ItemModifier[]; totalQuantity: number; recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void; onAddRecommended: (item: CatalogItem) => void; index: number; swapped?: boolean;
 
   currencySymbol?: string;}
 
-const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
+const CoffeeCatalogItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
   currencySymbol = "₹"
-}: CoffeeMenuItemCardProps) => {
+}: CoffeeCatalogItemCardProps) => {
   const bg = swapped ? '#5e2c1e' : '#d9bd9c';
   const fg = swapped ? '#d9bd9c' : '#5e2c1e';
   const fgAlpha = (a: number) => swapped ? `rgba(217,189,156,${a})` : `rgba(94,44,30,${a})`;
@@ -67,4 +67,4 @@ const CoffeeMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, 
   );
 };
 
-export default CoffeeMenuItemCard;
+export default CoffeeCatalogItemCard;

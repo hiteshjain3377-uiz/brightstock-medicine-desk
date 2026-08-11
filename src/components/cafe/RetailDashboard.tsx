@@ -16,7 +16,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
-import DashboardBannerCarousel from "@/components/cafe/DashboardBannerCarousel";
+import DashboardBannerCarousel from "@/components/store/DashboardBannerCarousel";
 
 interface DashboardStats {
   todaySales: number;
@@ -42,9 +42,9 @@ interface RecentOrder {
   customer_name: string | null;
 }
 
-import { ExpiryAlertBanner } from "@/components/cafe/ExpiryAlertBanner";
+import { ExpiryAlertBanner } from "@/components/store/ExpiryAlertBanner";
 
-interface CafeDashboardProps {
+interface StoreDashboardProps {
   storeId: string;
   storeName?: string;
 }
@@ -57,7 +57,7 @@ const CHART_COLORS = [
   "hsl(209, 75%, 50%)",
 ];
 
-export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
+export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
   const [stats, setStats] = useState<DashboardStats>({
@@ -69,7 +69,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
   const [hourlyData, setHourlyData] = useState<{ hour: string; orders: number; revenue: number }[]>([]);
   const [last7DaysData, setLast7DaysData] = useState<{ day: string; revenue: number; orders: number }[]>([]);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null } | null>(null);
+  const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null } | null>(null);
 
   useEffect(() => {
     // Reset on store change so we don't flash previous store's numbers.
@@ -117,8 +117,8 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
     const yesterday = new Date(todayDate.getTime() - 86400000).toISOString().slice(0, 10);
     const sevenDaysAgo = new Date(todayDate.getTime() - 7 * 86400000).toISOString().slice(0, 10);
 
-    const { start: todayStart, end: todayEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
-    const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const { start: todayStart, end: todayEnd } = getBusinessDayRange(today, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
+    const { start: yesterdayStart, end: yesterdayEnd } = getBusinessDayRange(yesterday, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
 
     const [todayRes, yesterdayRes, recentRes, pendingRes, weekRes] = await Promise.all([
       supabase.from("SALEzy_orders").select("*").eq("store_id", storeId).gte("created_at", todayStart).lt("created_at", todayEnd),
@@ -197,7 +197,7 @@ export const CafeDashboard = ({ storeId, storeName }: CafeDashboardProps) => {
   const isPositiveChange = parseFloat(salesChange) >= 0;
 
   const orderTypeData = [
-    { name: "Dine-in", value: stats.dineInOrders, color: CHART_COLORS[0] },
+    { name: "In-Store", value: stats.dineInOrders, color: CHART_COLORS[0] },
     { name: "Takeaway", value: stats.takeawayOrders, color: CHART_COLORS[1] },
     { name: "Delivery", value: stats.deliveryOrders, color: CHART_COLORS[2] },
   ].filter(d => d.value > 0);

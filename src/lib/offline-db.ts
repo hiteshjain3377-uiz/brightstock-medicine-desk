@@ -11,7 +11,7 @@ interface OfflineOrder {
   synced: boolean;
 }
 
-interface CachedMenuItem {
+interface CachedCatalogItem {
   id: string;
   storeId: string;
   data: any;
@@ -39,15 +39,15 @@ async function getDB() {
         orderStore.createIndex("bySynced", "synced");
       }
 
-      // Cached menu items
-      if (!db.objectStoreNames.contains("menuItems")) {
-        const menuStore = db.createObjectStore("menuItems", { keyPath: "id" });
-        menuStore.createIndex("byStore", "storeId");
+      // Cached catalog items
+      if (!db.objectStoreNames.contains("catalogItems")) {
+        const catalogStore = db.createObjectStore("catalogItems", { keyPath: "id" });
+        catalogStore.createIndex("byStore", "storeId");
       }
 
       // Cached categories
-      if (!db.objectStoreNames.contains("menuCategories")) {
-        const catStore = db.createObjectStore("menuCategories", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("catalogCategories")) {
+        const catStore = db.createObjectStore("catalogCategories", { keyPath: "id" });
         catStore.createIndex("byStore", "storeId");
       }
 
@@ -67,11 +67,11 @@ async function getDB() {
   return dbInstance;
 }
 
-// ========== Menu Items ==========
+// ========== Catalog Items ==========
 
-export async function cacheMenuItems(storeId: string, items: any[]) {
+export async function cacheCatalogItems(storeId: string, items: any[]) {
   const db = await getDB();
-  const tx = db.transaction("menuItems", "readwrite");
+  const tx = db.transaction("catalogItems", "readwrite");
   // Clear old items for this store
   const index = tx.store.index("byStore");
   let cursor = await index.openCursor(storeId);
@@ -86,9 +86,9 @@ export async function cacheMenuItems(storeId: string, items: any[]) {
   await tx.done;
 }
 
-export async function getCachedMenuItems(storeId: string): Promise<any[]> {
+export async function getCachedCatalogItems(storeId: string): Promise<any[]> {
   const db = await getDB();
-  const index = db.transaction("menuItems", "readonly").store.index("byStore");
+  const index = db.transaction("catalogItems", "readonly").store.index("byStore");
   const items = await index.getAll(storeId);
   return items.map((i) => i.data);
 }
@@ -97,7 +97,7 @@ export async function getCachedMenuItems(storeId: string): Promise<any[]> {
 
 export async function cacheCategories(storeId: string, categories: any[]) {
   const db = await getDB();
-  const tx = db.transaction("menuCategories", "readwrite");
+  const tx = db.transaction("catalogCategories", "readwrite");
   const index = tx.store.index("byStore");
   let cursor = await index.openCursor(storeId);
   while (cursor) {
@@ -112,7 +112,7 @@ export async function cacheCategories(storeId: string, categories: any[]) {
 
 export async function getCachedCategories(storeId: string): Promise<any[]> {
   const db = await getDB();
-  const index = db.transaction("menuCategories", "readonly").store.index("byStore");
+  const index = db.transaction("catalogCategories", "readonly").store.index("byStore");
   const items = await index.getAll(storeId);
   return items.map((i) => i.data);
 }

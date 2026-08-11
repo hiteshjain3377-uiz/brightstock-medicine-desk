@@ -44,11 +44,11 @@ export const POSKeyboardShortcutsHelp = () => {
           </DialogHeader>
 
           <div className="space-y-4 mt-2">
-            <Section title="Menu Search & Browse">
-              <Row keys={<><Key>/</Key> or <Key>Ctrl</Key>+<Key>K</Key></>} desc="Focus the menu search bar" />
-              <Row keys={<Key>↓</Key>} desc="From search, move focus into the menu item grid" />
-              <Row keys={<><Key>←</Key> <Key>→</Key> <Key>↑</Key> <Key>↓</Key></>} desc="Navigate between menu item cards" />
-              <Row keys={<Key>Enter</Key>} desc="Add the highlighted menu item to the cart" />
+            <Section title="Catalog Search & Browse">
+              <Row keys={<><Key>/</Key> or <Key>Ctrl</Key>+<Key>K</Key></>} desc="Focus the catalog search bar" />
+              <Row keys={<Key>↓</Key>} desc="From search, move focus into the catalog item grid" />
+              <Row keys={<><Key>←</Key> <Key>→</Key> <Key>↑</Key> <Key>↓</Key></>} desc="Navigate between catalog item cards" />
+              <Row keys={<Key>Enter</Key>} desc="Add the highlighted catalog item to the cart" />
               <Row keys={<Key>Tab</Key>} desc="Cycle through size/variant buttons on a multi-size item" />
               <Row keys={<Key>Enter</Key>} desc="Add the highlighted size/variant to the cart" />
               <Row keys={<Key>Esc</Key>} desc="Return focus to the search bar" />

@@ -42,7 +42,7 @@ const ElegantSearchAndFilters = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5" style={{ color: swapped ? 'rgba(255,253,247,0.5)' : '#B8962E' }} />
           <input
             type="text"
-            placeholder="Search the menu..."
+            placeholder="Search the catalog..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-full h-10 pl-9 pr-4 text-xs tracking-wide outline-none"

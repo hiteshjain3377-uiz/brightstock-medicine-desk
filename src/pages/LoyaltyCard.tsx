@@ -3,7 +3,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
-import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
+import { getCatalogThemePalette, CatalogThemePalette } from "@/lib/catalog-theme-palette";
 import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
@@ -41,7 +41,7 @@ interface LoyaltyData {
   stampsRequired: number;
   rewardLabel: string;
   rewardType: string;
-  palette: MenuThemePalette;
+  palette: CatalogThemePalette;
 }
 
 const getSafeToken = (value: string) => {
@@ -84,7 +84,7 @@ const LoyaltyCard = () => {
         const [storeRes, settingsRes, stampsRes, ordersRes] = await Promise.all([
           supabase
             .from("SALEzy_stores")
-            .select("name, logo_url, slug, menu_logo_url, menu_theme, menu_colors_swapped, menu_primary_color, menu_bg_color, menu_text_color, menu_card_color")
+            .select("name, logo_url, slug, catalog_logo_url, catalog_theme, catalog_colors_swapped, catalog_primary_color, catalog_bg_color, catalog_text_color, catalog_card_color")
             .eq("id", storeId)
             .maybeSingle(),
           supabase
@@ -126,16 +126,16 @@ const LoyaltyCard = () => {
           ordersRes.data?.[0]?.customer_name ||
           "Valued Guest";
 
-        const palette = getMenuThemePalette(store.menu_theme, store.menu_colors_swapped, {
-          primary: store.menu_primary_color,
-          bg: store.menu_bg_color,
-          text: store.menu_text_color,
-          card: store.menu_card_color,
+        const palette = getCatalogThemePalette(store.catalog_theme, store.catalog_colors_swapped, {
+          primary: store.catalog_primary_color,
+          bg: store.catalog_bg_color,
+          text: store.catalog_text_color,
+          card: store.catalog_card_color,
         });
 
         setData({
           storeName: store.name,
-          storeLogo: store.menu_logo_url || store.logo_url,
+          storeLogo: store.catalog_logo_url || store.logo_url,
           storeSlug: store.slug,
           customerName,
           customerPhone: phone,
@@ -234,7 +234,7 @@ const LoyaltyCard = () => {
 
         {data.storeSlug && ready && (
           <a
-            href={`/menu/${data.storeSlug}`}
+            href={`/catalog/${data.storeSlug}`}
             className="block w-full text-center py-3 px-4 font-semibold rounded-2xl text-white transition-transform hover:scale-[1.01] active:scale-[0.99]"
             style={{ backgroundColor: BRAND }}
           >
@@ -266,7 +266,7 @@ interface InteractiveLoyaltyCardProps {
   stamps: number;
   stampsRequired: number;
   rewardLabel: string;
-  palette: MenuThemePalette;
+  palette: CatalogThemePalette;
 }
 
 function InteractiveLoyaltyCard({

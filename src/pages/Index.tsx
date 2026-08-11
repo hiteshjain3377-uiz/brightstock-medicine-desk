@@ -79,13 +79,13 @@ const Index = () => {
           <section className="relative z-10 w-full bg-background mt-20 sm:mt-24 md:mt-28 lg:mt-32 overflow-hidden">
             <img
               src={localRmsBannerMobile.url}
-              alt="India's First Local RMS — Restaurant Management Software"
+              alt="India's First Local RMS — Store Management Software"
               className="w-full h-auto block md:hidden"
               loading="lazy"
             />
             <img
               src={localRmsBanner.url}
-              alt="India's First Local RMS — Restaurant Management Software"
+              alt="India's First Local RMS — Store Management Software"
               className="w-full h-auto hidden md:block"
               loading="lazy"
             />
@@ -114,14 +114,14 @@ const Index = () => {
             <div className="block md:hidden bg-background">
               <img
                 src={whyChooseUsMobileImage}
-                alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
+                alt="Why Choose Us - Trusted and Secure Store Management Platform"
                 className="w-full h-auto align-bottom"
                 loading="lazy"
               />
             </div>
             <img
               src={whyChooseUsImage}
-              alt="Why Choose Us - Trusted and Secure Restaurant Management Platform"
+              alt="Why Choose Us - Trusted and Secure Store Management Platform"
               className="w-full h-auto hidden md:block align-bottom"
               loading="lazy"
             />

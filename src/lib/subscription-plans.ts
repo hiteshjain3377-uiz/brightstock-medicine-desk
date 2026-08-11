@@ -42,7 +42,7 @@ export const STARTER_FEATURES = [
   "POS Billing",
   "Order Management",
   "Scan & QR Order",
-  "Digital QR Menu (1 Theme)",
+  "Digital QR Catalog (1 Theme)",
   "Easy GST Billing",
   "Analytics Dashboard",
   "Inventory Management",
@@ -55,25 +55,25 @@ export const STARTER_FEATURES = [
   "Settings & Customization",
   "Offline Mode Support",
   "Basic Reports & Export",
-  "Combo & Occasion Menus",
+  "Combo & Occasion Catalogs",
   "Item Variants & Modifiers",
-  "Captain App",
+  "Store Manager App",
   "Priority Support",
 ];
 
 // Features added in Pro tier (on top of Starter)
 export const PRO_FEATURES = [
-  "Menu Scheduling (Open/Close)",
+  "Catalog Scheduling (Open/Close)",
   "Table Management",
-  "Table-wise Order Analytics",
+  "Section-wise Order Analytics",
   "Reservations System",
   "Customer Reservation Portal",
-  "Kitchen Display (KDS)",
+  "Operations Display (KDS)",
   "Order Display Link",
   "Cash Counters (Multiple)",
   "Counter Analytics",
-  "Multiple Digital Menu Themes",
-  "Menu Geo-Fencing & WiFi Lock",
+  "Multiple Digital Catalog Themes",
+  "Catalog Geo-Fencing & WiFi Lock",
   "Advanced Customer Insights",
   "Customer Lifetime Value Tracking",
 ];
@@ -92,7 +92,7 @@ export const LOCAL_FEATURES = [
   "Settings & Customization",
   "Offline Mode Support",
   "Basic Reports & Export",
-  "Combo & Occasion Menus",
+  "Combo & Occasion Catalogs",
   "Item Variants & Modifiers",
   "Priority Support",
 ];
@@ -100,7 +100,7 @@ export const LOCAL_FEATURES = [
 // Features EXPLICITLY unavailable on the Local plan (require a server / public URL).
 export const LOCAL_EXCLUDED_FEATURES = [
   "Scan & QR Order",
-  "Digital QR Menu",
+  "Digital QR Catalog",
   "Multi-Store Management",
   "Cloud Backup (default)",
   "HeadAdmin / SuperAdmin analytics for this store",
@@ -111,7 +111,7 @@ export const LOCAL_EXCLUDED_FEATURES = [
 // Sidebar tabs hidden when tier === "local" (cloud-only / require public URL).
 // IDs must match the nav item `id` strings used in AdminDashboard.
 export const LOCAL_HIDDEN_TABS = [
-  "qrcodes",   // Digital QR Menu (needs public URL)
+  "qrcodes",   // Digital QR Catalog (needs public URL)
   "softwares", // Connected add-ons (cloud only)
 ];
 

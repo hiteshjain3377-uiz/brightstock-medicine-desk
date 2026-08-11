@@ -2,7 +2,7 @@
  * Local-plan PostgREST-shaped client backed by IndexedDB.
  *
  * Goal: be a drop-in replacement for `supabase.from(table)` chains for the
- * subset of operations that the cafe / POS screens use, so that Local-plan
+ * subset of operations that the store / POS screens use, so that Local-plan
  * stores never hit Supabase for domain data.
  *
  * Supported chain:
@@ -26,13 +26,13 @@ import { sharedBackendClient } from "@/lib/shared-backend";
 const TABLE_MAP: Record<string, string> = {
   SALEzy_orders: "orders",
   SALEzy_order_items: "order_items",
-  SALEzy_menu_items: "menu_items",
-  SALEzy_menu_categories: "menu_categories",
-  SALEzy_categories: "menu_categories",
+  SALEzy_catalog_items: "catalog_items",
+  SALEzy_catalog_categories: "catalog_categories",
+  SALEzy_categories: "catalog_categories",
   SALEzy_item_variants: "item_variants",
   SALEzy_item_modifiers: "item_modifiers",
   SALEzy_store_counters: "store_counters",
-  SALEzy_cafe_tables: "cafe_tables",
+  SALEzy_store_tables: "store_tables",
   SALEzy_table_reservations: "table_reservations",
   SALEzy_customer_stamps: "customer_stamps",
   SALEzy_stamp_settings: "stamp_settings",
@@ -58,8 +58,8 @@ const TABLE_MAP: Record<string, string> = {
 };
 
 const BOOTSTRAP_STORES = Array.from(new Set(Object.values(TABLE_MAP)));
-const MENU_SEED_TABLES = ["SALEzy_menu_categories", "SALEzy_menu_items", "SALEzy_item_variants", "SALEzy_item_modifiers"];
-const menuSeedLocks = new Map<string, Promise<void>>();
+const MENU_SEED_TABLES = ["SALEzy_catalog_categories", "SALEzy_catalog_items", "SALEzy_item_variants", "SALEzy_item_modifiers"];
+const catalogSeedLocks = new Map<string, Promise<void>>();
 
 /** Returns true if this table should be stored locally for Local-plan stores. */
 export function isLocalRoutable(table: string): boolean {
@@ -120,14 +120,14 @@ function normalizeRowForLocal(raw: Record<string, unknown>, state: BuilderState,
   if (!row.created_at) row.created_at = now;
   if (!row.updated_at) row.updated_at = now;
   if (!row.store_id) row.store_id = state.storeId;
-  if (state.table === "menu_items") {
+  if (state.table === "catalog_items") {
     if (row.is_available === undefined || row.is_available === null) row.is_available = true;
     if (row.is_vegetarian === undefined || row.is_vegetarian === null) row.is_vegetarian = false;
     if (row.is_bestseller === undefined || row.is_bestseller === null) row.is_bestseller = false;
     if (row.tax_percentage === undefined || row.tax_percentage === null) row.tax_percentage = 0;
     if (row.display_order === undefined || row.display_order === null) row.display_order = 0;
   }
-  if (state.table === "menu_categories") {
+  if (state.table === "catalog_categories") {
     if (row.is_active === undefined || row.is_active === null) row.is_active = true;
     if (row.display_order === undefined || row.display_order === null) row.display_order = 0;
   }
@@ -137,22 +137,22 @@ function normalizeRowForLocal(raw: Record<string, unknown>, state: BuilderState,
   return row;
 }
 
-async function seedLocalMenuFromCloudIfNeeded(storeId: string) {
-  const key = `SALEzy:local-menu-seeded:${storeId}`;
+async function seedLocalCatalogFromCloudIfNeeded(storeId: string) {
+  const key = `SALEzy:local-catalog-seeded:${storeId}`;
   try {
     if (localStorage.getItem(key) === "1") return;
   } catch {
     // ignore storage access errors
   }
 
-  const existing = menuSeedLocks.get(storeId);
+  const existing = catalogSeedLocks.get(storeId);
   if (existing) return existing;
 
   const seed = (async () => {
-    const db = await ensureStore(storeId, "menu_items");
+    const db = await ensureStore(storeId, "catalog_items");
     const [localItems, localCategories] = await Promise.all([
-      db.getAll("menu_items"),
-      db.getAll("menu_categories"),
+      db.getAll("catalog_items"),
+      db.getAll("catalog_categories"),
     ]);
     if (localItems.length > 0 || localCategories.length > 0) {
       try { localStorage.setItem(key, "1"); } catch {}
@@ -177,11 +177,11 @@ async function seedLocalMenuFromCloudIfNeeded(storeId: string) {
     try { localStorage.setItem(key, "1"); } catch {}
   })();
 
-  menuSeedLocks.set(storeId, seed);
+  catalogSeedLocks.set(storeId, seed);
   try {
     await seed;
   } finally {
-    if (menuSeedLocks.get(storeId) === seed) menuSeedLocks.delete(storeId);
+    if (catalogSeedLocks.get(storeId) === seed) catalogSeedLocks.delete(storeId);
   }
 }
 
@@ -209,8 +209,8 @@ function makeBuilder(state: BuilderState): LocalBuilder {
   const exec = async (): Promise<{ data: unknown; error: unknown; count?: number }> => {
     try {
       const db = await ensureStore(state.storeId, state.table);
-      if (state.op === "select" && ["menu_items", "menu_categories", "item_variants", "item_modifiers"].includes(state.table)) {
-        await seedLocalMenuFromCloudIfNeeded(state.storeId);
+      if (state.op === "select" && ["catalog_items", "catalog_categories", "item_variants", "item_modifiers"].includes(state.table)) {
+        await seedLocalCatalogFromCloudIfNeeded(state.storeId);
       }
 
       if (state.op === "insert" || state.op === "upsert") {

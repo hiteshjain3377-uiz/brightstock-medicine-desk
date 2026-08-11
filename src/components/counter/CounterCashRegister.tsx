@@ -44,7 +44,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+  const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [membershipEnabled, setMembershipEnabled] = useState(false);
   const [membershipError, setMembershipError] = useState<string | null>(null);
@@ -146,7 +146,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
 
   const fetchSales = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const { data: orders } = await (supabase as any)
       .from("SALEzy_orders")
       .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount")

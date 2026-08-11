@@ -1,4 +1,4 @@
-// Extract menu items from a photo of a restaurant menu using Google Gemini API directly.
+// Extract catalog items from a photo of a store catalog using Google Gemini API directly.
 // Uses the store owner's own GOOGLE_GEMINI_API_KEY secret (free tier eligible) —
 // NOT Lovable AI Gateway, so no Lovable AI credits are consumed.
 //
@@ -48,15 +48,15 @@ Deno.serve(async (req) => {
     const base64Data = match[2];
 
     const prompt = [
-      "You are given a photo of a restaurant menu. Extract EVERY menu item you can clearly read.",
+      "You are given a photo of a store catalog. Extract EVERY catalog item you can clearly read.",
       "",
       "Return ONLY a JSON object (no markdown, no commentary) with this exact shape:",
       '{ "categories": [ { "name": "<category>", "items": [ { "name": "<item>", "description": "<short desc or empty>", "price": <number>, "is_vegetarian": <true|false> } ] } ] }',
       "",
       "Rules:",
       "- price MUST be a plain number, no currency symbols. If a range like '80-120', pick the lower number.",
-      "- If the menu shows no clear category headers, use the single category name 'Menu'.",
-      "- Skip anything that is clearly not a menu item (phone numbers, addresses, taxes, totals, hours, footers).",
+      "- If the catalog shows no clear category headers, use the single category name 'Catalog'.",
+      "- Skip anything that is clearly not a catalog item (phone numbers, addresses, taxes, totals, hours, footers).",
       "- Never invent items. Only include what is clearly written on the image.",
       "- Guess is_vegetarian based on the item name (dal, paneer, veg → true; chicken, mutton, fish, egg, beef → false). If unsure, use true.",
       "- Trim whitespace. Keep names short (max ~120 chars) and descriptions short (max ~400 chars).",
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     }
     if (aiRes.status === 401 || aiRes.status === 403) {
       const detail = await aiRes.text().catch(() => "");
-      console.error("[extract-menu-from-image] auth error", aiRes.status, detail);
+      console.error("[extract-catalog-from-image] auth error", aiRes.status, detail);
       return json(
         { error: "Google Gemini rejected the API key. Please verify the GOOGLE_GEMINI_API_KEY secret." },
         401,
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     }
     if (!aiRes.ok) {
       const detail = await aiRes.text().catch(() => "");
-      console.error("[extract-menu-from-image] gemini error", aiRes.status, detail);
+      console.error("[extract-catalog-from-image] gemini error", aiRes.status, detail);
       return json({ error: `Gemini API error (${aiRes.status}). Please try again.` }, 502);
     }
 
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
       .trim();
 
     if (typeof content !== "string" || content === "") {
-      console.error("[extract-menu-from-image] empty gemini response", JSON.stringify(aiJson));
+      console.error("[extract-catalog-from-image] empty gemini response", JSON.stringify(aiJson));
       return json({ error: "AI returned an empty response. Please try again." }, 502);
     }
 
@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
 
     const categories = rawCategories
       .map((c: any) => {
-        const name = String(c?.name ?? "Menu").trim().slice(0, 80) || "Menu";
+        const name = String(c?.name ?? "Catalog").trim().slice(0, 80) || "Catalog";
         const items = Array.isArray(c?.items)
           ? c.items
               .map((it: any) => {
@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
       return json(
         {
           error:
-            "Couldn't find any menu items in that image. Try a clearer, higher-resolution photo of just the menu.",
+            "Couldn't find any catalog items in that image. Try a clearer, higher-resolution photo of just the catalog.",
         },
         422,
       );
@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
 
     return json({ categories, totalItems });
   } catch (e) {
-    console.error("[extract-menu-from-image] unexpected error", e);
+    console.error("[extract-catalog-from-image] unexpected error", e);
     return json(
       { error: (e as Error)?.message ?? "Unexpected server error. Please try again." },
       500,

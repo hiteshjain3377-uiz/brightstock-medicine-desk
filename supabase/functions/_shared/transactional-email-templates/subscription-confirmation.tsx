@@ -193,7 +193,7 @@ const SubscriptionConfirmationEmail = ({
               <Column align="right">
                 <Text style={invoiceMetaLabel}>From</Text>
                 <Text style={billToName}>SALEzy by Bisionn</Text>
-                <Text style={billToSub}>Restaurant Management Platform</Text>
+                <Text style={billToSub}>Store Management Platform</Text>
                 <Text style={billToSub}>support@bisionn.in</Text>
               </Column>
             </Row>
@@ -328,7 +328,7 @@ export const template = {
   displayName: 'Subscription Confirmation + E-Bill',
   previewData: {
     ownerName: 'Rahul',
-    storeName: 'Spice Garden Cafe',
+    storeName: 'Spice Garden Store',
     storeEmail: 'owner@spicegarden.com',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',

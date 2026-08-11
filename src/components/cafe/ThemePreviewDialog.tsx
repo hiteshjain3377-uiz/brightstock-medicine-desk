@@ -32,12 +32,12 @@ const MENU_ITEMS = [
 
 const CATEGORIES = ["All", "🥬 Veg", "🍖 Non-Veg", "⭐ Best"];
 
-type Screen = "menu" | "cart" | "order-placed";
+type Screen = "catalog" | "cart" | "order-placed";
 
 const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = false, onApply }: ThemePreviewDialogProps) => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [cart, setCart] = useState<Record<string, CartItem>>({});
-  const [screen, setScreen] = useState<Screen>("menu");
+  const [screen, setScreen] = useState<Screen>("catalog");
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [noteText, setNoteText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,7 +96,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
 
   const resetAll = useCallback(() => {
     setCart({});
-    setScreen("menu");
+    setScreen("catalog");
     setActiveCategory("All");
     setSearchQuery("");
     setEditingNote(null);
@@ -229,7 +229,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
   const s = getThemeStyles();
   const cardRadius = s.rounded === "9999px" ? "16px" : "12px";
 
-  const renderMenuScreen = () => (
+  const renderCatalogScreen = () => (
     <>
       {/* Header */}
       <div className="px-4 py-3 flex items-center justify-between shrink-0" style={{ borderBottom: s.headerBorder }}>
@@ -254,7 +254,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
           <Search className="h-3 w-3 shrink-0" style={{ color: s.fgMuted }} />
           <input
             type="text"
-            placeholder="Search menu..."
+            placeholder="Search catalog..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="text-[11px] bg-transparent border-none outline-none w-full placeholder:opacity-50"
@@ -285,7 +285,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
         </div>
       </div>
 
-      {/* Menu Items */}
+      {/* Catalog Items */}
       <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2">
         {filteredItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 gap-2">
@@ -394,7 +394,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
     <>
       {/* Cart Header */}
       <div className="px-4 py-3 flex items-center gap-3 shrink-0" style={{ borderBottom: s.headerBorder }}>
-        <ChevronLeft className="h-4 w-4 cursor-pointer" style={{ color: s.fg }} onClick={() => setScreen("menu")} />
+        <ChevronLeft className="h-4 w-4 cursor-pointer" style={{ color: s.fg }} onClick={() => setScreen("catalog")} />
         <span className="text-sm font-bold flex-1" style={{ color: s.fg, fontFamily: s.fontHeader }}>Your Order</span>
         <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold" style={{ backgroundColor: `${s.accent}20`, color: s.accent }}>
           {cartCount} items
@@ -408,11 +408,11 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
             <ShoppingCart className="h-8 w-8" style={{ color: s.fgMuted }} />
             <span className="text-xs font-medium" style={{ color: s.fgMuted, fontFamily: s.fontBody }}>Your cart is empty</span>
             <button
-              onClick={() => setScreen("menu")}
+              onClick={() => setScreen("catalog")}
               className="text-[10px] font-semibold px-3 py-1.5 rounded-full"
               style={{ backgroundColor: s.accent, color: s.cartFg }}
             >
-              Browse Menu
+              Browse Catalog
             </button>
           </div>
         ) : (
@@ -562,11 +562,11 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
           New Order
         </button>
         <button
-          onClick={() => setScreen("menu")}
+          onClick={() => setScreen("catalog")}
           className="text-[10px] font-semibold px-4 py-1.5 rounded-full"
           style={{ backgroundColor: s.accent, color: s.cartFg, fontFamily: s.fontBody }}
         >
-          Back to Menu
+          Back to Catalog
         </button>
       </motion.div>
     </div>
@@ -605,9 +605,9 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
               {/* Content area */}
               <div className="relative flex flex-col" style={{ height: 460, backgroundColor: s.bg }}>
                 <AnimatePresence mode="wait">
-                  {screen === "menu" && (
-                    <motion.div key="menu" initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -20, opacity: 0 }} transition={{ duration: 0.15 }} className="flex flex-col h-full">
-                      {renderMenuScreen()}
+                  {screen === "catalog" && (
+                    <motion.div key="catalog" initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -20, opacity: 0 }} transition={{ duration: 0.15 }} className="flex flex-col h-full">
+                      {renderCatalogScreen()}
                     </motion.div>
                   )}
                   {screen === "cart" && (

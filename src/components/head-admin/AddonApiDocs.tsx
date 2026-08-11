@@ -19,7 +19,7 @@ const ENDPOINTS: Array<{
   { path: "/expenses", perm: "expenses", description: "Recorded expenses.", params: "from_date, to_date, category" },
   { path: "/staff", perm: "staff", description: "Store counters / cashier roster." },
   { path: "/cash-register", perm: "cash_register", description: "Cash register sessions and balances.", params: "from_date, to_date" },
-  { path: "/inventory", perm: "inventory", description: "Menu items with stock tracking enabled." },
+  { path: "/inventory", perm: "inventory", description: "Catalog items with stock tracking enabled." },
   { path: "/customers", perm: "customers", description: "Customer directory.", params: "search, limit, offset" },
 ];
 

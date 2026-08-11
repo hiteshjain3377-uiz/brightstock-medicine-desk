@@ -2,9 +2,9 @@ AccountancyTest.tsx
 AddonExpiryStatus.tsx
 BillFormatPreview.tsx
 BillFormatSelector.tsx
-CafeAnalytics.tsx
-CafeDashboard.tsx
-CafeSettings.tsx
+StoreAnalytics.tsx
+StoreDashboard.tsx
+StoreSettings.tsx
 CashHistoryReport.tsx
 CashRegisterReport.tsx
 CounterAnalytics.tsx
@@ -23,8 +23,8 @@ InventoryManagement.tsx
 ManualPlatformOrder.tsx
 MarkAsDueDialog.tsx
 MembershipPlansSection.tsx
-MenuGuide.tsx
-MenuImageImportDialog.tsx
+CatalogGuide.tsx
+CatalogImageImportDialog.tsx
 MultiStoreManagement.tsx
 OrderManagement.tsx
 OrderNotification.tsx
@@ -33,7 +33,7 @@ POSKeyboardShortcutsHelp.tsx
 PairingAutocomplete.tsx
 ParentIntegration.tsx
 PlatformSetupGuide.tsx
-PrintableKOT.tsx
+PrintableOrder Ticket.tsx
 PrintableReceipt.tsx
 PromotionManagement.tsx
 QRCodeManager.tsx

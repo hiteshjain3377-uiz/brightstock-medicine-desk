@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
-import { CustomerManagement } from "@/components/cafe/CustomerManagement";
+import { CustomerManagement } from "@/components/store/CustomerManagement";
 import { Lock, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStoreHold } from "@/hooks/useStoreHold";

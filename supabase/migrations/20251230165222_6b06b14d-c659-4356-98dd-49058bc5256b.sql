@@ -1,5 +1,5 @@
--- Create menu categories table
-CREATE TABLE public.menu_categories (
+-- Create catalog categories table
+CREATE TABLE public.catalog_categories (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
@@ -11,11 +11,11 @@ CREATE TABLE public.menu_categories (
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
 
--- Create menu items table
-CREATE TABLE public.menu_items (
+-- Create catalog items table
+CREATE TABLE public.catalog_items (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
-  category_id UUID NOT NULL REFERENCES public.menu_categories(id) ON DELETE CASCADE,
+  category_id UUID NOT NULL REFERENCES public.catalog_categories(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
   price NUMERIC(10,2) NOT NULL DEFAULT 0,
@@ -35,7 +35,7 @@ CREATE TABLE public.menu_items (
 CREATE TABLE public.item_modifiers (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
-  menu_item_id UUID NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
+  catalog_item_id UUID NOT NULL REFERENCES public.catalog_items(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   price NUMERIC(10,2) NOT NULL DEFAULT 0,
   is_available BOOLEAN DEFAULT true,
@@ -47,7 +47,7 @@ CREATE TABLE public.item_modifiers (
 CREATE TABLE public.item_variants (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
-  menu_item_id UUID NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
+  catalog_item_id UUID NOT NULL REFERENCES public.catalog_items(id) ON DELETE CASCADE,
   name TEXT NOT NULL, -- Small, Medium, Large
   price NUMERIC(10,2) NOT NULL DEFAULT 0,
   is_available BOOLEAN DEFAULT true,
@@ -75,13 +75,13 @@ CREATE TABLE public.combos (
 CREATE TABLE public.combo_items (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   combo_id UUID NOT NULL REFERENCES public.combos(id) ON DELETE CASCADE,
-  menu_item_id UUID NOT NULL REFERENCES public.menu_items(id) ON DELETE CASCADE,
+  catalog_item_id UUID NOT NULL REFERENCES public.catalog_items(id) ON DELETE CASCADE,
   quantity INTEGER DEFAULT 1,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
 
 -- Create tables management table
-CREATE TABLE public.cafe_tables (
+CREATE TABLE public.store_tables (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
   table_number TEXT NOT NULL,
@@ -99,7 +99,7 @@ CREATE TABLE public.orders (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
   order_number TEXT NOT NULL,
-  table_id UUID REFERENCES public.cafe_tables(id) ON DELETE SET NULL,
+  table_id UUID REFERENCES public.store_tables(id) ON DELETE SET NULL,
   customer_name TEXT,
   customer_phone TEXT,
   order_type TEXT NOT NULL DEFAULT 'dine_in', -- dine_in, takeaway, delivery
@@ -123,7 +123,7 @@ CREATE TABLE public.orders (
 CREATE TABLE public.order_items (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   order_id UUID NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
-  menu_item_id UUID REFERENCES public.menu_items(id) ON DELETE SET NULL,
+  catalog_item_id UUID REFERENCES public.catalog_items(id) ON DELETE SET NULL,
   variant_id UUID REFERENCES public.item_variants(id) ON DELETE SET NULL,
   item_name TEXT NOT NULL,
   quantity INTEGER NOT NULL DEFAULT 1,
@@ -132,7 +132,7 @@ CREATE TABLE public.order_items (
   modifiers JSONB, -- selected add-ons
   special_instructions TEXT,
   status TEXT DEFAULT 'pending', -- pending, preparing, ready, served
-  kot_printed BOOLEAN DEFAULT false,
+  order ticket_printed BOOLEAN DEFAULT false,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );
 
@@ -214,7 +214,7 @@ CREATE TABLE public.cash_register (
 CREATE TABLE public.table_reservations (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   store_id UUID NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE,
-  table_id UUID NOT NULL REFERENCES public.cafe_tables(id) ON DELETE CASCADE,
+  table_id UUID NOT NULL REFERENCES public.store_tables(id) ON DELETE CASCADE,
   customer_name TEXT NOT NULL,
   customer_phone TEXT,
   party_size INTEGER NOT NULL,
@@ -227,13 +227,13 @@ CREATE TABLE public.table_reservations (
 );
 
 -- Enable RLS on all new tables
-ALTER TABLE public.menu_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.menu_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.catalog_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.catalog_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.item_modifiers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.item_variants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.combos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.combo_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.cafe_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.store_tables ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
@@ -243,13 +243,13 @@ ALTER TABLE public.cash_register ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.table_reservations ENABLE ROW LEVEL SECURITY;
 
 -- Create RLS policies (public access for store admins via access code)
-CREATE POLICY "Allow public access to menu_categories" ON public.menu_categories FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow public access to menu_items" ON public.menu_items FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public access to catalog_categories" ON public.catalog_categories FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public access to catalog_items" ON public.catalog_items FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to item_modifiers" ON public.item_modifiers FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to item_variants" ON public.item_variants FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to combos" ON public.combos FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to combo_items" ON public.combo_items FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Allow public access to cafe_tables" ON public.cafe_tables FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public access to store_tables" ON public.store_tables FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to orders" ON public.orders FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to order_items" ON public.order_items FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public access to customers" ON public.customers FOR ALL USING (true) WITH CHECK (true);
@@ -259,18 +259,18 @@ CREATE POLICY "Allow public access to cash_register" ON public.cash_register FOR
 CREATE POLICY "Allow public access to table_reservations" ON public.table_reservations FOR ALL USING (true) WITH CHECK (true);
 
 -- Create indexes for better performance
-CREATE INDEX idx_menu_items_store_id ON public.menu_items(store_id);
-CREATE INDEX idx_menu_items_category_id ON public.menu_items(category_id);
+CREATE INDEX idx_catalog_items_store_id ON public.catalog_items(store_id);
+CREATE INDEX idx_catalog_items_category_id ON public.catalog_items(category_id);
 CREATE INDEX idx_orders_store_id ON public.orders(store_id);
 CREATE INDEX idx_orders_status ON public.orders(status);
 CREATE INDEX idx_orders_created_at ON public.orders(created_at);
 CREATE INDEX idx_order_items_order_id ON public.order_items(order_id);
 
 -- Add triggers for updated_at
-CREATE TRIGGER update_menu_categories_updated_at BEFORE UPDATE ON public.menu_categories FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-CREATE TRIGGER update_menu_items_updated_at BEFORE UPDATE ON public.menu_items FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+CREATE TRIGGER update_catalog_categories_updated_at BEFORE UPDATE ON public.catalog_categories FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+CREATE TRIGGER update_catalog_items_updated_at BEFORE UPDATE ON public.catalog_items FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TRIGGER update_combos_updated_at BEFORE UPDATE ON public.combos FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
-CREATE TRIGGER update_cafe_tables_updated_at BEFORE UPDATE ON public.cafe_tables FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+CREATE TRIGGER update_store_tables_updated_at BEFORE UPDATE ON public.store_tables FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TRIGGER update_orders_updated_at BEFORE UPDATE ON public.orders FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TRIGGER update_customers_updated_at BEFORE UPDATE ON public.customers FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TRIGGER update_cash_register_updated_at BEFORE UPDATE ON public.cash_register FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();

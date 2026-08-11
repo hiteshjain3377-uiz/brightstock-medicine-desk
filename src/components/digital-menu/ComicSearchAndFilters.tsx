@@ -44,7 +44,7 @@ const ComicSearchAndFilters = ({
           <div className="max-w-2xl mx-auto relative">
             <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: `${c.fg}80` }} />
             <input
-              placeholder="Search dishes..."
+              placeholder="Search productes..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="w-full pl-10 pr-8 h-10 text-sm placeholder:opacity-40 focus:outline-none"

@@ -107,11 +107,11 @@ function buildSeed(): Tables {
   // Variants & modifiers (customize add-ons) for common items
   const findItem = (n: string) => items.find((x: any) => x.name === n)!;
   const variant = (item: any, name: string, price: number, order = 0) => ({
-    id: uuid(), store_id: storeId, menu_item_id: item.id, name, price,
+    id: uuid(), store_id: storeId, catalog_item_id: item.id, name, price,
     display_order: order, is_available: true, created_at: nowIso,
   });
   const modifier = (item: any, name: string, price: number, type = "addon") => ({
-    id: uuid(), store_id: storeId, menu_item_id: item.id, name, price,
+    id: uuid(), store_id: storeId, catalog_item_id: item.id, name, price,
     modifier_type: type, is_available: true, created_at: nowIso,
   });
   const itemVariants: Row[] = [
@@ -229,7 +229,7 @@ function buildSeed(): Tables {
     orderItems.push({
       id: uuid(),
       order_id: oid,
-      menu_item_id: it.id,
+      catalog_item_id: it.id,
       name: it.name,
       quantity: qty,
       price: it.price,
@@ -238,8 +238,8 @@ function buildSeed(): Tables {
     });
   }
 
-  // Active kitchen orders for today (accepted / preparing / ready)
-  const kitchenPlan = [
+  // Active operations orders for today (accepted / preparing / ready)
+  const operationsPlan = [
     { status: "preparing", minsAgo: 4, table: "T2", picks: [["Cappuccino", 2], ["Brownie", 1]] },
     { status: "preparing", minsAgo: 9, table: "T5", picks: [["Veg Sandwich", 1], ["Iced Tea", 2]] },
     { status: "accepted", minsAgo: 2, table: "T1", picks: [["Mocha", 1], ["Chocolate Tart", 1]] },
@@ -247,7 +247,7 @@ function buildSeed(): Tables {
     { status: "ready", minsAgo: 14, table: "T7", picks: [["Pasta Alfredo", 1], ["Garlic Bread", 1], ["Latte", 1]] },
     { status: "preparing", minsAgo: 6, table: "T3", picks: [["Chicken Roll", 2], ["French Fries", 1], ["Cold Brew", 1]] },
   ];
-  kitchenPlan.forEach((k, idx) => {
+  operationsPlan.forEach((k, idx) => {
     const oid = uuid();
     const cust = customers[idx % customers.length];
     const ts = new Date(Date.now() - k.minsAgo * 60_000).toISOString();
@@ -260,7 +260,7 @@ function buildSeed(): Tables {
       const ls = (mi as any).price * qty;
       subtotal += ls;
       lineItems.push({
-        id: uuid(), order_id: oid, menu_item_id: (mi as any).id, name: nm,
+        id: uuid(), order_id: oid, catalog_item_id: (mi as any).id, name: nm,
         quantity: qty, price: (mi as any).price, total: ls,
         status: k.status === "ready" ? "ready" : "pending",
         created_at: ts,
@@ -408,10 +408,10 @@ function buildSeed(): Tables {
   const store = {
     id: storeId,
     name: "Demo Café — Bandra",
-    slug: "demo-cafe",
+    slug: "demo-store",
     status: "active",
     storage_mode: "cloud",
-    kitchen_display_enabled: true,
+    operations_display_enabled: true,
     require_customer_details: false,
     cash_counters_enabled: true,
     address: "123 Demo Street, Bandra West, Mumbai",
@@ -430,8 +430,8 @@ function buildSeed(): Tables {
 
   // Additional branches (multi-store) for the StoreSwitcher
   const branchStores: Row[] = [
-    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "Demo Café — Andheri", slug: "demo-cafe-andheri", address: "44 Demo Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 90000 00001" },
-    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "Demo Café — Powai",   slug: "demo-cafe-powai",   address: "12 Hiranandani Gardens, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 90000 00002" },
+    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "Demo Café — Andheri", slug: "demo-store-andheri", address: "44 Demo Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 90000 00001" },
+    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "Demo Café — Powai",   slug: "demo-store-powai",   address: "12 Hiranandani Gardens, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 90000 00002" },
   ];
   const linkedStores: Row[] = branchStores.map((b) => ({
     id: uuid(),
@@ -457,13 +457,13 @@ function buildSeed(): Tables {
   return {
     SALEzy_stores: [store, ...branchStores],
     SALEzy_store_subscriptions: [subscription],
-    SALEzy_menu_categories: categories,
-    SALEzy_menu_items: items,
+    SALEzy_catalog_categories: categories,
+    SALEzy_catalog_items: items,
     SALEzy_item_variants: itemVariants,
     SALEzy_item_modifiers: itemModifiers,
 
     SALEzy_store_counters: counters,
-    SALEzy_cafe_tables: tables,
+    SALEzy_store_tables: tables,
     SALEzy_table_reservations: reservations,
     SALEzy_customers: customers,
     SALEzy_customer_stamps: customerStamps,
@@ -489,8 +489,8 @@ function buildSeed(): Tables {
     SALEzy_store_addon_connections: [],
     SALEzy_combos: [],
     SALEzy_combo_items: [],
-    SALEzy_occasion_menus: [],
-    SALEzy_occasion_menu_items: [],
+    SALEzy_occasion_catalogs: [],
+    SALEzy_occasion_catalog_items: [],
     SALEzy_hero_banners: [],
     SALEzy_addon_plans: [],
     SALEzy_subscription_plans: [],

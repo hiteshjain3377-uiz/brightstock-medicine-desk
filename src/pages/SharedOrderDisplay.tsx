@@ -9,15 +9,15 @@ import { Lock, MonitorPlay, ChefHat, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
-import { getMenuThemePalette } from "@/lib/menu-theme-palette";
+import { getCatalogThemePalette } from "@/lib/catalog-theme-palette";
 
 interface StoreRow {
   name: string;
   tagline: string | null;
-  menu_theme: string | null;
-  menu_colors_swapped: boolean | null;
-  menu_primary_color: string | null;
-  menu_bg_color: string | null;
+  catalog_theme: string | null;
+  catalog_colors_swapped: boolean | null;
+  catalog_primary_color: string | null;
+  catalog_bg_color: string | null;
   order_display_link_password?: string | null;
 }
 
@@ -26,7 +26,7 @@ interface OrderRow {
   order_number: string;
   status: string;
   created_at: string;
-  cafe_tables?: { table_number: string } | null;
+  store_tables?: { table_number: string } | null;
 }
 
 const SharedOrderDisplay = () => {
@@ -74,7 +74,7 @@ const SharedOrderDisplay = () => {
     const { data } = await supabase
       .from("SALEzy_stores")
       .select(
-        "name, tagline, menu_theme, menu_colors_swapped, menu_primary_color, menu_bg_color, order_display_link_password"
+        "name, tagline, catalog_theme, catalog_colors_swapped, catalog_primary_color, catalog_bg_color, order_display_link_password"
       )
       .eq("id", storeId!)
       .single();
@@ -117,7 +117,7 @@ const SharedOrderDisplay = () => {
     const today = new Date().toISOString().split("T")[0];
     const { data } = await supabase
       .from("SALEzy_orders")
-      .select("id, order_number, status, created_at, SALEzy_cafe_tables(table_number)")
+      .select("id, order_number, status, created_at, SALEzy_store_tables(table_number)")
       .eq("store_id", storeId!)
       .in("status", ["accepted", "preparing", "ready"])
       .gte("created_at", `${today}T00:00:00`)
@@ -126,18 +126,18 @@ const SharedOrderDisplay = () => {
       setOrders(
         data.map((o: any) => ({
           ...o,
-          cafe_tables: o.SALEzy_cafe_tables,
+          store_tables: o.SALEzy_store_tables,
         }))
       );
     }
   };
 
-  const palette = getMenuThemePalette(
-    store?.menu_theme,
-    store?.menu_colors_swapped,
+  const palette = getCatalogThemePalette(
+    store?.catalog_theme,
+    store?.catalog_colors_swapped,
     {
-      primary: store?.menu_primary_color,
-      bg: store?.menu_bg_color,
+      primary: store?.catalog_primary_color,
+      bg: store?.catalog_bg_color,
     }
   );
 
@@ -229,12 +229,12 @@ const SharedOrderDisplay = () => {
       >
         {o.order_number}
       </span>
-      {o.cafe_tables?.table_number && (
+      {o.store_tables?.table_number && (
         <span
           className="mt-2 text-xs md:text-sm uppercase tracking-wider"
           style={{ color: highlight ? palette.accentFg : palette.fgMuted, fontFamily: palette.bodyFont }}
         >
-          Table {o.cafe_tables.table_number}
+          Table {o.store_tables.table_number}
         </span>
       )}
     </div>

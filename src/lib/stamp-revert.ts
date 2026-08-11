@@ -19,7 +19,7 @@ export interface RevertStampResult {
 
 /**
  * Revoke a stamp that was awarded for a specific order when that order is
- * rejected by the cafe admin. Delegates to the `revert_customer_stamp`
+ * rejected by the store admin. Delegates to the `revert_customer_stamp`
  * Postgres function which:
  *  - locks the row (race-safe against concurrent rejects)
  *  - returns "no_row" if the customer has no stamp record

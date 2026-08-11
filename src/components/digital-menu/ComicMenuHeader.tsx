@@ -10,12 +10,12 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface ComicMenuHeaderProps {
+interface ComicCatalogHeaderProps {
   store: Store;
   swapped?: boolean;
 }
 
-const ComicMenuHeader = ({ store, swapped = false }: ComicMenuHeaderProps) => {
+const ComicCatalogHeader = ({ store, swapped = false }: ComicCatalogHeaderProps) => {
   const c = swapped
     ? { headerBg: '#f0ae3a', primary: '#812d48', accent: '#358484', border: '#3a1a24' }
     : { headerBg: '#FFD600', primary: '#FF1744', accent: '#2979FF', border: '#000' };
@@ -78,4 +78,4 @@ const ComicMenuHeader = ({ store, swapped = false }: ComicMenuHeaderProps) => {
   );
 };
 
-export default ComicMenuHeader;
+export default ComicCatalogHeader;

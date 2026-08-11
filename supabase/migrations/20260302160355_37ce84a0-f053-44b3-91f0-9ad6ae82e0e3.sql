@@ -1,1 +1,1 @@
-ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS menu_theme varchar DEFAULT 'default';
+ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS catalog_theme varchar DEFAULT 'default';

@@ -1,6 +1,6 @@
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getMenuThemePalette } from "@/lib/menu-theme-palette";
+import { getCatalogThemePalette } from "@/lib/catalog-theme-palette";
 
 interface FloatingActionsProps {
   contactNumber: string | null;
@@ -10,9 +10,9 @@ interface FloatingActionsProps {
 const FloatingActions = ({ contactNumber, theme }: FloatingActionsProps) => {
   if (!contactNumber) return null;
 
-  // Always derive button colors from the active menu theme so the call
-  // button matches the rest of the menu (no more hard-coded red).
-  const palette = getMenuThemePalette(theme);
+  // Always derive button colors from the active catalog theme so the call
+  // button matches the rest of the catalog (no more hard-coded red).
+  const palette = getCatalogThemePalette(theme);
   const isComic = palette.key === "comic";
 
   const style: React.CSSProperties = {

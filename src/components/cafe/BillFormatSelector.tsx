@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Printer, FileText, Receipt } from "lucide-react";
 import { getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
-import { filterFormatsByKotBillMode } from "@/lib/kot-bill-mode";
+import { filterFormatsByKotBillMode } from "@/lib/order ticket-bill-mode";
 
 const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
 
-type BillFormat = "thermal58" | "thermal80" | "a4" | "a5" | "kot_thermal58" | "kot_thermal80";
+type BillFormat = "thermal58" | "thermal80" | "a4" | "a5" | "order ticket_thermal58" | "order ticket_thermal80";
 
 interface BillFormatSelectorProps {
   open: boolean;
@@ -21,10 +21,10 @@ interface BillFormatSelectorProps {
 const formats: { value: BillFormat; label: string; desc: string; icon: React.ReactNode; badge?: string }[] = [
   { value: "thermal58", label: "Thermal 58mm", desc: "Compact receipt for small thermal printers", icon: <Receipt className="w-6 h-6" />, badge: "Default" },
   { value: "thermal80", label: "Thermal 80mm", desc: "Wider thermal receipt with more detail", icon: <Receipt className="w-6 h-6" /> },
-  { value: "kot_thermal58", label: "KOT + Bill 58mm", desc: "Prints kitchen KOT then customer receipt (two cuts)", icon: <Receipt className="w-6 h-6" /> },
-  { value: "kot_thermal80", label: "KOT + Bill 80mm", desc: "Prints kitchen KOT then customer receipt (two cuts)", icon: <Receipt className="w-6 h-6" /> },
+  { value: "order ticket_thermal58", label: "Order Ticket + Bill 58mm", desc: "Prints operations Order Ticket then customer receipt (two cuts)", icon: <Receipt className="w-6 h-6" /> },
+  { value: "order ticket_thermal80", label: "Order Ticket + Bill 80mm", desc: "Prints operations Order Ticket then customer receipt (two cuts)", icon: <Receipt className="w-6 h-6" /> },
   { value: "a4", label: "A4 Invoice", desc: "Full-page GST tax invoice format", icon: <FileText className="w-6 h-6" /> },
-  { value: "a5", label: "A5 Half-page", desc: "Half-page bill for restaurants", icon: <FileText className="w-6 h-6" /> },
+  { value: "a5", label: "A5 Half-page", desc: "Half-page bill for stores", icon: <FileText className="w-6 h-6" /> },
 ];
 
 export const BillFormatSelector = ({ open, onOpenChange, onSelectFormat, defaultFormat = "thermal58" , currencySymbol = "₹"
@@ -125,9 +125,9 @@ interface PrintData {
 import { printHtmlDocument } from "@/lib/print-html";
 
 /**
- * Build a Kitchen Order Ticket (KOT) HTML fragment (inner body only) at the
+ * Build a Operations Order Ticket (Order Ticket) HTML fragment (inner body only) at the
  * given thermal width. No prices, big token. Returned string is meant to be
- * spliced into a full document alongside a customer bill for the KOT+Bill
+ * spliced into a full document alongside a customer bill for the Order Ticket+Bill
  * combo flow, which shows both in a SINGLE print preview and prints them as
  * two pages within one print click — the thermal printer then cuts between
  * pages using the @page rule.
@@ -167,31 +167,31 @@ function buildKotFragment(width: "58mm" | "80mm", store: PrintData["store"], rec
       </div>
       <div style="padding:2px 0;font-size:11px">${itemsHtml}</div>
       ${receipt.orderNote ? `<div style="border-top:1px dashed #000;padding:3px 0;font-size:10px;font-weight:bold">Order Note: ${receipt.orderNote}</div>` : ""}
-      <div style="border-top:1px dashed #000;text-align:center;padding-top:4px;margin-top:2px;font-size:9px">--- END OF KOT ---</div>
+      <div style="border-top:1px dashed #000;text-align:center;padding-top:4px;margin-top:2px;font-size:9px">--- END OF Order Ticket ---</div>
     </div>`;
 }
 
 // Kept exported for backward compat with any existing settings screens; the
 // delay is now a no-op because both tickets are rendered in a single job.
-export const DEFAULT_KOT_BILL_DELAY_MS = 0;
+export const DEFAULT_Order Ticket_BILL_DELAY_MS = 0;
 
 export const printInFormat = (
   format: BillFormat,
   data: PrintData,
   currencySymbol: string = "₹",
-  _kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS
+  _order ticketBillDelayMs: number = DEFAULT_Order Ticket_BILL_DELAY_MS
 ) => {
-  // KOT + Bill combo: render BOTH the kitchen ticket and the customer receipt
+  // Order Ticket + Bill combo: render BOTH the operations ticket and the customer receipt
   // in ONE document so the browser shows a single print preview and a single
   // print click spools both tickets. A CSS page-break between them tells the
-  // thermal printer to feed and cut between the KOT and the bill, so they
+  // thermal printer to feed and cut between the Order Ticket and the bill, so they
   // still come out as two separate physical receipts.
-  if (format === "kot_thermal58" || format === "kot_thermal80") {
-    const width = format === "kot_thermal58" ? "58mm" : "80mm";
-    const receiptFormat: BillFormat = format === "kot_thermal58" ? "thermal58" : "thermal80";
-    const kotFragment = buildKotFragment(width, data.store, data.receipt);
+  if (format === "order ticket_thermal58" || format === "order ticket_thermal80") {
+    const width = format === "order ticket_thermal58" ? "58mm" : "80mm";
+    const receiptFormat: BillFormat = format === "order ticket_thermal58" ? "thermal58" : "thermal80";
+    const order ticketFragment = buildKotFragment(width, data.store, data.receipt);
     const billFragment = buildBillFragment(receiptFormat, data, currencySymbol);
-    const combined = `<!DOCTYPE html><html><head><title>KOT + Bill ${data.receipt.orderNumber}</title>
+    const combined = `<!DOCTYPE html><html><head><title>Order Ticket + Bill ${data.receipt.orderNumber}</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:${width} auto;margin:0}
@@ -202,7 +202,7 @@ export const printInFormat = (
     body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .__pb{page-break-after:always;break-after:page}
   }
-</style></head><body>${kotFragment}<div class="__pb"></div>${billFragment}</body></html>`;
+</style></head><body>${order ticketFragment}<div class="__pb"></div>${billFragment}</body></html>`;
     printHtmlDocument(combined);
     return;
   }
@@ -214,7 +214,7 @@ export const printInFormat = (
 /**
  * Builds only the inner receipt fragment (thermal or invoice) — no <html>/<body>
  * wrapper, no @page CSS. Used both standalone (wrapped by buildBillDocument)
- * and combined with the KOT fragment for the KOT+Bill single-preview flow.
+ * and combined with the Order Ticket fragment for the Order Ticket+Bill single-preview flow.
  */
 function buildBillFragment(format: BillFormat, data: PrintData, currencySymbol: string): string {
   return renderReceiptBody(format, data, currencySymbol).html;

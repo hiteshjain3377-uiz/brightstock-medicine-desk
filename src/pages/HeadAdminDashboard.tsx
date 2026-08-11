@@ -3,7 +3,7 @@ import salezyLogo from "@/assets/salezy-logo.png";
 import { useNavigate } from "react-router-dom";
 import {
   Store, Plus, Copy, Check, LogOut, MoreVertical, Trash2, Mail, User, Search, X, Users, Play, Pause,
-  Phone, Building, Eye, Edit, Filter, Menu, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
+  Phone, Building, Eye, Edit, Filter, Catalog, ChevronLeft, ChevronRight, Settings, CreditCard, Tag, BarChart3, Ticket, Receipt, MessageSquare,
   AlertCircle, AlertTriangle, CheckCircle2, CirclePause, Clock, IndianRupee, Percent, Target, Workflow, AppWindow, Image
 } from "lucide-react";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -34,8 +34,8 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  DropdownCatalog, DropdownCatalogContent, DropdownCatalogItem, DropdownCatalogTrigger,
+} from "@/components/ui/dropdown-catalog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -128,7 +128,7 @@ const HeadAdminDashboard = () => {
   const [viewProfileStore, setViewProfileStore] = useState<StoreData | null>(null);
   const [subHistoryStore, setSubHistoryStore] = useState<StoreData | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false);
 
   // Auto-sync local changes to SuperAdmin in real-time
   useSuperAdminAutoSync("head-admin");
@@ -319,7 +319,7 @@ const HeadAdminDashboard = () => {
           const btn = (
             <button
               key={key}
-              onClick={() => { setActiveTab(key); if (isMobile) setMobileMenuOpen(false); }}
+              onClick={() => { setActiveTab(key); if (isMobile) setMobileCatalogOpen(false); }}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
                 activeTab === key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -369,10 +369,10 @@ const HeadAdminDashboard = () => {
         <div className="flex items-center gap-3">
           <img src={salezyLogo} alt="SALEzy" className="h-10" />
         </div>
-        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <Sheet open={mobileCatalogOpen} onOpenChange={setMobileCatalogOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileCatalogOpen ? <X className="w-5 h-5" /> : <Catalog className="w-5 h-5" />}
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-64 p-0">
@@ -504,21 +504,21 @@ const HeadAdminDashboard = () => {
                             </div>
                           </div>
 
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
+                          <DropdownCatalog>
+                            <DropdownCatalogTrigger asChild>
                               <Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => setViewProfileStore(store)}><Eye className="w-4 h-4 mr-2" />View Profile</DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setSubHistoryStore(store)}><CreditCard className="w-4 h-4 mr-2" />Subscription History</DropdownMenuItem>
+                            </DropdownCatalogTrigger>
+                            <DropdownCatalogContent align="end">
+                              <DropdownCatalogItem onClick={() => setViewProfileStore(store)}><Eye className="w-4 h-4 mr-2" />View Profile</DropdownCatalogItem>
+                              <DropdownCatalogItem onClick={() => setSubHistoryStore(store)}><CreditCard className="w-4 h-4 mr-2" />Subscription History</DropdownCatalogItem>
                               {store.status === "active" ? (
-                                <DropdownMenuItem onClick={() => handleFreezeStore(store)}><Pause className="w-4 h-4 mr-2" />Freeze</DropdownMenuItem>
+                                <DropdownCatalogItem onClick={() => handleFreezeStore(store)}><Pause className="w-4 h-4 mr-2" />Freeze</DropdownCatalogItem>
                               ) : (
-                                <DropdownMenuItem onClick={() => handleResumeStore(store)}><Play className="w-4 h-4 mr-2" />Resume</DropdownMenuItem>
+                                <DropdownCatalogItem onClick={() => handleResumeStore(store)}><Play className="w-4 h-4 mr-2" />Resume</DropdownCatalogItem>
                               )}
-                              <DropdownMenuItem className="text-primary" onClick={() => setDeleteConfirmStore(store)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                              <DropdownCatalogItem className="text-primary" onClick={() => setDeleteConfirmStore(store)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownCatalogItem>
+                            </DropdownCatalogContent>
+                          </DropdownCatalog>
                         </div>
                       </div>
                     ))}

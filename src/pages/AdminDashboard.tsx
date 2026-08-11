@@ -4,8 +4,8 @@ import salezyIcon from "@/assets/salezy-icon.png";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
-  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat
+  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as CatalogIcon, QrCode, BarChart3, Wallet,
+  ChevronLeft, ChevronRight, Catalog, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
@@ -13,30 +13,30 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ThemeToggle, applyAdminTheme, getStoredAdminTheme } from "@/components/ThemeToggle";
 
-import { CafeDashboard } from "@/components/cafe/CafeDashboard";
-import { POSBilling } from "@/components/cafe/POSBilling";
-import { POSKeyboardShortcutsHelp } from "@/components/cafe/POSKeyboardShortcutsHelp";
-import { OrderManagement } from "@/components/cafe/OrderManagement";
-import { PromotionManagement } from "@/components/cafe/PromotionManagement";
-import { CafeAnalytics } from "@/components/cafe/CafeAnalytics";
-import { CashRegisterReport } from "@/components/cafe/CashRegisterReport";
-import QRCodeManager from "@/components/cafe/QRCodeManager";
-import { CafeSettings } from "@/components/cafe/CafeSettings";
+import { StoreDashboard } from "@/components/store/StoreDashboard";
+import { POSBilling } from "@/components/store/POSBilling";
+import { POSKeyboardShortcutsHelp } from "@/components/store/POSKeyboardShortcutsHelp";
+import { OrderManagement } from "@/components/store/OrderManagement";
+import { PromotionManagement } from "@/components/store/PromotionManagement";
+import { StoreAnalytics } from "@/components/store/StoreAnalytics";
+import { CashRegisterReport } from "@/components/store/CashRegisterReport";
+import QRCodeManager from "@/components/store/QRCodeManager";
+import { StoreSettings } from "@/components/store/StoreSettings";
 
 
-import { CustomerManagement } from "@/components/cafe/CustomerManagement";
-import { InventoryManagement } from "@/components/cafe/InventoryManagement";
-import { StoreSwitcher } from "@/components/cafe/StoreSwitcher";
-import { StoreAssistant } from "@/components/cafe/StoreAssistant";
-import { OrderNotification } from "@/components/cafe/OrderNotification";
+import { CustomerManagement } from "@/components/store/CustomerManagement";
+import { InventoryManagement } from "@/components/store/InventoryManagement";
+import { StoreSwitcher } from "@/components/store/StoreSwitcher";
+import { StoreAssistant } from "@/components/store/StoreAssistant";
+import { OrderNotification } from "@/components/store/OrderNotification";
 
 import { SubscriptionGate } from "@/components/subscription/SubscriptionGate";
 import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
-import { HelpAndGuide } from "@/components/cafe/HelpAndGuide";
-import { SoftwareManager } from "@/components/cafe/SoftwareManager";
+import { HelpAndGuide } from "@/components/store/HelpAndGuide";
+import { SoftwareManager } from "@/components/store/SoftwareManager";
 
-import { ExpensesAggregation } from "@/components/cafe/ExpensesAggregation";
+import { ExpensesAggregation } from "@/components/store/ExpensesAggregation";
 import { DiscountsReport } from "@/components/admin/DiscountsReport";
 import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport";
 import { Badge } from "@/components/ui/badge";
@@ -57,7 +57,7 @@ const AdminDashboard = () => {
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false);
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
@@ -79,7 +79,7 @@ const AdminDashboard = () => {
   const { isPro, isLocal, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
 
-  // Build nav items dynamically based on kitchen setting + tier
+  // Build nav items dynamically based on operations setting + tier
   const allNavItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
@@ -87,7 +87,7 @@ const AdminDashboard = () => {
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    { id: "qrcodes", label: "QR Menu", icon: QrCode },
+    { id: "qrcodes", label: "QR Catalog", icon: QrCode },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "customers", label: "Customers", icon: Users },
     { id: "promotions", label: "Promotions", icon: Gift },
@@ -115,7 +115,7 @@ const AdminDashboard = () => {
         // Fetch full store data including created_at and status
         const { data: fullStore } = await supabase
           .from("SALEzy_stores")
-          .select("id, name, created_at, kitchen_display_enabled, status, require_customer_details, cash_counters_enabled")
+          .select("id, name, created_at, operations_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
           .single();
         
@@ -138,7 +138,7 @@ const AdminDashboard = () => {
             }
           }
           // Seed local-routing context: every operational supabase.from(...) call
-          // in cafe screens uses this store id to decide cloud vs IndexedDB.
+          // in store screens uses this store id to decide cloud vs IndexedDB.
           setCurrentLocalStoreId(fullStore.id);
           await refreshStorageMode(fullStore.id);
           setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
@@ -229,7 +229,7 @@ const AdminDashboard = () => {
 
   const handleNavClick = (id: string) => {
     setActiveTab(id);
-    setMobileMenuOpen(false);
+    setMobileCatalogOpen(false);
   };
 
   if (!storeData) {
@@ -243,7 +243,7 @@ const AdminDashboard = () => {
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
-        return <CafeDashboard storeId={storeData.id} storeName={storeData.name} />;
+        return <StoreDashboard storeId={storeData.id} storeName={storeData.name} />;
       case "analytics":
         return (
           <div className="space-y-4">
@@ -251,7 +251,7 @@ const AdminDashboard = () => {
               <h2 className="text-xl font-bold">Analytics</h2>
               <p className="text-sm text-muted-foreground">Track your store performance and insights</p>
             </div>
-            <CafeAnalytics storeId={storeData.id} />
+            <StoreAnalytics storeId={storeData.id} />
           </div>
         );
       case "pos":
@@ -292,9 +292,9 @@ const AdminDashboard = () => {
       case "helpguide":
         return <HelpAndGuide storeId={storeData.id} storeName={storeData.name} />;
       case "settings":
-        return <CafeSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} />;
+        return <StoreSettings storeId={storeData.id} storeCreatedAt={storeData.created_at} onCustomerSettingChange={setCustomerDetailsEnabled} onCashCountersSettingChange={setCashCountersEnabled} />;
       default:
-        return <CafeDashboard storeId={storeData.id} />;
+        return <StoreDashboard storeId={storeData.id} />;
     }
   };
 
@@ -442,10 +442,10 @@ const AdminDashboard = () => {
           <div className="flex items-center gap-3">
             <img src={salezyLogo} alt="SALEzy" className="h-12" />
           </div>
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <Sheet open={mobileCatalogOpen} onOpenChange={setMobileCatalogOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileCatalogOpen ? <X className="w-5 h-5" /> : <Catalog className="w-5 h-5" />}
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-64 p-0">
@@ -488,7 +488,7 @@ const AdminDashboard = () => {
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>
                 <p className="mt-1 opacity-90">
-                  Your subscription is active and cloud-only features (QR Menu, Connected Add-ons)
+                  Your subscription is active and cloud-only features (QR Catalog, Connected Add-ons)
                   are hidden. While we migrate each module to on-device storage, business data still
                   syncs to your secure cloud workspace. We'll notify you as each feature flips to
                   fully local storage.

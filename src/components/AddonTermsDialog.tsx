@@ -84,7 +84,7 @@ export const LOYALTY_TERMS = {
   sections: [
     {
       heading: "Overview",
-      body: `These Loyalty Program Terms and Conditions ("Loyalty Terms") govern the use of loyalty and rewards programs offered by Businesses through software powered by Bisionn. "Business" means any merchant, retailer, restaurant, hotel, gym, clinic, salon, service provider, organization, company, or other commercial entity using Bisionn's services. By participating in a Loyalty Program offered through a Bisionn-powered platform, customers agree to these Loyalty Terms.`,
+      body: `These Loyalty Program Terms and Conditions ("Loyalty Terms") govern the use of loyalty and rewards programs offered by Businesses through software powered by Bisionn. "Business" means any merchant, retailer, store, hotel, gym, clinic, salon, service provider, organization, company, or other commercial entity using Bisionn's services. By participating in a Loyalty Program offered through a Bisionn-powered platform, customers agree to these Loyalty Terms.`,
     },
     {
       heading: "1. Loyalty Program Overview",
@@ -150,7 +150,7 @@ export const WALLET_TERMS = {
   sections: [
     {
       heading: "Overview",
-      body: `These Virtual Wallet Terms govern the use of the Virtual Wallet feature provided through software operated by Bisionn Technology Pvt. Ltd. "Business" means any merchant, retailer, restaurant, hotel, gym, clinic, salon, service provider, organization, company or other commercial entity using Bisionn's services.`,
+      body: `These Virtual Wallet Terms govern the use of the Virtual Wallet feature provided through software operated by Bisionn Technology Pvt. Ltd. "Business" means any merchant, retailer, store, hotel, gym, clinic, salon, service provider, organization, company or other commercial entity using Bisionn's services.`,
     },
     {
       heading: "1. Feature Overview",
@@ -216,7 +216,7 @@ export const WHATSAPP_BILL_TERMS = {
   sections: [
     {
       heading: "Overview",
-      body: `These Terms govern the use of the WhatsApp Bill Sharing feature provided through software powered by Bisionn. "Business" means any merchant, retailer, restaurant, hotel, gym, clinic, salon, service provider, organization, company or other commercial entity using Bisionn's services.`,
+      body: `These Terms govern the use of the WhatsApp Bill Sharing feature provided through software powered by Bisionn. "Business" means any merchant, retailer, store, hotel, gym, clinic, salon, service provider, organization, company or other commercial entity using Bisionn's services.`,
     },
     {
       heading: "1. Feature Overview",

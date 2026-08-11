@@ -12,9 +12,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 const steps = [
   {
     title: "Step 1: View Your Inventory",
-    description: "Go to the **Inventory** tab in the sidebar. You'll see all your menu items with their stock levels, prices, and availability status in a table view.",
+    description: "Go to the **Inventory** tab in the sidebar. You'll see all your catalog items with their stock levels, prices, and availability status in a table view.",
     icon: Package,
-    tip: "Items are pulled from your Menu. Add items in Menu Management first, then manage stock here.",
+    tip: "Items are pulled from your Catalog. Add items in Catalog Management first, then manage stock here.",
     color: "bg-blue-500/10 text-blue-600",
     image: "/guide/inventory-step-1.png",
   },
@@ -30,7 +30,7 @@ const steps = [
     title: "Step 3: Update Stock Levels",
     description: "Click the **stock number** next to any item to edit it inline. Type the new quantity and press Enter or click Save. Stock auto-deducts when orders are placed.",
     icon: Edit2,
-    tip: "Items automatically become unavailable when stock reaches 0, and won't show on the digital menu.",
+    tip: "Items automatically become unavailable when stock reaches 0, and won't show on the digital catalog.",
     color: "bg-purple-500/10 text-purple-600",
     image: "/guide/inventory-step-3.png",
   },

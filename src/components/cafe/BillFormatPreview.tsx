@@ -167,16 +167,16 @@ interface BillFormatPreviewProps {
 }
 
 const BillFormatPreview = ({ format, currencySymbol = "₹" }: BillFormatPreviewProps) => {
-  const isKot58 = format === "kot_thermal58";
-  const isKot80 = format === "kot_thermal80";
+  const isKot58 = format === "order ticket_thermal58";
+  const isKot80 = format === "order ticket_thermal80";
   const isKotCombo = isKot58 || isKot80;
 
   const label = format === "thermal58" ? "Thermal 58mm"
     : format === "thermal80" ? "Thermal 80mm"
     : format === "a4" ? "A4 GST Invoice"
     : format === "a5" ? "A5 Half Page"
-    : isKot58 ? "KOT + Bill 58mm (2 prints, 2 cuts)"
-    : isKot80 ? "KOT + Bill 80mm (2 prints, 2 cuts)"
+    : isKot58 ? "Order Ticket + Bill 58mm (2 prints, 2 cuts)"
+    : isKot80 ? "Order Ticket + Bill 80mm (2 prints, 2 cuts)"
     : format;
 
   return (
@@ -192,7 +192,7 @@ const BillFormatPreview = ({ format, currencySymbol = "₹" }: BillFormatPreview
         {isKotCombo && (
           <>
             <div className="flex flex-col items-center gap-1">
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">1. Kitchen KOT</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">1. Operations Order Ticket</span>
               {isKot58 ? <Thermal58Preview cs={currencySymbol} /> : <Thermal80Preview cs={currencySymbol} />}
             </div>
             <div className="flex flex-col items-center gap-1">

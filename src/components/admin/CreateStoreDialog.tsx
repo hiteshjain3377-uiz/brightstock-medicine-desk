@@ -352,7 +352,7 @@ export const CreateStoreDialog = ({
                   <Label htmlFor="storeName">Store Name *</Label>
                   <Input
                     id="storeName"
-                    placeholder="e.g., Morning Brew Cafe"
+                    placeholder="e.g., Morning Brew Store"
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}
                   />

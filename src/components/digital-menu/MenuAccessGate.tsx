@@ -3,27 +3,27 @@ import { MapPin, AlertTriangle, Loader2, RefreshCw, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-interface MenuAccessGateProps {
+interface CatalogAccessGateProps {
   accessType: string;
   storeLatitude: number | null;
   storeLongitude: number | null;
   accessRadius: number;
   storeName: string;
-  menuOpenTime: string | null;
-  menuCloseTime: string | null;
+  catalogOpenTime: string | null;
+  catalogCloseTime: string | null;
   children: React.ReactNode;
 }
 
-const MenuAccessGate = ({
+const CatalogAccessGate = ({
   accessType,
   storeLatitude,
   storeLongitude,
   accessRadius,
   storeName,
-  menuOpenTime,
-  menuCloseTime,
+  catalogOpenTime,
+  catalogCloseTime,
   children,
-}: MenuAccessGateProps) => {
+}: CatalogAccessGateProps) => {
   const [accessGranted, setAccessGranted] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,15 +32,15 @@ const MenuAccessGate = ({
 
   // Check if current time is within operating hours
   const isWithinOperatingHours = (): { withinHours: boolean; message: string | null } => {
-    if (!menuOpenTime || !menuCloseTime) {
+    if (!catalogOpenTime || !catalogCloseTime) {
       return { withinHours: true, message: null };
     }
 
     const now = new Date();
     const currentTime = now.getHours() * 60 + now.getMinutes();
     
-    const [openHour, openMin] = menuOpenTime.split(':').map(Number);
-    const [closeHour, closeMin] = menuCloseTime.split(':').map(Number);
+    const [openHour, openMin] = catalogOpenTime.split(':').map(Number);
+    const [closeHour, closeMin] = catalogCloseTime.split(':').map(Number);
     
     const openMinutes = openHour * 60 + openMin;
     const closeMinutes = closeHour * 60 + closeMin;
@@ -63,7 +63,7 @@ const MenuAccessGate = ({
       };
       return { 
         withinHours: false, 
-        message: `Menu is available from ${formatTime(openHour, openMin)} to ${formatTime(closeHour, closeMin)}`
+        message: `Catalog is available from ${formatTime(openHour, openMin)} to ${formatTime(closeHour, closeMin)}`
       };
     }
     
@@ -91,7 +91,7 @@ const MenuAccessGate = ({
     setErrorType(null);
 
     if (!storeLatitude || !storeLongitude) {
-      setError("Store location not configured. Please contact the restaurant.");
+      setError("Store location not configured. Please contact the store.");
       setErrorType("location");
       setChecking(false);
       return;
@@ -114,7 +114,7 @@ const MenuAccessGate = ({
         if (dist <= accessRadius) {
           setAccessGranted(true);
         } else {
-          setError(`You are ${dist.toFixed(1)}km away. Menu is only accessible within ${accessRadius}km of the restaurant.`);
+          setError(`You are ${dist.toFixed(1)}km away. Catalog is only accessible within ${accessRadius}km of the store.`);
           setErrorType("location");
         }
         setChecking(false);
@@ -123,7 +123,7 @@ const MenuAccessGate = ({
         setErrorType("location");
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            setError("Location access denied. Please enable location permissions to view the menu.");
+            setError("Location access denied. Please enable location permissions to view the catalog.");
             break;
           case error.POSITION_UNAVAILABLE:
             setError("Location information is unavailable.");
@@ -187,7 +187,7 @@ const MenuAccessGate = ({
             <Loader2 className="h-10 w-10 text-primary mx-auto mb-4 animate-spin" />
             <p className="text-muted-foreground">
               {accessType === "location_based" && "Checking your location..."}
-              {accessType === "full_access" && "Loading menu..."}
+              {accessType === "full_access" && "Loading catalog..."}
             </p>
           </CardContent>
         </Card>
@@ -248,7 +248,7 @@ const MenuAccessGate = ({
           {errorType === "location" && (
             <div className="space-y-3">
               <p className="text-sm text-center text-muted-foreground">
-                This menu is only accessible when you're within {accessRadius}km of the restaurant.
+                This catalog is only accessible when you're within {accessRadius}km of the store.
               </p>
               <Button onClick={handleRetry} className="w-full" variant="outline">
                 <RefreshCw className="h-4 w-4 mr-2" />
@@ -263,4 +263,4 @@ const MenuAccessGate = ({
   );
 };
 
-export default MenuAccessGate;
+export default CatalogAccessGate;

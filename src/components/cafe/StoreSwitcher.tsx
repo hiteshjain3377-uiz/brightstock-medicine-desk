@@ -3,13 +3,13 @@ import { supabase } from "@/lib/supabase";
 import { Store, ChevronDown, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
+  DropdownCatalog,
+  DropdownCatalogContent,
+  DropdownCatalogItem,
+  DropdownCatalogTrigger,
+  DropdownCatalogSeparator,
+  DropdownCatalogLabel,
+} from "@/components/ui/dropdown-catalog";
 import { cn } from "@/lib/utils";
 import { StoreSwitchDialog } from "./StoreSwitchDialog";
 
@@ -106,30 +106,30 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
   if (collapsed) {
     return (
       <>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <DropdownCatalog>
+          <DropdownCatalogTrigger asChild>
             <Button variant="ghost" size="icon" className="w-full">
               <Store className="w-4 h-4" />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" align="start" className="w-56">
-            <DropdownMenuLabel>Switch Store</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled className="flex items-center justify-between">
+          </DropdownCatalogTrigger>
+          <DropdownCatalogContent side="right" align="start" className="w-56">
+            <DropdownCatalogLabel>Switch Store</DropdownCatalogLabel>
+            <DropdownCatalogSeparator />
+            <DropdownCatalogItem disabled className="flex items-center justify-between">
               <span className="truncate">{currentStoreName}</span>
               <Check className="w-4 h-4 text-primary" />
-            </DropdownMenuItem>
+            </DropdownCatalogItem>
             {linkedStores.map((linked) => (
-              <DropdownMenuItem
+              <DropdownCatalogItem
                 key={linked.store.id}
                 onClick={() => handleSwitchStore(linked.store)}
                 className="cursor-pointer"
               >
                 <span className="truncate">{linked.store.name}</span>
-              </DropdownMenuItem>
+              </DropdownCatalogItem>
             ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </DropdownCatalogContent>
+        </DropdownCatalog>
 
         {targetStore && (
           <StoreSwitchDialog
@@ -146,8 +146,8 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <DropdownCatalog>
+        <DropdownCatalogTrigger asChild>
           <Button variant="ghost" className="w-full justify-between px-2 h-auto py-1">
             <div className="flex items-center gap-2 min-w-0">
               <Store className="w-4 h-4 shrink-0 text-muted-foreground" />
@@ -157,25 +157,25 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
             </div>
             <ChevronDown className="w-3 h-3 shrink-0 text-muted-foreground" />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
-          <DropdownMenuLabel>Switch Store</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled className="flex items-center justify-between">
+        </DropdownCatalogTrigger>
+        <DropdownCatalogContent align="start" className="w-56">
+          <DropdownCatalogLabel>Switch Store</DropdownCatalogLabel>
+          <DropdownCatalogSeparator />
+          <DropdownCatalogItem disabled className="flex items-center justify-between">
             <span className="truncate">{currentStoreName}</span>
             <Check className="w-4 h-4 text-primary" />
-          </DropdownMenuItem>
+          </DropdownCatalogItem>
           {linkedStores.map((linked) => (
-            <DropdownMenuItem
+            <DropdownCatalogItem
               key={linked.store.id}
               onClick={() => handleSwitchStore(linked.store)}
               className="cursor-pointer"
             >
               <span className="truncate">{linked.store.name}</span>
-            </DropdownMenuItem>
+            </DropdownCatalogItem>
           ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </DropdownCatalogContent>
+      </DropdownCatalog>
 
       {targetStore && (
         <StoreSwitchDialog

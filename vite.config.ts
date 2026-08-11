@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
       manifest: {
         name: "SALEzy by Bisionn",
         short_name: "SALEzy",
-        description: "Restaurant Management Software",
+        description: "Store Management Software",
         theme_color: "#C0392B",
         background_color: "#ffffff",
         display: "standalone",

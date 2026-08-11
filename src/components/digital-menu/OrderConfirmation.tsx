@@ -21,9 +21,9 @@ interface OrderConfirmationProps {
   storeSlug?: string;
   orderNumber?: string;
   orderTotal?: number;
-  menuTheme?: string;
-  menuColorsSwapped?: boolean;
-  menuPrimaryColor?: string | null;
+  catalogTheme?: string;
+  catalogColorsSwapped?: boolean;
+  catalogPrimaryColor?: string | null;
 }
 
 type Player = "🍕" | "🍔" | null;
@@ -39,9 +39,9 @@ const OrderConfirmation = ({
   storeName,
   orderNumber,
   orderTotal,
-  menuTheme,
-  menuColorsSwapped,
-  menuPrimaryColor,
+  catalogTheme,
+  catalogColorsSwapped,
+  catalogPrimaryColor,
 }: OrderConfirmationProps) => {
   const [showGame, setShowGame] = useState(false);
   const [board, setBoard] = useState<Board>(Array(9).fill(null));
@@ -92,13 +92,13 @@ const OrderConfirmation = ({
   };
 
   // Theme-aware dialog styling
-  const isComic = menuTheme === "comic";
-  const isMinimal = menuTheme === "minimal";
-  const isElegant = menuTheme === "elegant";
-  const isCoffee = menuTheme === "coffee";
-  const isFresh = menuTheme === "fresh";
-  const isCloud = menuTheme === "cloud";
-  const isSwapped = !!menuColorsSwapped;
+  const isComic = catalogTheme === "comic";
+  const isMinimal = catalogTheme === "minimal";
+  const isElegant = catalogTheme === "elegant";
+  const isCoffee = catalogTheme === "coffee";
+  const isFresh = catalogTheme === "fresh";
+  const isCloud = catalogTheme === "cloud";
+  const isSwapped = !!catalogColorsSwapped;
 
   const dialogStyle: React.CSSProperties = isComic
     ? {
@@ -202,9 +202,9 @@ const OrderConfirmation = ({
                 customerPhone={customerPhone}
                 orderNumber={orderNumber}
                 orderTotal={orderTotal}
-                theme={menuTheme}
+                theme={catalogTheme}
                 swapped={isSwapped}
-                menuPrimaryColor={menuPrimaryColor}
+                catalogPrimaryColor={catalogPrimaryColor}
               />
             )}
 

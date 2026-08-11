@@ -144,8 +144,8 @@ export const HoldStoreCard = ({ storeId }: HoldStoreCardProps) => {
             </Badge>
           </div>
           <CardDescription>
-            Temporarily pause the entire store. While on hold POS, orders, kitchen, cash
-            counters, the digital menu and every external link will stop working — and your
+            Temporarily pause the entire store. While on hold POS, orders, operations, cash
+            counters, the digital catalog and every external link will stop working — and your
             subscription &amp; add-on timelines will freeze. Resume any time to continue exactly
             where you left off.
           </CardDescription>
@@ -201,8 +201,8 @@ export const HoldStoreCard = ({ storeId }: HoldStoreCardProps) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Put the store on hold?</AlertDialogTitle>
             <AlertDialogDescription>
-              All features will stop working immediately — POS, orders, kitchen, cash counters,
-              digital menu and every external link. Your subscription and add-on countdowns will
+              All features will stop working immediately — POS, orders, operations, cash counters,
+              digital catalog and every external link. Your subscription and add-on countdowns will
               freeze until you resume.
             </AlertDialogDescription>
           </AlertDialogHeader>

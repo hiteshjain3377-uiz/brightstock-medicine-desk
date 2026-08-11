@@ -10,12 +10,12 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface FreshMenuHeaderProps {
+interface FreshCatalogHeaderProps {
   store: Store;
   swapped?: boolean;
 }
 
-const FreshMenuHeader = ({ store, swapped = false }: FreshMenuHeaderProps) => {
+const FreshCatalogHeader = ({ store, swapped = false }: FreshCatalogHeaderProps) => {
   const bg = swapped ? '#fff6d5' : '#134230';
   const fg = swapped ? '#134230' : '#fff6d5';
   const borderColor = swapped ? '#134230' : '#fff6d5';
@@ -54,4 +54,4 @@ const FreshMenuHeader = ({ store, swapped = false }: FreshMenuHeaderProps) => {
   );
 };
 
-export default FreshMenuHeader;
+export default FreshCatalogHeader;

@@ -27,7 +27,7 @@ import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   price: number;
@@ -40,7 +40,7 @@ interface Category {
 }
 
 interface OrderItem {
-  menuItemId: string;
+  catalogItemId: string;
   name: string;
   quantity: number;
   unitPrice: number;
@@ -64,7 +64,7 @@ export const ManualPlatformOrder = ({
 
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,7 +83,7 @@ export const ManualPlatformOrder = ({
 
   useEffect(() => {
     if (open) {
-      fetchMenuData();
+      fetchCatalogData();
       fetchStoreSettings();
       fetchAggregators();
     }
@@ -102,22 +102,22 @@ export const ManualPlatformOrder = ({
     }
   };
 
-  const fetchMenuData = async () => {
+  const fetchCatalogData = async () => {
     // Fetch categories - using 'any' to bypass Supabase types issue
     const categoriesResult: { data: Category[] | null } = await (supabase as any)
-      .from("SALEzy_menu_categories")
+      .from("SALEzy_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .order("display_order");
     
     const { data: itemsData } = await supabase
-      .from("SALEzy_menu_items")
+      .from("SALEzy_catalog_items")
       .select("id, name, price, category_id")
       .eq("store_id", storeId)
       .eq("is_available", true);
 
     if (categoriesResult.data) setCategories(categoriesResult.data);
-    if (itemsData) setMenuItems(itemsData as MenuItem[]);
+    if (itemsData) setCatalogItems(itemsData as CatalogItem[]);
   };
 
   const fetchStoreSettings = async () => {
@@ -145,12 +145,12 @@ export const ManualPlatformOrder = ({
     setSelectedCategory("all");
   };
 
-  const addItem = (item: MenuItem) => {
-    const existing = orderItems.find((i) => i.menuItemId === item.id);
+  const addItem = (item: CatalogItem) => {
+    const existing = orderItems.find((i) => i.catalogItemId === item.id);
     if (existing) {
       setOrderItems(
         orderItems.map((i) =>
-          i.menuItemId === item.id
+          i.catalogItemId === item.id
             ? { ...i, quantity: i.quantity + 1, totalPrice: round2((i.quantity + 1) * i.unitPrice) }
             : i
         )
@@ -159,7 +159,7 @@ export const ManualPlatformOrder = ({
       setOrderItems([
         ...orderItems,
         {
-          menuItemId: item.id,
+          catalogItemId: item.id,
           name: item.name,
           quantity: 1,
           unitPrice: item.price,
@@ -169,11 +169,11 @@ export const ManualPlatformOrder = ({
     }
   };
 
-  const updateQuantity = (menuItemId: string, delta: number) => {
+  const updateQuantity = (catalogItemId: string, delta: number) => {
     setOrderItems(
       orderItems
         .map((i) =>
-          i.menuItemId === menuItemId
+          i.catalogItemId === catalogItemId
             ? { ...i, quantity: i.quantity + delta, totalPrice: round2((i.quantity + delta) * i.unitPrice) }
             : i
         )
@@ -181,15 +181,15 @@ export const ManualPlatformOrder = ({
     );
   };
 
-  const removeItem = (menuItemId: string) => {
-    setOrderItems(orderItems.filter((i) => i.menuItemId !== menuItemId));
+  const removeItem = (catalogItemId: string) => {
+    setOrderItems(orderItems.filter((i) => i.catalogItemId !== catalogItemId));
   };
 
   const subtotal = round2(orderItems.reduce((sum, i) => sum + i.totalPrice, 0));
   const taxAmount = splitGstFromTaxable(subtotal, gstPercentage).totalGstAmount;
   const totalAmount = round2(subtotal + taxAmount);
 
-  const filteredItems = menuItems.filter((item) => {
+  const filteredItems = catalogItems.filter((item) => {
     const matchesCategory = selectedCategory === "all" || item.category_id === selectedCategory;
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
@@ -242,7 +242,7 @@ export const ManualPlatformOrder = ({
       // Create order items
       const itemsToInsert = orderItems.map((item) => ({
         order_id: order.id,
-        menu_item_id: item.menuItemId,
+        catalog_item_id: item.catalogItemId,
         item_name: item.name,
         quantity: item.quantity,
         unit_price: item.unitPrice,
@@ -416,7 +416,7 @@ export const ManualPlatformOrder = ({
                 <h4 className="font-medium text-sm">Order Summary</h4>
                 <div className="space-y-1">
                   {orderItems.map((item) => (
-                    <div key={item.menuItemId} className="flex items-center justify-between text-sm">
+                    <div key={item.catalogItemId} className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-1 bg-background rounded px-1">
                           <Button
@@ -424,7 +424,7 @@ export const ManualPlatformOrder = ({
                             variant="ghost"
                             size="icon"
                             className="h-5 w-5"
-                            onClick={() => updateQuantity(item.menuItemId, -1)}
+                            onClick={() => updateQuantity(item.catalogItemId, -1)}
                           >
                             <Minus className="w-3 h-3" />
                           </Button>
@@ -434,7 +434,7 @@ export const ManualPlatformOrder = ({
                             variant="ghost"
                             size="icon"
                             className="h-5 w-5"
-                            onClick={() => updateQuantity(item.menuItemId, 1)}
+                            onClick={() => updateQuantity(item.catalogItemId, 1)}
                           >
                             <Plus className="w-3 h-3" />
                           </Button>
@@ -448,7 +448,7 @@ export const ManualPlatformOrder = ({
                           variant="ghost"
                           size="icon"
                           className="h-5 w-5 text-primary"
-                          onClick={() => removeItem(item.menuItemId)}
+                          onClick={() => removeItem(item.catalogItemId)}
                         >
                           <Trash2 className="w-3 h-3" />
                         </Button>
@@ -486,11 +486,11 @@ export const ManualPlatformOrder = ({
             )}
           </div>
 
-          {/* Right: Menu Items */}
+          {/* Right: Catalog Items */}
           <div className="border rounded-lg overflow-hidden flex flex-col">
             <div className="p-3 border-b bg-muted/30 space-y-2">
               <Input
-                placeholder="Search menu items..."
+                placeholder="Search catalog items..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -520,7 +520,7 @@ export const ManualPlatformOrder = ({
             <ScrollArea className="flex-1 p-3">
               <div className="grid grid-cols-2 gap-2">
                 {filteredItems.map((item) => {
-                  const inCart = orderItems.find((i) => i.menuItemId === item.id);
+                  const inCart = orderItems.find((i) => i.catalogItemId === item.id);
                   return (
                     <button
                       key={item.id}

@@ -13,7 +13,7 @@
  *   const orders = await repos.orders.list({ storeId });
  *
  * Login + subscription/license checks should keep calling Supabase directly —
- * this picker is only for *domain* data (orders, menu, inventory, khata, etc.).
+ * this picker is only for *domain* data (orders, catalog, inventory, khata, etc.).
  */
 import { getStorageMode, getStorageModeSync, type StorageMode } from "@/lib/storage-mode";
 import { makeIndexedDbOrdersRepo } from "./indexeddb/orders";
@@ -47,7 +47,7 @@ function makeStub<T extends object>(name: string, mode: StorageMode): T {
 function buildIndexedDbRepos(storeId: string): Repos {
   return {
     orders: makeIndexedDbOrdersRepo(storeId),
-    menu: makeStub<Repos["menu"]>("menu", "local"),
+    catalog: makeStub<Repos["catalog"]>("catalog", "local"),
     inventory: makeStub<Repos["inventory"]>("inventory", "local"),
     khata: makeStub<Repos["khata"]>("khata", "local"),
     cashRegister: makeStub<Repos["cashRegister"]>("cashRegister", "local"),
@@ -64,7 +64,7 @@ function buildSqliteRepos(): Repos {
   };
   return {
     orders: sqliteOrdersRepo,
-    menu: makeStub<Repos["menu"]>("menu", "local"),
+    catalog: makeStub<Repos["catalog"]>("catalog", "local"),
     inventory: makeStub<Repos["inventory"]>("inventory", "local"),
     khata: makeStub<Repos["khata"]>("khata", "local"),
     cashRegister: makeStub<Repos["cashRegister"]>("cashRegister", "local"),
@@ -79,7 +79,7 @@ function buildCloudRepos(): Repos {
   // cloud store before the corresponding adapter has shipped.
   return {
     orders: makeStub<OrdersRepo>("orders", "cloud"),
-    menu: makeStub<Repos["menu"]>("menu", "cloud"),
+    catalog: makeStub<Repos["catalog"]>("catalog", "cloud"),
     inventory: makeStub<Repos["inventory"]>("inventory", "cloud"),
     khata: makeStub<Repos["khata"]>("khata", "cloud"),
     cashRegister: makeStub<Repos["cashRegister"]>("cashRegister", "cloud"),

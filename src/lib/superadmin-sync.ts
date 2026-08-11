@@ -43,8 +43,8 @@ const STORE_SYNC_FIELDS = [
   "gst_percentage", "takeaway_packing_charge", "upi_id", "upi_name",
   // Currency / country
   "currency", "currency_code", "currency_symbol", "country_code", "country_name",
-  // Menu / access config
-  "menu_theme", "menu_access_type", "menu_access_radius", "menu_open_time", "menu_close_time",
+  // Catalog / access config
+  "catalog_theme", "catalog_access_type", "catalog_access_radius", "catalog_open_time", "catalog_close_time",
   // Verification flags
   "email_verified", "email_verified_at",
 ].join(", ");

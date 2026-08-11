@@ -24,7 +24,7 @@ const ThemePreview = ({ theme, storeName, swapped = false }: ThemePreviewProps) 
         <div style={{ backgroundColor: c.filterBg, borderBottom: `2px solid ${c.border}` }} className="px-3 py-1.5 shrink-0">
           <div className="flex items-center gap-1.5 bg-white rounded-lg px-2 py-1" style={{ border: `2px solid ${c.border}`, boxShadow: `1px 1px 0px ${c.shadow}` }}>
             <Search className="h-3 w-3" style={{ color: `${c.fg}66` }} />
-            <span className="text-[10px]" style={{ color: `${c.fg}66`, fontFamily: 'Comic Sans MS, cursive' }}>Search dishes...</span>
+            <span className="text-[10px]" style={{ color: `${c.fg}66`, fontFamily: 'Comic Sans MS, cursive' }}>Search productes...</span>
           </div>
           <div className="flex gap-1.5 mt-1.5 justify-center">
             {["All", "🥬 Veg", "🍖 Non-Veg"].map(f => (
@@ -129,7 +129,7 @@ const ThemePreview = ({ theme, storeName, swapped = false }: ThemePreviewProps) 
         <div className="px-3 py-1.5 shrink-0" style={{ borderBottom: `1px solid ${border}` }}>
           <div className="flex items-center gap-1.5 rounded px-2 py-1" style={{ border: `1px solid ${border}`, backgroundColor: cardBg }}>
             <Search className="h-3 w-3" style={{ color: swapped ? 'rgba(255,253,247,0.5)' : '#B8962E' }} />
-            <span className="text-[10px]" style={{ color: fgMuted, fontFamily: "'Cormorant Garamond', serif" }}>Search menu...</span>
+            <span className="text-[10px]" style={{ color: fgMuted, fontFamily: "'Cormorant Garamond', serif" }}>Search catalog...</span>
           </div>
         </div>
         <div className="p-2 space-y-1.5 flex-1 overflow-hidden">
@@ -176,7 +176,7 @@ const ThemePreview = ({ theme, storeName, swapped = false }: ThemePreviewProps) 
         <div className="px-3 py-1.5 shrink-0" style={{ borderBottom: `1px solid ${fgAlpha(0.12)}` }}>
           <div className="flex items-center gap-1.5 rounded-lg px-2 py-1" style={{ backgroundColor: fgAlpha(0.06), border: `1px solid ${fgAlpha(0.15)}` }}>
             <Search className="h-3 w-3" style={{ color: fgAlpha(0.5) }} />
-            <span className="text-[10px]" style={{ color: fgAlpha(0.5), fontFamily: "'Cormorant Garamond', serif" }}>Search menu...</span>
+            <span className="text-[10px]" style={{ color: fgAlpha(0.5), fontFamily: "'Cormorant Garamond', serif" }}>Search catalog...</span>
           </div>
 
           <div className="flex gap-1.5 mt-1.5 justify-center">
@@ -240,7 +240,7 @@ const ThemePreview = ({ theme, storeName, swapped = false }: ThemePreviewProps) 
         <div className="px-3 py-1.5 shrink-0" style={{ backgroundColor: bg, borderBottom: `1px solid ${fgAlpha(0.2)}` }}>
           <div className="flex items-center gap-1.5 rounded-full px-2 py-1" style={{ backgroundColor: fgAlpha(0.1), border: `1px solid ${fgAlpha(0.25)}` }}>
             <Search className="h-3 w-3" style={{ color: fgAlpha(0.5) }} />
-            <span className="text-[10px]" style={{ color: fgAlpha(0.5) }}>Search menu...</span>
+            <span className="text-[10px]" style={{ color: fgAlpha(0.5) }}>Search catalog...</span>
           </div>
           <div className="flex gap-1.5 mt-1.5 justify-center">
             {["All", "Veg", "Non-Veg"].map(f => (

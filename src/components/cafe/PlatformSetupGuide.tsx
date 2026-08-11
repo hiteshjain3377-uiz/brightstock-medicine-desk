@@ -117,7 +117,7 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
       steps: [
         {
           title: "Register as Zomato Partner",
-          description: "If you haven't already, register your restaurant on Zomato for Restaurants (Zomato Partner Portal).",
+          description: "If you haven't already, register your store on Zomato for Stores (Zomato Partner Portal).",
           link: "https://www.zomato.com/partner-with-us",
           linkText: "Visit Zomato Partner Portal"
         },
@@ -156,7 +156,7 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
       steps: [
         {
           title: "Register on Swiggy Partner Portal",
-          description: "Register your restaurant on Swiggy's Partner Portal if you haven't already.",
+          description: "Register your store on Swiggy's Partner Portal if you haven't already.",
           link: "https://partner.swiggy.com",
           linkText: "Visit Swiggy Partner Portal"
         },
@@ -213,8 +213,8 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
         <CardContent>
           <div className="grid sm:grid-cols-3 gap-3">
             <div className="p-3 rounded-lg bg-muted/50 border">
-              <h4 className="font-medium text-sm">Menu Management API</h4>
-              <p className="text-xs text-muted-foreground mt-1">Add/modify menu items & stock status</p>
+              <h4 className="font-medium text-sm">Catalog Management API</h4>
+              <p className="text-xs text-muted-foreground mt-1">Add/modify catalog items & stock status</p>
               <Badge variant="outline" className="mt-2 text-xs">Not Required</Badge>
             </div>
             <div className="p-3 rounded-lg bg-green-100 dark:bg-green-950 border border-green-300 dark:border-green-700">
@@ -544,8 +544,8 @@ export const PlatformSetupGuide = ({ storeId }: PlatformSetupGuideProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>• <strong>Order Management API:</strong> You specifically need the Order Management API key from Zomato/Swiggy - not Menu or Outlet APIs.</p>
-          <p>• <strong>API Access:</strong> Zomato and Swiggy webhook access is typically provided to verified restaurant partners. Contact their support teams.</p>
+          <p>• <strong>Order Management API:</strong> You specifically need the Order Management API key from Zomato/Swiggy - not Catalog or Outlet APIs.</p>
+          <p>• <strong>API Access:</strong> Zomato and Swiggy webhook access is typically provided to verified store partners. Contact their support teams.</p>
           <p>• <strong>API Keys:</strong> Keep your API keys secure. Never share them publicly.</p>
           <p>• <strong>Testing:</strong> Both platforms usually offer sandbox/test environments before going live.</p>
           <p>• <strong>Order Format:</strong> Our system automatically converts platform order formats to a unified structure.</p>

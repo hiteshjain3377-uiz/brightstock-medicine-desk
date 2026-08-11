@@ -52,7 +52,7 @@ interface Category {
   name: string;
 }
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   category_id: string;
   name: string;
@@ -68,20 +68,20 @@ interface MenuItem {
 
 interface ItemVariant {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
 }
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available?: boolean | null;
 }
 
-interface CafeTable {
+interface StoreTable {
   id: string;
   table_number: string;
   capacity: number;
@@ -91,7 +91,7 @@ interface CafeTable {
 
 interface CartItem {
   id: string;
-  menuItem: MenuItem | null;
+  catalogItem: CatalogItem | null;
   variant?: ItemVariant;
   quantity: number;
   modifiers: { name: string; price: number }[];
@@ -140,7 +140,7 @@ interface StoreSettings {
   business_whatsapp_number: string | null;
   slug: string | null;
   default_bill_format: string | null;
-  kot_bill_print_delay_ms: number;
+  order ticket_bill_print_delay_ms: number;
 }
 
 interface POSBillingProps {
@@ -163,15 +163,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [variants, setVariants] = useState<ItemVariant[]>([]);
   const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
   const [modifierDialog, setModifierDialog] = useState<{
-    item: MenuItem;
+    item: CatalogItem;
     variant?: ItemVariant;
     selected: ItemModifier[];
   } | null>(null);
-  const [tables, setTables] = useState<CafeTable[]>([]);
+  const [tables, setTables] = useState<StoreTable[]>([]);
   const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
@@ -319,12 +319,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     fetchCounters();
   }, [storeId]);
 
-  // Live-refresh menu when availability/stock/items change in Inventory or Menu
+  // Live-refresh catalog when availability/stock/items change in Inventory or Catalog
   useEffect(() => {
     if (!storeId) return;
     const channel = supabase
-      .channel(`pos-menu-${storeId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_menu_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
+      .channel(`pos-catalog-${storeId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_catalog_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_item_variants", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .on("postgres_changes", { event: "*", schema: "public", table: "SALEzy_item_modifiers", filter: `store_id=eq.${storeId}` }, () => fetchData())
       .subscribe();
@@ -422,27 +422,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
   };
 
-  const normalizeMenuItemText = (value: string | null | undefined) => (value || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const normalizeCatalogItemText = (value: string | null | undefined) => (value || "").trim().replace(/\s+/g, " ").toLowerCase();
 
-  const getMenuItemDedupeKey = (item: MenuItem) => [
-    normalizeMenuItemText(item.name),
-    normalizeMenuItemText(item.description),
+  const getCatalogItemDedupeKey = (item: CatalogItem) => [
+    normalizeCatalogItemText(item.name),
+    normalizeCatalogItemText(item.description),
     Number(item.price || 0).toFixed(2),
   ].join("|");
 
-  const getMenuItemModifierLinkKey = (item: Pick<MenuItem, "name">) => normalizeMenuItemText(item.name);
+  const getCatalogItemModifierLinkKey = (item: Pick<CatalogItem, "name">) => normalizeCatalogItemText(item.name);
 
-  const getDisplayableMenuItems = (items: MenuItem[]) => {
-    const groups = new Map<string, MenuItem[]>();
+  const getDisplayableCatalogItems = (items: CatalogItem[]) => {
+    const groups = new Map<string, CatalogItem[]>();
     items.forEach((item) => {
-      const key = getMenuItemDedupeKey(item);
+      const key = getCatalogItemDedupeKey(item);
       groups.set(key, [...(groups.get(key) || []), item]);
     });
 
     return Array.from(groups.values())
       .map((group) => {
         // If an item is inventory-tracked anywhere, POS should follow the
-        // inventory-tracked row and ignore older/untracked duplicate menu rows.
+        // inventory-tracked row and ignore older/untracked duplicate catalog rows.
         const inventoryTrackedRows = group.filter((item) => item.stock !== null && item.stock !== undefined);
         const candidates = inventoryTrackedRows.length > 0 ? inventoryTrackedRows : group;
         const availableCandidates = candidates.filter(
@@ -456,7 +456,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           return a.id.localeCompare(b.id);
         })[0];
       })
-      .filter((item): item is MenuItem => Boolean(item))
+      .filter((item): item is CatalogItem => Boolean(item))
       .sort((a, b) => {
         const orderA = a.display_order ?? Number.MAX_SAFE_INTEGER;
         const orderB = b.display_order ?? Number.MAX_SAFE_INTEGER;
@@ -467,48 +467,48 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchData = async () => {
     const [catRes, itemRes, varRes, modRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
-      supabase.from("SALEzy_menu_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
-      supabase.from("SALEzy_menu_items").select("*").eq("store_id", storeId).order("display_order"),
+      supabase.from("SALEzy_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
+      supabase.from("SALEzy_catalog_items").select("*").eq("store_id", storeId).order("display_order"),
       supabase.from("SALEzy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
       supabase.from("SALEzy_item_modifiers").select("*").eq("store_id", storeId),
-      supabase.from("SALEzy_cafe_tables").select("*").eq("store_id", storeId).order("table_number"),
+      supabase.from("SALEzy_store_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("SALEzy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("SALEzy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("SALEzy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
+      supabase.from("SALEzy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, order ticket_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
       supabase.from("SALEzy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
-    const rawItems = (itemRes.data || []) as MenuItem[];
-    const displayableItems = getDisplayableMenuItems(rawItems);
+    const rawItems = (itemRes.data || []) as CatalogItem[];
+    const displayableItems = getDisplayableCatalogItems(rawItems);
     const displayableItemIds = new Set(displayableItems.map((item) => item.id));
-    const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getMenuItemDedupeKey(item), item.id]));
-    const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getMenuItemModifierLinkKey(item), item.id]));
+    const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getCatalogItemDedupeKey(item), item.id]));
+    const displayableIdByModifierLinkKey = new Map(displayableItems.map((item) => [getCatalogItemModifierLinkKey(item), item.id]));
     const displayableIdBySourceId = new Map<string, string>();
     rawItems.forEach((item) => {
       const displayableId =
-        displayableIdByDedupeKey.get(getMenuItemDedupeKey(item)) ||
-        displayableIdByModifierLinkKey.get(getMenuItemModifierLinkKey(item));
+        displayableIdByDedupeKey.get(getCatalogItemDedupeKey(item)) ||
+        displayableIdByModifierLinkKey.get(getCatalogItemModifierLinkKey(item));
       if (displayableId) displayableIdBySourceId.set(item.id, displayableId);
     });
     const displayableModifiers = ((modRes.data || []) as ItemModifier[])
       .filter((modifier) => modifier.is_available !== false)
       .map((modifier) => {
-        const displayableId = displayableIdBySourceId.get(modifier.menu_item_id);
-        return displayableId ? { ...modifier, menu_item_id: displayableId } : null;
+        const displayableId = displayableIdBySourceId.get(modifier.catalog_item_id);
+        return displayableId ? { ...modifier, catalog_item_id: displayableId } : null;
       })
       .filter((modifier): modifier is ItemModifier => Boolean(modifier));
     const uniqueDisplayableModifiers = Array.from(
       new Map(
         displayableModifiers.map((modifier) => [
-          `${modifier.menu_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
+          `${modifier.catalog_item_id}|${modifier.name.trim().toLowerCase()}|${Number(modifier.price || 0).toFixed(2)}`,
           modifier,
         ])
       ).values()
     );
 
     setCategories(catRes.data || []);
-    setMenuItems(displayableItems);
-    setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.menu_item_id)));
+    setCatalogItems(displayableItems);
+    setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.catalog_item_id)));
     setModifiers(uniqueDisplayableModifiers);
     setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
@@ -535,9 +535,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
         slug: (storeRes.data as any).slug || null,
         default_bill_format: (storeRes.data as any).default_bill_format || "thermal58",
-        kot_bill_print_delay_ms:
-          typeof (storeRes.data as any).kot_bill_print_delay_ms === "number"
-            ? (storeRes.data as any).kot_bill_print_delay_ms
+        order ticket_bill_print_delay_ms:
+          typeof (storeRes.data as any).order ticket_bill_print_delay_ms === "number"
+            ? (storeRes.data as any).order ticket_bill_print_delay_ms
             : 1800,
       });
     }
@@ -722,7 +722,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setShowSuggestions(false);
   };
 
-  const filteredItems = menuItems.filter(item => {
+  const filteredItems = catalogItems.filter(item => {
     const matchesCategory = selectedCategory === "all" || item.category_id === selectedCategory;
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
@@ -730,7 +730,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   useEffect(() => {
     setFocusedItemIdx(0);
-  }, [searchQuery, selectedCategory, menuItems.length]);
+  }, [searchQuery, selectedCategory, catalogItems.length]);
 
   const getGridCols = () => {
     const els = itemRefs.current.filter(Boolean) as HTMLDivElement[];
@@ -744,7 +744,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return Math.max(1, cols);
   };
 
-  const handleMenuGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleCatalogGridKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const n = filteredItems.length;
     if (!n) return;
     const key = e.key;
@@ -803,12 +803,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     payBtn?.click();
   };
 
-  // Total quantity of a menu item already in cart (across all variants)
+  // Total quantity of a catalog item already in cart (across all variants)
   const getCartQtyForItem = (itemId: string) =>
-    cart.reduce((sum, c) => sum + (c.menuItem?.id === itemId ? c.quantity : 0), 0);
+    cart.reduce((sum, c) => sum + (c.catalogItem?.id === itemId ? c.quantity : 0), 0);
 
   const addToCart = (
-    item: MenuItem,
+    item: CatalogItem,
     variant?: ItemVariant,
     selectedModifiers: { name: string; price: number }[] = [],
   ) => {
@@ -834,7 +834,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       .sort()
       .join("|");
     const existingIndex = cart.findIndex(c => {
-      if (c.menuItem?.id !== item.id) return false;
+      if (c.catalogItem?.id !== item.id) return false;
       if (c.variant?.id !== variant?.id) return false;
       const cKey = (c.modifiers || [])
         .map(m => `${m.name.trim().toLowerCase()}:${Number(m.price || 0).toFixed(2)}`)
@@ -852,7 +852,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     } else {
       const updated = [...cart, {
         id: `${item.id}-${variant?.id || 'base'}-${Date.now()}`,
-        menuItem: item,
+        catalogItem: item,
         variant,
         quantity: 1,
         modifiers: selectedModifiers,
@@ -864,7 +864,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   // Entry point — opens modifier picker if item has add-ons, else adds directly.
-  const handleAddItemClick = (item: MenuItem, variant?: ItemVariant) => {
+  const handleAddItemClick = (item: CatalogItem, variant?: ItemVariant) => {
     if (!variant) {
       addToCart(item);
       return;
@@ -892,7 +892,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         ...filtered,
         {
           id: `membership-${tier}`,
-          menuItem: null,
+          catalogItem: null,
           quantity: 1,
           modifiers: [],
           totalPrice: price,
@@ -910,11 +910,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (item.id === cartId) {
         if (item.isMembership) return item; // membership qty fixed at 1
         let newQty = Math.max(1, item.quantity + delta);
-        // Stock cap — total across cart lines for this menu item must not exceed stock
-        const mi = item.menuItem;
+        // Stock cap — total across cart lines for this catalog item must not exceed stock
+        const mi = item.catalogItem;
         if (delta > 0 && mi && mi.stock !== null && mi.stock !== undefined) {
           const otherLinesQty = cart.reduce(
-            (s, c) => s + (c.id !== cartId && c.menuItem?.id === mi.id ? c.quantity : 0),
+            (s, c) => s + (c.id !== cartId && c.catalogItem?.id === mi.id ? c.quantity : 0),
             0,
           );
           if (otherLinesQty + newQty > mi.stock) {
@@ -926,7 +926,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             newQty = Math.max(1, mi.stock - otherLinesQty);
           }
         }
-        const basePrice = item.variant ? item.variant.price : (item.menuItem?.price || 0);
+        const basePrice = item.variant ? item.variant.price : (item.catalogItem?.price || 0);
         const modifiersTotal = (item.modifiers || []).reduce((sum, mod) => sum + (Number(mod.price) || 0), 0);
         const unitPrice = basePrice + modifiersTotal;
         return { ...item, quantity: newQty, totalPrice: round2(newQty * unitPrice) };
@@ -1035,14 +1035,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (stampReward.rewardType === "free_item") {
       const targetId = stampReward.rewardItemId;
       if (!targetId) return 0;
-      // Free one unit of the rewarded item if present in cart; otherwise use menu price
-      const cartLine = cart.find((c) => c.menuItem?.id === targetId);
+      // Free one unit of the rewarded item if present in cart; otherwise use catalog price
+      const cartLine = cart.find((c) => c.catalogItem?.id === targetId);
       if (cartLine) {
-        const unit = cartLine.variant ? cartLine.variant.price : cartLine.menuItem!.price;
+        const unit = cartLine.variant ? cartLine.variant.price : cartLine.catalogItem!.price;
         return round2(Math.min(unit, base));
       }
-      const menuItem = menuItems.find((m) => m.id === targetId);
-      return menuItem ? round2(Math.min(menuItem.price, base)) : 0;
+      const catalogItem = catalogItems.find((m) => m.id === targetId);
+      return catalogItem ? round2(Math.min(catalogItem.price, base)) : 0;
     }
     return 0;
   };
@@ -1066,7 +1066,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (stampReward.rewardType === "flat") return `${base} (Flat ${cs}${stampReward.rewardValue})`;
     if (stampReward.rewardType === "percentage") return `${base} (${stampReward.rewardValue}% off)`;
     if (stampReward.rewardType === "free_item") {
-      const item = menuItems.find((m) => m.id === stampReward.rewardItemId);
+      const item = catalogItems.find((m) => m.id === stampReward.rewardItemId);
       return `${base}${item ? ` (Free ${item.name})` : ""}`;
     }
     return base;
@@ -1352,17 +1352,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Create order items
     const orderItems = cart.map(item => ({
       order_id: order.id,
-      menu_item_id: item.menuItem?.id || null,
+      catalog_item_id: item.catalogItem?.id || null,
       variant_id: item.variant?.id || null,
       item_name: item.isMembership
         ? (item.customName || "Membership")
         : item.variant
-          ? `${item.menuItem!.name} (${item.variant.name})`
-          : item.menuItem!.name,
+          ? `${item.catalogItem!.name} (${item.variant.name})`
+          : item.catalogItem!.name,
       quantity: item.quantity,
       unit_price: item.isMembership
         ? item.totalPrice
-        : item.variant ? item.variant.price : item.menuItem!.price,
+        : item.variant ? item.variant.price : item.catalogItem!.price,
       total_price: item.totalPrice,
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,
@@ -1567,14 +1567,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
-      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
+      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("SALEzy:order ticket_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
       snapshot: {
 
         items: cart.map(item => ({
-          name: item.isMembership ? (item.customName || "Membership") : item.menuItem!.name,
+          name: item.isMembership ? (item.customName || "Membership") : item.catalogItem!.name,
           variant: item.variant?.name,
           quantity: item.quantity,
-          unitPrice: round2(item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.menuItem!.price)),
+          unitPrice: round2(item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.catalogItem!.price)),
           totalPrice: round2(item.totalPrice),
         })),
         subtotal: snapSubtotal,
@@ -1653,12 +1653,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const handlePrintAndReset = () => {
     const rawFmt = storeSettings?.default_bill_format || "thermal58";
-    const kotOn = typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1";
-    const fmt = !kotOn && (rawFmt === "kot_thermal58" || rawFmt === "kot_thermal80")
-      ? (rawFmt === "kot_thermal80" ? "thermal80" : "thermal58")
+    const order ticketOn = typeof window !== "undefined" && localStorage.getItem("SALEzy:order ticket_bill_mode_enabled") === "1";
+    const fmt = !order ticketOn && (rawFmt === "order ticket_thermal58" || rawFmt === "order ticket_thermal80")
+      ? (rawFmt === "order ticket_thermal80" ? "thermal80" : "thermal58")
       : rawFmt;
-    // KOT + Bill combo formats: print kitchen ticket then customer receipt.
-    if ((fmt === "kot_thermal58" || fmt === "kot_thermal80") && lastOrderData && storeSettings) {
+    // Order Ticket + Bill combo formats: print operations ticket then customer receipt.
+    if ((fmt === "order ticket_thermal58" || fmt === "order ticket_thermal80") && lastOrderData && storeSettings) {
       const snap = lastOrderData.snapshot;
       printInFormat(fmt as any, {
         store: {
@@ -1697,7 +1697,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           tokenNumber: lastOrderData.tokenNumber ?? null,
           orderNote: specialInstructions || null,
         },
-      }, cs, (storeSettings as any).kot_bill_print_delay_ms);
+      }, cs, (storeSettings as any).order ticket_bill_print_delay_ms);
 
     } else {
       printReceipt(receiptRef.current);
@@ -1745,8 +1745,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     fetchData();
   };
 
-  const getItemVariants = (itemId: string) => variants.filter(v => v.menu_item_id === itemId);
-  const getItemModifiers = (itemId: string) => modifiers.filter(m => m.menu_item_id === itemId);
+  const getItemVariants = (itemId: string) => variants.filter(v => v.catalog_item_id === itemId);
+  const getItemModifiers = (itemId: string) => modifiers.filter(m => m.catalog_item_id === itemId);
 
   const openMembershipDialog = () => {
     if (!counterCanSellMembership) {
@@ -1894,7 +1894,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const cartPanelInner = (
     <>
-      {/* Phone Order Button — desktop only (mobile/tablet has it above the menu) */}
+      {/* Phone Order Button — desktop only (mobile/tablet has it above the catalog) */}
       <div className="hidden lg:block p-4 border-b border-border">
         <Button
           variant="outline"
@@ -1921,7 +1921,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex-1">
                     <h4 className="font-medium text-sm">
-                      {item.isMembership ? item.customName : item.menuItem?.name}
+                      {item.isMembership ? item.customName : item.catalogItem?.name}
                       {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                     </h4>
                     {!item.isMembership && item.modifiers.length > 0 && (
@@ -2127,9 +2127,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     <div className="flex flex-col lg:flex-row gap-4 max-w-full lg:overflow-hidden lg:h-[calc(100dvh-8rem)] pb-24 lg:pb-0">
 
       {/* Counter selector removed as requested */}
-      {/* Menu Section */}
+      {/* Catalog Section */}
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
-        {/* Platform Phone Order — visible above menu on mobile/tablet only */}
+        {/* Platform Phone Order — visible above catalog on mobile/tablet only */}
         <div className="lg:hidden mb-3">
           <Button
             variant="outline"
@@ -2147,7 +2147,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search menu items... (↓ to browse, Enter to add)"
+              placeholder="Search catalog items... (↓ to browse, Enter to add)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => {
@@ -2190,14 +2190,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           </div>
         </div>
 
-        {/* Menu Items Grid */}
+        {/* Catalog Items Grid */}
         <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
           <div
             className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4 outline-none"
             tabIndex={-1}
-            onKeyDown={handleMenuGridKeyDown}
+            onKeyDown={handleCatalogGridKeyDown}
             role="grid"
-            aria-label="Menu items"
+            aria-label="Catalog items"
           >
             {filteredItems.map((item, idx) => {
               const itemVariants = getItemVariants(item.id);

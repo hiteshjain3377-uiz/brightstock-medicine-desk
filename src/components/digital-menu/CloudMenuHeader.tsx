@@ -10,12 +10,12 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface CloudMenuHeaderProps {
+interface CloudCatalogHeaderProps {
   store: Store;
   swapped?: boolean;
 }
 
-const CloudMenuHeader = ({ store, swapped = false }: CloudMenuHeaderProps) => {
+const CloudCatalogHeader = ({ store, swapped = false }: CloudCatalogHeaderProps) => {
   const bg = swapped ? '#E8F4FD' : '#F5F0E8';
   const fg = swapped ? '#4A6B82' : '#5A4E3C';
   const accent = '#7CB9E8';
@@ -57,4 +57,4 @@ const CloudMenuHeader = ({ store, swapped = false }: CloudMenuHeaderProps) => {
   );
 };
 
-export default CloudMenuHeader;
+export default CloudCatalogHeader;

@@ -35,7 +35,7 @@ export const guideSections: GuideSection[] = [
           "Open the Dashboard tab from the sidebar — this is your home screen.",
           "View today's total sales amount, total orders count, and average order value.",
           "Check the 'Orders by Status' section to see Pending, Preparing, Ready, and Completed counts.",
-          "See 'Top Selling Items' to know which dishes are performing best today.",
+          "See 'Top Selling Items' to know which productes are performing best today.",
           "Use 'Revenue Trend' chart to compare sales across different days."
         ]
       },
@@ -104,10 +104,10 @@ export const guideSections: GuideSection[] = [
         tab: "Create Order",
         steps: [
           "Go to POS tab from the sidebar.",
-          "Select order type at the top: Dine-in, Takeaway, or Delivery.",
-          "For Dine-in: select the table number from the dropdown.",
+          "Select order type at the top: In-Store, Takeaway, or Delivery.",
+          "For In-Store: select the table number from the dropdown.",
           "For Delivery: enter customer name, phone, and address.",
-          "Browse menu categories on the left panel.",
+          "Browse catalog categories on the left panel.",
           "Click on items to add them to the cart on the right.",
           "Use +/- buttons to adjust quantity.",
           "Add special instructions for any item if needed."
@@ -137,7 +137,7 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Modify Orders",
         steps: [
-          "Click on an active dine-in table to view its running order.",
+          "Click on an active in-store table to view its running order.",
           "Add more items to the existing order.",
           "Remove or modify items before final billing."
         ]
@@ -178,11 +178,11 @@ export const guideSections: GuideSection[] = [
         ]
       },
       {
-        tab: "Link to Menu",
+        tab: "Link to Catalog",
         steps: [
-          "Open a menu item in Menu Management.",
+          "Open a catalog item in Catalog Management.",
           "Scroll to 'Inventory Link' section.",
-          "Select which inventory items are used in this dish.",
+          "Select which inventory items are used in this product.",
           "Set the quantity consumed per order.",
           "When an order is placed, inventory auto-deducts.",
           "Get alerts when linked ingredients run low."
@@ -201,7 +201,7 @@ export const guideSections: GuideSection[] = [
     tips: [
       "Update inventory daily, ideally at opening and closing time.",
       "Set low-stock alerts at 2-3 days worth of usage as buffer.",
-      "Link inventory to menu items for automatic deduction."
+      "Link inventory to catalog items for automatic deduction."
     ]
   },
   {
@@ -234,7 +234,7 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Online Orders",
         steps: [
-          "Online orders from QR Menu appear with a special badge.",
+          "Online orders from QR Catalog appear with a special badge.",
           "Platform orders (Zomato, Swiggy) show the platform name.",
           "Accept online orders quickly — customers see live status.",
           "Handle manual platform orders using the 'Add Platform Order' button.",
@@ -242,20 +242,20 @@ export const guideSections: GuideSection[] = [
         ]
       },
       {
-        tab: "KOT Printing",
+        tab: "Order Ticket Printing",
         steps: [
-          "KOT (Kitchen Order Ticket) is generated for each new order.",
-          "Click 'Print KOT' on any order to send to kitchen printer.",
-          "New items added to existing orders generate a separate KOT.",
-          "KOT shows: table number, item names, quantities, special instructions.",
-          "Kitchen staff use KOT to prepare orders in sequence."
+          "Order Ticket (Operations Order Ticket) is generated for each new order.",
+          "Click 'Print Order Ticket' on any order to send to operations printer.",
+          "New items added to existing orders generate a separate Order Ticket.",
+          "Order Ticket shows: table number, item names, quantities, special instructions.",
+          "Operations staff use Order Ticket to prepare orders in sequence."
         ]
       }
     ],
     tips: [
       "Enable order notifications to get sound alerts for new orders.",
       "Process pending orders within 2 minutes for best customer experience.",
-      "Use the kitchen display instead of paper KOTs to save time."
+      "Use the operations display instead of paper Order Tickets to save time."
     ]
   },
   {
@@ -425,7 +425,7 @@ export const guideSections: GuideSection[] = [
           "Switch to the 'Combos' section within Promotions.",
           "Click 'Create Combo'.",
           "Name the combo (e.g., Family Meal, Lunch Special).",
-          "Select menu items to include in the combo.",
+          "Select catalog items to include in the combo.",
           "Set combo price (should be less than individual total).",
           "Upload a combo image and add description.",
           "Set validity period — combo auto-activates and deactivates."
@@ -451,48 +451,48 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: "qrcodes",
-    title: "QR Menu",
+    title: "QR Catalog",
     icon: QrCode,
-    description: "Digital menu with QR codes for contactless ordering.",
+    description: "Digital catalog with QR codes for contactless ordering.",
     subGuides: [
       {
         tab: "Generate QR",
         steps: [
-          "Go to the QR Menu tab from the sidebar.",
-          "Your digital menu link is shown at the top.",
+          "Go to the QR Catalog tab from the sidebar.",
+          "Your digital catalog link is shown at the top.",
           "Click 'Generate QR Code' to create a scannable QR.",
-          "The QR code links directly to your digital menu.",
+          "The QR code links directly to your digital catalog.",
           "Download the QR code as an image."
         ]
       },
       {
-        tab: "Customize Menu",
+        tab: "Customize Catalog",
         steps: [
-          "Go to Settings → Menu Theme section.",
+          "Go to Settings → Catalog Theme section.",
           "Choose a theme: Default, Coffee, Elegant, Fresh, Minimal, Comic.",
           "Customize primary color, background color, and text color.",
-          "Upload a custom logo for the menu header.",
-          "Set a tagline that appears on the menu.",
+          "Upload a custom logo for the catalog header.",
+          "Set a tagline that appears on the catalog.",
           "Preview changes before saving."
         ]
       },
       {
-        tab: "Menu Access Control",
+        tab: "Catalog Access Control",
         steps: [
-          "In Settings, configure 'Menu Access Type'.",
+          "In Settings, configure 'Catalog Access Type'.",
           "Choose: Open (anyone can access), Password Protected, or Geo-fenced.",
-          "For password: set a password — customers enter it to view menu.",
+          "For password: set a password — customers enter it to view catalog.",
           "For geo-fence: set location and radius — only nearby customers can access.",
-          "Set operating hours — menu is only visible during open time."
+          "Set operating hours — catalog is only visible during open time."
         ]
       },
       {
         tab: "Print & Place",
         steps: [
-          "Download the QR code image from QR Menu tab.",
+          "Download the QR code image from QR Catalog tab.",
           "Print QR codes on table tents, stickers, or standees.",
           "Place on each table, counter, and entrance.",
-          "Customers scan → view menu → place order.",
+          "Customers scan → view catalog → place order.",
           "Orders appear directly in your Orders tab.",
           "Laminate QR codes to protect from food and spills."
         ]
@@ -501,7 +501,7 @@ export const guideSections: GuideSection[] = [
     tips: [
       "Test the QR code yourself on different phones before printing.",
       "Place QR codes at eye level on tables for easy scanning.",
-      "Update your menu online — printed QR codes still work (link stays same)."
+      "Update your catalog online — printed QR codes still work (link stays same)."
     ]
   },
   {
@@ -516,7 +516,7 @@ export const guideSections: GuideSection[] = [
           "Open Settings tab from the sidebar.",
           "Update store name, address, and contact number.",
           "Add store email for notifications.",
-          "Upload your store logo (used on bills, menu, and QR).",
+          "Upload your store logo (used on bills, catalog, and QR).",
           "Set your Google Maps location URL for customer navigation.",
           "Set Google Review URL to encourage customer reviews."
         ]
@@ -535,7 +535,7 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Feature Toggles",
         steps: [
-          "Toggle 'Kitchen Display' to enable/disable kitchen view.",
+          "Toggle 'Operations Display' to enable/disable operations view.",
           "Toggle 'Customer Details' to require customer info on orders.",
           "Toggle 'Cash Counters' for multi-counter billing.",
           "Each toggle adds/removes the corresponding tab from sidebar."
@@ -545,9 +545,9 @@ export const guideSections: GuideSection[] = [
         tab: "Shared Links",
         steps: [
           "Set passwords for shared access links.",
-          "Kitchen Link: Share with chefs for kitchen display access.",
+          "Operations Link: Share with chefs for operations display access.",
           "Orders Link: Share with staff for order management.",
-          "Menu Link: Share for menu editing access.",
+          "Catalog Link: Share for catalog editing access.",
           "Inventory Link: Share for stock management access.",
           "Reservation Link: Share for booking management.",
           "Customer Link: Share with CRM/loyalty staff to view & manage customers, phones, order history, loyalty points, and VIP tags.",
@@ -555,19 +555,19 @@ export const guideSections: GuideSection[] = [
         ]
       },
       {
-        tab: "Menu Customization",
+        tab: "Catalog Customization",
         steps: [
-          "Select menu theme from available options.",
+          "Select catalog theme from available options.",
           "Customize colors: primary, background, card, and text colors.",
-          "Upload a separate menu logo (different from store logo).",
-          "Set menu open and close times.",
-          "Configure WiFi network name to show on digital menu.",
+          "Upload a separate catalog logo (different from store logo).",
+          "Set catalog open and close times.",
+          "Configure WiFi network name to show on digital catalog.",
           "Preview all changes before saving."
         ]
       }
     ],
     tips: [
-      "Keep contact details updated — they appear on all bills and menus.",
+      "Keep contact details updated — they appear on all bills and catalogs.",
       "Set strong passwords for shared links to prevent unauthorized access.",
       "Review settings after any major change to your business operations."
     ]
@@ -599,7 +599,7 @@ export const guideSections: GuideSection[] = [
           "Click the 'Switch' button next to it.",
           "Confirm the switch in the dialog.",
           "The dashboard reloads instantly with the new store's data.",
-          "All tabs (Orders, Menu, POS, Analytics) now show the switched store.",
+          "All tabs (Orders, Catalog, POS, Analytics) now show the switched store.",
           "Switch back the same way at any time."
         ]
       },
@@ -617,7 +617,7 @@ export const guideSections: GuideSection[] = [
     tips: [
       "Linking only requires Access Code + Password — no face scan or OTP.",
       "Use it to manage branches, franchises, or partner outlets from one login.",
-      "Each linked store keeps its own menu, orders, customers, and settings.",
+      "Each linked store keeps its own catalog, orders, customers, and settings.",
       "Switching is instant — one click reloads the dashboard for the new store.",
       "Keep store passwords confidential to prevent unauthorized linking."
     ]
@@ -677,7 +677,7 @@ export const guideSections: GuideSection[] = [
           "Open the Stamp Card settings card.",
           "Set 'Stamps Required' (e.g. 10 stamps = 1 reward).",
           "Choose Reward Type: Flat discount, Percentage, or Free Item.",
-          "Enter the reward value (e.g. ₹100 off, 20%, or pick a menu item).",
+          "Enter the reward value (e.g. ₹100 off, 20%, or pick a catalog item).",
           "Optionally set a max discount cap for percentage rewards.",
           "Add a reward label (e.g. 'Free Coffee' or '₹100 Off').",
           "Toggle 'Enabled' and save."
@@ -715,7 +715,7 @@ export const guideSections: GuideSection[] = [
     ],
     tips: [
       "Keep the reward valuable but achievable (e.g. 7-10 stamps works best).",
-      "Promote the loyalty card on receipts and the digital menu.",
+      "Promote the loyalty card on receipts and the digital catalog.",
       "Free item rewards drive higher repeat visits than flat discounts.",
       "Review the Customers tab monthly to see your most loyal stamp earners."
     ]
@@ -769,18 +769,18 @@ export const guideSections: GuideSection[] = [
     ]
   },
   {
-    id: "menu-access-control",
-    title: "Digital Menu Access Control",
+    id: "catalog-access-control",
+    title: "Digital Catalog Access Control",
     icon: Shield,
-    description: "Control who can access your digital menu and when.",
+    description: "Control who can access your digital catalog and when.",
     subGuides: [
       {
         tab: "Access Types",
         steps: [
-          "Go to Settings → Digital Menu tab.",
-          "Find the 'Menu Access Type' section.",
+          "Go to Settings → Digital Catalog tab.",
+          "Find the 'Catalog Access Type' section.",
           "Choose from 3 access types:",
-          "  • Open — Anyone with the link can view your menu.",
+          "  • Open — Anyone with the link can view your catalog.",
           "  • Password Protected — Customers must enter a password to view.",
           "  • Location Based (Geo-fence) — Only customers near your store can access.",
           "Click 'Save Settings' after selecting."
@@ -790,7 +790,7 @@ export const guideSections: GuideSection[] = [
         tab: "Password Protection",
         steps: [
           "Select 'Password' as the access type.",
-          "Enter a menu password in the field provided.",
+          "Enter a catalog password in the field provided.",
           "Click 'Save Settings'.",
           "When customers scan the QR code, they'll be asked to enter the password.",
           "Share the password verbally or on table cards.",
@@ -805,54 +805,54 @@ export const guideSections: GuideSection[] = [
           "Set the access radius in meters (e.g., 100m, 500m).",
           "Click 'Save Settings'.",
           "Customers outside the radius will see a 'Not in range' message.",
-          "This prevents competitors from viewing your menu remotely."
+          "This prevents competitors from viewing your catalog remotely."
         ]
       },
       {
         tab: "Operating Hours",
         steps: [
-          "In Settings → Digital Menu, find 'Operating Hours'.",
-          "Set your menu open time (e.g., 9:00 AM).",
-          "Set your menu close time (e.g., 11:00 PM).",
+          "In Settings → Digital Catalog, find 'Operating Hours'.",
+          "Set your catalog open time (e.g., 9:00 AM).",
+          "Set your catalog close time (e.g., 11:00 PM).",
           "Click 'Save Settings'.",
           "Outside these hours, customers see a 'Currently Closed' message.",
-          "Leave blank to keep the menu available 24/7."
+          "Leave blank to keep the catalog available 24/7."
         ]
       }
     ],
     tips: [
-      "Use geo-fencing for dine-in only restaurants to prevent menu scraping.",
-      "Password protection is great for private events or exclusive menus.",
-      "Set operating hours to avoid orders when your kitchen is closed."
+      "Use geo-fencing for in-store only stores to prevent catalog scraping.",
+      "Password protection is great for private events or exclusive catalogs.",
+      "Set operating hours to avoid orders when your operations is closed."
     ]
   },
   {
-    id: "kot-printing",
-    title: "KOT / Receipt Printing",
+    id: "order ticket-printing",
+    title: "Order Ticket / Receipt Printing",
     icon: Printer,
-    description: "Everything about Kitchen Order Tickets (KOT), tokens, bill formats and the KOT + Bill combo flow.",
+    description: "Everything about Operations Order Tickets (Order Ticket), tokens, bill formats and the Order Ticket + Bill combo flow.",
     subGuides: [
       {
-        tab: "What is a KOT?",
+        tab: "What is a Order Ticket?",
         steps: [
-          "KOT (Kitchen Order Ticket) is a paper slip sent to the kitchen for every new order.",
-          "It shows only what the kitchen needs: token number, items, quantities, modifiers, special instructions — no prices.",
+          "Order Ticket (Operations Order Ticket) is a paper slip sent to the operations for every new order.",
+          "It shows only what the operations needs: token number, items, quantities, modifiers, special instructions — no prices.",
           "The customer bill is a separate slip that includes prices, taxes, discounts and payment method.",
           "Every order automatically gets a daily token number in the range T-101 → T-999 (resets each business day).",
           "Tokens are also shown on the on-screen order card and on the Token Display board (/token-display?store=<id>)."
         ]
       },
       {
-        tab: "Print KOT only",
+        tab: "Print Order Ticket only",
         steps: [
-          "Step 1 — Prerequisite: Settings → General → Default Bill Format is set to a plain format (Thermal 58mm, Thermal 80mm, A4 or A5). The standalone KOT button appears only in this mode.",
-          "Step 2 — Also confirm Settings → Modular Settings → KOT + Bill Mode is turned ON, otherwise the KOT button and token badges are hidden everywhere.",
+          "Step 1 — Prerequisite: Settings → General → Default Bill Format is set to a plain format (Thermal 58mm, Thermal 80mm, A4 or A5). The standalone Order Ticket button appears only in this mode.",
+          "Step 2 — Also confirm Settings → Modular Settings → Order Ticket + Bill Mode is turned ON, otherwise the Order Ticket button and token badges are hidden everywhere.",
           "Step 3 — Take the order in POS as usual and click Place Order. The order lands on the Orders tab with an auto-assigned token (T-###).",
-          "Step 4 — Open the Orders tab, find the new order card, and click the orange KOT button.",
-          "Step 5 — Your browser's print dialog opens with the 58mm kitchen slip (no prices). Pick your kitchen printer and confirm.",
-          "Step 6 — The kitchen slip prints with: TOKEN block, order number, time, order type, table number, and each item with quantity, modifiers and special instructions.",
+          "Step 4 — Open the Orders tab, find the new order card, and click the orange Order Ticket button.",
+          "Step 5 — Your browser's print dialog opens with the 58mm operations slip (no prices). Pick your operations printer and confirm.",
+          "Step 6 — The operations slip prints with: TOKEN block, order number, time, order type, table number, and each item with quantity, modifiers and special instructions.",
           "Step 7 — When the customer is ready to pay, click the Bill button on the same order to print the customer receipt separately.",
-          "Step 8 — If you later add more items via Edit Order → Save, an 'Additional KOT' with only the new items prints automatically (marked ADD-ON ITEMS ONLY). No duplicate items are re-sent to the kitchen.",
+          "Step 8 — If you later add more items via Edit Order → Save, an 'Additional Order Ticket' with only the new items prints automatically (marked ADD-ON ITEMS ONLY). No duplicate items are re-sent to the operations.",
           "Tip — If nothing prints, allow pop-ups for this site in your browser and make sure a default printer is set in the OS."
         ]
       },
@@ -867,28 +867,28 @@ export const guideSections: GuideSection[] = [
         ]
       },
       {
-        tab: "KOT + Bill (one-click combo)",
+        tab: "Order Ticket + Bill (one-click combo)",
         steps: [
-          "Step 1 — Turn ON Settings → Modular Settings → KOT + Bill Mode. This enables the combo formats and the token workflow.",
-          "Step 2 — In Settings → General → Default Bill Format, choose KOT + Bill 58mm or KOT + Bill 80mm to match your printer roll.",
-          "Step 3 — Set Settings → KOT + Bill print delay (default 1800ms). Increase to 2500–3000ms if your printer cuts the two slips wrong or merges them into one.",
+          "Step 1 — Turn ON Settings → Modular Settings → Order Ticket + Bill Mode. This enables the combo formats and the token workflow.",
+          "Step 2 — In Settings → General → Default Bill Format, choose Order Ticket + Bill 58mm or Order Ticket + Bill 80mm to match your printer roll.",
+          "Step 3 — Set Settings → Order Ticket + Bill print delay (default 1800ms). Increase to 2500–3000ms if your printer cuts the two slips wrong or merges them into one.",
           "Step 4 — Click Save Settings.",
           "Step 5 — Take the order in POS and click Place Order. The order gets an auto-assigned token (T-###) shown as a red badge on the order card.",
-          "Step 6 — Open the Orders tab and click the KOT + Bill button on the order card.",
-          "Step 7 — The printer prints two slips back-to-back on the same roll:\n   • Slip 1 — Kitchen KOT (no prices, big TOKEN, item list, modifiers, notes).\n   • Slip 2 — Customer Bill (prices, taxes, discounts, payment method, UPI QR, TOKEN block on top).",
-          "Step 8 — Tear off both slips: hand the KOT to the kitchen, hand the bill to the customer.",
-          "Step 9 — If you edit the order later and add items, an Additional KOT with only the new items is printed automatically on Save.",
-          "Tip — This flow is designed for single-printer stores where the counter and kitchen share one thermal printer. If you have separate printers, use 'Print KOT only' + 'Print Customer Bill' instead."
+          "Step 6 — Open the Orders tab and click the Order Ticket + Bill button on the order card.",
+          "Step 7 — The printer prints two slips back-to-back on the same roll:\n   • Slip 1 — Operations Order Ticket (no prices, big TOKEN, item list, modifiers, notes).\n   • Slip 2 — Customer Bill (prices, taxes, discounts, payment method, UPI QR, TOKEN block on top).",
+          "Step 8 — Tear off both slips: hand the Order Ticket to the operations, hand the bill to the customer.",
+          "Step 9 — If you edit the order later and add items, an Additional Order Ticket with only the new items is printed automatically on Save.",
+          "Tip — This flow is designed for single-printer stores where the counter and operations share one thermal printer. If you have separate printers, use 'Print Order Ticket only' + 'Print Customer Bill' instead."
         ]
       },
       {
-        tab: "KOT + Bill Mode toggle",
+        tab: "Order Ticket + Bill Mode toggle",
         steps: [
-          "The Modular Setting 'KOT + Bill Mode' controls whether the KOT/token workflow is used at all.",
-          "Go to Settings → Modular Settings → KOT + Bill Mode.",
-          "ON: KOT + Bill formats become available, order cards show the T-### token badge, bills print the TOKEN block, and the action button reads 'KOT + Bill'.",
-          "OFF (default): KOT + Bill formats are hidden. Any stored KOT + Bill format is automatically downgraded to the equivalent plain thermal receipt. Token badges disappear from the Orders tab and Edit Order dialog. The standalone KOT button is hidden. The action button reads 'Bill'.",
-          "Use this toggle to switch a store between 'kitchen + counter' style (ON) and 'plain counter receipt' style (OFF) without changing any other setting."
+          "The Modular Setting 'Order Ticket + Bill Mode' controls whether the Order Ticket/token workflow is used at all.",
+          "Go to Settings → Modular Settings → Order Ticket + Bill Mode.",
+          "ON: Order Ticket + Bill formats become available, order cards show the T-### token badge, bills print the TOKEN block, and the action button reads 'Order Ticket + Bill'.",
+          "OFF (default): Order Ticket + Bill formats are hidden. Any stored Order Ticket + Bill format is automatically downgraded to the equivalent plain thermal receipt. Token badges disappear from the Orders tab and Edit Order dialog. The standalone Order Ticket button is hidden. The action button reads 'Bill'.",
+          "Use this toggle to switch a store between 'operations + counter' style (ON) and 'plain counter receipt' style (OFF) without changing any other setting."
         ]
       },
       {
@@ -896,37 +896,37 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Tokens (T-101 to T-999) are assigned automatically on the server for every new order in a store's business day.",
           "The daily counter resets based on the store's 'Business Day Reset Time' (Settings → General).",
-          "Tokens print inside a bordered TOKEN block at the top of the bill and in a large font on the KOT.",
+          "Tokens print inside a bordered TOKEN block at the top of the bill and in a large font on the Order Ticket.",
           "Open /token-display?store=<storeId> on a TV or secondary screen to show a live 'Now Serving' board — Ready orders flash green, Preparing orders appear in a side column.",
           "The token board auto-refreshes in real time via realtime + a 10s poll."
         ]
       },
       {
-        tab: "Kitchen Display (paperless)",
+        tab: "Operations Display (paperless)",
         steps: [
-          "Instead of printing paper KOTs, open the Kitchen Display tab on a tablet in the kitchen.",
+          "Instead of printing paper Order Tickets, open the Operations Display tab on a tablet in the operations.",
           "New orders appear as tiles with token number, table, items, modifiers and elapsed time.",
           "Chefs mark items as 'Preparing' → 'Ready', which updates the customer's order status and the Token Display.",
-          "You can run Kitchen Display AND print KOTs together for backup, or use only one of them."
+          "You can run Operations Display AND print Order Tickets together for backup, or use only one of them."
         ]
       },
       {
         tab: "Troubleshooting",
         steps: [
           "Nothing prints → allow pop-ups for the site in your browser, and make sure a printer is set as default in the OS.",
-          "KOT + Bill prints as one long slip → increase 'KOT + Bill print delay' in Settings (try 2000–3000ms).",
-          "Wrong paper width → pick Thermal 58mm vs Thermal 80mm (or the matching KOT + Bill variant) to match your printer roll.",
-          "Token shows as '—' on the KOT → the order was created before tokens were enabled or the store's business day reset was misconfigured; re-check Settings → General → Business Day Reset Time.",
-          "Button says 'KOT + Bill' but you don't want a KOT → turn OFF Settings → Modular Settings → KOT + Bill Mode.",
-          "Additional KOT for edited orders → happens automatically on Save in the Edit Order dialog; it prints only the newly added items with an 'ADD-ON ITEMS ONLY' banner."
+          "Order Ticket + Bill prints as one long slip → increase 'Order Ticket + Bill print delay' in Settings (try 2000–3000ms).",
+          "Wrong paper width → pick Thermal 58mm vs Thermal 80mm (or the matching Order Ticket + Bill variant) to match your printer roll.",
+          "Token shows as '—' on the Order Ticket → the order was created before tokens were enabled or the store's business day reset was misconfigured; re-check Settings → General → Business Day Reset Time.",
+          "Button says 'Order Ticket + Bill' but you don't want a Order Ticket → turn OFF Settings → Modular Settings → Order Ticket + Bill Mode.",
+          "Additional Order Ticket for edited orders → happens automatically on Save in the Edit Order dialog; it prints only the newly added items with an 'ADD-ON ITEMS ONLY' banner."
         ]
       }
     ],
     tips: [
       "Use Thermal 58mm / 80mm for standard receipt printers; A4/A5 only if you need a GST invoice on plain paper.",
-      "For single-printer stores, KOT + Bill 80mm is the fastest workflow: one click, one printer, kitchen + customer served together.",
-      "KOTs only print new / modified items when you edit an order — no duplicates for the kitchen.",
-      "Turn off 'KOT + Bill Mode' in Modular Settings for takeaway-only counters that don't need a kitchen ticket."
+      "For single-printer stores, Order Ticket + Bill 80mm is the fastest workflow: one click, one printer, operations + customer served together.",
+      "Order Tickets only print new / modified items when you edit an order — no duplicates for the operations.",
+      "Turn off 'Order Ticket + Bill Mode' in Modular Settings for takeaway-only counters that don't need a operations ticket."
     ]
   },
   {
@@ -942,7 +942,7 @@ export const guideSections: GuideSection[] = [
           "Click 'Add Platform Order' button.",
           "Select the platform: Zomato, Swiggy, or Other.",
           "Enter the platform order number.",
-          "Add items from your menu to the order.",
+          "Add items from your catalog to the order.",
           "Enter customer details if available.",
           "Click 'Place Order' — it appears in your order queue.",
           "The order is tagged with the platform name for tracking."
@@ -975,7 +975,7 @@ export const guideSections: GuideSection[] = [
         tab: "Enable Notifications",
         steps: [
           "New order notifications are enabled by default.",
-          "A sound plays when a new order is placed from the digital menu.",
+          "A sound plays when a new order is placed from the digital catalog.",
           "The sidebar shows a badge count for pending orders.",
           "Visual alerts appear on the dashboard for active orders.",
           "Make sure your device volume is turned up to hear alerts."
@@ -994,7 +994,7 @@ export const guideSections: GuideSection[] = [
     ],
     tips: [
       "Keep a dedicated device with the dashboard open during business hours.",
-      "The kitchen display also shows new order alerts in real-time."
+      "The operations display also shows new order alerts in real-time."
     ]
   },
   {
@@ -1119,8 +1119,8 @@ export const guideSections: GuideSection[] = [
         tab: "Plan Overview",
         steps: [
           "SALEzy offers three subscription tiers: Starter, Pro, and Local (Desktop).",
-          "Starter includes core POS, inventory, analytics, and digital menu (1 theme).",
-          "Pro includes everything in Starter PLUS Tables, Reservations, Kitchen Display (KDS), multiple counters, multiple menu themes, geo-fencing, and advanced customer insights.",
+          "Starter includes core POS, inventory, analytics, and digital catalog (1 theme).",
+          "Pro includes everything in Starter PLUS Tables, Reservations, Operations Display (KDS), multiple counters, multiple catalog themes, geo-fencing, and advanced customer insights.",
           "Local is a desktop-only plan — all data stays on your PC via SQLite (no cloud).",
           "Each tier comes in 3-month, 6-month, and 12-month durations. Longer = cheaper per month.",
           "Starter: ₹999 (3mo) • ₹1,799 (6mo) • ₹3,349 (12mo).",
@@ -1132,24 +1132,24 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Starter Features",
         steps: [
-          "POS Billing, Order Management, Scan & QR Order, Digital QR Menu (1 Theme).",
+          "POS Billing, Order Management, Scan & QR Order, Digital QR Catalog (1 Theme).",
           "Easy GST Billing, Analytics Dashboard, Inventory Management.",
           "Store Assistant (AI), Multi-Store Management, Promo Codes & Discounts.",
           "Cash Register (1 Counter), Customer Dues (Khata) Management.",
-          "Offline Mode, Basic Reports & Export, Combo & Occasion Menus.",
-          "Item Variants & Modifiers, Captain App, Priority Support."
+          "Offline Mode, Basic Reports & Export, Combo & Occasion Catalogs.",
+          "Item Variants & Modifiers, Store Manager App, Priority Support."
         ]
       },
       {
         tab: "Pro Features (adds to Starter)",
         steps: [
-          "Menu Scheduling (Open/Close times).",
-          "Table Management + Table-wise Order Analytics.",
+          "Catalog Scheduling (Open/Close times).",
+          "Table Management + Section-wise Order Analytics.",
           "Reservations System + Customer Reservation Portal.",
-          "Kitchen Display (KDS) + Order Display Link.",
+          "Operations Display (KDS) + Order Display Link.",
           "Multiple Cash Counters + Counter Analytics.",
-          "Multiple Digital Menu Themes (6 themes).",
-          "Menu Geo-Fencing & WiFi Lock.",
+          "Multiple Digital Catalog Themes (6 themes).",
+          "Catalog Geo-Fencing & WiFi Lock.",
           "Advanced Customer Insights + Customer Lifetime Value tracking."
         ]
       },
@@ -1171,7 +1171,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Runs as a desktop app — all data is stored locally on your PC (SQLite).",
           "Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants.",
-          "Excluded (cloud-only): Scan & QR Order, Digital QR Menu, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics.",
+          "Excluded (cloud-only): Scan & QR Order, Digital QR Catalog, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics.",
           "Best for single-store owners who want offline-first, private, low-cost operation."
         ]
       },
@@ -1236,7 +1236,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Find the software card you want to rename.",
           "Click the 'T' (rename) icon in the bottom action bar.",
-          "Enter your custom name (e.g., 'Branch 2 POS' instead of 'Restaurant POS').",
+          "Enter your custom name (e.g., 'Branch 2 POS' instead of 'Store POS').",
           "Click the checkmark to save the new name.",
           "The custom name will display on the card instead of the default name."
         ]
@@ -1270,18 +1270,18 @@ export const guideSections: GuideSection[] = [
           "Click the 'SALEzy Assistant' tab from the sidebar.",
           "You'll see a chat interface — type your question or command.",
           "The assistant understands natural language, so just ask normally.",
-          "Example: 'How do I add a menu item?' or 'Show me today's orders'.",
+          "Example: 'How do I add a catalog item?' or 'Show me today's orders'.",
           "The assistant provides step-by-step instructions and can guide you to the right page."
         ]
       },
       {
         tab: "What You Can Ask",
         steps: [
-          "Menu questions: 'How to add categories?', 'How to set variants?'",
+          "Catalog questions: 'How to add categories?', 'How to set variants?'",
           "Order queries: 'Show pending orders', 'How to use POS?'",
           "Settings help: 'How to set up UPI?', 'How to change my theme?'",
           "Analytics: 'What are my top selling items?', 'Show peak hours'",
-          "Features: 'How to enable kitchen display?', 'How to set up cash counters?'",
+          "Features: 'How to enable operations display?', 'How to set up cash counters?'",
           "Subscription: 'What is my current plan?', 'How to upgrade?'"
         ]
       },
@@ -1300,7 +1300,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Use the 'Clear Chat' button (trash icon) to start a fresh conversation.",
           "The assistant remembers context within the current session.",
-          "Ask 'Show me my menu summary' to get a quick overview of your menu.",
+          "Ask 'Show me my catalog summary' to get a quick overview of your catalog.",
           "Ask about any feature — the assistant covers all store management topics.",
           "If the assistant can't answer, raise a support ticket from the Help & Support tab."
         ]
@@ -1323,10 +1323,10 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Open SALEzy in Google Chrome or Microsoft Edge browser.",
           "Look for the install icon (⊕) in the address bar at the top right.",
-          "Alternatively, click the 3-dot menu (⋮) → 'Install SALEzy'.",
+          "Alternatively, click the 3-dot catalog (⋮) → 'Install SALEzy'.",
           "Click 'Install' in the confirmation popup.",
           "SALEzy will now open as a standalone desktop app — no browser bars!",
-          "Find SALEzy in your Start Menu or Desktop for quick access."
+          "Find SALEzy in your Start Catalog or Desktop for quick access."
         ]
       },
       {
@@ -1334,7 +1334,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Open SALEzy in Google Chrome browser.",
           "Click the install icon (⊕) in the address bar at the top right.",
-          "Or go to 3-dot menu (⋮) → 'Install SALEzy'.",
+          "Or go to 3-dot catalog (⋮) → 'Install SALEzy'.",
           "Click 'Install' in the popup.",
           "SALEzy appears in your Applications folder and Launchpad.",
           "Open it anytime like a native Mac app."
@@ -1345,7 +1345,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Open SALEzy in Google Chrome on your Android phone or tablet.",
           "You may see an 'Add to Home Screen' banner — tap it to install instantly.",
-          "If no banner appears, tap the 3-dot menu (⋮) at the top right.",
+          "If no banner appears, tap the 3-dot catalog (⋮) at the top right.",
           "Tap 'Add to Home Screen' or 'Install App'.",
           "Tap 'Install' or 'Add' to confirm.",
           "SALEzy icon will appear on your home screen — tap to open like any app."
@@ -1356,7 +1356,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Open SALEzy in Safari (must use Safari, not Chrome or other browsers).",
           "Tap the Share button (⬆️ square with arrow) at the bottom of the screen.",
-          "Scroll down in the share menu and tap 'Add to Home Screen'.",
+          "Scroll down in the share catalog and tap 'Add to Home Screen'.",
           "Optionally edit the app name, then tap 'Add' in the top right.",
           "SALEzy icon appears on your home screen.",
           "Open it to use SALEzy as a full-screen app without Safari controls."
@@ -1541,10 +1541,10 @@ export const guideSections: GuideSection[] = [
         tab: "What is Membership?",
         steps: [
           "A paid loyalty tier — customer pays a one-time or recurring fee to become a member.",
-          "Members get exclusive perks: % discount on every bill, priority orders, special menu items, birthday rewards.",
+          "Members get exclusive perks: % discount on every bill, priority orders, special catalog items, birthday rewards.",
           "Tracked by customer phone number — perks auto-apply at POS once recognized.",
           "Different from Stamp Card (visit-based free reward) and Wallet (prepaid balance).",
-          "Best for restaurants with daily regulars, office crowds, and premium positioning."
+          "Best for stores with daily regulars, office crowds, and premium positioning."
         ]
       },
       {
@@ -1590,7 +1590,7 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Use Cases & Advantages",
         steps: [
-          "Premium positioning — 'Member-only' menu items justify higher prices.",
+          "Premium positioning — 'Member-only' catalog items justify higher prices.",
           "Upfront revenue — collect 6/12 months of value on day one.",
           "Lock-in regulars — they keep coming back to use their discount.",
           "Birthday & festival perks build emotional loyalty.",

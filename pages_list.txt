@@ -7,7 +7,7 @@ CreateStore.tsx
 CustomerReservation.tsx
 CustomerWallet.tsx
 DemoDashboard.tsx
-DigitalMenu.tsx
+DigitalCatalog.tsx
 EmployeeCashCounter.tsx
 HeadAdminDashboard.tsx
 HeadAdminLogin.tsx

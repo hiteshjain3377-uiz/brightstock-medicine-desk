@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { syncLeadById } from "@/lib/superadmin-sync";
-import callCenterImage from "@/assets/call-center-support.png";
+import contactSupportAsset from "@/assets/contact-support.png.asset.json";
 
 const contactQuerySchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(100, "Name is too long"),

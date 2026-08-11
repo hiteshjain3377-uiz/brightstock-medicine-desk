@@ -623,29 +623,29 @@ export const guideSections: GuideSection[] = [
     ]
   },
   {
-    id: "food-aggregators",
+    id: "external-platforms",
     title: "External Platforms",
     icon: Bike,
-    description: "Manage online food delivery platforms (Zomato, Swiggy, etc.) connected to your store.",
+    description: "Manage online sales platforms (Zomato, Swiggy, etc.) connected to your store.",
     subGuides: [
       {
-        tab: "Add an Aggregator",
+        tab: "Add a Platform",
         steps: [
-          "Go to Settings → General and find the 'Food Aggregators' card.",
-          "Click 'Add Aggregator' to open the form.",
+          "Go to Settings → General and find the 'External Platforms' card.",
+          "Click 'Add Platform' to open the form.",
           "Enter the platform name (e.g. Zomato, Swiggy, Uber Eats, DoorDash).",
           "Toggle it Active so it appears in POS and Order Management.",
-          "Click Save — the aggregator is now available across your store."
+          "Click Save — the platform is now available across your store."
         ]
       },
       {
         tab: "Use in POS & Orders",
         steps: [
           "Open the POS tab and start a new order.",
-          "Choose 'Online Order' and pick the aggregator from the list.",
+          "Choose 'Online Order' and pick the platform from the list.",
           "Complete the bill — the order is tagged with the platform name.",
-          "In Order Management, filter by platform to see Zomato/Swiggy orders only.",
-          "Analytics breaks down revenue per aggregator automatically."
+          "In Order Management, filter by platform to see platform-specific orders.",
+          "Analytics breaks down revenue per platform automatically."
         ]
       },
       {

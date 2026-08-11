@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from
 import { Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import walletCoinLogo from "@/assets/wallet-coin-logo.png";
-import walletBrandLogo from "@/assets/salezy-logo.png";
+import walletBrandLogoWhite from "@/assets/salezy-logo-white.png.asset.json";
 import { AddonTermsDialog, WALLET_TERMS } from "@/components/AddonTermsDialog";
 
 interface CoinProps {

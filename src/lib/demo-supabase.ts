@@ -48,8 +48,7 @@ function buildSeed(): Tables {
     name: string,
     price: number,
     inStock = true,
-    stock: number | null = null,
-    pairing: string[] = [],
+    stock: number | null = null
   ) => ({
     id: uuid(),
     store_id: storeId,

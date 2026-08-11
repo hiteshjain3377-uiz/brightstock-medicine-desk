@@ -39,8 +39,8 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "link store": ["How to switch stores?", "How to unlink a store?"],
   "switch store": ["How to link another store?", "How to unlink a store?"],
   "aggregator": ["How to add Zomato?", "How to add Swiggy?", "How to view platform orders?"],
-  "zomato": ["How to add a food aggregator?", "How to add platform order?", "Show me today's orders"],
-  "swiggy": ["How to add a food aggregator?", "How to add platform order?", "Show me today's orders"],
+  "zomato": ["How to add an external platform?", "How to add platform order?", "Show me today's orders"],
+  "swiggy": ["How to add an external platform?", "How to add platform order?", "Show me today's orders"],
   "stamp": ["How to set up stamp card?", "How to redeem stamps?", "How to send stamp reminder?"],
   "loyalty card": ["How to set up stamp card?", "How to redeem stamps?"],
   "reward": ["How to set up stamp card?", "How to set loyalty discounts?"],
@@ -89,7 +89,7 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "order ticket": ["How to use Operations Display?", "How to change bill format?"],
   "receipt": ["How to send bill via WhatsApp?", "How to change bill format?"],
   "bill format": ["How to print Order Ticket?", "How to send bill via WhatsApp?"],
-  "platform": ["How to add a food aggregator?", "Show me today's orders", "How to use POS?"],
+  "platform": ["How to add an external platform?", "Show me today's orders", "How to use POS?"],
   "notification": ["Show pending orders", "How to configure settings?"],
   "dashboard": ["Show me today's orders", "How to view analytics?"],
   "booking": ["Show today's reservations", "How to manage tables?"],
@@ -337,7 +337,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
     answer: `**Changing Your Admin Password:**\n\n1. Go to **Settings → General**\n2. Scroll to the **Security** section\n3. Find the **Admin Password** field\n4. Enter your new password\n5. Click **Save Settings** to update\n6. Use the new password on your next login\n\n**Changing Access Code:**\n1. Go to **Settings → General**\n2. Find the **Access Code** field\n3. Enter a new access code\n4. Click **Save Settings**\n\n**Forgot Password?**\n1. On the login page, click **"Forgot Password"**\n2. Enter your registered email\n3. Verify with the OTP sent to your email\n4. Set a new password\n\n💡 **Tips:**\n• Change your password regularly — at least every 3 months\n• Use a strong password: mix of letters, numbers, and symbols\n• Never share your admin password with counter staff — use counter passwords instead\n• If you suspect unauthorized access, change your password immediately`
   },
   {
-    keywords: ["food aggregator", "aggregator", "zomato", "swiggy", "uber eats", "doordash", "online delivery platform", "delivery platform", "platform order"],
+    keywords: ["external platform", "aggregator", "zomato", "swiggy", "uber eats", "doordash", "online delivery platform", "delivery platform", "platform order"],
     answer: `**External Platforms:**\n\nManage online sales platforms (Zomato, Swiggy, Uber Eats, etc.) connected to your store.\n\n**Adding a Platform:**\n1. Go to **Settings → General** and find the **External Platforms** card\n2. Click **"Add Platform"**\n3. Enter the platform name (e.g. Zomato, Swiggy)\n4. Toggle it **Active** so it appears in POS and Order Management\n5. Click **Save**\n\n**Using in POS & Orders:**\n1. Open the **POS** tab and start a new order\n2. Choose **"Online Order"** and pick the platform from the list\n3. Complete the bill — the order is tagged with the platform name\n4. In **Order Management**, filter by platform to see platform-specific orders\n5. **Analytics** breaks down revenue per platform automatically\n\n**Enable / Disable / Remove:**\n• Toggle the **Active** switch to hide a platform temporarily\n• Disabled platforms won't appear in the POS dropdown\n• Click the **trash icon** to remove permanently — past orders stay tagged\n\n💡 Use consistent names (e.g. always 'Zomato'). Add every platform you receive orders from to keep analytics accurate.`
   },
   {

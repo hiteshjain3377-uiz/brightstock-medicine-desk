@@ -1951,7 +1951,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           </CardContent>
         </Card>
 
-        {/* Food Aggregators - moved directly below Change Password */}
+        {/* External Platforms - moved directly below Change Password */}
         <FoodAggregatorsCard storeId={storeId} />
 
         <MultiStoreManagement storeId={storeId} />

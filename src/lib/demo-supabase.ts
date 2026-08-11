@@ -345,8 +345,8 @@ function buildSeed(): Tables {
     store_id: storeId,
     is_enabled: true,
     stamps_required: 10,
-    reward_description: "Free coffee",
-    minimum_order_amount: 100,
+    reward_description: "₹500 Discount",
+    minimum_order_amount: 1000,
     created_at: nowIso,
     updated_at: nowIso,
   }];

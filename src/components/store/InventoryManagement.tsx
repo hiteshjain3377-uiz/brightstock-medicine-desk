@@ -20,7 +20,6 @@ import {
 
 import { cn } from "@/lib/utils";
 import * as XLSX from "xlsx";
-import PairingAutocomplete from "@/components/store/PairingAutocomplete";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface InventoryItem {
@@ -33,7 +32,6 @@ interface InventoryItem {
   is_bestseller: boolean;
   is_available: boolean;
   stock: number | null;
-  recommended_pairing: string[] | null;
   category_id: string;
   category_name?: string;
 }
@@ -84,7 +82,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     is_vegetarian: false,
     is_bestseller: false,
     stock: "",
-    recommended_pairing: "",
   });
 
   // Load threshold from localStorage
@@ -105,7 +102,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
       supabase.from("SALEzy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("SALEzy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
+      supabase.from("SALEzy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
       supabase.from("SALEzy_catalog_items").select("name").eq("store_id", storeId).order("name"),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -188,7 +185,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const resetForm = () => {
-    setFormData({ name: "", description: "", price: "", category_id: "", is_vegetarian: false, is_bestseller: false, stock: "", recommended_pairing: "" });
+    setFormData({ name: "", description: "", price: "", category_id: "", is_vegetarian: false, is_bestseller: false, stock: "", });
   };
 
   const handleSaveItem = async () => {
@@ -263,7 +260,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       "Type (Veg/Non-Veg)": item.is_vegetarian ? "Veg" : "Non-Veg",
       "Bestseller (Yes/No)": item.is_bestseller ? "Yes" : "No",
       "Available": item.is_available ? "Yes" : "No",
-      "Recommended Pairings": item.recommended_pairing?.join(", ") || "",
     }));
     const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
@@ -286,7 +282,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         "Stock": 50,
         "Type (Veg/Non-Veg)": "Veg",
         "Bestseller (Yes/No)": "No",
-        "Recommended Pairings": "Samosa, Cookie",
       },
       {
         "Category": "",
@@ -296,7 +291,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         "Stock": 30,
         "Type (Veg/Non-Veg)": "Veg",
         "Bestseller (Yes/No)": "Yes",
-        "Recommended Pairings": "",
       },
       {
         "Category": "Snacks",
@@ -306,7 +300,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         "Stock": 25,
         "Type (Veg/Non-Veg)": "Non-Veg",
         "Bestseller (Yes/No)": "No",
-        "Recommended Pairings": "Cold Coffee",
       },
     ];
 
@@ -365,7 +358,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         const stockRaw = row["Stock"];
         const typeValue = row["Type (Veg/Non-Veg)"]?.toString().trim().toLowerCase();
         const bestsellerVal = row["Bestseller (Yes/No)"]?.toString().trim().toLowerCase();
-        const pairingsRaw = row["Recommended Pairings"]?.toString().trim() || "";
 
         if (!categoryName && lastCategoryName) categoryName = lastCategoryName;
         if (categoryName) lastCategoryName = categoryName;
@@ -395,7 +387,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             stock: parseInt(stockRaw),
             isVegetarian: typeValue === "veg" || typeValue === "vegetarian",
             isBestseller: bestsellerVal === "yes" || bestsellerVal === "y",
-            pairings: pairingsRaw ? pairingsRaw.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
           });
         }
       });
@@ -440,7 +431,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           is_vegetarian: validRow.isVegetarian,
           is_bestseller: validRow.isBestseller,
           is_available: validRow.stock > 0,
-          recommended_pairing: validRow.pairings.length > 0 ? validRow.pairings : null,
         });
         if (!itemError) itemsAdded++;
       }
@@ -654,7 +644,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <TableHead className="text-center">Veg</TableHead>
                     <TableHead className="text-center">Bestseller</TableHead>
                     <TableHead>Stock</TableHead>
-                    <TableHead>Pairings</TableHead>
                     <TableHead className="text-center">Available</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>

@@ -4,17 +4,17 @@ import { Check, ChevronRight, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const CatalogbarCatalog = MenubarPrimitive.Catalog;
+const MenubarMenu = MenubarPrimitive.Menu;
 
-const CatalogbarGroup = MenubarPrimitive.Group;
+const MenubarGroup = MenubarPrimitive.Group;
 
-const CatalogbarPortal = MenubarPrimitive.Portal;
+const MenubarPortal = MenubarPrimitive.Portal;
 
-const CatalogbarSub = MenubarPrimitive.Sub;
+const MenubarSub = MenubarPrimitive.Sub;
 
-const CatalogbarRadioGroup = MenubarPrimitive.RadioGroup;
+const MenubarRadioGroup = MenubarPrimitive.RadioGroup;
 
-const Catalogbar = React.forwardRef<
+const Menubar = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Root>
 >(({ className, ...props }, ref) => (
@@ -24,9 +24,9 @@ const Catalogbar = React.forwardRef<
     {...props}
   />
 ));
-Catalogbar.displayName = MenubarPrimitive.Root.displayName;
+Menubar.displayName = MenubarPrimitive.Root.displayName;
 
-const CatalogbarTrigger = React.forwardRef<
+const MenubarTrigger = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Trigger>
 >(({ className, ...props }, ref) => (
@@ -39,9 +39,9 @@ const CatalogbarTrigger = React.forwardRef<
     {...props}
   />
 ));
-CatalogbarTrigger.displayName = MenubarPrimitive.Trigger.displayName;
+MenubarTrigger.displayName = MenubarPrimitive.Trigger.displayName;
 
-const CatalogbarSubTrigger = React.forwardRef<
+const MenubarSubTrigger = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.SubTrigger>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.SubTrigger> & {
     inset?: boolean;
@@ -60,9 +60,9 @@ const CatalogbarSubTrigger = React.forwardRef<
     <ChevronRight className="ml-auto h-4 w-4" />
   </MenubarPrimitive.SubTrigger>
 ));
-CatalogbarSubTrigger.displayName = MenubarPrimitive.SubTrigger.displayName;
+MenubarSubTrigger.displayName = MenubarPrimitive.SubTrigger.displayName;
 
-const CatalogbarSubContent = React.forwardRef<
+const MenubarSubContent = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.SubContent>
 >(({ className, ...props }, ref) => (
@@ -75,9 +75,9 @@ const CatalogbarSubContent = React.forwardRef<
     {...props}
   />
 ));
-CatalogbarSubContent.displayName = MenubarPrimitive.SubContent.displayName;
+MenubarSubContent.displayName = MenubarPrimitive.SubContent.displayName;
 
-const CatalogbarContent = React.forwardRef<
+const MenubarContent = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Content>
 >(({ className, align = "start", alignOffset = -4, sideOffset = 8, ...props }, ref) => (
@@ -95,9 +95,9 @@ const CatalogbarContent = React.forwardRef<
     />
   </MenubarPrimitive.Portal>
 ));
-CatalogbarContent.displayName = MenubarPrimitive.Content.displayName;
+MenubarContent.displayName = MenubarPrimitive.Content.displayName;
 
-const CatalogbarItem = React.forwardRef<
+const MenubarItem = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Item> & {
     inset?: boolean;
@@ -113,9 +113,9 @@ const CatalogbarItem = React.forwardRef<
     {...props}
   />
 ));
-CatalogbarItem.displayName = MenubarPrimitive.Item.displayName;
+MenubarItem.displayName = MenubarPrimitive.Item.displayName;
 
-const CatalogbarCheckboxItem = React.forwardRef<
+const MenubarCheckboxItem = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.CheckboxItem>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.CheckboxItem>
 >(({ className, children, checked, ...props }, ref) => (
@@ -136,9 +136,9 @@ const CatalogbarCheckboxItem = React.forwardRef<
     {children}
   </MenubarPrimitive.CheckboxItem>
 ));
-CatalogbarCheckboxItem.displayName = MenubarPrimitive.CheckboxItem.displayName;
+MenubarCheckboxItem.displayName = MenubarPrimitive.CheckboxItem.displayName;
 
-const CatalogbarRadioItem = React.forwardRef<
+const MenubarRadioItem = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.RadioItem>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.RadioItem>
 >(({ className, children, ...props }, ref) => (
@@ -158,9 +158,9 @@ const CatalogbarRadioItem = React.forwardRef<
     {children}
   </MenubarPrimitive.RadioItem>
 ));
-CatalogbarRadioItem.displayName = MenubarPrimitive.RadioItem.displayName;
+MenubarRadioItem.displayName = MenubarPrimitive.RadioItem.displayName;
 
-const CatalogbarLabel = React.forwardRef<
+const MenubarLabel = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Label> & {
     inset?: boolean;
@@ -172,36 +172,36 @@ const CatalogbarLabel = React.forwardRef<
     {...props}
   />
 ));
-CatalogbarLabel.displayName = MenubarPrimitive.Label.displayName;
+MenubarLabel.displayName = MenubarPrimitive.Label.displayName;
 
-const CatalogbarSeparator = React.forwardRef<
+const MenubarSeparator = React.forwardRef<
   React.ElementRef<typeof MenubarPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Separator>
 >(({ className, ...props }, ref) => (
   <MenubarPrimitive.Separator ref={ref} className={cn("-mx-1 my-1 h-px bg-muted", className)} {...props} />
 ));
-CatalogbarSeparator.displayName = MenubarPrimitive.Separator.displayName;
+MenubarSeparator.displayName = MenubarPrimitive.Separator.displayName;
 
-const CatalogbarShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
+const MenubarShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
   return <span className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)} {...props} />;
 };
-CatalogbarShortcut.displayname = "CatalogbarShortcut";
+MenubarShortcut.displayname = "MenubarShortcut";
 
 export {
-  Catalogbar,
-  CatalogbarCatalog,
-  CatalogbarTrigger,
-  CatalogbarContent,
-  CatalogbarItem,
-  CatalogbarSeparator,
-  CatalogbarLabel,
-  CatalogbarCheckboxItem,
-  CatalogbarRadioGroup,
-  CatalogbarRadioItem,
-  CatalogbarPortal,
-  CatalogbarSubContent,
-  CatalogbarSubTrigger,
-  CatalogbarGroup,
-  CatalogbarSub,
-  CatalogbarShortcut,
+  Menubar,
+  MenubarMenu,
+  MenubarTrigger,
+  MenubarContent,
+  MenubarItem,
+  MenubarSeparator,
+  MenubarLabel,
+  MenubarCheckboxItem,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarPortal,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarGroup,
+  MenubarSub,
+  MenubarShortcut,
 };

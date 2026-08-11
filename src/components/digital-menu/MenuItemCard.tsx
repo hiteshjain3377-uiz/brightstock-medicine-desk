@@ -1,7 +1,7 @@
 import { Heart, Sparkles, Flame } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -16,24 +16,24 @@ interface MenuItem {
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available: boolean;
 }
 
-interface MenuItemCardProps {
-  item: MenuItem;
+interface CatalogItemCardProps {
+  item: CatalogItem;
   modifiers: ItemModifier[];
   totalQuantity: number;
-  recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void;
-  onAddRecommended: (item: MenuItem) => void;
+  recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void;
+  onAddRecommended: (item: CatalogItem) => void;
   index?: number;
 
   currencySymbol?: string;}
 
-const MenuItemCard = ({
+const CatalogItemCard = ({
   item,
   modifiers,
   totalQuantity,
@@ -43,7 +43,7 @@ const MenuItemCard = ({
   index = 0
 ,
   currencySymbol = "₹"
-}: MenuItemCardProps) => {
+}: CatalogItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   
   return (
@@ -207,4 +207,4 @@ const MenuItemCard = ({
   );
 };
 
-export default MenuItemCard;
+export default CatalogItemCard;

@@ -1,7 +1,7 @@
 import { Sparkles, Flame } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -16,25 +16,25 @@ interface MenuItem {
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available: boolean;
 }
 
-interface MinimalMenuItemCardProps {
-  item: MenuItem;
+interface MinimalCatalogItemCardProps {
+  item: CatalogItem;
   modifiers: ItemModifier[];
   totalQuantity: number;
-  recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void;
-  onAddRecommended: (item: MenuItem) => void;
+  recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void;
+  onAddRecommended: (item: CatalogItem) => void;
   index?: number;
   swapped?: boolean;
 
   currencySymbol?: string;}
 
-const MinimalMenuItemCard = ({
+const MinimalCatalogItemCard = ({
   item,
   modifiers,
   totalQuantity,
@@ -44,7 +44,7 @@ const MinimalMenuItemCard = ({
   index = 0,
   swapped = false,
   currencySymbol = "₹"
-}: MinimalMenuItemCardProps) => {
+}: MinimalCatalogItemCardProps) => {
   const bg = swapped ? '#111111' : '#FFFFFF';
   const fg = swapped ? '#FFFFFF' : '#111111';
   const fgMuted = swapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)';
@@ -129,4 +129,4 @@ const MinimalMenuItemCard = ({
   );
 };
 
-export default MinimalMenuItemCard;
+export default MinimalCatalogItemCard;

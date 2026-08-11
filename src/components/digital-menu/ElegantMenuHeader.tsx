@@ -10,12 +10,12 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface ElegantMenuHeaderProps {
+interface ElegantCatalogHeaderProps {
   store: Store;
   swapped?: boolean;
 }
 
-const ElegantMenuHeader = ({ store, swapped = false }: ElegantMenuHeaderProps) => {
+const ElegantCatalogHeader = ({ store, swapped = false }: ElegantCatalogHeaderProps) => {
   const bg = swapped ? '#8B7332' : '#FFFDF7';
   const bgGrad = swapped ? 'linear-gradient(180deg, #8B7332 0%, #7A6529 100%)' : 'linear-gradient(180deg, #FFFDF7 0%, #FFF9EE 100%)';
   const fg = swapped ? '#FFFDF7' : '#8B7332';
@@ -65,4 +65,4 @@ const ElegantMenuHeader = ({ store, swapped = false }: ElegantMenuHeaderProps) =
   );
 };
 
-export default ElegantMenuHeader;
+export default ElegantCatalogHeader;

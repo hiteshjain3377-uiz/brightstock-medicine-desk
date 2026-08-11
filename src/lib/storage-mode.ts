@@ -6,7 +6,7 @@
  *   - "local"  → data stays in the user's browser via IndexedDB (Local plan)
  *
  * Login + subscription/license checks ALWAYS use Supabase regardless of this
- * value. Only domain data (orders, menu, inventory, khata, customers, cash,
+ * value. Only domain data (orders, catalog, inventory, khata, customers, cash,
  * settings) is forked.
  *
  * The value is cached in memory + localStorage so the UI does not need to

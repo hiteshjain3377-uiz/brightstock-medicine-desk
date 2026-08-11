@@ -1,1 +1,1 @@
-ALTER TABLE public.menu_items ADD COLUMN IF NOT EXISTS is_veg boolean NOT NULL DEFAULT true;
+ALTER TABLE public.catalog_items ADD COLUMN IF NOT EXISTS is_veg boolean NOT NULL DEFAULT true;

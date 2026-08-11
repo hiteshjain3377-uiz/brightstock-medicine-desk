@@ -7,7 +7,7 @@ import { BarChart3, CalendarCheck, Monitor, MapPin, Wallet } from "lucide-react"
 const addonFeatures = [
   {
     icon: BarChart3,
-    title: "Table-wise Order Analytics",
+    title: "Section-wise Order Analytics",
     description: "Track sales, orders, and trends per table to optimize seating and revenue.",
   },
   {
@@ -17,13 +17,13 @@ const addonFeatures = [
   },
   {
     icon: Monitor,
-    title: "Kitchen Display (KDS)",
-    description: "Real-time order display for kitchen staff to streamline preparation.",
+    title: "Operations Display (KDS)",
+    description: "Real-time order display for operations staff to streamline preparation.",
   },
   {
     icon: MapPin,
-    title: "Menu Geo-Fencing & WiFi Lock",
-    description: "Restrict menu access by location or WiFi network for dine-in exclusivity.",
+    title: "Catalog Geo-Fencing & WiFi Lock",
+    description: "Restrict catalog access by location or WiFi network for in-store exclusivity.",
   },
   {
     icon: Wallet,
@@ -44,7 +44,7 @@ export const FeaturesGrid = () => {
             Powerful Tools for Modern Cafés
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            Digital menus, smart analytics, and seamless operations — 
+            Digital catalogs, smart analytics, and seamless operations — 
             we handle the tech so you can focus on the experience.
           </p>
         </div>
@@ -52,7 +52,7 @@ export const FeaturesGrid = () => {
           {/* Desktop (1024px+) */}
           <img
             src={featuresBentoDesktop}
-            alt="SALEzy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Menu"
+            alt="SALEzy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Catalog"
             className="hidden lg:block w-full h-auto rounded-2xl"
             loading="lazy"
           />

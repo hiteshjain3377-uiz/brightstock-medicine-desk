@@ -36,7 +36,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   const [dues, setDues] = useState<{ due_amount: number }[]>([]);
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+  const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
   const [bdTick, setBdTick] = useState(0);
 
   useEffect(() => {
@@ -62,13 +62,13 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
     // Anchor window end to the current business day (per store Refresh Time),
     // and span `days` business days back so all per-day data resets together.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
-    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const todayRange = getBusinessDayRange(bdToday, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const startDate = new Date(`${bdToday}T00:00:00`);
     startDate.setDate(startDate.getDate() - days);
     const startBd = startDate.toISOString().slice(0, 10);
-    const startRange = getBusinessDayRange(startBd, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const startRange = getBusinessDayRange(startBd, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     return { from: startRange.start, to: todayRange.end };
-  }, [rangeIdx, storeHours.resetTime, storeHours.menuOpenTime, storeHours.menuCloseTime, bdTick]);
+  }, [rangeIdx, storeHours.resetTime, storeHours.catalogOpenTime, storeHours.catalogCloseTime, bdTick]);
 
   useEffect(() => {
     let cancelled = false;

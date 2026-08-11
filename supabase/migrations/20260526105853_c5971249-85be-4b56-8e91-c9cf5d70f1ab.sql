@@ -5,10 +5,10 @@ DO $$
 DECLARE
   t text;
   legacy_tables text[] := ARRAY[
-    'cafe_tables','combo_items','combos','discount_milestones',
+    'store_tables','combo_items','combos','discount_milestones',
     'item_modifiers','item_variants','loyalty_discounts',
-    'membership_plans','membership_settings','menu_categories','menu_items',
-    'occasion_menu_items','occasion_menus','order_items',
+    'membership_plans','membership_settings','catalog_categories','catalog_items',
+    'occasion_catalog_items','occasion_catalogs','order_items',
     'stamp_credit_log','stamp_revert_log','stamp_settings','ticket_replies'
   ];
   pol record;

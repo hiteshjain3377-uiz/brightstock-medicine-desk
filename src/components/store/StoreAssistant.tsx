@@ -17,11 +17,11 @@ const renderMarkdownBold = (text: string) => {
   });
 };
 const FOLLOW_UP_MAP: Record<string, string[]> = {
-  "menu": ["How to add modifiers?", "How to create categories?", "Show me my menu summary"],
-  "add item": ["How to add variants?", "How to set bestsellers?", "Show me my menu summary"],
-  "category": ["How do I add a menu item?", "How to reorder categories?"],
-  "qr": ["How to customize my menu theme?", "How to set menu access type?"],
-  "kitchen": ["How to share kitchen link with staff?", "Show pending orders"],
+  "catalog": ["How to add modifiers?", "How to create categories?", "Show me my catalog summary"],
+  "add item": ["How to add variants?", "How to set bestsellers?", "Show me my catalog summary"],
+  "category": ["How do I add a catalog item?", "How to reorder categories?"],
+  "qr": ["How to customize my catalog theme?", "How to set catalog access type?"],
+  "operations": ["How to share operations link with staff?", "Show pending orders"],
   "promo": ["How to set loyalty discounts?", "How to create a combo?", "Show active promos"],
   "table": ["Show table status", "How to create a reservation?"],
   "order": ["Show pending orders", "Show me today's orders", "How to use POS?", "Show recent orders"],
@@ -29,10 +29,10 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "analytics": ["Show me today's orders", "What are my top selling items?", "Show peak hours"],
   "cash register": ["Show cash register today", "How to set up cash counters?"],
   "setting": ["How to set up UPI?", "How to change my theme?", "How to enable modules?"],
-  "theme": ["How to swap colors?", "How to set up QR menu?"],
+  "theme": ["How to swap colors?", "How to set up QR catalog?"],
   "customer": ["Show customer summary", "How to set loyalty discounts?"],
-  "inventory": ["Show me my menu summary", "Show low stock alerts"],
-  "shared link": ["How to enable Kitchen Display?", "How to set up shared links?"],
+  "inventory": ["Show me my catalog summary", "Show low stock alerts"],
+  "shared link": ["How to enable Operations Display?", "How to set up shared links?"],
   "cash counter": ["Show cash register today", "How to use POS?"],
   "whatsapp": ["How to set up UPI?", "How to configure settings?"],
   "multi store": ["How to switch stores?", "How to link another store?", "How to unlink a store?"],
@@ -55,40 +55,40 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "upi": ["How to set up GST?", "How to configure packing charges?"],
   "gst": ["How to set up UPI?", "How to configure settings?"],
   "currency": ["How to set up GST?", "How to configure settings?"],
-  "logo": ["How to customize my menu theme?", "How to configure settings?"],
+  "logo": ["How to customize my catalog theme?", "How to configure settings?"],
   "packing charge": ["How to use POS?", "How to set up UPI?"],
-  "modifier": ["How to add variants?", "How do I add a menu item?"],
-  "variant": ["How to add modifiers?", "How do I add a menu item?"],
+  "modifier": ["How to add variants?", "How do I add a catalog item?"],
+  "variant": ["How to add modifiers?", "How do I add a catalog item?"],
   "google review": ["How to set up WiFi name?", "How to configure settings?"],
   "wifi": ["How to set up Google Review link?", "How to configure settings?"],
-  "combo": ["How to create occasion menus?", "Show active combos"],
-  "occasion menu": ["How to create a combo?", "How to set up promotions?"],
+  "combo": ["How to create occasion catalogs?", "Show active combos"],
+  "occasion catalog": ["How to create a combo?", "How to set up promotions?"],
   "not working": ["How to log in?", "How to enable modules?", "How to configure settings?"],
   "today order": ["What are my top selling items?", "Show pending orders", "Show payment breakdown"],
-  "top selling": ["Show me today's orders", "Show me my menu summary"],
+  "top selling": ["Show me today's orders", "Show me my catalog summary"],
   "customer summary": ["Show me today's orders", "How to set loyalty discounts?"],
   "table status": ["How to manage tables?", "Show today's reservations"],
-  "menu summary": ["How do I add a menu item?", "What are my top selling items?", "Show low stock alerts"],
+  "catalog summary": ["How do I add a catalog item?", "What are my top selling items?", "Show low stock alerts"],
   "pending order": ["Show me today's orders", "How to use POS?"],
   "cash summary": ["Show me today's orders", "Show cash register today"],
-  "hello": ["Show me today's orders", "How do I add a menu item?", "How to set up QR menu?"],
-  "help": ["Show me today's orders", "How do I add a menu item?", "How to set up QR menu?"],
+  "hello": ["Show me today's orders", "How do I add a catalog item?", "How to set up QR catalog?"],
+  "help": ["Show me today's orders", "How do I add a catalog item?", "How to set up QR catalog?"],
   "week": ["Show this month's revenue", "Show peak hours", "What are my top selling items?"],
   "month": ["Show this week's revenue", "Show peak hours", "Show me today's orders"],
   "recent": ["Show pending orders", "Show me today's orders"],
   "payment": ["Show me today's orders", "Show cash register today"],
-  "stock": ["Show me my menu summary", "How do I add a menu item?"],
+  "stock": ["Show me my catalog summary", "How do I add a catalog item?"],
   "active promo": ["How to create promotions?", "Show active combos"],
   "reservation": ["Show table status", "How to manage tables?"],
   "plan": ["How to configure settings?", "Show store info"],
   "peak": ["Show me today's orders", "Show this week's revenue"],
   "store": ["Show me today's orders", "Show my subscription status"],
-  "menu access": ["How to set up QR menu?", "How to customize my theme?"],
+  "catalog access": ["How to set up QR catalog?", "How to customize my theme?"],
   "access control": ["How to set operating hours?", "How to set up geo-fence?"],
-  "geo fence": ["How to set menu password?", "How to set operating hours?"],
-  "kot": ["How to use Kitchen Display?", "How to change bill format?"],
+  "geo fence": ["How to set catalog password?", "How to set operating hours?"],
+  "order ticket": ["How to use Operations Display?", "How to change bill format?"],
   "receipt": ["How to send bill via WhatsApp?", "How to change bill format?"],
-  "bill format": ["How to print KOT?", "How to send bill via WhatsApp?"],
+  "bill format": ["How to print Order Ticket?", "How to send bill via WhatsApp?"],
   "platform": ["How to add a food aggregator?", "Show me today's orders", "How to use POS?"],
   "notification": ["Show pending orders", "How to configure settings?"],
   "dashboard": ["Show me today's orders", "How to view analytics?"],
@@ -96,42 +96,42 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "bill link": ["How to send bill via WhatsApp?", "How to print a receipt?"],
   "bill sharing": ["How to send bill via WhatsApp?", "How to print a receipt?"],
   "payment method": ["How to set up UPI?", "Show payment breakdown"],
-  "print": ["How to change bill format?", "How to print KOT?"],
+  "print": ["How to change bill format?", "How to print Order Ticket?"],
   "export": ["Show analytics", "Show me today's orders"],
-  "bestseller": ["Show top selling items", "How to add a menu item?"],
-  "prep time": ["How to use Kitchen Display?", "How to add a menu item?"],
-  "cost price": ["Show analytics", "How to add a menu item?"],
+  "bestseller": ["Show top selling items", "How to add a catalog item?"],
+  "prep time": ["How to use Operations Display?", "How to add a catalog item?"],
+  "cost price": ["Show analytics", "How to add a catalog item?"],
   "profit": ["Show analytics", "What are my top selling items?"],
   "support": ["How to configure settings?", "Show store info"],
   "ticket": ["How to configure settings?", "Show store info"],
-  "operating hours": ["How to set up menu access control?", "How to configure settings?"],
+  "operating hours": ["How to set up catalog access control?", "How to configure settings?"],
   "loyalty": ["How to set discount milestones?", "Show customer summary"],
-  "slug": ["How to set up QR menu?", "How to customize my theme?"],
+  "slug": ["How to set up QR catalog?", "How to customize my theme?"],
   "tagline": ["How to upload logo?", "How to configure settings?"],
-  "menu color": ["How to change theme?", "How to swap colors?"],
-  "menu logo": ["How to upload store logo?", "How to customize theme?"],
+  "catalog color": ["How to change theme?", "How to swap colors?"],
+  "catalog logo": ["How to upload store logo?", "How to customize theme?"],
   "customer detail": ["How to set up loyalty?", "Show customer summary"],
   "order type": ["How to set packing charges?", "How to use POS?"],
   "dine in": ["How to manage tables?", "How to use POS?"],
   "takeaway": ["How to set packing charges?", "How to use POS?"],
   "delivery": ["How to manage orders?", "How to use POS?"],
-  "display order": ["How to add a menu item?", "How to create categories?"],
-  "image": ["How to add a menu item?", "How to upload logo?"],
-  "pairing": ["How to create combos?", "How to add a menu item?"],
+  "display order": ["How to add a catalog item?", "How to create categories?"],
+  "image": ["How to add a catalog item?", "How to upload logo?"],
+  "pairing": ["How to create combos?", "How to add a catalog item?"],
   "tax": ["How to set up GST?", "How to configure settings?"],
   "milestone": ["How to set loyalty discounts?", "How to create promos?"],
   "section": ["How to manage tables?", "Show table status"],
   "capacity": ["How to manage tables?", "How to create reservations?"],
   "cancel": ["Show me today's orders", "Show pending orders"],
-  "special instruction": ["How to use POS?", "How to use Kitchen Display?"],
+  "special instruction": ["How to use POS?", "How to use Operations Display?"],
   "store info": ["How to configure settings?", "How to change logo?"],
-  "low stock": ["Show me my menu summary", "How to manage inventory?"],
+  "low stock": ["Show me my catalog summary", "How to manage inventory?"],
   "second owner": ["How to configure settings?", "Show store info"],
   "co-owner": ["How to configure settings?", "Show store info"],
-  "available": ["How to manage inventory?", "How to add a menu item?"],
-  "unavailable": ["How to manage inventory?", "How to add a menu item?"],
+  "available": ["How to manage inventory?", "How to add a catalog item?"],
+  "unavailable": ["How to manage inventory?", "How to add a catalog item?"],
   "category image": ["How to add item images?", "How to create categories?"],
-  "clear chat": ["Show me today's orders", "How do I add a menu item?"],
+  "clear chat": ["Show me today's orders", "How do I add a catalog item?"],
   "download": ["How to install on Android?", "How to install on iPhone?", "How to install on Windows?"],
   "install": ["How to install on Android?", "How to install on iPhone?", "How to install on Windows?"],
   "app": ["How to download the app?", "How to install on my phone?", "How to install on desktop?"],
@@ -159,8 +159,8 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "checkout": ["What payment methods are available?", "What is the registration fee?"],
   "create store": ["What is the registration fee?", "How does store checkout work?"],
   "789": ["How to change registration fee?", "How does store checkout work?"],
-  "hero banner": ["How to upload a banner?", "How to customize my menu theme?"],
-  "banner": ["How to upload a hero banner?", "How to customize my menu theme?"],
+  "hero banner": ["How to upload a banner?", "How to customize my catalog theme?"],
+  "banner": ["How to upload a hero banner?", "How to customize my catalog theme?"],
 };
 
 function getFollowUps(query: string): string[] {
@@ -168,7 +168,7 @@ function getFollowUps(query: string): string[] {
   for (const [key, followUps] of Object.entries(FOLLOW_UP_MAP)) {
     if (q.includes(key)) return followUps;
   }
-  return ["Show me today's orders", "How do I add a menu item?", "How to configure settings?"];
+  return ["Show me today's orders", "How do I add a catalog item?", "How to configure settings?"];
 }
 
 // Live pricing fetched from DB so the assistant always shows the CURRENT prices
@@ -234,7 +234,7 @@ async function buildSubscriptionAnswer(cs: string): Promise<string> {
   const addonLine = (a: { p3: any; p6: any; p12: any; any: boolean }, fallback: string) =>
     a.any ? (joinDurations(a, "mo") || fallback) : fallback;
 
-  return `**Subscription & Plans (live pricing):**\n\nYour store requires an active subscription to operate. SALEzy offers **three tiers** — Starter, Pro, and Local (Desktop). Optional **Add-ons** are sold separately and work on top of any plan.\n\n---\n\n**🟢 Starter Plan — Cloud, Core POS**\n💰 **${line(d.starter)}**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Menu (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register + 1 Cash Counter\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo / Occasion Menus, Item Variants & Modifiers\n• Captain App, Customer Dues (Khata)\n• Priority Support\n\n---\n\n**🟣 Pro Plan — Everything in Starter PLUS**\n💰 **${line(d.pro)}** *(Most Popular)*\n• Menu Scheduling (Open / Close Times)\n• Table Management + Table-wise Order Analytics\n• Reservations System + Customer Reservation Portal\n• Kitchen Display (KDS) + Order Display Link\n• Multiple Cash Counters + Counter Analytics\n• Multiple Digital Menu Themes (6 themes)\n• Menu Geo-Fencing & WiFi Lock\n• Advanced Customer Insights + Customer Lifetime Value tracking\n\n---\n\n**🖥️ Local Plan — Desktop App (data stays on your PC)**\n💰 **${line(d.local)}**\n• Runs as a desktop app (Tauri + local SQLite)\n• Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants, AI Assistant\n• **Excluded (cloud-only):** Scan & QR Order, Digital QR Menu, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics\n\n---\n\n**➕ Optional Add-ons (NOT included in any plan):**\n• **WhatsApp Bill Sharing** — ${addonLine(d.whatsapp, "pricing set by HeadAdmin")}\n• **Virtual Wallet** — ${addonLine(d.wallet, "pricing set by HeadAdmin")}\n• **Loyalty Card** — ${addonLine(d.loyalty, "pricing set by HeadAdmin")}\n• **Membership (Bronze/Silver/Gold)** — ${addonLine(d.membership, "pricing set by HeadAdmin")}\n• **Combo Bundle (all 4 add-ons)** — ${d.combo ? d.fmt(d.combo) : "set by HeadAdmin"}\n\nAsk: *"What are addon features?"* for full business benefits.\n\n---\n\n**Check Subscription Status:**\n• Your current plan and expiry date are shown on the Dashboard under "Subscription Status"\n• If your subscription expires, your store is **frozen** and redirected to the subscription page — no data is deleted\n\n**Renew / Upgrade:**\n1. Open the **Subscription page** from the dashboard\n2. Choose a tier and a duration (3 / 6 / 12 months)\n3. Pay via UPI / Razorpay\n4. Subscription activates after payment verification\n5. Need an add-on? Buy it from the same page — billed separately\n\n💡 Renew at least a week before expiry to avoid service interruption.`;
+  return `**Subscription & Plans (live pricing):**\n\nYour store requires an active subscription to operate. SALEzy offers **three tiers** — Starter, Pro, and Local (Desktop). Optional **Add-ons** are sold separately and work on top of any plan.\n\n---\n\n**🟢 Starter Plan — Cloud, Core POS**\n💰 **${line(d.starter)}**\n• POS Billing & Order Management\n• Scan & QR Order + Digital QR Catalog (1 Theme)\n• Easy GST Billing & Analytics Dashboard\n• Inventory Management & Store Assistant (AI)\n• Multi-Store Management & Promo Codes\n• Cash Register + 1 Cash Counter\n• Settings & Customization, Offline Mode\n• Basic Reports & Export\n• Combo / Occasion Catalogs, Item Variants & Modifiers\n• Store Manager App, Customer Dues (Khata)\n• Priority Support\n\n---\n\n**🟣 Pro Plan — Everything in Starter PLUS**\n💰 **${line(d.pro)}** *(Most Popular)*\n• Catalog Scheduling (Open / Close Times)\n• Table Management + Section-wise Order Analytics\n• Reservations System + Customer Reservation Portal\n• Operations Display (KDS) + Order Display Link\n• Multiple Cash Counters + Counter Analytics\n• Multiple Digital Catalog Themes (6 themes)\n• Catalog Geo-Fencing & WiFi Lock\n• Advanced Customer Insights + Customer Lifetime Value tracking\n\n---\n\n**🖥️ Local Plan — Desktop App (data stays on your PC)**\n💰 **${line(d.local)}**\n• Runs as a desktop app (Tauri + local SQLite)\n• Includes: POS, Orders, GST Billing, Inventory, Analytics, Khata, Promos, Combos, Variants, AI Assistant\n• **Excluded (cloud-only):** Scan & QR Order, Digital QR Catalog, Multi-Store, WhatsApp Bill, E-Invoice, Cloud Backup, HeadAdmin/SuperAdmin analytics\n\n---\n\n**➕ Optional Add-ons (NOT included in any plan):**\n• **WhatsApp Bill Sharing** — ${addonLine(d.whatsapp, "pricing set by HeadAdmin")}\n• **Virtual Wallet** — ${addonLine(d.wallet, "pricing set by HeadAdmin")}\n• **Loyalty Card** — ${addonLine(d.loyalty, "pricing set by HeadAdmin")}\n• **Membership (Bronze/Silver/Gold)** — ${addonLine(d.membership, "pricing set by HeadAdmin")}\n• **Combo Bundle (all 4 add-ons)** — ${d.combo ? d.fmt(d.combo) : "set by HeadAdmin"}\n\nAsk: *"What are addon features?"* for full business benefits.\n\n---\n\n**Check Subscription Status:**\n• Your current plan and expiry date are shown on the Dashboard under "Subscription Status"\n• If your subscription expires, your store is **frozen** and redirected to the subscription page — no data is deleted\n\n**Renew / Upgrade:**\n1. Open the **Subscription page** from the dashboard\n2. Choose a tier and a duration (3 / 6 / 12 months)\n3. Pay via UPI / Razorpay\n4. Subscription activates after payment verification\n5. Need an add-on? Buy it from the same page — billed separately\n\n💡 Renew at least a week before expiry to avoid service interruption.`;
 }
 
 async function buildAddonAnswer(cs: string): Promise<string> {
@@ -257,27 +257,27 @@ async function buildAddonAnswer(cs: string): Promise<string> {
 // Static knowledge base for how-to questions
 const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Promise<string>) }[] = [
   {
-    keywords: ["menu", "add item", "new item", "menu item", "add food", "create item"],
-    answer: `**Adding a Menu Item:**\n\n1. Go to the **Menu** tab in the sidebar\n2. Select a category (or create one first)\n3. Click **"Add Item"**\n4. Fill in the item name, price, description\n5. Mark as Veg/Non-Veg and set availability\n6. Optionally add modifiers, variants, or stock tracking\n7. Click **Save**\n\n💡 Tip: Mark popular items as "Bestseller" to highlight them on your digital menu!`
+    keywords: ["catalog", "add item", "new item", "catalog item", "add food", "create item"],
+    answer: `**Adding a Catalog Item:**\n\n1. Go to the **Catalog** tab in the sidebar\n2. Select a category (or create one first)\n3. Click **"Add Item"**\n4. Fill in the item name, price, description\n5. Mark as Veg/Non-Veg and set availability\n6. Optionally add modifiers, variants, or stock tracking\n7. Click **Save**\n\n💡 Tip: Mark popular items as "Bestseller" to highlight them on your digital catalog!`
   },
   {
-    keywords: ["category", "add category", "menu category", "create category"],
-    answer: `**Managing Categories:**\n\n1. Go to the **Menu** tab\n2. Click **"Add Category"** at the top\n3. Enter the category name and optional description\n4. Set the display order to control how categories appear\n5. Click **Save**\n\n💡 Tip: Drag categories to reorder them on your digital menu.`
+    keywords: ["category", "add category", "catalog category", "create category"],
+    answer: `**Managing Categories:**\n\n1. Go to the **Catalog** tab\n2. Click **"Add Category"** at the top\n3. Enter the category name and optional description\n4. Set the display order to control how categories appear\n5. Click **Save**\n\n💡 Tip: Drag categories to reorder them on your digital catalog.`
   },
   {
-    keywords: ["qr", "qr code", "qr menu", "scan", "digital menu link"],
-    answer: `**Setting Up QR Code Menu:**\n\n1. Go to the **QR Menu** tab in the sidebar\n2. Your unique QR code is auto-generated\n3. Click **Download** to save the QR image\n4. Print and place it on tables for customers to scan\n\nCustomers scan → view your menu → add items to cart → place orders!\n\n💡 Tip: Customize your digital menu theme in Settings → Digital Menu.`
+    keywords: ["qr", "qr code", "qr catalog", "scan", "digital catalog link"],
+    answer: `**Setting Up QR Code Catalog:**\n\n1. Go to the **QR Catalog** tab in the sidebar\n2. Your unique QR code is auto-generated\n3. Click **Download** to save the QR image\n4. Print and place it on tables for customers to scan\n\nCustomers scan → view your catalog → add items to cart → place orders!\n\n💡 Tip: Customize your digital catalog theme in Settings → Digital Catalog.`
   },
   {
-    keywords: ["kitchen", "kds", "kitchen display", "cook", "chef"],
-    answer: `**Kitchen Display System (KDS):**\n\n1. Go to **Settings → Modules** tab\n2. Enable **"Kitchen Display"**\n3. Save settings\n4. The **Kitchen** tab will now appear in the sidebar\n\nKDS shows real-time orders for your kitchen staff. You can also share a password-protected kitchen link via **Settings → Shared Links**.`
+    keywords: ["operations", "kds", "operations display", "cook", "chef"],
+    answer: `**Operations Display System (KDS):**\n\n1. Go to **Settings → Modules** tab\n2. Enable **"Operations Display"**\n3. Save settings\n4. The **Operations** tab will now appear in the sidebar\n\nKDS shows real-time orders for your operations staff. You can also share a password-protected operations link via **Settings → Shared Links**.`
   },
   {
     keywords: ["promo", "promotion", "discount", "coupon", "promo code", "offer"],
     answer: `**Creating Promotions:**\n\n1. Go to the **Promotions** tab\n2. You can set up:\n   - **Promo Codes** – Custom discount codes customers can apply\n   - **Discount Milestones** – Auto-discounts based on order value (e.g., 10% off on ₹500+)\n   - **Loyalty Discounts** – Rewards for repeat customers\n3. Set discount type (percentage/fixed), validity dates, and usage limits\n4. Click **Save**`
   },
   {
-    keywords: ["table", "tables", "dine-in", "reservation", "seating", "table management"],
+    keywords: ["table", "tables", "in-store", "reservation", "seating", "table management"],
     answer: `**Managing Tables:**\n\n1. Go to the **Tables** tab\n2. Click **"Add Table"** to create tables with numbers, capacity, and sections\n3. Track live status: Available, Occupied, Reserved\n4. Create reservations with customer name, date, time, and party size\n5. View table analytics for occupancy insights\n\n💡 Tip: Assign sections (e.g., Indoor, Outdoor, Terrace) to organize your layout.`
   },
   {
@@ -286,7 +286,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["pos", "billing", "bill", "checkout", "point of sale", "payment"],
-    answer: `**Using POS Billing:**\n\n1. Go to the **POS** tab\n2. Browse menu items or search to add them to the cart\n3. Adjust quantities, apply modifiers/variants\n4. Select order type: Dine-in, Takeaway, or Delivery\n5. Apply discounts or promo codes if applicable\n6. Choose payment method: Cash, UPI, Card, or Online\n7. Click **Place Order** to complete\n\n💡 Tip: For dine-in, select the table number to link the order.`
+    answer: `**Using POS Billing:**\n\n1. Go to the **POS** tab\n2. Browse catalog items or search to add them to the cart\n3. Adjust quantities, apply modifiers/variants\n4. Select order type: In-Store, Takeaway, or Delivery\n5. Apply discounts or promo codes if applicable\n6. Choose payment method: Cash, UPI, Card, or Online\n7. Click **Place Order** to complete\n\n💡 Tip: For in-store, select the table number to link the order.`
   },
   {
     keywords: ["analytics", "report", "sales", "revenue", "insights", "chart"],
@@ -298,11 +298,11 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["setting", "settings", "configure", "setup", "store info"],
-    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Menu** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Kitchen Display, Cash Counters, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff: Menu, Orders, Kitchen, Inventory, Reservations, and Customer Management\n\n💡 Always click **Save Settings** after making changes!`
+    answer: `**Settings Overview:**\n\nSettings has 4 tabs:\n\n📋 **General** – Store name, logo, contact info, currency, tax rates, UPI details, admin password, and multi-store management\n\n🎨 **Digital Catalog** – Operating hours, access type (open/location/password), and 6 themes (Default, Comic, Minimal, Elegant, Coffee, Fresh)\n\n⚙️ **Modules** – Toggle Operations Display, Cash Counters, and WhatsApp Billing\n\n🔗 **Shared Links** – Password-protected links for staff: Catalog, Orders, Operations, Inventory, Reservations, and Customer Management\n\n💡 Always click **Save Settings** after making changes!`
   },
   {
-    keywords: ["theme", "digital menu theme", "menu design", "menu look", "appearance"],
-    answer: `**Digital Menu Themes:**\n\n1. Go to **Settings → Digital Menu** tab\n2. Choose from 6 themes:\n   - **Default** – Dark/Red classic look\n   - **Comic** – Fun pop-art style\n   - **Minimal** – Clean white/black\n   - **Elegant** – Ivory with gold accents\n   - **Coffee** – Warm brown matte finish\n   - **Fresh** – Deep green with light accents\n3. Toggle **"Swap Colors"** to invert the theme palette\n4. Preview the theme before saving\n5. Click **Save Settings**`
+    keywords: ["theme", "digital catalog theme", "catalog design", "catalog look", "appearance"],
+    answer: `**Digital Catalog Themes:**\n\n1. Go to **Settings → Digital Catalog** tab\n2. Choose from 6 themes:\n   - **Default** – Dark/Red classic look\n   - **Comic** – Fun pop-art style\n   - **Minimal** – Clean white/black\n   - **Elegant** – Ivory with gold accents\n   - **Coffee** – Warm brown matte finish\n   - **Fresh** – Deep green with light accents\n3. Toggle **"Swap Colors"** to invert the theme palette\n4. Preview the theme before saving\n5. Click **Save Settings**`
   },
   {
     keywords: ["customer", "customers", "loyalty", "vip", "loyalty points"],
@@ -310,11 +310,11 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["inventory", "stock", "ingredient", "supply", "low stock"],
-    answer: `**Inventory Management:**\n\n1. Go to the **Inventory** tab\n2. Add ingredients/supplies with name, quantity, and unit\n3. Set low-stock alert thresholds\n4. Stock auto-deducts when orders are placed (if linked to menu items)\n5. Get alerts when items fall below threshold\n\n💡 Tip: Link menu items to stock in Menu → Edit Item → Stock field.`
+    answer: `**Inventory Management:**\n\n1. Go to the **Inventory** tab\n2. Add ingredients/supplies with name, quantity, and unit\n3. Set low-stock alert thresholds\n4. Stock auto-deducts when orders are placed (if linked to catalog items)\n5. Get alerts when items fall below threshold\n\n💡 Tip: Link catalog items to stock in Catalog → Edit Item → Stock field.`
   },
   {
     keywords: ["shared link", "share", "staff access", "password link", "external link", "customer link", "shared customer"],
-    answer: `**Shared External Links – Full Guide:**\n\n**What it is:** Password-protected URLs that let your staff or partners access specific modules WITHOUT your admin credentials.\n\n**How to set up:**\n1. Go to **Settings → Shared Links** tab\n2. For each module, set a unique password\n3. Click **Save Settings**\n4. Copy the generated link and share it (with the password) via WhatsApp/email\n\n**Available Shared Links & Their Use:**\n\n📋 **Menu Management Link**\n• Use: Let a menu manager add/edit categories, items, prices, images\n• Result: They can update the menu live without seeing orders, sales, or settings\n\n📦 **Orders Link**\n• Use: Share with floor staff or order desk\n• Result: They can view, accept, and update order status in real time\n\n👨‍🍳 **Kitchen Display Link**\n• Use: Open on a kitchen tablet/screen for chefs\n• Result: Live order tickets appear automatically — chefs mark items "Ready" without admin access\n\n📊 **Inventory Link**\n• Use: Share with stock manager or supplier\n• Result: They can update stock levels and low-stock alerts only\n\n📅 **Reservation Link**\n• Use: Share with host/front desk staff\n• Result: They can view and manage table bookings\n\n👥 **Customer Management Link** (NEW)\n• Use: Share with CRM staff, marketing team, or loyalty manager\n• Result: They can view customer list, phone numbers, order history, loyalty points, and mark VIP customers — without touching menu, orders, or settings\n\n**Security Tips:**\n• 🔐 Each link requires its own password — set strong, unique ones\n• 🔄 Change a password anytime to instantly revoke access\n• 🚪 Sessions are stored per browser — closing the tab keeps them logged in until password change\n• 👁️ Staff only see the module you shared — no admin panel exposure\n\n💡 **Best practice:** Use Shared Links instead of giving out the admin password.`
+    answer: `**Shared External Links – Full Guide:**\n\n**What it is:** Password-protected URLs that let your staff or partners access specific modules WITHOUT your admin credentials.\n\n**How to set up:**\n1. Go to **Settings → Shared Links** tab\n2. For each module, set a unique password\n3. Click **Save Settings**\n4. Copy the generated link and share it (with the password) via WhatsApp/email\n\n**Available Shared Links & Their Use:**\n\n📋 **Catalog Management Link**\n• Use: Let a catalog manager add/edit categories, items, prices, images\n• Result: They can update the catalog live without seeing orders, sales, or settings\n\n📦 **Orders Link**\n• Use: Share with floor staff or order desk\n• Result: They can view, accept, and update order status in real time\n\n👨‍🍳 **Operations Display Link**\n• Use: Open on a operations tablet/screen for chefs\n• Result: Live order tickets appear automatically — chefs mark items "Ready" without admin access\n\n📊 **Inventory Link**\n• Use: Share with stock manager or supplier\n• Result: They can update stock levels and low-stock alerts only\n\n📅 **Reservation Link**\n• Use: Share with host/front desk staff\n• Result: They can view and manage table bookings\n\n👥 **Customer Management Link** (NEW)\n• Use: Share with CRM staff, marketing team, or loyalty manager\n• Result: They can view customer list, phone numbers, order history, loyalty points, and mark VIP customers — without touching catalog, orders, or settings\n\n**Security Tips:**\n• 🔐 Each link requires its own password — set strong, unique ones\n• 🔄 Change a password anytime to instantly revoke access\n• 🚪 Sessions are stored per browser — closing the tab keeps them logged in until password change\n• 👁️ Staff only see the module you shared — no admin panel exposure\n\n💡 **Best practice:** Use Shared Links instead of giving out the admin password.`
   },
   {
     keywords: ["cash counter", "counter", "multiple counter", "cashier"],
@@ -326,7 +326,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["multi store", "multiple store", "linked store", "branch", "link store", "switch store", "store switch", "unlink store", "manage stores"],
-    answer: `**Multi-Store Management:**\n\nLink and switch between multiple stores from one dashboard — no face scan, no OTP. Just access code + password.\n\n**Linking a Store:**\n1. Go to **Settings → General → Multi-Store Management**\n2. Click **"Link Another Store"**\n3. Enter the target store's **Access Code** (e.g. STR123)\n4. Enter the target store's **Admin Password**\n5. Click **Link Store** — credentials are verified before linking\n6. Wrong code or password is rejected with an error\n7. ✅ No limit — link as many stores as you need\n\n**Switching Stores:**\n1. Find the linked store in the list\n2. Click the **Switch** button next to it\n3. Confirm — the dashboard reloads instantly with that store's data\n4. All tabs (Orders, Menu, POS, Analytics) now show the switched store\n\n**Unlinking:**\n1. Click the trash icon next to a linked store\n2. Confirm — the link is removed but no store data is deleted\n3. Re-link anytime by entering the access code + password again\n\n💡 Each linked store keeps its own menu, orders, customers, and settings. Use it for branches, franchises, or partner outlets.`
+    answer: `**Multi-Store Management:**\n\nLink and switch between multiple stores from one dashboard — no face scan, no OTP. Just access code + password.\n\n**Linking a Store:**\n1. Go to **Settings → General → Multi-Store Management**\n2. Click **"Link Another Store"**\n3. Enter the target store's **Access Code** (e.g. STR123)\n4. Enter the target store's **Admin Password**\n5. Click **Link Store** — credentials are verified before linking\n6. Wrong code or password is rejected with an error\n7. ✅ No limit — link as many stores as you need\n\n**Switching Stores:**\n1. Find the linked store in the list\n2. Click the **Switch** button next to it\n3. Confirm — the dashboard reloads instantly with that store's data\n4. All tabs (Orders, Catalog, POS, Analytics) now show the switched store\n\n**Unlinking:**\n1. Click the trash icon next to a linked store\n2. Confirm — the link is removed but no store data is deleted\n3. Re-link anytime by entering the access code + password again\n\n💡 Each linked store keeps its own catalog, orders, customers, and settings. Use it for branches, franchises, or partner outlets.`
   },
   {
     keywords: ["login", "access code", "security", "forgot password"],
@@ -342,7 +342,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["stamp card", "stamp", "loyalty card", "digital stamp", "punch card", "stamp reward", "stamp settings", "stamps", "redeem stamp", "stamp reminder", "e-loyalty"],
-    answer: `**Stamp Card (Digital Loyalty):**\n\nReward repeat customers — every visit earns a stamp, complete the card to claim a reward.\n\n**Setting Up:**\n1. Go to **Settings → Modules** and enable **"Stamp Card"**\n2. Open the **Stamp Card** settings card\n3. Set **Stamps Required** (e.g. 10 stamps = 1 reward)\n4. Choose **Reward Type**: Flat discount, Percentage, or Free Item\n5. Enter the reward value (e.g. ₹100 off, 20%, or pick a menu item)\n6. Optionally set a max discount cap for percentage rewards\n7. Add a reward label (e.g. "Free Coffee" or "₹100 Off")\n8. Toggle **Enabled** and save\n\n**Earning Stamps:**\n• Customer phone number is captured at billing\n• Each completed order automatically adds **1 stamp** to that phone\n• Customers check their stamp count via the e-loyalty card link:\n  \`SALEzy.bisionn.in/loyalty-card/{customer-id}\`\n• Share the link via WhatsApp bill or print on receipts\n\n**Redeeming Rewards:**\n1. When a customer reaches the required stamps, they see **"Reward Ready"**\n2. At billing, apply the stamp reward — discount or free item is auto-applied\n3. After redemption, the stamp counter resets to zero\n4. Total earned and redeemed are tracked per customer\n\n**Reminders:**\n• Send WhatsApp reminders showing "X more visits to your reward!"\n• Each reminder is logged with timestamp and stamp count\n• System tracks the last reminder sent to avoid over-messaging\n\n💡 Keep the reward valuable but achievable (7-10 stamps works best). Free item rewards drive higher repeat visits than flat discounts.`
+    answer: `**Stamp Card (Digital Loyalty):**\n\nReward repeat customers — every visit earns a stamp, complete the card to claim a reward.\n\n**Setting Up:**\n1. Go to **Settings → Modules** and enable **"Stamp Card"**\n2. Open the **Stamp Card** settings card\n3. Set **Stamps Required** (e.g. 10 stamps = 1 reward)\n4. Choose **Reward Type**: Flat discount, Percentage, or Free Item\n5. Enter the reward value (e.g. ₹100 off, 20%, or pick a catalog item)\n6. Optionally set a max discount cap for percentage rewards\n7. Add a reward label (e.g. "Free Coffee" or "₹100 Off")\n8. Toggle **Enabled** and save\n\n**Earning Stamps:**\n• Customer phone number is captured at billing\n• Each completed order automatically adds **1 stamp** to that phone\n• Customers check their stamp count via the e-loyalty card link:\n  \`SALEzy.bisionn.in/loyalty-card/{customer-id}\`\n• Share the link via WhatsApp bill or print on receipts\n\n**Redeeming Rewards:**\n1. When a customer reaches the required stamps, they see **"Reward Ready"**\n2. At billing, apply the stamp reward — discount or free item is auto-applied\n3. After redemption, the stamp counter resets to zero\n4. Total earned and redeemed are tracked per customer\n\n**Reminders:**\n• Send WhatsApp reminders showing "X more visits to your reward!"\n• Each reminder is logged with timestamp and stamp count\n• System tracks the last reminder sent to avoid over-messaging\n\n💡 Keep the reward valuable but achievable (7-10 stamps works best). Free item rewards drive higher repeat visits than flat discounts.`
   },
   {
     keywords: ["membership", "memberships", "membership plan", "membership plans", "bronze", "silver", "gold", "paid membership", "member discount", "members only", "birthday discount", "birthday reward", "membership tier", "activate membership", "sell membership", "member card", "membership card"],
@@ -362,7 +362,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["gst", "tax", "gst setup", "tax setup", "tax rate", "gst percentage"],
-    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n\n💡 Different items can have individual tax rates set in Menu → Edit Item.`
+    answer: `**GST / Tax Setup:**\n\n1. Go to **Settings → General**\n2. Find the **Tax / GST** section\n3. Enter your GST percentage (e.g., 5% or 18%)\n4. Click **Save Settings**\n\nOnce configured:\n• Tax is automatically calculated on all orders\n• Bills show GST amount separately\n\n💡 Different items can have individual tax rates set in Catalog → Edit Item.`
   },
   {
     keywords: ["currency", "change currency", "currency setting", "dollar", "rupee"],
@@ -370,19 +370,19 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["logo", "store logo", "upload logo", "change logo", "remove logo"],
-    answer: `**Store Logo Management:**\n\n1. Go to **Settings → General**\n2. Find the **Logo** section at the top\n3. Click **Upload Logo** to add your store's logo\n4. Supported formats: PNG, JPG (recommended: square image)\n5. Click **Remove** to delete the current logo\n6. Click **Save Settings**\n\nYour logo appears on:\n• Bills and receipts\n• Digital menu (if enabled)\n• Admin dashboard header`
+    answer: `**Store Logo Management:**\n\n1. Go to **Settings → General**\n2. Find the **Logo** section at the top\n3. Click **Upload Logo** to add your store's logo\n4. Supported formats: PNG, JPG (recommended: square image)\n5. Click **Remove** to delete the current logo\n6. Click **Save Settings**\n\nYour logo appears on:\n• Bills and receipts\n• Digital catalog (if enabled)\n• Admin dashboard header`
   },
   {
     keywords: ["packing charge", "takeaway charge", "delivery charge", "extra charge"],
     answer: `**Packing / Takeaway Charges:**\n\n1. Go to **Settings → General**\n2. Find the **Takeaway Packing Charge** field\n3. Enter the amount (e.g., ₹20)\n4. Click **Save Settings**\n\nThis charge is automatically added to all takeaway orders in POS billing.\n\n💡 Set to ₹0 if you don't charge for packing.`
   },
   {
-    keywords: ["modifier", "item modifier", "extra topping", "item customization", "menu item addon", "menu item add-on"],
-    answer: `**Item Modifiers (Add-ons):**\n\n1. Go to **Menu** tab\n2. Click **Edit** on any menu item\n3. Scroll to the **Modifiers** section\n4. Click **Add Modifier**\n5. Enter name (e.g., "Extra Cheese") and price\n6. Save the item\n\nModifiers appear during POS billing and on the digital menu, allowing customers to customize their order.\n\n💡 You can also set modifiers as unavailable without deleting them.`
+    keywords: ["modifier", "item modifier", "extra topping", "item customization", "catalog item addon", "catalog item add-on"],
+    answer: `**Item Modifiers (Add-ons):**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on any catalog item\n3. Scroll to the **Modifiers** section\n4. Click **Add Modifier**\n5. Enter name (e.g., "Extra Cheese") and price\n6. Save the item\n\nModifiers appear during POS billing and on the digital catalog, allowing customers to customize their order.\n\n💡 You can also set modifiers as unavailable without deleting them.`
   },
   {
     keywords: ["variant", "size", "small medium large", "item variant", "portion size"],
-    answer: `**Item Variants (Sizes):**\n\n1. Go to **Menu** tab\n2. Click **Edit** on any menu item\n3. Scroll to the **Variants** section\n4. Click **Add Variant**\n5. Enter variant name (e.g., "Small", "Large") and price\n6. Set display order and availability\n7. Save the item\n\nVariants replace the base price — when a customer selects a variant, that price is used.\n\n💡 Common variants: Small/Medium/Large, Half/Full, Regular/Family.`
+    answer: `**Item Variants (Sizes):**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on any catalog item\n3. Scroll to the **Variants** section\n4. Click **Add Variant**\n5. Enter variant name (e.g., "Small", "Large") and price\n6. Set display order and availability\n7. Save the item\n\nVariants replace the base price — when a customer selects a variant, that price is used.\n\n💡 Common variants: Small/Medium/Large, Half/Full, Regular/Family.`
   },
   {
     keywords: ["google review", "review link", "feedback", "customer review"],
@@ -390,56 +390,56 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["wifi", "wifi name", "wifi setup", "network name"],
-    answer: `**WiFi Network Display:**\n\n1. Go to **Settings → General**\n2. Find the **WiFi Network Name** field\n3. Enter your restaurant's WiFi name\n4. Click **Save Settings**\n\nThe WiFi name is displayed on the digital menu so customers can easily connect.\n\n💡 You can also include the password in the name field (e.g., "CafeWiFi / Pass: coffee123").`
+    answer: `**WiFi Network Display:**\n\n1. Go to **Settings → General**\n2. Find the **WiFi Network Name** field\n3. Enter your store's WiFi name\n4. Click **Save Settings**\n\nThe WiFi name is displayed on the digital catalog so customers can easily connect.\n\n💡 You can also include the password in the name field (e.g., "StoreWiFi / Pass: coffee123").`
   },
   {
     keywords: ["combo", "combo offer", "meal deal", "combo deal", "bundle"],
-    answer: `**Creating Combos:**\n\n1. Go to the **Menu** tab\n2. Find the **Combos** section\n3. Click **Add Combo**\n4. Enter combo name, description, and price\n5. Add menu items to the combo with quantities\n6. Set the original price (shown as strikethrough) for comparison\n7. Set validity dates if it's a limited offer\n8. Click **Save**\n\n💡 Combos appear on the digital menu and POS — great for boosting average order value!`
+    answer: `**Creating Combos:**\n\n1. Go to the **Catalog** tab\n2. Find the **Combos** section\n3. Click **Add Combo**\n4. Enter combo name, description, and price\n5. Add catalog items to the combo with quantities\n6. Set the original price (shown as strikethrough) for comparison\n7. Set validity dates if it's a limited offer\n8. Click **Save**\n\n💡 Combos appear on the digital catalog and POS — great for boosting average order value!`
   },
   {
-    keywords: ["occasion menu", "special menu", "event menu", "festival menu", "seasonal menu"],
-    answer: `**Occasion / Special Menus:**\n\n1. Go to **Menu** tab\n2. Find the **Occasion Menus** section\n3. Click **Add Occasion Menu**\n4. Enter name (e.g., "Valentine's Special"), description, and icon\n5. Add existing menu items to this occasion menu\n6. Set valid from/until dates\n7. Toggle active status\n8. Click **Save**\n\nOccasion menus appear as special sections on your digital menu during the set dates.\n\n💡 Great for festivals, holidays, or seasonal specials!`
+    keywords: ["occasion catalog", "special catalog", "event catalog", "festival catalog", "seasonal catalog"],
+    answer: `**Occasion / Special Catalogs:**\n\n1. Go to **Catalog** tab\n2. Find the **Occasion Catalogs** section\n3. Click **Add Occasion Catalog**\n4. Enter name (e.g., "Valentine's Special"), description, and icon\n5. Add existing catalog items to this occasion catalog\n6. Set valid from/until dates\n7. Toggle active status\n8. Click **Save**\n\nOccasion catalogs appear as special sections on your digital catalog during the set dates.\n\n💡 Great for festivals, holidays, or seasonal specials!`
   },
   {
     keywords: ["not working", "error", "bug", "problem", "issue", "broken", "cant access", "not loading"],
-    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital menu not showing?**\n• Verify menu items are marked as "Available"\n• Check operating hours in Settings → Digital Menu\n• Ensure menu access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Kitchen, Customers, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
+    answer: `**Troubleshooting Common Issues:**\n\n🔄 **Page not loading?**\n• Try refreshing the page\n• Clear your browser cache\n• Check your internet connection\n\n🔐 **Can't log in?**\n• Double-check your access code and password\n• Use "Forgot Password" to reset via email OTP\n\n📱 **Digital catalog not showing?**\n• Verify catalog items are marked as "Available"\n• Check operating hours in Settings → Digital Catalog\n• Ensure catalog access type allows viewing\n\n🖨️ **Bills not printing?**\n• Check your printer connection\n• Ensure pop-ups are allowed in your browser\n\n⚙️ **Feature tab missing?**\n• Some tabs (Operations, Customers, Cash Counters) need to be enabled in **Settings → Modules**\n\nIf the issue persists, try logging out and back in.`
   },
   {
-    keywords: ["menu access", "access control", "menu access control", "digital menu access", "geo fence", "geofence", "location access", "menu password", "restrict menu", "menu access type"],
-    answer: `**Digital Menu Access Control:**\n\nControl who can view your digital menu:\n\n**Access Types:**\n1. Go to **Settings → Digital Menu** tab\n2. Find **"Menu Access Type"** section\n3. Choose from:\n   - **Open** — Anyone with the link can view\n   - **Password** — Customers enter a password to access\n   - **Location** — Only customers near your store (geo-fence)\n\n**Password Protection:**\n• Set a menu password in Settings\n• Customers must enter it after scanning QR\n• Change anytime to revoke access\n\n**Geo-fence (Location):**\n• Set your store's coordinates and radius\n• Only customers within range can view the menu\n• Great for preventing competitor menu scraping\n\n**Operating Hours:**\n• Set open/close times in Settings → Digital Menu\n• Menu shows "Currently Closed" outside hours\n• Leave blank for 24/7 access\n\n💡 Combine access type with operating hours for maximum control!`
+    keywords: ["catalog access", "access control", "catalog access control", "digital catalog access", "geo fence", "geofence", "location access", "catalog password", "restrict catalog", "catalog access type"],
+    answer: `**Digital Catalog Access Control:**\n\nControl who can view your digital catalog:\n\n**Access Types:**\n1. Go to **Settings → Digital Catalog** tab\n2. Find **"Catalog Access Type"** section\n3. Choose from:\n   - **Open** — Anyone with the link can view\n   - **Password** — Customers enter a password to access\n   - **Location** — Only customers near your store (geo-fence)\n\n**Password Protection:**\n• Set a catalog password in Settings\n• Customers must enter it after scanning QR\n• Change anytime to revoke access\n\n**Geo-fence (Location):**\n• Set your store's coordinates and radius\n• Only customers within range can view the catalog\n• Great for preventing competitor catalog scraping\n\n**Operating Hours:**\n• Set open/close times in Settings → Digital Catalog\n• Catalog shows "Currently Closed" outside hours\n• Leave blank for 24/7 access\n\n💡 Combine access type with operating hours for maximum control!`
   },
   {
-    keywords: ["kot", "kitchen order ticket", "print kot", "kot print", "kitchen ticket", "additional kot"],
-    answer: `**KOT (Kitchen Order Ticket) — Complete Guide:**\n\n**What is a KOT?**\n• A KOT is a paper slip sent to the **kitchen** for every new order.\n• It shows only what chefs need: **token number**, items, quantities, modifiers, special instructions — **no prices**.\n• The **customer bill** is a separate slip with prices, taxes and payment method.\n\n**How to print a KOT:**\n1. Open **Orders** tab and find the order card.\n2. Click the orange **KOT** button (visible when default format is plain Thermal / A4 / A5).\n3. The slip prints on your default thermal printer.\n\n**Automatic KOTs:**\n• Every new order gets a **daily token** (T-101 → T-999) automatically, resetting at your Business Day Reset Time.\n• When you edit an order and add new items, an **"Additional KOT"** with only the newly-added items is printed on Save — no duplicates.\n\n**KOT + Bill combo (single-printer stores):**\n• Choose bill format **KOT + Bill 58mm** or **KOT + Bill 80mm** in Settings → General.\n• One click prints the kitchen KOT **then** the customer bill back-to-back.\n• Adjust the gap via **Settings → KOT + Bill print delay** (default 1800ms; raise if your printer cuts wrong).\n\n**Paperless alternative:**\n• Open the **Kitchen Display** tab on a kitchen tablet — chefs see live tiles with token, table, items and elapsed time. Mark Preparing → Ready to update the customer view.\n\n**Token Display board:**\n• Open **/token-display?store=&lt;storeId&gt;** on a TV to show a live "Now Serving" board. Ready orders flash green; Preparing orders sit in the side column.\n\n**Turning KOTs off completely:**\n• Settings → Modular Settings → **KOT + Bill Mode = OFF** hides the KOT button, token badges and TOKEN block on bills, and downgrades any KOT + Bill format to a plain thermal receipt. Use this for takeaway-only counters that don't need a kitchen ticket.\n\n**Troubleshooting:**\n• Nothing prints → allow pop-ups; check OS default printer.\n• KOT + Bill merges into one slip → increase print delay to 2500–3000ms.\n• Wrong paper size → pick the 58mm vs 80mm variant matching your printer roll.\n• Token shows as "—" → order was created before tokens were enabled or Business Day Reset Time is misconfigured.\n\n💡 Ask me about "KOT + Bill Mode", "Token Display", "Kitchen Display" or "Bill Format" for deeper help on each piece.`
+    keywords: ["order ticket", "operations order ticket", "print order ticket", "order ticket print", "operations ticket", "additional order ticket"],
+    answer: `**Order Ticket (Operations Order Ticket) — Complete Guide:**\n\n**What is a Order Ticket?**\n• A Order Ticket is a paper slip sent to the **operations** for every new order.\n• It shows only what chefs need: **token number**, items, quantities, modifiers, special instructions — **no prices**.\n• The **customer bill** is a separate slip with prices, taxes and payment method.\n\n**How to print a Order Ticket:**\n1. Open **Orders** tab and find the order card.\n2. Click the orange **Order Ticket** button (visible when default format is plain Thermal / A4 / A5).\n3. The slip prints on your default thermal printer.\n\n**Automatic Order Tickets:**\n• Every new order gets a **daily token** (T-101 → T-999) automatically, resetting at your Business Day Reset Time.\n• When you edit an order and add new items, an **"Additional Order Ticket"** with only the newly-added items is printed on Save — no duplicates.\n\n**Order Ticket + Bill combo (single-printer stores):**\n• Choose bill format **Order Ticket + Bill 58mm** or **Order Ticket + Bill 80mm** in Settings → General.\n• One click prints the operations Order Ticket **then** the customer bill back-to-back.\n• Adjust the gap via **Settings → Order Ticket + Bill print delay** (default 1800ms; raise if your printer cuts wrong).\n\n**Paperless alternative:**\n• Open the **Operations Display** tab on a operations tablet — chefs see live tiles with token, table, items and elapsed time. Mark Preparing → Ready to update the customer view.\n\n**Token Display board:**\n• Open **/token-display?store=&lt;storeId&gt;** on a TV to show a live "Now Serving" board. Ready orders flash green; Preparing orders sit in the side column.\n\n**Turning Order Tickets off completely:**\n• Settings → Modular Settings → **Order Ticket + Bill Mode = OFF** hides the Order Ticket button, token badges and TOKEN block on bills, and downgrades any Order Ticket + Bill format to a plain thermal receipt. Use this for takeaway-only counters that don't need a operations ticket.\n\n**Troubleshooting:**\n• Nothing prints → allow pop-ups; check OS default printer.\n• Order Ticket + Bill merges into one slip → increase print delay to 2500–3000ms.\n• Wrong paper size → pick the 58mm vs 80mm variant matching your printer roll.\n• Token shows as "—" → order was created before tokens were enabled or Business Day Reset Time is misconfigured.\n\n💡 Ask me about "Order Ticket + Bill Mode", "Token Display", "Operations Display" or "Bill Format" for deeper help on each piece.`
   },
   {
     keywords: ["token", "token number", "t-101", "token display", "now serving", "daily token"],
-    answer: `**Order Tokens (T-###):**\n\n• Every order automatically gets a daily token in the range **T-101 → T-999**.\n• The counter **resets each business day** at the store's Business Day Reset Time (Settings → General).\n• Tokens are assigned on the server (via trigger), so POS, QR scan, waiter and platform-webhook orders all get one — no client changes needed.\n\n**Where tokens appear:**\n• On the **Orders tab** — as a red T-### badge next to the order number.\n• On the **Edit Order dialog** header.\n• Printed on **KOTs** in a big bordered TOKEN block.\n• Printed on **customer bills** in a smaller TOKEN block on top (KOT + Bill formats).\n• On the **Token Display board** — /token-display?store=&lt;storeId&gt; — a full-screen "Now Serving" board for a TV.\n\n**Hiding tokens:**\n• Turn OFF **Settings → Modular Settings → KOT + Bill Mode**. Token badges, the TOKEN block on bills, and the standalone KOT button all disappear.\n\n💡 Point a TV to the Token Display URL for a customer-facing queue board — Ready orders flash green, Preparing ones sit in a side column.`
+    answer: `**Order Tokens (T-###):**\n\n• Every order automatically gets a daily token in the range **T-101 → T-999**.\n• The counter **resets each business day** at the store's Business Day Reset Time (Settings → General).\n• Tokens are assigned on the server (via trigger), so POS, QR scan, sales associate and platform-webhook orders all get one — no client changes needed.\n\n**Where tokens appear:**\n• On the **Orders tab** — as a red T-### badge next to the order number.\n• On the **Edit Order dialog** header.\n• Printed on **Order Tickets** in a big bordered TOKEN block.\n• Printed on **customer bills** in a smaller TOKEN block on top (Order Ticket + Bill formats).\n• On the **Token Display board** — /token-display?store=&lt;storeId&gt; — a full-screen "Now Serving" board for a TV.\n\n**Hiding tokens:**\n• Turn OFF **Settings → Modular Settings → Order Ticket + Bill Mode**. Token badges, the TOKEN block on bills, and the standalone Order Ticket button all disappear.\n\n💡 Point a TV to the Token Display URL for a customer-facing queue board — Ready orders flash green, Preparing ones sit in a side column.`
   },
   {
     keywords: ["bill format", "receipt format", "thermal", "compact bill", "detailed bill", "receipt"],
-    answer: `**Bill / Receipt Formats:**\n\n1. Go to **Settings → General → Default Bill Format**\n2. Choose from:\n   - **Thermal 58mm / 80mm** — plain customer receipt\n   - **KOT + Bill 58mm / 80mm** — kitchen KOT followed by the customer bill in one print click\n   - **A4 GST Invoice** — full page tax invoice\n   - **A5 Half Page** — compact invoice\n3. Click **Save Settings**\n\n💡 Which formats are visible depends on the **KOT + Bill Mode** toggle in Modular Settings — see the "KOT + Bill Mode" help topic.`
+    answer: `**Bill / Receipt Formats:**\n\n1. Go to **Settings → General → Default Bill Format**\n2. Choose from:\n   - **Thermal 58mm / 80mm** — plain customer receipt\n   - **Order Ticket + Bill 58mm / 80mm** — operations Order Ticket followed by the customer bill in one print click\n   - **A4 GST Invoice** — full page tax invoice\n   - **A5 Half Page** — compact invoice\n3. Click **Save Settings**\n\n💡 Which formats are visible depends on the **Order Ticket + Bill Mode** toggle in Modular Settings — see the "Order Ticket + Bill Mode" help topic.`
   },
   {
-    keywords: ["kot bill mode", "kot + bill mode", "modular kot", "only kot bill", "hide thermal", "kot bill toggle"],
-    answer: `**KOT + Bill Mode (Modular Setting):**\n\nA modular toggle that controls whether kitchen tickets, tokens and the KOT + Bill combo formats are used at all.\n\n**Where to find it:**\n1. Go to **Settings → Modular Settings**\n2. Locate the **KOT + Bill Mode** card\n3. Turn the switch ON or OFF\n\n**Behaviour when ON:**\n• **KOT + Bill 58mm** and **KOT + Bill 80mm** appear as bill formats (plain Thermal / A4 / A5 are hidden).\n• Order cards show the **T-###** token badge.\n• Bills are printed with the big **TOKEN** block on top.\n• The action button on each order says **"KOT + Bill"**.\n\n**Behaviour when OFF (default):**\n• Only the standard Thermal / A4 / A5 formats are available. Even if a store previously saved a KOT + Bill format, the app automatically downgrades it to the equivalent plain thermal receipt.\n• Token badges are hidden on the Orders tab and inside the Edit Order dialog.\n• The **TOKEN** block is not printed on bills.\n• The action button on each order simply says **"Bill"** and the separate KOT button disappears.\n\n💡 Enable this on stores that always print a kitchen KOT + customer bill together; disable it on stores that only want a plain customer receipt with no token or kitchen ticket.`
+    keywords: ["order ticket bill mode", "order ticket + bill mode", "modular order ticket", "only order ticket bill", "hide thermal", "order ticket bill toggle"],
+    answer: `**Order Ticket + Bill Mode (Modular Setting):**\n\nA modular toggle that controls whether operations tickets, tokens and the Order Ticket + Bill combo formats are used at all.\n\n**Where to find it:**\n1. Go to **Settings → Modular Settings**\n2. Locate the **Order Ticket + Bill Mode** card\n3. Turn the switch ON or OFF\n\n**Behaviour when ON:**\n• **Order Ticket + Bill 58mm** and **Order Ticket + Bill 80mm** appear as bill formats (plain Thermal / A4 / A5 are hidden).\n• Order cards show the **T-###** token badge.\n• Bills are printed with the big **TOKEN** block on top.\n• The action button on each order says **"Order Ticket + Bill"**.\n\n**Behaviour when OFF (default):**\n• Only the standard Thermal / A4 / A5 formats are available. Even if a store previously saved a Order Ticket + Bill format, the app automatically downgrades it to the equivalent plain thermal receipt.\n• Token badges are hidden on the Orders tab and inside the Edit Order dialog.\n• The **TOKEN** block is not printed on bills.\n• The action button on each order simply says **"Bill"** and the separate Order Ticket button disappears.\n\n💡 Enable this on stores that always print a operations Order Ticket + customer bill together; disable it on stores that only want a plain customer receipt with no token or operations ticket.`
   },
   {
     keywords: ["platform order", "zomato", "swiggy", "online order", "food delivery", "manual order"],
-    answer: `**Online Platform Orders (Zomato/Swiggy):**\n\n**Add Platform Order Manually:**\n1. Go to **POS** tab\n2. Click **"Add Platform Order"**\n3. Select platform: Zomato, Swiggy, or Other\n4. Enter platform order number\n5. Add items from your menu\n6. Click **Place Order**\n\n**Platform Setup:**\n1. Go to **Settings → General**\n2. Enter API keys for Zomato/Swiggy if available\n3. Platform orders are tagged with a badge in Orders\n\n💡 Track platform vs direct orders in Analytics to compare performance.`
+    answer: `**Online Platform Orders (Zomato/Swiggy):**\n\n**Add Platform Order Manually:**\n1. Go to **POS** tab\n2. Click **"Add Platform Order"**\n3. Select platform: Zomato, Swiggy, or Other\n4. Enter platform order number\n5. Add items from your catalog\n6. Click **Place Order**\n\n**Platform Setup:**\n1. Go to **Settings → General**\n2. Enter API keys for Zomato/Swiggy if available\n3. Platform orders are tagged with a badge in Orders\n\n💡 Track platform vs direct orders in Analytics to compare performance.`
   },
   {
     keywords: ["notification", "alert", "sound", "new order alert", "order notification"],
-    answer: `**Order Notifications:**\n\n• New order notifications play a **sound alert** automatically\n• Sidebar shows a **badge count** for pending orders\n• Dashboard shows **visual alerts** for active orders\n• Email notifications for subscription expiry and support tickets\n\n**To ensure alerts work:**\n1. Keep device volume turned up\n2. Allow browser notifications if prompted\n3. Keep the dashboard open during business hours\n\n💡 The kitchen display also shows real-time new order alerts.`
+    answer: `**Order Notifications:**\n\n• New order notifications play a **sound alert** automatically\n• Sidebar shows a **badge count** for pending orders\n• Dashboard shows **visual alerts** for active orders\n• Email notifications for subscription expiry and support tickets\n\n**To ensure alerts work:**\n1. Keep device volume turned up\n2. Allow browser notifications if prompted\n3. Keep the dashboard open during business hours\n\n💡 The operations display also shows real-time new order alerts.`
   },
   {
     keywords: ["daily refresh time", "refresh time", "store refresh", "business day", "business day reset", "reset time", "day rollover", "rollover time", "end of day", "eod", "day close time", "daily reset"],
-    answer: `**Daily Refresh Time (IST):**\n\nThe **Daily Refresh Time** is the time of day (in IST) when your store's business day **rolls over to a new day**. All analytics, cash register, and counter totals reset and start fresh from this moment.\n\n**Where to set it:**\n1. Go to **Settings → General**\n2. Find **"Daily Refresh Time (IST)"**\n3. Pick the time (e.g. 00:00, 05:00, 06:00)\n4. Click **Save**\n\n**How it works:**\n• Default is **00:00** — behaves like a normal calendar day (midnight to midnight).\n• If you set it to **05:00**, an order placed at 2:00 AM still counts toward the **previous day's** business day. The new business day starts at 5:00 AM.\n• Used by: **Dashboard**, **Analytics**, **Cash Register Report**, **Counter totals**, and **business-day filters**.\n\n**Use cases:**\n🌙 **Late-night cafés / bars / restaurants** — open past midnight. Set refresh to 05:00 or 06:00 so sales made at 1–4 AM stay grouped with the same shift instead of splitting across two days.\n🍳 **Early-morning breakfast spots** — set refresh to 04:00 if your day starts before sunrise.\n☕ **Standard 9-to-9 cafés** — leave at 00:00.\n💵 **Cash counter reconciliation** — opening balance, cash sales, and closing balance all reset at the refresh time, so the cashier's shift report matches the physical cash drawer.\n\n💡 Pick a time when your store is **definitely closed and no orders are being taken** — that way the rollover never splits an active shift.`
+    answer: `**Daily Refresh Time (IST):**\n\nThe **Daily Refresh Time** is the time of day (in IST) when your store's business day **rolls over to a new day**. All analytics, cash register, and counter totals reset and start fresh from this moment.\n\n**Where to set it:**\n1. Go to **Settings → General**\n2. Find **"Daily Refresh Time (IST)"**\n3. Pick the time (e.g. 00:00, 05:00, 06:00)\n4. Click **Save**\n\n**How it works:**\n• Default is **00:00** — behaves like a normal calendar day (midnight to midnight).\n• If you set it to **05:00**, an order placed at 2:00 AM still counts toward the **previous day's** business day. The new business day starts at 5:00 AM.\n• Used by: **Dashboard**, **Analytics**, **Cash Register Report**, **Counter totals**, and **business-day filters**.\n\n**Use cases:**\n🌙 **Late-night cafés / bars / stores** — open past midnight. Set refresh to 05:00 or 06:00 so sales made at 1–4 AM stay grouped with the same shift instead of splitting across two days.\n🍳 **Early-morning breakfast spots** — set refresh to 04:00 if your day starts before sunrise.\n☕ **Standard 9-to-9 cafés** — leave at 00:00.\n💵 **Cash counter reconciliation** — opening balance, cash sales, and closing balance all reset at the refresh time, so the cashier's shift report matches the physical cash drawer.\n\n💡 Pick a time when your store is **definitely closed and no orders are being taken** — that way the rollover never splits an active shift.`
   },
   {
 
     keywords: ["dashboard", "home", "overview", "main screen", "home page"],
-    answer: `**Dashboard Overview:**\n\nYour dashboard is the home screen showing:\n\n📊 **Key Metrics:**\n• Today's total sales amount\n• Total orders count\n• Average order value\n\n📋 **Orders by Status:**\n• Pending, Preparing, Ready, and Completed counts\n\n🏆 **Top Selling Items:**\n• Which dishes are performing best today\n\n📈 **Revenue Trend:**\n• Compare sales across different days\n\n⚡ **Quick Actions:**\n• Click "New Order" to jump to POS\n• Click "View Orders" for order management\n• Pending order badge shows unread orders\n\n💡 Dashboard refreshes in real-time — no need to reload!`
+    answer: `**Dashboard Overview:**\n\nYour dashboard is the home screen showing:\n\n📊 **Key Metrics:**\n• Today's total sales amount\n• Total orders count\n• Average order value\n\n📋 **Orders by Status:**\n• Pending, Preparing, Ready, and Completed counts\n\n🏆 **Top Selling Items:**\n• Which productes are performing best today\n\n📈 **Revenue Trend:**\n• Compare sales across different days\n\n⚡ **Quick Actions:**\n• Click "New Order" to jump to POS\n• Click "View Orders" for order management\n• Pending order badge shows unread orders\n\n💡 Dashboard refreshes in real-time — no need to reload!`
   },
   {
     keywords: ["reservation", "reservations", "booking", "book table", "advance booking", "reserve"],
@@ -463,47 +463,47 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["bestseller", "best seller", "popular item", "mark bestseller", "top item"],
-    answer: `**Marking Bestsellers:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a popular item\n3. Toggle the **"Bestseller"** switch ON\n4. Click **Save**\n\nBestseller items get a special badge on:\n• Your digital menu (highlighted for customers)\n• POS billing screen\n• Analytics reports\n\n💡 Mark your top 3-5 items as bestsellers to guide customer choices.`
+    answer: `**Marking Bestsellers:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a popular item\n3. Toggle the **"Bestseller"** switch ON\n4. Click **Save**\n\nBestseller items get a special badge on:\n• Your digital catalog (highlighted for customers)\n• POS billing screen\n• Analytics reports\n\n💡 Mark your top 3-5 items as bestsellers to guide customer choices.`
   },
   {
     keywords: ["preparation time", "prep time", "cooking time", "item time"],
-    answer: `**Setting Preparation Time:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find the **"Preparation Time"** field\n4. Enter time in minutes (e.g., 15, 30)\n5. Click **Save**\n\nPreparation time is shown on:\n• Kitchen Display — helps prioritize orders\n• Digital menu — sets customer expectations\n\n💡 Set accurate prep times so kitchen staff can plan efficiently.`
+    answer: `**Setting Preparation Time:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Find the **"Preparation Time"** field\n4. Enter time in minutes (e.g., 15, 30)\n5. Click **Save**\n\nPreparation time is shown on:\n• Operations Display — helps prioritize orders\n• Digital catalog — sets customer expectations\n\n💡 Set accurate prep times so operations staff can plan efficiently.`
   },
   {
     keywords: ["cost price", "profit", "margin", "food cost", "item cost"],
-    answer: `**Cost Price & Profit Tracking:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Enter the **"Cost Price"** (your cost to make the item)\n4. Click **Save**\n\nThe system calculates:\n• **Profit Margin** = Selling Price - Cost Price\n• **Margin %** = (Profit / Selling Price) × 100\n\nView profit analytics in the **Analytics** tab.\n\n💡 Track cost prices to identify your most and least profitable items.`
+    answer: `**Cost Price & Profit Tracking:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Enter the **"Cost Price"** (your cost to make the item)\n4. Click **Save**\n\nThe system calculates:\n• **Profit Margin** = Selling Price - Cost Price\n• **Margin %** = (Profit / Selling Price) × 100\n\nView profit analytics in the **Analytics** tab.\n\n💡 Track cost prices to identify your most and least profitable items.`
   },
   {
     keywords: ["google maps", "location", "store location", "google location", "map link"],
-    answer: `**Google Maps Location:**\n\n1. Go to **Settings → General**\n2. Find the **"Google Location URL"** field\n3. Paste your Google Maps link\n4. Click **Save Settings**\n\nYour location link appears on:\n• Digital menu — customers can navigate to your store\n• QR menu header\n\n**How to get your Google Maps link:**\n1. Open Google Maps\n2. Search for your business\n3. Click **"Share"** → Copy link\n\n💡 Also set latitude/longitude for geo-fence menu access control.`
+    answer: `**Google Maps Location:**\n\n1. Go to **Settings → General**\n2. Find the **"Google Location URL"** field\n3. Paste your Google Maps link\n4. Click **Save Settings**\n\nYour location link appears on:\n• Digital catalog — customers can navigate to your store\n• QR catalog header\n\n**How to get your Google Maps link:**\n1. Open Google Maps\n2. Search for your business\n3. Click **"Share"** → Copy link\n\n💡 Also set latitude/longitude for geo-fence catalog access control.`
   },
   {
     keywords: ["support", "ticket", "raise ticket", "help ticket", "contact support", "report issue"],
     answer: `**Raising Support Tickets:**\n\n1. Go to **Help & Guide** tab\n2. Click **"Raise a Ticket"**\n3. Enter a subject describing your issue\n4. Write a detailed description\n5. Set priority: Low, Medium, or High\n6. Optionally attach a screenshot\n7. Click **Submit**\n\nYour ticket will be reviewed by the support team. You'll receive updates via email and can view replies in the ticket thread.\n\n💡 Include screenshots for faster resolution!`
   },
   {
-    keywords: ["operating hours", "open time", "close time", "business hours", "menu timing"],
-    answer: `**Setting Operating Hours:**\n\n1. Go to **Settings → Digital Menu** tab\n2. Find **"Operating Hours"** section\n3. Set your **Menu Open Time** (e.g., 9:00 AM)\n4. Set your **Menu Close Time** (e.g., 11:00 PM)\n5. Click **Save Settings**\n\nOutside these hours, customers see a **"Currently Closed"** message on the digital menu.\n\n💡 Leave blank to keep the menu available 24/7.`
+    keywords: ["operating hours", "open time", "close time", "business hours", "catalog timing"],
+    answer: `**Setting Operating Hours:**\n\n1. Go to **Settings → Digital Catalog** tab\n2. Find **"Operating Hours"** section\n3. Set your **Catalog Open Time** (e.g., 9:00 AM)\n4. Set your **Catalog Close Time** (e.g., 11:00 PM)\n5. Click **Save Settings**\n\nOutside these hours, customers see a **"Currently Closed"** message on the digital catalog.\n\n💡 Leave blank to keep the catalog available 24/7.`
   },
   {
     keywords: ["loyalty", "loyalty points", "loyalty program", "reward points", "repeat customer"],
     answer: `**Loyalty Points & Rewards:**\n\n1. Go to **Promotions** tab\n2. Find **"Loyalty Discounts"** section\n3. Click **"Add Loyalty Discount"**\n4. Set **Visit Threshold** (e.g., after 5 visits)\n5. Set **Discount Percentage** (e.g., 10% off)\n6. Click **Save**\n\n**How It Works:**\n• Customers earn points with every order\n• After reaching the visit threshold, discount auto-applies\n• Multiple tiers possible (5 visits = 5%, 10 visits = 10%)\n• Points and visits tracked in Customer Management\n\n💡 Loyalty programs increase repeat visits by up to 30%!`
   },
   {
-    keywords: ["slug", "store link", "store url", "custom link", "menu url", "store slug"],
-    answer: `**Store Slug / Custom URL:**\n\nYour store slug is a unique identifier used in URLs:\n• Digital menu: \`/menu/your-slug\`\n• Customer reservation: \`/reserve/your-slug\`\n• Bill view: \`/bill/your-slug/order-id\`\n\n**How to Set:**\n1. Your slug is auto-generated from your store name\n2. It's shown in **Settings → General**\n3. Use lowercase, hyphens allowed (e.g., "my-cafe")\n\n💡 Share your digital menu link: yoursite.com/menu/your-slug`
+    keywords: ["slug", "store link", "store url", "custom link", "catalog url", "store slug"],
+    answer: `**Store Slug / Custom URL:**\n\nYour store slug is a unique identifier used in URLs:\n• Digital catalog: \`/catalog/your-slug\`\n• Customer reservation: \`/reserve/your-slug\`\n• Bill view: \`/bill/your-slug/order-id\`\n\n**How to Set:**\n1. Your slug is auto-generated from your store name\n2. It's shown in **Settings → General**\n3. Use lowercase, hyphens allowed (e.g., "my-store")\n\n💡 Share your digital catalog link: yoursite.com/catalog/your-slug`
   },
   {
     keywords: ["tagline", "store tagline", "slogan", "subtitle", "store description"],
-    answer: `**Store Tagline:**\n\n1. Go to **Settings → General**\n2. Find the **"Tagline"** field\n3. Enter a short tagline (e.g., "Best Coffee in Town!")\n4. Click **Save Settings**\n\nYour tagline appears on:\n• Digital menu header\n• QR menu page\n• Customer-facing pages\n\n💡 Keep it short and catchy — under 50 characters works best!`
+    answer: `**Store Tagline:**\n\n1. Go to **Settings → General**\n2. Find the **"Tagline"** field\n3. Enter a short tagline (e.g., "Best Coffee in Town!")\n4. Click **Save Settings**\n\nYour tagline appears on:\n• Digital catalog header\n• QR catalog page\n• Customer-facing pages\n\n💡 Keep it short and catchy — under 50 characters works best!`
   },
   {
-    keywords: ["menu color", "custom color", "primary color", "background color", "text color", "swap color", "color swap"],
-    answer: `**Menu Color Customization:**\n\n1. Go to **Settings → Digital Menu** tab\n2. You can customize:\n   - **Primary Color** — Buttons, accents, highlights\n   - **Background Color** — Page background\n   - **Card Color** — Item card backgrounds\n   - **Text Color** — Font color on cards\n3. Use the color picker or enter hex values\n4. Toggle **"Swap Colors"** to invert primary and background\n5. Preview changes in the **Theme Preview** panel\n6. Click **Save Settings**\n\n💡 Use contrasting colors for better readability!`
+    keywords: ["catalog color", "custom color", "primary color", "background color", "text color", "swap color", "color swap"],
+    answer: `**Catalog Color Customization:**\n\n1. Go to **Settings → Digital Catalog** tab\n2. You can customize:\n   - **Primary Color** — Buttons, accents, highlights\n   - **Background Color** — Page background\n   - **Card Color** — Item card backgrounds\n   - **Text Color** — Font color on cards\n3. Use the color picker or enter hex values\n4. Toggle **"Swap Colors"** to invert primary and background\n5. Preview changes in the **Theme Preview** panel\n6. Click **Save Settings**\n\n💡 Use contrasting colors for better readability!`
   },
   {
-    keywords: ["menu logo", "digital menu logo", "customer logo", "menu branding"],
-    answer: `**Digital Menu Logo:**\n\n1. Go to **Settings → Digital Menu** tab\n2. Find **"Menu Logo"** section\n3. Upload a separate logo for your digital menu\n4. This can be different from your admin/store logo\n5. Click **Save Settings**\n\nThe menu logo appears at the top of your digital menu that customers see.\n\n💡 Use a transparent PNG for the best look on any theme!`
+    keywords: ["catalog logo", "digital catalog logo", "customer logo", "catalog branding"],
+    answer: `**Digital Catalog Logo:**\n\n1. Go to **Settings → Digital Catalog** tab\n2. Find **"Catalog Logo"** section\n3. Upload a separate logo for your digital catalog\n4. This can be different from your admin/store logo\n5. Click **Save Settings**\n\nThe catalog logo appears at the top of your digital catalog that customers see.\n\n💡 Use a transparent PNG for the best look on any theme!`
   },
   {
     keywords: ["customer detail", "require customer", "customer info", "collect customer", "customer name phone"],
@@ -511,27 +511,27 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["order type", "dine in", "takeaway", "delivery", "order mode"],
-    answer: `**Order Types:**\n\nSALEzy supports three order types:\n\n🪑 **Dine-in:**\n• Select a table when creating the order\n• Table status updates to "Occupied"\n• Bill linked to the table\n\n🛍️ **Takeaway:**\n• Packing charge added automatically (if configured)\n• No table assignment needed\n• Quick checkout flow\n\n🚗 **Delivery:**\n• Enter customer name, phone, and delivery address\n• Track delivery orders separately\n• Delivery address saved for repeat customers\n\n💡 Set takeaway packing charge in Settings → General.`
+    answer: `**Order Types:**\n\nSALEzy supports three order types:\n\n🪑 **In-Store:**\n• Select a table when creating the order\n• Table status updates to "Occupied"\n• Bill linked to the table\n\n🛍️ **Takeaway:**\n• Packing charge added automatically (if configured)\n• No table assignment needed\n• Quick checkout flow\n\n🚗 **Delivery:**\n• Enter customer name, phone, and delivery address\n• Track delivery orders separately\n• Delivery address saved for repeat customers\n\n💡 Set takeaway packing charge in Settings → General.`
   },
   {
     keywords: ["display order", "reorder", "sort item", "item order", "arrange", "rearrange"],
-    answer: `**Reordering Menu Items & Categories:**\n\n**Categories:**\n1. Go to **Menu** tab\n2. Each category has a **"Display Order"** field\n3. Lower numbers appear first (1, 2, 3...)\n4. Edit the number to rearrange\n\n**Items within Categories:**\n1. Click **Edit** on a menu item\n2. Set the **"Display Order"** number\n3. Items with lower numbers appear first\n4. Click **Save**\n\n💡 Use increments of 10 (10, 20, 30) to easily insert items later!`
+    answer: `**Reordering Catalog Items & Categories:**\n\n**Categories:**\n1. Go to **Catalog** tab\n2. Each category has a **"Display Order"** field\n3. Lower numbers appear first (1, 2, 3...)\n4. Edit the number to rearrange\n\n**Items within Categories:**\n1. Click **Edit** on a catalog item\n2. Set the **"Display Order"** number\n3. Items with lower numbers appear first\n4. Click **Save**\n\n💡 Use increments of 10 (10, 20, 30) to easily insert items later!`
   },
   {
-    keywords: ["image", "item image", "upload image", "photo", "menu photo", "food photo", "item photo"],
-    answer: `**Adding Item Images:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find the **"Image"** section\n4. Click **Upload** or paste an image URL\n5. Supported: PNG, JPG, WEBP\n6. Click **Save**\n\nImages appear on:\n• Digital menu — customers see the dish photo\n• POS billing — helps staff identify items\n\n💡 Use well-lit, appetizing photos. Square images (1:1) work best!`
+    keywords: ["image", "item image", "upload image", "photo", "catalog photo", "food photo", "item photo"],
+    answer: `**Adding Item Images:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Find the **"Image"** section\n4. Click **Upload** or paste an image URL\n5. Supported: PNG, JPG, WEBP\n6. Click **Save**\n\nImages appear on:\n• Digital catalog — customers see the product photo\n• POS billing — helps staff identify items\n\n💡 Use well-lit, appetizing photos. Square images (1:1) work best!`
   },
   {
     keywords: ["pairing", "recommended pairing", "food pairing", "pair with", "goes well"],
-    answer: `**Setting Recommended Pairings:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find **"Recommended Pairing"** field\n4. Type item names that pair well (e.g., "Garlic Bread, Coke")\n5. Add multiple pairings separated by commas\n6. Click **Save**\n\nPairings show up:\n• On the digital menu — "Goes well with..."\n• In the chatbot — combo suggestions\n• Helps increase average order value\n\n💡 Pair mains with sides and beverages for best combos!`
+    answer: `**Setting Recommended Pairings:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Find **"Recommended Pairing"** field\n4. Type item names that pair well (e.g., "Garlic Bread, Coke")\n5. Add multiple pairings separated by commas\n6. Click **Save**\n\nPairings show up:\n• On the digital catalog — "Goes well with..."\n• In the chatbot — combo suggestions\n• Helps increase average order value\n\n💡 Pair mains with sides and beverages for best combos!`
   },
   {
     keywords: ["tax percentage", "item tax", "individual tax", "tax per item", "custom tax"],
-    answer: `**Individual Item Tax Rates:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Find the **"Tax Percentage"** field\n4. Enter the specific tax rate for this item\n5. Leave empty to use the store's default GST rate\n6. Click **Save**\n\n**How Tax Works:**\n• Store-level GST: Applied to all items (set in Settings)\n• Item-level tax: Overrides store GST for that specific item\n• Bills show tax breakdown automatically\n\n💡 Useful when different items have different GST slabs (5%, 12%, 18%).`
+    answer: `**Individual Item Tax Rates:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Find the **"Tax Percentage"** field\n4. Enter the specific tax rate for this item\n5. Leave empty to use the store's default GST rate\n6. Click **Save**\n\n**How Tax Works:**\n• Store-level GST: Applied to all items (set in Settings)\n• Item-level tax: Overrides store GST for that specific item\n• Bills show tax breakdown automatically\n\n💡 Useful when different items have different GST slabs (5%, 12%, 18%).`
   },
   {
     keywords: ["discount milestone", "auto discount", "order value discount", "spend discount"],
-    answer: `**Discount Milestones:**\n\n1. Go to **Promotions** tab\n2. Find **"Discount Milestones"** section\n3. Click **"Add Milestone"**\n4. Set **Threshold Amount** (e.g., ₹500)\n5. Set **Discount Percentage** (e.g., 10%)\n6. Click **Save**\n\n**How It Works:**\n• When a customer's order exceeds the threshold, discount auto-applies\n• Multiple tiers: ₹500 = 5%, ₹1000 = 10%, ₹2000 = 15%\n• Shown to customers on the digital menu\n• Encourages larger orders\n\n💡 Set 3-4 tiers to motivate customers to spend more!`
+    answer: `**Discount Milestones:**\n\n1. Go to **Promotions** tab\n2. Find **"Discount Milestones"** section\n3. Click **"Add Milestone"**\n4. Set **Threshold Amount** (e.g., ₹500)\n5. Set **Discount Percentage** (e.g., 10%)\n6. Click **Save**\n\n**How It Works:**\n• When a customer's order exceeds the threshold, discount auto-applies\n• Multiple tiers: ₹500 = 5%, ₹1000 = 10%, ₹2000 = 15%\n• Shown to customers on the digital catalog\n• Encourages larger orders\n\n💡 Set 3-4 tiers to motivate customers to spend more!`
   },
   {
     keywords: ["table section", "section", "indoor", "outdoor", "terrace", "area"],
@@ -547,15 +547,15 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["special instruction", "note", "order note", "dietary", "allergy", "customer note"],
-    answer: `**Special Instructions & Notes:**\n\n**For Customers (Digital Menu):**\n• Customers can add notes when placing orders\n• E.g., "No onions", "Extra spicy", "Nut allergy"\n\n**For Staff (POS):**\n1. While adding items in POS, find the **"Special Instructions"** field\n2. Enter any notes (allergies, preferences)\n3. Notes appear on:\n   - Kitchen Display — chefs see special requests\n   - KOT printout\n   - Order details\n\n💡 Always check special instructions to avoid allergy incidents!`
+    answer: `**Special Instructions & Notes:**\n\n**For Customers (Digital Catalog):**\n• Customers can add notes when placing orders\n• E.g., "No onions", "Extra spicy", "Nut allergy"\n\n**For Staff (POS):**\n1. While adding items in POS, find the **"Special Instructions"** field\n2. Enter any notes (allergies, preferences)\n3. Notes appear on:\n   - Operations Display — chefs see special requests\n   - Order Ticket printout\n   - Order details\n\n💡 Always check special instructions to avoid allergy incidents!`
   },
   {
     keywords: ["store info", "my store", "store details", "store name", "about store"],
-    answer: `**Viewing Store Information:**\n\nYour store details are managed in **Settings → General**:\n\n• **Store Name** — Displayed everywhere\n• **Owner Name** — Primary owner details\n• **Email** — Used for login recovery & notifications\n• **Contact Number** — Shown on bills & digital menu\n• **Address** — Printed on receipts\n• **Tagline** — Shown on digital menu\n• **Google Maps URL** — Navigation link for customers\n• **WhatsApp Number** — For WhatsApp billing\n• **Store Slug** — Used in all public URLs\n\n💡 Keep all details up-to-date for accurate bills and customer communication!`
+    answer: `**Viewing Store Information:**\n\nYour store details are managed in **Settings → General**:\n\n• **Store Name** — Displayed everywhere\n• **Owner Name** — Primary owner details\n• **Email** — Used for login recovery & notifications\n• **Contact Number** — Shown on bills & digital catalog\n• **Address** — Printed on receipts\n• **Tagline** — Shown on digital catalog\n• **Google Maps URL** — Navigation link for customers\n• **WhatsApp Number** — For WhatsApp billing\n• **Store Slug** — Used in all public URLs\n\n💡 Keep all details up-to-date for accurate bills and customer communication!`
   },
   {
     keywords: ["low stock", "stock alert", "inventory alert", "out of stock", "stock warning"],
-    answer: `**Low Stock Alerts:**\n\n1. Go to **Inventory** tab\n2. Each item has a **"Low Stock Threshold"**\n3. When stock falls below this number, an alert appears\n4. Items with low stock show a ⚠️ warning badge\n5. Restock by editing the item and updating the quantity\n\n**Auto-Deduction:**\n• When menu items are linked to inventory, stock deducts on each order\n• Set stock in **Menu → Edit Item → Stock** field\n• Items auto-mark as "Unavailable" when stock hits 0\n\n💡 Check low stock alerts daily before business hours!`
+    answer: `**Low Stock Alerts:**\n\n1. Go to **Inventory** tab\n2. Each item has a **"Low Stock Threshold"**\n3. When stock falls below this number, an alert appears\n4. Items with low stock show a ⚠️ warning badge\n5. Restock by editing the item and updating the quantity\n\n**Auto-Deduction:**\n• When catalog items are linked to inventory, stock deducts on each order\n• Set stock in **Catalog → Edit Item → Stock** field\n• Items auto-mark as "Unavailable" when stock hits 0\n\n💡 Check low stock alerts daily before business hours!`
   },
   {
     keywords: ["second owner", "co-owner", "partner", "additional owner"],
@@ -563,15 +563,15 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["whatsapp number", "business whatsapp", "contact whatsapp"],
-    answer: `**WhatsApp Number Setup:**\n\nSALEzy uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital menu for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
+    answer: `**WhatsApp Number Setup:**\n\nSALEzy uses two WhatsApp numbers:\n\n**1. Business WhatsApp Number:**\n• Go to **Settings → General**\n• Enter in **"Business WhatsApp Number"** field\n• Used for sending bills to customers\n• Must have WhatsApp installed on this number\n\n**2. Store WhatsApp Number:**\n• Displayed on digital catalog for customer inquiries\n• Customers can click to chat directly\n\n💡 Use a dedicated business number, not your personal one!`
   },
   {
-    keywords: ["availability", "available", "unavailable", "hide item", "out of menu", "item status"],
-    answer: `**Item Availability:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a menu item\n3. Toggle **"Available"** ON or OFF\n4. Click **Save**\n\n**When Unavailable:**\n• Item is hidden from the digital menu\n• Item is grayed out in POS\n• Cannot be added to orders\n• Item is NOT deleted — toggle back anytime\n\n**Auto-Unavailable:**\n• Items with 0 stock auto-mark as unavailable\n• Restock to make available again\n\n💡 Use this for seasonal items or when ingredients run out!`
+    keywords: ["availability", "available", "unavailable", "hide item", "out of catalog", "item status"],
+    answer: `**Item Availability:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Toggle **"Available"** ON or OFF\n4. Click **Save**\n\n**When Unavailable:**\n• Item is hidden from the digital catalog\n• Item is grayed out in POS\n• Cannot be added to orders\n• Item is NOT deleted — toggle back anytime\n\n**Auto-Unavailable:**\n• Items with 0 stock auto-mark as unavailable\n• Restock to make available again\n\n💡 Use this for seasonal items or when ingredients run out!`
   },
   {
     keywords: ["category image", "category photo", "category icon"],
-    answer: `**Category Images:**\n\n1. Go to **Menu** tab\n2. Click **Edit** on a category\n3. Upload an image or enter an image URL\n4. Click **Save**\n\nCategory images appear on the digital menu to help customers browse visually.\n\n💡 Use consistent, high-quality images across all categories for a professional look.`
+    answer: `**Category Images:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a category\n3. Upload an image or enter an image URL\n4. Click **Save**\n\nCategory images appear on the digital catalog to help customers browse visually.\n\n💡 Use consistent, high-quality images across all categories for a professional look.`
   },
   {
    keywords: ["clear chat", "reset chat", "delete messages", "new conversation"],
@@ -579,7 +579,7 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["software", "my software", "add software", "delete software", "remove software", "software manager", "linked software", "software url", "open software", "launch software"],
-    answer: `**My Softwares (Software Manager):**\n\nThe **My Softwares** tab lets you manage and switch between different software products linked to your store.\n\n**Adding Software:**\n1. Go to **Settings → My Softwares** tab\n2. Click the **"+ Add Software"** button at the top\n3. A dialog will show all available softwares\n4. Click on any software to add it to your store\n5. It will appear on your My Softwares page\n\n**Setting a Custom URL:**\n1. On a software card, click **"Set URL"** or the ✏️ edit icon\n2. Enter the software's web address (e.g., https://your-app.lovable.app)\n3. Click the ✓ checkmark to save\n\n**Opening Software:**\n• Click **"Open"** on any software card with a URL configured\n• It opens in a new browser tab\n• The "Current" badge shows which software you're currently using\n\n**Deleting Software:**\n1. Find the software card you want to remove\n2. Click the 🗑️ **delete icon** (red trash icon) at the bottom\n3. The software is removed from your store\n4. You can re-add it anytime from the Add Software dialog\n\n**Enabling/Disabling:**\n• Use the **toggle switch** on each card to enable or disable a software without removing it\n• Disabled softwares won't appear in your active list\n\n💡 The current app (Restaurant POS) cannot be deleted or disabled — it's always active!\n\n💡 Use this feature to manage multiple business tools from one dashboard!`
+    answer: `**My Softwares (Software Manager):**\n\nThe **My Softwares** tab lets you manage and switch between different software products linked to your store.\n\n**Adding Software:**\n1. Go to **Settings → My Softwares** tab\n2. Click the **"+ Add Software"** button at the top\n3. A dialog will show all available softwares\n4. Click on any software to add it to your store\n5. It will appear on your My Softwares page\n\n**Setting a Custom URL:**\n1. On a software card, click **"Set URL"** or the ✏️ edit icon\n2. Enter the software's web address (e.g., https://your-app.lovable.app)\n3. Click the ✓ checkmark to save\n\n**Opening Software:**\n• Click **"Open"** on any software card with a URL configured\n• It opens in a new browser tab\n• The "Current" badge shows which software you're currently using\n\n**Deleting Software:**\n1. Find the software card you want to remove\n2. Click the 🗑️ **delete icon** (red trash icon) at the bottom\n3. The software is removed from your store\n4. You can re-add it anytime from the Add Software dialog\n\n**Enabling/Disabling:**\n• Use the **toggle switch** on each card to enable or disable a software without removing it\n• Disabled softwares won't appear in your active list\n\n💡 The current app (Store POS) cannot be deleted or disabled — it's always active!\n\n💡 Use this feature to manage multiple business tools from one dashboard!`
   },
   {
     keywords: ["transaction", "transaction history", "all transactions", "subscription transaction", "payment history", "transaction tab"],
@@ -615,11 +615,11 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["registration fee", "store fee", "create store fee", "789", "store creation fee", "change registration fee", "update registration fee"],
-    answer: `**Store Registration Fee:**\n\nEvery new store pays a one-time registration fee when signing up.\n\n**Current Default:** ₹789\n\n**How It Works:**\n1. Store owner fills in the registration form at **/create-store**\n2. Clicks **"Proceed to Payment"**\n3. Sees a checkout page with:\n   - All included features (POS, QR Menu, Analytics, etc.)\n   - Order summary with the registration fee\n   - Payment options: UPI, Net Banking, or Card\n4. Pays via UPI and enters the **UPI Transaction ID**\n5. Store is created immediately\n6. Payment is verified by Super Admin later\n\n**Changing the Fee (Super Admin):**\n1. Go to **Plans** tab in Super Admin dashboard\n2. Find the **Store Registration Fee** card at the top\n3. Edit the amount (e.g., change ₹789 to ₹999)\n4. Click **Save**\n5. New fee applies to all future registrations instantly\n\n💡 The registration fee includes a 3-month free trial!`
+    answer: `**Store Registration Fee:**\n\nEvery new store pays a one-time registration fee when signing up.\n\n**Current Default:** ₹789\n\n**How It Works:**\n1. Store owner fills in the registration form at **/create-store**\n2. Clicks **"Proceed to Payment"**\n3. Sees a checkout page with:\n   - All included features (POS, QR Catalog, Analytics, etc.)\n   - Order summary with the registration fee\n   - Payment options: UPI, Net Banking, or Card\n4. Pays via UPI and enters the **UPI Transaction ID**\n5. Store is created immediately\n6. Payment is verified by Super Admin later\n\n**Changing the Fee (Super Admin):**\n1. Go to **Plans** tab in Super Admin dashboard\n2. Find the **Store Registration Fee** card at the top\n3. Edit the amount (e.g., change ₹789 to ₹999)\n4. Click **Save**\n5. New fee applies to all future registrations instantly\n\n💡 The registration fee includes a 3-month free trial!`
   },
   {
     keywords: ["store checkout", "payment checkout", "store payment", "create store payment", "registration payment"],
-    answer: `**Store Creation Payment Checkout:**\n\nWhen a new store owner registers, they go through a payment checkout:\n\n**Step 1 — Fill Form:**\n• Store name, email, contact details\n• Owner information\n• Optional second owner details\n\n**Step 2 — Payment Checkout:**\n• Shows all **included features** (POS, QR Menu, Analytics, Inventory, etc.)\n• Displays **Order Summary** with registration fee\n• **3 Months Free Trial** included\n• Choose payment method: UPI, Net Banking, or Card\n• Pay via UPI and enter Transaction ID\n\n**Step 3 — Success:**\n• Access Code and Admin Password are displayed\n• Store is active immediately — log in with these credentials\n\n💡 Payment verification happens in the background by Super Admin.`
+    answer: `**Store Creation Payment Checkout:**\n\nWhen a new store owner registers, they go through a payment checkout:\n\n**Step 1 — Fill Form:**\n• Store name, email, contact details\n• Owner information\n• Optional second owner details\n\n**Step 2 — Payment Checkout:**\n• Shows all **included features** (POS, QR Catalog, Analytics, Inventory, etc.)\n• Displays **Order Summary** with registration fee\n• **3 Months Free Trial** included\n• Choose payment method: UPI, Net Banking, or Card\n• Pay via UPI and enter Transaction ID\n\n**Step 3 — Success:**\n• Access Code and Admin Password are displayed\n• Store is active immediately — log in with these credentials\n\n💡 Payment verification happens in the background by Super Admin.`
   },
   {
     keywords: ["payment method store", "upi store creation", "net banking store", "card payment store", "how to pay registration"],
@@ -627,24 +627,24 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   },
   {
     keywords: ["store frozen", "frozen store", "expired subscription", "store inactive", "store disabled"],
-    answer: `**Frozen / Expired Stores:**\n\nA store becomes **frozen** when:\n• Subscription expires\n• Payment is rejected\n• No active subscription exists\n\n**What Happens:**\n• Store admin is redirected to subscription page\n• Digital menu stays visible to customers\n• No new orders can be placed\n• All data is preserved (not deleted)\n\n**To Reactivate:**\n1. Store admin purchases a new subscription\n2. Makes UPI payment & submits Transaction ID\n3. Super Admin approves the payment\n4. Store is automatically reactivated\n\n💡 Send reminders before subscription expiry to avoid disruption!`
+    answer: `**Frozen / Expired Stores:**\n\nA store becomes **frozen** when:\n• Subscription expires\n• Payment is rejected\n• No active subscription exists\n\n**What Happens:**\n• Store admin is redirected to subscription page\n• Digital catalog stays visible to customers\n• No new orders can be placed\n• All data is preserved (not deleted)\n\n**To Reactivate:**\n1. Store admin purchases a new subscription\n2. Makes UPI payment & submits Transaction ID\n3. Super Admin approves the payment\n4. Store is automatically reactivated\n\n💡 Send reminders before subscription expiry to avoid disruption!`
   },
   {
     keywords: ["store hold", "on hold", "pause store", "paused store", "hold store", "freeze temporarily", "is_on_hold", "hold subscription", "pause subscription", "store paused"],
-    answer: `**Store Hold (Pause Subscription):**\n\nStore Hold lets a Super Admin temporarily **pause** a store without cancelling its subscription or losing any data. Useful for renovations, seasonal closures, payment disputes, or owner-requested breaks.\n\n**What Happens When a Store is On Hold:**\n• 🔒 A non-dismissible **"Store is on hold"** overlay locks the admin dashboard\n• 🚫 No new orders, POS billing, or settings changes can be made\n• 📅 Subscription & add-on timelines are **paused** — no days are consumed while on hold\n• ⏱️ The hold start time is recorded (\`hold_started_at\`)\n• ✅ All data (menu, orders, customers, dues, stamps, wallets) is fully preserved\n• 🌐 The customer-facing digital menu behaviour follows the store's existing access rules\n\n**How It Works Technically:**\n• Controlled by two columns on \`SALEzy_stores\`: \`is_on_hold\` (boolean) and \`hold_started_at\` (timestamp)\n• The dashboard subscribes via realtime — hold/release reflects **instantly** across all open tabs\n• When the hold is released, the held duration is added back to the subscription end date so the store doesn't lose paid days\n\n**Putting a Store On Hold (Super Admin):**\n1. Open **Super Admin → Stores**\n2. Find the store and open its detail panel\n3. Toggle **"Put store on hold"**\n4. Confirm — the overlay appears for that store immediately\n\n**Releasing a Hold:**\n1. Open the same store in Super Admin\n2. Toggle **"Release hold"**\n3. The overlay disappears in real time and the subscription end date is extended by the held duration\n\n**Hold vs Frozen — Key Difference:**\n• **On Hold** = intentional, reversible pause. Timeline is paused. No days lost.\n• **Frozen** = subscription expired or payment rejected. Timeline keeps running. Store must renew to reactivate.\n\n💡 Use Hold for short-term pauses (renovation, holiday). Use subscription expiry/freeze only for non-payment.`
+    answer: `**Store Hold (Pause Subscription):**\n\nStore Hold lets a Super Admin temporarily **pause** a store without cancelling its subscription or losing any data. Useful for renovations, seasonal closures, payment disputes, or owner-requested breaks.\n\n**What Happens When a Store is On Hold:**\n• 🔒 A non-dismissible **"Store is on hold"** overlay locks the admin dashboard\n• 🚫 No new orders, POS billing, or settings changes can be made\n• 📅 Subscription & add-on timelines are **paused** — no days are consumed while on hold\n• ⏱️ The hold start time is recorded (\`hold_started_at\`)\n• ✅ All data (catalog, orders, customers, dues, stamps, wallets) is fully preserved\n• 🌐 The customer-facing digital catalog behaviour follows the store's existing access rules\n\n**How It Works Technically:**\n• Controlled by two columns on \`SALEzy_stores\`: \`is_on_hold\` (boolean) and \`hold_started_at\` (timestamp)\n• The dashboard subscribes via realtime — hold/release reflects **instantly** across all open tabs\n• When the hold is released, the held duration is added back to the subscription end date so the store doesn't lose paid days\n\n**Putting a Store On Hold (Super Admin):**\n1. Open **Super Admin → Stores**\n2. Find the store and open its detail panel\n3. Toggle **"Put store on hold"**\n4. Confirm — the overlay appears for that store immediately\n\n**Releasing a Hold:**\n1. Open the same store in Super Admin\n2. Toggle **"Release hold"**\n3. The overlay disappears in real time and the subscription end date is extended by the held duration\n\n**Hold vs Frozen — Key Difference:**\n• **On Hold** = intentional, reversible pause. Timeline is paused. No days lost.\n• **Frozen** = subscription expired or payment rejected. Timeline keeps running. Store must renew to reactivate.\n\n💡 Use Hold for short-term pauses (renovation, holiday). Use subscription expiry/freeze only for non-payment.`
   },
   {
 
     keywords: ["hello", "hi", "hey", "help", "what can you do", "start", "guide"],
-    answer: `👋 **Welcome to BISIONN ASSISTANT!**\n\nI can help you with:\n\n• 📋 **Menu** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• ⭐ **Stamp Card** – Digital loyalty stamps & rewards\n• 🏷️ **Food Aggregators** – Zomato, Swiggy & online platforms\n• 📱 **QR Menu** – Digital menu setup & customization\n• 🎨 **Hero Banners** – Promotional banners on digital menu\n• 🔒 **Menu Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Kitchen Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 🏪 **Multi-Store** – Link & switch between stores (access code + password)\n• 🔐 **Change Password & Security** – Admin password & access code\n• 🖨️ **KOT & Receipts** – Print kitchen tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control menu visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n• 🧩 **My Softwares** – Add, remove, configure & switch between linked software products\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
+    answer: `👋 **Welcome to BISIONN ASSISTANT!**\n\nI can help you with:\n\n• 📋 **Catalog** – Items, categories, modifiers, variants & combos\n• 🛒 **POS** – Billing, payments & order creation\n• 📦 **Orders** – Track and manage all orders\n• 📊 **Analytics** – Sales reports & insights\n• 🪑 **Tables** – Layout, status & reservations\n• 📅 **Reservations** – Advance bookings & customer booking link\n• 🎁 **Promotions** – Promo codes, combos & loyalty rewards\n• ⭐ **Stamp Card** – Digital loyalty stamps & rewards\n• 🏷️ **Food Aggregators** – Zomato, Swiggy & online platforms\n• 📱 **QR Catalog** – Digital catalog setup & customization\n• 🎨 **Hero Banners** – Promotional banners on digital catalog\n• 🔒 **Catalog Access** – Password, geo-fence & operating hours\n• ⚙️ **Settings** – Store config, themes, UPI, GST & modules\n• 👨‍🍳 **Operations Display** – Real-time order display for chefs\n• 💰 **Cash Register** – Daily cash tracking & reconciliation\n• 💳 **Cash Counters** – Multi-counter billing\n• 🏪 **Multi-Store** – Link & switch between stores (access code + password)\n• 🔐 **Change Password & Security** – Admin password & access code\n• 🖨️ **Order Ticket & Receipts** – Print operations tickets & bills\n• 📄 **Bill Sharing** – Share bills via link or WhatsApp\n• 💳 **Payment Methods** – Cash, UPI, Card & split payments\n• 🚚 **Platform Orders** – Zomato, Swiggy & more\n• 🔔 **Notifications** – Order alerts & sounds\n• 📊 **Export Reports** – Download PDF/Excel reports\n• 🎯 **Bestsellers** – Mark & highlight popular items\n• 🕐 **Operating Hours** – Control catalog visibility\n• 🎫 **Support Tickets** – Raise issues & get help\n• 🔧 **Troubleshooting** – Common issues & fixes\n• 💳 **Transactions** – View all subscription payments & history\n• 📅 **Date Filters** – Filter data by Today, Week, Month, Year or Custom Range\n• 📋 **Subscription Management** – Plans, upgrades & renewals\n• 📥 **CSV Export** – Download transaction & report data\n• 🏪 **Store Registration** – Registration fee, payment checkout & setup\n• 💰 **Registration Fee** – Configure & manage store creation fees\n• 🧩 **My Softwares** – Add, remove, configure & switch between linked software products\n\n📈 **Live Data** – Ask about today's orders, revenue, top items, customers, tables & more!\n\nJust type your question!`
   },
   {
     keywords: ["download", "install", "app", "pwa", "desktop app", "mobile app", "windows app", "mac app", "android app", "ios app", "iphone app", "install app", "download app", "add to home", "home screen"],
-    answer: `**Download & Install SALEzy App:**\n\nSALEzy works as a Progressive Web App (PWA) — no app store needed! Install it directly from your browser on any device:\n\n🖥️ **Windows (Chrome/Edge):**\n1. Open SALEzy in Chrome or Edge browser\n2. Click the **install icon (⊕)** in the address bar (top right)\n3. Or click the **3-dot menu → "Install SALEzy"**\n4. Click **"Install"** in the popup\n5. SALEzy now opens as a standalone desktop app!\n\n🍎 **Mac (Chrome/Safari):**\n1. Open SALEzy in Chrome\n2. Click the **install icon (⊕)** in the address bar\n3. Or go to **3-dot menu → "Install SALEzy"**\n4. Click **"Install"**\n5. Find it in your Applications or Launchpad\n\n📱 **Android (Chrome):**\n1. Open SALEzy in Chrome browser\n2. Tap the **"Add to Home Screen"** banner (if shown)\n3. Or tap **3-dot menu → "Add to Home Screen"** or **"Install App"**\n4. Tap **"Install"** or **"Add"**\n5. SALEzy icon appears on your home screen!\n\n🍏 **iOS / iPhone / iPad (Safari):**\n1. Open SALEzy in **Safari** (must be Safari, not Chrome)\n2. Tap the **Share button (⬆️ square with arrow)** at the bottom\n3. Scroll down and tap **"Add to Home Screen"**\n4. Tap **"Add"** in the top right\n5. SALEzy icon appears on your home screen!\n\n✅ **Benefits of Installing:**\n• Opens like a native app (no browser bars)\n• Faster loading & offline support\n• Push notifications for new orders\n• Works just like a regular app\n• No storage wasted — lightweight install\n\n💡 We recommend installing on your billing device for the best POS experience!`
+    answer: `**Download & Install SALEzy App:**\n\nSALEzy works as a Progressive Web App (PWA) — no app store needed! Install it directly from your browser on any device:\n\n🖥️ **Windows (Chrome/Edge):**\n1. Open SALEzy in Chrome or Edge browser\n2. Click the **install icon (⊕)** in the address bar (top right)\n3. Or click the **3-dot catalog → "Install SALEzy"**\n4. Click **"Install"** in the popup\n5. SALEzy now opens as a standalone desktop app!\n\n🍎 **Mac (Chrome/Safari):**\n1. Open SALEzy in Chrome\n2. Click the **install icon (⊕)** in the address bar\n3. Or go to **3-dot catalog → "Install SALEzy"**\n4. Click **"Install"**\n5. Find it in your Applications or Launchpad\n\n📱 **Android (Chrome):**\n1. Open SALEzy in Chrome browser\n2. Tap the **"Add to Home Screen"** banner (if shown)\n3. Or tap **3-dot catalog → "Add to Home Screen"** or **"Install App"**\n4. Tap **"Install"** or **"Add"**\n5. SALEzy icon appears on your home screen!\n\n🍏 **iOS / iPhone / iPad (Safari):**\n1. Open SALEzy in **Safari** (must be Safari, not Chrome)\n2. Tap the **Share button (⬆️ square with arrow)** at the bottom\n3. Scroll down and tap **"Add to Home Screen"**\n4. Tap **"Add"** in the top right\n5. SALEzy icon appears on your home screen!\n\n✅ **Benefits of Installing:**\n• Opens like a native app (no browser bars)\n• Faster loading & offline support\n• Push notifications for new orders\n• Works just like a regular app\n• No storage wasted — lightweight install\n\n💡 We recommend installing on your billing device for the best POS experience!`
   },
   {
-    keywords: ["hero banner", "banner", "menu banner", "promotional banner", "carousel banner", "festive banner", "homepage banner", "top banner"],
-    answer: `**Hero Banners (Digital Menu):**\n\nAdd rotating promotional banners to the top of your customer-facing digital menu — perfect for festive offers, new launches, or daily specials.\n\n**Setup (Head Admin):**\n1. Go to **Head Admin → Hero Banners**\n2. Click **"Upload Banner"**\n3. Upload a wide image (recommended 1920×600 px, JPG or PNG)\n4. Set **Display Order** (lower numbers show first)\n5. Toggle **Active** to publish\n6. Save\n\n**What Customers See:**\n• A swipe-able carousel at the very top of the digital menu\n• Banners auto-rotate every few seconds\n• Tap/click skips between banners\n• Disabled banners are hidden instantly without deletion\n\n**Use Cases:**\n• 🎉 Diwali, Christmas, Valentine's offers\n• 🆕 New menu launches\n• 💸 Limited-time discounts\n• ⭐ Featured chef's specials\n• 📅 Event announcements (live music nights, etc.)\n\n💡 Use bright, high-contrast images with minimal text — most customers view on mobile screens. Update banners weekly to keep the menu feeling fresh!`
+    keywords: ["hero banner", "banner", "catalog banner", "promotional banner", "carousel banner", "festive banner", "homepage banner", "top banner"],
+    answer: `**Hero Banners (Digital Catalog):**\n\nAdd rotating promotional banners to the top of your customer-facing digital catalog — perfect for festive offers, new launches, or daily specials.\n\n**Setup (Head Admin):**\n1. Go to **Head Admin → Hero Banners**\n2. Click **"Upload Banner"**\n3. Upload a wide image (recommended 1920×600 px, JPG or PNG)\n4. Set **Display Order** (lower numbers show first)\n5. Toggle **Active** to publish\n6. Save\n\n**What Customers See:**\n• A swipe-able carousel at the very top of the digital catalog\n• Banners auto-rotate every few seconds\n• Tap/click skips between banners\n• Disabled banners are hidden instantly without deletion\n\n**Use Cases:**\n• 🎉 Diwali, Christmas, Valentine's offers\n• 🆕 New catalog launches\n• 💸 Limited-time discounts\n• ⭐ Featured chef's specials\n• 📅 Event announcements (live music nights, etc.)\n\n💡 Use bright, high-contrast images with minimal text — most customers view on mobile screens. Update banners weekly to keep the catalog feeling fresh!`
   },
   {
     keywords: ["due", "dues", "khata", "credit", "udhaar", "udhar", "pay later", "mark due", "clear due", "previous due", "outstanding", "due bill", "due payment", "partial pay", "partial clear", "register due", "add due", "customer due", "due history", "khaata", "khatabook"],
@@ -696,7 +696,7 @@ const DATA_QUERIES: DataQuery[] = [
         `• ✅ Completed: ${completed}\n` +
         (cancelled > 0 ? `• ❌ Cancelled: ${cancelled}\n` : "") +
         `\n**By Type:**\n` +
-        `• 🪑 Dine-in: ${dineIn}\n` +
+        `• 🪑 In-Store: ${dineIn}\n` +
         `• 🛍️ Takeaway: ${takeaway}\n` +
         `• 🚗 Delivery: ${delivery}`;
     },
@@ -784,7 +784,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       const [{ data: tables, error: tablesError }, { data: reservations, error: reservationsError }] = await Promise.all([
         supabase
-          .from("SALEzy_cafe_tables")
+          .from("SALEzy_store_tables")
           .select("id, table_number, status, capacity, section")
           .eq("store_id", storeId),
         supabase
@@ -842,15 +842,15 @@ const DATA_QUERIES: DataQuery[] = [
     },
   },
   {
-    keywords: ["menu count", "how many item", "menu summary", "total item", "menu overview"],
+    keywords: ["catalog count", "how many item", "catalog summary", "total item", "catalog overview"],
     fetch: async (storeId: string, cs: string) => {
       const [{ data: categories }, { data: items }] = await Promise.all([
-        supabase.from("SALEzy_menu_categories").select("id, name").eq("store_id", storeId),
-        supabase.from("SALEzy_menu_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
+        supabase.from("SALEzy_catalog_categories").select("id, name").eq("store_id", storeId),
+        supabase.from("SALEzy_catalog_items").select("id, name, price, is_available, is_bestseller, is_vegetarian, category_id").eq("store_id", storeId),
       ]);
 
-      if (!categories || !items) return "❌ Could not fetch menu data. Please try again.";
-      if (items.length === 0) return "📭 **No menu items yet.**\n\nGo to the Menu tab to start adding items.";
+      if (!categories || !items) return "❌ Could not fetch catalog data. Please try again.";
+      if (items.length === 0) return "📭 **No catalog items yet.**\n\nGo to the Catalog tab to start adding items.";
 
       const available = items.filter((i) => i.is_available);
       const unavailable = items.filter((i) => !i.is_available);
@@ -858,7 +858,7 @@ const DATA_QUERIES: DataQuery[] = [
       const bestsellers = items.filter((i) => i.is_bestseller);
       const avgPrice = items.reduce((s, i) => s + Number(i.price), 0) / items.length;
 
-      let result = `📋 **Menu Summary**\n\n` +
+      let result = `📋 **Catalog Summary**\n\n` +
         `• Total Categories: **${categories.length}**\n` +
         `• Total Items: **${items.length}**\n` +
         `• 🟢 Available: **${available.length}**\n` +
@@ -949,7 +949,7 @@ const DATA_QUERIES: DataQuery[] = [
       if (store.contact_number) result += `• Contact: ${store.contact_number.replace(/\d(?=\d{4})/g, "X")}\n`;
       if (store.address) result += `• Address: ${store.address}\n`;
       if (store.currency) result += `• Currency: ${store.currency}\n`;
-      if (store.slug) result += `• Menu Link: /menu/${store.slug}`;
+      if (store.slug) result += `• Catalog Link: /catalog/${store.slug}`;
 
       return result;
     },
@@ -1086,14 +1086,14 @@ const DATA_QUERIES: DataQuery[] = [
     keywords: ["low stock", "out of stock", "stock alert", "stock warning", "running low"],
     fetch: async (storeId: string, cs: string) => {
       const { data: items, error } = await supabase
-        .from("SALEzy_menu_items")
+        .from("SALEzy_catalog_items")
         .select("name, stock, is_available")
         .eq("store_id", storeId)
         .not("stock", "is", null)
         .order("stock", { ascending: true });
 
       if (error || !items) return "❌ Could not fetch stock data.";
-      if (items.length === 0) return "📭 **No items have stock tracking enabled.**\n\nEnable stock tracking in Menu → Edit Item → Stock field.";
+      if (items.length === 0) return "📭 **No items have stock tracking enabled.**\n\nEnable stock tracking in Catalog → Edit Item → Stock field.";
 
       const outOfStock = items.filter((i) => Number(i.stock) <= 0);
       const low = items.filter((i) => Number(i.stock) > 0 && Number(i.stock) <= 5);
@@ -1238,7 +1238,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       // Recommend Pro upgrade if on Starter
       if (isStarter) {
-        result += `\n\n💡 **Upgrade Recommendation:**\nYou're on the **Starter** plan. Upgrade to **Pro 12-month** to unlock:\n• Table Management & Reservations\n• Kitchen Display (KDS)\n• CRM & Loyalty Programs\n• Multiple Menu Themes & Cash Counters\n• WhatsApp Bill Sharing & more!\n\nGo to **Subscription** page to upgrade.`;
+        result += `\n\n💡 **Upgrade Recommendation:**\nYou're on the **Starter** plan. Upgrade to **Pro 12-month** to unlock:\n• Table Management & Reservations\n• Operations Display (KDS)\n• CRM & Loyalty Programs\n• Multiple Catalog Themes & Cash Counters\n• WhatsApp Bill Sharing & more!\n\nGo to **Subscription** page to upgrade.`;
       }
 
       return result;
@@ -1254,7 +1254,7 @@ const DATA_QUERIES: DataQuery[] = [
         .eq("is_active", true);
 
       if (error || !combos) return "❌ Could not fetch combos.";
-      if (combos.length === 0) return "📭 **No active combos.**\n\nGo to Menu → Combos to create one.";
+      if (combos.length === 0) return "📭 **No active combos.**\n\nGo to Catalog → Combos to create one.";
 
       let result = `🍱 **Active Combos (${combos.length})**\n\n`;
       combos.forEach((c) => {
@@ -1369,7 +1369,7 @@ async function findAnswer(query: string, storeId: string, cs: string = "₹"): P
     if (bestIdx >= 0) return await resolveKnowledge(bestIdx);
   }
 
-  return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Menu, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Kitchen Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• Food Aggregators (Zomato, Swiggy)\n• QR Code & Digital Menu Setup\n• Menu Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• KOT & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Menu summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
+  return `I'm not sure about that specific topic. Here are some things I can help with:\n\n**How-to Guides:**\n• Dashboard & Analytics\n• Catalog, Categories, Modifiers & Variants\n• POS & Billing\n• Orders & Operations Display\n• Tables & Reservations\n• Promotions, Combos & Loyalty\n• Stamp Card (Digital Loyalty)\n• Food Aggregators (Zomato, Swiggy)\n• QR Code & Digital Catalog Setup\n• Catalog Access Control (Password/Geo-fence/Hours)\n• Settings & Theme Customization\n• Shared Links for Staff\n• Multi-Store Management\n• Change Password & Security\n• Order Ticket & Receipt Printing\n• Bill Formats & Bill Sharing\n• Payment Methods (Cash/UPI/Card/Split)\n• Platform Orders (Zomato/Swiggy)\n• WhatsApp Billing\n• Order Notifications\n• Inventory & Stock Management\n• Cash Register & Counters\n• Customer Management & VIP\n• Bestseller Marking\n• Preparation Time & Cost Price\n• Export Reports (PDF/Excel)\n• Operating Hours\n• Support Tickets\n\n**Live Store Data:**\n• "Today's orders" — order summary\n• "This week's revenue" — weekly breakdown\n• "This month's revenue" — monthly summary\n• "Recent orders" — last 5 orders\n• "Payment breakdown" — UPI vs Cash vs Card\n• "Top selling items" — bestsellers\n• "Pending orders" — active orders\n• "Table status" — availability\n• "Today's reservations" — bookings\n• "Catalog summary" — item overview\n• "Low stock alerts" — stock warnings\n• "Active promos" — promo codes\n• "Active combos" — combo deals\n• "Customer summary" — customer stats\n• "Cash register today" — cash status\n• "Subscription status" — plan info\n• "Peak hours" — busiest times\n• "Store info" — your store details\n\nTry asking about any of these!`;
 }
 
 const SUGGESTIONS = [

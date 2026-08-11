@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 
-export interface KOTItem {
+export interface Order TicketItem {
   name: string;
   quantity: number;
   variant?: string | null;
@@ -8,27 +8,27 @@ export interface KOTItem {
   special_instructions?: string | null;
 }
 
-export interface KOTData {
+export interface Order TicketData {
   token: string;                 // "T-123"
   orderNumber: string;
   orderType: string;             // dine_in | takeaway | delivery
   date: Date;
   tableNumber?: string | null;
-  items: KOTItem[];
+  items: Order TicketItem[];
   orderNote?: string | null;
 }
 
-interface PrintableKOTProps {
+interface PrintableOrder TicketProps {
   storeName: string;
-  kot: KOTData;
+  order ticket: Order TicketData;
 }
 
 /**
- * Kitchen Order Ticket — NO prices, large token, compact thermal layout.
+ * Operations Order Ticket — NO prices, large token, compact thermal layout.
  * 58mm friendly.
  */
-export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
-  ({ storeName, kot }, ref) => {
+export const PrintableOrder Ticket = forwardRef<HTMLDivElement, PrintableOrder TicketProps>(
+  ({ storeName, order ticket }, ref) => {
     const fmtTime = (d: Date) =>
       d.toLocaleString("en-IN", {
         day: "2-digit",
@@ -65,29 +65,29 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
         >
           <div style={{ fontSize: "9px", letterSpacing: "1px" }}>TOKEN</div>
           <div style={{ fontSize: "30px", fontWeight: "bold", lineHeight: 1 }}>
-            {kot.token}
+            {order ticket.token}
           </div>
         </div>
 
         <div style={{ fontSize: "10px", marginBottom: "2px" }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Order:</span>
-            <span style={{ fontWeight: "bold" }}>{kot.orderNumber}</span>
+            <span style={{ fontWeight: "bold" }}>{order ticket.orderNumber}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Time:</span>
-            <span>{fmtTime(kot.date)}</span>
+            <span>{fmtTime(order ticket.date)}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Type:</span>
             <span style={{ textTransform: "uppercase" }}>
-              {kot.orderType.replace("_", " ")}
+              {order ticket.orderType.replace("_", " ")}
             </span>
           </div>
-          {kot.tableNumber && (
+          {order ticket.tableNumber && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Table:</span>
-              <span style={{ fontWeight: "bold" }}>{kot.tableNumber}</span>
+              <span style={{ fontWeight: "bold" }}>{order ticket.tableNumber}</span>
             </div>
           )}
         </div>
@@ -107,7 +107,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
         </div>
 
         <div style={{ padding: "2px 0", fontSize: "11px" }}>
-          {kot.items.map((it, i) => {
+          {order ticket.items.map((it, i) => {
             const mods =
               it.modifiers && typeof it.modifiers === "object"
                 ? Array.isArray(it.modifiers)
@@ -136,7 +136,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
           })}
         </div>
 
-        {kot.orderNote && (
+        {order ticket.orderNote && (
           <div
             style={{
               borderTop: "1px dashed #000",
@@ -145,7 +145,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
               fontWeight: "bold",
             }}
           >
-            Order Note: {kot.orderNote}
+            Order Note: {order ticket.orderNote}
           </div>
         )}
 
@@ -158,19 +158,19 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
             fontSize: "9px",
           }}
         >
-          --- END OF KOT ---
+          --- END OF Order Ticket ---
         </div>
       </div>
     );
   }
 );
-PrintableKOT.displayName = "PrintableKOT";
+PrintableOrder Ticket.displayName = "PrintableOrder Ticket";
 
 import { printHtmlDocument } from "@/lib/print-html";
 
-export const printKOT = (el: HTMLDivElement | null) => {
+export const printOrder Ticket = (el: HTMLDivElement | null) => {
   if (!el) return;
-  const html = `<!DOCTYPE html><html><head><title>KOT</title>
+  const html = `<!DOCTYPE html><html><head><title>Order Ticket</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   @page{size:58mm auto;margin:0}

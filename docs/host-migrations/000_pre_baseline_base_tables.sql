@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_bill_records (
     order_type text
 );
 
-CREATE TABLE IF NOT EXISTS public.SALEzy_cafe_tables (
+CREATE TABLE IF NOT EXISTS public.SALEzy_store_tables (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_combo_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     combo_id uuid NOT NULL,
-    menu_item_id uuid NOT NULL,
+    catalog_item_id uuid NOT NULL,
     quantity integer DEFAULT 1,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -330,7 +330,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_item_modifiers (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
-    menu_item_id uuid NOT NULL,
+    catalog_item_id uuid NOT NULL,
     name text NOT NULL,
     price numeric(10,2) DEFAULT 0 NOT NULL,
     is_available boolean DEFAULT true,
@@ -342,7 +342,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_item_variants (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
-    menu_item_id uuid NOT NULL,
+    catalog_item_id uuid NOT NULL,
     name text NOT NULL,
     price numeric(10,2) DEFAULT 0 NOT NULL,
     is_available boolean DEFAULT true,
@@ -394,7 +394,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_membership_settings (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.SALEzy_menu_categories (
+CREATE TABLE IF NOT EXISTS public.SALEzy_catalog_categories (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -407,7 +407,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_menu_categories (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.SALEzy_menu_items (
+CREATE TABLE IF NOT EXISTS public.SALEzy_catalog_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -431,16 +431,16 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_menu_items (
     expense_id uuid
 );
 
-CREATE TABLE IF NOT EXISTS public.SALEzy_occasion_menu_items (
+CREATE TABLE IF NOT EXISTS public.SALEzy_occasion_catalog_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    occasion_menu_id uuid NOT NULL,
-    menu_item_id uuid NOT NULL,
+    occasion_catalog_id uuid NOT NULL,
+    catalog_item_id uuid NOT NULL,
     display_order integer DEFAULT 0,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.SALEzy_occasion_menus (
+CREATE TABLE IF NOT EXISTS public.SALEzy_occasion_catalogs (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     store_id uuid NOT NULL,
@@ -460,7 +460,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_order_items (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     order_id uuid NOT NULL,
-    menu_item_id uuid,
+    catalog_item_id uuid,
     variant_id uuid,
     item_name text NOT NULL,
     quantity integer DEFAULT 1 NOT NULL,
@@ -469,7 +469,7 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_order_items (
     modifiers jsonb,
     special_instructions text,
     status text DEFAULT 'pending'::text,
-    kot_printed boolean DEFAULT false,
+    order ticket_printed boolean DEFAULT false,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
@@ -768,16 +768,16 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_stores (
     upi_id text,
     upi_name text,
     google_review_url text,
-    menu_access_type text DEFAULT 'full_access'::text,
-    menu_access_radius numeric DEFAULT 2,
-    menu_open_time time without time zone,
-    menu_close_time time without time zone,
+    catalog_access_type text DEFAULT 'full_access'::text,
+    catalog_access_radius numeric DEFAULT 2,
+    catalog_open_time time without time zone,
+    catalog_close_time time without time zone,
     wifi_network_name text,
     zomato_api_key text,
     swiggy_api_key text,
     other_platform_name text,
     other_platform_api_key text,
-    kitchen_display_enabled boolean DEFAULT false,
+    operations_display_enabled boolean DEFAULT false,
     admin_password text,
     admin_face_data text,
     logo_url text,
@@ -786,17 +786,17 @@ CREATE TABLE IF NOT EXISTS public.SALEzy_stores (
     business_whatsapp_number text,
     currency text DEFAULT 'INR'::text,
     cash_counters_enabled boolean DEFAULT false,
-    menu_link_password text,
+    catalog_link_password text,
     inventory_link_password text,
     orders_link_password text,
-    kitchen_link_password text,
-    menu_primary_color text,
-    menu_bg_color text,
-    menu_logo_url text,
-    menu_card_color text,
-    menu_text_color text,
-    menu_theme character varying DEFAULT 'default'::character varying,
-    menu_colors_swapped boolean DEFAULT false,
+    operations_link_password text,
+    catalog_primary_color text,
+    catalog_bg_color text,
+    catalog_logo_url text,
+    catalog_card_color text,
+    catalog_text_color text,
+    catalog_theme character varying DEFAULT 'default'::character varying,
+    catalog_colors_swapped boolean DEFAULT false,
     reservation_link_password text,
     default_bill_format text DEFAULT 'thermal58'::text,
     created_via text DEFAULT 'local'::text NOT NULL,
@@ -922,7 +922,7 @@ DO $$ BEGIN
   ALTER TABLE public.SALEzy_bill_records ADD CONSTRAINT SALEzy_bill_records_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.SALEzy_cafe_tables ADD CONSTRAINT SALEzy_cafe_tables_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_store_tables ADD CONSTRAINT SALEzy_store_tables_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
   ALTER TABLE public.SALEzy_cash_register ADD CONSTRAINT SALEzy_cash_register_pkey PRIMARY KEY (id);
@@ -997,16 +997,16 @@ DO $$ BEGIN
   ALTER TABLE public.SALEzy_membership_settings ADD CONSTRAINT SALEzy_membership_settings_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.SALEzy_menu_categories ADD CONSTRAINT SALEzy_menu_categories_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_catalog_categories ADD CONSTRAINT SALEzy_catalog_categories_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.SALEzy_menu_items ADD CONSTRAINT SALEzy_menu_items_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_catalog_items ADD CONSTRAINT SALEzy_catalog_items_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.SALEzy_occasion_menu_items ADD CONSTRAINT SALEzy_occasion_menu_items_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_occasion_catalog_items ADD CONSTRAINT SALEzy_occasion_catalog_items_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.SALEzy_occasion_menus ADD CONSTRAINT SALEzy_occasion_menus_pkey PRIMARY KEY (id);
+  ALTER TABLE public.SALEzy_occasion_catalogs ADD CONSTRAINT SALEzy_occasion_catalogs_pkey PRIMARY KEY (id);
 EXCEPTION WHEN duplicate_table OR duplicate_object OR invalid_table_definition THEN NULL; END $$;
 DO $$ BEGIN
   ALTER TABLE public.SALEzy_order_items ADD CONSTRAINT SALEzy_order_items_pkey PRIMARY KEY (id);
@@ -1113,7 +1113,7 @@ DO $$ BEGIN
   ALTER TABLE public.SALEzy_membership_settings ADD CONSTRAINT SALEzy_membership_settings_store_id_key UNIQUE (store_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
-  ALTER TABLE public.SALEzy_occasion_menu_items ADD CONSTRAINT SALEzy_occasion_menu_items_occasion_menu_id_menu_item_id_key UNIQUE (occasion_menu_id, menu_item_id);
+  ALTER TABLE public.SALEzy_occasion_catalog_items ADD CONSTRAINT SALEzy_occasion_catalog_items_occasion_catalog_id_catalog_item_id_key UNIQUE (occasion_catalog_id, catalog_item_id);
 EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 DO $$ BEGIN
   ALTER TABLE public.SALEzy_registration_promo_codes ADD CONSTRAINT SALEzy_registration_promo_codes_code_key UNIQUE (code);
@@ -1146,7 +1146,7 @@ EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL; END $$;
 -- Enable RLS on all tables (policies added by 000_baseline.sql and later migrations)
 ALTER TABLE public.SALEzy_addon_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_bill_records ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.SALEzy_cafe_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_store_tables ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_cash_register ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_combo_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_combos ENABLE ROW LEVEL SECURITY;
@@ -1171,10 +1171,10 @@ ALTER TABLE public.SALEzy_linked_stores ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_loyalty_discounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_membership_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_membership_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.SALEzy_menu_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.SALEzy_menu_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.SALEzy_occasion_menu_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.SALEzy_occasion_menus ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_catalog_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_catalog_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_occasion_catalog_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.SALEzy_occasion_catalogs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.SALEzy_platform_softwares ENABLE ROW LEVEL SECURITY;

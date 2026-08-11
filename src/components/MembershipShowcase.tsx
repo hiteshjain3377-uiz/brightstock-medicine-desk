@@ -154,7 +154,7 @@ const MembershipShowcase = () => {
             Premium Membership Cards That Drive Revenue
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base">
-            Launch paid Bronze, Silver and Gold memberships with exclusive perks, birthday rewards and recurring revenue — built right into your menu.
+            Launch paid Bronze, Silver and Gold memberships with exclusive perks, birthday rewards and recurring revenue — built right into your catalog.
           </p>
           <button
             onClick={() => setShowVideo(true)}

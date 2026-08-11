@@ -5,7 +5,7 @@ import { MessageCircle, X, Send, User, Sparkles, ShoppingCart, UtensilsCrossed }
 import { cn } from "@/lib/utils";
 import bisionnAssistantIcon from "@/assets/bisionn-assistant-icon.png";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -21,7 +21,7 @@ interface Category {
   name: string;
 }
 
-interface CartItem extends MenuItem {
+interface CartItem extends CatalogItem {
   quantity: number;
 }
 
@@ -30,26 +30,26 @@ interface Message {
   type: "user" | "bot";
   text: string;
   suggestions?: string[];
-  items?: MenuItem[];
+  items?: CatalogItem[];
 }
 
-interface MenuChatbotProps {
-  menuItems: MenuItem[];
+interface CatalogChatbotProps {
+  catalogItems: CatalogItem[];
   categories: Category[];
   cart: CartItem[];
   storeName: string;
-  onAddToCart: (item: MenuItem) => void;
+  onAddToCart: (item: CatalogItem) => void;
   theme?: string | null;
   swapped?: boolean;
-  menuPrimaryColor?: string | null;
-  menuBgColor?: string | null;
-  menuTextColor?: string | null;
-  menuCardColor?: string | null;
+  catalogPrimaryColor?: string | null;
+  catalogBgColor?: string | null;
+  catalogTextColor?: string | null;
+  catalogCardColor?: string | null;
 
   currencySymbol?: string;}
 
 // Full theme styles for every supported theme
-const getThemeConfig = (theme: string | null | undefined, swapped: boolean, menuPrimaryColor?: string | null, menuBgColor?: string | null, menuTextColor?: string | null, menuCardColor?: string | null) => {
+const getThemeConfig = (theme: string | null | undefined, swapped: boolean, catalogPrimaryColor?: string | null, catalogBgColor?: string | null, catalogTextColor?: string | null, catalogCardColor?: string | null) => {
   switch (theme) {
     case 'elegant':
       return {
@@ -137,10 +137,10 @@ const getThemeConfig = (theme: string | null | undefined, swapped: boolean, menu
       };
     default: {
       // Default theme with optional custom colors
-      const primary = menuPrimaryColor || '#003a77';
-      const bg = swapped ? '#FFFFFF' : (menuBgColor || '#001635');
-      const fg = swapped ? (menuTextColor || '#111111') : (menuTextColor || '#FFFFFF');
-      const cardBg = menuCardColor || (swapped ? '#F3F4F6' : 'rgba(255,255,255,0.06)');
+      const primary = catalogPrimaryColor || '#003a77';
+      const bg = swapped ? '#FFFFFF' : (catalogBgColor || '#001635');
+      const fg = swapped ? (catalogTextColor || '#111111') : (catalogTextColor || '#FFFFFF');
+      const cardBg = catalogCardColor || (swapped ? '#F3F4F6' : 'rgba(255,255,255,0.06)');
       const fgAlpha = (a: number) => swapped ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`;
       return {
         fab: { bg: primary, fg: '#FFFFFF', shadow: `0 4px 16px ${primary}50` },
@@ -159,16 +159,16 @@ const getThemeConfig = (theme: string | null | undefined, swapped: boolean, menu
   }
 };
 
-const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, theme, swapped = false, menuPrimaryColor, menuBgColor, menuTextColor, menuCardColor ,
+const CatalogChatbot = ({ catalogItems, categories, cart, storeName, onAddToCart, theme, swapped = false, catalogPrimaryColor, catalogBgColor, catalogTextColor, catalogCardColor ,
   currencySymbol = "₹"
-}: MenuChatbotProps) => {
+}: CatalogChatbotProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const t = getThemeConfig(theme, swapped, menuPrimaryColor, menuBgColor, menuTextColor, menuCardColor);
+  const t = getThemeConfig(theme, swapped, catalogPrimaryColor, catalogBgColor, catalogTextColor, catalogCardColor);
   const isComic = theme === 'comic';
 
   const scrollToBottom = () => {
@@ -184,47 +184,47 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
       const greeting: Message = {
         id: Date.now().toString(),
         type: "bot",
-        text: `Welcome to ${storeName}! 👋 I'm your menu assistant. How can I help you today?`,
+        text: `Welcome to ${storeName}! 👋 I'm your catalog assistant. How can I help you today?`,
         suggestions: ["Show bestsellers", "Suggest a combo", "Vegetarian options", "What's in my cart?"]
       };
       setMessages([greeting]);
     }
   }, [isOpen, storeName]);
 
-  const getBestsellers = (): MenuItem[] => menuItems.filter(item => item.is_bestseller).slice(0, 4);
-  const getVegetarianItems = (): MenuItem[] => menuItems.filter(item => item.is_vegetarian).slice(0, 4);
-  const getNonVegItems = (): MenuItem[] => menuItems.filter(item => !item.is_vegetarian).slice(0, 4);
+  const getBestsellers = (): CatalogItem[] => catalogItems.filter(item => item.is_bestseller).slice(0, 4);
+  const getVegetarianItems = (): CatalogItem[] => catalogItems.filter(item => item.is_vegetarian).slice(0, 4);
+  const getNonVegItems = (): CatalogItem[] => catalogItems.filter(item => !item.is_vegetarian).slice(0, 4);
 
-  const getCategoryItems = (categoryName: string): MenuItem[] => {
+  const getCategoryItems = (categoryName: string): CatalogItem[] => {
     const category = categories.find(c => c.name.toLowerCase().includes(categoryName.toLowerCase()));
     if (!category) return [];
-    return menuItems.filter(item => item.category_id === category.id).slice(0, 4);
+    return catalogItems.filter(item => item.category_id === category.id).slice(0, 4);
   };
 
-  const searchItems = (query: string): MenuItem[] => {
-    return menuItems.filter(item =>
+  const searchItems = (query: string): CatalogItem[] => {
+    return catalogItems.filter(item =>
       item.name.toLowerCase().includes(query.toLowerCase()) ||
       (item.description && item.description.toLowerCase().includes(query.toLowerCase()))
     ).slice(0, 4);
   };
 
-  const getRandomPairing = (): { main: MenuItem; sides: MenuItem[] } | null => {
-    const itemsWithPairings = menuItems.filter(item => item.recommended_pairing && item.recommended_pairing.length > 0);
+  const getRandomPairing = (): { main: CatalogItem; sides: CatalogItem[] } | null => {
+    const itemsWithPairings = catalogItems.filter(item => item.recommended_pairing && item.recommended_pairing.length > 0);
     if (itemsWithPairings.length === 0) {
-      const categoryIds = [...new Set(menuItems.map(item => item.category_id))];
+      const categoryIds = [...new Set(catalogItems.map(item => item.category_id))];
       if (categoryIds.length < 2) return null;
-      const mainItem = menuItems[Math.floor(Math.random() * menuItems.length)];
-      const sideItems = menuItems.filter(item => item.category_id !== mainItem.category_id).slice(0, 2);
+      const mainItem = catalogItems[Math.floor(Math.random() * catalogItems.length)];
+      const sideItems = catalogItems.filter(item => item.category_id !== mainItem.category_id).slice(0, 2);
       return { main: mainItem, sides: sideItems };
     }
     const mainItem = itemsWithPairings[Math.floor(Math.random() * itemsWithPairings.length)];
-    const sides = menuItems.filter(item =>
+    const sides = catalogItems.filter(item =>
       mainItem.recommended_pairing!.some(p => item.name.toLowerCase().includes(p.toLowerCase()))
     ).slice(0, 2);
     return { main: mainItem, sides };
   };
 
-  const getComboSuggestion = (): { items: MenuItem[]; message: string } => {
+  const getComboSuggestion = (): { items: CatalogItem[]; message: string } => {
     const pairing = getRandomPairing();
     if (pairing && pairing.sides.length > 0) {
       const allItems = [pairing.main, ...pairing.sides];
@@ -247,7 +247,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
     return `Your cart (${totalItems} items):\n\n${itemList}\n\n**Total: ${currencySymbol}${totalPrice}**\n\nWould you like to add anything else?`;
   };
 
-  const getCartRecommendations = (): MenuItem[] => {
+  const getCartRecommendations = (): CatalogItem[] => {
     if (cart.length === 0) return getBestsellers();
     const cartCategoryIds = new Set(cart.map(item => item.category_id));
     const recommendedNames = new Set<string>();
@@ -256,7 +256,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
         cartItem.recommended_pairing.forEach(p => recommendedNames.add(p.toLowerCase()));
       }
     });
-    const recommendations = menuItems.filter(item => {
+    const recommendations = catalogItems.filter(item => {
       const notInCart = !cart.some(c => c.id === item.id);
       const matchesPairing = [...recommendedNames].some(r => item.name.toLowerCase().includes(r));
       const differentCategory = !cartCategoryIds.has(item.category_id);
@@ -269,10 +269,10 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
     const lowerText = text.toLowerCase();
     let responseText = "";
     let suggestions: string[] = [];
-    let items: MenuItem[] = [];
+    let items: CatalogItem[] = [];
 
     if (lowerText.match(/^(hi|hello|hey|hola|namaste)/)) {
-      responseText = `Hello! 👋 Welcome to ${storeName}! I'm here to help you explore our menu and find the perfect meal. What are you in the mood for?`;
+      responseText = `Hello! 👋 Welcome to ${storeName}! I'm here to help you explore our catalog and find the perfect meal. What are you in the mood for?`;
       suggestions = ["Show bestsellers", "Vegetarian options", "Suggest a combo", "Browse categories"];
     } else if (lowerText.includes("bestseller") || lowerText.includes("popular") || lowerText.includes("best")) {
       items = getBestsellers();
@@ -296,22 +296,22 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
       items = getCartRecommendations();
       if (items.length > 0 && cart.length > 0) responseText += "\n\n**You might also like:**";
       suggestions = cart.length > 0 ? ["Suggest more", "View full cart", "Place order"] : ["Show bestsellers", "Suggest a combo"];
-    } else if (lowerText.includes("categor") || lowerText.includes("browse") || lowerText.includes("menu")) {
+    } else if (lowerText.includes("categor") || lowerText.includes("browse") || lowerText.includes("catalog")) {
       const categoryNames = categories.map(c => c.name).slice(0, 4);
-      responseText = `Here are our menu categories:\n\n${categoryNames.map(c => `• ${c}`).join("\n")}\n\nWhich category interests you?`;
+      responseText = `Here are our catalog categories:\n\n${categoryNames.map(c => `• ${c}`).join("\n")}\n\nWhich category interests you?`;
       suggestions = categoryNames.slice(0, 4);
     } else if (lowerText.includes("price") || lowerText.includes("cost") || lowerText.includes("how much")) {
       const searchTerm = text.replace(/price|cost|how much|is|the|of|for|\?/gi, "").trim();
       if (searchTerm) {
         items = searchItems(searchTerm);
-        responseText = items.length > 0 ? `Here's what I found for "${searchTerm}":\n\n${items.map(i => `• ${i.name}: ${currencySymbol}${i.price}`).join("\n")}` : `I couldn't find items matching "${searchTerm}". Would you like to browse our menu?`;
+        responseText = items.length > 0 ? `Here's what I found for "${searchTerm}":\n\n${items.map(i => `• ${i.name}: ${currencySymbol}${i.price}`).join("\n")}` : `I couldn't find items matching "${searchTerm}". Would you like to browse our catalog?`;
       } else {
         responseText = "Which item's price would you like to know? Just ask me!";
       }
       suggestions = ["Show bestsellers", "Browse categories"];
     } else if (lowerText.includes("spicy") || lowerText.includes("hot")) {
-      responseText = "Looking for something spicy? 🌶️ I'd recommend checking our main dishes! You can also add spice level notes when ordering.";
-      suggestions = ["Show main dishes", "Mild options", "Suggest a combo"];
+      responseText = "Looking for something spicy? 🌶️ I'd recommend checking our main productes! You can also add spice level notes when ordering.";
+      suggestions = ["Show main productes", "Mild options", "Suggest a combo"];
     } else if (lowerText.includes("dessert") || lowerText.includes("sweet") || lowerText.includes("ice")) {
       items = getCategoryItems("dessert");
       if (items.length === 0) items = getCategoryItems("sweet");
@@ -326,9 +326,9 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
       suggestions = ["Show desserts", "Suggest a combo"];
     } else if (lowerText.match(/(thank|bye|goodbye|see you)/)) {
       responseText = "You're welcome! 😊 Enjoy your meal at " + storeName + "! Feel free to ask if you need anything else.";
-      suggestions = ["Start over", "Show menu"];
+      suggestions = ["Start over", "Show catalog"];
     } else if (lowerText.includes("help") || lowerText === "?") {
-      responseText = `I can help you with:\n\n• Finding dishes (vegetarian, non-veg, desserts)\n• Suggesting combos and pairings\n• Showing bestsellers\n• Checking your cart\n• Browsing categories\n\nJust ask away! 🍽️`;
+      responseText = `I can help you with:\n\n• Finding productes (vegetarian, non-veg, desserts)\n• Suggesting combos and pairings\n• Showing bestsellers\n• Checking your cart\n• Browsing categories\n\nJust ask away! 🍽️`;
       suggestions = ["Show bestsellers", "Suggest a combo", "Browse categories"];
     } else {
       items = searchItems(text);
@@ -341,7 +341,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
           items = categoryItems;
           responseText = `Here are items from ${text}:`;
         } else {
-          responseText = `I couldn't find "${text}" in our menu. Would you like me to suggest something else?`;
+          responseText = `I couldn't find "${text}" in our catalog. Would you like me to suggest something else?`;
           suggestions = ["Show bestsellers", "Browse categories", "Suggest a combo"];
         }
       }
@@ -374,7 +374,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
     }, 500 + Math.random() * 500);
   };
 
-  const handleItemClick = (item: MenuItem) => {
+  const handleItemClick = (item: CatalogItem) => {
     onAddToCart(item);
     const confirmMessage: Message = {
       id: Date.now().toString(),
@@ -452,7 +452,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
               BISIONN ASSISTANT
             </h3>
             <p className="text-xs" style={{ color: t.header.sub }}>
-              Ask me anything about our menu!
+              Ask me anything about our catalog!
             </p>
           </div>
           <button
@@ -603,7 +603,7 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
             <input
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Ask about our menu..."
+              placeholder="Ask about our catalog..."
               className="flex-1 h-10 px-3 text-sm rounded-lg outline-none"
               style={{
                 backgroundColor: t.input.bg,
@@ -632,4 +632,4 @@ const MenuChatbot = ({ menuItems, categories, cart, storeName, onAddToCart, them
   );
 };
 
-export default MenuChatbot;
+export default CatalogChatbot;

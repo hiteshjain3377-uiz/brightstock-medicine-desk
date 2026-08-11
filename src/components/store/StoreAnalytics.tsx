@@ -12,7 +12,7 @@ import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
 import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 
-interface CafeAnalyticsProps {
+interface StoreAnalyticsProps {
   storeId: string;
 }
 
@@ -223,7 +223,7 @@ const CustomTooltip = ({
   );
 };
 
-export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
+export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
 
@@ -249,7 +249,7 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
   const [duesStats, setDuesStats] = useState<{ outstanding: number; recovered: number; recoveredAll: number }>({ outstanding: 0, recovered: 0, recoveredAll: 0 });
   const [walletTrend, setWalletTrend] = useState<{ date: string; recharged: number; spent: number; net: number }[]>([]);
   const [walletEnabled, setWalletEnabled] = useState<boolean>(false);
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+  const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
 
   useEffect(() => {
     if (!storeId) return;
@@ -458,8 +458,8 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // If resetTime is 16:37, "today" runs from 16:37 → next-day 16:37.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
     const bdYesterday = shiftIsoDate(bdToday, -1);
-    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
-    const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const todayRange = getBusinessDayRange(bdToday, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
+    const yestRange = getBusinessDayRange(bdYesterday, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const todayStart = todayRange.start;
     const todayEnd = todayRange.end;
     const yesterdayStart = yestRange.start;
@@ -678,16 +678,16 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
     // Fetch category sales
     const { data: categories } = await supabase
-      .from("SALEzy_menu_categories")
+      .from("SALEzy_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId);
 
-    const { data: menuItems } = await supabase
-      .from("SALEzy_menu_items")
+    const { data: catalogItems } = await supabase
+      .from("SALEzy_catalog_items")
       .select("id, name, category_id")
       .eq("store_id", storeId);
 
-    if (categories && menuItems && orders) {
+    if (categories && catalogItems && orders) {
       const filteredOrders = orders.filter(o => {
         const orderDate = new Date(o.created_at);
         return orderDate >= dateRange.from && orderDate <= dateRange.to;
@@ -701,11 +701,11 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
 
       filteredOrders.forEach(order => {
         ((order.SALEzy_order_items ?? order.order_items) as any[])?.forEach(item => {
-          const menuItem = menuItems.find(m => m.id === item.menu_item_id);
-          if (menuItem && menuItem.category_id) {
-            const catData = categoryMap.get(menuItem.category_id);
+          const catalogItem = catalogItems.find(m => m.id === item.catalog_item_id);
+          if (catalogItem && catalogItem.category_id) {
+            const catData = categoryMap.get(catalogItem.category_id);
             if (catData) {
-              categoryMap.set(menuItem.category_id, {
+              categoryMap.set(catalogItem.category_id, {
                 ...catData,
                 revenue: catData.revenue + Number(item.total_price),
                 count: catData.count + item.quantity
@@ -925,12 +925,12 @@ export function CafeAnalytics({ storeId }: CafeAnalyticsProps) {
     // Anchor every preset to the configured Refresh Time (business day) so
     // all per-day widgets stay in lockstep with the rest of the dashboard.
     const bdToday = getCurrentBusinessDate(storeHours.resetTime);
-    const todayRange = getBusinessDayRange(bdToday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const todayRange = getBusinessDayRange(bdToday, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const bdYesterday = shiftIsoDate(bdToday, -1);
-    const yestRange = getBusinessDayRange(bdYesterday, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const yestRange = getBusinessDayRange(bdYesterday, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const bdStartFor = (date: Date) => {
       const key = format(date, 'yyyy-MM-dd');
-      return new Date(getBusinessDayRange(key, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime).start);
+      return new Date(getBusinessDayRange(key, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime).start);
     };
     const todayEndExclusive = new Date(new Date(todayRange.end).getTime() - 1);
     switch (preset) {

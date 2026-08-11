@@ -6,8 +6,8 @@
  *     Business day window = [date @ resetTime IST, next-day @ resetTime IST).
  *     A reset of 00:00 behaves like a normal calendar day (24h).
  *
- *  2. Operating-hours mode (legacy fallback when only menu_open/close are set):
- *     menu_open_time - 3h  →  menu_close_time + 3h
+ *  2. Operating-hours mode (legacy fallback when only catalog_open/close are set):
+ *     catalog_open_time - 3h  →  catalog_close_time + 3h
  *
  *  3. Final fallback: 00:00 – 23:59:59 of the given date (local).
  */
@@ -53,8 +53,8 @@ export function getCurrentBusinessDate(
 
 export function getBusinessDayRange(
   date: string, // YYYY-MM-DD (IST calendar date when resetTime is used)
-  menuOpenTime?: string | null,
-  menuCloseTime?: string | null,
+  catalogOpenTime?: string | null,
+  catalogCloseTime?: string | null,
   resetTime?: string | null,
 ): { start: string; end: string } {
   // Mode 1: explicit reset time
@@ -65,9 +65,9 @@ export function getBusinessDayRange(
   }
 
   // Mode 2: operating-hours fallback
-  if (menuOpenTime && menuCloseTime) {
-    const openParts = menuOpenTime.split(":");
-    const closeParts = menuCloseTime.split(":");
+  if (catalogOpenTime && catalogCloseTime) {
+    const openParts = catalogOpenTime.split(":");
+    const closeParts = catalogCloseTime.split(":");
     const openHour = parseInt(openParts[0], 10);
     const openMin = parseInt(openParts[1] || "0", 10);
     const closeHour = parseInt(closeParts[0], 10);
@@ -95,13 +95,13 @@ export async function fetchStoreOperatingHours(
   supabase: any,
   storeId: string,
 ): Promise<{
-  menuOpenTime: string | null;
-  menuCloseTime: string | null;
+  catalogOpenTime: string | null;
+  catalogCloseTime: string | null;
   resetTime: string | null;
 }> {
   const { data } = await supabase
     .from("SALEzy_stores")
-    .select("menu_open_time, menu_close_time")
+    .select("catalog_open_time, catalog_close_time")
     .eq("id", storeId)
     .single();
 
@@ -111,8 +111,8 @@ export async function fetchStoreOperatingHours(
   }
 
   return {
-    menuOpenTime: data?.menu_open_time || null,
-    menuCloseTime: data?.menu_close_time || null,
+    catalogOpenTime: data?.catalog_open_time || null,
+    catalogCloseTime: data?.catalog_close_time || null,
     resetTime: resetTime || null,
   };
 }

@@ -10,12 +10,12 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface MinimalMenuHeaderProps {
+interface MinimalCatalogHeaderProps {
   store: Store;
   swapped?: boolean;
 }
 
-const MinimalMenuHeader = ({ store, swapped = false }: MinimalMenuHeaderProps) => {
+const MinimalCatalogHeader = ({ store, swapped = false }: MinimalCatalogHeaderProps) => {
   const bg = swapped ? '#111111' : '#FFFFFF';
   const fg = swapped ? '#FFFFFF' : '#111111';
   const fgMuted = swapped ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
@@ -58,4 +58,4 @@ const MinimalMenuHeader = ({ store, swapped = false }: MinimalMenuHeaderProps) =
   );
 };
 
-export default MinimalMenuHeader;
+export default MinimalCatalogHeader;

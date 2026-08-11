@@ -1,8 +1,8 @@
-// Centralized palette + typography for digital-menu themes.
+// Centralized palette + typography for digital-catalog themes.
 // Used by LoyaltyCard so the customer-facing card matches what
-// the cafe owner picked in their menu theme settings.
+// the store owner picked in their catalog theme settings.
 
-export type MenuThemeKey =
+export type CatalogThemeKey =
   | "default"
   | "comic"
   | "minimal"
@@ -11,8 +11,8 @@ export type MenuThemeKey =
   | "fresh"
   | "cloud";
 
-export interface MenuThemePalette {
-  key: MenuThemeKey;
+export interface CatalogThemePalette {
+  key: CatalogThemeKey;
   bg: string;
   surface: string;       // card background
   surfaceAlt: string;    // subtle card / muted block
@@ -33,12 +33,12 @@ export interface MenuThemePalette {
 const FONT_SANS =
   "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-export const getMenuThemePalette = (
+export const getCatalogThemePalette = (
   themeRaw?: string | null,
   swapped?: boolean | null,
   override?: { primary?: string | null; bg?: string | null; text?: string | null; card?: string | null }
-): MenuThemePalette => {
-  const theme = (themeRaw || "default").toLowerCase() as MenuThemeKey;
+): CatalogThemePalette => {
+  const theme = (themeRaw || "default").toLowerCase() as CatalogThemeKey;
   const isSwapped = !!swapped;
 
   if (theme === "comic") {

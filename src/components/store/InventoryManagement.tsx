@@ -20,7 +20,7 @@ import {
 
 import { cn } from "@/lib/utils";
 import * as XLSX from "xlsx";
-import PairingAutocomplete from "@/components/cafe/PairingAutocomplete";
+import PairingAutocomplete from "@/components/store/PairingAutocomplete";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface InventoryItem {
@@ -103,10 +103,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const fetchData = async () => {
     setLoading(true);
-    const [{ data: cats }, { data: menuItems }, { data: allItems }] = await Promise.all([
-      supabase.from("SALEzy_menu_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("SALEzy_menu_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
-      supabase.from("SALEzy_menu_items").select("name").eq("store_id", storeId).order("name"),
+    const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
+      supabase.from("SALEzy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"),
+      supabase.from("SALEzy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
+      supabase.from("SALEzy_catalog_items").select("name").eq("store_id", storeId).order("name"),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
 
@@ -114,7 +114,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     (cats || []).forEach(c => { categoryMap[c.id] = c.name; });
     setCategories(cats || []);
 
-    const enriched = (menuItems || []).map(item => ({
+    const enriched = (catalogItems || []).map(item => ({
       ...item,
       is_veg: item.is_veg ?? item.is_vegetarian ?? false,
       is_vegetarian: item.is_veg ?? item.is_vegetarian ?? false,
@@ -138,7 +138,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
     const stockVal = newStock === "" ? null : parseInt(newStock);
-    const { error } = await supabase.from("SALEzy_menu_items").update({
+    const { error } = await supabase.from("SALEzy_catalog_items").update({
       stock: stockVal,
       is_available: stockVal === null || stockVal > 0
     }).eq("id", itemId);
@@ -155,7 +155,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "Category name is required", variant: "destructive" });
       return;
     }
-    const { data, error } = await supabase.from("SALEzy_menu_categories")
+    const { data, error } = await supabase.from("SALEzy_catalog_categories")
       .insert({ store_id: storeId, name: newCategoryName.trim(), description: newCategoryDesc.trim() || null, display_order: categories.length })
       .select().single();
     if (error) {
@@ -171,13 +171,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const handleToggleAvailable = async (itemId: string, available: boolean) => {
-    await supabase.from("SALEzy_menu_items").update({ is_available: available }).eq("id", itemId);
+    await supabase.from("SALEzy_catalog_items").update({ is_available: available }).eq("id", itemId);
     fetchData();
   };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const { error } = await supabase.from("SALEzy_menu_items").delete().eq("id", deleteTarget.id);
+    const { error } = await supabase.from("SALEzy_catalog_items").delete().eq("id", deleteTarget.id);
     if (error) {
       toast({ title: "Failed to delete item", variant: "destructive" });
     } else {
@@ -218,11 +218,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     };
 
     if (editItem) {
-      const { error } = await supabase.from("SALEzy_menu_items").update(payload).eq("id", editItem.id);
+      const { error } = await supabase.from("SALEzy_catalog_items").update(payload).eq("id", editItem.id);
       if (error) { toast({ title: "Failed to update", variant: "destructive" }); return; }
       toast({ title: "Item updated" });
     } else {
-      const { error } = await supabase.from("SALEzy_menu_items").insert(payload);
+      const { error } = await supabase.from("SALEzy_catalog_items").insert(payload);
       if (error) { toast({ title: "Failed to add item", variant: "destructive" }); return; }
       toast({ title: "Item added to inventory" });
     }
@@ -419,7 +419,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         let category = categoryByName.get(categoryKey);
 
         if (!category) {
-          const { data: newCat, error: catError } = await supabase.from("SALEzy_menu_categories")
+          const { data: newCat, error: catError } = await supabase.from("SALEzy_catalog_categories")
             .insert({ store_id: storeId, name: validRow.categoryName, display_order: localCategories.length })
             .select().single();
           if (catError) continue;
@@ -429,7 +429,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           categoriesCreated++;
         }
 
-        const { error: itemError } = await supabase.from("SALEzy_menu_items").insert({
+        const { error: itemError } = await supabase.from("SALEzy_catalog_items").insert({
           store_id: storeId,
           category_id: category.id,
           name: validRow.itemName,
@@ -877,7 +877,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete "{deleteTarget?.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove this item from your inventory, menu, and POS. This action cannot be undone.
+              This will permanently remove this item from your inventory, catalog, and POS. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

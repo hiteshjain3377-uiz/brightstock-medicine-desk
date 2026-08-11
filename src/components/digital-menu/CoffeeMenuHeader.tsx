@@ -10,12 +10,12 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface CoffeeMenuHeaderProps {
+interface CoffeeCatalogHeaderProps {
   store: Store;
   swapped?: boolean;
 }
 
-const CoffeeMenuHeader = ({ store, swapped = false }: CoffeeMenuHeaderProps) => {
+const CoffeeCatalogHeader = ({ store, swapped = false }: CoffeeCatalogHeaderProps) => {
   const headerBg = swapped ? '#5e2c1e' : '#d9bd9c';
   const headerFg = swapped ? '#d9bd9c' : '#5e2c1e';
   const borderColor = swapped ? 'rgba(217,189,156,0.22)' : 'rgba(94,44,30,0.16)';
@@ -66,4 +66,4 @@ const CoffeeMenuHeader = ({ store, swapped = false }: CoffeeMenuHeaderProps) => 
   );
 };
 
-export default CoffeeMenuHeader;
+export default CoffeeCatalogHeader;

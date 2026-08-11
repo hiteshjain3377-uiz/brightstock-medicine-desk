@@ -45,12 +45,12 @@ import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import type { AddonKey } from "@/lib/subscription-plans";
 import { IdCard } from "lucide-react";
-import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/kot-bill-mode";
+import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/order ticket-bill-mode";
 
-interface CafeSettingsProps {
+interface StoreSettingsProps {
   storeId: string;
   storeCreatedAt?: string;
-  onKitchenSettingChange?: (enabled: boolean) => void;
+  onOperationsSettingChange?: (enabled: boolean) => void;
   onCustomerSettingChange?: (enabled: boolean) => void;
   onCashCountersSettingChange?: (enabled: boolean) => void;
 }
@@ -67,10 +67,10 @@ interface StoreSettings {
   takeaway_packing_charge: number;
   upi_id: string;
   upi_name: string;
-  menu_access_type: string;
-  menu_access_radius: number;
-  menu_open_time: string;
-  menu_close_time: string;
+  catalog_access_type: string;
+  catalog_access_radius: number;
+  catalog_open_time: string;
+  catalog_close_time: string;
   business_day_reset_time: string;
   latitude: number | null;
   longitude: number | null;
@@ -78,7 +78,7 @@ interface StoreSettings {
   swiggy_api_key: string;
   other_platform_name: string;
   other_platform_api_key: string;
-  kitchen_display_enabled: boolean;
+  operations_display_enabled: boolean;
   logo_url: string;
   require_customer_details: boolean;
   whatsapp_bill_enabled: boolean;
@@ -86,20 +86,20 @@ interface StoreSettings {
   business_whatsapp_number: string;
   currency: string;
   cash_counters_enabled: boolean;
-  menu_link_password: string;
+  catalog_link_password: string;
   inventory_link_password: string;
   orders_link_password: string;
-  kitchen_link_password: string;
+  operations_link_password: string;
   order_display_link_password: string;
   reservation_link_password: string;
   customer_link_password: string;
-  menu_primary_color: string;
-  menu_bg_color: string;
-  menu_logo_url: string;
-  menu_theme: string;
-  menu_colors_swapped: boolean;
+  catalog_primary_color: string;
+  catalog_bg_color: string;
+  catalog_logo_url: string;
+  catalog_theme: string;
+  catalog_colors_swapped: boolean;
   default_bill_format: string;
-  kot_bill_print_delay_ms: number;
+  order ticket_bill_print_delay_ms: number;
 }
 
 // Helper function to extract lat/lng from Google Maps URL
@@ -214,7 +214,7 @@ const SharedLinkBlock = ({ icon, label, passwordField, password, onChange, linkP
   );
 };
 
-export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, onCustomerSettingChange, onCashCountersSettingChange }: CafeSettingsProps) => {
+export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChange, onCustomerSettingChange, onCashCountersSettingChange }: StoreSettingsProps) => {
   const navigate = useNavigate();
   const cs = useCurrency(storeId);
 
@@ -270,10 +270,10 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     takeaway_packing_charge: 0,
     upi_id: "",
     upi_name: "",
-    menu_access_type: "full_access",
-    menu_access_radius: 2,
-    menu_open_time: "",
-    menu_close_time: "",
+    catalog_access_type: "full_access",
+    catalog_access_radius: 2,
+    catalog_open_time: "",
+    catalog_close_time: "",
     business_day_reset_time: "00:00",
     latitude: null,
     longitude: null,
@@ -281,7 +281,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     swiggy_api_key: "",
     other_platform_name: "",
     other_platform_api_key: "",
-    kitchen_display_enabled: false,
+    operations_display_enabled: false,
     logo_url: "",
     require_customer_details: false,
     whatsapp_bill_enabled: false,
@@ -289,20 +289,20 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     business_whatsapp_number: "",
     currency: "INR",
     cash_counters_enabled: false,
-    menu_link_password: "",
+    catalog_link_password: "",
     inventory_link_password: "",
     orders_link_password: "",
-    kitchen_link_password: "",
+    operations_link_password: "",
     order_display_link_password: "",
     reservation_link_password: "",
     customer_link_password: "",
-    menu_primary_color: "#003a77",
-    menu_bg_color: "#001635",
-    menu_logo_url: "",
-    menu_theme: "default",
-    menu_colors_swapped: false,
+    catalog_primary_color: "#003a77",
+    catalog_bg_color: "#001635",
+    catalog_logo_url: "",
+    catalog_theme: "default",
+    catalog_colors_swapped: false,
     default_bill_format: "thermal58",
-    kot_bill_print_delay_ms: 1800,
+    order ticket_bill_print_delay_ms: 1800,
   });
 
   // Logo upload states
@@ -319,9 +319,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [membershipModuleSaving, setMembershipModuleSaving] = useState(false);
 
-  // KOT + Bill mode (modular toggle) — controls whether the default-bill-format
-  // picker shows the plain thermal/A4/A5 options or ONLY the KOT + Bill options.
-  const [kotBillMode, setKotBillMode] = useState<boolean>(() => isKotBillModeEnabled());
+  // Order Ticket + Bill mode (modular toggle) — controls whether the default-bill-format
+  // picker shows the plain thermal/A4/A5 options or ONLY the Order Ticket + Bill options.
+  const [order ticketBillMode, setKotBillMode] = useState<boolean>(() => isKotBillModeEnabled());
 
   useEffect(() => {
     fetchSettings();
@@ -512,7 +512,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     try {
       const { data, error } = await supabase
         .from("SALEzy_stores")
-        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, menu_access_type, menu_access_radius, menu_open_time, menu_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, kitchen_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, menu_link_password, inventory_link_password, orders_link_password, kitchen_link_password, order_display_link_password, reservation_link_password, customer_link_password, menu_primary_color, menu_bg_color, menu_logo_url, menu_theme, menu_colors_swapped, slug")
+        .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, operations_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, catalog_link_password, inventory_link_password, orders_link_password, operations_link_password, order_display_link_password, reservation_link_password, customer_link_password, catalog_primary_color, catalog_bg_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, slug")
         .eq("id", storeId)
         .maybeSingle();
 
@@ -531,10 +531,10 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           takeaway_packing_charge: data.takeaway_packing_charge || 0,
           upi_id: data.upi_id || "",
           upi_name: data.upi_name || "",
-          menu_access_type: (data as any).menu_access_type || "full_access",
-          menu_access_radius: (data as any).menu_access_radius || 2,
-          menu_open_time: (data as any).menu_open_time || "",
-          menu_close_time: (data as any).menu_close_time || "",
+          catalog_access_type: (data as any).catalog_access_type || "full_access",
+          catalog_access_radius: (data as any).catalog_access_radius || 2,
+          catalog_open_time: (data as any).catalog_open_time || "",
+          catalog_close_time: (data as any).catalog_close_time || "",
           business_day_reset_time:
             (typeof window !== "undefined"
               ? localStorage.getItem(`business_day_reset_time:${storeId}`)
@@ -547,7 +547,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           swiggy_api_key: (data as any).swiggy_api_key || "",
           other_platform_name: (data as any).other_platform_name || "",
           other_platform_api_key: (data as any).other_platform_api_key || "",
-          kitchen_display_enabled: (data as any).kitchen_display_enabled || false,
+          operations_display_enabled: (data as any).operations_display_enabled || false,
           logo_url: (data as any).logo_url || "",
           require_customer_details: (data as any).require_customer_details || false,
           whatsapp_bill_enabled: (data as any).whatsapp_bill_enabled || false,
@@ -555,26 +555,26 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           business_whatsapp_number: (data as any).business_whatsapp_number || "",
           currency: (data as any).currency || "INR",
           cash_counters_enabled: (data as any).cash_counters_enabled || false,
-          menu_link_password: (data as any).menu_link_password || "",
+          catalog_link_password: (data as any).catalog_link_password || "",
           inventory_link_password: (data as any).inventory_link_password || "",
           orders_link_password: (data as any).orders_link_password || "",
-          kitchen_link_password: (data as any).kitchen_link_password || "",
+          operations_link_password: (data as any).operations_link_password || "",
           order_display_link_password: (data as any).order_display_link_password || "",
           reservation_link_password: (data as any).reservation_link_password || "",
           customer_link_password: (data as any).customer_link_password || "",
-          menu_primary_color: (data as any).menu_primary_color || "#003a77",
-          menu_bg_color: (data as any).menu_bg_color || "#001635",
-          menu_logo_url: (data as any).menu_logo_url || "",
-          menu_theme: (data as any).menu_theme || "default",
-          menu_colors_swapped: (data as any).menu_colors_swapped || false,
+          catalog_primary_color: (data as any).catalog_primary_color || "#003a77",
+          catalog_bg_color: (data as any).catalog_bg_color || "#001635",
+          catalog_logo_url: (data as any).catalog_logo_url || "",
+          catalog_theme: (data as any).catalog_theme || "default",
+          catalog_colors_swapped: (data as any).catalog_colors_swapped || false,
           default_bill_format: (data as any).default_bill_format || "thermal58",
-          kot_bill_print_delay_ms:
-            typeof (data as any).kot_bill_print_delay_ms === "number"
-              ? (data as any).kot_bill_print_delay_ms
+          order ticket_bill_print_delay_ms:
+            typeof (data as any).order ticket_bill_print_delay_ms === "number"
+              ? (data as any).order ticket_bill_print_delay_ms
               : (() => {
                   try {
                     const stored = localStorage.getItem(
-                      `kot_bill_print_delay_ms:${storeId}`,
+                      `order ticket_bill_print_delay_ms:${storeId}`,
                     );
                     const n = stored ? Number(stored) : NaN;
                     return Number.isFinite(n) ? n : 1800;
@@ -607,9 +607,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     // Check if starter user selected pro-only features
     if (!isPro) {
       const proFeaturesSelected: string[] = [];
-      if (settings.menu_theme !== "default") proFeaturesSelected.push("Premium Menu Theme");
-      if (settings.menu_open_time || settings.menu_close_time) proFeaturesSelected.push("Menu Operating Hours");
-      if (settings.menu_access_type === "location_based") proFeaturesSelected.push("Location Based Access");
+      if (settings.catalog_theme !== "default") proFeaturesSelected.push("Premium Catalog Theme");
+      if (settings.catalog_open_time || settings.catalog_close_time) proFeaturesSelected.push("Catalog Operating Hours");
+      if (settings.catalog_access_type === "location_based") proFeaturesSelected.push("Location Based Access");
       if (proFeaturesSelected.length > 0) {
         setUpgradeFeatureName(proFeaturesSelected.join(", "));
         setShowUpgradeDialog(true);
@@ -623,7 +623,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
       let latitude = settings.latitude;
       let longitude = settings.longitude;
       
-      if (settings.menu_access_type === "location_based" && settings.google_location_url) {
+      if (settings.catalog_access_type === "location_based" && settings.google_location_url) {
         const extracted = extractLatLngFromGoogleUrl(settings.google_location_url);
         if (extracted) {
           latitude = extracted.latitude;
@@ -633,7 +633,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       const clampedKotDelay = Math.max(
         0,
-        Math.min(10000, Number(settings.kot_bill_print_delay_ms) || 1800)
+        Math.min(10000, Number(settings.order ticket_bill_print_delay_ms) || 1800)
       );
 
       const basePayload: Record<string, unknown> = {
@@ -648,17 +648,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           takeaway_packing_charge: settings.takeaway_packing_charge,
           upi_id: settings.upi_id,
           upi_name: settings.upi_name,
-          menu_access_type: settings.menu_access_type,
-          menu_access_radius: settings.menu_access_radius,
-          menu_open_time: settings.menu_open_time || null,
-          menu_close_time: settings.menu_close_time || null,
+          catalog_access_type: settings.catalog_access_type,
+          catalog_access_radius: settings.catalog_access_radius,
+          catalog_open_time: settings.catalog_open_time || null,
+          catalog_close_time: settings.catalog_close_time || null,
           latitude: latitude,
           longitude: longitude,
           zomato_api_key: settings.zomato_api_key || null,
           swiggy_api_key: settings.swiggy_api_key || null,
           other_platform_name: settings.other_platform_name || null,
           other_platform_api_key: settings.other_platform_api_key || null,
-          kitchen_display_enabled: settings.kitchen_display_enabled,
+          operations_display_enabled: settings.operations_display_enabled,
           logo_url: settings.logo_url || null,
           require_customer_details: settings.require_customer_details,
           whatsapp_bill_enabled: settings.whatsapp_bill_enabled,
@@ -666,30 +666,30 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           business_whatsapp_number: settings.business_whatsapp_number || null,
           currency: settings.currency,
           cash_counters_enabled: settings.cash_counters_enabled,
-          menu_link_password: settings.menu_link_password || null,
+          catalog_link_password: settings.catalog_link_password || null,
           inventory_link_password: settings.inventory_link_password || null,
           orders_link_password: settings.orders_link_password || null,
-          kitchen_link_password: settings.kitchen_link_password || null,
+          operations_link_password: settings.operations_link_password || null,
           order_display_link_password: settings.order_display_link_password || null,
           reservation_link_password: settings.reservation_link_password || null,
           customer_link_password: settings.customer_link_password || null,
-          menu_primary_color: settings.menu_primary_color || null,
-          menu_bg_color: settings.menu_bg_color || null,
-          menu_logo_url: settings.menu_logo_url || null,
-          menu_theme: settings.menu_theme || "default",
-          menu_colors_swapped: settings.menu_colors_swapped,
+          catalog_primary_color: settings.catalog_primary_color || null,
+          catalog_bg_color: settings.catalog_bg_color || null,
+          catalog_logo_url: settings.catalog_logo_url || null,
+          catalog_theme: settings.catalog_theme || "default",
+          catalog_colors_swapped: settings.catalog_colors_swapped,
           default_bill_format: settings.default_bill_format || "thermal58",
       };
 
-      // Try with the new kot_bill_print_delay_ms column; if the host DB
+      // Try with the new order ticket_bill_print_delay_ms column; if the host DB
       // hasn't had the migration applied yet, retry without it and persist
       // the value in localStorage so the setting still works client-side.
       let { error } = await supabase
         .from("SALEzy_stores")
-        .update({ ...basePayload, kot_bill_print_delay_ms: clampedKotDelay } as any)
+        .update({ ...basePayload, order ticket_bill_print_delay_ms: clampedKotDelay } as any)
         .eq("id", storeId);
 
-      if (error && /kot_bill_print_delay_ms/i.test(error.message || "")) {
+      if (error && /order ticket_bill_print_delay_ms/i.test(error.message || "")) {
         const retry = await supabase
           .from("SALEzy_stores")
           .update(basePayload as any)
@@ -701,7 +701,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       try {
         localStorage.setItem(
-          `kot_bill_print_delay_ms:${storeId}`,
+          `order ticket_bill_print_delay_ms:${storeId}`,
           String(clampedKotDelay),
         );
       } catch {}
@@ -840,7 +840,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       toast({
         title: "Logo Uploaded",
-        description: "Your cafe logo has been uploaded successfully",
+        description: "Your store logo has been uploaded successfully",
       });
     } catch (error) {
       console.error("Logo upload error:", error);
@@ -875,7 +875,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
 
       toast({
         title: "Logo Removed",
-        description: "Your cafe logo has been removed",
+        description: "Your store logo has been removed",
       });
     } catch (error) {
       console.error("Remove logo error:", error);
@@ -1282,7 +1282,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold">Business Settings</h2>
-        <p className="text-muted-foreground">Configure your restaurant details for digital menu and billing</p>
+        <p className="text-muted-foreground">Configure your store details for digital catalog and billing</p>
       </div>
 
 
@@ -1302,18 +1302,18 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               Your Details
             </TabsTrigger>
             <TabsTrigger
-              value="digital-menu"
+              value="digital-catalog"
               disabled={isLocal}
               onClick={(e) => {
                 if (isLocal) {
                   e.preventDefault();
-                  toast({ title: "Not available on Local plan", description: "Digital Menu requires a cloud plan.", variant: "destructive" });
+                  toast({ title: "Not available on Local plan", description: "Digital Catalog requires a cloud plan.", variant: "destructive" });
                 }
               }}
               className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
             >
               <Smartphone className="w-3.5 h-3.5 hidden sm:inline" />
-              Digital Menu
+              Digital Catalog
               {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
             </TabsTrigger>
             <TabsTrigger
@@ -1374,19 +1374,19 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <Store className="w-5 h-5" />
               Business Details
             </CardTitle>
-            <CardDescription>Basic information displayed on menu and bills</CardDescription>
+            <CardDescription>Basic information displayed on catalog and bills</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Logo Upload Section */}
             <div className="space-y-2">
-              <Label>Cafe Logo</Label>
+              <Label>Store Logo</Label>
               <div className="flex items-start gap-4">
                 {settings.logo_url ? (
                   <div className="relative group">
                     <div className="w-24 h-24 rounded-lg border border-border overflow-hidden bg-muted">
                       <img 
                         src={settings.logo_url} 
-                        alt="Cafe Logo" 
+                        alt="Store Logo" 
                         className="w-full h-full object-contain"
                       />
                     </div>
@@ -1441,14 +1441,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="name">Restaurant Name</Label>
+              <Label htmlFor="name">Store Name</Label>
               <Input
                 id="name"
                 value={settings.name}
                 onChange={(e) => handleChange("name", e.target.value)}
-                placeholder="Enter restaurant name"
+                placeholder="Enter store name"
               />
-              <p className="text-xs text-muted-foreground">Displayed on digital menu and bills</p>
+              <p className="text-xs text-muted-foreground">Displayed on digital catalog and bills</p>
             </div>
 
             <div className="space-y-2">
@@ -1497,7 +1497,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 onChange={(e) => handleChange("tagline", e.target.value)}
                 placeholder="e.g., Authentic Italian Cuisine"
               />
-              <p className="text-xs text-muted-foreground">e.g., Pure Veg | Since 2020 | Family Restaurant</p>
+              <p className="text-xs text-muted-foreground">e.g., Pure Veg | Since 2020 | Family Store</p>
             </div>
 
             <div className="space-y-2">
@@ -1532,7 +1532,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 onChange={(e) => handleChange("contact_number", e.target.value)}
                 placeholder="+91 XXXXX43210"
               />
-              <p className="text-xs text-muted-foreground">Call button on digital menu and displayed on bills</p>
+              <p className="text-xs text-muted-foreground">Call button on digital catalog and displayed on bills</p>
             </div>
 
             <div className="space-y-2">
@@ -1641,7 +1641,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     id="upi_id"
                     value={settings.upi_id}
                     onChange={(e) => handleChange("upi_id", e.target.value)}
-                    placeholder="restaurant@upi"
+                    placeholder="store@upi"
                   />
                   <p className="text-xs text-muted-foreground">e.g., yourname@oksbi / yourname@okaxis / 9876543210@ybl</p>
                 </div>
@@ -1652,7 +1652,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     id="upi_name"
                     value={settings.upi_name}
                     onChange={(e) => handleChange("upi_name", e.target.value)}
-                    placeholder="Restaurant Name"
+                    placeholder="Store Name"
                   />
                   <p className="text-xs text-muted-foreground">Displayed alongside UPI QR on bills</p>
                 </div>
@@ -1695,13 +1695,13 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               {([
                 { value: "thermal58", label: "Thermal 58mm", desc: "Small receipt printer" },
                 { value: "thermal80", label: "Thermal 80mm", desc: "Wide receipt printer" },
-                { value: "kot_thermal58", label: "KOT + Bill 58mm", desc: "Kitchen KOT then customer bill" },
-                { value: "kot_thermal80", label: "KOT + Bill 80mm", desc: "Kitchen KOT then customer bill" },
+                { value: "order ticket_thermal58", label: "Order Ticket + Bill 58mm", desc: "Operations Order Ticket then customer bill" },
+                { value: "order ticket_thermal80", label: "Order Ticket + Bill 80mm", desc: "Operations Order Ticket then customer bill" },
                 { value: "a4", label: "A4 GST Invoice", desc: "Full page invoice" },
                 { value: "a5", label: "A5 Half Page", desc: "Compact invoice" },
               ] as const).filter((fmt) => {
-                const isKot = fmt.value === "kot_thermal58" || fmt.value === "kot_thermal80";
-                return kotBillMode ? isKot : !isKot;
+                const isKot = fmt.value === "order ticket_thermal58" || fmt.value === "order ticket_thermal80";
+                return order ticketBillMode ? isKot : !isKot;
               }).map((fmt) => (
                 <label
                   key={fmt.value}
@@ -2012,7 +2012,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                 </div>
                 <div>
                   <span className="font-medium text-foreground">Android (Chrome):</span>{" "}
-                  Tap the menu (⋮) → tap "Add to Home screen" → tap Add.
+                  Tap the catalog (⋮) → tap "Add to Home screen" → tap Add.
                 </div>
               </div>
             </div>
@@ -2027,17 +2027,17 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           <YourDetailsTab storeId={storeId} />
         </TabsContent>
 
-        {/* Tab 2: Digital Menu */}
-        <TabsContent value="digital-menu">
+        {/* Tab 2: Digital Catalog */}
+        <TabsContent value="digital-catalog">
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Menu Access Control */}
+        {/* Catalog Access Control */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="w-5 h-5" />
-              Digital Menu Access Control
+              Digital Catalog Access Control
             </CardTitle>
-            <CardDescription>Control how and when customers can access your digital menu</CardDescription>
+            <CardDescription>Control how and when customers can access your digital catalog</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Operating Hours */}
@@ -2045,7 +2045,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-amber-500" />
                 <Label className="font-medium flex items-center gap-1.5">
-                  Menu Operating Hours
+                  Catalog Operating Hours
                   {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
                 </Label>
               </div>
@@ -2055,8 +2055,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   <Input
                     id="open_time"
                     type="time"
-                    value={settings.menu_open_time}
-                    onChange={(e) => handleChange("menu_open_time", e.target.value)}
+                    value={settings.catalog_open_time}
+                    onChange={(e) => handleChange("catalog_open_time", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -2064,26 +2064,26 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   <Input
                     id="close_time"
                     type="time"
-                    value={settings.menu_close_time}
-                    onChange={(e) => handleChange("menu_close_time", e.target.value)}
+                    value={settings.catalog_close_time}
+                    onChange={(e) => handleChange("catalog_close_time", e.target.value)}
                   />
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Leave empty for 24/7 access. Menu will be blocked outside these hours.
+                Leave empty for 24/7 access. Catalog will be blocked outside these hours.
               </p>
-              {settings.menu_open_time && settings.menu_close_time && (
+              {settings.catalog_open_time && settings.catalog_close_time && (
                 <div className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 dark:bg-blue-950 p-2 rounded">
                   <Clock className="w-3 h-3" />
-                  <span>Menu accessible from {settings.menu_open_time} to {settings.menu_close_time}</span>
+                  <span>Catalog accessible from {settings.catalog_open_time} to {settings.catalog_close_time}</span>
                 </div>
               )}
             </div>
 
             {/* Access Type */}
             <RadioGroup
-              value={settings.menu_access_type}
-              onValueChange={(value) => handleChange("menu_access_type", value)}
+              value={settings.catalog_access_type}
+              onValueChange={(value) => handleChange("catalog_access_type", value)}
               className="grid gap-4"
             >
               <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-muted/50 transition-colors">
@@ -2094,7 +2094,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     Full Access (No Restrictions)
                   </Label>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Anyone with the menu link can access it from anywhere. Best for delivery and online orders.
+                    Anyone with the catalog link can access it from anywhere. Best for delivery and online orders.
                   </p>
                 </div>
               </div>
@@ -2108,9 +2108,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
                   </Label>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Menu only accessible within a specified radius of your restaurant. Best for dine-in only.
+                    Catalog only accessible within a specified radius of your store. Best for in-store only.
                   </p>
-                  {settings.menu_access_type === "location_based" && (
+                  {settings.catalog_access_type === "location_based" && (
                     <div className="mt-3 space-y-4 p-4 bg-muted/50 rounded-lg">
                       <div className="space-y-2">
                         <Label htmlFor="location_url">Google Maps URL</Label>
@@ -2121,7 +2121,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                           placeholder="https://maps.google.com/..."
                         />
                         <p className="text-xs text-muted-foreground">
-                          Paste your restaurant's Google Maps link. Coordinates will be auto-extracted.
+                          Paste your store's Google Maps link. Coordinates will be auto-extracted.
                         </p>
                         {settings.latitude && settings.longitude && (
                           <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-2 rounded">
@@ -2138,12 +2138,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                           min="0.1"
                           max="10"
                           step="0.1"
-                          value={settings.menu_access_radius}
-                          onChange={(e) => handleChange("menu_access_radius", parseFloat(e.target.value) || 2)}
+                          value={settings.catalog_access_radius}
+                          onChange={(e) => handleChange("catalog_access_radius", parseFloat(e.target.value) || 2)}
                           className="max-w-[150px]"
                         />
                         <p className="text-xs text-muted-foreground">
-                          Customers must be within {settings.menu_access_radius}km to access the menu.
+                          Customers must be within {settings.catalog_access_radius}km to access the catalog.
                         </p>
                       </div>
                     </div>
@@ -2155,14 +2155,14 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* Digital Menu Theme */}
+        {/* Digital Catalog Theme */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Palette className="w-5 h-5" />
-              Digital Menu Theme
+              Digital Catalog Theme
             </CardTitle>
-            <CardDescription>Customize the look of your digital menu for customers</CardDescription>
+            <CardDescription>Customize the look of your digital catalog for customers</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6">
@@ -2170,7 +2170,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <div className="space-y-4">
                 <div className="space-y-3">
                   <Label>Theme Preset</Label>
-                  <p className="text-xs text-muted-foreground">Select the theme style for your digital menu</p>
+                  <p className="text-xs text-muted-foreground">Select the theme style for your digital catalog</p>
                   {!isPro && (
                     <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
                       <Lock className="w-3.5 h-3.5 shrink-0" />
@@ -2178,8 +2178,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     </div>
                   )}
                   <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => { handleChange("menu_theme", "default"); handleChange("menu_bg_color", "#001635"); handleChange("menu_primary_color", "#003a77"); }}
-                      className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.menu_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
+                    <button type="button" onClick={() => { handleChange("catalog_theme", "default"); handleChange("catalog_bg_color", "#001635"); handleChange("catalog_primary_color", "#003a77"); }}
+                      className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.catalog_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
                       <div className="relative group">
                         <div className="flex rounded-md overflow-hidden w-16 h-10 border border-border">
                           <div className="w-1/2 h-full" style={{ backgroundColor: "#001635" }} />
@@ -2206,12 +2206,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                           key={theme.key}
                           type="button"
                           onClick={() => {
-                            handleChange("menu_theme", theme.key);
-                            handleChange("menu_bg_color", theme.bg);
-                            handleChange("menu_primary_color", theme.primary);
+                            handleChange("catalog_theme", theme.key);
+                            handleChange("catalog_bg_color", theme.bg);
+                            handleChange("catalog_primary_color", theme.primary);
                           }}
                           className={`relative flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${
-                            settings.menu_theme === theme.key ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"
+                            settings.catalog_theme === theme.key ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"
                           }`}
                         >
                           {isLocked && (
@@ -2240,7 +2240,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   </div>
                 </div>
 
-                {(settings.menu_theme === "default" || settings.menu_theme === "comic" || settings.menu_theme === "minimal" || settings.menu_theme === "elegant" || settings.menu_theme === "coffee" || settings.menu_theme === "fresh" || settings.menu_theme === "cloud") && (
+                {(settings.catalog_theme === "default" || settings.catalog_theme === "comic" || settings.catalog_theme === "minimal" || settings.catalog_theme === "elegant" || settings.catalog_theme === "coffee" || settings.catalog_theme === "fresh" || settings.catalog_theme === "cloud") && (
                   <div className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="space-y-0.5">
                       <Label className="font-medium text-sm flex items-center gap-2">
@@ -2253,8 +2253,8 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                       </p>
                     </div>
                     <Switch
-                      checked={settings.menu_colors_swapped}
-                      onCheckedChange={(checked) => handleChange("menu_colors_swapped", checked)}
+                      checked={settings.catalog_colors_swapped}
+                      onCheckedChange={(checked) => handleChange("catalog_colors_swapped", checked)}
                     />
                   </div>
                 )}
@@ -2264,7 +2264,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   variant="outline"
                   size="sm"
                   className="gap-2"
-                  onClick={() => setPreviewTheme(settings.menu_theme)}
+                  onClick={() => setPreviewTheme(settings.catalog_theme)}
                 >
                   <Smartphone className="w-4 h-4" />
                   Interactive Mobile Preview
@@ -2277,12 +2277,12 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                   <Eye className="w-4 h-4" />
                   Theme Preview
                 </Label>
-                <p className="text-xs text-muted-foreground">Preview of how your digital menu will look</p>
+                <p className="text-xs text-muted-foreground">Preview of how your digital catalog will look</p>
                 <div className="w-[280px]">
                   <ThemePreview
-                    theme={settings.menu_theme}
+                    theme={settings.catalog_theme}
                     storeName={settings.name}
-                    swapped={settings.menu_colors_swapped}
+                    swapped={settings.catalog_colors_swapped}
                   />
                 </div>
               </div>
@@ -2294,9 +2294,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
             <ThemePreviewDialog
               open={!!previewTheme}
               onOpenChange={(open) => { if (!open) setPreviewTheme(null); }}
-              theme={previewTheme || settings.menu_theme}
+              theme={previewTheme || settings.catalog_theme}
               storeName={settings.name}
-              swapped={settings.menu_colors_swapped}
+              swapped={settings.catalog_colors_swapped}
               onApply={() => {
                 if (previewTheme) {
                   const themeMap: Record<string, { bg: string; primary: string }> = {
@@ -2309,9 +2309,9 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
                     cloud: { bg: "#F5F0E8", primary: "#7CB9E8" },
                   };
                   const t = themeMap[previewTheme] || themeMap.default;
-                  handleChange("menu_theme", previewTheme);
-                  handleChange("menu_bg_color", t.bg);
-                  handleChange("menu_primary_color", t.primary);
+                  handleChange("catalog_theme", previewTheme);
+                  handleChange("catalog_bg_color", t.bg);
+                  handleChange("catalog_primary_color", t.primary);
                 }
               }}
             />
@@ -2355,45 +2355,45 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
           </CardContent>
         </Card>
 
-        {/* KOT + Bill Mode */}
+        {/* Order Ticket + Bill Mode */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Receipt className="w-5 h-5" />
-              KOT + Bill Mode
+              Order Ticket + Bill Mode
             </CardTitle>
             <CardDescription>
-              Restrict the Default Bill Format picker to only the KOT + Bill (58mm / 80mm) options
+              Restrict the Default Bill Format picker to only the Order Ticket + Bill (58mm / 80mm) options
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-1">
-                <Label className="font-medium">Enable KOT + Bill Mode</Label>
+                <Label className="font-medium">Enable Order Ticket + Bill Mode</Label>
                 <p className="text-sm text-muted-foreground">
-                  When enabled, the Default Bill Format section will show ONLY <strong>KOT + Bill 58mm</strong> and <strong>KOT + Bill 80mm</strong>. The plain Thermal, A4 and A5 formats will be hidden. Turn it off to go back to the full list.
+                  When enabled, the Default Bill Format section will show ONLY <strong>Order Ticket + Bill 58mm</strong> and <strong>Order Ticket + Bill 80mm</strong>. The plain Thermal, A4 and A5 formats will be hidden. Turn it off to go back to the full list.
                 </p>
               </div>
               <Switch
-                checked={kotBillMode}
+                checked={order ticketBillMode}
                 onCheckedChange={(checked) => {
                   setKotBillMode(checked);
                   setKotBillModeEnabled(checked);
                   // Reset the currently selected format if it no longer matches the mode.
                   const current = settings.default_bill_format;
-                  const isKot = current === "kot_thermal58" || current === "kot_thermal80";
+                  const isKot = current === "order ticket_thermal58" || current === "order ticket_thermal80";
                   if (checked && !isKot) {
-                    handleChange("default_bill_format", "kot_thermal58");
+                    handleChange("default_bill_format", "order ticket_thermal58");
                   } else if (!checked && isKot) {
                     handleChange("default_bill_format", "thermal58");
                   }
                 }}
               />
             </div>
-            {kotBillMode && (
+            {order ticketBillMode && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>KOT + Bill Mode is active. Only KOT + Bill 58mm and KOT + Bill 80mm are available as bill formats.</span>
+                <span>Order Ticket + Bill Mode is active. Only Order Ticket + Bill 58mm and Order Ticket + Bill 80mm are available as bill formats.</span>
               </div>
             )}
           </CardContent>
@@ -2406,7 +2406,7 @@ export const CafeSettings = ({ storeId, storeCreatedAt, onKitchenSettingChange, 
               <Coins className="w-5 h-5" />
               Stamp Card Reward
             </CardTitle>
-            <CardDescription>Reward repeat customers with stamps redeemable for a flat discount, % off, or a free menu item</CardDescription>
+            <CardDescription>Reward repeat customers with stamps redeemable for a flat discount, % off, or a free catalog item</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">

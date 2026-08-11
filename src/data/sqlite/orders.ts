@@ -44,7 +44,7 @@ function rowToItem(r: Record<string, unknown>): OrderItem {
   }
   return {
     id: r.id as string,
-    menu_item_id: (r.menu_item_id as string) ?? null,
+    catalog_item_id: (r.catalog_item_id as string) ?? null,
     item_name: r.item_name as string,
     quantity: Number(r.quantity ?? 1),
     unit_price: Number(r.unit_price ?? 0),
@@ -124,13 +124,13 @@ export const sqliteOrdersRepo: OrdersRepo = {
     for (const it of input.items ?? []) {
       await dbExecute(
         `INSERT INTO order_items (
-          id, order_id, menu_item_id, item_name, quantity,
+          id, order_id, catalog_item_id, item_name, quantity,
           unit_price, total_price, variant_id, modifiers_json, special_instructions
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           uuid(),
           id,
-          it.menu_item_id ?? null,
+          it.catalog_item_id ?? null,
           it.item_name,
           it.quantity,
           it.unit_price,

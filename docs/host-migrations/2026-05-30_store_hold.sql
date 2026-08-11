@@ -1,7 +1,7 @@
 -- 2026-05-30 — Store Hold feature
 --
 -- Adds a "hold" toggle to SALEzy_stores. When a store is on hold:
---   • Every feature (POS, Orders, Digital Menu, Cash Counter, external links…)
+--   • Every feature (POS, Orders, Digital Catalog, Cash Counter, external links…)
 --     is blocked.
 --   • Subscription + add-on timelines freeze (we pause the countdown by
 --     extending end_date by the held duration when the hold is released).

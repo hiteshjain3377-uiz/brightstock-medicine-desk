@@ -37,7 +37,7 @@ const CoffeeSearchAndFilters = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5" style={{ color: fgAlpha(0.5) }} />
           <input
             type="text"
-            placeholder="Search menu..."
+            placeholder="Search catalog..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-full pl-9 pr-8 py-2 text-xs focus:outline-none"

@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Users, MapPin, Clock, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-interface CafeTable {
+interface StoreTable {
   id: string;
   table_number: string;
   capacity: number | null;
@@ -20,7 +20,7 @@ interface TableLiveStatusProps {
 
 export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
   const { toast } = useToast();
-  const [tables, setTables] = useState<CafeTable[]>([]);
+  const [tables, setTables] = useState<StoreTable[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
@@ -35,7 +35,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
         {
           event: '*',
           schema: 'public',
-          table: 'SALEzy_cafe_tables',
+          table: 'SALEzy_store_tables',
           filter: `store_id=eq.${storeId}`,
         },
         (payload) => {
@@ -47,7 +47,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
               )
             );
           } else if (payload.eventType === 'INSERT') {
-            setTables((prev) => [...prev, payload.new as CafeTable]);
+            setTables((prev) => [...prev, payload.new as StoreTable]);
           } else if (payload.eventType === 'DELETE') {
             setTables((prev) => prev.filter((t) => t.id !== payload.old.id));
           }
@@ -64,7 +64,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
   const fetchTables = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("SALEzy_cafe_tables")
+      .from("SALEzy_store_tables")
       .select("*")
       .eq("store_id", storeId)
       .order("table_number");
@@ -78,7 +78,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
 
   const updateTableStatus = async (tableId: string, status: string) => {
     const { error } = await supabase
-      .from("SALEzy_cafe_tables")
+      .from("SALEzy_store_tables")
       .update({ status })
       .eq("id", tableId);
 
@@ -132,7 +132,7 @@ export const TableLiveStatus = ({ storeId }: TableLiveStatusProps) => {
     if (!acc[section]) acc[section] = [];
     acc[section].push(table);
     return acc;
-  }, {} as Record<string, CafeTable[]>);
+  }, {} as Record<string, StoreTable[]>);
 
   if (loading) {
     return (

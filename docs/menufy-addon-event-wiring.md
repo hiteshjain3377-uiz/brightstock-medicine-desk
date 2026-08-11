@@ -85,7 +85,7 @@ actually inserted into `customers` for the first time.
 
 ## 3. Cash register close — already wired in this codebase
 
-See `src/components/cafe/CashRegisterReport.tsx` (`cash_register.closed`).
+See `src/components/store/CashRegisterReport.tsx` (`cash_register.closed`).
 Mirror that pattern in the remix if the cash register tab was rewritten.
 
 ## 4. Orders — already wired

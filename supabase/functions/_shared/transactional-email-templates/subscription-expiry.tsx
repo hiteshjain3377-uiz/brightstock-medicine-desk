@@ -151,7 +151,7 @@ const SubscriptionExpiryEmail = ({
             <Section style={warningBox}>
               <Text style={warningTitle}>What happens if you don't renew?</Text>
               <Text style={warningItem}>• Dashboard access will be paused</Text>
-              <Text style={warningItem}>• Digital menu and ordering will be disabled</Text>
+              <Text style={warningItem}>• Digital catalog and ordering will be disabled</Text>
               <Text style={warningItem}>• Billing & POS features will stop working</Text>
               <Text style={warningItem}>• Your data stays safe for future access</Text>
             </Section>

@@ -35,7 +35,7 @@ export interface Order {
 
 export interface OrderItem {
   id?: Id;
-  menu_item_id?: Id | null;
+  catalog_item_id?: Id | null;
   item_name: string;
   quantity: number;
   unit_price: number;
@@ -63,8 +63,8 @@ export interface OrdersRepo {
   void(id: Id, reason: string): Promise<void>;
 }
 
-// ---------- Menu ----------
-export interface MenuItem {
+// ---------- Catalog ----------
+export interface CatalogItem {
   id: Id;
   name: string;
   category_id?: Id | null;
@@ -74,17 +74,17 @@ export interface MenuItem {
   description?: string | null;
 }
 
-export interface MenuRepo {
-  listItems(storeId: Id): Promise<MenuItem[]>;
+export interface CatalogRepo {
+  listItems(storeId: Id): Promise<CatalogItem[]>;
   listCategories(storeId: Id): Promise<{ id: Id; name: string }[]>;
-  upsertItem(storeId: Id, item: Partial<MenuItem>): Promise<MenuItem>;
+  upsertItem(storeId: Id, item: Partial<CatalogItem>): Promise<CatalogItem>;
   deleteItem(id: Id): Promise<void>;
 }
 
 // ---------- Inventory ----------
 export interface InventoryRepo {
   adjustStock(itemId: Id, delta: number, reason?: string): Promise<void>;
-  lowStock(storeId: Id, threshold: number): Promise<MenuItem[]>;
+  lowStock(storeId: Id, threshold: number): Promise<CatalogItem[]>;
 }
 
 // ---------- Khata (Customer dues) ----------
@@ -128,7 +128,7 @@ export interface SettingsRepo {
 // ---------- Aggregate ----------
 export interface Repos {
   orders: OrdersRepo;
-  menu: MenuRepo;
+  catalog: CatalogRepo;
   inventory: InventoryRepo;
   khata: KhataRepo;
   cashRegister: CashRegisterRepo;

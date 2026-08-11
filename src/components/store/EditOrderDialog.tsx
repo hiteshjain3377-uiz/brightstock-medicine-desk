@@ -8,20 +8,20 @@ import { Plus, Minus, Lock, Search, ChefHat, Save } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { formatToken } from "./OrderManagement";
-import { shouldShowToken } from "@/lib/kot-bill-mode";
+import { shouldShowToken } from "@/lib/order ticket-bill-mode";
 import { round2 } from "@/lib/money";
 import { splitGstFromTaxable } from "@/lib/order-math";
 
 interface ExistingItem {
   id: string;
-  menu_item_id: string | null;
+  catalog_item_id: string | null;
   item_name: string;
   quantity: number;
   unit_price: number;
   total_price: number;
 }
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   price: number;
@@ -31,7 +31,7 @@ interface MenuItem {
 }
 
 interface NewLine {
-  menu_item_id: string;
+  catalog_item_id: string;
   item_name: string;
   unit_price: number;
   quantity: number;
@@ -59,7 +59,7 @@ export interface EditOrderDialogProps {
     payment_method: string | null;
     status: string;
     order_type: string;
-    cafe_tables?: { table_number: string } | null;
+    store_tables?: { table_number: string } | null;
     special_instructions?: string | null;
     // Discount breakdown — used to recompute totals on edit
     milestone_discount?: number | null;
@@ -91,9 +91,9 @@ export const EditOrderDialog = ({
 }: EditOrderDialogProps) => {
   const { toast } = useToast();
   const [existing, setExisting] = useState<ExistingItem[]>([]);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [increments, setIncrements] = useState<Record<string, number>>({}); // order_item_id -> +qty
-  const [newLines, setNewLines] = useState<Record<string, NewLine>>({}); // menu_item_id -> line
+  const [newLines, setNewLines] = useState<Record<string, NewLine>>({}); // catalog_item_id -> line
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -111,13 +111,13 @@ export const EditOrderDialog = ({
   const loadData = async () => {
     if (!order) return;
     setLoading(true);
-    const [itemsRes, menuRes, milestoneRes] = await Promise.all([
-      supabase.from("SALEzy_order_items").select("id, menu_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
-      supabase.from("SALEzy_menu_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
+    const [itemsRes, catalogRes, milestoneRes] = await Promise.all([
+      supabase.from("SALEzy_order_items").select("id, catalog_item_id, item_name, quantity, unit_price, total_price").eq("order_id", order.id),
+      supabase.from("SALEzy_catalog_items").select("id, name, price, category_id, is_available, stock").eq("store_id", storeId).eq("is_available", true).order("display_order"),
       supabase.from("SALEzy_discount_milestones").select("threshold, discount_percentage").eq("store_id", storeId).order("threshold", { ascending: true }),
     ]);
     setExisting((itemsRes.data as any) || []);
-    setMenuItems(((menuRes.data as any) || []).filter((m: MenuItem) => m.price != null));
+    setCatalogItems(((catalogRes.data as any) || []).filter((m: CatalogItem) => m.price != null));
     setMilestones(((milestoneRes.data as any) || []).map((m: any) => ({ threshold: Number(m.threshold), discount_percentage: Number(m.discount_percentage) })));
     setLoading(false);
   };
@@ -135,9 +135,9 @@ export const EditOrderDialog = ({
     });
   };
 
-  const addMenuItem = (m: MenuItem) => {
+  const addCatalogItem = (m: CatalogItem) => {
     // If item already exists on order → bump existing
-    const matching = existing.find((e) => e.menu_item_id === m.id);
+    const matching = existing.find((e) => e.catalog_item_id === m.id);
     if (matching) {
       incOnExisting(matching.id);
       return;
@@ -145,28 +145,28 @@ export const EditOrderDialog = ({
     setNewLines((p) => {
       const cur = p[m.id];
       if (cur) return { ...p, [m.id]: { ...cur, quantity: cur.quantity + 1 } };
-      return { ...p, [m.id]: { menu_item_id: m.id, item_name: m.name, unit_price: Number(m.price), quantity: 1 } };
+      return { ...p, [m.id]: { catalog_item_id: m.id, item_name: m.name, unit_price: Number(m.price), quantity: 1 } };
     });
   };
 
-  const bumpNew = (menuItemId: string, delta: number) => {
+  const bumpNew = (catalogItemId: string, delta: number) => {
     setNewLines((p) => {
-      const cur = p[menuItemId];
+      const cur = p[catalogItemId];
       if (!cur) return p;
       const q = cur.quantity + delta;
       if (q <= 0) {
-        const { [menuItemId]: _, ...rest } = p;
+        const { [catalogItemId]: _, ...rest } = p;
         return rest;
       }
-      return { ...p, [menuItemId]: { ...cur, quantity: q } };
+      return { ...p, [catalogItemId]: { ...cur, quantity: q } };
     });
   };
 
-  const filteredMenu = useMemo(() => {
+  const filteredCatalog = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return menuItems;
-    return menuItems.filter((m) => m.name.toLowerCase().includes(q));
-  }, [menuItems, search]);
+    if (!q) return catalogItems;
+    return catalogItems.filter((m) => m.name.toLowerCase().includes(q));
+  }, [catalogItems, search]);
 
   const deltaAdded = Object.values(newLines);
   const deltaIncList: DeltaInc[] = Object.entries(increments).map(([id, delta]) => ({ order_item_id: id, delta }));
@@ -277,7 +277,7 @@ export const EditOrderDialog = ({
     if (deltaAdded.length > 0) {
       const rows = deltaAdded.map((l) => ({
         order_id: order.id,
-        menu_item_id: l.menu_item_id,
+        catalog_item_id: l.catalog_item_id,
         item_name: l.item_name,
         quantity: l.quantity,
         unit_price: l.unit_price,
@@ -328,16 +328,16 @@ export const EditOrderDialog = ({
       return;
     }
 
-    // Print Additional KOT for delta items only
-    printAdditionalKOT();
+    // Print Additional Order Ticket for delta items only
+    printAdditionalOrder Ticket();
 
-    toast({ title: "Order updated", description: `Added items sent to kitchen as Additional KOT.` });
+    toast({ title: "Order updated", description: `Added items sent to operations as Additional Order Ticket.` });
     setSaving(false);
     onClose();
     onSaved();
   };
 
-  const printAdditionalKOT = () => {
+  const printAdditionalOrder Ticket = () => {
     if (!order) return;
     const token = formatToken(order.token_number);
     const lines = [
@@ -349,13 +349,13 @@ export const EditOrderDialog = ({
     ];
     if (lines.length === 0) return;
 
-    const html = `<!DOCTYPE html><html><head><title>Additional KOT ${token}</title>
+    const html = `<!DOCTYPE html><html><head><title>Additional Order Ticket ${token}</title>
 <style>*{margin:0;padding:0;box-sizing:border-box}@page{size:58mm auto;margin:0}
 body{font-family:'Courier New',monospace;font-size:11px;width:58mm;background:#fff;color:#000}
 .k{padding:2mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 </head><body><div class="k">
 <div style="text-align:center;font-weight:bold;font-size:12px">${storeName}</div>
-<div style="text-align:center;font-size:9px;margin-bottom:2px">*** ADDITIONAL KOT ***</div>
+<div style="text-align:center;font-size:9px;margin-bottom:2px">*** ADDITIONAL Order Ticket ***</div>
 <div style="border:2px solid #000;padding:4px;text-align:center;margin:4px 0">
   <div style="font-size:9px;letter-spacing:1px">TOKEN</div>
   <div style="font-size:30px;font-weight:bold;line-height:1">${token || "—"}</div>
@@ -365,7 +365,7 @@ body{font-family:'Courier New',monospace;font-size:11px;width:58mm;background:#f
   <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
   <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
   <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
-  ${order.cafe_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.cafe_tables.table_number}</span></div>` : ""}
+  ${order.store_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.store_tables.table_number}</span></div>` : ""}
 </div>
 <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
   <span style="width:26px">QTY</span><span style="flex:1">ADDITIONAL ITEM</span>
@@ -374,7 +374,7 @@ body{font-family:'Courier New',monospace;font-size:11px;width:58mm;background:#f
 ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width:26px;font-weight:bold">+${l.qty}x</span><span style="flex:1;font-weight:bold">${l.name}</span></div>`).join("")}
 </div>
 <div style="border-top:1px dashed #000;text-align:center;padding-top:3px;margin-top:2px;font-size:9px">
-*** ADD TO ORDER ${token} ***<br/>--- END OF ADDITIONAL KOT ---
+*** ADD TO ORDER ${token} ***<br/>--- END OF ADDITIONAL Order Ticket ---
 </div>
 </div>
 <script>window.onload=function(){setTimeout(function(){window.print();window.onafterprint=function(){window.close()}},100)}</script>
@@ -446,18 +446,18 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
                 })}
                 {/* New added lines (not in original) */}
                 {deltaAdded.map((l) => (
-                  <div key={l.menu_item_id} className="bg-primary/5 border border-primary/30 rounded p-2">
+                  <div key={l.catalog_item_id} className="bg-primary/5 border border-primary/30 rounded p-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <div className="text-sm font-medium truncate">{l.item_name}</div>
                         <div className="text-xs text-primary">NEW · {currencySymbol}{l.unit_price.toFixed(2)} ea</div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => bumpNew(l.menu_item_id, -1)}>
+                        <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => bumpNew(l.catalog_item_id, -1)}>
                           <Minus className="w-3 h-3" />
                         </Button>
                         <span className="min-w-[24px] text-center text-sm font-medium">{l.quantity}</span>
-                        <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => bumpNew(l.menu_item_id, +1)}>
+                        <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => bumpNew(l.catalog_item_id, +1)}>
                           <Plus className="w-3 h-3" />
                         </Button>
                       </div>
@@ -469,19 +469,19 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
             </ScrollArea>
           </div>
 
-          {/* RIGHT: menu picker */}
+          {/* RIGHT: catalog picker */}
           <div className="flex flex-col min-h-0 border rounded-lg p-3">
-            <div className="font-semibold text-sm mb-2">Add from menu</div>
+            <div className="font-semibold text-sm mb-2">Add from catalog</div>
             <div className="relative mb-2">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input className="pl-8 h-9" placeholder="Search menu…" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input className="pl-8 h-9" placeholder="Search catalog…" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <ScrollArea className="flex-1 -mx-3 px-3">
               <div className="grid grid-cols-1 gap-1.5">
-                {filteredMenu.map((m) => (
+                {filteredCatalog.map((m) => (
                   <button
                     key={m.id}
-                    onClick={() => addMenuItem(m)}
+                    onClick={() => addCatalogItem(m)}
                     className="flex items-center justify-between gap-2 p-2 rounded hover:bg-muted text-left border border-transparent hover:border-border"
                   >
                     <div className="min-w-0">
@@ -491,8 +491,8 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
                     <Plus className="w-4 h-4 text-primary shrink-0" />
                   </button>
                 ))}
-                {filteredMenu.length === 0 && (
-                  <div className="text-xs text-muted-foreground py-4 text-center">No menu items match</div>
+                {filteredCatalog.length === 0 && (
+                  <div className="text-xs text-muted-foreground py-4 text-center">No catalog items match</div>
                 )}
               </div>
             </ScrollArea>
@@ -556,7 +556,7 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button onClick={handleSave} disabled={!hasChanges || saving}>
-            {saving ? <>Saving…</> : <><Save className="w-4 h-4 mr-1" /> Save & Print Additional KOT <ChefHat className="w-4 h-4 ml-1" /></>}
+            {saving ? <>Saving…</> : <><Save className="w-4 h-4 mr-1" /> Save & Print Additional Order Ticket <ChefHat className="w-4 h-4 ml-1" /></>}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -3,7 +3,7 @@
 // pushes snapshot events through addon-push for any permission the add-on has.
 //
 // Snapshots sent:
-//   inventory.snapshot       (perm: inventory)        — current menu_items with stock tracking
+//   inventory.snapshot       (perm: inventory)        — current catalog_items with stock tracking
 //   staff.snapshot           (perm: staff)            — store_counters
 //   customers.snapshot       (perm: customers)        — last 500 customers
 //   expenses.snapshot        (perm: expenses)         — last 90 days
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
       if (info.perms.has("inventory")) {
         const { data } = await admin
-          .from("menu_items")
+          .from("catalog_items")
           .select("id, name, category_id, stock, is_available, price, updated_at")
           .eq("store_id", storeId)
           .not("stock", "is", null);

@@ -401,18 +401,18 @@ const SidebarGroupContent = React.forwardRef<HTMLDivElement, React.ComponentProp
 );
 SidebarGroupContent.displayName = "SidebarGroupContent";
 
-const SidebarMenu = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(({ className, ...props }, ref) => (
-  <ul ref={ref} data-sidebar="menu" className={cn("flex w-full min-w-0 flex-col gap-1", className)} {...props} />
+const SidebarCatalog = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(({ className, ...props }, ref) => (
+  <ul ref={ref} data-sidebar="catalog" className={cn("flex w-full min-w-0 flex-col gap-1", className)} {...props} />
 ));
-SidebarMenu.displayName = "SidebarMenu";
+SidebarCatalog.displayName = "SidebarCatalog";
 
-const SidebarMenuItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li">>(({ className, ...props }, ref) => (
-  <li ref={ref} data-sidebar="menu-item" className={cn("group/menu-item relative", className)} {...props} />
+const SidebarCatalogItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li">>(({ className, ...props }, ref) => (
+  <li ref={ref} data-sidebar="catalog-item" className={cn("group/catalog-item relative", className)} {...props} />
 ));
-SidebarMenuItem.displayName = "SidebarMenuItem";
+SidebarCatalogItem.displayName = "SidebarCatalogItem";
 
-const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+const sidebarCatalogButtonVariants = cva(
+  "peer/catalog-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=catalog-action]]/catalog-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-2 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -433,13 +433,13 @@ const sidebarMenuButtonVariants = cva(
   },
 );
 
-const SidebarMenuButton = React.forwardRef<
+const SidebarCatalogButton = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<"button"> & {
     asChild?: boolean;
     isActive?: boolean;
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
-  } & VariantProps<typeof sidebarMenuButtonVariants>
+  } & VariantProps<typeof sidebarCatalogButtonVariants>
 >(({ asChild = false, isActive = false, variant = "default", size = "default", tooltip, className, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
   const { isMobile, state } = useSidebar();
@@ -447,10 +447,10 @@ const SidebarMenuButton = React.forwardRef<
   const button = (
     <Comp
       ref={ref}
-      data-sidebar="menu-button"
+      data-sidebar="catalog-button"
       data-size={size}
       data-active={isActive}
-      className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+      className={cn(sidebarCatalogButtonVariants({ variant, size }), className)}
       {...props}
     />
   );
@@ -472,9 +472,9 @@ const SidebarMenuButton = React.forwardRef<
     </Tooltip>
   );
 });
-SidebarMenuButton.displayName = "SidebarMenuButton";
+SidebarCatalogButton.displayName = "SidebarCatalogButton";
 
-const SidebarMenuAction = React.forwardRef<
+const SidebarCatalogAction = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<"button"> & {
     asChild?: boolean;
@@ -486,36 +486,36 @@ const SidebarMenuAction = React.forwardRef<
   return (
     <Comp
       ref={ref}
-      data-sidebar="menu-action"
+      data-sidebar="catalog-action"
       className={cn(
-        "absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform peer-hover/menu-button:text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform peer-hover/catalog-button:text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         // Increases the hit area of the button on mobile.
         "after:absolute after:-inset-2 after:md:hidden",
-        "peer-data-[size=sm]/menu-button:top-1",
-        "peer-data-[size=default]/menu-button:top-1.5",
-        "peer-data-[size=lg]/menu-button:top-2.5",
+        "peer-data-[size=sm]/catalog-button:top-1",
+        "peer-data-[size=default]/catalog-button:top-1.5",
+        "peer-data-[size=lg]/catalog-button:top-2.5",
         "group-data-[collapsible=icon]:hidden",
         showOnHover &&
-          "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0",
+          "group-focus-within/catalog-item:opacity-100 group-hover/catalog-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/catalog-button:text-sidebar-accent-foreground md:opacity-0",
         className,
       )}
       {...props}
     />
   );
 });
-SidebarMenuAction.displayName = "SidebarMenuAction";
+SidebarCatalogAction.displayName = "SidebarCatalogAction";
 
-const SidebarMenuBadge = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
+const SidebarCatalogBadge = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      data-sidebar="menu-badge"
+      data-sidebar="catalog-badge"
       className={cn(
         "pointer-events-none absolute right-1 flex h-5 min-w-5 select-none items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums text-sidebar-foreground",
-        "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground",
-        "peer-data-[size=sm]/menu-button:top-1",
-        "peer-data-[size=default]/menu-button:top-1.5",
-        "peer-data-[size=lg]/menu-button:top-2.5",
+        "peer-hover/catalog-button:text-sidebar-accent-foreground peer-data-[active=true]/catalog-button:text-sidebar-accent-foreground",
+        "peer-data-[size=sm]/catalog-button:top-1",
+        "peer-data-[size=default]/catalog-button:top-1.5",
+        "peer-data-[size=lg]/catalog-button:top-2.5",
         "group-data-[collapsible=icon]:hidden",
         className,
       )}
@@ -523,9 +523,9 @@ const SidebarMenuBadge = React.forwardRef<HTMLDivElement, React.ComponentProps<"
     />
   ),
 );
-SidebarMenuBadge.displayName = "SidebarMenuBadge";
+SidebarCatalogBadge.displayName = "SidebarCatalogBadge";
 
-const SidebarMenuSkeleton = React.forwardRef<
+const SidebarCatalogSkeleton = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> & {
     showIcon?: boolean;
@@ -539,14 +539,14 @@ const SidebarMenuSkeleton = React.forwardRef<
   return (
     <div
       ref={ref}
-      data-sidebar="menu-skeleton"
+      data-sidebar="catalog-skeleton"
       className={cn("flex h-8 items-center gap-2 rounded-md px-2", className)}
       {...props}
     >
-      {showIcon && <Skeleton className="size-4 rounded-md" data-sidebar="menu-skeleton-icon" />}
+      {showIcon && <Skeleton className="size-4 rounded-md" data-sidebar="catalog-skeleton-icon" />}
       <Skeleton
         className="h-4 max-w-[--skeleton-width] flex-1"
-        data-sidebar="menu-skeleton-text"
+        data-sidebar="catalog-skeleton-text"
         style={
           {
             "--skeleton-width": width,
@@ -556,13 +556,13 @@ const SidebarMenuSkeleton = React.forwardRef<
     </div>
   );
 });
-SidebarMenuSkeleton.displayName = "SidebarMenuSkeleton";
+SidebarCatalogSkeleton.displayName = "SidebarCatalogSkeleton";
 
-const SidebarMenuSub = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(
+const SidebarCatalogSub = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(
   ({ className, ...props }, ref) => (
     <ul
       ref={ref}
-      data-sidebar="menu-sub"
+      data-sidebar="catalog-sub"
       className={cn(
         "mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5",
         "group-data-[collapsible=icon]:hidden",
@@ -572,14 +572,14 @@ const SidebarMenuSub = React.forwardRef<HTMLUListElement, React.ComponentProps<"
     />
   ),
 );
-SidebarMenuSub.displayName = "SidebarMenuSub";
+SidebarCatalogSub.displayName = "SidebarCatalogSub";
 
-const SidebarMenuSubItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li">>(({ ...props }, ref) => (
+const SidebarCatalogSubItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li">>(({ ...props }, ref) => (
   <li ref={ref} {...props} />
 ));
-SidebarMenuSubItem.displayName = "SidebarMenuSubItem";
+SidebarCatalogSubItem.displayName = "SidebarCatalogSubItem";
 
-const SidebarMenuSubButton = React.forwardRef<
+const SidebarCatalogSubButton = React.forwardRef<
   HTMLAnchorElement,
   React.ComponentProps<"a"> & {
     asChild?: boolean;
@@ -592,7 +592,7 @@ const SidebarMenuSubButton = React.forwardRef<
   return (
     <Comp
       ref={ref}
-      data-sidebar="menu-sub-button"
+      data-sidebar="catalog-sub-button"
       data-size={size}
       data-active={isActive}
       className={cn(
@@ -607,7 +607,7 @@ const SidebarMenuSubButton = React.forwardRef<
     />
   );
 });
-SidebarMenuSubButton.displayName = "SidebarMenuSubButton";
+SidebarCatalogSubButton.displayName = "SidebarCatalogSubButton";
 
 export {
   Sidebar,
@@ -620,15 +620,15 @@ export {
   SidebarHeader,
   SidebarInput,
   SidebarInset,
-  SidebarMenu,
-  SidebarMenuAction,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSkeleton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
+  SidebarCatalog,
+  SidebarCatalogAction,
+  SidebarCatalogBadge,
+  SidebarCatalogButton,
+  SidebarCatalogItem,
+  SidebarCatalogSkeleton,
+  SidebarCatalogSub,
+  SidebarCatalogSubButton,
+  SidebarCatalogSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,

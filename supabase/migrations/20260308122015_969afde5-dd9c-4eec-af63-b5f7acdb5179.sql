@@ -1,1 +1,1 @@
-ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS menu_colors_swapped BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS catalog_colors_swapped BOOLEAN DEFAULT FALSE;

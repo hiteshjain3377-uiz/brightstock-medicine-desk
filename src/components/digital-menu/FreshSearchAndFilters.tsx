@@ -38,7 +38,7 @@ const FreshSearchAndFilters = ({
           <div className="max-w-xl mx-auto relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5" style={{ color: fgAlpha(0.5) }} />
             <Input
-              placeholder="Search menu..."
+              placeholder="Search catalog..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="pl-9 pr-8 h-9 rounded-full text-xs focus-visible:ring-1"

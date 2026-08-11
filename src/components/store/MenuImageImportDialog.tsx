@@ -147,7 +147,7 @@ const compressImage = async (file: File): Promise<string> => {
 };
 
 
-export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) => {
+export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Props) => {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -175,7 +175,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   const extractionStep = elapsed < 2 ? 0 : elapsed < 6 ? 1 : elapsed < 14 ? 2 : 3;
   const extractionSteps = [
     "Uploading image",
-    "Reading menu with AI",
+    "Reading catalog with AI",
     "Structuring items",
     "Almost there",
   ];
@@ -229,7 +229,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     setError(null);
     setErrorStatus(null);
     try {
-      const { data, error: fnErr } = await edgeClient.functions.invoke("extract-menu-from-image", {
+      const { data, error: fnErr } = await edgeClient.functions.invoke("extract-catalog-from-image", {
         body: { imageDataUrl: dataUrl },
       });
       if (fnErr) {
@@ -297,8 +297,8 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     } else if (status === 422 || m.includes("no items") || m.includes("clearer") || m.includes("not valid json")) {
       tips.push("The photo may be blurry, tilted, or partly out of frame.");
       tips.push("Re-take the picture straight-on with good lighting.");
-      tips.push("Crop the image to just the menu section (no background clutter).");
-      tips.push("If the menu is handwritten or stylised, type items in manually instead.");
+      tips.push("Crop the image to just the catalog section (no background clutter).");
+      tips.push("If the catalog is handwritten or stylised, type items in manually instead.");
     } else if (status === 400 || m.includes("data url") || m.includes("provide")) {
       tips.push("The file didn't upload correctly. Choose the image again.");
       tips.push("Only JPG or PNG are supported — HEIC files must be converted first.");
@@ -309,10 +309,10 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     } else if (m.includes("failed to send") || m.includes("network")) {
       tips.push("You may be offline or on an unstable connection. Check your network and retry.");
     } else {
-      tips.push("Click Retry. If it still fails, choose a different photo of the menu.");
+      tips.push("Click Retry. If it still fails, choose a different photo of the catalog.");
       tips.push("Make sure the image is clear, well-lit, and shows all items.");
     }
-    tips.push("You can always add items manually from Menu Management if extraction keeps failing.");
+    tips.push("You can always add items manually from Catalog Management if extraction keeps failing.");
     return tips;
   };
 
@@ -381,7 +381,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     // Trim to only selected + non-empty items, coerce priceInput → number
     const cleaned: ExtractedCategory[] = categories
       .map((c) => ({
-        name: c.name.trim() || "Menu",
+        name: c.name.trim() || "Catalog",
         items: c.items
           .filter((it) => it.include && it.name.trim().length > 0)
           .map((it) => {
@@ -398,7 +398,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
     setImporting(true);
     try {
       await onApprove(cleaned);
-      toast({ title: "Menu imported", description: `Added ${selectedCount} item(s).` });
+      toast({ title: "Catalog imported", description: `Added ${selectedCount} item(s).` });
       handleClose(false);
     } catch (err) {
       toast({
@@ -417,10 +417,10 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ImageIcon className="w-5 h-5" />
-            Import Menu from Image
+            Import Catalog from Image
           </DialogTitle>
           <DialogDescription>
-            Upload a photo of your menu. The system reads every item, then shows a preview for you
+            Upload a photo of your catalog. The system reads every item, then shows a preview for you
             to review, edit and approve before anything is saved.
           </DialogDescription>
         </DialogHeader>
@@ -441,12 +441,12 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
               disabled={extracting || importing}
             >
               <Upload className="w-4 h-4 mr-2" />
-              {imagePreview ? "Choose different image" : "Choose menu image"}
+              {imagePreview ? "Choose different image" : "Choose catalog image"}
             </Button>
             {imagePreview && (
               <img
                 src={imagePreview}
-                alt="Menu preview"
+                alt="Catalog preview"
                 className="h-16 rounded border border-border object-cover"
               />
             )}
@@ -464,12 +464,12 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Bright, even lighting, no shadows</li>
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Shot straight-on, not tilted</li>
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> No glare, reflections, or blur</li>
-                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Whole menu section in frame</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Whole catalog section in frame</li>
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Printed text (handwritten is unreliable)</li>
               </ul>
               <p className="text-[11px] text-muted-foreground mt-2">
                 Tip: on phones, share as "Medium" quality rather than "Original" to stay under 8 MB.
-                For long menus, upload one section at a time for the cleanest results.
+                For long catalogs, upload one section at a time for the cleanest results.
               </p>
             </div>
           )}
@@ -493,7 +493,7 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
                 />
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Reading your menu photo can take 5–20 seconds depending on size and clarity.
+                Reading your catalog photo can take 5–20 seconds depending on size and clarity.
                 Please keep this window open.
               </p>
             </div>
@@ -733,4 +733,4 @@ export const MenuImageImportDialog = ({ open, onOpenChange, onApprove }: Props) 
   );
 };
 
-export default MenuImageImportDialog;
+export default CatalogImageImportDialog;

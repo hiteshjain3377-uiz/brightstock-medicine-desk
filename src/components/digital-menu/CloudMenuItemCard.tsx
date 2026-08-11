@@ -1,7 +1,7 @@
 import { Heart, Sparkles, Cloud } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -16,25 +16,25 @@ interface MenuItem {
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available: boolean;
 }
 
-interface CloudMenuItemCardProps {
-  item: MenuItem;
+interface CloudCatalogItemCardProps {
+  item: CatalogItem;
   modifiers: ItemModifier[];
   totalQuantity: number;
-  recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void;
-  onAddRecommended: (item: MenuItem) => void;
+  recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void;
+  onAddRecommended: (item: CatalogItem) => void;
   index?: number;
   swapped?: boolean;
 
   currencySymbol?: string;}
 
-const CloudMenuItemCard = ({
+const CloudCatalogItemCard = ({
   item,
   modifiers,
   totalQuantity,
@@ -44,7 +44,7 @@ const CloudMenuItemCard = ({
   index = 0,
   swapped = false,
   currencySymbol = "₹"
-}: CloudMenuItemCardProps) => {
+}: CloudCatalogItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   const bg = swapped ? '#E8F4FD' : '#F5F0E8';
   const fg = swapped ? '#4A6B82' : '#5A4E3C';
@@ -199,4 +199,4 @@ const CloudMenuItemCard = ({
   );
 };
 
-export default CloudMenuItemCard;
+export default CloudCatalogItemCard;

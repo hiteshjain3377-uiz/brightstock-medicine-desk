@@ -190,7 +190,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showEditPassword, setShowEditPassword] = useState(false);
 
-  const [storeHours, setStoreHours] = useState<{ menuOpenTime: string | null; menuCloseTime: string | null; resetTime: string | null }>({ menuOpenTime: null, menuCloseTime: null, resetTime: null });
+  const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
 
   useEffect(() => {
     fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
@@ -279,7 +279,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   };
 
   const fetchPendingOrders = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(selectedDate, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const { data: orders } = await supabase
       .from("SALEzy_orders")
       .select("id, order_number, customer_name, customer_phone, total_amount, created_at, order_type")
@@ -298,7 +298,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const fetchReport = async () => {
     setIsLoading(true);
     
-    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.menuOpenTime, storeHours.menuCloseTime, storeHours.resetTime);
+    const { start: bdStart2, end: bdEnd2 } = getBusinessDayRange(selectedDate, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
     const { data: orders, error } = await supabase
       .from("SALEzy_orders")
       .select("*")
@@ -547,7 +547,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
     
     if (orderData?.table_id) {
-      await supabase.from("SALEzy_cafe_tables").update({ status: "available" }).eq("id", orderData.table_id);
+      await supabase.from("SALEzy_store_tables").update({ status: "available" }).eq("id", orderData.table_id);
     }
     
     const paidOrder = pendingOrders.find(o => o.id === orderId);
@@ -980,7 +980,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </head>
         <body>
           <div class="header">
-            <h1>${storeInfo?.name || 'Restaurant'}</h1>
+            <h1>${storeInfo?.name || 'Store'}</h1>
             <h2>DAILY CASH REGISTER REPORT</h2>
             <p><strong>${currentCounter.counter_name}</strong>${currentCounter.cashier_name ? ` — Cashier: ${currentCounter.cashier_name}` : ''}</p>
             <p>Date: ${format(new Date(selectedDate), 'dd MMMM yyyy')}</p>

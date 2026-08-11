@@ -102,7 +102,7 @@ export const COUNTRY_LIST: CountryInfo[] = [
   { name: "South Korea", code: "KR", currencyName: "South Korean Won", currencyCode: "KRW", currencySymbol: "₩" },
   { name: "Spain", code: "ES", currencyName: "Euro", currencyCode: "EUR", currencySymbol: "€" },
   { name: "Sri Lanka", code: "LK", currencyName: "Sri Lankan Rupee", currencyCode: "LKR", currencySymbol: "Rs" },
-  { name: "Sweden", code: "SE", currencyName: "Swedish Krona", currencyCode: "SEK", currencySymbol: "kr" },
+  { name: "Sweden", code: "SE", currencyName: "Sweproduct Krona", currencyCode: "SEK", currencySymbol: "kr" },
   { name: "Switzerland", code: "CH", currencyName: "Swiss Franc", currencyCode: "CHF", currencySymbol: "CHF" },
   { name: "Taiwan", code: "TW", currencyName: "New Taiwan Dollar", currencyCode: "TWD", currencySymbol: "NT$" },
   { name: "Tanzania", code: "TZ", currencyName: "Tanzanian Shilling", currencyCode: "TZS", currencySymbol: "TSh" },

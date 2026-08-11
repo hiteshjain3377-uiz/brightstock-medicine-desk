@@ -1,6 +1,6 @@
 
--- Add stock column to menu_items
-ALTER TABLE public.menu_items ADD COLUMN stock integer DEFAULT NULL;
+-- Add stock column to catalog_items
+ALTER TABLE public.catalog_items ADD COLUMN stock integer DEFAULT NULL;
 
 -- Create a function to deduct stock when order items are inserted
 CREATE OR REPLACE FUNCTION public.deduct_stock_on_order()
@@ -10,17 +10,17 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  -- Only deduct if menu_item_id is set and the item has stock tracking enabled (stock is not null)
-  IF NEW.menu_item_id IS NOT NULL THEN
-    UPDATE public.menu_items
+  -- Only deduct if catalog_item_id is set and the item has stock tracking enabled (stock is not null)
+  IF NEW.catalog_item_id IS NOT NULL THEN
+    UPDATE public.catalog_items
     SET stock = GREATEST(stock - NEW.quantity, 0)
-    WHERE id = NEW.menu_item_id
+    WHERE id = NEW.catalog_item_id
       AND stock IS NOT NULL;
     
     -- Auto mark as unavailable if stock reaches 0
-    UPDATE public.menu_items
+    UPDATE public.catalog_items
     SET is_available = false
-    WHERE id = NEW.menu_item_id
+    WHERE id = NEW.catalog_item_id
       AND stock IS NOT NULL
       AND stock <= 0;
   END IF;

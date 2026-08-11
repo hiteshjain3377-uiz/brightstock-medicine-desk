@@ -20,7 +20,7 @@ export const STEPS = [
   },
   {
     n: 2,
-    title: "Add Menu Items",
+    title: "Add Catalog Items",
     sub: "Name, price, description in seconds",
     image: "images/step-2.png",
     color: "#22C55E",
@@ -41,7 +41,7 @@ export const STEPS = [
   },
   {
     n: 5,
-    title: "Share Your QR Menu",
+    title: "Share Your QR Catalog",
     sub: "Customers scan & order instantly",
     image: "images/step-5.png",
     color: "#EC4899",

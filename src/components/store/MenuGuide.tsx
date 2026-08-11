@@ -12,19 +12,19 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 const steps = [
   {
     title: "Step 1: Create a Category",
-    description: "Start by creating a category like **\"Starters\"**, **\"Beverages\"**, or **\"Main Course\"**. Click the **\"+ Add Category\"** button at the top of the Menu page.",
+    description: "Start by creating a category like **\"Starters\"**, **\"Beverages\"**, or **\"Main Course\"**. Click the **\"+ Add Category\"** button at the top of the Catalog page.",
     icon: FolderPlus,
-    tip: "Categories help organize your menu. Customers will browse items by category on the digital menu.",
+    tip: "Categories help organize your catalog. Customers will browse items by category on the digital catalog.",
     color: "bg-blue-500/10 text-blue-600",
-    image: "/guide/menu-step-1.png",
+    image: "/guide/catalog-step-1.png",
   },
   {
-    title: "Step 2: Add a Menu Item",
+    title: "Step 2: Add a Catalog Item",
     description: "Click the **\"+\"** button next to a category, or use the **\"Add Item\"** button at the top. Fill in the **item name**, **price**, and **description** in the dialog.",
     icon: Plus,
-    tip: "You can mark items as Vegetarian or Bestseller to highlight them on your digital menu.",
+    tip: "You can mark items as Vegetarian or Bestseller to highlight them on your digital catalog.",
     color: "bg-green-500/10 text-green-600",
-    image: "/guide/menu-step-2.png",
+    image: "/guide/catalog-step-2.png",
   },
   {
     title: "Step 3: Add Variants & Add-ons",
@@ -32,27 +32,27 @@ const steps = [
     icon: ListPlus,
     tip: "Variants change the base price. Add-ons are optional extras customers can choose at checkout.",
     color: "bg-purple-500/10 text-purple-600",
-    image: "/guide/menu-step-3.png",
+    image: "/guide/catalog-step-3.png",
   },
   {
     title: "Step 4: Manage Availability",
-    description: "Use the **toggle switch** next to each item to mark it as available or unavailable. Out-of-stock items will be hidden from the digital menu automatically.",
+    description: "Use the **toggle switch** next to each item to mark it as available or unavailable. Out-of-stock items will be hidden from the digital catalog automatically.",
     icon: Settings2,
     tip: "You can also set stock quantities in the Inventory tab for automatic stock tracking.",
     color: "bg-orange-500/10 text-orange-600",
-    image: "/guide/menu-step-4.png",
+    image: "/guide/catalog-step-4.png",
   },
   {
-    title: "Step 5: Preview on Digital Menu",
-    description: "Go to the **\"QR Menu\"** tab in the sidebar to see your live digital menu. **Share the QR code** with customers so they can browse and order!",
+    title: "Step 5: Preview on Digital Catalog",
+    description: "Go to the **\"QR Catalog\"** tab in the sidebar to see your live digital catalog. **Share the QR code** with customers so they can browse and order!",
     icon: QrCode,
-    tip: "Customize your menu theme and colors in Settings → Menu Appearance.",
+    tip: "Customize your catalog theme and colors in Settings → Catalog Appearance.",
     color: "bg-pink-500/10 text-pink-600",
-    image: "/guide/menu-step-5.png",
+    image: "/guide/catalog-step-5.png",
   },
 ];
 
-export const MenuGuide = () => {
+export const CatalogGuide = () => {
   const [open, setOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -74,7 +74,7 @@ export const MenuGuide = () => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="text-lg">Menu Setup Guide</DialogTitle>
+            <DialogTitle className="text-lg">Catalog Setup Guide</DialogTitle>
           </DialogHeader>
 
           <Tabs defaultValue="video" className="w-full">
@@ -96,7 +96,7 @@ export const MenuGuide = () => {
               <div className="px-6 py-4 space-y-3">
                 <div className="rounded-lg border border-border overflow-hidden bg-black aspect-video">
                   <video
-                    src="/guide/menu-walkthrough.mp4"
+                    src="/guide/catalog-walkthrough.mp4"
                     controls
                     autoPlay
                     muted

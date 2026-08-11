@@ -1,5 +1,5 @@
 // Reverse channel: an installed add-on (e.g. the Expense Tracker) calls this
-// to write line-items back into the source store's Inventory (menu_items).
+// to write line-items back into the source store's Inventory (catalog_items).
 //
 // Auth: Bearer <inbound_key> issued at install time.
 // Identity: looked up by SHA-256(inbound_key) on installed_addons.
@@ -20,11 +20,11 @@
 // merge_mode (per item, default "merge"):
 //   - "merge"    → upsert by (store_id, lower(name)). Adds qty to stock,
 //                  overwrites price/category/is_veg.
-//   - "separate" → always insert a new menu_items row. If name collides
+//   - "separate" → always insert a new catalog_items row. If name collides
 //                  for the store, append " (2)", " (3)", … so both rows
 //                  coexist with independent stock/price.
 //
-// Tombstone: deletes only menu_items rows whose expense_id == expense_id.
+// Tombstone: deletes only catalog_items rows whose expense_id == expense_id.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
     // Tombstone path: delete only rows that originated from this expense_id.
     if (tombstone) {
       const { data: deleted, error: delErr } = await admin
-        .from("menu_items")
+        .from("catalog_items")
         .delete()
         .eq("store_id", storeId)
         .eq("expense_id", expense_id)
@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
     let categoryId: string | null = null;
     {
       const { data: existing } = await admin
-        .from("menu_categories")
+        .from("catalog_categories")
         .select("id")
         .eq("store_id", storeId)
         .ilike("name", categoryName)
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
         categoryId = existing.id;
       } else {
         const { data: cat, error: catErr } = await admin
-          .from("menu_categories")
+          .from("catalog_categories")
           .insert({ store_id: storeId, name: categoryName, is_active: true })
           .select("id")
           .single();
@@ -200,7 +200,7 @@ Deno.serve(async (req) => {
       if (mode === "merge") {
         // Find by case-insensitive name within this store
         const { data: rows } = await admin
-          .from("menu_items")
+          .from("catalog_items")
           .select("id, name, stock, price")
           .eq("store_id", storeId)
           .ilike("name", name)
@@ -211,7 +211,7 @@ Deno.serve(async (req) => {
           const newStock = Number(row.stock || 0) + qty;
           const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
           const { error: updErr } = await admin
-            .from("menu_items")
+            .from("catalog_items")
             .update({
               stock: newStock,
               price: newPrice,
@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
           continue;
         }
         // fall through to insert
-        const { error: insErr } = await admin.from("menu_items").insert({
+        const { error: insErr } = await admin.from("catalog_items").insert({
           store_id: storeId,
           category_id: categoryId,
           name,
@@ -245,7 +245,7 @@ Deno.serve(async (req) => {
         // separate: always insert. Suffix name if it collides.
         let finalName = name;
         const { data: existingRows } = await admin
-          .from("menu_items")
+          .from("catalog_items")
           .select("name")
           .eq("store_id", storeId)
           .ilike("name", `${name}%`);
@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
           finalName = `${name} (${n})`;
         }
 
-        const { error: insErr } = await admin.from("menu_items").insert({
+        const { error: insErr } = await admin.from("catalog_items").insert({
           store_id: storeId,
           category_id: categoryId,
           name: finalName,

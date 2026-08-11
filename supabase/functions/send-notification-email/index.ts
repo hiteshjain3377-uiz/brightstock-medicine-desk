@@ -101,8 +101,8 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
 
                 <div class="tips">
                   <h3>🚀 Quick Start Guide</h3>
-                  <div class="tip-item">Set up your menu items and categories</div>
-                  <div class="tip-item">Customize your digital QR menu theme</div>
+                  <div class="tip-item">Set up your catalog items and categories</div>
+                  <div class="tip-item">Customize your digital QR catalog theme</div>
                   <div class="tip-item">Configure billing and GST settings</div>
                   <div class="tip-item">Generate and print your QR codes</div>
                   <div class="tip-item">Explore POS billing and order management</div>
@@ -113,7 +113,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                 </p>
               </div>
               <div class="footer">
-                <p><strong>SALEzy by Bisionn</strong> — Restaurant Management Platform</p>
+                <p><strong>SALEzy by Bisionn</strong> — Store Management Platform</p>
                 <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
@@ -194,7 +194,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
                 ${invoiceHtml ? `<div style="margin-top: 16px;">${invoiceHtml}</div>` : ''}
               </div>
               <div class="footer">
-                <p><strong>SALEzy by Bisionn</strong> — Restaurant Management Platform</p>
+                <p><strong>SALEzy by Bisionn</strong> — Store Management Platform</p>
                 <p>For support, contact support@bisionn.in</p>
               </div>
             </div>
@@ -229,7 +229,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
               </div>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-              <p style="font-size: 11px; color: #9ca3af;">This email was sent by SALEzy by Bisionn — Restaurant Management Platform</p>
+              <p style="font-size: 11px; color: #9ca3af;">This email was sent by SALEzy by Bisionn — Store Management Platform</p>
               <p style="font-size: 10px; color: #9ca3af;">For queries, contact support@bisionn.in</p>
             </div>
           </div>

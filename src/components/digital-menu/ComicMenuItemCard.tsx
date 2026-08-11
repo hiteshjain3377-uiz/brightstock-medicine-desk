@@ -1,7 +1,7 @@
 import { Heart, Sparkles, Flame, Zap } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -16,25 +16,25 @@ interface MenuItem {
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available: boolean;
 }
 
-interface ComicMenuItemCardProps {
-  item: MenuItem;
+interface ComicCatalogItemCardProps {
+  item: CatalogItem;
   modifiers: ItemModifier[];
   totalQuantity: number;
-  recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void;
-  onAddRecommended: (item: MenuItem) => void;
+  recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void;
+  onAddRecommended: (item: CatalogItem) => void;
   index?: number;
   swapped?: boolean;
 
   currencySymbol?: string;}
 
-const ComicMenuItemCard = ({
+const ComicCatalogItemCard = ({
   item,
   modifiers,
   totalQuantity,
@@ -44,7 +44,7 @@ const ComicMenuItemCard = ({
   index = 0,
   swapped = false,
   currencySymbol = "₹"
-}: ComicMenuItemCardProps) => {
+}: ComicCatalogItemCardProps) => {
   const animationDelay = Math.min(index * 0.08, 0.5);
   const rotation = index % 2 === 0 ? '-0.5deg' : '0.5deg';
 
@@ -254,4 +254,4 @@ const ComicMenuItemCard = ({
   );
 };
 
-export default ComicMenuItemCard;
+export default ComicCatalogItemCard;

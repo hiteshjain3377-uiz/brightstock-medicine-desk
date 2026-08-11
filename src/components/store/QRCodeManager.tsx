@@ -13,7 +13,7 @@ interface Store {
   slug: string | null;
 }
 
-interface CafeTable {
+interface StoreTable {
   id: string;
   table_number: string;
   capacity: number | null;
@@ -27,7 +27,7 @@ interface QRCodeManagerProps {
 
 const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
   const [store, setStore] = useState<Store | null>(null);
-  const [tables, setTables] = useState<CafeTable[]>([]);
+  const [tables, setTables] = useState<StoreTable[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [tab, setTab] = useState("tables");
 
@@ -47,7 +47,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   const fetchTables = async () => {
     const { data } = await supabase
-      .from("SALEzy_cafe_tables")
+      .from("SALEzy_store_tables")
       .select("id, table_number, capacity, section, status")
       .eq("store_id", storeId)
       .order("table_number");
@@ -65,16 +65,16 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
     return window.location.origin;
   };
 
-  const getMenuUrl = (tableNumber?: string) => {
+  const getCatalogUrl = (tableNumber?: string) => {
     if (!store?.slug) return "";
     const baseUrl = getBaseUrl();
-    const base = `${baseUrl}/menu/${store.slug}`;
+    const base = `${baseUrl}/catalog/${store.slug}`;
     return tableNumber ? `${base}?table=${tableNumber}` : base;
   };
 
   const getQRCodeUrl = (tableNumber?: string) => {
-    const menuUrl = encodeURIComponent(getMenuUrl(tableNumber));
-    return `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${menuUrl}`;
+    const catalogUrl = encodeURIComponent(getCatalogUrl(tableNumber));
+    return `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${catalogUrl}`;
   };
 
   const downloadQR = async (tableNumber?: string) => {
@@ -85,8 +85,8 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
       const link = document.createElement("a");
       link.href = url;
       link.download = tableNumber
-        ? `${store?.slug || "menu"}-table-${tableNumber}-qr.png`
-        : `${store?.slug || "menu"}-qr-code.png`;
+        ? `${store?.slug || "catalog"}-table-${tableNumber}-qr.png`
+        : `${store?.slug || "catalog"}-qr-code.png`;
       link.click();
       URL.revokeObjectURL(url);
       toast.success("QR code downloaded!");
@@ -97,7 +97,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   const copyLink = async (tableNumber?: string) => {
     const key = tableNumber || "general";
-    await navigator.clipboard.writeText(getMenuUrl(tableNumber));
+    await navigator.clipboard.writeText(getCatalogUrl(tableNumber));
     setCopied(key);
     toast.success("Link copied!");
     setTimeout(() => setCopied(null), 2000);
@@ -106,7 +106,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
   const printSingleQR = (tableNumber?: string, label?: string) => {
     const printWindow = window.open("", "_blank");
     if (printWindow && store) {
-      const title = tableNumber ? `Table ${tableNumber}` : "Digital Menu";
+      const title = tableNumber ? `Table ${tableNumber}` : "Digital Catalog";
       const subtitle = label || "Scan to order";
       printWindow.document.write(`
         <html>
@@ -129,8 +129,8 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
               <p class="table-label">${title}</p>
               <p class="tagline">${subtitle}</p>
               <img src="${getQRCodeUrl(tableNumber)}" alt="QR Code" />
-              <p class="scan-text">Scan to view menu & order</p>
-              <p class="url">${getMenuUrl(tableNumber)}</p>
+              <p class="scan-text">Scan to view catalog & order</p>
+              <p class="url">${getCatalogUrl(tableNumber)}</p>
             </div>
           </body>
         </html>
@@ -204,7 +204,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
           </TabsTrigger>
           <TabsTrigger value="general" className="gap-1.5">
             <QrCode className="w-3.5 h-3.5" />
-            Captain QR
+            Store Manager QR
           </TabsTrigger>
         </TabsList>
 
@@ -295,21 +295,21 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
               <div>
                 <h3 className="text-xl font-bold uppercase tracking-wide">{store.name}</h3>
                 <p className="text-xs text-amber-600 font-semibold tracking-[0.2em] uppercase mt-1">
-                  Digital Menu
+                  Digital Catalog
                 </p>
               </div>
 
               <div className="bg-white p-4 rounded-xl inline-block shadow-sm border">
                 <img
                   src={getQRCodeUrl()}
-                  alt="Menu QR Code"
+                  alt="Catalog QR Code"
                   className="w-64 h-64 rounded-lg"
                 />
               </div>
 
               <div className="bg-muted/50 rounded-lg p-3">
-                <p className="text-xs text-muted-foreground mb-1">Menu URL</p>
-                <p className="text-sm font-mono break-all">{getMenuUrl()}</p>
+                <p className="text-xs text-muted-foreground mb-1">Catalog URL</p>
+                <p className="text-sm font-mono break-all">{getCatalogUrl()}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -317,7 +317,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
                   {copied === "general" ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
                   {copied === "general" ? "Copied!" : "Copy Link"}
                 </Button>
-                <Button variant="outline" onClick={() => window.open(getMenuUrl(), "_blank")} className="w-full">
+                <Button variant="outline" onClick={() => window.open(getCatalogUrl(), "_blank")} className="w-full">
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Preview
                 </Button>
@@ -332,7 +332,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                ⚠️ Captain QR requires staff to manually select the table. Use table-specific QR codes for automatic detection.
+                ⚠️ Store Manager QR requires staff to manually select the table. Use table-specific QR codes for automatic detection.
               </p>
             </CardContent>
           </Card>
@@ -349,7 +349,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
             <li>Print each table's QR code and place it on that table</li>
             <li>Customer scans the QR with their phone camera</li>
             <li>The table is <strong>automatically detected</strong> — no manual selection needed</li>
-            <li>Customer browses menu, adds items, and places the order</li>
+            <li>Customer browses catalog, adds items, and places the order</li>
             <li>Order appears in your Orders tab with the correct table number</li>
           </ol>
         </CardContent>

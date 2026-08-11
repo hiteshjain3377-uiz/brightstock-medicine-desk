@@ -36,7 +36,7 @@ const ADDON_INFO: Record<AddonKey, AddonInfo> = {
     useCases: [
       "Reward customers with stamps for every visit or order",
       "Offer free items, % off, or flat discounts on completion",
-      "Engage customers automatically through your digital menu",
+      "Engage customers automatically through your digital catalog",
       "Track which customers are most loyal to your brand",
     ],
     benefits: [
@@ -53,7 +53,7 @@ const ADDON_INFO: Record<AddonKey, AddonInfo> = {
       "Sell paid Bronze / Silver / Gold tier memberships",
       "Offer member-only discounts & birthday rewards",
       "Generate predictable upfront recurring revenue",
-      "Showcase premium branded membership cards in your menu",
+      "Showcase premium branded membership cards in your catalog",
     ],
     benefits: [
       "Locks in customer loyalty for months at a time",
@@ -94,7 +94,7 @@ export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => 
 
   const handleSubscribe = () => {
     onOpenChange(false);
-    // Trigger the headless AddonPurchaseSection (mounted in CafeSettings)
+    // Trigger the headless AddonPurchaseSection (mounted in StoreSettings)
     // to open Razorpay directly for this add-on.
     setTimeout(() => {
       window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addonKey }));

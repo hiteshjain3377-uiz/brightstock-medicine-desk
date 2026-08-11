@@ -122,7 +122,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
 
   if (tombstone) {
     const { data: deleted, error: delErr } = await admin
-      .from("menu_items")
+      .from("catalog_items")
       .delete()
       .eq("store_id", storeId)
       .eq("expense_id", expense_id)
@@ -140,7 +140,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
   let categoryId: string | null = null;
   {
     const { data: existing } = await admin
-      .from("menu_categories")
+      .from("catalog_categories")
       .select("id")
       .eq("store_id", storeId)
       .ilike("name", categoryName)
@@ -149,7 +149,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
       categoryId = existing.id;
     } else {
       const { data: cat, error: catErr } = await admin
-        .from("menu_categories")
+        .from("catalog_categories")
         .insert({ store_id: storeId, name: categoryName, is_active: true })
         .select("id")
         .single();
@@ -175,7 +175,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     if (mode === "separate") {
       let finalName = name;
       const { data: existingRows } = await admin
-        .from("menu_items")
+        .from("catalog_items")
         .select("name")
         .eq("store_id", storeId)
         .ilike("name", `${name}%`);
@@ -186,7 +186,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
         finalName = `${name} (${n})`;
       }
 
-      const { error: insErr } = await admin.from("menu_items").insert({
+      const { error: insErr } = await admin.from("catalog_items").insert({
         store_id: storeId,
         category_id: categoryId,
         name: finalName,
@@ -204,7 +204,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     }
 
     const { data: rows } = await admin
-      .from("menu_items")
+      .from("catalog_items")
       .select("id, name, stock, price")
       .eq("store_id", storeId)
       .ilike("name", name)
@@ -214,7 +214,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
     if (row) {
       const newStock = Number(row.stock || 0) + qty;
       const newPrice = sellingPrice > 0 ? sellingPrice : row.price;
-      await admin.from("menu_items").update({
+      await admin.from("catalog_items").update({
         stock: newStock,
         price: newPrice,
         cost_price: buyingPrice,
@@ -225,7 +225,7 @@ async function handleInventoryIngest(req: Request, admin: SupabaseClient): Promi
       }).eq("id", row.id);
       updated++;
     } else {
-      const { error: insErr } = await admin.from("menu_items").insert({
+      const { error: insErr } = await admin.from("catalog_items").insert({
         store_id: storeId,
         category_id: categoryId,
         name,
@@ -673,7 +673,7 @@ Deno.serve(async (req) => {
 
       case "inventory": {
         const fail = requirePerm(ctx, "inventory"); if (fail) return fail;
-        const { data, error } = await admin.from("menu_items")
+        const { data, error } = await admin.from("catalog_items")
           .select("id, name, category_id, stock, is_available, price")
           .eq("store_id", ctx.store_id)
           .not("stock", "is", null);

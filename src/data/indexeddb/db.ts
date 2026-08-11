@@ -14,12 +14,12 @@ export const LOCAL_DB_VERSION = 1;
 export type LocalStoreName =
   | "orders"
   | "order_items"
-  | "menu_items"
-  | "menu_categories"
+  | "catalog_items"
+  | "catalog_categories"
   | "item_variants"
   | "item_modifiers"
   | "store_counters"
-  | "cafe_tables"
+  | "store_tables"
   | "table_reservations"
   | "customer_stamps"
   | "stamp_settings"
@@ -59,14 +59,14 @@ function createLocalObjectStore(db: IDBPDatabase, name: string) {
     s.createIndex("byOrder", "order_id");
     return;
   }
-  if (name === "menu_items") {
-    const s = db.createObjectStore("menu_items", { keyPath: "id" });
+  if (name === "catalog_items") {
+    const s = db.createObjectStore("catalog_items", { keyPath: "id" });
     s.createIndex("byCategory", "category_id");
     return;
   }
   if (name === "inventory_movements") {
     const s = db.createObjectStore("inventory_movements", { keyPath: "id" });
-    s.createIndex("byItem", "menu_item_id");
+    s.createIndex("byItem", "catalog_item_id");
     return;
   }
   if (name === "customers") {
@@ -152,9 +152,9 @@ export function getLocalDb(storeId: string): Promise<IDBPDatabase> {
       createLocalObjectStore(db, "orders");
       createLocalObjectStore(db, "order_items");
 
-      // Menu
-      createLocalObjectStore(db, "menu_items");
-      createLocalObjectStore(db, "menu_categories");
+      // Catalog
+      createLocalObjectStore(db, "catalog_items");
+      createLocalObjectStore(db, "catalog_categories");
 
       // Inventory movements (stock log)
       createLocalObjectStore(db, "inventory_movements");

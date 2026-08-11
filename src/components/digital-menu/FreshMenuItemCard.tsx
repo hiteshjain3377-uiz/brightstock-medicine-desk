@@ -1,18 +1,18 @@
 import { Sparkles, Flame } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem { id: string; name: string; description: string | null; price: number; image_url: string | null; is_vegetarian: boolean | null; is_available: boolean | null; is_bestseller: boolean | null; category_id: string; recommended_pairing: string[] | null; }
-interface ItemModifier { id: string; menu_item_id: string; name: string; price: number; is_available: boolean; }
+interface CatalogItem { id: string; name: string; description: string | null; price: number; image_url: string | null; is_vegetarian: boolean | null; is_available: boolean | null; is_bestseller: boolean | null; category_id: string; recommended_pairing: string[] | null; }
+interface ItemModifier { id: string; catalog_item_id: string; name: string; price: number; is_available: boolean; }
 
-interface FreshMenuItemCardProps {
-  item: MenuItem; modifiers: ItemModifier[]; totalQuantity: number; recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void; onAddRecommended: (item: MenuItem) => void; index?: number; swapped?: boolean;
+interface FreshCatalogItemCardProps {
+  item: CatalogItem; modifiers: ItemModifier[]; totalQuantity: number; recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void; onAddRecommended: (item: CatalogItem) => void; index?: number; swapped?: boolean;
 
   currencySymbol?: string;}
 
-const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index = 0, swapped = false ,
+const FreshCatalogItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index = 0, swapped = false ,
   currencySymbol = "₹"
-}: FreshMenuItemCardProps) => {
+}: FreshCatalogItemCardProps) => {
   const bg = swapped ? '#fff6d5' : '#134230';
   const fg = swapped ? '#134230' : '#fff6d5';
   const fgAlpha = (a: number) => swapped ? `rgba(19,66,48,${a})` : `rgba(255,246,213,${a})`;
@@ -65,4 +65,4 @@ const FreshMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, o
   );
 };
 
-export default FreshMenuItemCard;
+export default FreshCatalogItemCard;

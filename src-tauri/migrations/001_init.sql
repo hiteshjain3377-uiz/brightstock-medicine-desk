@@ -10,17 +10,17 @@ CREATE TABLE IF NOT EXISTS schema_version (
   applied_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- ---------- Menu ----------
-CREATE TABLE IF NOT EXISTS menu_categories (
+-- ---------- Catalog ----------
+CREATE TABLE IF NOT EXISTS catalog_categories (
   id          TEXT PRIMARY KEY,
   name        TEXT NOT NULL,
   sort_order  INTEGER DEFAULT 0,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS menu_items (
+CREATE TABLE IF NOT EXISTS catalog_items (
   id            TEXT PRIMARY KEY,
-  category_id   TEXT REFERENCES menu_categories(id) ON DELETE SET NULL,
+  category_id   TEXT REFERENCES catalog_categories(id) ON DELETE SET NULL,
   name          TEXT NOT NULL,
   description   TEXT,
   price         REAL NOT NULL DEFAULT 0,
@@ -29,9 +29,9 @@ CREATE TABLE IF NOT EXISTS menu_items (
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS menu_item_variants (
+CREATE TABLE IF NOT EXISTS catalog_item_variants (
   id           TEXT PRIMARY KEY,
-  item_id      TEXT NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+  item_id      TEXT NOT NULL REFERENCES catalog_items(id) ON DELETE CASCADE,
   name         TEXT NOT NULL,
   price_delta  REAL NOT NULL DEFAULT 0
 );
@@ -60,7 +60,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_status     ON orders(status);
 CREATE TABLE IF NOT EXISTS order_items (
   id                   TEXT PRIMARY KEY,
   order_id             TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  menu_item_id         TEXT,
+  catalog_item_id         TEXT,
   item_name            TEXT NOT NULL,
   quantity             INTEGER NOT NULL DEFAULT 1,
   unit_price           REAL NOT NULL DEFAULT 0,

@@ -14,7 +14,7 @@ interface SearchAndFiltersProps {
   categories: Category[];
   selectedCategory: string | null;
   onCategoryChange: (categoryId: string | null) => void;
-  menuBgColor?: string | null;
+  catalogBgColor?: string | null;
 }
 
 const SearchAndFilters = ({
@@ -25,17 +25,17 @@ const SearchAndFilters = ({
   categories,
   selectedCategory,
   onCategoryChange,
-  menuBgColor
+  catalogBgColor
 }: SearchAndFiltersProps) => {
   return (
-    <div className="sticky top-0 z-40 backdrop-blur-sm border-b border-white/10" style={{ backgroundColor: menuBgColor ? `${menuBgColor}ee` : 'rgba(0, 22, 53, 0.95)' }}>
+    <div className="sticky top-0 z-40 backdrop-blur-sm border-b border-white/10" style={{ backgroundColor: catalogBgColor ? `${catalogBgColor}ee` : 'rgba(0, 22, 53, 0.95)' }}>
       <div className="w-full">
         {/* Search Bar */}
         <div className="px-3 md:px-8 lg:px-12 py-3 md:py-4">
           <div className="max-w-2xl mx-auto relative">
             <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 h-3.5 w-3.5 md:h-4 md:w-4 text-white/40" />
             <Input
-              placeholder="Search dishes..."
+              placeholder="Search productes..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="pl-9 md:pl-11 pr-8 h-9 md:h-10 bg-white/10 border-white/10 rounded-xl text-xs md:text-sm text-white placeholder:text-white/40 focus-visible:ring-1 focus-visible:ring-primary/50"

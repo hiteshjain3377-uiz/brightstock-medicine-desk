@@ -50,7 +50,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
         if (orderData.items && orderData.items.length > 0 && order) {
           const orderItems = orderData.items.map((item: any) => ({
             order_id: order.id,
-            menu_item_id: item.menu_item_id || null,
+            catalog_item_id: item.catalog_item_id || null,
             item_name: item.item_name,
             quantity: item.quantity,
             unit_price: item.unit_price,

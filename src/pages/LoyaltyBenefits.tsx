@@ -233,7 +233,7 @@ const LoyaltyBenefits = () => {
             <blockquote className="text-lg italic text-foreground/90 mb-3">
               "Cafés that implement loyalty programs see an average of 35% increase in customer visit frequency within the first 3 months."
             </blockquote>
-            <p className="text-sm text-muted-foreground">— Restaurant Industry Research</p>
+            <p className="text-sm text-muted-foreground">— Store Industry Research</p>
           </CardContent>
         </Card>
       </div>

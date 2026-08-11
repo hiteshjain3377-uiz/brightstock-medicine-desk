@@ -21,7 +21,7 @@ interface StoreInfo {
   address: string | null;
   contact_number: string | null;
   logo_url: string | null;
-  menu_primary_color: string | null;
+  catalog_primary_color: string | null;
 }
 
 interface AvailableTable {
@@ -71,7 +71,7 @@ const CustomerReservation = () => {
   const loadStore = async () => {
     const { data } = await supabase
       .from("SALEzy_stores")
-      .select("id, name, address, contact_number, logo_url, menu_primary_color")
+      .select("id, name, address, contact_number, logo_url, catalog_primary_color")
       .eq("slug", storeSlug!)
       .eq("status", "active")
       .single();
@@ -92,7 +92,7 @@ const CustomerReservation = () => {
 
     // Get all tables that can fit the party
     const { data: allTables } = await supabase
-      .from("SALEzy_cafe_tables")
+      .from("SALEzy_store_tables")
       .select("id, table_number, capacity, section")
       .eq("store_id", store.id)
       .gte("capacity", size)
@@ -184,7 +184,7 @@ const CustomerReservation = () => {
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
             <UtensilsCrossed className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-xl font-bold">Restaurant not found</p>
+            <p className="text-xl font-bold">Store not found</p>
             <p className="text-muted-foreground mt-2">This reservation link may be invalid.</p>
           </CardContent>
         </Card>
@@ -193,7 +193,7 @@ const CustomerReservation = () => {
   }
 
   if (success) {
-    const primaryColor = store?.menu_primary_color || "#dc2626";
+    const primaryColor = store?.catalog_primary_color || "#dc2626";
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="max-w-md w-full">
@@ -251,7 +251,7 @@ const CustomerReservation = () => {
     );
   }
 
-  const primaryColor = store?.menu_primary_color || "#003a77";
+  const primaryColor = store?.catalog_primary_color || "#003a77";
   const today = startOfDay(new Date());
 
   return (

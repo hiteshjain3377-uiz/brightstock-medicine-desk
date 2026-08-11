@@ -10,17 +10,17 @@ interface Store {
   google_location_url: string | null;
 }
 
-interface MenuHeaderProps {
+interface CatalogHeaderProps {
   store: Store;
-  menuPrimaryColor?: string | null;
-  menuBgColor?: string | null;
+  catalogPrimaryColor?: string | null;
+  catalogBgColor?: string | null;
 }
 
-const MenuHeader = ({ store, menuPrimaryColor, menuBgColor }: MenuHeaderProps) => {
+const CatalogHeader = ({ store, catalogPrimaryColor, catalogBgColor }: CatalogHeaderProps) => {
   return (
     <div
       className="backdrop-blur-sm border-b border-primary-foreground/10"
-      style={{ backgroundColor: menuBgColor ? `${menuBgColor}ee` : '#001635' }}
+      style={{ backgroundColor: catalogBgColor ? `${catalogBgColor}ee` : '#001635' }}
     >
       <div className="px-4 md:px-8 lg:px-12 py-4 md:py-6">
         <div className="flex items-center justify-center">
@@ -50,7 +50,7 @@ const MenuHeader = ({ store, menuPrimaryColor, menuBgColor }: MenuHeaderProps) =
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[10px] md:text-xs transition-colors hover:opacity-80"
-              style={{ color: menuPrimaryColor || '#003a77' }}
+              style={{ color: catalogPrimaryColor || '#003a77' }}
             >
               <MapPin className="h-3 w-3" />
               <span>View Location</span>
@@ -62,4 +62,4 @@ const MenuHeader = ({ store, menuPrimaryColor, menuBgColor }: MenuHeaderProps) =
   );
 };
 
-export default MenuHeader;
+export default CatalogHeader;

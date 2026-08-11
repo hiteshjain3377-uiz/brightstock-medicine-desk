@@ -85,7 +85,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
     } else if (selectedDate) {
       const { fetchStoreOperatingHours, getBusinessDayRange } = await import("@/lib/business-day");
       const hours = await fetchStoreOperatingHours(supabase, storeId);
-      const range = getBusinessDayRange(selectedDate, hours.menuOpenTime, hours.menuCloseTime, hours.resetTime);
+      const range = getBusinessDayRange(selectedDate, hours.catalogOpenTime, hours.catalogCloseTime, hours.resetTime);
       startIso = range.start;
       endIso = range.end;
     } else {

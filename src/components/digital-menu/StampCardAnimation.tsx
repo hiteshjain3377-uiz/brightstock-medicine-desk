@@ -18,7 +18,7 @@ interface StampCardAnimationProps {
   orderTotal?: number;
   theme?: string;
   swapped?: boolean;
-  menuPrimaryColor?: string | null;
+  catalogPrimaryColor?: string | null;
 }
 
 // Module-level guard: dedupes concurrent credit attempts within the same
@@ -132,14 +132,14 @@ const StampCardAnimation = ({
   orderTotal,
   theme,
   swapped,
-  menuPrimaryColor,
+  catalogPrimaryColor,
 }: StampCardAnimationProps) => {
   const [state, setState] = useState<StampState | null>(null);
   const [loading, setLoading] = useState(true);
   const [animatedCount, setAnimatedCount] = useState(0);
   const [showLanding, setShowLanding] = useState(false);
 
-  const palette = themePalette(theme, swapped, menuPrimaryColor);
+  const palette = themePalette(theme, swapped, catalogPrimaryColor);
 
   useEffect(() => {
     const run = async () => {
@@ -172,7 +172,7 @@ const StampCardAnimation = ({
             : "Free Reward");
 
         // Stamps are no longer credited at order placement time.
-        // The cafe admin must ACCEPT the order from the Orders tab before a
+        // The store admin must ACCEPT the order from the Orders tab before a
         // stamp is awarded. Here we only display the customer's current
         // stamp count; the realtime subscription below will animate the
         // increment as soon as the admin accepts the order.
@@ -186,8 +186,8 @@ const StampCardAnimation = ({
         const currentStamps = existing?.stamps ?? 0;
 
         // Visual-only optimistic stamp: show the next tick filling in for
-        // customer feedback when an order is placed from the QR menu. The
-        // actual stamp is still credited only when the cafe ACCEPTS the
+        // customer feedback when an order is placed from the QR catalog. The
+        // actual stamp is still credited only when the store ACCEPTS the
         // order (handled server-side via credit_customer_stamp). To avoid
         // falsely showing the reward as earned, we cap the optimistic
         // preview at stampsRequired - 1 — the final stamp / reward only

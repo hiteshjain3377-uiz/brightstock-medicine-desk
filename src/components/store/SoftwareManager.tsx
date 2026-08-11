@@ -17,7 +17,7 @@ import { ExternalLink, Check, Settings2, ArrowRight, Pencil, X, Plus, Trash2, Ty
 import * as LucideIcons from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import HeroBannerCarousel from "@/components/cafe/HeroBannerCarousel";
+import HeroBannerCarousel from "@/components/store/HeroBannerCarousel";
 
 const DATA_PERMISSION_OPTIONS = [
   { key: "sales", label: "Sales" },
@@ -428,7 +428,7 @@ export const SoftwareManager = ({ storeId }: SoftwareManagerProps) => {
             if (!ps) return null;
             const displayName = ss.custom_name || ps.name;
             const hasUrl = !!(ss.custom_url || ps.default_url);
-            const isCurrentApp = ps.name === "Restaurant POS" && !ss.custom_name;
+            const isCurrentApp = ps.name === "Store POS" && !ss.custom_name;
 
             return (
               <Card

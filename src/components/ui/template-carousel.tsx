@@ -30,7 +30,7 @@ export const TemplateCarousel = () => {
           Choose Your Favourite Template
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          Pick from beautifully crafted menu themes that match your brand's personality.
+          Pick from beautifully crafted catalog themes that match your brand's personality.
         </p>
       </div>
 
@@ -44,7 +44,7 @@ export const TemplateCarousel = () => {
               <div className="rounded-2xl overflow-hidden transition-transform duration-300 group-hover:scale-[1.03]">
                 <img
                   src={t.src}
-                  alt={`${t.label} menu template`}
+                  alt={`${t.label} catalog template`}
                   className="w-full h-auto object-cover"
                   loading="lazy"
                 />

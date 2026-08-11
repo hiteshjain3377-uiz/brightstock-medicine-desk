@@ -26,7 +26,7 @@ await renderMedia({
   composition,
   serveUrl: bundled,
   codec: "h264",
-  outputLocation: "/mnt/documents/menu-walkthrough.mp4",
+  outputLocation: "/mnt/documents/catalog-walkthrough.mp4",
   puppeteerInstance: browser,
   muted: true,
   concurrency: 1,

@@ -1,7 +1,7 @@
 import { Plus, Star } from "lucide-react";
 import { cleanName, boldName } from "@/lib/utils";
 
-interface MenuItem {
+interface CatalogItem {
   id: string;
   name: string;
   description: string | null;
@@ -16,27 +16,27 @@ interface MenuItem {
 
 interface ItemModifier {
   id: string;
-  menu_item_id: string;
+  catalog_item_id: string;
   name: string;
   price: number;
   is_available: boolean;
 }
 
-interface ElegantMenuItemCardProps {
-  item: MenuItem;
+interface ElegantCatalogItemCardProps {
+  item: CatalogItem;
   modifiers: ItemModifier[];
   totalQuantity: number;
-  recommendedItems: MenuItem[];
-  onAddToCart: (item: MenuItem) => void;
-  onAddRecommended: (item: MenuItem) => void;
+  recommendedItems: CatalogItem[];
+  onAddToCart: (item: CatalogItem) => void;
+  onAddRecommended: (item: CatalogItem) => void;
   index: number;
   swapped?: boolean;
 
   currencySymbol?: string;}
 
-const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
+const ElegantCatalogItemCard = ({ item, modifiers, totalQuantity, recommendedItems, onAddToCart, onAddRecommended, index, swapped = false ,
   currencySymbol = "₹"
-}: ElegantMenuItemCardProps) => {
+}: ElegantCatalogItemCardProps) => {
   const bg = swapped ? '#8B7332' : '#FFFDF7';
   const cardBg = swapped ? 'rgba(255,253,247,0.1)' : '#FFFFFF';
   const fg = swapped ? '#FFFDF7' : '#2D2A24';
@@ -91,4 +91,4 @@ const ElegantMenuItemCard = ({ item, modifiers, totalQuantity, recommendedItems,
   );
 };
 
-export default ElegantMenuItemCard;
+export default ElegantCatalogItemCard;

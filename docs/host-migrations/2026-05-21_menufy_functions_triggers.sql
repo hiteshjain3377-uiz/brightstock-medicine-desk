@@ -98,14 +98,14 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF NEW.menu_item_id IS NOT NULL THEN
-    UPDATE public.SALEzy_menu_items
+  IF NEW.catalog_item_id IS NOT NULL THEN
+    UPDATE public.SALEzy_catalog_items
     SET stock = GREATEST(stock - NEW.quantity, 0)
-    WHERE id = NEW.menu_item_id AND stock IS NOT NULL;
+    WHERE id = NEW.catalog_item_id AND stock IS NOT NULL;
 
-    UPDATE public.SALEzy_menu_items
+    UPDATE public.SALEzy_catalog_items
     SET is_available = false
-    WHERE id = NEW.menu_item_id AND stock IS NOT NULL AND stock <= 0;
+    WHERE id = NEW.catalog_item_id AND stock IS NOT NULL AND stock <= 0;
   END IF;
   RETURN NEW;
 END;

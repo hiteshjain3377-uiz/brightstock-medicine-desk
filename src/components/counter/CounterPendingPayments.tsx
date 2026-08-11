@@ -9,8 +9,8 @@ import { format } from "date-fns";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
-import { WalletRechargeDialog } from "@/components/cafe/WalletRechargeDialog";
-import { MarkAsDueDialog } from "@/components/cafe/MarkAsDueDialog";
+import { WalletRechargeDialog } from "@/components/store/WalletRechargeDialog";
+import { MarkAsDueDialog } from "@/components/store/MarkAsDueDialog";
 
 interface CounterPendingPaymentsProps {
   storeId: string;

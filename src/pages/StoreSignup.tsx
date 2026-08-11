@@ -41,7 +41,7 @@ const INCLUDED_FEATURES = [
   "POS Billing",
   "Order Management",
   "Scan & QR Order",
-  "Digital QR Menu",
+  "Digital QR Catalog",
   "Easy GST Billing",
   "Analytics Dashboard",
   "Inventory Management",
@@ -887,7 +887,7 @@ const StoreSignup = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="storeName">Store Name *</Label>
-                        <Input id="storeName" placeholder="e.g., Morning Brew Cafe" value={storeName} onChange={(e) => setStoreName(e.target.value)} />
+                        <Input id="storeName" placeholder="e.g., Morning Brew Store" value={storeName} onChange={(e) => setStoreName(e.target.value)} />
                       </div>
                       {supportedCountries.length > 0 && (
                         <div className="space-y-2">
@@ -1917,7 +1917,7 @@ const StoreSignup = () => {
           <div className="space-y-4 text-sm">
             <p className="text-muted-foreground">
               SALEzy charges a small one-time registration fee to keep the platform safe, reliable
-              and sustainable for genuine restaurant owners. Here's exactly where it goes and why
+              and sustainable for genuine store owners. Here's exactly where it goes and why
               it matters:
             </p>
 
@@ -1949,7 +1949,7 @@ const StoreSignup = () => {
                 <div>
                   <p className="font-medium text-foreground">Discourages Spam & Malicious Use</p>
                   <p className="text-muted-foreground text-xs mt-1">
-                    Protects the platform from bots, phishing attempts, fraudulent menus and any
+                    Protects the platform from bots, phishing attempts, fraudulent catalogs and any
                     kind of misuse or violent / illegal content being uploaded.
                   </p>
                 </div>
@@ -1961,7 +1961,7 @@ const StoreSignup = () => {
                   <p className="font-medium text-foreground">Covers Onboarding Infrastructure</p>
                   <p className="text-muted-foreground text-xs mt-1">
                     Provisions your dedicated store database, secure storage, SMS / email
-                    verification, QR codes and digital menu hosting on day one.
+                    verification, QR codes and digital catalog hosting on day one.
                   </p>
                 </div>
               </div>

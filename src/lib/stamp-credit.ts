@@ -20,7 +20,7 @@ export interface CreditStampResult {
 /**
  * Award a single loyalty stamp to a customer for a given order.
  * Idempotent per order: calling twice for the same order_id is a no-op.
- * Used when the cafe admin/counter ACCEPTS a QR-menu order.
+ * Used when the store admin/counter ACCEPTS a QR-catalog order.
  */
 export async function creditStampForAcceptedOrder(opts: {
   storeId: string;

@@ -55,7 +55,7 @@ const Intro: React.FC = () => {
             maxWidth: 1000,
           }}
         >
-          Build your menu
+          Build your catalog
           <br />
           <span style={{ color: COLORS.primary, fontStyle: "italic" }}>in 5 steps.</span>
         </div>
@@ -81,7 +81,7 @@ const Intro: React.FC = () => {
             opacity: subY,
           }}
         >
-          From empty dashboard to live QR menu — under a minute.
+          From empty dashboard to live QR catalog — under a minute.
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -290,7 +290,7 @@ const Outro: React.FC = () => {
           transform: `translateY(${interpolate(subIn, [0, 1], [20, 0])}px)`,
         }}
       >
-        Open the Menu tab and start adding your first item.
+        Open the Catalog tab and start adding your first item.
       </div>
     </AbsoluteFill>
   );

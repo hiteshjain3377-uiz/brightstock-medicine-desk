@@ -11,8 +11,8 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-white text-foreground">
-      <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full">
+    <div className="flex min-h-screen w-full flex-col bg-white text-foreground">
+      <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full mx-auto">
         <div className="mb-8 w-full">
           <img 
             src={errorIllustration.url} 
@@ -27,7 +27,9 @@ const NotFound = () => {
           Go to Homepage
         </a>
       </div>
-      <BrandFooter />
+      <div className="w-full">
+        <BrandFooter />
+      </div>
     </div>
   );
 };

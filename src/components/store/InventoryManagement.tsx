@@ -125,13 +125,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   useEffect(() => { fetchData(); }, [storeId]);
 
-  // Auto recommend pairings based on category
-  const getAutoPairings = (categoryId: string, currentId?: string): string[] => {
-    const sameCategory = items.filter(i => i.category_id === categoryId && i.id !== currentId && i.is_bestseller);
-    const otherBestsellers = items.filter(i => i.category_id !== categoryId && i.is_bestseller && i.id !== currentId);
-    const pairings = [...sameCategory.slice(0, 1), ...otherBestsellers.slice(0, 2)].map(i => i.name);
-    return pairings;
-  };
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
     const stockVal = newStock === "" ? null : parseInt(newStock);

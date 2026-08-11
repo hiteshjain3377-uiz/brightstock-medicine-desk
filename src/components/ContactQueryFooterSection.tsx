@@ -105,7 +105,7 @@ const ContactQueryFooterSection = () => {
       <div className="relative mx-auto grid max-w-7xl gap-10 rounded-[2rem] border border-border/70 bg-card px-6 py-8 shadow-card sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:px-12 lg:py-12">
         <div className="max-w-xl">
           <img
-            src={callCenterImage}
+            src={contactSupportAsset.url}
             alt="Customer support team ready to help"
             className="w-full h-auto rounded-xl"
             loading="lazy"

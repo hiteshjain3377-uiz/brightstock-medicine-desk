@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
-} from "@/components/ui/dropdown-catalog";
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { StoreSwitchDialog } from "./StoreSwitchDialog";
 

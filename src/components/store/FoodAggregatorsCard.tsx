@@ -75,10 +75,10 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="w-5 h-5" />
-            Food Aggregators
+            External Platforms
           </CardTitle>
           <CardDescription>
-            Add your food delivery platforms (e.g., Zomato, Swiggy, Uber Eats) to use them in POS phone orders
+            Add your external sales platforms (e.g., Zomato, Swiggy, Uber Eats) to use them in POS orders
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -112,7 +112,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground text-center py-4">
-              No food aggregators added yet. Add your first one below.
+              No platforms added yet. Add your first one below.
             </p>
           )}
 
@@ -149,7 +149,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete "{deleteTarget?.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove this food aggregator. Existing orders tagged with this platform will keep their label.
+              This will remove this external platform. Existing orders tagged with this platform will keep their label.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -65,29 +65,29 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
         >
           <div style={{ fontSize: "9px", letterSpacing: "1px" }}>TOKEN</div>
           <div style={{ fontSize: "30px", fontWeight: "bold", lineHeight: 1 }}>
-            {order ticket.token}
+            {kot.token}
           </div>
         </div>
 
         <div style={{ fontSize: "10px", marginBottom: "2px" }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Order:</span>
-            <span style={{ fontWeight: "bold" }}>{order ticket.orderNumber}</span>
+            <span style={{ fontWeight: "bold" }}>{kot.orderNumber}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Time:</span>
-            <span>{fmtTime(order ticket.date)}</span>
+            <span>{fmtTime(kot.date)}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>Type:</span>
             <span style={{ textTransform: "uppercase" }}>
-              {order ticket.orderType.replace("_", " ")}
+              {kot.orderType.replace("_", " ")}
             </span>
           </div>
-          {order ticket.tableNumber && (
+          {kot.tableNumber && (
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Table:</span>
-              <span style={{ fontWeight: "bold" }}>{order ticket.tableNumber}</span>
+              <span style={{ fontWeight: "bold" }}>{kot.tableNumber}</span>
             </div>
           )}
         </div>
@@ -107,7 +107,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
         </div>
 
         <div style={{ padding: "2px 0", fontSize: "11px" }}>
-          {order ticket.items.map((it, i) => {
+          {kot.items.map((it, i) => {
             const mods =
               it.modifiers && typeof it.modifiers === "object"
                 ? Array.isArray(it.modifiers)
@@ -136,7 +136,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
           })}
         </div>
 
-        {order ticket.orderNote && (
+        {kot.orderNote && (
           <div
             style={{
               borderTop: "1px dashed #000",
@@ -145,7 +145,7 @@ export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
               fontWeight: "bold",
             }}
           >
-            Order Note: {order ticket.orderNote}
+            Order Note: {kot.orderNote}
           </div>
         )}
 

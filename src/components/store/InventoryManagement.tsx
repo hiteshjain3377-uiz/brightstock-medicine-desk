@@ -328,7 +328,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         return;
       }
 
-      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; stock: number; isVegetarian: boolean; isBestseller: boolean; pairings: string[] }[] = [];
+      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; stock: number; isVegetarian: boolean; isBestseller: boolean; }[] = [];
       const errorRows: { row: number; itemName: string; errors: string[] }[] = [];
       let lastCategoryName = "";
 

@@ -132,10 +132,10 @@ function buildSeed(): Tables {
   // Staff are modeled as named counters + cash-register shifts (the cashier_name
   // field). This is how the real app tracks who is on shift.
   const staff = [
-    { counter: "Counter 1", cashier: "Anita Verma" },
-    { counter: "Counter 2", cashier: "Vikram Joshi" },
-    { counter: "Counter 3", cashier: "Meera Kapoor" },
-    { counter: "Drive-Thru", cashier: "Imran Khan" },
+    { counter: "Counter 1", cashier: "Rohan Gupta" },
+    { counter: "Counter 2", cashier: "Sarah Khan" },
+    { counter: "Counter 3", cashier: "Amit Singh" },
+    { counter: "Online Orders", cashier: "Priya Sharma" },
   ];
   const counters = staff.map((s) => ({
     id: uuid(),

@@ -167,8 +167,8 @@ interface BillFormatPreviewProps {
 }
 
 const BillFormatPreview = ({ format, currencySymbol = "₹" }: BillFormatPreviewProps) => {
-  const isKot58 = format === "order ticket_thermal58";
-  const isKot80 = format === "order ticket_thermal80";
+  const isKot58 = format === "kot_thermal58";
+  const isKot80 = format === "kot_thermal80";
   const isKotCombo = isKot58 || isKot80;
 
   const label = format === "thermal58" ? "Thermal 58mm"

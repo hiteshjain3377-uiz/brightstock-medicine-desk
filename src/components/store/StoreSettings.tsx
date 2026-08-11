@@ -99,7 +99,7 @@ interface StoreSettings {
   catalog_theme: string;
   catalog_colors_swapped: boolean;
   default_bill_format: string;
-  order ticket_bill_print_delay_ms: number;
+  kot_bill_print_delay_ms: number;
 }
 
 // Helper function to extract lat/lng from Google Maps URL
@@ -302,7 +302,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     catalog_theme: "default",
     catalog_colors_swapped: false,
     default_bill_format: "thermal58",
-    order ticket_bill_print_delay_ms: 1800,
+    kot_bill_print_delay_ms: 1800,
   });
 
   // Logo upload states
@@ -568,13 +568,13 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           catalog_theme: (data as any).catalog_theme || "default",
           catalog_colors_swapped: (data as any).catalog_colors_swapped || false,
           default_bill_format: (data as any).default_bill_format || "thermal58",
-          order ticket_bill_print_delay_ms:
-            typeof (data as any).order ticket_bill_print_delay_ms === "number"
-              ? (data as any).order ticket_bill_print_delay_ms
+          kot_bill_print_delay_ms:
+            typeof (data as any).kot_bill_print_delay_ms === "number"
+              ? (data as any).kot_bill_print_delay_ms
               : (() => {
                   try {
                     const stored = localStorage.getItem(
-                      `order ticket_bill_print_delay_ms:${storeId}`,
+                      `kot_bill_print_delay_ms:${storeId}`,
                     );
                     const n = stored ? Number(stored) : NaN;
                     return Number.isFinite(n) ? n : 1800;
@@ -633,7 +633,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       const clampedKotDelay = Math.max(
         0,
-        Math.min(10000, Number(settings.order ticket_bill_print_delay_ms) || 1800)
+        Math.min(10000, Number(settings.kot_bill_print_delay_ms) || 1800)
       );
 
       const basePayload: Record<string, unknown> = {
@@ -681,15 +681,15 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           default_bill_format: settings.default_bill_format || "thermal58",
       };
 
-      // Try with the new order ticket_bill_print_delay_ms column; if the host DB
+      // Try with the new kot_bill_print_delay_ms column; if the host DB
       // hasn't had the migration applied yet, retry without it and persist
       // the value in localStorage so the setting still works client-side.
       let { error } = await supabase
         .from("SALEzy_stores")
-        .update({ ...basePayload, order ticket_bill_print_delay_ms: clampedKotDelay } as any)
+        .update({ ...basePayload, kot_bill_print_delay_ms: clampedKotDelay } as any)
         .eq("id", storeId);
 
-      if (error && /order ticket_bill_print_delay_ms/i.test(error.message || "")) {
+      if (error && /kot_bill_print_delay_ms/i.test(error.message || "")) {
         const retry = await supabase
           .from("SALEzy_stores")
           .update(basePayload as any)
@@ -701,7 +701,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       try {
         localStorage.setItem(
-          `order ticket_bill_print_delay_ms:${storeId}`,
+          `kot_bill_print_delay_ms:${storeId}`,
           String(clampedKotDelay),
         );
       } catch {}
@@ -1695,12 +1695,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               {([
                 { value: "thermal58", label: "Thermal 58mm", desc: "Small receipt printer" },
                 { value: "thermal80", label: "Thermal 80mm", desc: "Wide receipt printer" },
-                { value: "order ticket_thermal58", label: "Order Ticket + Bill 58mm", desc: "Operations Order Ticket then customer bill" },
-                { value: "order ticket_thermal80", label: "Order Ticket + Bill 80mm", desc: "Operations Order Ticket then customer bill" },
+                { value: "kot_thermal58", label: "Order Ticket + Bill 58mm", desc: "Operations Order Ticket then customer bill" },
+                { value: "kot_thermal80", label: "Order Ticket + Bill 80mm", desc: "Operations Order Ticket then customer bill" },
                 { value: "a4", label: "A4 GST Invoice", desc: "Full page invoice" },
                 { value: "a5", label: "A5 Half Page", desc: "Compact invoice" },
               ] as const).filter((fmt) => {
-                const isKot = fmt.value === "order ticket_thermal58" || fmt.value === "order ticket_thermal80";
+                const isKot = fmt.value === "kot_thermal58" || fmt.value === "kot_thermal80";
                 return order ticketBillMode ? isKot : !isKot;
               }).map((fmt) => (
                 <label
@@ -2381,9 +2381,9 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   setKotBillModeEnabled(checked);
                   // Reset the currently selected format if it no longer matches the mode.
                   const current = settings.default_bill_format;
-                  const isKot = current === "order ticket_thermal58" || current === "order ticket_thermal80";
+                  const isKot = current === "kot_thermal58" || current === "kot_thermal80";
                   if (checked && !isKot) {
-                    handleChange("default_bill_format", "order ticket_thermal58");
+                    handleChange("default_bill_format", "kot_thermal58");
                   } else if (!checked && isKot) {
                     handleChange("default_bill_format", "thermal58");
                   }

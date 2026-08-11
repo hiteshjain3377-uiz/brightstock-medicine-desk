@@ -90,7 +90,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [membershipModuleEnabled, setMembershipModuleEnabled] = useState(false);
   const [walletModuleEnabled, setWalletModuleEnabled] = useState(false);
 
-  const [order ticketMode, setKotMode] = useState<boolean>(shouldShowToken());
+  const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
   useEffect(() => subscribeKotBillMode(setKotMode), []);
 
   // Search / filters / date range (mirrors admin Orders tab)
@@ -125,7 +125,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const fetchStoreSettings = async () => {
     const { data } = await supabase
       .from("SALEzy_stores")
-      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, order ticket_bill_print_delay_ms")
+      .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
       .single();
     if (data) setStoreSettings(data);
@@ -396,10 +396,10 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         | "thermal80"
         | "a4"
         | "a5"
-        | "order ticket_thermal58"
-        | "order ticket_thermal80") || "thermal58";
+        | "kot_thermal58"
+        | "kot_thermal80") || "thermal58";
     const fmt = effectiveBillFormat(rawFmt) as typeof rawFmt;
-    const isKotCombo = fmt === "order ticket_thermal58" || fmt === "order ticket_thermal80";
+    const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
 
     // Validate tokenNumber: must be a finite integer in the Order Ticket day range (101-999).
     const rawToken = (order as any).token_number;
@@ -471,7 +471,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         tokenNumber: shouldShowToken() ? tokenNumber : null,
         orderNote,
       },
-    }, cs, typeof storeSettings.order ticket_bill_print_delay_ms === "number" ? storeSettings.order ticket_bill_print_delay_ms : 1800);
+    }, cs, typeof storeSettings.kot_bill_print_delay_ms === "number" ? storeSettings.kot_bill_print_delay_ms : 1800);
   };
 
 
@@ -480,7 +480,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     switch (status) {
       case "pending": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
       case "accepted": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
-      case "order ticket_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
+      case "kot_sent": return "bg-orange-subtle text-orange-subtle-foreground border-orange-subtle";
       case "preparing": return "bg-blue-subtle text-blue-subtle-foreground border-blue-subtle";
       case "ready": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
       case "served": return "bg-green-subtle text-green-subtle-foreground border-green-subtle";
@@ -719,7 +719,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <div className="flex items-center gap-2 flex-wrap">
                     {getOrderTypeIcon(order.order_type)}
                     <span className="font-mono font-bold">{order.order_number}</span>
-                    {order ticketMode && order.token_number != null && (
+                    {kotMode && order.token_number != null && (
                       <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                         {formatToken(order.token_number)}
                       </span>
@@ -808,7 +808,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
                   {["accepted","preparing","ready","served","completed"].includes(order.status) && (() => {
                     const fmt = effectiveBillFormat(storeSettings?.default_bill_format);
-                    const isKotCombo = fmt === "order ticket_thermal58" || fmt === "order ticket_thermal80";
+                    const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
                     return (
                       <Button size="sm" variant="outline" className="flex-1 min-w-[90px]" onClick={() => handleFormatPrint(order)}>
                         <FileText className="w-3 h-3 mr-1" /> {isKotCombo ? "Order Ticket + Bill" : "Bill"}
@@ -1006,7 +1006,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                       handleFormatPrint(ord);
                     }}
                   >
-                    <FileText className="w-4 h-4 mr-1" /> {(() => { const fmt = effectiveBillFormat(storeSettings?.default_bill_format); return fmt === "order ticket_thermal58" || fmt === "order ticket_thermal80" ? "Print Order Ticket + Bill" : "Print Bill"; })()}
+                    <FileText className="w-4 h-4 mr-1" /> {(() => { const fmt = effectiveBillFormat(storeSettings?.default_bill_format); return fmt === "kot_thermal58" || fmt === "kot_thermal80" ? "Print Order Ticket + Bill" : "Print Bill"; })()}
                   </Button>
                 )}
                 {["accepted","preparing","ready","served","completed"].includes(selectedOrder.status) && selectedOrder.payment_status === "paid" && selectedOrder.customer_phone && (

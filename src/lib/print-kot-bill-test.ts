@@ -1,4 +1,4 @@
-import { printInFormat, DEFAULT_Order Ticket_BILL_DELAY_MS } from "@/components/store/BillFormatSelector";
+import { printInFormat, DEFAULT_KOT_BILL_DELAY_MS } from "@/components/store/BillFormatSelector";
 
 /**
  * Prints a sample Order Ticket + customer bill sequence so the user can verify:
@@ -13,9 +13,9 @@ import { printInFormat, DEFAULT_Order Ticket_BILL_DELAY_MS } from "@/components/
  */
 export function printKotBillTest(
   width: "58mm" | "80mm",
-  order ticketBillDelayMs: number = DEFAULT_Order Ticket_BILL_DELAY_MS,
+  order ticketBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS,
 ): void {
-  const format = width === "58mm" ? "order ticket_thermal58" : "order ticket_thermal80";
+  const format = width === "58mm" ? "kot_thermal58" : "kot_thermal80";
   const now = new Date();
 
 

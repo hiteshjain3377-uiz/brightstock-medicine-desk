@@ -177,7 +177,7 @@ function buildSeed(): Tables {
     const it = items[i % items.length];
     const qty = 1 + (i % 3);
     const subtotal = it.price * qty;
-    const tax = Math.round(subtotal * 0.05);
+    const tax = Math.round(subtotal * 0.18);
     const total = subtotal + tax;
     const oid = uuid();
     const cn = counters[i % counters.length];

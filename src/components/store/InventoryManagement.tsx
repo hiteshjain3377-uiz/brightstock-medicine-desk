@@ -699,19 +699,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                           </button>
                         )}
                       </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1 max-w-[150px]">
-                          {(item.recommended_pairing || []).slice(0, 2).map((p, i) => (
-                            <Badge key={i} variant="outline" className="text-[10px] px-1.5">{p}</Badge>
-                          ))}
-                          {(item.recommended_pairing || []).length > 2 && (
-                            <Badge variant="outline" className="text-[10px] px-1.5">+{(item.recommended_pairing || []).length - 2}</Badge>
-                          )}
-                          {(!item.recommended_pairing || item.recommended_pairing.length === 0) && (
-                            <span className="text-xs text-muted-foreground">—</span>
-                          )}
-                        </div>
-                      </TableCell>
                       <TableCell className="text-center">
                         <Switch
                           checked={item.is_available}

@@ -320,7 +320,7 @@ export const ManualPlatformOrder = ({
                     {agg.name}
                   </Button>
                 )) : (
-                  <p className="text-xs text-muted-foreground">No food aggregators configured. Add them in Settings → Modules.</p>
+                  <p className="text-xs text-muted-foreground">No external platforms configured. Add them in Settings → Modules.</p>
                 )}
               </div>
             </div>

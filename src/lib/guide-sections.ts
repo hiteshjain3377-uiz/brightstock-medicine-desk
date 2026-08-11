@@ -624,7 +624,7 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: "food-aggregators",
-    title: "Food Aggregators",
+    title: "External Platforms",
     icon: Bike,
     description: "Manage online food delivery platforms (Zomato, Swiggy, etc.) connected to your store.",
     subGuides: [

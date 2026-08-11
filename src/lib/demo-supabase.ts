@@ -189,7 +189,7 @@ function buildSeed(): Tables {
       customer_name: cust.name,
       customer_phone: cust.phone,
       status: "completed",
-      order_type: ["dine_in", "takeaway", "delivery"][i % 3],
+      order_type: ["in_store", "pickup", "delivery"][i % 3],
       subtotal,
       tax_amount: tax,
       total_amount: total,

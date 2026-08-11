@@ -72,29 +72,29 @@ function buildSeed(): Tables {
 
   const items: Row[] = [
     // Electronics
-    item(categories[0].id, "Smartphone X1", 45000, true, 25, ["Screen Guard", "Back Cover"]),
-    item(categories[0].id, "Laptop Pro 14", 85000, true, 10, ["Wireless Mouse", "Laptop Bag"]),
-    item(categories[0].id, "Tablet Air", 32000, true, 15, ["Stylus Pen"]),
-    item(categories[0].id, "Bluetooth Speaker", 4500, true, 40, ["Charging Cable"]),
-    item(categories[0].id, "Gaming Console", 49999, true, 8, ["Wireless Controller"]),
+    item(categories[0].id, "Smartphone X1", 45000, true, 25),
+    item(categories[0].id, "Laptop Pro 14", 85000, true, 10),
+    item(categories[0].id, "Tablet Air", 32000, true, 15),
+    item(categories[0].id, "Bluetooth Speaker", 4500, true, 40),
+    item(categories[0].id, "Gaming Console", 49999, true, 8),
     // Wearables
-    item(categories[1].id, "Smart Watch S3", 12500, true, 30, ["Extra Straps"]),
-    item(categories[1].id, "Fitness Band Z", 2999, true, 50, ["Charging Dock"]),
-    item(categories[1].id, "Wireless Earbuds", 8999, true, 45, ["Silicone Case"]),
-    item(categories[1].id, "Analog Men's Watch", 5500, true, 20, ["Leather Belt"]),
+    item(categories[1].id, "Smart Watch S3", 12500, true, 30),
+    item(categories[1].id, "Fitness Band Z", 2999, true, 50),
+    item(categories[1].id, "Wireless Earbuds", 8999, true, 45),
+    item(categories[1].id, "Analog Men's Watch", 5500, true, 20),
     // Accessories
-    item(categories[2].id, "Wireless Mouse", 1200, true, 60, ["Mouse Pad"]),
-    item(categories[2].id, "Mechanical Keyboard", 3500, true, 25, ["Wrist Rest"]),
-    item(categories[2].id, "USB-C Hub", 2200, true, 35, ["HDMI Cable"]),
-    item(categories[2].id, "Screen Guard", 499, true, 100, ["Smartphone X1"]),
-    item(categories[2].id, "Back Cover", 799, true, 80, ["Smartphone X1"]),
-    item(categories[2].id, "Laptop Bag", 2500, true, 15, ["Laptop Pro 14"]),
+    item(categories[2].id, "Wireless Mouse", 1200, true, 60),
+    item(categories[2].id, "Mechanical Keyboard", 3500, true, 25),
+    item(categories[2].id, "USB-C Hub", 2200, true, 35),
+    item(categories[2].id, "Screen Guard", 499, true, 100),
+    item(categories[2].id, "Back Cover", 799, true, 80),
+    item(categories[2].id, "Laptop Bag", 2500, true, 15),
     // Gadgets
-    item(categories[3].id, "Smart Plug", 999, true, 55, ["Smart Bulb"]),
-    item(categories[3].id, "Smart Bulb", 799, true, 70, ["Smart Plug"]),
-    item(categories[3].id, "Power Bank 20k mAh", 1800, true, 40, ["Charging Cable"]),
-    item(categories[3].id, "Action Camera", 15000, true, 12, ["SD Card", "Tripod"]),
-    item(categories[3].id, "Mini Drone", 25000, true, 5, ["Extra Battery"]),
+    item(categories[3].id, "Smart Plug", 999, true, 55),
+    item(categories[3].id, "Smart Bulb", 799, true, 70),
+    item(categories[3].id, "Power Bank 20k mAh", 1800, true, 40),
+    item(categories[3].id, "Action Camera", 15000, true, 12),
+    item(categories[3].id, "Mini Drone", 25000, true, 5),
   ];
 
   // Variants & modifiers (customize add-ons) for common items

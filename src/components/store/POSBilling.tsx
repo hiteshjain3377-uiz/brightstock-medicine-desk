@@ -140,7 +140,7 @@ interface StoreSettings {
   business_whatsapp_number: string | null;
   slug: string | null;
   default_bill_format: string | null;
-  order ticket_bill_print_delay_ms: number;
+  kot_bill_print_delay_ms: number;
 }
 
 interface POSBillingProps {
@@ -474,7 +474,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       supabase.from("SALEzy_store_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("SALEzy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("SALEzy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("SALEzy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, order ticket_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
+      supabase.from("SALEzy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
       supabase.from("SALEzy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
     ]);
     
@@ -535,9 +535,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         business_whatsapp_number: (storeRes.data as any).business_whatsapp_number || null,
         slug: (storeRes.data as any).slug || null,
         default_bill_format: (storeRes.data as any).default_bill_format || "thermal58",
-        order ticket_bill_print_delay_ms:
-          typeof (storeRes.data as any).order ticket_bill_print_delay_ms === "number"
-            ? (storeRes.data as any).order ticket_bill_print_delay_ms
+        kot_bill_print_delay_ms:
+          typeof (storeRes.data as any).kot_bill_print_delay_ms === "number"
+            ? (storeRes.data as any).kot_bill_print_delay_ms
             : 1800,
       });
     }
@@ -1567,7 +1567,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setLastOrderData({
       orderNumber,
       tableNumber: tableInfo?.table_number,
-      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("SALEzy:order ticket_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
+      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
       snapshot: {
 
         items: cart.map(item => ({
@@ -1653,12 +1653,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const handlePrintAndReset = () => {
     const rawFmt = storeSettings?.default_bill_format || "thermal58";
-    const order ticketOn = typeof window !== "undefined" && localStorage.getItem("SALEzy:order ticket_bill_mode_enabled") === "1";
-    const fmt = !order ticketOn && (rawFmt === "order ticket_thermal58" || rawFmt === "order ticket_thermal80")
-      ? (rawFmt === "order ticket_thermal80" ? "thermal80" : "thermal58")
+    const kotOn = typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1";
+    const fmt = !kotOn && (rawFmt === "kot_thermal58" || rawFmt === "kot_thermal80")
+      ? (rawFmt === "kot_thermal80" ? "thermal80" : "thermal58")
       : rawFmt;
     // Order Ticket + Bill combo formats: print operations ticket then customer receipt.
-    if ((fmt === "order ticket_thermal58" || fmt === "order ticket_thermal80") && lastOrderData && storeSettings) {
+    if ((fmt === "kot_thermal58" || fmt === "kot_thermal80") && lastOrderData && storeSettings) {
       const snap = lastOrderData.snapshot;
       printInFormat(fmt as any, {
         store: {
@@ -1697,7 +1697,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           tokenNumber: lastOrderData.tokenNumber ?? null,
           orderNote: specialInstructions || null,
         },
-      }, cs, (storeSettings as any).order ticket_bill_print_delay_ms);
+      }, cs, (storeSettings as any).kot_bill_print_delay_ms);
 
     } else {
       printReceipt(receiptRef.current);

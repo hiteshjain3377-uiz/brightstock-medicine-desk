@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 
-export interface Order TicketItem {
+export interface KOTItem {
   name: string;
   quantity: number;
   variant?: string | null;
@@ -8,27 +8,27 @@ export interface Order TicketItem {
   special_instructions?: string | null;
 }
 
-export interface Order TicketData {
+export interface KOTData {
   token: string;                 // "T-123"
   orderNumber: string;
   orderType: string;             // dine_in | takeaway | delivery
   date: Date;
   tableNumber?: string | null;
-  items: Order TicketItem[];
+  items: KOTItem[];
   orderNote?: string | null;
 }
 
-interface PrintableOrder TicketProps {
+interface PrintableKOTProps {
   storeName: string;
-  order ticket: Order TicketData;
+  kot: KOTData;
 }
 
 /**
  * Operations Order Ticket — NO prices, large token, compact thermal layout.
  * 58mm friendly.
  */
-export const PrintableOrder Ticket = forwardRef<HTMLDivElement, PrintableOrder TicketProps>(
-  ({ storeName, order ticket }, ref) => {
+export const PrintableKOT = forwardRef<HTMLDivElement, PrintableKOTProps>(
+  ({ storeName, kot }, ref) => {
     const fmtTime = (d: Date) =>
       d.toLocaleString("en-IN", {
         day: "2-digit",
@@ -164,11 +164,11 @@ export const PrintableOrder Ticket = forwardRef<HTMLDivElement, PrintableOrder T
     );
   }
 );
-PrintableOrder Ticket.displayName = "PrintableOrder Ticket";
+PrintableKOT.displayName = "PrintableKOT";
 
 import { printHtmlDocument } from "@/lib/print-html";
 
-export const printOrder Ticket = (el: HTMLDivElement | null) => {
+export const printKOT = (el: HTMLDivElement | null) => {
   if (!el) return;
   const html = `<!DOCTYPE html><html><head><title>Order Ticket</title>
 <style>

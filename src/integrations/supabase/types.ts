@@ -146,7 +146,7 @@ export type Database = {
         }
         Relationships: []
       }
-      store_tables: {
+      cafe_tables: {
         Row: {
           capacity: number | null
           created_at: string
@@ -188,7 +188,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "store_tables_store_id_fkey"
+            foreignKeyName: "cafe_tables_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -275,21 +275,21 @@ export type Database = {
           combo_id: string
           created_at: string
           id: string
-          catalog_item_id: string
+          menu_item_id: string
           quantity: number | null
         }
         Insert: {
           combo_id: string
           created_at?: string
           id?: string
-          catalog_item_id: string
+          menu_item_id: string
           quantity?: number | null
         }
         Update: {
           combo_id?: string
           created_at?: string
           id?: string
-          catalog_item_id?: string
+          menu_item_id?: string
           quantity?: number | null
         }
         Relationships: [
@@ -301,10 +301,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "combo_items_catalog_item_id_fkey"
-            columns: ["catalog_item_id"]
+            foreignKeyName: "combo_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
             isOneToOne: false
-            referencedRelation: "catalog_items"
+            referencedRelation: "menu_items"
             referencedColumns: ["id"]
           },
         ]
@@ -988,7 +988,7 @@ export type Database = {
           created_at: string
           id: string
           is_available: boolean | null
-          catalog_item_id: string
+          menu_item_id: string
           modifier_type: string | null
           name: string
           price: number
@@ -998,7 +998,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_available?: boolean | null
-          catalog_item_id: string
+          menu_item_id: string
           modifier_type?: string | null
           name: string
           price?: number
@@ -1008,7 +1008,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_available?: boolean | null
-          catalog_item_id?: string
+          menu_item_id?: string
           modifier_type?: string | null
           name?: string
           price?: number
@@ -1016,10 +1016,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "item_modifiers_catalog_item_id_fkey"
-            columns: ["catalog_item_id"]
+            foreignKeyName: "item_modifiers_menu_item_id_fkey"
+            columns: ["menu_item_id"]
             isOneToOne: false
-            referencedRelation: "catalog_items"
+            referencedRelation: "menu_items"
             referencedColumns: ["id"]
           },
           {
@@ -1037,7 +1037,7 @@ export type Database = {
           display_order: number | null
           id: string
           is_available: boolean | null
-          catalog_item_id: string
+          menu_item_id: string
           name: string
           price: number
           store_id: string
@@ -1047,7 +1047,7 @@ export type Database = {
           display_order?: number | null
           id?: string
           is_available?: boolean | null
-          catalog_item_id: string
+          menu_item_id: string
           name: string
           price?: number
           store_id: string
@@ -1057,17 +1057,17 @@ export type Database = {
           display_order?: number | null
           id?: string
           is_available?: boolean | null
-          catalog_item_id?: string
+          menu_item_id?: string
           name?: string
           price?: number
           store_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "item_variants_catalog_item_id_fkey"
-            columns: ["catalog_item_id"]
+            foreignKeyName: "item_variants_menu_item_id_fkey"
+            columns: ["menu_item_id"]
             isOneToOne: false
-            referencedRelation: "catalog_items"
+            referencedRelation: "menu_items"
             referencedColumns: ["id"]
           },
           {
@@ -1219,7 +1219,7 @@ export type Database = {
         }
         Relationships: []
       }
-      catalog_categories: {
+      menu_categories: {
         Row: {
           created_at: string
           description: string | null
@@ -1255,7 +1255,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "catalog_categories_store_id_fkey"
+            foreignKeyName: "menu_categories_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -1263,7 +1263,7 @@ export type Database = {
           },
         ]
       }
-      catalog_items: {
+      menu_items: {
         Row: {
           category_id: string
           cost_price: number | null
@@ -1332,14 +1332,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "catalog_items_category_id_fkey"
+            foreignKeyName: "menu_items_category_id_fkey"
             columns: ["category_id"]
             isOneToOne: false
-            referencedRelation: "catalog_categories"
+            referencedRelation: "menu_categories"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "catalog_items_store_id_fkey"
+            foreignKeyName: "menu_items_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -1347,7 +1347,7 @@ export type Database = {
           },
         ]
       }
-      catalogfy_dashboard_banners: {
+      menufy_dashboard_banners: {
         Row: {
           created_at: string
           display_order: number
@@ -1374,7 +1374,7 @@ export type Database = {
         }
         Relationships: []
       }
-      catalogfy_expenses: {
+      menufy_expenses: {
         Row: {
           amount: number
           bill_number: string | null
@@ -1458,7 +1458,7 @@ export type Database = {
         }
         Relationships: []
       }
-      catalogfy_pending_store_payments: {
+      menufy_pending_store_payments: {
         Row: {
           amount: number
           created_at: string
@@ -1512,46 +1512,46 @@ export type Database = {
         }
         Relationships: []
       }
-      occasion_catalog_items: {
+      occasion_menu_items: {
         Row: {
           created_at: string
           display_order: number | null
           id: string
-          catalog_item_id: string
-          occasion_catalog_id: string
+          menu_item_id: string
+          occasion_menu_id: string
         }
         Insert: {
           created_at?: string
           display_order?: number | null
           id?: string
-          catalog_item_id: string
-          occasion_catalog_id: string
+          menu_item_id: string
+          occasion_menu_id: string
         }
         Update: {
           created_at?: string
           display_order?: number | null
           id?: string
-          catalog_item_id?: string
-          occasion_catalog_id?: string
+          menu_item_id?: string
+          occasion_menu_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "occasion_catalog_items_catalog_item_id_fkey"
-            columns: ["catalog_item_id"]
+            foreignKeyName: "occasion_menu_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
             isOneToOne: false
-            referencedRelation: "catalog_items"
+            referencedRelation: "menu_items"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "occasion_catalog_items_occasion_catalog_id_fkey"
-            columns: ["occasion_catalog_id"]
+            foreignKeyName: "occasion_menu_items_occasion_menu_id_fkey"
+            columns: ["occasion_menu_id"]
             isOneToOne: false
-            referencedRelation: "occasion_catalogs"
+            referencedRelation: "occasion_menus"
             referencedColumns: ["id"]
           },
         ]
       }
-      occasion_catalogs: {
+      occasion_menus: {
         Row: {
           background_color: string | null
           created_at: string
@@ -1596,7 +1596,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "occasion_catalogs_store_id_fkey"
+            foreignKeyName: "occasion_menus_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -1609,8 +1609,8 @@ export type Database = {
           created_at: string
           id: string
           item_name: string
-          order ticket_printed: boolean | null
-          catalog_item_id: string | null
+          kot_printed: boolean | null
+          menu_item_id: string | null
           modifiers: Json | null
           order_id: string
           quantity: number
@@ -1624,8 +1624,8 @@ export type Database = {
           created_at?: string
           id?: string
           item_name: string
-          order ticket_printed?: boolean | null
-          catalog_item_id?: string | null
+          kot_printed?: boolean | null
+          menu_item_id?: string | null
           modifiers?: Json | null
           order_id: string
           quantity?: number
@@ -1639,8 +1639,8 @@ export type Database = {
           created_at?: string
           id?: string
           item_name?: string
-          order ticket_printed?: boolean | null
-          catalog_item_id?: string | null
+          kot_printed?: boolean | null
+          menu_item_id?: string | null
           modifiers?: Json | null
           order_id?: string
           quantity?: number
@@ -1652,10 +1652,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "order_items_catalog_item_id_fkey"
-            columns: ["catalog_item_id"]
+            foreignKeyName: "order_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
             isOneToOne: false
-            referencedRelation: "catalog_items"
+            referencedRelation: "menu_items"
             referencedColumns: ["id"]
           },
           {
@@ -1805,7 +1805,7 @@ export type Database = {
             foreignKeyName: "orders_table_id_fkey"
             columns: ["table_id"]
             isOneToOne: false
-            referencedRelation: "store_tables"
+            referencedRelation: "cafe_tables"
             referencedColumns: ["id"]
           },
         ]
@@ -2537,23 +2537,23 @@ export type Database = {
           gst_percentage: number | null
           id: string
           inventory_link_password: string | null
-          operations_display_enabled: boolean | null
-          operations_link_password: string | null
+          kitchen_display_enabled: boolean | null
+          kitchen_link_password: string | null
           latitude: number | null
           logo_url: string | null
           longitude: number | null
-          catalog_access_radius: number | null
-          catalog_access_type: string | null
-          catalog_bg_color: string | null
-          catalog_card_color: string | null
-          catalog_close_time: string | null
-          catalog_colors_swapped: boolean | null
-          catalog_link_password: string | null
-          catalog_logo_url: string | null
-          catalog_open_time: string | null
-          catalog_primary_color: string | null
-          catalog_text_color: string | null
-          catalog_theme: string | null
+          menu_access_radius: number | null
+          menu_access_type: string | null
+          menu_bg_color: string | null
+          menu_card_color: string | null
+          menu_close_time: string | null
+          menu_colors_swapped: boolean | null
+          menu_link_password: string | null
+          menu_logo_url: string | null
+          menu_open_time: string | null
+          menu_primary_color: string | null
+          menu_text_color: string | null
+          menu_theme: string | null
           name: string
           orders_link_password: string | null
           other_platform_api_key: string | null
@@ -2609,23 +2609,23 @@ export type Database = {
           gst_percentage?: number | null
           id?: string
           inventory_link_password?: string | null
-          operations_display_enabled?: boolean | null
-          operations_link_password?: string | null
+          kitchen_display_enabled?: boolean | null
+          kitchen_link_password?: string | null
           latitude?: number | null
           logo_url?: string | null
           longitude?: number | null
-          catalog_access_radius?: number | null
-          catalog_access_type?: string | null
-          catalog_bg_color?: string | null
-          catalog_card_color?: string | null
-          catalog_close_time?: string | null
-          catalog_colors_swapped?: boolean | null
-          catalog_link_password?: string | null
-          catalog_logo_url?: string | null
-          catalog_open_time?: string | null
-          catalog_primary_color?: string | null
-          catalog_text_color?: string | null
-          catalog_theme?: string | null
+          menu_access_radius?: number | null
+          menu_access_type?: string | null
+          menu_bg_color?: string | null
+          menu_card_color?: string | null
+          menu_close_time?: string | null
+          menu_colors_swapped?: boolean | null
+          menu_link_password?: string | null
+          menu_logo_url?: string | null
+          menu_open_time?: string | null
+          menu_primary_color?: string | null
+          menu_text_color?: string | null
+          menu_theme?: string | null
           name: string
           orders_link_password?: string | null
           other_platform_api_key?: string | null
@@ -2681,23 +2681,23 @@ export type Database = {
           gst_percentage?: number | null
           id?: string
           inventory_link_password?: string | null
-          operations_display_enabled?: boolean | null
-          operations_link_password?: string | null
+          kitchen_display_enabled?: boolean | null
+          kitchen_link_password?: string | null
           latitude?: number | null
           logo_url?: string | null
           longitude?: number | null
-          catalog_access_radius?: number | null
-          catalog_access_type?: string | null
-          catalog_bg_color?: string | null
-          catalog_card_color?: string | null
-          catalog_close_time?: string | null
-          catalog_colors_swapped?: boolean | null
-          catalog_link_password?: string | null
-          catalog_logo_url?: string | null
-          catalog_open_time?: string | null
-          catalog_primary_color?: string | null
-          catalog_text_color?: string | null
-          catalog_theme?: string | null
+          menu_access_radius?: number | null
+          menu_access_type?: string | null
+          menu_bg_color?: string | null
+          menu_card_color?: string | null
+          menu_close_time?: string | null
+          menu_colors_swapped?: boolean | null
+          menu_link_password?: string | null
+          menu_logo_url?: string | null
+          menu_open_time?: string | null
+          menu_primary_color?: string | null
+          menu_text_color?: string | null
+          menu_theme?: string | null
           name?: string
           orders_link_password?: string | null
           other_platform_api_key?: string | null
@@ -2953,7 +2953,7 @@ export type Database = {
             foreignKeyName: "table_reservations_table_id_fkey"
             columns: ["table_id"]
             isOneToOne: false
-            referencedRelation: "store_tables"
+            referencedRelation: "cafe_tables"
             referencedColumns: ["id"]
           },
         ]

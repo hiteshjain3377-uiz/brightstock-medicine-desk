@@ -1,7 +1,7 @@
 /**
  * Modular toggle for "Order Ticket + Bill" mode.
  *
- * When ENABLED  → only the Order Ticket + Bill formats (order ticket_thermal58 / order ticket_thermal80)
+ * When ENABLED  → only the Order Ticket + Bill formats (kot_thermal58 / kot_thermal80)
  *                 are offered as bill formats (Settings + print dialogs).
  * When DISABLED → the Order Ticket + Bill formats are hidden from every selector,
  *                 leaving only the plain Thermal / A4 / A5 formats.
@@ -9,7 +9,7 @@
  * Stored per-browser in localStorage so it survives reloads without a schema
  * change. Default is OFF.
  */
-const KEY = "SALEzy:order ticket_bill_mode_enabled";
+const KEY = "SALEzy:kot_bill_mode_enabled";
 
 export function isKotBillModeEnabled(): boolean {
   try {
@@ -36,24 +36,24 @@ export function setKotBillModeEnabled(enabled: boolean): void {
  * current mode are filtered out.
  */
 export function filterFormatsByKotBillMode<T extends { value: string }>(all: T[]): T[] {
-  const order ticketOnly = isKotBillModeEnabled();
+  const kotOnly = isKotBillModeEnabled();
   return all.filter((f) => {
-    const isKot = f.value === "order ticket_thermal58" || f.value === "order ticket_thermal80";
-    return order ticketOnly ? isKot : !isKot;
+    const isKot = f.value === "kot_thermal58" || f.value === "kot_thermal80";
+    return kotOnly ? isKot : !isKot;
   });
 }
 
 /**
  * Returns the format that should actually be used for printing. When Order Ticket + Bill
- * mode is OFF, any stored `order ticket_thermal*` format is downgraded to the equivalent
+ * mode is OFF, any stored `kot_thermal*` format is downgraded to the equivalent
  * plain thermal format so the customer bill prints alone (no operations ticket,
  * no token block).
  */
 export function effectiveBillFormat<T extends string | null | undefined>(fmt: T): string {
   const f = (fmt || "thermal58") as string;
   if (!isKotBillModeEnabled()) {
-    if (f === "order ticket_thermal58") return "thermal58";
-    if (f === "order ticket_thermal80") return "thermal80";
+    if (f === "kot_thermal58") return "thermal58";
+    if (f === "kot_thermal80") return "thermal80";
   }
   return f;
 }
@@ -70,7 +70,7 @@ export function shouldShowToken(): boolean {
 export function subscribeKotBillMode(cb: (enabled: boolean) => void): () => void {
   const local = (e: Event) => cb(Boolean((e as CustomEvent).detail));
   const cross = (e: StorageEvent) => {
-    if (e.key === "SALEzy:order ticket_bill_mode_enabled") cb(e.newValue === "1");
+    if (e.key === "SALEzy:kot_bill_mode_enabled") cb(e.newValue === "1");
   };
   window.addEventListener("SALEzy:order ticket-bill-mode-change", local as EventListener);
   window.addEventListener("storage", cross);

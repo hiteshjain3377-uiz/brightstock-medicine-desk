@@ -329,7 +329,7 @@ export const EditOrderDialog = ({
     }
 
     // Print Additional Order Ticket for delta items only
-    printAdditionalOrder Ticket();
+    printAdditionalKOT();
 
     toast({ title: "Order updated", description: `Added items sent to operations as Additional Order Ticket.` });
     setSaving(false);
@@ -337,7 +337,7 @@ export const EditOrderDialog = ({
     onSaved();
   };
 
-  const printAdditionalOrder Ticket = () => {
+  const printAdditionalKOT = () => {
     if (!order) return;
     const token = formatToken(order.token_number);
     const lines = [

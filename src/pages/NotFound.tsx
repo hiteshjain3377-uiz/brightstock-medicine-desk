@@ -14,16 +14,17 @@ const NotFound = () => {
   return (
     <div className="flex min-h-screen w-full flex-col bg-white text-foreground">
       <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full mx-auto">
-        <a href="/" className="mb-6">
+        <a href="/" className="mb-1">
           <img src={salezyLogo} alt="SALEzy logo" className="h-10 w-auto object-contain sm:h-12" />
         </a>
-        <div className="mb-8 w-full">
+        <div className="mb-4 w-full -mt-2">
           <img 
             src={errorIllustration.url} 
             alt="Page not found" 
             className="w-full h-auto max-h-[60vh] object-contain mx-auto"
           />
         </div>
+
         <a 
           href="/" 
           className="inline-flex items-center justify-center rounded-full bg-[#003a77] px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-[#003a77]/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"

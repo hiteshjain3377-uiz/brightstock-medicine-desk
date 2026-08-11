@@ -226,7 +226,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       is_vegetarian: item.is_vegetarian,
       is_bestseller: item.is_bestseller,
       stock: item.stock !== null ? item.stock.toString() : "",
-      recommended_pairing: item.recommended_pairing?.join(", ") || "",
     });
     setAddDialogOpen(true);
   };

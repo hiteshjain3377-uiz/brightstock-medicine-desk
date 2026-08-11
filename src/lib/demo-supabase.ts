@@ -41,13 +41,13 @@ function buildSeed(): Tables {
     created_at: nowIso,
     updated_at: nowIso,
   });
-  const categories = [cat("Coffee", 0), cat("Tea", 1), cat("Snacks", 2), cat("Desserts", 3)];
+  const categories = [cat("Electronics", 0), cat("Wearables", 1), cat("Accessories", 2), cat("Gadgets", 3)];
 
   const item = (
     cat_id: string,
     name: string,
     price: number,
-    veg = true,
+    inStock = true,
     stock: number | null = null,
     pairing: string[] = [],
   ) => ({
@@ -57,13 +57,13 @@ function buildSeed(): Tables {
     name,
     description: "",
     price,
-    cost_price: Math.round(price * 0.4),
+    cost_price: Math.round(price * 0.7),
     image_url: null,
     is_available: true,
-    is_vegetarian: veg,
-    is_veg: veg,
+    is_vegetarian: false, // Not used in retail but kept for schema compatibility
+    is_veg: false,
     is_bestseller: false,
-    tax_percentage: 5,
+    tax_percentage: 18,
     display_order: 0,
     stock,
     recommended_pairing: pairing,
@@ -72,36 +72,30 @@ function buildSeed(): Tables {
   });
 
   const items: Row[] = [
-    // Coffee
-    item(categories[0].id, "Cappuccino", 180, true, 45, ["Brownie", "Cookies"]),
-    item(categories[0].id, "Latte", 200, true, 38, ["Cheesecake", "Croissant"]),
-    item(categories[0].id, "Espresso", 150, true, 60, ["Cookies"]),
-    item(categories[0].id, "Americano", 140, true, 50, ["Brownie"]),
-    item(categories[0].id, "Mocha", 220, true, 30, ["Brownie", "Ice Cream"]),
-    item(categories[0].id, "Cold Brew", 240, true, 25, ["Cheesecake"]),
-    item(categories[0].id, "Hazelnut Latte", 250, true, 28, ["Cookies"]),
-    // Tea
-    item(categories[1].id, "Masala Chai", 60, true, 80, ["Samosa", "Cookies"]),
-    item(categories[1].id, "Green Tea", 80, true, 55, ["Veg Sandwich"]),
-    item(categories[1].id, "Lemon Tea", 70, true, 40, ["Cookies"]),
-    item(categories[1].id, "Iced Tea", 110, true, 35, ["Veg Sandwich"]),
-    item(categories[1].id, "Kashmiri Kahwa", 120, true, 20, ["Brownie"]),
-    // Snacks
-    item(categories[2].id, "Veg Sandwich", 140, true, 22, ["Masala Chai", "Iced Tea"]),
-    item(categories[2].id, "Chicken Roll", 220, false, 15, ["Cold Brew", "Iced Tea"]),
-    item(categories[2].id, "Samosa", 40, true, 70, ["Masala Chai"]),
-    item(categories[2].id, "Paneer Wrap", 180, true, 18, ["Iced Tea", "Cold Brew"]),
-    item(categories[2].id, "French Fries", 130, true, 40, ["Cold Brew", "Iced Tea"]),
-    item(categories[2].id, "Garlic Bread", 150, true, 25, ["Cappuccino", "Mocha"]),
-    item(categories[2].id, "Pasta Alfredo", 260, true, 16, ["Cold Brew", "Mocha"]),
-    // Desserts
-    item(categories[3].id, "Brownie", 160, true, 24, ["Cappuccino", "Mocha"]),
-    item(categories[3].id, "Cheesecake", 220, true, 14, ["Latte", "Cold Brew"]),
-    item(categories[3].id, "Ice Cream", 120, true, 50, ["Mocha", "Brownie"]),
-    item(categories[3].id, "Cookies", 90, true, 60, ["Espresso", "Masala Chai"]),
-    item(categories[3].id, "Croissant", 130, true, 28, ["Latte", "Cappuccino"]),
-    item(categories[3].id, "Chocolate Tart", 200, true, 18, ["Espresso", "Mocha"]),
-    item(categories[3].id, "Tiramisu", 240, true, 12, ["Espresso", "Cappuccino"]),
+    // Electronics
+    item(categories[0].id, "Smartphone X1", 45000, true, 25, ["Screen Guard", "Back Cover"]),
+    item(categories[0].id, "Laptop Pro 14", 85000, true, 10, ["Wireless Mouse", "Laptop Bag"]),
+    item(categories[0].id, "Tablet Air", 32000, true, 15, ["Stylus Pen"]),
+    item(categories[0].id, "Bluetooth Speaker", 4500, true, 40, ["Charging Cable"]),
+    item(categories[0].id, "Gaming Console", 49999, true, 8, ["Wireless Controller"]),
+    // Wearables
+    item(categories[1].id, "Smart Watch S3", 12500, true, 30, ["Extra Straps"]),
+    item(categories[1].id, "Fitness Band Z", 2999, true, 50, ["Charging Dock"]),
+    item(categories[1].id, "Wireless Earbuds", 8999, true, 45, ["Silicone Case"]),
+    item(categories[1].id, "Analog Men's Watch", 5500, true, 20, ["Leather Belt"]),
+    // Accessories
+    item(categories[2].id, "Wireless Mouse", 1200, true, 60, ["Mouse Pad"]),
+    item(categories[2].id, "Mechanical Keyboard", 3500, true, 25, ["Wrist Rest"]),
+    item(categories[2].id, "USB-C Hub", 2200, true, 35, ["HDMI Cable"]),
+    item(categories[2].id, "Screen Guard", 499, true, 100, ["Smartphone X1"]),
+    item(categories[2].id, "Back Cover", 799, true, 80, ["Smartphone X1"]),
+    item(categories[2].id, "Laptop Bag", 2500, true, 15, ["Laptop Pro 14"]),
+    // Gadgets
+    item(categories[3].id, "Smart Plug", 999, true, 55, ["Smart Bulb"]),
+    item(categories[3].id, "Smart Bulb", 799, true, 70, ["Smart Plug"]),
+    item(categories[3].id, "Power Bank 20k mAh", 1800, true, 40, ["Charging Cable"]),
+    item(categories[3].id, "Action Camera", 15000, true, 12, ["SD Card", "Tripod"]),
+    item(categories[3].id, "Mini Drone", 25000, true, 5, ["Extra Battery"]),
   ];
 
   // Variants & modifiers (customize add-ons) for common items
@@ -115,37 +109,21 @@ function buildSeed(): Tables {
     modifier_type: type, is_available: true, created_at: nowIso,
   });
   const itemVariants: Row[] = [
-    variant(findItem("Cappuccino"), "Small", 0, 0),
-    variant(findItem("Cappuccino"), "Regular", 30, 1),
-    variant(findItem("Cappuccino"), "Large", 60, 2),
-    variant(findItem("Latte"), "Regular", 0, 0),
-    variant(findItem("Latte"), "Large", 50, 1),
-    variant(findItem("Cold Brew"), "Regular", 0, 0),
-    variant(findItem("Cold Brew"), "Large", 60, 1),
-    variant(findItem("Veg Sandwich"), "Single", 0, 0),
-    variant(findItem("Veg Sandwich"), "Double", 70, 1),
-    variant(findItem("Masala Chai"), "Small", 0, 0),
-    variant(findItem("Masala Chai"), "Large", 20, 1),
+    variant(findItem("Smartphone X1"), "64GB", 0, 0),
+    variant(findItem("Smartphone X1"), "128GB", 5000, 1),
+    variant(findItem("Smartphone X1"), "256GB", 10000, 2),
+    variant(findItem("Laptop Pro 14"), "8GB RAM", 0, 0),
+    variant(findItem("Laptop Pro 14"), "16GB RAM", 8000, 1),
+    variant(findItem("Smart Watch S3"), "Sport Band", 0, 0),
+    variant(findItem("Smart Watch S3"), "Leather Band", 1500, 1),
   ];
   const itemModifiers: Row[] = [
-    modifier(findItem("Cappuccino"), "Extra Cream", 20),
-    modifier(findItem("Cappuccino"), "Extra Shot", 30),
-    modifier(findItem("Cappuccino"), "Hazelnut Syrup", 25),
-    modifier(findItem("Latte"), "Extra Shot", 30),
-    modifier(findItem("Latte"), "Vanilla Syrup", 25),
-    modifier(findItem("Latte"), "Oat Milk", 40),
-    modifier(findItem("Espresso"), "Extra Shot", 30),
-    modifier(findItem("Mocha"), "Whipped Cream", 20),
-    modifier(findItem("Mocha"), "Extra Chocolate", 25),
-    modifier(findItem("Cold Brew"), "Vanilla Syrup", 25),
-    modifier(findItem("Masala Chai"), "Extra Ginger", 10),
-    modifier(findItem("Veg Sandwich"), "Add Cheese", 30),
-    modifier(findItem("Veg Sandwich"), "Add Mayo", 15),
-    modifier(findItem("Chicken Roll"), "Extra Spicy", 0),
-    modifier(findItem("Chicken Roll"), "Add Cheese", 30),
-    modifier(findItem("Brownie"), "With Ice Cream", 50),
-    modifier(findItem("Pasta Alfredo"), "Add Chicken", 80),
-    modifier(findItem("Pasta Alfredo"), "Extra Cheese", 30),
+    modifier(findItem("Smartphone X1"), "Extended Warranty (1 Yr)", 2500),
+    modifier(findItem("Smartphone X1"), "Screen Guard", 499),
+    modifier(findItem("Smartphone X1"), "Back Cover", 799),
+    modifier(findItem("Laptop Pro 14"), "Extended Warranty (2 Yrs)", 7500),
+    modifier(findItem("Laptop Pro 14"), "MS Office 365", 4500),
+    modifier(findItem("Wireless Earbuds"), "Insurance Plan", 999),
   ];
 
 
@@ -154,10 +132,10 @@ function buildSeed(): Tables {
   // Staff are modeled as named counters + cash-register shifts (the cashier_name
   // field). This is how the real app tracks who is on shift.
   const staff = [
-    { counter: "Counter 1", cashier: "Anita Verma" },
-    { counter: "Counter 2", cashier: "Vikram Joshi" },
-    { counter: "Counter 3", cashier: "Meera Kapoor" },
-    { counter: "Drive-Thru", cashier: "Imran Khan" },
+    { counter: "Counter 1", cashier: "Rohan Gupta" },
+    { counter: "Counter 2", cashier: "Sarah Khan" },
+    { counter: "Counter 3", cashier: "Amit Singh" },
+    { counter: "Online Orders", cashier: "Priya Sharma" },
   ];
   const counters = staff.map((s) => ({
     id: uuid(),
@@ -199,7 +177,7 @@ function buildSeed(): Tables {
     const it = items[i % items.length];
     const qty = 1 + (i % 3);
     const subtotal = it.price * qty;
-    const tax = Math.round(subtotal * 0.05);
+    const tax = Math.round(subtotal * 0.18);
     const total = subtotal + tax;
     const oid = uuid();
     const cn = counters[i % counters.length];
@@ -211,7 +189,7 @@ function buildSeed(): Tables {
       customer_name: cust.name,
       customer_phone: cust.phone,
       status: "completed",
-      order_type: ["dine_in", "takeaway", "delivery"][i % 3],
+      order_type: ["in_store", "pickup", "delivery"][i % 3],
       subtotal,
       tax_amount: tax,
       total_amount: total,
@@ -238,20 +216,20 @@ function buildSeed(): Tables {
     });
   }
 
-  // Active operations orders for today (accepted / preparing / ready)
+  // Active operations orders for today (accepted / packing / ready)
   const operationsPlan = [
-    { status: "preparing", minsAgo: 4, table: "T2", picks: [["Cappuccino", 2], ["Brownie", 1]] },
-    { status: "preparing", minsAgo: 9, table: "T5", picks: [["Veg Sandwich", 1], ["Iced Tea", 2]] },
-    { status: "accepted", minsAgo: 2, table: "T1", picks: [["Mocha", 1], ["Chocolate Tart", 1]] },
-    { status: "accepted", minsAgo: 1, table: null, picks: [["Cold Brew", 2], ["Cookies", 3]] },
-    { status: "ready", minsAgo: 14, table: "T7", picks: [["Pasta Alfredo", 1], ["Garlic Bread", 1], ["Latte", 1]] },
-    { status: "preparing", minsAgo: 6, table: "T3", picks: [["Chicken Roll", 2], ["French Fries", 1], ["Cold Brew", 1]] },
+    { status: "packing", minsAgo: 4, table: null, picks: [["Smartphone X1", 1], ["Back Cover", 1]] },
+    { status: "packing", minsAgo: 9, table: null, picks: [["Wireless Mouse", 1], ["Mechanical Keyboard", 1]] },
+    { status: "accepted", minsAgo: 2, table: null, picks: [["Smart Watch S3", 1]] },
+    { status: "accepted", minsAgo: 1, table: null, picks: [["Power Bank 20k mAh", 2], ["USB-C Hub", 1]] },
+    { status: "ready", minsAgo: 14, table: null, picks: [["Laptop Pro 14", 1], ["Wireless Mouse", 1]] },
+    { status: "packing", minsAgo: 6, table: null, picks: [["Smart Bulb", 4], ["Smart Plug", 2]] },
   ];
   operationsPlan.forEach((k, idx) => {
     const oid = uuid();
     const cust = customers[idx % customers.length];
     const ts = new Date(Date.now() - k.minsAgo * 60_000).toISOString();
-    const tbl = k.table ? tables.find((t: any) => t.table_number === k.table) : null;
+    const tbl = null;
     let subtotal = 0;
     const lineItems: Row[] = [];
     k.picks.forEach(([nm, qty]: any) => {
@@ -266,13 +244,13 @@ function buildSeed(): Tables {
         created_at: ts,
       });
     });
-    const tax = Math.round(subtotal * 0.05);
+    const tax = Math.round(subtotal * 0.18);
     orders.push({
-      id: oid, store_id: storeId, order_number: `KIT-${200 + idx}`,
+      id: oid, store_id: storeId, order_number: `ORD-${500 + idx}`,
       customer_id: cust.id, customer_name: cust.name, customer_phone: cust.phone,
       status: k.status,
-      order_type: tbl ? "dine_in" : "takeaway",
-      table_id: tbl ? (tbl as any).id : null,
+      order_type: "pickup",
+      table_id: null,
       subtotal, tax_amount: tax, total_amount: subtotal + tax,
       payment_status: "pending", payment_method: null,
       stamp_reward_discount: 0, membership_discount: 0, milestone_discount: 0, promo_discount: 0,
@@ -367,8 +345,8 @@ function buildSeed(): Tables {
     store_id: storeId,
     is_enabled: true,
     stamps_required: 10,
-    reward_description: "Free coffee",
-    minimum_order_amount: 100,
+    reward_description: "₹500 Discount",
+    minimum_order_amount: 1000,
     created_at: nowIso,
     updated_at: nowIso,
   }];
@@ -407,19 +385,19 @@ function buildSeed(): Tables {
 
   const store = {
     id: storeId,
-    name: "Demo Café — Bandra",
+    name: "SALEzy Electronics — Bandra",
     slug: "demo-store",
     status: "active",
     storage_mode: "cloud",
     operations_display_enabled: true,
-    require_customer_details: false,
+    require_customer_details: true,
     cash_counters_enabled: true,
-    address: "123 Demo Street, Bandra West, Mumbai",
-    phone: "+91 90000 00000",
-    email: "demo@salezy.in",
+    address: "123 Tech Park, Bandra West, Mumbai",
+    phone: "+91 98765 43210",
+    email: "contact@salezy.in",
     gst_number: "27ABCDE1234F1Z5",
     currency: "INR",
-    tax_percentage: 5,
+    tax_percentage: 18,
     access_code: "DEM001",
     admin_password: "DEM001",
     logo_url: null,
@@ -430,8 +408,8 @@ function buildSeed(): Tables {
 
   // Additional branches (multi-store) for the StoreSwitcher
   const branchStores: Row[] = [
-    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "Demo Café — Andheri", slug: "demo-store-andheri", address: "44 Demo Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 90000 00001" },
-    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "Demo Café — Powai",   slug: "demo-store-powai",   address: "12 Hiranandani Gardens, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 90000 00002" },
+    { ...store, id: "demo-store-branch-andheri-0000-000000000000", name: "SALEzy Electronics — Andheri", slug: "demo-store-andheri", address: "44 Tech Road, Andheri East, Mumbai", access_code: "DEM002", admin_password: "DEM002", phone: "+91 98765 43211" },
+    { ...store, id: "demo-store-branch-powai-0000-000000000000",   name: "SALEzy Electronics — Powai",   slug: "demo-store-powai",   address: "12 Silicon Valley, Powai, Mumbai", access_code: "DEM003", admin_password: "DEM003", phone: "+91 98765 43212" },
   ];
   const linkedStores: Row[] = branchStores.map((b) => ({
     id: uuid(),

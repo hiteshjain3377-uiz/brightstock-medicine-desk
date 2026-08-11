@@ -90,7 +90,7 @@ interface StoreSettings {
   inventory_link_password: string;
   orders_link_password: string;
   operations_link_password: string;
-  order_display_link_password: string;
+  
   reservation_link_password: string;
   customer_link_password: string;
   catalog_primary_color: string;
@@ -293,7 +293,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     inventory_link_password: "",
     orders_link_password: "",
     operations_link_password: "",
-    order_display_link_password: "",
+    
     reservation_link_password: "",
     customer_link_password: "",
     catalog_primary_color: "#003a77",
@@ -559,7 +559,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           inventory_link_password: (data as any).inventory_link_password || "",
           orders_link_password: (data as any).orders_link_password || "",
           operations_link_password: (data as any).operations_link_password || "",
-          order_display_link_password: (data as any).order_display_link_password || "",
+          
           reservation_link_password: (data as any).reservation_link_password || "",
           customer_link_password: (data as any).customer_link_password || "",
           catalog_primary_color: (data as any).catalog_primary_color || "#003a77",
@@ -670,7 +670,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           inventory_link_password: settings.inventory_link_password || null,
           orders_link_password: settings.orders_link_password || null,
           operations_link_password: settings.operations_link_password || null,
-          order_display_link_password: settings.order_display_link_password || null,
+          
           reservation_link_password: settings.reservation_link_password || null,
           customer_link_password: settings.customer_link_password || null,
           catalog_primary_color: settings.catalog_primary_color || null,
@@ -2605,7 +2605,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <Link2 className="w-5 h-5" />
               Shared External Links
             </CardTitle>
-            <CardDescription>Share password-protected links for Inventory, Orders, Order Display, and Customers with your staff</CardDescription>
+            <CardDescription>Share password-protected links for Inventory, Orders, and Customers with your staff</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <SharedLinkBlock
@@ -2627,15 +2627,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               toast={toast}
             />
 
-            <SharedLinkBlock
-              icon={<Monitor className="w-4 h-4 text-primary" />}
-              label="Order Display Link"
-              passwordField="order_display_link_password"
-              password={settings.order_display_link_password}
-              onChange={handleChange}
-              linkPath={`/shared/order-display/${storeId}`}
-              toast={toast}
-            />
 
 
             <SharedLinkBlock

@@ -255,7 +255,7 @@ export const guideSections: GuideSection[] = [
     tips: [
       "Enable order notifications to get sound alerts for new orders.",
       "Process pending orders within 2 minutes for best customer experience.",
-      "Use the fulfillment display instead of paper tickets to save time."
+      "Use the fulfillment display to save time."
     ]
   },
   {

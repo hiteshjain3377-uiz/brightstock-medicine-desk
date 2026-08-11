@@ -69,7 +69,7 @@ export const PRO_FEATURES = [
   "Reservations System",
   "Customer Reservation Portal",
   "Operations Display (KDS)",
-  "Order Display Link",
+  
   "Cash Counters (Multiple)",
   "Counter Analytics",
   "Multiple Digital Catalog Themes",

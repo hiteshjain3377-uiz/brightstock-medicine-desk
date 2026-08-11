@@ -59,7 +59,7 @@ const CustomerWallet = lazyWithRetry(() => import("./pages/CustomerWallet"));
 const EmployeeCashCounter = lazyWithRetry(() => import("./pages/EmployeeCashCounter"));
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
 const SharedOrderManagement = lazyWithRetry(() => import("./pages/SharedOrderManagement"));
-const SharedOrderDisplay = lazyWithRetry(() => import("./pages/SharedOrderDisplay"));
+
 const SharedCustomerManagement = lazyWithRetry(() => import("./pages/SharedCustomerManagement"));
 const CustomerReservation = lazyWithRetry(() => import("./pages/CustomerReservation"));
 const HeadAdminLogin = lazyWithRetry(() => import("./pages/HeadAdminLogin"));
@@ -114,7 +114,7 @@ const App = () => (
               <Route path="/wallet/:walletId" element={<CustomerWallet />} />
               <Route path="/shared/inventory/:storeId" element={<SharedInventoryManagement />} />
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />
-              <Route path="/shared/order-display/:storeId" element={<SharedOrderDisplay />} />
+              
               <Route path="/shared/customers/:storeId" element={<SharedCustomerManagement />} />
               <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />
               <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />

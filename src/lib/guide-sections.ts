@@ -98,19 +98,19 @@ export const guideSections: GuideSection[] = [
     id: "pos",
     title: "POS / Billing",
     icon: ShoppingCart,
-    description: "Create orders, process payments, and generate bills.",
+    description: "Create sales, process payments, and generate invoices.",
     subGuides: [
       {
-        tab: "Create Order",
+        tab: "Create Sale",
         steps: [
           "Go to POS tab from the sidebar.",
-          "Select order type at the top: In-Store, Takeaway, or Delivery.",
-          "For In-Store: select the table number from the dropdown.",
-          "For Delivery: enter customer name, phone, and address.",
-          "Browse catalog categories on the left panel.",
-          "Click on items to add them to the cart on the right.",
-          "Use +/- buttons to adjust quantity.",
-          "Add special instructions for any item if needed."
+          "Select sale type at the top: In-Store, Takeaway, or Delivery.",
+          "For In-Store: select the counter or section if applicable.",
+          "For Delivery: enter customer name, phone, and delivery address.",
+          "Browse product catalog categories on the left panel.",
+          "Click on products to add them to the cart on the right.",
+          "Use +/- buttons to adjust quantity or scan a barcode.",
+          "Add specific notes or variations for any product if needed."
         ]
       },
       {
@@ -124,29 +124,29 @@ export const guideSections: GuideSection[] = [
         ]
       },
       {
-        tab: "Payment & Receipt",
+        tab: "Payment & Invoice",
         steps: [
-          "Review the order total including taxes and discounts.",
+          "Review the sale total including taxes and discounts.",
           "Select payment method: Cash, UPI, Card, or Split Payment.",
           "For cash: enter amount received — change is calculated automatically.",
-          "Click 'Complete Order' to finalize.",
-          "Print the receipt or share via WhatsApp.",
-          "Choose from multiple bill formats in Settings."
+          "Click 'Complete Sale' to finalize.",
+          "Print the invoice or share digital receipt via WhatsApp.",
+          "Choose from multiple invoice formats in Settings."
         ]
       },
       {
-        tab: "Modify Orders",
+        tab: "Modify Sales",
         steps: [
-          "Click on an active in-store table to view its running order.",
-          "Add more items to the existing order.",
-          "Remove or modify items before final billing."
+          "Click on an active transaction to view its current details.",
+          "Add more products to the existing transaction.",
+          "Remove or modify products before final invoice generation."
         ]
       }
     ],
     tips: [
-      "Use the search bar to quickly find items instead of browsing categories.",
-      "Set up keyboard shortcuts for faster billing during rush hours.",
-      "Enable WhatsApp billing to send digital receipts instantly."
+      "Use the search bar or barcode scanner to quickly find products.",
+      "Set up keyboard shortcuts for faster checkout during rush hours.",
+      "Enable WhatsApp billing to send digital invoices instantly."
     ]
   },
   {
@@ -242,20 +242,20 @@ export const guideSections: GuideSection[] = [
         ]
       },
       {
-        tab: "Order Ticket Printing",
+    tab: "Invoice Printing",
         steps: [
-          "Order Ticket (Operations Order Ticket) is generated for each new order.",
-          "Click 'Print Order Ticket' on any order to send to operations printer.",
-          "New items added to existing orders generate a separate Order Ticket.",
-          "Order Ticket shows: table number, item names, quantities, special instructions.",
-          "Operations staff use Order Ticket to prepare orders in sequence."
+          "Order Ticket (Operations Order Ticket) is generated for each new sale.",
+          "Click 'Print Ticket' on any sale to send to operations printer.",
+          "New products added to existing sales generate a separate ticket.",
+          "Ticket shows: transaction number, product names, quantities, notes.",
+          "Operations staff use tickets to fulfill orders in sequence."
         ]
       }
     ],
     tips: [
       "Enable order notifications to get sound alerts for new orders.",
       "Process pending orders within 2 minutes for best customer experience.",
-      "Use the operations display instead of paper Order Tickets to save time."
+      "Use the fulfillment display instead of paper tickets to save time."
     ]
   },
   {

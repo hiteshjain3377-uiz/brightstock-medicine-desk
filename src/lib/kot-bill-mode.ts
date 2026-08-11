@@ -24,7 +24,7 @@ export function setKotBillModeEnabled(enabled: boolean): void {
     localStorage.setItem(KEY, enabled ? "1" : "0");
     // Notify listeners in the same tab (the native `storage` event only fires
     // in *other* tabs).
-    window.dispatchEvent(new CustomEvent("SALEzy:order ticket-bill-mode-change", { detail: enabled }));
+    window.dispatchEvent(new CustomEvent("SALEzy:kot-bill-mode-change", { detail: enabled }));
   } catch {
     /* no-op */
   }
@@ -72,10 +72,10 @@ export function subscribeKotBillMode(cb: (enabled: boolean) => void): () => void
   const cross = (e: StorageEvent) => {
     if (e.key === "SALEzy:kot_bill_mode_enabled") cb(e.newValue === "1");
   };
-  window.addEventListener("SALEzy:order ticket-bill-mode-change", local as EventListener);
+  window.addEventListener("SALEzy:kot-bill-mode-change", local as EventListener);
   window.addEventListener("storage", cross);
   return () => {
-    window.removeEventListener("SALEzy:order ticket-bill-mode-change", local as EventListener);
+    window.removeEventListener("SALEzy:kot-bill-mode-change", local as EventListener);
     window.removeEventListener("storage", cross);
   };
 }

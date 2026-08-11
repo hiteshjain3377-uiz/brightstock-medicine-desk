@@ -3,7 +3,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { decodeCustomerId } from "@/lib/customer-id";
-import { getCatalogThemePalette, CatalogThemePalette } from "@/lib/catalog-theme-palette";
+import { getMenuThemePalette, MenuThemePalette } from "@/lib/menu-theme-palette";
 import { Stamp, Sparkles, Gift, Check, Loader2, AlertCircle } from "lucide-react";
 import bisionnLogoDark from "@/assets/bisionn-logo.png";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
@@ -41,7 +41,7 @@ interface LoyaltyData {
   stampsRequired: number;
   rewardLabel: string;
   rewardType: string;
-  palette: CatalogThemePalette;
+  palette: MenuThemePalette;
 }
 
 const getSafeToken = (value: string) => {
@@ -126,7 +126,7 @@ const LoyaltyCard = () => {
           ordersRes.data?.[0]?.customer_name ||
           "Valued Guest";
 
-        const palette = getCatalogThemePalette(store.catalog_theme, store.catalog_colors_swapped, {
+        const palette = getMenuThemePalette(store.catalog_theme, store.catalog_colors_swapped, {
           primary: store.catalog_primary_color,
           bg: store.catalog_bg_color,
           text: store.catalog_text_color,
@@ -266,7 +266,7 @@ interface InteractiveLoyaltyCardProps {
   stamps: number;
   stampsRequired: number;
   rewardLabel: string;
-  palette: CatalogThemePalette;
+  palette: MenuThemePalette;
 }
 
 function InteractiveLoyaltyCard({

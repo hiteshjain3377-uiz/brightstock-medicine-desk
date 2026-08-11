@@ -4,8 +4,8 @@ import salezyIcon from "@/assets/salezy-icon.png";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
-  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as CatalogIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Catalog, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat
+  ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
@@ -488,7 +488,7 @@ const AdminDashboard = () => {
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>
                 <p className="mt-1 opacity-90">
-                  Your subscription is active and cloud-only features (QR Catalog, Connected Add-ons)
+                  Your subscription is active and cloud-only features (QR Menu, Connected Add-ons)
                   are hidden. While we migrate each module to on-device storage, business data still
                   syncs to your secure cloud workspace. We'll notify you as each feature flips to
                   fully local storage.

@@ -8,7 +8,7 @@ import { Plus, Minus, Lock, Search, ChefHat, Save } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { formatToken } from "./OrderManagement";
-import { shouldShowToken } from "@/lib/order ticket-bill-mode";
+import { shouldShowToken } from "@/lib/kot-bill-mode";
 import { round2 } from "@/lib/money";
 import { splitGstFromTaxable } from "@/lib/order-math";
 

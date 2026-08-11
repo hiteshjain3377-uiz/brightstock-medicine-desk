@@ -9,7 +9,7 @@ import { Lock, MonitorPlay, ChefHat, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
-import { getCatalogThemePalette } from "@/lib/catalog-theme-palette";
+import { getMenuThemePalette } from "@/lib/menu-theme-palette";
 
 interface StoreRow {
   name: string;
@@ -132,7 +132,7 @@ const SharedOrderDisplay = () => {
     }
   };
 
-  const palette = getCatalogThemePalette(
+  const palette = getMenuThemePalette(
     store?.catalog_theme,
     store?.catalog_colors_swapped,
     {

@@ -65,7 +65,7 @@ function buildSeed(): Tables {
     tax_percentage: 18,
     display_order: 0,
     stock,
-    recommended_pairing: pairing,
+    recommended_pairing: [],
     created_at: nowIso,
     updated_at: nowIso,
   });

@@ -17,7 +17,7 @@ const DemoDashboard = () => {
     try {
       localStorage.setItem(
         "currentStore",
-        JSON.stringify({ id: DEMO_STORE_ID, name: "Demo Café" }),
+        JSON.stringify({ id: DEMO_STORE_ID, name: "SALEzy Electronics" }),
       );
       localStorage.setItem(`SALEzy:storage-mode:${DEMO_STORE_ID}`, "cloud");
     } catch {}

@@ -2,6 +2,7 @@ import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import BrandFooter from "@/components/BrandFooter";
 import errorIllustration from "@/assets/404-error-illustration.png.asset.json";
+import salezyLogo from "@/assets/salezy-logo.png";
 
 const NotFound = () => {
   const location = useLocation();

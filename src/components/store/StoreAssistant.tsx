@@ -117,7 +117,7 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
   "delivery": ["How to manage orders?", "How to use POS?"],
   "display order": ["How to add a catalog item?", "How to create categories?"],
   "image": ["How to add a catalog item?", "How to upload logo?"],
-  "pairing": ["How to create combos?", "How to add a catalog item?"],
+  
   "tax": ["How to set up GST?", "How to configure settings?"],
   "milestone": ["How to set loyalty discounts?", "How to create promos?"],
   "section": ["How to manage tables?", "Show table status"],
@@ -520,10 +520,6 @@ const KNOWLEDGE_BASE: { keywords: string[]; answer: string | ((cs: string) => Pr
   {
     keywords: ["image", "item image", "upload image", "photo", "catalog photo", "food photo", "item photo"],
     answer: `**Adding Item Images:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Find the **"Image"** section\n4. Click **Upload** or paste an image URL\n5. Supported: PNG, JPG, WEBP\n6. Click **Save**\n\nImages appear on:\n• Digital catalog — customers see the product photo\n• POS billing — helps staff identify items\n\n💡 Use well-lit, appetizing photos. Square images (1:1) work best!`
-  },
-  {
-    keywords: ["pairing", "recommended pairing", "food pairing", "pair with", "goes well"],
-    answer: `**Setting Recommended Pairings:**\n\n1. Go to **Catalog** tab\n2. Click **Edit** on a catalog item\n3. Find **"Recommended Pairing"** field\n4. Type item names that pair well (e.g., "Garlic Bread, Coke")\n5. Add multiple pairings separated by commas\n6. Click **Save**\n\nPairings show up:\n• On the digital catalog — "Goes well with..."\n• In the chatbot — combo suggestions\n• Helps increase average order value\n\n💡 Pair mains with sides and beverages for best combos!`
   },
   {
     keywords: ["tax percentage", "item tax", "individual tax", "tax per item", "custom tax"],
@@ -1236,10 +1232,6 @@ const DATA_QUERIES: DataQuery[] = [
         }
       }
 
-      // Recommend Pro upgrade if on Starter
-      if (isStarter) {
-        result += `\n\n💡 **Upgrade Recommendation:**\nYou're on the **Starter** plan. Upgrade to **Pro 12-month** to unlock:\n• Table Management & Reservations\n• Operations Display (KDS)\n• CRM & Loyalty Programs\n• Multiple Catalog Themes & Cash Counters\n• WhatsApp Bill Sharing & more!\n\nGo to **Subscription** page to upgrade.`;
-      }
 
       return result;
     },

@@ -20,7 +20,6 @@ import {
 
 import { cn } from "@/lib/utils";
 import * as XLSX from "xlsx";
-import PairingAutocomplete from "@/components/store/PairingAutocomplete";
 import { useCurrency } from "@/hooks/useCurrency";
 
 interface InventoryItem {
@@ -33,7 +32,6 @@ interface InventoryItem {
   is_bestseller: boolean;
   is_available: boolean;
   stock: number | null;
-  recommended_pairing: string[] | null;
   category_id: string;
   category_name?: string;
 }
@@ -84,7 +82,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     is_vegetarian: false,
     is_bestseller: false,
     stock: "",
-    recommended_pairing: "",
   });
 
   // Load threshold from localStorage
@@ -105,7 +102,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
       supabase.from("SALEzy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("SALEzy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, recommended_pairing, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
+      supabase.from("SALEzy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
       supabase.from("SALEzy_catalog_items").select("name").eq("store_id", storeId).order("name"),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -128,13 +125,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   useEffect(() => { fetchData(); }, [storeId]);
 
-  // Auto recommend pairings based on category
-  const getAutoPairings = (categoryId: string, currentId?: string): string[] => {
-    const sameCategory = items.filter(i => i.category_id === categoryId && i.id !== currentId && i.is_bestseller);
-    const otherBestsellers = items.filter(i => i.category_id !== categoryId && i.is_bestseller && i.id !== currentId);
-    const pairings = [...sameCategory.slice(0, 1), ...otherBestsellers.slice(0, 2)].map(i => i.name);
-    return pairings;
-  };
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
     const stockVal = newStock === "" ? null : parseInt(newStock);
@@ -188,7 +178,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const resetForm = () => {
-    setFormData({ name: "", description: "", price: "", category_id: "", is_vegetarian: false, is_bestseller: false, stock: "", recommended_pairing: "" });
+    setFormData({ name: "", description: "", price: "", category_id: "", is_vegetarian: false, is_bestseller: false, stock: "", });
   };
 
   const handleSaveItem = async () => {
@@ -196,12 +186,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "Please fill required fields (Name, Price, Category, Stock)", variant: "destructive" });
       return;
     }
-
-    const autoPairings = getAutoPairings(formData.category_id, editItem?.id);
-    const manualPairings = formData.recommended_pairing
-      ? formData.recommended_pairing.split(",").map(s => s.trim()).filter(Boolean)
-      : [];
-    const finalPairings = manualPairings.length > 0 ? manualPairings : autoPairings;
 
     const payload = {
       store_id: storeId,
@@ -213,7 +197,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       is_vegetarian: formData.is_vegetarian,
       is_bestseller: formData.is_bestseller,
       stock: parseInt(formData.stock),
-      recommended_pairing: finalPairings.length > 0 ? finalPairings : null,
       is_available: parseInt(formData.stock) > 0,
     };
 
@@ -243,7 +226,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       is_vegetarian: item.is_vegetarian,
       is_bestseller: item.is_bestseller,
       stock: item.stock !== null ? item.stock.toString() : "",
-      recommended_pairing: item.recommended_pairing?.join(", ") || "",
     });
     setAddDialogOpen(true);
   };
@@ -263,7 +245,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       "Type (Veg/Non-Veg)": item.is_vegetarian ? "Veg" : "Non-Veg",
       "Bestseller (Yes/No)": item.is_bestseller ? "Yes" : "No",
       "Available": item.is_available ? "Yes" : "No",
-      "Recommended Pairings": item.recommended_pairing?.join(", ") || "",
     }));
     const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
@@ -286,7 +267,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         "Stock": 50,
         "Type (Veg/Non-Veg)": "Veg",
         "Bestseller (Yes/No)": "No",
-        "Recommended Pairings": "Samosa, Cookie",
       },
       {
         "Category": "",
@@ -296,7 +276,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         "Stock": 30,
         "Type (Veg/Non-Veg)": "Veg",
         "Bestseller (Yes/No)": "Yes",
-        "Recommended Pairings": "",
       },
       {
         "Category": "Snacks",
@@ -306,7 +285,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         "Stock": 25,
         "Type (Veg/Non-Veg)": "Non-Veg",
         "Bestseller (Yes/No)": "No",
-        "Recommended Pairings": "Cold Coffee",
       },
     ];
 
@@ -350,7 +328,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         return;
       }
 
-      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; stock: number; isVegetarian: boolean; isBestseller: boolean; pairings: string[] }[] = [];
+      const validRows: { row: any; categoryName: string; itemName: string; description: string | null; price: number; stock: number; isVegetarian: boolean; isBestseller: boolean; }[] = [];
       const errorRows: { row: number; itemName: string; errors: string[] }[] = [];
       let lastCategoryName = "";
 
@@ -365,7 +343,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         const stockRaw = row["Stock"];
         const typeValue = row["Type (Veg/Non-Veg)"]?.toString().trim().toLowerCase();
         const bestsellerVal = row["Bestseller (Yes/No)"]?.toString().trim().toLowerCase();
-        const pairingsRaw = row["Recommended Pairings"]?.toString().trim() || "";
 
         if (!categoryName && lastCategoryName) categoryName = lastCategoryName;
         if (categoryName) lastCategoryName = categoryName;
@@ -395,7 +372,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             stock: parseInt(stockRaw),
             isVegetarian: typeValue === "veg" || typeValue === "vegetarian",
             isBestseller: bestsellerVal === "yes" || bestsellerVal === "y",
-            pairings: pairingsRaw ? pairingsRaw.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
           });
         }
       });
@@ -440,7 +416,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           is_vegetarian: validRow.isVegetarian,
           is_bestseller: validRow.isBestseller,
           is_available: validRow.stock > 0,
-          recommended_pairing: validRow.pairings.length > 0 ? validRow.pairings : null,
         });
         if (!itemError) itemsAdded++;
       }
@@ -654,7 +629,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <TableHead className="text-center">Veg</TableHead>
                     <TableHead className="text-center">Bestseller</TableHead>
                     <TableHead>Stock</TableHead>
-                    <TableHead>Pairings</TableHead>
                     <TableHead className="text-center">Available</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -724,19 +698,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                             {item.stock === null ? "∞ Unlimited" : item.stock}
                           </button>
                         )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1 max-w-[150px]">
-                          {(item.recommended_pairing || []).slice(0, 2).map((p, i) => (
-                            <Badge key={i} variant="outline" className="text-[10px] px-1.5">{p}</Badge>
-                          ))}
-                          {(item.recommended_pairing || []).length > 2 && (
-                            <Badge variant="outline" className="text-[10px] px-1.5">+{(item.recommended_pairing || []).length - 2}</Badge>
-                          )}
-                          {(!item.recommended_pairing || item.recommended_pairing.length === 0) && (
-                            <span className="text-xs text-muted-foreground">—</span>
-                          )}
-                        </div>
                       </TableCell>
                       <TableCell className="text-center">
                         <Switch
@@ -823,17 +784,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 <Label>Bestseller</Label>
               </div>
             </div>
-            <PairingAutocomplete
-              value={formData.recommended_pairing}
-              onChange={v => setFormData(f => ({ ...f, recommended_pairing: v }))}
-              allItemNames={allItemNames}
-              currentItemName={editItem?.name || formData.name}
-            />
-            {formData.category_id && !formData.recommended_pairing && (
-              <p className="text-xs text-muted-foreground mt-1">
-                Auto: {getAutoPairings(formData.category_id, editItem?.id).join(", ") || "No suggestions yet"}
-              </p>
-            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setAddDialogOpen(false); setEditItem(null); resetForm(); }}>Cancel</Button>

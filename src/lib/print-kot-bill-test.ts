@@ -13,7 +13,7 @@ import { printInFormat, DEFAULT_KOT_BILL_DELAY_MS } from "@/components/store/Bil
  */
 export function printKotBillTest(
   width: "58mm" | "80mm",
-  order ticketBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS,
+  kotBillDelayMs: number = DEFAULT_KOT_BILL_DELAY_MS,
 ): void {
   const format = width === "58mm" ? "kot_thermal58" : "kot_thermal80";
   const now = new Date();
@@ -63,6 +63,6 @@ export function printKotBillTest(
       },
     },
     "₹",
-    order ticketBillDelayMs
+    kotBillDelayMs
   );
 }

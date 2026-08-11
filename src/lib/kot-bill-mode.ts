@@ -45,7 +45,7 @@ export function filterFormatsByKotBillMode<T extends { value: string }>(all: T[]
 
 /**
  * Returns the format that should actually be used for printing. When Order Ticket + Bill
- * mode is OFF, any stored `order ticket_thermal*` format is downgraded to the equivalent
+ * mode is OFF, any stored `kot_thermal*` format is downgraded to the equivalent
  * plain thermal format so the customer bill prints alone (no operations ticket,
  * no token block).
  */

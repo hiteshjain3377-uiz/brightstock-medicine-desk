@@ -321,7 +321,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   // Order Ticket + Bill mode (modular toggle) — controls whether the default-bill-format
   // picker shows the plain thermal/A4/A5 options or ONLY the Order Ticket + Bill options.
-  const [order ticketBillMode, setKotBillMode] = useState<boolean>(() => isKotBillModeEnabled());
+  const [kotBillMode, setKotBillMode] = useState<boolean>(() => isKotBillModeEnabled());
 
   useEffect(() => {
     fetchSettings();
@@ -1701,7 +1701,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 { value: "a5", label: "A5 Half Page", desc: "Compact invoice" },
               ] as const).filter((fmt) => {
                 const isKot = fmt.value === "kot_thermal58" || fmt.value === "kot_thermal80";
-                return order ticketBillMode ? isKot : !isKot;
+                return kotBillMode ? isKot : !isKot;
               }).map((fmt) => (
                 <label
                   key={fmt.value}
@@ -2375,7 +2375,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 </p>
               </div>
               <Switch
-                checked={order ticketBillMode}
+                checked={kotBillMode}
                 onCheckedChange={(checked) => {
                   setKotBillMode(checked);
                   setKotBillModeEnabled(checked);
@@ -2390,7 +2390,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 }}
               />
             </div>
-            {order ticketBillMode && (
+            {kotBillMode && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Order Ticket + Bill Mode is active. Only Order Ticket + Bill 58mm and Order Ticket + Bill 80mm are available as bill formats.</span>

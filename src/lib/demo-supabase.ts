@@ -216,20 +216,20 @@ function buildSeed(): Tables {
     });
   }
 
-  // Active operations orders for today (accepted / preparing / ready)
+  // Active operations orders for today (accepted / packing / ready)
   const operationsPlan = [
-    { status: "preparing", minsAgo: 4, table: "T2", picks: [["Cappuccino", 2], ["Brownie", 1]] },
-    { status: "preparing", minsAgo: 9, table: "T5", picks: [["Veg Sandwich", 1], ["Iced Tea", 2]] },
-    { status: "accepted", minsAgo: 2, table: "T1", picks: [["Mocha", 1], ["Chocolate Tart", 1]] },
-    { status: "accepted", minsAgo: 1, table: null, picks: [["Cold Brew", 2], ["Cookies", 3]] },
-    { status: "ready", minsAgo: 14, table: "T7", picks: [["Pasta Alfredo", 1], ["Garlic Bread", 1], ["Latte", 1]] },
-    { status: "preparing", minsAgo: 6, table: "T3", picks: [["Chicken Roll", 2], ["French Fries", 1], ["Cold Brew", 1]] },
+    { status: "packing", minsAgo: 4, table: null, picks: [["Smartphone X1", 1], ["Back Cover", 1]] },
+    { status: "packing", minsAgo: 9, table: null, picks: [["Wireless Mouse", 1], ["Mechanical Keyboard", 1]] },
+    { status: "accepted", minsAgo: 2, table: null, picks: [["Smart Watch S3", 1]] },
+    { status: "accepted", minsAgo: 1, table: null, picks: [["Power Bank 20k mAh", 2], ["USB-C Hub", 1]] },
+    { status: "ready", minsAgo: 14, table: null, picks: [["Laptop Pro 14", 1], ["Wireless Mouse", 1]] },
+    { status: "packing", minsAgo: 6, table: null, picks: [["Smart Bulb", 4], ["Smart Plug", 2]] },
   ];
   operationsPlan.forEach((k, idx) => {
     const oid = uuid();
     const cust = customers[idx % customers.length];
     const ts = new Date(Date.now() - k.minsAgo * 60_000).toISOString();
-    const tbl = k.table ? tables.find((t: any) => t.table_number === k.table) : null;
+    const tbl = null;
     let subtotal = 0;
     const lineItems: Row[] = [];
     k.picks.forEach(([nm, qty]: any) => {
@@ -244,13 +244,13 @@ function buildSeed(): Tables {
         created_at: ts,
       });
     });
-    const tax = Math.round(subtotal * 0.05);
+    const tax = Math.round(subtotal * 0.18);
     orders.push({
-      id: oid, store_id: storeId, order_number: `KIT-${200 + idx}`,
+      id: oid, store_id: storeId, order_number: `ORD-${500 + idx}`,
       customer_id: cust.id, customer_name: cust.name, customer_phone: cust.phone,
       status: k.status,
-      order_type: tbl ? "dine_in" : "takeaway",
-      table_id: tbl ? (tbl as any).id : null,
+      order_type: "pickup",
+      table_id: null,
       subtotal, tax_amount: tax, total_amount: subtotal + tax,
       payment_status: "pending", payment_method: null,
       stamp_reward_discount: 0, membership_discount: 0, milestone_discount: 0, promo_discount: 0,

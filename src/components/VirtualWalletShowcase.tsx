@@ -155,7 +155,7 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
 
             <div className="absolute inset-2 border-2 border-dashed border-[#5b9bf3]/80 rounded-md pointer-events-none" />
 
-            <div className="absolute bottom-6 left-6 w-28 h-9 pointer-events-none drop-shadow-lg">
+            <div className="absolute bottom-6 left-6 w-20 h-7 pointer-events-none drop-shadow-lg">
               <img src={walletBrandLogoWhite.url} alt="" className="w-full h-full object-contain object-left" />
             </div>
 

@@ -784,17 +784,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 <Label>Bestseller</Label>
               </div>
             </div>
-            <PairingAutocomplete
-              value={formData.recommended_pairing}
-              onChange={v => setFormData(f => ({ ...f, recommended_pairing: v }))}
-              allItemNames={allItemNames}
-              currentItemName={editItem?.name || formData.name}
-            />
-            {formData.category_id && !formData.recommended_pairing && (
-              <p className="text-xs text-muted-foreground mt-1">
-                Auto: {getAutoPairings(formData.category_id, editItem?.id).join(", ") || "No suggestions yet"}
-              </p>
-            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setAddDialogOpen(false); setEditItem(null); resetForm(); }}>Cancel</Button>

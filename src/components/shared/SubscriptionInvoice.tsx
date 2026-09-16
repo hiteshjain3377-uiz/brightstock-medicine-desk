@@ -184,6 +184,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         </div>
       </div>
 
+      <p style="margin:auto 0 10px;padding:0 18mm;font-size:11px;line-height:1.5;color:#9ca3af;">
+        All payments are strictly non-refundable and non-transferable. No refund, adjustment, or credit will be provided upon cancellation or discontinuation.
+      </p>
+
       <!-- BOTTOM / RED-TINTED (sticks to bottom of A4) -->
       <div style="background:${FOOTER_BG};padding:14mm 18mm;margin-top:auto;">
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding-bottom:22px;border-bottom:1px solid rgba(233,78,60,0.18);">
@@ -204,9 +208,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:18px;font-size:16px;color:#6b7280;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="color:${ACCENT};font-size:19px;">♥</span>
-            <span style="font-weight:600;color:#1f2937;">Thank you!</span>
+          <div style="display:flex;align-items:flex-start;gap:8px;">
+            <span style="color:${ACCENT};font-size:19px;line-height:1.3;">♥</span>
+            <div style="font-weight:600;color:#1f2937;line-height:1.35;">
+              <div>Thank you</div>
+              <div style="text-transform:uppercase;font-weight:800;">BLEU CAPITAL</div>
+            </div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <div style="text-align:right;">

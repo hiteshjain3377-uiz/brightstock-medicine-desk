@@ -104,7 +104,15 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
   const isFreeTrial = subscription.amount === 0;
   const planLabel = getPlanLabel(subscription.plan_type);
   const tierLabel = getTierLabel(subscription.plan_type);
-  const durationMonths = getDurationMonths(subscription.plan_type);
+  // Duration from plan type; for add-ons (no number in plan_type) derive from start/end dates.
+  const getDurationFromDates = (): number => {
+    if (!subscription.end_date) return 0;
+    const s = new Date(subscription.start_date);
+    const e = new Date(subscription.end_date);
+    const months = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+    return months > 0 ? months : 0;
+  };
+  const durationMonths = getDurationMonths(subscription.plan_type) || getDurationFromDates();
   // Stored amount is GST-inclusive grand total. Reverse-compute subtotal & tax.
   const grandTotal = subscription.amount;
   const subtotal = isFreeTrial ? 0 : Math.round(grandTotal / (1 + gstPercent / 100));

@@ -443,6 +443,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               </div>
             </div>
 
+            <p className="mt-auto mb-2.5 px-[18mm] text-[11px] leading-relaxed text-neutral-400">
+              All payments are strictly non-refundable and non-transferable. No refund, adjustment, or credit will be provided upon cancellation or discontinuation.
+            </p>
+
             {/* BOTTOM / RED-TINTED — sticks to bottom of A4 */}
             <div className="px-[18mm] py-[14mm] mt-auto" style={{ backgroundColor: FOOTER_BG }}>
               <div
@@ -474,9 +478,12 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               </div>
 
               <div className="flex items-center justify-between pt-4 text-[16px] text-neutral-500">
-                <div className="flex items-center gap-2">
-                  <span style={{ color: ACCENT }}>♥</span>
-                  <span className="font-semibold text-neutral-800">Thank you!</span>
+                <div className="flex items-start gap-2">
+                  <span style={{ color: ACCENT }} className="leading-snug">♥</span>
+                  <div className="font-semibold text-neutral-800 leading-snug">
+                    <div>Thank you</div>
+                    <div className="font-extrabold uppercase">BLEU CAPITAL</div>
+                  </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">

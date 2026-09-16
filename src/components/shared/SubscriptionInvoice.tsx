@@ -197,7 +197,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
       </p>
 
       <!-- BOTTOM / RED-TINTED (sticks to bottom of A4) -->
-      <div style="background:${FOOTER_BG};padding:14mm 18mm;margin-top:auto;">
+      <div style="background:${FOOTER_BG};padding:14mm 18mm;">
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding-bottom:22px;border-bottom:1px solid rgba(233,78,60,0.18);">
           <div>
             <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Bill To</p>
@@ -456,7 +456,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             </p>
 
             {/* BOTTOM / RED-TINTED — sticks to bottom of A4 */}
-            <div className="px-[18mm] py-[14mm] mt-auto" style={{ backgroundColor: FOOTER_BG }}>
+            <div className="px-[18mm] py-[14mm]" style={{ backgroundColor: FOOTER_BG }}>
               <div
                 className="grid grid-cols-3 gap-6 pb-5"
                 style={{ borderBottom: "1px solid rgba(233,78,60,0.18)" }}

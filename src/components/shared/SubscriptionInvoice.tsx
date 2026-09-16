@@ -113,10 +113,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     return months > 0 ? months : 0;
   };
   const durationMonths = getDurationMonths(subscription.plan_type) || getDurationFromDates();
-  // Stored amount is GST-inclusive grand total. Reverse-compute subtotal & tax.
-  const grandTotal = subscription.amount;
-  const subtotal = isFreeTrial ? 0 : Math.round(grandTotal / (1 + gstPercent / 100));
-  const gstAmount = isFreeTrial ? 0 : grandTotal - subtotal;
+  // Stored amount is the BASE price (excluding GST). GST is added on top.
+  const subtotal = subscription.amount;
+  const gstAmount = isFreeTrial ? 0 : Math.round(subtotal * gstPercent) / 100;
+  const grandTotal = isFreeTrial ? 0 : Math.round((subtotal + gstAmount) * 100) / 100;
   const monthlyRate = durationMonths > 0 && !isFreeTrial ? Math.round(subtotal / durationMonths) : 0;
   const dateStr = format(new Date(subscription.created_at), "dd MMM yyyy");
   const startStr = format(new Date(subscription.start_date), "dd MMM yyyy");

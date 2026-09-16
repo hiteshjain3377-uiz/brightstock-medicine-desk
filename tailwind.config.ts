@@ -98,8 +98,8 @@ export default {
           to: { opacity: "1", transform: "scale(1)" },
         },
         "glow-pulse": {
-          "0%, 100%": { boxShadow: "0 0 20px hsl(354 68% 45% / 0.2)" },
-          "50%": { boxShadow: "0 0 40px hsl(354 68% 45% / 0.35)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsl(var(--glow-primary) / 0.2)" },
+          "50%": { boxShadow: "0 0 40px hsl(var(--glow-primary) / 0.35)" },
         },
         "border-beam": {
           "100%": { "offset-distance": "100%" },

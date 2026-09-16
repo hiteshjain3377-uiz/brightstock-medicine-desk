@@ -210,7 +210,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             ${subscription.upi_transaction_id ? `<p style="font-size:15px;color:#6b7280;margin:2px 0 0;font-family:monospace;">${subscription.upi_transaction_id}</p>` : ""}
           </div>
           <div style="text-align:right;">
-            <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Total Due</p>
+            <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Amount Paid</p>
             <p style="font-size:36px;font-weight:800;color:${ACCENT};margin:0;letter-spacing:-0.5px;">${isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}</p>
           </div>
         </div>
@@ -478,7 +478,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                   )}
                 </div>
                 <div className="text-right">
-                  <p className="text-[15px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Total Due</p>
+                  <p className="text-[15px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Amount Paid</p>
                   <p className="text-[34px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
                     {isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}
                   </p>

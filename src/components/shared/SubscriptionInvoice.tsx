@@ -4,7 +4,7 @@ import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Printer, Mail, Loader2 } from "lucide-react";
+import { Printer, Mail, Loader2, Download } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -64,6 +64,7 @@ const getDurationMonths = (planType: string): number => {
 const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpenChange }: SubscriptionInvoiceProps) => {
   const printRef = useRef<HTMLDivElement>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [gstPercent, setGstPercent] = useState<number>(18);
   const [companyGstNumber, setCompanyGstNumber] = useState<string>("");
 
@@ -240,6 +241,48 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
     printHtmlDocument(fullHtml);
   };
 
+  const handleDownloadPdf = async () => {
+    setDownloading(true);
+    const holder = document.createElement("div");
+    holder.style.position = "fixed";
+    holder.style.left = "-10000px";
+    holder.style.top = "0";
+    holder.style.background = "#ffffff";
+    holder.innerHTML = buildInvoiceHtml();
+    document.body.appendChild(holder);
+    try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+      const sheet = holder.firstElementChild as HTMLElement;
+      await Promise.all(
+        Array.from(holder.querySelectorAll("img")).map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((res) => {
+                img.onload = () => res(null);
+                img.onerror = () => res(null);
+              })
+        )
+      );
+      const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgHeight = (canvas.height * pageWidth) / canvas.width;
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, pageWidth, Math.min(imgHeight, pageHeight));
+      pdf.save(`Invoice-${invoiceNumber}.pdf`);
+      toast.success("Invoice downloaded");
+    } catch (err) {
+      console.error("Failed to generate invoice PDF:", err);
+      toast.error("Could not generate the PDF");
+    } finally {
+      holder.remove();
+      setDownloading(false);
+    }
+  };
+
   const handleEmailInvoice = async () => {
     if (!storeEmail) {
       toast.error("No admin email found for this store");
@@ -281,6 +324,10 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
                 <Printer className="w-3.5 h-3.5" />
                 Print
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={downloading} className="gap-1.5">
+                {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                Download
               </Button>
             </div>
 

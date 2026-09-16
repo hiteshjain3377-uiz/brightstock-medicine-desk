@@ -197,7 +197,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
       </p>
 
       <!-- BOTTOM / RED-TINTED (sticks to bottom of A4) -->
-      <div style="background:${FOOTER_BG};padding:14mm 18mm;">
+      <div style="background:${FOOTER_BG};padding:14mm 18mm;margin-top:auto;width:210mm;">
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding-bottom:22px;border-bottom:1px solid rgba(233,78,60,0.18);">
           <div>
             <p style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#9b6b66;margin:0 0 8px;">Bill To</p>
@@ -228,7 +228,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
               <p style="margin:0;color:#374151;font-weight:600;font-size:16px;">SALEzy by Bisionn</p>
               <p style="margin:2px 0 0;color:#9ca3af;font-size:15px;letter-spacing:0.06em;">Store Management Platform</p>
             </div>
-            <img src="${window.location.origin}/bisionn-logo.png" alt="Bisionn" style="height:30px;display:block;" onerror="this.style.display='none'" />
+            <img src="${window.location.origin}/bisionn-logo.png" alt="Bisionn" style="height:26px;display:block;" onerror="this.style.display='none'" />
           </div>
         </div>
       </div>
@@ -456,9 +456,9 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
             </p>
 
             {/* BOTTOM / RED-TINTED — sticks to bottom of A4 */}
-            <div className="px-[18mm] py-[14mm]" style={{ backgroundColor: FOOTER_BG }}>
+            <div className="px-[18mm] py-[14mm] mt-auto w-[210mm]" style={{ backgroundColor: FOOTER_BG }}>
               <div
-                className="grid grid-cols-3 gap-6 pb-5"
+                className="grid grid-cols-3 gap-6 pb-[22px]"
                 style={{ borderBottom: "1px solid rgba(233,78,60,0.18)" }}
               >
                 <div>
@@ -479,13 +479,13 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                 </div>
                 <div className="text-right">
                   <p className="text-[15px] uppercase tracking-[0.18em] mb-2" style={{ color: "#9b6b66" }}>Amount Paid</p>
-                  <p className="text-[34px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
+                  <p className="text-[36px] font-extrabold tracking-tight" style={{ color: ACCENT }}>
                     {isFreeTrial ? "Free" : `₹${grandTotal.toLocaleString("en-IN")}`}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 text-[16px] text-neutral-500">
+              <div className="flex items-center justify-between pt-[18px] text-[16px] text-neutral-500">
                 <div className="flex items-start gap-2">
                   <span style={{ color: ACCENT }} className="leading-snug">♥</span>
                   <div className="font-semibold text-neutral-800 leading-snug">
@@ -498,7 +498,7 @@ const SubscriptionInvoice = ({ subscription, storeName, storeEmail, open, onOpen
                     <p className="text-neutral-700 font-semibold text-[16px]">SALEzy by Bisionn</p>
                     <p className="text-neutral-400 text-[15px] tracking-wider">Store Management Platform</p>
                   </div>
-                  <img src={bisionnLogo} alt="Bisionn" className="h-6" />
+                  <img src={bisionnLogo} alt="Bisionn" className="h-[26px]" />
                 </div>
               </div>
             </div>

@@ -6,7 +6,7 @@
  *     Business day window = [date @ resetTime IST, next-day @ resetTime IST).
  *     A reset of 00:00 behaves like a normal calendar day (24h).
  *
- *  2. Operating-hours mode (legacy fallback when only catalog_open/close are set):
+ *  2. Operating-hours mode (legacy fallback when only menu_open/close are set):
  *     catalog_open_time - 3h  →  catalog_close_time + 3h
  *
  *  3. Final fallback: 00:00 – 23:59:59 of the given date (local).
@@ -99,20 +99,82 @@ export async function fetchStoreOperatingHours(
   catalogCloseTime: string | null;
   resetTime: string | null;
 }> {
-  const { data } = await supabase
+  // Preferred: the store-level column, so every shared link (cash counter,
+  // kitchen, orders, analytics) follows the same daily refresh time.
+  let data: any = null;
+  const withColumn = await supabase
     .from("SALEzy_stores")
-    .select("catalog_open_time, catalog_close_time")
+    .select("catalog_open_time, catalog_close_time, business_day_reset_time")
     .eq("id", storeId)
-    .single();
+    .maybeSingle();
 
-  let resetTime: string | null = null;
-  if (typeof window !== "undefined") {
+  if (withColumn.error) {
+    const fallback = await supabase
+      .from("SALEzy_stores")
+      .select("catalog_open_time, catalog_close_time")
+      .eq("id", storeId)
+      .maybeSingle();
+    data = fallback.data;
+  } else {
+    data = withColumn.data;
+  }
+
+  let resetTime: string | null = data?.business_day_reset_time
+    ? String(data.business_day_reset_time).slice(0, 5)
+    : null;
+
+  if (!resetTime && typeof window !== "undefined") {
     resetTime = localStorage.getItem(`business_day_reset_time:${storeId}`);
   }
+
+  // "00:00" means a plain calendar day — treat as no offset.
+  if (resetTime === "00:00") resetTime = null;
 
   return {
     catalogOpenTime: data?.catalog_open_time || null,
     catalogCloseTime: data?.catalog_close_time || null,
     resetTime: resetTime || null,
   };
+}
+
+/** Shift a YYYY-MM-DD business date by N days. */
+export function shiftBusinessDate(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export type DatePresetKey = "today" | "yesterday" | "7days" | "month" | "year";
+
+/**
+ * Converts a quick-filter preset into an absolute UTC timestamp window that
+ * respects the store's Daily Refresh Time. "Today" means the current business
+ * day (e.g. 02:45 IST → 02:45 IST next day), not the calendar day.
+ */
+export function getPresetBusinessRange(
+  preset: string,
+  resetTime?: string | null,
+  now: Date = new Date(),
+): { start: string; end: string } {
+  const bdToday = getCurrentBusinessDate(resetTime, now);
+  const dayRange = (d: string) => getBusinessDayRange(d, null, null, resetTime || "00:00");
+
+  switch (preset) {
+    case "today":
+      return dayRange(bdToday);
+    case "yesterday":
+      return dayRange(shiftBusinessDate(bdToday, -1));
+    case "7days":
+      return { start: dayRange(shiftBusinessDate(bdToday, -6)).start, end: dayRange(bdToday).end };
+    case "month": {
+      const first = `${bdToday.slice(0, 7)}-01`;
+      return { start: dayRange(first).start, end: dayRange(bdToday).end };
+    }
+    case "year": {
+      const first = `${bdToday.slice(0, 4)}-01-01`;
+      return { start: dayRange(first).start, end: dayRange(bdToday).end };
+    }
+    default:
+      return dayRange(bdToday);
+  }
 }

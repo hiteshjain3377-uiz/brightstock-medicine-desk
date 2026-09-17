@@ -11,6 +11,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { Button } from "@/components/ui/button";
 import * as XLSX from "xlsx";
 import { useToast } from "@/hooks/use-toast";
+import { CounterExpense, fetchCounterExpenses, groupExpensesBy, sumExpenses } from "@/lib/counter-expenses";
+import { Receipt } from "lucide-react";
 
 interface CounterAnalyticsProps {
   storeId: string;
@@ -68,6 +70,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
   const [hourlyData, setHourlyData] = useState<HourlyData[]>([]);
   const [topItems, setTopItems] = useState<Record<string, TopItem[]>>({});
   const [counters, setCounters] = useState<string[]>([]);
+  const [expenses, setExpenses] = useState<CounterExpense[]>([]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -92,6 +95,15 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       startIso = subDays(new Date(), parseInt(period)).toISOString();
       endIso = new Date().toISOString();
     }
+
+    // Counter cash expenses for the same window
+    setExpenses(
+      await fetchCounterExpenses({
+        storeId,
+        fromDate: startIso.slice(0, 10),
+        toDate: endIso.slice(0, 10),
+      }),
+    );
 
     // Include every order tagged with a counter_name. Legacy rows may not have
     // the is_counter_origin flag set, but any order with a counter assigned
@@ -382,6 +394,59 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Cash Expenses */}
+      <Card className="border-orange-500/30">
+        <CardContent className="pt-4 pb-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-full bg-orange-500/10"><Receipt className="w-5 h-5 text-orange-600" /></div>
+            <div>
+              <p className="text-sm font-medium">Cash Expenses</p>
+              <p className="text-xs text-muted-foreground">{expenses.length} entries · paid from counter tills</p>
+            </div>
+          </div>
+          <p className="text-xl font-bold text-orange-600">{cs}{sumExpenses(expenses).toLocaleString()}</p>
+        </CardContent>
+      </Card>
+
+      {expenses.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base">Expenses by Category</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              {groupExpensesBy(expenses, "category").map((g) => (
+                <div key={g.label} className="flex items-center justify-between p-2.5 rounded-lg bg-orange-500/10">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{g.label}</span>
+                    <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/30">Cash</Badge>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-orange-700">{cs}{g.total.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{g.count} entries</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base">Expenses by Counter</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              {groupExpensesBy(expenses, "counter_name").map((g) => (
+                <div key={g.label} className="flex items-center justify-between p-2.5 rounded-lg bg-muted">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{g.label}</span>
+                    <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/30">Cash</Badge>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-orange-700">{cs}{g.total.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{g.count} entries</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {/* Sales by Counter Chart */}

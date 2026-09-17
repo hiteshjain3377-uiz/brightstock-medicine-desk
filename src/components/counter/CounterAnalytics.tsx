@@ -6,8 +6,9 @@ import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
-import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar, BookMarked } from "lucide-react";
+import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar, BookMarked, Receipt } from "lucide-react";
 import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
+import { CounterExpense, fetchCounterExpenses, groupExpensesBy, sumExpenses } from "@/lib/counter-expenses";
 
 interface Props {
   storeId: string;
@@ -38,6 +39,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   const [loading, setLoading] = useState(true);
   const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
   const [bdTick, setBdTick] = useState(0);
+  const [expenses, setExpenses] = useState<CounterExpense[]>([]);
 
   useEffect(() => {
     if (!storeId) return;
@@ -57,7 +59,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
     return () => clearInterval(id);
   }, [storeHours.resetTime]);
 
-  const { from, to } = useMemo(() => {
+  const { from, to, fromDate, toDate } = useMemo(() => {
     const days = RANGES[rangeIdx].days;
     // Anchor window end to the current business day (per store Refresh Time),
     // and span `days` business days back so all per-day data resets together.
@@ -67,8 +69,17 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
     startDate.setDate(startDate.getDate() - days);
     const startBd = startDate.toISOString().slice(0, 10);
     const startRange = getBusinessDayRange(startBd, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
-    return { from: startRange.start, to: todayRange.end };
+    return { from: startRange.start, to: todayRange.end, fromDate: startBd, toDate: bdToday };
   }, [rangeIdx, storeHours.resetTime, storeHours.catalogOpenTime, storeHours.catalogCloseTime, bdTick]);
+
+  useEffect(() => {
+    if (!storeId || !counterName) return;
+    let cancelled = false;
+    fetchCounterExpenses({ storeId, counterName, fromDate, toDate }).then((rows) => {
+      if (!cancelled) setExpenses(rows);
+    });
+    return () => { cancelled = true; };
+  }, [storeId, counterName, fromDate, toDate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -159,7 +170,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
         </Badge>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Card><CardContent className="pt-4 pb-3">
           <div className="flex items-center justify-between"><CurrencyIcon className="w-4 h-4 text-muted-foreground" /><TrendingUp className="w-4 h-4 text-green-600" /></div>
           <p className="text-2xl font-bold mt-2">{money(kpis.totalRevenue)}</p>
@@ -180,7 +191,32 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           <p className="text-2xl font-bold mt-2 text-green-600">{money(kpis.cash)}</p>
           <p className="text-xs text-muted-foreground">Cash Collected</p>
         </CardContent></Card>
+        <Card className="border-orange-500/30"><CardContent className="pt-4 pb-3">
+          <Receipt className="w-4 h-4 text-orange-600" />
+          <p className="text-2xl font-bold mt-2 text-orange-600">{money(sumExpenses(expenses))}</p>
+          <p className="text-xs text-muted-foreground">Cash Expenses · {expenses.length} entries</p>
+        </CardContent></Card>
       </div>
+
+      {expenses.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle className="text-base">Cash Expenses by Category</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {groupExpensesBy(expenses, "category").map((g) => (
+              <div key={g.label} className="flex items-center justify-between p-3 rounded-lg bg-orange-500/10">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">{g.label}</span>
+                  <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/30">Cash</Badge>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold text-orange-700">{money(g.total)}</p>
+                  <p className="text-xs text-muted-foreground">{g.count} entries</p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {(() => {
         const totalDues = dues.reduce((s, d) => s + Number(d.due_amount || 0), 0);

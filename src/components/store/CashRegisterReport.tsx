@@ -15,9 +15,11 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { format, subDays, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { getBusinessDayRange, fetchStoreOperatingHours } from "@/lib/business-day";
+import { getBusinessDayRange, fetchStoreOperatingHours, shiftBusinessDate } from "@/lib/business-day";
+import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
+import { CounterExpense, fetchCounterExpenses } from "@/lib/counter-expenses";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
@@ -149,7 +151,15 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const CurrencyIcon = getCurrencyIcon(cs);
 
   const { toast } = useToast();
-  const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  // The page opens on the store's current business day (Daily Refresh Time),
+  // not the calendar day, and follows it across a rollover until the user
+  // picks a different date themselves.
+  const { businessDate: storeBusinessDate } = useStoreBusinessDay(storeId);
+  const [dateTouched, setDateTouched] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(storeBusinessDate);
+  useEffect(() => {
+    if (!dateTouched && storeBusinessDate) setSelectedDate(storeBusinessDate);
+  }, [storeBusinessDate, dateTouched]);
   const [analyticsPreset, setAnalyticsPreset] = useState<string>("none");
   const [summary, setSummary] = useState<DailySummary | null>(null);
   const [storeInfo, setStoreInfo] = useState<StoreInfo | null>(null);
@@ -162,6 +172,16 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
+  const [dayExpenses, setDayExpenses] = useState<CounterExpense[]>([]);
+
+  useEffect(() => {
+    if (!storeId || !selectedDate) return;
+    let cancelled = false;
+    fetchCounterExpenses({ storeId, fromDate: selectedDate, toDate: selectedDate }).then(rows => {
+      if (!cancelled) setDayExpenses(rows);
+    });
+    return () => { cancelled = true; };
+  }, [storeId, selectedDate]);
 
   // Multi-counter state
   const [counters, setCounters] = useState<CounterData[]>([
@@ -758,7 +778,11 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const currentCounter = counters.find(c => c.counter_name === activeCounter) || counters[0];
   const getCounterSales = (counterName: string) => counterSummaries.get(counterName) || { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 };
   const currentCounterSales = getCounterSales(currentCounter?.counter_name || "");
-  const expectedCash = (currentCounter?.opening_balance || 0) + currentCounterSales.cashSales;
+  const currentCounterExpenses = dayExpenses
+    .filter(e => String(e.counter_name || "").trim().toLowerCase()
+      === String(currentCounter?.counter_name || "").trim().toLowerCase())
+    .reduce((s, e) => s + Number(e.amount || 0), 0);
+  const expectedCash = (currentCounter?.opening_balance || 0) + currentCounterSales.cashSales - currentCounterExpenses;
   const difference = (parseFloat(currentCounter?.actual_cash || "0") || 0) - expectedCash;
 
   const handleSaveClick = () => {
@@ -774,7 +798,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     setIsSaving(true);
     const cs = getCounterSales(currentCounter.counter_name);
-    const expCash = currentCounter.opening_balance + cs.cashSales;
+    const expCash = currentCounter.opening_balance + cs.cashSales - currentCounterExpenses;
     const actualCashNum = parseFloat(currentCounter.actual_cash) || 0;
     const diff = actualCashNum - expCash;
 
@@ -792,6 +816,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         online_sales: cs.upiSales + cs.cardSales,
         actual_cash: actualCashNum,
         closing_balance: actualCashNum,
+        cash_expenses: currentCounterExpenses,
         difference: diff,
         closed_at: new Date().toISOString(),
       }, {
@@ -834,7 +859,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const dateLabel = format(new Date(selectedDate), 'dd MMM yyyy');
     const cc = currentCounter;
     const ccSales = cc ? getCounterSales(cc.counter_name) : null;
-    const expCash = cc ? (cc.opening_balance || 0) + (ccSales?.cashSales || 0) : 0;
+    const expCash = cc ? (cc.opening_balance || 0) + (ccSales?.cashSales || 0) - currentCounterExpenses : 0;
     const actualCashNum = cc ? (parseFloat(cc.actual_cash || "0") || 0) : 0;
     const diff = actualCashNum - expCash;
 
@@ -911,6 +936,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           { Metric: "Cashier", Value: cc.cashier_name || "" },
           { Metric: "Opening Balance", Value: Number((cc.opening_balance || 0).toFixed(2)) },
           { Metric: "Cash Sales", Value: Number((ccSales?.cashSales || 0).toFixed(2)) },
+          { Metric: "Cash Expenses", Value: Number(currentCounterExpenses.toFixed(2)) },
           { Metric: "Expected Cash", Value: Number(expCash.toFixed(2)) },
           { Metric: "Actual Cash", Value: Number(actualCashNum.toFixed(2)) },
           { Metric: "Difference", Value: Number(diff.toFixed(2)) },
@@ -980,7 +1006,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </head>
         <body>
           <div class="header">
-            <h1>${storeInfo?.name || 'Store'}</h1>
+            <h1>${storeInfo?.name || 'Restaurant'}</h1>
             <h2>DAILY CASH REGISTER REPORT</h2>
             <p><strong>${currentCounter.counter_name}</strong>${currentCounter.cashier_name ? ` — Cashier: ${currentCounter.cashier_name}` : ''}</p>
             <p>Date: ${format(new Date(selectedDate), 'dd MMMM yyyy')}</p>
@@ -1022,6 +1048,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <div class="section-title">CASH RECONCILIATION — ${currentCounter.counter_name}</div>
             <div class="row"><span>Opening Balance:</span><span>${cs}${currentCounter.opening_balance.toFixed(2)}</span></div>
             <div class="row"><span>Cash Sales:</span><span>${cs}${summary?.cashSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Cash Expenses:</span><span>-${cs}${currentCounterExpenses.toFixed(2)}</span></div>
             <div class="row total"><span>Expected Cash:</span><span>${cs}${expectedCash.toFixed(2)}</span></div>
             <div class="row"><span>Actual Cash:</span><span>${cs}${parseFloat(currentCounter.actual_cash || '0').toFixed(2)}</span></div>
             <div class="row grand-total"><span>Difference:</span><span>${cs}${difference.toFixed(2)}</span></div>
@@ -1055,15 +1082,17 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Quick:</span>
             {(() => {
-              const todayStr = format(new Date(), 'yyyy-MM-dd');
-              const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+              // "Today" is the store's current business day (Daily Refresh
+              // Time), so it matches the counter dashboard exactly.
+              const todayStr = storeBusinessDate;
+              const yesterdayStr = shiftBusinessDate(storeBusinessDate, -1);
               return (
                 <>
                   <Button 
                     variant={analyticsPreset === "none" && selectedDate === todayStr ? "default" : "outline"} 
                     size="sm"
                     className="h-8"
-                    onClick={() => { setAnalyticsPreset("none"); setSelectedDate(todayStr); }}
+                    onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(todayStr); }}
                   >
                     Today
                   </Button>
@@ -1071,7 +1100,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     variant={analyticsPreset === "none" && selectedDate === yesterdayStr ? "default" : "outline"} 
                     size="sm"
                     className="h-8"
-                    onClick={() => { setAnalyticsPreset("none"); setSelectedDate(yesterdayStr); }}
+                    onClick={() => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(yesterdayStr); }}
                   >
                     Yesterday
                   </Button>
@@ -1081,7 +1110,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <Input
               type="date"
               value={selectedDate}
-              onChange={(e) => { setAnalyticsPreset("none"); setSelectedDate(e.target.value); }}
+              onChange={(e) => { setAnalyticsPreset("none"); setDateTouched(true); setSelectedDate(e.target.value); }}
               className="w-40 h-8"
             />
             {activeTab === "analytics" && (
@@ -1435,8 +1464,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                   <CardContent>
                     {membershipError ? (
                       <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-                        <AlertCircle className="w-10 h-10 text-primary" />
-                        <p className="text-sm font-medium text-primary">Couldn't load membership sales</p>
+                        <AlertCircle className="w-10 h-10 text-destructive" />
+                        <p className="text-sm font-medium text-destructive">Couldn't load membership sales</p>
                         <p className="text-xs text-muted-foreground">{membershipError}</p>
                       </div>
                     ) : summary.membershipTotalCount === 0 ? (
@@ -1651,7 +1680,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                           <Share2 className="w-3.5 h-3.5 mr-1" /> Share Link
                         </Button>
                         <Button
-                          variant="default"
+                          variant="destructive"
                           size="sm"
                           onClick={() => {
                             setCounterToDelete(sc.id);
@@ -1834,6 +1863,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                   <span>Cash Sales:</span>
                   <span className="font-medium text-green-600">{cs}{currentCounterSales.cashSales.toLocaleString()}</span>
                 </div>
+                <div className="flex justify-between">
+                  <span>Cash Expenses:</span>
+                  <span className="font-medium text-orange-600">-{cs}{currentCounterExpenses.toLocaleString()}</span>
+                </div>
                 <div className="flex justify-between border-t pt-2">
                   <span>Expected Cash:</span>
                   <span className="font-bold">{cs}{expectedCash.toLocaleString()}</span>
@@ -1872,7 +1905,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-primary" />
+              <Trash2 className="w-5 h-5 text-destructive" />
               Delete Counter?
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -1881,7 +1914,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setCounterToDelete(null)}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={removeCounter} className="bg-primary text-primary-foreground hover:bg-primary/90">
+            <AlertDialogAction onClick={removeCounter} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               Delete Counter
             </AlertDialogAction>
           </AlertDialogFooter>

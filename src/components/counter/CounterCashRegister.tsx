@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle, Receipt
 } from "lucide-react";
+import { CounterExpenses } from "./CounterExpenses";
+import type { CounterExpense } from "@/lib/counter-expenses";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +13,8 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { cq, ck } from "@/lib/offline/cached-query";
+import { upsertCashRegister } from "@/lib/offline/writes";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 import {
@@ -34,7 +38,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const hasMembershipAddon = hasAddon("membership");
 
   const { toast } = useToast();
-  const today = new Date().toISOString().split("T")[0];
+  
 
   const [cashierName, setCashierName] = useState("");
   const [openingBalance, setOpeningBalance] = useState(0);
@@ -45,23 +49,42 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
   const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
+  const [storeHoursLoaded, setStoreHoursLoaded] = useState(false);
   const [walletEnabled, setWalletEnabled] = useState(false);
   const [membershipEnabled, setMembershipEnabled] = useState(false);
   const [membershipError, setMembershipError] = useState<string | null>(null);
+  const [expenses, setExpenses] = useState<CounterExpense[]>([]);
+  const expensesTotal = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+  // Bumped by the rollover tick so the page re-renders on a new business day.
+  const [businessDateTick, setBusinessDateTick] = useState<string>("");
+  const businessDate = businessDateTick || getCurrentBusinessDate(storeHours.resetTime);
+  // Everything on this page — the saved register row, sales window and
+  // expenses — keys off the store's business day, not the calendar date.
+  const today = businessDate;
   const openingSaved = !!existingRecord;
   const dayClosed = !!existingRecord?.closed_at;
   const walletActive = walletEnabled && hasWalletAddon;
   const membershipActive = membershipEnabled && hasMembershipAddon;
 
   useEffect(() => {
-    fetchStoreOperatingHours(supabase, storeId).then(setStoreHours);
+    let cancelled = false;
+    setStoreHoursLoaded(false);
+    setBusinessDateTick("");
+    fetchStoreOperatingHours(supabase, storeId).then((hours) => {
+      if (cancelled) return;
+      setStoreHours(hours);
+      setBusinessDateTick(getCurrentBusinessDate(hours.resetTime));
+      setStoreHoursLoaded(true);
+    });
     supabase.from("SALEzy_stores").select("wallet_enabled").eq("id", storeId).maybeSingle()
       .then(({ data }) => setWalletEnabled(!!(data as any)?.wallet_enabled));
     (supabase as any).from("SALEzy_membership_settings").select("is_enabled").eq("store_id", storeId).maybeSingle()
       .then(({ data }: any) => setMembershipEnabled(!!data?.is_enabled));
+    return () => { cancelled = true; };
   }, [storeId]);
 
   useEffect(() => {
+    if (!storeHoursLoaded) return;
     loadData();
 
     const channel = supabase
@@ -83,33 +106,37 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       })
       .subscribe();
 
-    // Business-day rollover tick: re-fetch every 30s and force a reload when
-    // the IST business date flips so KPIs reset automatically at the
-    // configured Daily Refresh Time without needing user interaction.
+    // Business-day rollover tick: re-fetch every 30s and force a full reload
+    // when the IST business date flips so the register starts a brand-new day
+    // (fresh KPIs, unlocked expenses) at the configured Daily Refresh Time.
     let lastBd = getCurrentBusinessDate(storeHours.resetTime);
     const tick = setInterval(() => {
       const bd = getCurrentBusinessDate(storeHours.resetTime);
       if (bd !== lastBd) {
         lastBd = bd;
-        loadData();
+        setBusinessDateTick(bd);
+        loadData(bd);
       } else {
-        fetchSales();
+        fetchSales(bd);
       }
     }, 30_000);
 
     return () => { supabase.removeChannel(channel); clearInterval(tick); };
-  }, [storeId, counterName, storeHours, membershipActive]);
+  }, [storeId, counterName, storeHours, storeHoursLoaded, membershipActive]);
 
   const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
 
-  const loadData = async () => {
-    const { data: record } = await supabase
-      .from("SALEzy_cash_register")
-      .select("*")
-      .eq("store_id", storeId)
-      .eq("date", today)
-      .eq("counter_name", counterName)
-      .maybeSingle();
+  const loadData = async (dayOverride?: string) => {
+    const day = dayOverride || today;
+    const { data: record } = await cq(ck(storeId, "cash_register", `${counterName}|${day}`), () =>
+      supabase
+        .from("SALEzy_cash_register")
+        .select("*")
+        .eq("store_id", storeId)
+        .eq("date", day)
+        .eq("counter_name", counterName)
+        .maybeSingle(),
+    );
 
     if (record) {
       setExistingRecord(record);
@@ -119,7 +146,12 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       setOpeningBalance(record.opening_balance || 0);
       setActualCash(record.actual_cash?.toString() || "");
     } else {
-      // No record for today — prefill cashier name from previous day (or localStorage)
+      // New business day — clear yesterday's saved report so the counter is
+      // unlocked again (opening balance, expenses, final save).
+      setExistingRecord(null);
+      setOpeningBalance(0);
+      setActualCash("");
+      // Prefill cashier name from previous day (or localStorage)
       const cached = localStorage.getItem(cashierStorageKey);
       if (cached) {
         setCashierName(cached);
@@ -141,21 +173,24 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       }
     }
 
-    await fetchSales();
+    await fetchSales(day);
   };
 
 
-  const fetchSales = async () => {
-    const { start: bdStart, end: bdEnd } = getBusinessDayRange(today, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
-    const { data: orders } = await (supabase as any)
-      .from("SALEzy_orders")
-      .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount")
-      .eq("store_id", storeId)
-      .gte("created_at", bdStart)
-      .lt("created_at", bdEnd)
-      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
-      .in("payment_status", ["paid", "partial", "due"])
-      .eq("counter_name", counterName);
+  const fetchSales = async (dayOverride?: string) => {
+    const day = dayOverride || today;
+    const { start: bdStart, end: bdEnd } = getBusinessDayRange(day, storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
+    const { data: orders } = await cq<any[]>(ck(storeId, "cash_register:sales", `${counterName}|${day}`), () =>
+      (supabase as any)
+        .from("SALEzy_orders")
+        .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount")
+        .eq("store_id", storeId)
+        .gte("created_at", bdStart)
+        .lt("created_at", bdEnd)
+        .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+        .in("payment_status", ["paid", "partial", "due"])
+        .eq("counter_name", counterName),
+    );
 
     const s = { cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, totalSales: 0, totalOrders: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0, duesTotal: 0, duesOrderCount: 0, rechargeTotal: 0, rechargeCount: 0, rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0, rechargeCashCount: 0, rechargeUpiCount: 0, rechargeCardCount: 0, rechargeOtherCount: 0, membershipBronze: 0, membershipSilver: 0, membershipGold: 0, membershipTotal: 0, membershipBronzeCount: 0, membershipSilverCount: 0, membershipGoldCount: 0, membershipTotalCount: 0 };
     (orders || []).forEach((o: any) => {
@@ -274,7 +309,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   };
 
 
-  const expectedCash = openingBalance + summary.cashSales;
+  const expectedCash = openingBalance + summary.cashSales - expensesTotal;
   const difference = (parseFloat(actualCash || "0") || 0) - expectedCash;
 
   const handleSaveClick = () => {
@@ -286,40 +321,54 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   };
 
   const saveOpeningBalance = async () => {
+    if (!storeHoursLoaded) {
+      toast({ title: "Daily refresh time is still loading", description: "Please try again in a moment.", variant: "destructive" });
+      return;
+    }
     if (!cashierName.trim()) {
       toast({ title: "Please enter the cashier name", variant: "destructive" });
       return;
     }
     setIsSavingOpening(true);
-    const { error } = await supabase
-      .from("SALEzy_cash_register")
-      .upsert({
+    const res = await upsertCashRegister(
+      storeId,
+      {
         store_id: storeId,
         date: today,
         counter_name: counterName,
         cashier_name: cashierName,
         opening_balance: openingBalance,
-      }, { onConflict: "store_id,date,counter_name" });
+      },
+      (existingRecord as any)?.updated_at ?? null,
+      `Opening balance • ${counterName}`,
+    );
     setIsSavingOpening(false);
-    if (!error) localStorage.setItem(cashierStorageKey, cashierName);
+    if (!res.error) localStorage.setItem(cashierStorageKey, cashierName);
 
-    if (error) {
-      toast({ title: "Error saving opening balance", description: error.message, variant: "destructive" });
+    if (res.error) {
+      toast({ title: "Error saving opening balance", description: res.error, variant: "destructive" });
       return;
     }
-    toast({ title: "Opening balance saved!" });
+    toast({
+      title: res.queued ? "Opening balance saved offline" : "Opening balance saved!",
+      description: res.queued ? "It will upload automatically once you're back online." : undefined,
+    });
     loadData();
   };
 
 
   const saveCashRegister = async () => {
+    if (!storeHoursLoaded) {
+      toast({ title: "Daily refresh time is still loading", description: "Please try again in a moment.", variant: "destructive" });
+      return;
+    }
     setIsSaving(true);
     const actualCashNum = parseFloat(actualCash) || 0;
     const diff = actualCashNum - expectedCash;
 
-    const { error } = await supabase
-      .from("SALEzy_cash_register")
-      .upsert({
+    const res = await upsertCashRegister(
+      storeId,
+      {
         store_id: storeId,
         date: today,
         counter_name: counterName,
@@ -331,25 +380,32 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
         online_sales: summary.upiSales + summary.cardSales,
         actual_cash: actualCashNum,
         closing_balance: actualCashNum,
+        cash_expenses: expensesTotal,
         difference: diff,
         closed_at: new Date().toISOString(),
-      }, { onConflict: "store_id,date,counter_name" });
+      },
+      (existingRecord as any)?.updated_at ?? null,
+      `Cash register • ${counterName}`,
+    );
 
     setIsSaving(false);
     setShowSaveConfirmation(false);
 
-    if (error) {
-      toast({ title: "Error saving", description: error.message, variant: "destructive" });
+    if (res.error) {
+      toast({ title: "Error saving", description: res.error, variant: "destructive" });
       return;
     }
-    toast({ title: "Cash register saved!" });
+    toast({
+      title: res.queued ? "Cash register saved offline" : "Cash register saved!",
+      description: res.queued ? "It will upload automatically once you're back online." : undefined,
+    });
     loadData();
   };
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="text-center space-y-1">
-        <p className="text-sm text-muted-foreground">{format(new Date(), "dd MMMM yyyy")}</p>
+        <p className="text-sm text-muted-foreground">{format(new Date(`${businessDate}T00:00:00`), "dd MMMM yyyy")}</p>
         {existingRecord?.closed_at && (
           <Badge className="bg-green-500/20 text-green-600 border-green-500/30">
             ✓ Saved at {format(new Date(existingRecord.closed_at), "h:mm a")}
@@ -360,7 +416,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       {/* Sales Summary */}
       {(() => {
         const showWallet = walletActive || summary.walletSales > 0 || summary.walletOrderCount > 0;
-        const cols = showWallet ? "md:grid-cols-6" : "md:grid-cols-5";
+        const cols = showWallet ? "md:grid-cols-7" : "md:grid-cols-6";
         return (
       <div className={`grid grid-cols-2 ${cols} gap-3`}>
         <Card className="min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
@@ -395,9 +451,24 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <p className="text-sm lg:text-base font-bold mt-1 text-red-600 leading-tight whitespace-nowrap">{cs}{summary.duesTotal.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground">{summary.duesOrderCount} dues</p>
         </CardContent></Card>
+        <Card className="border-orange-500/30 min-w-0"><CardContent className="pt-4 pb-3 px-2 text-center min-w-0">
+          <Receipt className="w-4 h-4 mx-auto text-orange-600" />
+          <p className="text-sm lg:text-base font-bold mt-1 text-orange-600 leading-tight whitespace-nowrap">{cs}{expensesTotal.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">{expenses.length} expenses</p>
+        </CardContent></Card>
       </div>
         );
       })()}
+
+      <CounterExpenses
+        storeId={storeId}
+        counterName={counterName}
+        businessDate={businessDate}
+        locked={dayClosed}
+        cashierName={cashierName}
+        onChanged={setExpenses}
+      />
+
 
 
       {walletActive && (
@@ -471,8 +542,8 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <CardContent>
             {membershipError ? (
               <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
-                <AlertCircle className="w-8 h-8 text-primary" />
-                <p className="text-sm font-medium text-primary">Couldn't load membership sales</p>
+                <AlertCircle className="w-8 h-8 text-destructive" />
+                <p className="text-sm font-medium text-destructive">Couldn't load membership sales</p>
                 <p className="text-xs text-muted-foreground">{membershipError}</p>
               </div>
             ) : summary.membershipTotalCount === 0 ? (
@@ -539,7 +610,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
               <Button
                 variant="outline"
                 onClick={saveOpeningBalance}
-                disabled={isSavingOpening}
+                disabled={isSavingOpening || !storeHoursLoaded}
               >
                 <Save className="w-4 h-4 mr-2" />
                 {isSavingOpening ? "Saving..." : "Save Opening Balance"}
@@ -552,6 +623,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <div className="p-3 bg-muted rounded-lg space-y-2">
             <div className="flex justify-between text-sm"><span>Opening Balance</span><span>{cs}{openingBalance.toFixed(2)}</span></div>
             <div className="flex justify-between text-sm"><span>+ Cash Sales</span><span className="text-green-600">{cs}{summary.cashSales.toFixed(2)}</span></div>
+            <div className="flex justify-between text-sm"><span>− Cash Expenses</span><span className="text-orange-600">{cs}{expensesTotal.toFixed(2)}</span></div>
             <Separator />
             <div className="flex justify-between font-bold"><span>Expected Cash</span><span>{cs}{expectedCash.toFixed(2)}</span></div>
           </div>
@@ -589,10 +661,10 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             </div>
           )}
           <div className="flex gap-2">
-            <Button className="flex-1" onClick={handleSaveClick} disabled={!openingSaved || dayClosed}>
+            <Button className="flex-1" onClick={handleSaveClick} disabled={!storeHoursLoaded || !openingSaved || dayClosed}>
               <Save className="w-4 h-4 mr-2" />{dayClosed ? "Report Saved" : "Save Final Report"}
             </Button>
-            <Button variant="outline" size="icon" onClick={fetchSales}><RefreshCw className="w-4 h-4" /></Button>
+            <Button variant="outline" size="icon" onClick={() => fetchSales()}><RefreshCw className="w-4 h-4" /></Button>
           </div>
 
         </CardContent>
@@ -604,10 +676,11 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2"><Save className="w-5 h-5 text-primary" />Confirm Save</AlertDialogTitle>
             <AlertDialogDescription className="space-y-3">
-              <p>Saving <strong>{counterName}</strong> for <strong>{format(new Date(), "dd MMMM yyyy")}</strong>.</p>
+              <p>Saving <strong>{counterName}</strong> for <strong>{format(new Date(`${businessDate}T00:00:00`), "dd MMMM yyyy")}</strong>.</p>
               <div className="bg-muted p-3 rounded-lg space-y-2 text-sm">
                 <div className="flex justify-between"><span>Opening:</span><span>{cs}{openingBalance.toLocaleString()}</span></div>
                 <div className="flex justify-between"><span>Cash Sales:</span><span className="text-green-600">{cs}{summary.cashSales.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span>Cash Expenses:</span><span className="text-orange-600">-{cs}{expensesTotal.toLocaleString()}</span></div>
                 <div className="flex justify-between border-t pt-2"><span>Expected:</span><span className="font-bold">{cs}{expectedCash.toLocaleString()}</span></div>
                 <div className="flex justify-between"><span>Actual:</span><span>{cs}{parseFloat(actualCash || "0").toLocaleString()}</span></div>
                 <div className={`flex justify-between border-t pt-2 ${difference >= 0 ? 'text-green-600' : 'text-red-600'}`}>

@@ -473,7 +473,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
       </Card>
 
       {/* Counter Stats Grid with Payment Breakdown + Dues */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {counterPerf.map((cp, i) => (
           <Card key={cp.counter_name}>
             <CardContent className="pt-4 pb-3 space-y-3">
@@ -497,7 +497,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
               </div>
               <div className="pt-2 border-t space-y-1.5">
                 <p className="text-xs font-medium text-muted-foreground">Payment Method Breakdown</p>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                   <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-green-500/10 border border-green-500/20">
                     <span className="text-green-700 dark:text-green-400">Cash <span className="opacity-60">({cp.cashCount})</span></span>
                     <span className="font-semibold">{cs}{cp.cash.toLocaleString()}</span>

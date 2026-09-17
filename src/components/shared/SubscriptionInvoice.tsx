@@ -328,7 +328,9 @@ const SubscriptionInvoice = ({
             <p style="font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">Bill To</p>
             <p style="font-size:18px;font-weight:700;color:#111827;margin:0 0 4px;">${escapeHtml(buyer.name)}</p>
             ${buyer.email ? `<p style="font-size:15px;color:#374151;margin:0 0 2px;">${escapeHtml(buyer.email)}</p>` : ""}
-            ${buyer.address ? `<p style="font-size:14px;color:#6b7280;margin:0 0 2px;line-height:1.5;">${escapeHtml(buyer.address)}</p>` : ""}
+            ${buyerAddressLine ? `<p style="font-size:14px;font-weight:400;color:#374151;margin:0 0 2px;line-height:1.5;">${escapeHtml(buyerAddressLine)}</p>` : ""}
+            ${buyerCountry ? `<p style="font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#374151;margin:0 0 2px;line-height:1.5;">${escapeHtml(buyerCountry)}</p>` : ""}
+            ${buyerPin ? `<p style="font-size:14px;color:#6b7280;margin:0 0 2px;">PIN: ${escapeHtml(buyerPin)}</p>` : ""}
             ${buyer.gstin ? `<p style="font-size:14px;color:#6b7280;margin:2px 0 0;"><span style="text-transform:uppercase;letter-spacing:0.08em;">GSTIN: </span><span style="font-weight:600;color:#374151;font-family:'Courier New',monospace;">${escapeHtml(buyer.gstin)}</span></p>` : ""}
             <div style="font-size:14px;color:#6b7280;line-height:1.7;margin-top:6px;">
               <div><span style="text-transform:uppercase;">Plan Tier: </span><span style="font-weight:600;color:#374151;">${tierLabel}</span></div>

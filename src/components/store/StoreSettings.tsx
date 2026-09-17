@@ -59,6 +59,10 @@ interface StoreSettings {
   name: string;
   tagline: string;
   address: string;
+  address_city: string;
+  address_state: string;
+  address_country: string;
+  address_pincode: string;
   contact_number: string;
   google_location_url: string;
   google_review_url: string;
@@ -262,6 +266,10 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     name: "",
     tagline: "",
     address: "",
+    address_city: "",
+    address_state: "",
+    address_country: "",
+    address_pincode: "",
     contact_number: "",
     google_location_url: "",
     google_review_url: "",
@@ -523,6 +531,10 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           name: data.name || "",
           tagline: data.tagline || "",
           address: data.address || "",
+          address_city: "",
+          address_state: "",
+          address_country: "",
+          address_pincode: "",
           contact_number: data.contact_number || "",
           google_location_url: data.google_location_url || "",
           google_review_url: (data as any).google_review_url || "",
@@ -585,6 +597,27 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         });
         if ((data as any).slug) setStoreSlug((data as any).slug);
+
+        // Address breakdown columns are fetched separately so older hosts
+        // without these columns still load the rest of the settings.
+        try {
+          const { data: addr } = await (supabase as any)
+            .from("SALEzy_stores")
+            .select("address_city, address_state, address_country, address_pincode")
+            .eq("id", storeId)
+            .maybeSingle();
+          if (addr) {
+            setSettings((prev) => ({
+              ...prev,
+              address_city: addr.address_city || "",
+              address_state: addr.address_state || "",
+              address_country: addr.address_country || "",
+              address_pincode: addr.address_pincode || "",
+            }));
+          }
+        } catch {
+          // columns not present on this host yet
+        }
       }
     } catch (error) {
       console.error("Error fetching settings:", error);
@@ -640,6 +673,10 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           name: settings.name,
           tagline: settings.tagline,
           address: settings.address,
+          address_city: settings.address_city?.trim() || null,
+          address_state: settings.address_state?.trim() || null,
+          address_country: settings.address_country?.trim() || null,
+          address_pincode: settings.address_pincode?.trim() || null,
           contact_number: settings.contact_number,
           google_location_url: settings.google_location_url,
           google_review_url: settings.google_review_url,
@@ -1506,10 +1543,42 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 id="address"
                 value={settings.address}
                 onChange={(e) => handleChange("address", e.target.value)}
-                placeholder="Enter full address"
-                rows={3}
+                placeholder="Location / street area (e.g. Newtown)"
+                rows={2}
               />
-              <p className="text-xs text-muted-foreground">Displayed on bills</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  id="address_city"
+                  value={settings.address_city}
+                  onChange={(e) => handleChange("address_city", e.target.value)}
+                  placeholder="City (e.g. Kolkata)"
+                />
+                <Input
+                  id="address_state"
+                  value={settings.address_state}
+                  onChange={(e) => handleChange("address_state", e.target.value)}
+                  placeholder="State (e.g. West Bengal)"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input
+                  id="address_country"
+                  value={settings.address_country}
+                  onChange={(e) => handleChange("address_country", e.target.value)}
+                  placeholder="Country (e.g. India)"
+                />
+                <Input
+                  id="address_pincode"
+                  value={settings.address_pincode}
+                  onChange={(e) => handleChange("address_pincode", e.target.value)}
+                  placeholder="PIN (e.g. 700156)"
+                  className="font-mono"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Displayed on bills and on your subscription invoice as LOCATION, CITY, STATE with the
+                COUNTRY in bold capitals below, followed by the PIN.
+              </p>
             </div>
           </CardContent>
         </Card>

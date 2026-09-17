@@ -38,6 +38,10 @@ export interface InvoiceSnapshot {
     email: string;
     gstin: string;
     address: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    pincode?: string;
   };
   sacCode: string;
   gstPercent: number;
@@ -125,11 +129,9 @@ const SubscriptionInvoice = ({
 
   useEffect(() => {
     if (!open || !subscriptionId) return;
-    // Already-issued invoices keep the details frozen at issue time.
-    if (storedSnapshot?.seller) {
-      setSnapshot(storedSnapshot);
-      return;
-    }
+
+    // Show whatever was frozen at issue time immediately…
+    if (storedSnapshot?.seller) setSnapshot(storedSnapshot);
 
     let active = true;
     (async () => {
@@ -152,16 +154,34 @@ const SubscriptionInvoice = ({
         ),
         safe(async () =>
           storeId
-            ? supabase.from("SALEzy_stores" as any).select("name, email, address, gst_number").eq("id", storeId).maybeSingle()
+            ? supabase
+                .from("SALEzy_stores" as any)
+                .select(
+                  "name, email, address, address_city, address_state, address_country, address_pincode, gst_number"
+                )
+                .eq("id", storeId)
+                .maybeSingle()
             : { data: null }
         ),
       ]);
 
       const s = (settingsRes as any)?.data ?? {};
-      const store = (storeRes as any)?.data ?? {};
+      let store = (storeRes as any)?.data ?? {};
+
+      // Fallback for hosts that do not have the address breakdown columns yet.
+      if (!store?.name && storeId) {
+        const basic = await safe(async () =>
+          supabase.from("SALEzy_stores" as any).select("name, email, address, gst_number").eq("id", storeId).maybeSingle()
+        );
+        store = (basic as any)?.data ?? store;
+      }
+
+      const frozenSeller = storedSnapshot?.seller;
+      const frozenBuyer = storedSnapshot?.buyer;
 
       const built: InvoiceSnapshot = {
-        seller: {
+        // Seller/tax details stay frozen once issued.
+        seller: frozenSeller ?? {
           name: s.company_name || DEFAULT_SELLER.name,
           tagline: DEFAULT_SELLER.tagline,
           address: s.company_address || "",
@@ -172,16 +192,23 @@ const SubscriptionInvoice = ({
           gstin: s.company_gst_number || "",
           state: s.company_state || "",
         },
+        // Buyer details always reflect the store's current registered address / GSTIN,
+        // falling back to whatever was frozen if the live lookup returns nothing.
         buyer: {
-          name: store.name || storeName,
-          email: store.email || storeEmail || "",
-          gstin: store.gst_number || "",
-          address: store.address || "",
+          name: store.name || frozenBuyer?.name || storeName,
+          email: store.email || frozenBuyer?.email || storeEmail || "",
+          gstin: store.gst_number || frozenBuyer?.gstin || "",
+          address: store.address || frozenBuyer?.address || "",
+          city: store.address_city || frozenBuyer?.city || "",
+          state: store.address_state || frozenBuyer?.state || "",
+          country: store.address_country || frozenBuyer?.country || "",
+          pincode: store.address_pincode || frozenBuyer?.pincode || "",
         },
-        sacCode: s.invoice_sac_code || "998315",
-        gstPercent: Number(s.subscription_gst_percent ?? 18),
-        taxType: (s.gst_tax_type as InvoiceSnapshot["taxType"]) || "cgst_sgst",
-        issuedAt: new Date().toISOString(),
+        sacCode: storedSnapshot?.sacCode || s.invoice_sac_code || "998315",
+        gstPercent: Number(storedSnapshot?.gstPercent ?? s.subscription_gst_percent ?? 18),
+        taxType:
+          storedSnapshot?.taxType ?? ((s.gst_tax_type as InvoiceSnapshot["taxType"]) || "cgst_sgst"),
+        issuedAt: storedSnapshot?.issuedAt || new Date().toISOString(),
       };
 
       if (!active) return;
@@ -230,6 +257,15 @@ const SubscriptionInvoice = ({
     .join(", ");
   const sellerCountry = (seller.country || "").trim().toUpperCase();
   const sellerPin = (seller.pincode || "").trim();
+
+  // Buyer (store) address — same breakdown: location, city, state normal;
+  // country below in bold uppercase; PIN last.
+  const buyerAddressLine = [buyer.address, (buyer as any).city, (buyer as any).state]
+    .map((p) => (p || "").replace(/\s*\n\s*/g, ", ").trim())
+    .filter(Boolean)
+    .join(", ");
+  const buyerCountry = ((buyer as any).country || "").trim().toUpperCase();
+  const buyerPin = ((buyer as any).pincode || "").trim();
 
   // Duration from plan type; for add-ons (no number in plan_type) derive from start/end dates.
   const getDurationFromDates = (): number => {
@@ -292,7 +328,9 @@ const SubscriptionInvoice = ({
             <p style="font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:#9ca3af;margin:0 0 6px;">Bill To</p>
             <p style="font-size:18px;font-weight:700;color:#111827;margin:0 0 4px;">${escapeHtml(buyer.name)}</p>
             ${buyer.email ? `<p style="font-size:15px;color:#374151;margin:0 0 2px;">${escapeHtml(buyer.email)}</p>` : ""}
-            ${buyer.address ? `<p style="font-size:14px;color:#6b7280;margin:0 0 2px;line-height:1.5;">${escapeHtml(buyer.address)}</p>` : ""}
+            ${buyerAddressLine ? `<p style="font-size:14px;font-weight:400;color:#374151;margin:0 0 2px;line-height:1.5;">${escapeHtml(buyerAddressLine)}</p>` : ""}
+            ${buyerCountry ? `<p style="font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#374151;margin:0 0 2px;line-height:1.5;">${escapeHtml(buyerCountry)}</p>` : ""}
+            ${buyerPin ? `<p style="font-size:14px;color:#6b7280;margin:0 0 2px;">PIN: ${escapeHtml(buyerPin)}</p>` : ""}
             ${buyer.gstin ? `<p style="font-size:14px;color:#6b7280;margin:2px 0 0;"><span style="text-transform:uppercase;letter-spacing:0.08em;">GSTIN: </span><span style="font-weight:600;color:#374151;font-family:'Courier New',monospace;">${escapeHtml(buyer.gstin)}</span></p>` : ""}
             <div style="font-size:14px;color:#6b7280;line-height:1.7;margin-top:6px;">
               <div><span style="text-transform:uppercase;">Plan Tier: </span><span style="font-weight:600;color:#374151;">${tierLabel}</span></div>

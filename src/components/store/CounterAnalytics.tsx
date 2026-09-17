@@ -514,10 +514,10 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
                     <span className="text-amber-700 dark:text-amber-400">Wallet <span className="opacity-60">({cp.walletCount})</span></span>
                     <span className="font-semibold">{cs}{cp.wallet.toLocaleString()}</span>
                   </div>
-                </div>
-                <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20">
-                  <span className="text-red-700 dark:text-red-400">Dues (Khata) <span className="opacity-60">({cp.duesCount})</span></span>
-                  <span className="font-semibold">{cs}{cp.duesTotal.toLocaleString()}</span>
+                  <div className="flex items-center justify-between text-xs px-2 py-1.5 rounded bg-red-500/10 border border-red-500/20 col-span-2 sm:col-span-1">
+                    <span className="text-red-700 dark:text-red-400">Dues (Khata) <span className="opacity-60">({cp.duesCount})</span></span>
+                    <span className="font-semibold">{cs}{cp.duesTotal.toLocaleString()}</span>
+                  </div>
                 </div>
               </div>
             </CardContent>

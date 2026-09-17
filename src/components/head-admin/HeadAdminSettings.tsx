@@ -29,7 +29,19 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
   const [showAccessCode, setShowAccessCode] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const [companyGstNumber, setCompanyGstNumber] = useState<string>("");
+  const [company, setCompany] = useState({
+    company_name: "",
+    company_address: "",
+    company_city: "",
+    company_country: "",
+    company_pincode: "",
+    company_email: "",
+    company_gst_number: "",
+    company_state: "",
+    gst_tax_type: "cgst_sgst",
+    invoice_sac_code: "998315",
+    subscription_gst_percent: 18,
+  });
   const [loadingGst, setLoadingGst] = useState(true);
   const [savingGst, setSavingGst] = useState(false);
 
@@ -39,13 +51,28 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
       try {
         const { data } = await supabase
           .from("SALEzy_head_admin_settings" as any)
-          .select("company_gst_number")
+          .select(
+            "company_name, company_address, company_city, company_country, company_pincode, company_email, company_gst_number, company_state, gst_tax_type, invoice_sac_code, subscription_gst_percent"
+          )
           .maybeSingle();
         if (active && data) {
-          setCompanyGstNumber(((data as any).company_gst_number ?? "") as string);
+          const d = data as any;
+          setCompany({
+            company_name: d.company_name ?? "",
+            company_address: d.company_address ?? "",
+            company_city: d.company_city ?? "",
+            company_country: d.company_country ?? "",
+            company_pincode: d.company_pincode ?? "",
+            company_email: d.company_email ?? "",
+            company_gst_number: d.company_gst_number ?? "",
+            company_state: d.company_state ?? "",
+            gst_tax_type: d.gst_tax_type ?? "cgst_sgst",
+            invoice_sac_code: d.invoice_sac_code ?? "998315",
+            subscription_gst_percent: Number(d.subscription_gst_percent ?? 18),
+          });
         }
       } catch {
-        // ignore
+        // columns may not exist yet
       } finally {
         if (active) setLoadingGst(false);
       }
@@ -53,17 +80,33 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
     return () => { active = false; };
   }, []);
 
+  const setCompanyField = (key: keyof typeof company, value: string | number) =>
+    setCompany((prev) => ({ ...prev, [key]: value }));
+
   const handleSaveGst = async () => {
     setSavingGst(true);
     try {
       const { error } = await supabase
         .from("SALEzy_head_admin_settings" as any)
-        .update({ company_gst_number: companyGstNumber.trim() || null, updated_at: new Date().toISOString() } as any)
+        .update({
+          company_name: company.company_name.trim() || null,
+          company_address: company.company_address.trim() || null,
+          company_city: company.company_city.trim() || null,
+          company_country: company.company_country.trim() || null,
+          company_pincode: company.company_pincode.trim() || null,
+          company_email: company.company_email.trim() || null,
+          company_gst_number: company.company_gst_number.trim() || null,
+          company_state: company.company_state.trim() || null,
+          gst_tax_type: company.gst_tax_type,
+          invoice_sac_code: company.invoice_sac_code.trim() || null,
+          subscription_gst_percent: Number(company.subscription_gst_percent) || 0,
+          updated_at: new Date().toISOString(),
+        } as any)
         .not("id", "is", null);
       if (error) throw error;
-      toast({ title: "GST number saved", description: "Your company GST number will now appear on all subscription invoices." });
+      toast({ title: "Invoice details saved", description: "New invoices will use these company and tax details." });
     } catch {
-      toast({ title: "Error", description: "Could not save GST number.", variant: "destructive" });
+      toast({ title: "Error", description: "Could not save invoice details.", variant: "destructive" });
     }
     setSavingGst(false);
   };

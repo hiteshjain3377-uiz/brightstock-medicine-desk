@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
 import { 
   Calendar, Download, FileSpreadsheet, TrendingUp, TrendingDown, Minus
 } from "lucide-react";
@@ -26,6 +27,8 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
+import { fetchCounterExpenses } from "@/lib/counter-expenses";
+import { getBusinessDayRange, getCurrentBusinessDate } from "@/lib/business-day";
 
 interface CashHistoryReportProps {
   storeId: string;
@@ -46,6 +49,10 @@ interface CashRecord {
   cashier_name: string | null;
   dues_total: number;
   dues_count: number;
+  expenses_total: number;
+  expenses_count: number;
+  /** Total frozen onto the saved report when the day was closed. */
+  saved_expenses?: number;
 }
 
 type DateRange = { from: Date; to: Date };
@@ -61,12 +68,22 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     to: new Date()
   });
   const [activePreset, setActivePreset] = useState<string>("last7");
+  const { businessDate, resetTime, loaded: businessDayLoaded } = useStoreBusinessDay(storeId);
 
   useEffect(() => {
     fetchCashHistory();
-  }, [dateRange, storeId, counterName]);
+  }, [dateRange, storeId, counterName, resetTime, businessDayLoaded]);
+
+  // Re-apply the active preset when the store's business day loads or rolls
+  // over, so "Today" always means the current business day.
+  useEffect(() => {
+    if (activePreset !== "custom") handlePresetClick(activePreset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [businessDate]);
+
 
   const fetchCashHistory = async () => {
+    if (!businessDayLoaded) return;
     setIsLoading(true);
     
     const fromDate = format(dateRange.from, 'yyyy-MM-dd');
@@ -74,7 +91,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     
     let query = supabase
       .from("SALEzy_cash_register")
-      .select("id, date, opening_balance, cash_sales, upi_sales, card_sales, actual_cash, difference, closed_at, counter_name, cashier_name")
+      .select("id, date, opening_balance, cash_sales, upi_sales, card_sales, actual_cash, difference, closed_at, counter_name, cashier_name, cash_expenses")
       .eq("store_id", storeId)
       .gte("date", fromDate)
       .lte("date", toDate)
@@ -92,6 +109,8 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
 
     const baseRows: CashRecord[] = (data || []).map((r: any) => ({
       ...r,
+      date: String(r.date).slice(0, 10),
+      saved_expenses: Number(r.cash_expenses ?? 0),
       opening_balance: Number(r.opening_balance ?? 0),
       cash_sales: Number(r.cash_sales ?? 0),
       upi_sales: Number(r.upi_sales ?? 0),
@@ -100,10 +119,12 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       difference: Number(r.difference ?? 0),
       dues_total: 0,
       dues_count: 0,
+      expenses_total: 0,
+      expenses_count: 0,
     }));
 
-    const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
-    const toIso = new Date(`${toDate}T23:59:59.999`).toISOString();
+    const fromIso = getBusinessDayRange(fromDate, null, null, resetTime || "00:00").start;
+    const toIso = getBusinessDayRange(toDate, null, null, resetTime || "00:00").end;
 
     // For open (unclosed) rows, compute live sales from actual orders so the
     // History reflects current activity even before the day is closed.
@@ -116,14 +137,14 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         .in("payment_status", ["paid", "partial"])
         .in("status", ["accepted", "completed", "preparing", "ready", "served"])
         .gte("created_at", fromIso)
-        .lte("created_at", toIso);
+        .lt("created_at", toIso);
       if (counterName) oQuery = oQuery.eq("counter_name", counterName);
 
       const { data: orders } = await oQuery;
 
       const agg: Record<string, { cash: number; upi: number; card: number }> = {};
       (orders || []).forEach((o: any) => {
-        const d = format(new Date(o.created_at), 'yyyy-MM-dd');
+        const d = getCurrentBusinessDate(resetTime, new Date(o.created_at));
         const key = `${d}__${o.counter_name || ''}`;
         if (!agg[key]) agg[key] = { cash: 0, upi: 0, card: 0 };
         const amt = o.payment_status === "partial" ? Number(o.amount_paid || 0) : Number(o.total_amount || 0);
@@ -151,13 +172,13 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       .select("due_amount, counter_name, created_at")
       .eq("store_id", storeId)
       .gte("created_at", fromIso)
-      .lte("created_at", toIso)
+      .lt("created_at", toIso)
       .gt("due_amount", 0);
     if (counterName) dQuery = dQuery.eq("counter_name", counterName);
     const { data: dueRows } = await dQuery;
     const duesAgg: Record<string, { total: number; count: number }> = {};
     (dueRows || []).forEach((d: any) => {
-      const day = format(new Date(d.created_at), 'yyyy-MM-dd');
+      const day = getCurrentBusinessDate(resetTime, new Date(d.created_at));
       const key = `${day}__${d.counter_name || ''}`;
       if (!duesAgg[key]) duesAgg[key] = { total: 0, count: 0 };
       duesAgg[key].total += Number(d.due_amount || 0);
@@ -169,12 +190,40 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       if (a) { r.dues_total = a.total; r.dues_count = a.count; }
     });
 
+    // Counter cash expenses (per business date + counter).
+    // Keys are normalised (date trimmed to YYYY-MM-DD, counter name lower-cased
+    // and trimmed) so a stray space or casing difference can't make a saved
+    // day show ₹0 while the same entries show up everywhere else.
+    const expenseRows = await fetchCounterExpenses({ storeId, counterName, fromDate, toDate });
+    const norm = (d: string, c?: string | null) =>
+      `${String(d || '').slice(0, 10)}__${String(c || '').trim().toLowerCase()}`;
+    const expAgg: Record<string, { total: number; count: number }> = {};
+    expenseRows.forEach((e) => {
+      const key = norm(e.business_date, e.counter_name);
+      if (!expAgg[key]) expAgg[key] = { total: 0, count: 0 };
+      expAgg[key].total += Number(e.amount || 0);
+      expAgg[key].count += 1;
+    });
+    baseRows.forEach(r => {
+      const a = expAgg[norm(r.date, r.counter_name)];
+      if (a) {
+        r.expenses_total = a.total;
+        r.expenses_count = a.count;
+      } else if ((r as any).saved_expenses > 0) {
+        // Closed day whose entries were later archived/removed — fall back to
+        // the total frozen onto the saved report.
+        r.expenses_total = (r as any).saved_expenses;
+      }
+    });
+
     setRecords(baseRows);
     setIsLoading(false);
   };
 
   const handlePresetClick = (preset: string) => {
-    const today = new Date();
+    // "Today" is the store's current business day (Daily Refresh Time), not
+    // the calendar day — rows are stored against the business date.
+    const today = new Date(`${businessDate}T00:00:00`);
     let from: Date;
     let to: Date = today;
 
@@ -234,7 +283,9 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       "Card Sales": record.card_sales.toFixed(2),
       "Dues (Khata)": record.dues_total.toFixed(2),
       "Dues Orders": record.dues_count,
-      "Expected Cash": (record.opening_balance + record.cash_sales).toFixed(2),
+      "Cash Expenses": record.expenses_total.toFixed(2),
+      "Expense Entries": record.expenses_count,
+      "Expected Cash": (record.opening_balance + record.cash_sales - record.expenses_total).toFixed(2),
       "Actual Cash": record.actual_cash.toFixed(2),
       "Difference": record.difference.toFixed(2),
       "Status": record.difference === 0 ? "Balanced" : record.difference > 0 ? "Surplus" : "Shortage",
@@ -248,6 +299,8 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     const totalDuesSum = records.reduce((sum, r) => sum + r.dues_total, 0);
     const totalDuesCnt = records.reduce((sum, r) => sum + r.dues_count, 0);
     const totalDifference = records.reduce((sum, r) => sum + r.difference, 0);
+    const totalExpensesSum = records.reduce((sum, r) => sum + r.expenses_total, 0);
+    const totalExpensesCnt = records.reduce((sum, r) => sum + r.expenses_count, 0);
 
     exportData.push({
       "Date": "TOTAL",
@@ -258,6 +311,8 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
       "Card Sales": totalCardSales.toFixed(2),
       "Dues (Khata)": totalDuesSum.toFixed(2),
       "Dues Orders": totalDuesCnt,
+      "Cash Expenses": totalExpensesSum.toFixed(2),
+      "Expense Entries": totalExpensesCnt,
       "Expected Cash": "-",
       "Actual Cash": "-",
       "Difference": totalDifference.toFixed(2),
@@ -290,6 +345,8 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
   const totalDifference = records.reduce((sum, r) => sum + r.difference, 0);
   const totalDuesAmt = records.reduce((sum, r) => sum + r.dues_total, 0);
   const totalDuesOrders = records.reduce((sum, r) => sum + r.dues_count, 0);
+  const totalExpenses = records.reduce((sum, r) => sum + r.expenses_total, 0);
+  const totalExpenseEntries = records.reduce((sum, r) => sum + r.expenses_count, 0);
   const shortages = records.filter(r => r.difference < 0).length;
   const surpluses = records.filter(r => r.difference > 0).length;
   const balanced = records.filter(r => r.difference === 0).length;
@@ -370,7 +427,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
           <div className="p-3 bg-muted rounded-lg">
             <p className="text-xs text-muted-foreground">Records</p>
             <p className="text-xl font-bold">{records.length}</p>
@@ -378,6 +435,11 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
           <div className="p-3 bg-green-500/10 rounded-lg">
             <p className="text-xs text-muted-foreground">Total Cash Sales</p>
             <p className="text-xl font-bold text-green-600">{cs}{totalCashSales.toLocaleString()}</p>
+          </div>
+          <div className="p-3 bg-orange-500/10 rounded-lg">
+            <p className="text-xs text-muted-foreground">Cash Expenses</p>
+            <p className="text-xl font-bold text-orange-600">{cs}{totalExpenses.toLocaleString()}</p>
+            <p className="text-[10px] text-muted-foreground">{totalExpenseEntries} entries · Cash</p>
           </div>
           <div className="p-3 bg-red-500/10 rounded-lg">
             <p className="text-xs text-muted-foreground">Dues (Khata)</p>
@@ -426,6 +488,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                   <TableHead>Cashier</TableHead>
                   <TableHead className="text-right">Opening</TableHead>
                   <TableHead className="text-right">Cash Sales</TableHead>
+                  <TableHead className="text-right">Cash Expenses</TableHead>
                   <TableHead className="text-right">Dues (Khata)</TableHead>
                   <TableHead className="text-right">Expected</TableHead>
                   <TableHead className="text-right">Actual</TableHead>
@@ -435,7 +498,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
               </TableHeader>
               <TableBody>
                 {records.map(record => {
-                  const expectedCash = record.opening_balance + record.cash_sales;
+                  const expectedCash = record.opening_balance + record.cash_sales - record.expenses_total;
                   return (
                     <TableRow key={record.id}>
                       <TableCell className="font-medium">
@@ -452,6 +515,12 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
                       </TableCell>
                       <TableCell className="text-right text-green-600">
                         {cs}{record.cash_sales.toLocaleString()}
+                      </TableCell>
+                      <TableCell className="text-right text-orange-600">
+                        {record.expenses_total > 0 ? `${cs}${record.expenses_total.toLocaleString()}` : '-'}
+                        {record.expenses_count > 0 && (
+                          <span className="block text-[10px] text-muted-foreground">{record.expenses_count} entr{record.expenses_count > 1 ? 'ies' : 'y'} · Cash</span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right text-red-600">
                         {record.dues_total > 0 ? `${cs}${record.dues_total.toLocaleString()}` : '-'}

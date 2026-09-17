@@ -22,7 +22,7 @@ import { CounterAnalytics } from "./CounterAnalytics";
 import { CounterExpense, fetchCounterExpenses } from "@/lib/counter-expenses";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
-import { applyMenufyWalletTransaction } from "@/lib/salezy-wallet";
+import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { MarkAsDueDialog } from "./MarkAsDueDialog";
 import {
@@ -524,7 +524,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         return;
       }
       try {
-        await applyMenufyWalletTransaction({
+        await applySALEzyWalletTransaction({
           storeId: storeId!,
           customerPhone: phone,
           customerName: (orderData as any)?.customer_name || null,

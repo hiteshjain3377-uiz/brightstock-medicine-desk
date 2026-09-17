@@ -293,34 +293,140 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
         </CardContent>
       </Card>
 
-      {/* Company GST Number — printed on all subscription invoices */}
+      {/* Company & invoice details — printed on every subscription invoice */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Receipt className="w-5 h-5" />
-            Company GST Number
+            Company & Invoice Details
           </CardTitle>
           <CardDescription>
-            Enter your company GSTIN. It will be shown in the “From” block of every
-            subscription / e-invoice that customers receive.
+            These details appear in the “From” block and tax breakup of every subscription
+            invoice. Changes apply to all newly generated invoices automatically.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <Label>GST Number (GSTIN)</Label>
-          <Input
-            placeholder={loadingGst ? "Loading..." : "e.g. 22AAAAA0000A1Z5"}
-            value={companyGstNumber}
-            onChange={(e) => setCompanyGstNumber(e.target.value.toUpperCase())}
-            maxLength={20}
-            className="font-mono uppercase"
-            disabled={loadingGst}
-          />
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Business / Company Name</Label>
+              <Input
+                placeholder={loadingGst ? "Loading..." : "e.g. SALEzy by Bisionn"}
+                value={company.company_name}
+                onChange={(e) => setCompanyField("company_name", e.target.value)}
+                disabled={loadingGst}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Billing Email</Label>
+              <Input
+                type="email"
+                placeholder="e.g. support@bisionn.in"
+                value={company.company_email}
+                onChange={(e) => setCompanyField("company_email", e.target.value)}
+                disabled={loadingGst}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Registered Business Address</Label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                placeholder="Location / Street area (e.g. Newtown)"
+                value={company.company_address}
+                onChange={(e) => setCompanyField("company_address", e.target.value)}
+                disabled={loadingGst}
+              />
+              <Input
+                placeholder="City (e.g. Kolkata)"
+                value={company.company_city}
+                onChange={(e) => setCompanyField("company_city", e.target.value)}
+                disabled={loadingGst}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Input
+                placeholder="State (e.g. West Bengal)"
+                value={company.company_state}
+                onChange={(e) => setCompanyField("company_state", e.target.value)}
+                disabled={loadingGst}
+              />
+              <Input
+                placeholder="Country (e.g. India)"
+                value={company.company_country}
+                onChange={(e) => setCompanyField("company_country", e.target.value)}
+                disabled={loadingGst}
+              />
+              <Input
+                placeholder="PIN (e.g. 700156)"
+                value={company.company_pincode}
+                onChange={(e) => setCompanyField("company_pincode", e.target.value)}
+                className="font-mono"
+                disabled={loadingGst}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Printed on invoices as LOCATION, CITY, STATE, COUNTRY in bold capitals, with the PIN below.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label>GST Number (GSTIN)</Label>
+            <Input
+              placeholder="e.g. 22AAAAA0000A1Z5"
+              value={company.company_gst_number}
+              onChange={(e) => setCompanyField("company_gst_number", e.target.value.toUpperCase())}
+              maxLength={20}
+              className="font-mono uppercase sm:max-w-sm"
+              disabled={loadingGst}
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-2">
+              <Label>Tax Type</Label>
+              <select
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={company.gst_tax_type}
+                onChange={(e) => setCompanyField("gst_tax_type", e.target.value)}
+                disabled={loadingGst}
+              >
+                <option value="cgst_sgst">CGST + SGST</option>
+                <option value="igst">IGST</option>
+                <option value="none">No tax</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>Total GST Rate (%)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step="0.01"
+                value={company.subscription_gst_percent}
+                onChange={(e) => setCompanyField("subscription_gst_percent", parseFloat(e.target.value) || 0)}
+                disabled={loadingGst}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>SAC Code</Label>
+              <Input
+                placeholder="998315"
+                value={company.invoice_sac_code}
+                onChange={(e) => setCompanyField("invoice_sac_code", e.target.value)}
+                className="font-mono"
+                disabled={loadingGst}
+              />
+            </div>
+          </div>
+
           <Button onClick={handleSaveGst} disabled={savingGst || loadingGst}>
             {savingGst ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            Save GST Number
+            Save Invoice Details
           </Button>
           <p className="text-xs text-muted-foreground">
-            Leave blank to omit GST number from invoices.
+            Leave a field blank to omit it from invoices. Already-issued invoices keep the
+            details that applied when they were generated.
           </p>
         </CardContent>
       </Card>

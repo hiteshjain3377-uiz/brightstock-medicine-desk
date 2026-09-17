@@ -258,6 +258,15 @@ const SubscriptionInvoice = ({
   const sellerCountry = (seller.country || "").trim().toUpperCase();
   const sellerPin = (seller.pincode || "").trim();
 
+  // Buyer (store) address — same breakdown: location, city, state normal;
+  // country below in bold uppercase; PIN last.
+  const buyerAddressLine = [buyer.address, (buyer as any).city, (buyer as any).state]
+    .map((p) => (p || "").replace(/\s*\n\s*/g, ", ").trim())
+    .filter(Boolean)
+    .join(", ");
+  const buyerCountry = ((buyer as any).country || "").trim().toUpperCase();
+  const buyerPin = ((buyer as any).pincode || "").trim();
+
   // Duration from plan type; for add-ons (no number in plan_type) derive from start/end dates.
   const getDurationFromDates = (): number => {
     if (!subscription.end_date) return 0;

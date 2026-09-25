@@ -48,7 +48,8 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (error || !settings) {
-    return new Response(JSON.stringify({ valid: false }), {
+    console.error('head admin settings lookup failed', { host: hostUrl, error: error?.message, found: !!settings })
+    return new Response(JSON.stringify({ valid: false, reason: error ? 'lookup_error' : 'not_found', detail: error?.message ?? null, host: new URL(hostUrl).hostname.split('.')[0] }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })

@@ -27,6 +27,12 @@ All files are **idempotent** — safe to re-run.
 
 > Add new rows above this line as `YYYY-MM-DD_<feature>.sql` files are added.
 
+## Shared Bisionn project (current)
+
+Run **only** `salezy_full_install.sql` in the shared project's SQL Editor. It merges every file
+above into one script using the lowercase `salezy_` prefix for tables and functions and
+`salezy-` for storage folders. The app now reads and writes these names.
+
 ## What is NOT in this folder (yet)
 
 The very first host bootstrap (creating `SALEzy_orders`, `SALEzy_bill_records`,

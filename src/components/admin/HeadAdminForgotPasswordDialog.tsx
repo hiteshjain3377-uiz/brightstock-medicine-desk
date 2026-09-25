@@ -49,33 +49,20 @@ export const HeadAdminForgotPasswordDialog = ({ open, onOpenChange }: HeadAdminF
   const handleSendOtp = async () => {
     setIsLoading(true);
     try {
-      const otp = String(Math.floor(100000 + Math.random() * 900000));
-      const expires = Date.now() + 10 * 60 * 1000;
+      const { data, error } = await edgeClient.functions.invoke("head-admin-password-reset", {
+        body: { action: "send" },
+      });
+      if (error) throw error;
+      const resp = data as { ok?: boolean; sent?: number; total?: number; expiresAt?: number; token?: string };
+      if (!resp?.ok || !resp.token) throw new Error("Could not send any verification emails.");
 
-      const results = await Promise.allSettled(
-        RECIPIENT_EMAILS.map((email) =>
-          edgeClient.functions.invoke("send-transactional-email", {
-            body: {
-              templateName: "head-admin-otp",
-              recipientEmail: email,
-              idempotencyKey: `head-admin-otp-${otp}-${email}`,
-              templateData: { otp, expiresInMinutes: 10 },
-            },
-          })
-        )
-      );
-
-      const sent = results.filter((r) => r.status === "fulfilled" && !(r.value as any).error).length;
-      if (sent === 0) {
-        throw new Error("Could not send any verification emails.");
-      }
-
-      setGeneratedOtp(otp);
-      setOtpExpiresAt(expires);
+      setGeneratedOtp(resp.token);
+      setOtpExpiresAt(resp.expiresAt || 0);
+      setEnteredOtp("");
       setStep("verify");
       toast({
         title: "Verification code sent",
-        description: `Code emailed to ${sent} of ${RECIPIENT_EMAILS.length} recipients.`,
+        description: `Code emailed to ${resp.sent} of ${resp.total ?? RECIPIENT_EMAILS.length} recipients.`,
       });
     } catch (e: any) {
       toast({
@@ -88,17 +75,34 @@ export const HeadAdminForgotPasswordDialog = ({ open, onOpenChange }: HeadAdminF
     }
   };
 
-  const handleVerifyOtp = () => {
+  const handleVerifyOtp = async () => {
     if (Date.now() > otpExpiresAt) {
       toast({ title: "Code expired", description: "Please request a new code.", variant: "destructive" });
       setStep("send");
       return;
     }
-    if (enteredOtp.trim() !== generatedOtp) {
-      toast({ title: "Invalid code", description: "The code you entered is incorrect.", variant: "destructive" });
-      return;
+    setIsLoading(true);
+    try {
+      const { data, error } = await edgeClient.functions.invoke("head-admin-password-reset", {
+        body: { action: "verify", otp: enteredOtp.trim(), expiresAt: otpExpiresAt, token: generatedOtp },
+      });
+      if (error) throw error;
+      const resp = data as { ok?: boolean; error?: string };
+      if (!resp?.ok) {
+        if (resp?.error === "expired") {
+          toast({ title: "Code expired", description: "Please request a new code.", variant: "destructive" });
+          setStep("send");
+        } else {
+          toast({ title: "Invalid code", description: "The code you entered is incorrect.", variant: "destructive" });
+        }
+        return;
+      }
+      setStep("reset");
+    } catch {
+      toast({ title: "Verification failed", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
     }
-    setStep("reset");
   };
 
   const handleResetPassword = async () => {
@@ -112,19 +116,15 @@ export const HeadAdminForgotPasswordDialog = ({ open, onOpenChange }: HeadAdminF
     }
     setIsLoading(true);
     try {
-      const { data: existing, error: fetchErr } = await supabase
-        .from("salezy_head_admin_settings")
-        .select("id")
-        .limit(1)
-        .maybeSingle();
-      if (fetchErr) throw fetchErr;
-      if (!existing?.id) throw new Error("Head admin settings not found.");
-
-      const { error } = await supabase
-        .from("salezy_head_admin_settings")
-        .update({ password: newPassword })
-        .eq("id", existing.id);
+      const { data, error } = await edgeClient.functions.invoke("head-admin-password-reset", {
+        body: { action: "reset", otp: enteredOtp.trim(), expiresAt: otpExpiresAt, token: generatedOtp, newPassword },
+      });
       if (error) throw error;
+      const resp = data as { ok?: boolean; error?: string };
+      if (!resp?.ok) {
+        const msg = resp?.error === "expired" ? "Code expired. Please request a new code." : "Could not update the password.";
+        throw new Error(msg);
+      }
 
       toast({ title: "Password updated", description: "You can now login with your new password." });
       handleClose();

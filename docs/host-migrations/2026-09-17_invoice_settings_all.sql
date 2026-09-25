@@ -6,7 +6,7 @@
 -- Safe to re-run (all statements are IF NOT EXISTS).
 -- ============================================================
 
-ALTER TABLE public."SALEzy_head_admin_settings"
+ALTER TABLE public.salezy_head_admin_settings
   ADD COLUMN IF NOT EXISTS company_name        text,
   ADD COLUMN IF NOT EXISTS company_address     text,
   ADD COLUMN IF NOT EXISTS company_city        text,
@@ -25,20 +25,20 @@ BEGIN
     SELECT 1 FROM pg_constraint
     WHERE conname = 'salezy_head_admin_settings_gst_tax_type_chk'
   ) THEN
-    ALTER TABLE public."SALEzy_head_admin_settings"
+    ALTER TABLE public.salezy_head_admin_settings
       ADD CONSTRAINT salezy_head_admin_settings_gst_tax_type_chk
       CHECK (gst_tax_type IN ('cgst_sgst', 'igst', 'none'));
   END IF;
 END $$;
 
-ALTER TABLE public."SALEzy_store_subscriptions"
+ALTER TABLE public.salezy_store_subscriptions
   ADD COLUMN IF NOT EXISTS invoice_snapshot jsonb;
 
-ALTER TABLE public."SALEzy_store_addon_subscriptions"
+ALTER TABLE public.salezy_store_addon_subscriptions
   ADD COLUMN IF NOT EXISTS invoice_snapshot jsonb;
 
 -- Make sure the API can read/write the new columns
-GRANT SELECT, INSERT, UPDATE ON public."SALEzy_head_admin_settings" TO authenticated, anon;
-GRANT ALL ON public."SALEzy_head_admin_settings" TO service_role;
+GRANT SELECT, INSERT, UPDATE ON public.salezy_head_admin_settings TO authenticated, anon;
+GRANT ALL ON public.salezy_head_admin_settings TO service_role;
 
 NOTIFY pgrst, 'reload schema';

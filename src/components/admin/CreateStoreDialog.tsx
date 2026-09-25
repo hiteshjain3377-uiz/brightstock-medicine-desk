@@ -14,7 +14,8 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { generateStoreAccessCode } from "@/lib/access-codes";
+import { supabase as edgeClient } from "@/integrations/supabase/client";
+import { getHeadAdminCreds } from "@/lib/head-admin-session";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { checkFaceUniqueness } from "@/lib/face-verification";
 
@@ -185,41 +186,50 @@ export const CreateStoreDialog = ({
 
     try {
 
-      const accessCode = await generateStoreAccessCode(storeName);
-      const password = accessCode;
+      const creds = getHeadAdminCreds();
+      if (!creds) {
+        toast({ title: "Session expired", description: "Please log in again.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
 
-      const { data: newStore, error } = await supabase
-      .from("salezy_stores")
-      .insert({
-        name: storeName.trim(),
-        email: storeEmail.trim().toLowerCase(),
-        access_code: accessCode,
-        admin_password: password,
-        owner_name: ownerName.trim(),
-        owner_email: ownerEmail.trim().toLowerCase() || null,
-        owner_contact_number: ownerContactNumber.trim() || null,
-        owner_whatsapp_number: ownerWhatsappNumber.trim() || null,
-        contact_number: storeContactNumber.trim() || null,
-        business_whatsapp_number: storeWhatsappNumber.trim() || null,
-        second_owner_name: secondOwnerName.trim() || null,
-        second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
-        second_owner_contact_number: secondOwnerContactNumber.trim() || null,
-        second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
-        status: "active",
-      } as any)
-      .select()
-      .single();
+      const { data: resp, error } = await edgeClient.functions.invoke("create-head-admin-store", {
+        body: {
+          accessCode: creds.accessCode,
+          password: creds.password,
+          store: {
+            name: storeName.trim(),
+            email: storeEmail.trim().toLowerCase(),
+            owner_name: ownerName.trim(),
+            owner_email: ownerEmail.trim().toLowerCase() || null,
+            owner_contact_number: ownerContactNumber.trim() || null,
+            owner_whatsapp_number: ownerWhatsappNumber.trim() || null,
+            contact_number: storeContactNumber.trim() || null,
+            business_whatsapp_number: storeWhatsappNumber.trim() || null,
+            second_owner_name: secondOwnerName.trim() || null,
+            second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
+            second_owner_contact_number: secondOwnerContactNumber.trim() || null,
+            second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
+          },
+        },
+      });
 
-      if (error) {
-        console.error("Store creation error:", error);
+      const result = resp as { ok?: boolean; storeId?: string; accessCode?: string; password?: string; error?: string } | null;
+      if (error || !result?.ok || !result.storeId) {
+        console.error("Store creation error:", error || result?.error);
         toast({
           title: "Store creation failed",
-          description: "Unable to create your store. Please try again.",
+          description: result?.error === "unauthorized"
+            ? "Your Head Admin session is no longer valid. Please log in again."
+            : "Unable to create your store. Please try again.",
           variant: "destructive",
         });
         setIsSubmitting(false);
         return;
       }
+      const accessCode = result.accessCode!;
+      const password = result.password!;
+      const newStore = { id: result.storeId };
 
       // Sync store to Hub
       void syncStoreById("head-admin", newStore.id);

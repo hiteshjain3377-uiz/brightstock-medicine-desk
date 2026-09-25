@@ -189,7 +189,7 @@ export const CreateStoreDialog = ({
       const password = accessCode;
 
       const { data: newStore, error } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .insert({
         name: storeName.trim(),
         email: storeEmail.trim().toLowerCase(),
@@ -271,7 +271,7 @@ export const CreateStoreDialog = ({
 
       // Store face data in the store record
       const { error } = await supabase
-        .from("SALEzy_stores")
+        .from("salezy_stores")
         .update({ admin_face_data: capturedImage })
         .eq("id", createdStoreId);
 

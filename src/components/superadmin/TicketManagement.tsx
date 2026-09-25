@@ -61,8 +61,8 @@ const TicketManagement = () => {
     
     const channel = supabase
       .channel('headadmin-tickets')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'SALEzy_support_tickets' }, () => fetchTickets())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'SALEzy_ticket_replies' }, (payload) => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'salezy_support_tickets' }, () => fetchTickets())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'salezy_ticket_replies' }, (payload) => {
         if (selectedTicket && payload.new.ticket_id === selectedTicket.id) {
           fetchReplies(selectedTicket.id);
         }
@@ -78,7 +78,7 @@ const TicketManagement = () => {
     setIsLoading(true);
 
     const { data: localData, error: localError } = await supabase
-      .from("SALEzy_support_tickets" as any)
+      .from("salezy_support_tickets" as any)
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -95,7 +95,7 @@ const TicketManagement = () => {
   const fetchReplies = async (ticketId: string) => {
     setIsLoadingReplies(true);
     const { data, error } = await supabase
-      .from("SALEzy_ticket_replies" as any)
+      .from("salezy_ticket_replies" as any)
       .select("*")
       .eq("ticket_id", ticketId)
       .order("created_at", { ascending: true });
@@ -125,13 +125,13 @@ const TicketManagement = () => {
         return;
       }
 
-      const { data: urlData } = supabase.storage.from("SALEzy-bills").getPublicUrl(fileName);
+      const { data: urlData } = supabase.storage.from("salezy-bills").getPublicUrl(fileName);
       imageUrl = urlData.publicUrl;
       setUploadingImage(false);
     }
 
     const { error } = await supabase
-      .from("SALEzy_ticket_replies" as any)
+      .from("salezy_ticket_replies" as any)
       .insert({
         ticket_id: selectedTicket.id,
         message: newReply.trim() || (imageUrl ? "Image attached" : ""),
@@ -151,7 +151,7 @@ const TicketManagement = () => {
 
   const handleStatusChange = async (ticketId: string, newStatus: string) => {
     const { error } = await supabase
-      .from("SALEzy_support_tickets" as any)
+      .from("salezy_support_tickets" as any)
       .update({ status: newStatus } as any)
       .eq("id", ticketId);
 

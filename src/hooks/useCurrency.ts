@@ -8,7 +8,7 @@ export function useCurrency(storeId: string | undefined) {
     if (!storeId) return;
 
     supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("currency_symbol")
       .eq("id", storeId)
       .maybeSingle()

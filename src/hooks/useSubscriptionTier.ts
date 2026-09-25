@@ -23,7 +23,7 @@ export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTier
 
     const fetchTier = async () => {
       const { data: subs } = await supabase
-        .from("SALEzy_store_subscriptions")
+        .from("salezy_store_subscriptions")
         .select("plan_type, upi_transaction_id, end_date, payment_status, amount")
         .eq("store_id", storeId)
         .in("payment_status", ["completed", "paid"])

@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
       if (!accessCode) {
         // Fallback: generate a new code (should rarely happen now)
         const { data: generatedCode, error: codeError } = await supabase.rpc(
-          "generate_store_access_code",
+          "salezy_generate_store_access_code",
           { _store_name: storeName }
         );
         if (codeError) {

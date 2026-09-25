@@ -113,7 +113,7 @@ export const HeadAdminForgotPasswordDialog = ({ open, onOpenChange }: HeadAdminF
     setIsLoading(true);
     try {
       const { data: existing, error: fetchErr } = await supabase
-        .from("SALEzy_head_admin_settings")
+        .from("salezy_head_admin_settings")
         .select("id")
         .limit(1)
         .maybeSingle();
@@ -121,7 +121,7 @@ export const HeadAdminForgotPasswordDialog = ({ open, onOpenChange }: HeadAdminF
       if (!existing?.id) throw new Error("Head admin settings not found.");
 
       const { error } = await supabase
-        .from("SALEzy_head_admin_settings")
+        .from("salezy_head_admin_settings")
         .update({ password: newPassword })
         .eq("id", existing.id);
       if (error) throw error;

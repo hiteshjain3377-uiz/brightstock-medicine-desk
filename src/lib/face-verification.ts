@@ -236,7 +236,7 @@ export const checkFaceUniqueness = async ({
 
   // Fetch all stores that already have face data (except the current store)
   const { data: otherStores, error } = await supabase
-    .from("SALEzy_stores")
+    .from("salezy_stores")
     .select("id, name, admin_face_data")
     .neq("id", excludeStoreId)
     .not("admin_face_data", "is", null);

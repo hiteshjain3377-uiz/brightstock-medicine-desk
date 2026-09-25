@@ -40,7 +40,7 @@ export function getDeviceKey(): string {
 
 export async function fetchExpenseCategories(storeId: string): Promise<string[]> {
   const { data } = await (supabase as any)
-    .from("SALEzy_counter_expense_categories")
+    .from("salezy_counter_expense_categories")
     .select("name, is_active, sort_order")
     .eq("store_id", storeId)
     .order("sort_order", { ascending: true });
@@ -50,7 +50,7 @@ export async function fetchExpenseCategories(storeId: string): Promise<string[]>
 
   // Seed defaults on first use, then fall back to them regardless of outcome.
   try {
-    await (supabase as any).from("SALEzy_counter_expense_categories").insert(
+    await (supabase as any).from("salezy_counter_expense_categories").insert(
       DEFAULT_EXPENSE_CATEGORIES.map((name, i) => ({ store_id: storeId, name, sort_order: i })),
     );
   } catch {
@@ -72,7 +72,7 @@ export async function fetchCounterExpenses(params: {
     !wanted || String(c || "").trim().toLowerCase() === wanted;
 
   const q = (supabase as any)
-    .from("SALEzy_counter_expenses")
+    .from("salezy_counter_expenses")
     .select("*")
     .eq("store_id", params.storeId)
     .gte("business_date", params.fromDate)

@@ -24,7 +24,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
 
         // Insert the order
         const { data: order, error: orderError } = await supabase
-          .from("SALEzy_orders")
+          .from("salezy_orders")
           .insert({
             store_id: pending.storeId,
             order_number: orderData.order_number,
@@ -60,7 +60,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
             special_instructions: item.special_instructions || null,
           }));
 
-          const { error: itemsError } = await supabase.from("SALEzy_order_items").insert(orderItems);
+          const { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems);
           if (itemsError) console.error("Failed to sync order items:", itemsError);
         }
 

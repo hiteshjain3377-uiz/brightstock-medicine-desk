@@ -56,7 +56,7 @@ export const SubscriptionStatus = ({ storeId, storeCreatedAt }: SubscriptionStat
     setIsLoading(true);
     
     const { data: subs } = await supabase
-      .from("SALEzy_store_subscriptions")
+      .from("salezy_store_subscriptions")
       .select("*")
       .eq("store_id", storeId)
       .order("created_at", { ascending: false });

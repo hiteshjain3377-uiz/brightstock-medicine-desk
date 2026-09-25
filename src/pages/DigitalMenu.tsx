@@ -319,7 +319,7 @@ const DigitalCatalog = () => {
       .on('postgres_changes', { 
         event: '*', 
         schema: 'public', 
-        table: 'SALEzy_store_tables',
+        table: 'salezy_store_tables',
         filter: `store_id=eq.${store.id}`
       }, () => {
         fetchAvailableTables(store.id);
@@ -327,7 +327,7 @@ const DigitalCatalog = () => {
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'SALEzy_catalog_items',
+        table: 'salezy_catalog_items',
         filter: `store_id=eq.${store.id}`,
       }, () => {
         fetchCatalogItems(store.id);
@@ -335,7 +335,7 @@ const DigitalCatalog = () => {
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'SALEzy_item_modifiers',
+        table: 'salezy_item_modifiers',
         filter: `store_id=eq.${store.id}`,
       }, () => {
         fetchCatalogItems(store.id);
@@ -354,7 +354,7 @@ const DigitalCatalog = () => {
   const fetchStoreBySlug = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("id, name, slug, contact_number, whatsapp_number, tagline, google_location_url, google_review_url, latitude, longitude, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, wifi_network_name, require_customer_details, whatsapp_bill_enabled, catalog_primary_color, catalog_bg_color, catalog_text_color, catalog_card_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, currency_symbol, gst_percentage, takeaway_packing_charge")
       .eq("slug", slug)
       .maybeSingle();
@@ -403,7 +403,7 @@ const DigitalCatalog = () => {
 
   const fetchMembershipPlans = async (storeId: string) => {
     const { data } = await (supabase as any)
-      .from("SALEzy_membership_plans")
+      .from("salezy_membership_plans")
       .select("tier, special_discount_percentage, birthday_discount_percentage")
       .eq("store_id", storeId);
     if (data) setMembershipPlans(data as MembershipPlanRow[]);
@@ -415,7 +415,7 @@ const DigitalCatalog = () => {
       return;
     }
     const { data } = await (supabase as any)
-      .from("SALEzy_customer_memberships")
+      .from("salezy_customer_memberships")
       .select("tier, end_date, birth_date")
       .eq("store_id", store.id)
       .eq("customer_phone", phone)
@@ -432,7 +432,7 @@ const DigitalCatalog = () => {
 
   const fetchCategories = async (storeId: string) => {
     const { data } = await supabase
-      .from("SALEzy_catalog_categories")
+      .from("salezy_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_active", true)
@@ -443,12 +443,12 @@ const DigitalCatalog = () => {
   const fetchCatalogItems = async (storeId: string) => {
     const [{ data: itemData }, { data: modifierData }] = await Promise.all([
       supabase
-        .from("SALEzy_catalog_items")
+        .from("salezy_catalog_items")
         .select("*")
         .eq("store_id", storeId)
         .order("display_order"),
       supabase
-        .from("SALEzy_item_modifiers")
+        .from("salezy_item_modifiers")
         .select("*")
         .eq("store_id", storeId),
     ]);
@@ -521,7 +521,7 @@ const DigitalCatalog = () => {
 
   const fetchDiscountMilestones = async (storeId: string) => {
     const { data } = await supabase
-      .from("SALEzy_discount_milestones")
+      .from("salezy_discount_milestones")
       .select("*")
       .eq("store_id", storeId)
       .order("threshold", { ascending: true });
@@ -530,7 +530,7 @@ const DigitalCatalog = () => {
 
   const fetchAvailableTables = async (storeId: string) => {
     const { data } = await supabase
-      .from("SALEzy_store_tables")
+      .from("salezy_store_tables")
       .select("id, table_number, capacity, section, status")
       .eq("store_id", storeId)
       .order("table_number");
@@ -539,7 +539,7 @@ const DigitalCatalog = () => {
 
   const fetchLoyaltyDiscounts = async (storeId: string) => {
     const { data } = await supabase
-      .from("SALEzy_loyalty_discounts")
+      .from("salezy_loyalty_discounts")
       .select("visit_threshold, discount_percentage")
       .eq("store_id", storeId)
       .order("visit_threshold", { ascending: true });
@@ -555,7 +555,7 @@ const DigitalCatalog = () => {
     setCheckingLoyalty(true);
     try {
       const { count } = await supabase
-        .from("SALEzy_orders")
+        .from("salezy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", store.id)
         .eq("customer_phone", phone);
@@ -585,7 +585,7 @@ const DigitalCatalog = () => {
     }
     try {
       const { data: settings } = await supabase
-        .from("SALEzy_stamp_settings")
+        .from("salezy_stamp_settings")
         .select("is_enabled, stamps_required, min_order_value, reward_label, reward_type, reward_value, reward_max_discount, reward_item_id")
         .eq("store_id", store.id)
         .maybeSingle();
@@ -596,7 +596,7 @@ const DigitalCatalog = () => {
       }
 
       const { data: existing } = await supabase
-        .from("SALEzy_customer_stamps")
+        .from("salezy_customer_stamps")
         .select("stamps")
         .eq("store_id", store.id)
         .eq("customer_phone", phone)
@@ -616,7 +616,7 @@ const DigitalCatalog = () => {
         rewardItem = catalogItems.find((m) => m.id === settings.reward_item_id) || null;
         if (!rewardItem) {
           const { data: itemData } = await supabase
-            .from("SALEzy_catalog_items")
+            .from("salezy_catalog_items")
             .select("*")
             .eq("id", settings.reward_item_id)
             .maybeSingle();
@@ -945,7 +945,7 @@ const DigitalCatalog = () => {
     setApplyingPromo(true);
     try {
       const { data, error } = await supabase
-        .from("SALEzy_promo_codes")
+        .from("salezy_promo_codes")
         .select("*")
         .eq("store_id", store!.id)
         .eq("code", code)
@@ -973,7 +973,7 @@ const DigitalCatalog = () => {
       toast.success(`${data.discount_value}% discount applied!`);
 
       await supabase
-        .from("SALEzy_promo_codes")
+        .from("salezy_promo_codes")
         .update({ used_count: (data.used_count || 0) + 1 })
         .eq("id", data.id);
 
@@ -1038,7 +1038,7 @@ const DigitalCatalog = () => {
       selectedTable = availableTables.find(t => t.table_number === customerTableNumber) || null;
       if (!selectedTable && store?.id) {
         const { data: tableRow } = await supabase
-          .from("SALEzy_store_tables")
+          .from("salezy_store_tables")
           .select("id, table_number, capacity, section, status")
           .eq("store_id", store.id)
           .eq("table_number", customerTableNumber)
@@ -1084,7 +1084,7 @@ const DigitalCatalog = () => {
       // failures that previously made the first attempt fail.
       const insertOrder = async () => {
         return await supabase
-          .from("SALEzy_orders")
+          .from("salezy_orders")
           .insert({
             store_id: store!.id,
             order_number: orderNumber,
@@ -1152,7 +1152,7 @@ const DigitalCatalog = () => {
         special_instructions: item.specialInstructions || null
       }));
 
-      const { error: itemsError } = await supabase.from("SALEzy_order_items").insert(orderItems);
+      const { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
       setLastOrderNumber(orderNumber);

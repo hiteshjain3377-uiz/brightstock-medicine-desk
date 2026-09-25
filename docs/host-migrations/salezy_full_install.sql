@@ -2003,8 +2003,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS on_auth_user_created_SALEzy ON auth.users;
-CREATE TRIGGER on_auth_user_created_SALEzy
+DROP TRIGGER IF EXISTS on_auth_user_created_salezy ON auth.users;
+CREATE TRIGGER on_auth_user_created_salezy
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.salezy_handle_new_user();
 

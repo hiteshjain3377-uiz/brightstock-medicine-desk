@@ -2908,14 +2908,15 @@ WHERE cr.id = corrected.id
   );
 
 -- Keep expense rows on the same business date as the report.
-UPDATE public.salezy_counter_expenses expense
-SET business_date = public.salezy_business_date_for_timestamp(
-      expense.store_id,
-      expense.created_at
-    ),
-    updated_at = now()
-WHERE expense.business_date IS DISTINCT FROM
-  public.salezy_business_date_for_timestamp(expense.store_id, expense.created_at);
+DO $bf$ BEGIN
+  IF to_regclass('public.salezy_counter_expenses') IS NOT NULL THEN
+    UPDATE public.salezy_counter_expenses expense
+    SET business_date = public.salezy_business_date_for_timestamp(expense.store_id, expense.created_at),
+        updated_at = now()
+    WHERE expense.business_date IS DISTINCT FROM
+      public.salezy_business_date_for_timestamp(expense.store_id, expense.created_at);
+  END IF;
+END $bf$;
 
 CREATE OR REPLACE FUNCTION public.salezy_set_cash_register_business_date()
 RETURNS trigger

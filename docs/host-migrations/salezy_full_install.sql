@@ -2500,10 +2500,12 @@ BEGIN
     SELECT tablename
     FROM pg_tables
     WHERE schemaname = 'public'
-      AND tablename LIKE 'SALEzy\_%' ESCAPE '\'
+      AND tablename LIKE 'salezy\_%' ESCAPE '\'
   LOOP
     -- Ensure RLS is on (it already is, but harmless)
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO anon, authenticated;', t);
+    EXECUTE format('GRANT ALL ON public.%I TO service_role;', t);
 
     -- Drop any prior permissive policies we may have created earlier
     EXECUTE format('DROP POLICY IF EXISTS salezy_all_select ON public.%I;', t);

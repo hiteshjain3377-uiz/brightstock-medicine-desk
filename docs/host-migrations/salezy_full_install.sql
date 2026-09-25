@@ -293,8 +293,8 @@ CREATE TABLE IF NOT EXISTS public.salezy_food_aggregators (
 CREATE TABLE IF NOT EXISTS public.salezy_head_admin_settings (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    access_code text DEFAULT 'HEADADMIN2024'::text NOT NULL,
-    password text DEFAULT 'HEADADMIN2024'::text NOT NULL,
+    access_code text DEFAULT 'SALEZY-BISIONN-008'::text NOT NULL,
+    password text DEFAULT 'SALEZY-BISIONN-008'::text NOT NULL,
     admin_name text DEFAULT 'Head Admin'::text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
@@ -3153,3 +3153,5 @@ INSERT INTO public.salezy_store_signup_gate_settings (password)
 SELECT 'START-SALEZY' WHERE NOT EXISTS (SELECT 1 FROM public.salezy_store_signup_gate_settings);
 
 NOTIFY pgrst, 'reload schema';
+
+-- Head Admin credentials

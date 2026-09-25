@@ -478,7 +478,7 @@ CREATE TABLE IF NOT EXISTS public.salezy_order_items (
     modifiers jsonb,
     special_instructions text,
     status text DEFAULT 'pending'::text,
-    order ticket_printed boolean DEFAULT false,
+    kot_printed boolean DEFAULT false,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
@@ -2657,7 +2657,7 @@ ALTER TABLE public.salezy_head_admin_settings
 -- 2026-06-28 — Order Ticket (Operations Order Ticket) & Daily Token System
 --
 -- Adds token_number (T-101 .. T-999) per business day per store, plus
--- order ticket_printed / bill_printed booleans. Tokens are assigned by a BEFORE INSERT
+-- kot_printed / bill_printed booleans. Tokens are assigned by a BEFORE INSERT
 -- trigger so EVERY order-creation channel (POS, QR scan, sales associate, platform
 -- webhooks, manual) gets a token automatically without any client-side change.
 --
@@ -2668,7 +2668,7 @@ ALTER TABLE public.salezy_head_admin_settings
 
 ALTER TABLE public.salezy_orders
   ADD COLUMN IF NOT EXISTS token_number  integer,
-  ADD COLUMN IF NOT EXISTS order ticket_printed   boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS kot_printed   boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS bill_printed  boolean NOT NULL DEFAULT false;
 
 CREATE INDEX IF NOT EXISTS idx_salezy_orders_store_token_created
@@ -2816,24 +2816,24 @@ COMMENT ON COLUMN public.salezy_orders.edit_history IS
 --
 -- Adds a per-store setting controlling how long the browser waits between
 -- spooling the operations Order Ticket print job and the customer bill print job when
--- the store's default_bill_format is 'order ticket_thermal58' or 'order ticket_thermal80'.
+-- the store's default_bill_format is 'kot_thermal58' or 'kot_thermal80'.
 -- Different thermal printer models (BOXP, Epson TM, Xprinter, etc.) need
 -- different delays to reliably cut between the two receipts.
 --
 -- Idempotent: safe to re-run.
 
 ALTER TABLE public.salezy_stores
-  ADD COLUMN IF NOT EXISTS order ticket_bill_print_delay_ms integer NOT NULL DEFAULT 1800;
+  ADD COLUMN IF NOT EXISTS kot_bill_print_delay_ms integer NOT NULL DEFAULT 1800;
 
 DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
-    WHERE conname = 'salezy_stores_order ticket_bill_delay_range'
+    WHERE conname = 'salezy_stores_kot_bill_delay_range'
   ) THEN
     ALTER TABLE public.salezy_stores
-      ADD CONSTRAINT salezy_stores_order ticket_bill_delay_range
-      CHECK (order ticket_bill_print_delay_ms >= 0 AND order ticket_bill_print_delay_ms <= 10000);
+      ADD CONSTRAINT salezy_stores_kot_bill_delay_range
+      CHECK (kot_bill_print_delay_ms >= 0 AND kot_bill_print_delay_ms <= 10000);
   END IF;
 END $$;
 

@@ -8,7 +8,7 @@
 import { supabase } from "@/lib/supabase";
 import { isOnlineNow } from "./connectivity";
 
-const TABLE_PREFIX = "SALEzy_";
+const TABLE_PREFIX = "salezy_";
 const QUEUE_KEY = "offline_write_queue_v1";
 const PENDING_KEY = "offline_pending_rows_v1";
 

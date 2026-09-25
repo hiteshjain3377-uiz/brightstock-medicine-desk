@@ -116,7 +116,7 @@ const TicketManagement = () => {
       const fileExt = replyImage.name.split('.').pop();
       const fileName = `ticket-reply-${Date.now()}.${fileExt}`;
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("SALEzy_bills")
+        .from("salezy-bills")
         .upload(fileName, replyImage);
       
       if (uploadError) {

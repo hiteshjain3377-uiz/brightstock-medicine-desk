@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
     });
 
     let q = admin
-      .from("installed_addons")
+      .from("salezy_installed_addons")
       .select("id, addon_slug, addon_base_url, api_key_encrypted, granted_permissions")
       .eq("store_id", store_id)
       .eq("status", "active");
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
         });
         const ok = resp.ok;
         await admin
-          .from("installed_addons")
+          .from("salezy_installed_addons")
           .update({
             last_pushed_at: new Date().toISOString(),
             last_error: ok ? null : `HTTP ${resp.status}`,

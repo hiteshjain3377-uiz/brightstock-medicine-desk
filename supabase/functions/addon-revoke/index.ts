@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     const admin = createClient(HOST_URL, HOST_KEY, { auth: { persistSession: false } });
 
     const { data: conn } = await admin
-      .from("store_addon_connections")
+      .from("salezy_store_addon_connections")
       .select("id, status")
       .eq("store_id", store_id)
       .eq("software_id", software_id)
@@ -29,13 +29,13 @@ Deno.serve(async (req) => {
 
     if (!conn) return jsonResponse({ revoked: false, message: "No active connection found" });
 
-    await admin.from("store_addon_connections")
+    await admin.from("salezy_store_addon_connections")
       .update({ status: "revoked", revoked_at: new Date().toISOString() })
       .eq("id", conn.id);
 
     // Update add-on's Supabase
     const { data: software } = await admin
-      .from("platform_softwares")
+      .from("salezy_platform_softwares")
       .select("addon_supabase_url, addon_supabase_anon_key, webhook_enabled, webhook_endpoint")
       .eq("id", software_id)
       .maybeSingle();
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 
     if (software?.webhook_enabled && software?.webhook_endpoint) {
       try {
-        await admin.functions.invoke("SALEzy-webhook-dispatch", {
+        await admin.functions.invoke("menufy-webhook-dispatch", {
           body: {
             store_id,
             software_id,

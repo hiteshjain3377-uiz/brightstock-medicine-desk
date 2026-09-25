@@ -207,7 +207,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     const fileName = `${storeId}/${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("SALEzy_bills")
+      .from("salezy-bills")
       .upload(fileName, imageFile);
 
     if (uploadError) {
@@ -293,7 +293,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     if (replyImage) {
       const ext = replyImage.name.split(".").pop();
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("SALEzy_bills")
+        .from("salezy-bills")
         .upload(`ticket-reply-store-${Date.now()}.${ext}`, replyImage);
       if (uploadError) {
         toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });

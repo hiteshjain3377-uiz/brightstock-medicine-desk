@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
   try {
     const { data: rows, error } = await admin
-      .from("installed_addons")
+      .from("salezy_installed_addons")
       .select("id, store_id, addon_slug, granted_permissions")
       .eq("status", "active");
     if (error) return jsonResponse({ error: error.message }, 500);
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
       if (info.perms.has("inventory")) {
         const { data } = await admin
-          .from("catalog_items")
+          .from("salezy_catalog_items")
           .select("id, name, category_id, stock, is_available, price, updated_at")
           .eq("store_id", storeId)
           .not("stock", "is", null);
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
 
       if (info.perms.has("staff")) {
         const { data } = await admin
-          .from("store_counters")
+          .from("salezy_store_counters")
           .select("id, counter_name, cashier_name, is_active, created_at")
           .eq("store_id", storeId);
         events.push({
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
 
       if (info.perms.has("customers")) {
         const { data } = await admin
-          .from("customers")
+          .from("salezy_customers")
           .select("*")
           .eq("store_id", storeId)
           .order("updated_at", { ascending: false })
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
 
       if (info.perms.has("expenses")) {
         const { data } = await admin
-          .from("expenses")
+          .from("salezy_expenses")
           .select("*")
           .eq("store_id", storeId)
           .gte("expense_date", sinceIso)
@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
 
       if (info.perms.has("cash_register")) {
         const { data } = await admin
-          .from("cash_register")
+          .from("salezy_cash_register")
           .select("*")
           .eq("store_id", storeId)
           .gte("date", sinceIso)

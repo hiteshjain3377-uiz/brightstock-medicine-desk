@@ -10,7 +10,7 @@ import { Save, Loader2, Eye, EyeOff, Shield, KeyRound, Copy, Check, Receipt } fr
 import ParentIntegration from "@/components/store/ParentIntegration";
 import CountryManagement from "@/components/head-admin/CountryManagement";
 import StoreSignupGateSettings from "@/components/head-admin/StoreSignupGateSettings";
-import { getHeadAdminCreds } from "@/lib/head-admin-session";
+import { getHeadAdminCreds, saveHeadAdminCreds } from "@/lib/head-admin-session";
 
 interface HeadAdminSettingsProps {
   storeId?: string;
@@ -155,28 +155,31 @@ const HeadAdminSettings = ({ storeId }: HeadAdminSettingsProps) => {
       return;
     }
 
+    const creds = getHeadAdminCreds();
+    if (!creds) {
+      toast({ title: "Session expired", description: "Please log in again.", variant: "destructive" });
+      return;
+    }
+
     setSaving(true);
     try {
-      const { data: settings, error: fetchError } = await supabase
-        .from("salezy_head_admin_settings")
-        .select("password")
-        .single();
-
-      if (fetchError) throw fetchError;
-
-      if (currentPassword !== settings.password) {
-        toast({ title: "Wrong password", description: "Current password is incorrect.", variant: "destructive" });
+      const { data, error } = await edgeClient.functions.invoke("update-head-admin-password", {
+        body: { accessCode: creds.accessCode, currentPassword, newPassword },
+      });
+      if (error) throw error;
+      const resp = data as { ok?: boolean; error?: string };
+      if (!resp?.ok) {
+        const msg =
+          resp?.error === "wrong_current" ? "Current password is incorrect."
+          : resp?.error === "invalid_length" ? "New password must be at least 6 characters."
+          : resp?.error === "unauthorized" ? "Session is invalid. Please log in again."
+          : "Could not update password.";
+        toast({ title: "Error", description: msg, variant: "destructive" });
         setSaving(false);
         return;
       }
 
-      const { error: updateError } = await supabase
-        .from("salezy_head_admin_settings")
-        .update({ password: newPassword, updated_at: new Date().toISOString() })
-        .eq("password", currentPassword);
-
-      if (updateError) throw updateError;
-
+      saveHeadAdminCreds({ accessCode: creds.accessCode, password: newPassword });
       toast({ title: "Password updated", description: "Your Head Admin password has been changed." });
       setCurrentPassword("");
       setNewPassword("");

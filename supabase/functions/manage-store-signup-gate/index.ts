@@ -37,7 +37,7 @@ async function verifyHeadAdmin(accessCode: string, password: string) {
 }
 
 async function getCurrentPassword(): Promise<string> {
-  const c = localClient();
+  const c = hostClient();
   const { data } = await c
     .from("salezy_store_signup_gate_settings")
     .select("id, password")
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
       const existing = await getCurrentPassword();
       if (currentGate !== existing) return json({ error: "wrong_current" }, 400);
 
-      const c = localClient();
+      const c = hostClient();
       const { data: row } = await c
         .from("salezy_store_signup_gate_settings")
         .select("id")

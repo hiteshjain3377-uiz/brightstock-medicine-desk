@@ -1,67 +1,37 @@
-## Goal
+# Move SALEzy into the shared Bisionn project (salezy_ prefix)
 
-Add a **View Live Demo** button next to **Get Started** on the homepage hero. Clicking it opens `/demo/dashboard` — a full replica of the admin dashboard, pre-seeded with realistic default data. Everything works (POS, orders, menu, inventory, customers, analytics, settings UI) but nothing touches the backend. Closing or reloading the tab wipes all changes back to the seed.
+## What you get
+One SQL file you paste into the SQL Editor of the shared Bisionn project (where the menufy_, glamup_, acc_ and markin_ tables live). It creates everything SALEzy needs with the `salezy_` prefix, and it will not touch the other softwares.
 
-## What I'll build
+## Decisions (from your answers)
+- Prefix: `salezy_` for tables, `salezy-` for storage folders
+- Structure only: no current records are copied
+- Functions, triggers and security rules also get the `salezy_` prefix
+- The shared project's keys get entered again through the secure form
 
-### 1. Hero CTA — "View Live Demo"
-- Add a secondary outline pill button beside the existing "Get Started" button in `src/components/ui/hero-195.tsx`.
-- Links to `/demo/dashboard`.
+## Steps
+1. **Update keys.** Open the secure form for NEW_HOST_SUPABASE_URL, NEW_HOST_PUBLISHABLE_KEY and NEW_HOST_SERVICE_ROLE_KEY.
+2. **Write one full SQL file**: `docs/host-migrations/salezy_full_install.sql`. It is safe to run more than once. Sections:
+   - All ~59 tables recreated as `salezy_<name>`, e.g. `salezy_stores`, `salezy_orders`, `salezy_order_items`, `salezy_customers`, `salezy_catalog_items` and so on, with the same columns, defaults, unique keys and links, where each link points to another `salezy_` table
+   - Added features from `docs/host-migrations/*`: dues/khata, wallet, invoice settings, address breakdown, counter expenses, cash register business day, order tickets, edit history, store hold
+   - Functions renamed, e.g. `salezy_apply_wallet_transaction`, `salezy_credit_customer_stamp`, `salezy_revert_customer_stamp`, `salezy_apply_customer_due`, `salezy_generate_store_slug`, `salezy_deduct_stock_on_order`, `salezy_update_updated_at`, plus all triggers rewired to them
+   - Access permissions and security rules on every table, matching how the menufy_ tables work
+   - Live updates turned on for orders and reservations
+   - Storage folders: `salezy-store-logos` (public), `salezy-software-logos` (public), `salezy-bills`, `salezy-employee-faces`, each with its own access rules
+   - Email queue pieces are shared across softwares, so they are skipped if they already exist
+   - A final `NOTIFY pgrst, 'reload schema'`
+3. **Point the app at the new names.**
+   - Every `SALEzy_*` table and `SALEzy-*` folder reference in the app becomes `salezy_*` / `salezy-*`
+   - Every renamed function call is updated too, including the local and demo mode lists
+   - The same changes go into the server functions that talk to the shared project
+4. **Update the docs list** in `docs/host-migrations/README.md` so this file is the one to run.
+5. **Check it.** Confirm the app still builds. Search for any leftover `SALEzy_` names.
 
-### 2. New route `/demo/dashboard`
-- Register in `src/App.tsx` (lazy-loaded like other routes).
-- Renders the same `AdminDashboard` page, wrapped in a `DemoModeProvider` that:
-  - Skips all auth / store-load logic (no `/admin/login` redirect).
-  - Injects a fake active store, fake user, fake subscription (Pro tier so every tab is unlocked), fake branches, fake counters.
-  - Shows a persistent slim top banner: **"Demo Mode — changes are not saved. Refresh to reset."** with a "Back to site" link.
+## Technical details
+- Table definitions come from the live schema of this project, read directly, plus `000_pre_baseline_base_tables.sql` and the dated migration files, merged into their final state.
+- Old names like `menu_items` and `cafe_tables` are mapped to the retail names the code uses now, like `catalog_items` and `store_tables`, following `migrate-to-new-host/tables.ts`.
+- Everything uses `CREATE ... IF NOT EXISTS`, `DROP POLICY IF EXISTS` and `CREATE OR REPLACE`, and runs in order of dependencies so it works the first time.
+- The one-time copy functions (`migrate-menufy-to-host`, `migrate-to-new-host`) stay as they are, since no data is being copied.
 
-### 3. Cloud isolation (the critical part)
-A new module `src/lib/demo-mode.ts` exposes `isDemoMode()` (true when the URL starts with `/demo/`).
-
-`src/lib/supabase.ts` already proxies the Supabase client. I'll extend that proxy so that **when `isDemoMode()` is true**:
-- `supabase.from(table)` returns an in-memory mock query builder backed by a seeded JS store (`src/lib/demo-store.ts`). It supports the chain methods the dashboard actually uses (`select`, `insert`, `update`, `delete`, `eq`, `in`, `order`, `limit`, `single`, `maybeSingle`, `range`, etc.) and resolves with `{ data, error: null }`.
-- `supabase.rpc(...)` returns no-op success responses (stamps/wallet RPCs simulate the same shape).
-- `supabase.auth.*` returns a fake session/user; `onAuthStateChange` fires once and is inert.
-- `supabase.functions.invoke(...)` returns canned success responses (no email send, no payment, no OTP).
-- `supabase.channel(...)` returns a stub that ignores subscribes (no realtime).
-- `supabase.storage.*` returns no-op responses (uploads return a fake public URL pointing at a placeholder).
-
-Result: every existing dashboard component keeps working unmodified — every call is intercepted before it leaves the browser.
-
-### 4. Seed data (`src/lib/demo-store.ts`)
-A typed in-memory dataset, generated fresh on every page load (no localStorage, no sessionStorage):
-- 1 store ("Demo Café"), 1 branch, 2 counters
-- ~12 menu items across 4 categories with images (use existing placeholders)
-- ~8 inventory items
-- ~6 customers (a few with stamps + wallet balance)
-- ~15 historical orders spread over the last 30 days (for analytics charts)
-- Default tax, currency (INR), business hours, GSTIN
-- Default subscription = Pro plan, expiry 1 year out, all add-ons enabled
-Mutations (insert/update/delete) mutate the in-memory arrays so the UI updates instantly and queries re-read the latest state. Closing/refreshing the tab re-imports the seed module → fresh state.
-
-### 5. Safety guards
-- The supabase proxy intercept only activates when `window.location.pathname.startsWith('/demo/')`. Real admin sessions are untouched.
-- `setCurrentLocalStoreId` is not called in demo mode — local-IndexedDB routing stays off.
-- The demo banner exposes a "Reset demo" button that re-seeds and reloads the route.
-
-## Technical notes (skim if non-technical)
-
-- No new tables, no migrations, no edge functions, no Supabase changes whatsoever.
-- All work is frontend-only: hero button, one new route wrapper, one demo provider, one in-memory store, plus extending the existing Supabase proxy in `src/lib/supabase.ts` with a `demo` branch that takes priority over the existing `local` branch.
-- Realtime, OTP, payments, emails, file uploads — all stubbed to no-ops returning success shapes the UI expects.
-- Bundle impact is small: the seed file is ~10 KB of JSON-like data, lazy-loaded only on `/demo/*`.
-
-## Files to add / change
-
-- `src/components/ui/hero-195.tsx` — add "View Live Demo" button.
-- `src/App.tsx` — register `/demo/dashboard` route (lazy).
-- `src/pages/DemoDashboard.tsx` — new wrapper that mounts `AdminDashboard` inside `DemoModeProvider` + demo banner.
-- `src/lib/demo-mode.ts` — `isDemoMode()` helper + `DemoModeProvider` context.
-- `src/lib/demo-store.ts` — seed data + in-memory query/RPC/storage/auth/functions/realtime mock layer.
-- `src/lib/supabase.ts` — proxy gains a demo-mode branch that short-circuits to the mock layer.
-
-## Out of scope (explicit non-goals)
-
-- No persistence at all (no localStorage, sessionStorage, IndexedDB).
-- No demo for HeadAdmin dashboard, employee cash-counter, public menu, or shared screens — only the admin dashboard the customer would evaluate.
-- No payment, no OTP, no email send paths even simulated end-to-end — they just return success.
+## Your part afterwards
+Paste the SQL file into the shared project's SQL Editor and run it once.

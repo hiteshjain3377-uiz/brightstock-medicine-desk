@@ -9,13 +9,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-glow hover:shadow-[0_0_30px_hsl(354_68%_45%/0.3)]",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-glow hover:shadow-[0_0_30px_hsl(var(--glow-primary)/0.3)]",
         destructive: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline: "border border-border bg-transparent hover:bg-muted hover:border-primary/50 text-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-muted hover:text-foreground text-muted-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-primary text-primary-foreground font-semibold shadow-glow hover:shadow-[0_0_50px_hsl(354_68%_45%/0.4)] hover:scale-[1.02] active:scale-[0.98]",
+        hero: "bg-primary text-primary-foreground font-semibold shadow-glow hover:shadow-[0_0_50px_hsl(var(--glow-primary)/0.4)] hover:scale-[1.02] active:scale-[0.98]",
         "hero-outline": "border-2 border-primary/50 bg-transparent text-primary hover:bg-primary/10 hover:border-primary font-semibold",
         card: "bg-card border border-border hover:border-primary/30 hover:bg-muted text-foreground h-auto p-6 flex-col items-start justify-start text-left",
       },

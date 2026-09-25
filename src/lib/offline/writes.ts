@@ -139,7 +139,7 @@ export async function upsertCashRegister(
 ): Promise<WriteResult> {
   const onConflict = "store_id,date,counter_name";
   if (!isOnlineNow()) {
-    setQueue([...getQueue(), { kind: "upsert", table: "cash_register", storeId, row, onConflict, label }]);
+    setQueue([...getQueue(), { kind: "upsert", table: "salezy_cash_register", storeId, row, onConflict, label }]);
     return { error: null, queued: true };
   }
   const { data, error } = await (supabase as any)

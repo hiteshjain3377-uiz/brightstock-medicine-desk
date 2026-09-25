@@ -176,15 +176,15 @@ function getFollowUps(query: string): string[] {
 async function fetchLivePricing(cs: string) {
   const [plansRes, addonsRes, settingsRes] = await Promise.all([
     (supabase as any)
-      .from("subscription_plans")
+      .from("salezy_subscription_plans")
       .select("plan_key, plan_tier, duration_months, price, is_active")
       .eq("is_active", true),
     (supabase as any)
-      .from("addon_plans")
+      .from("salezy_addon_plans")
       .select("addon_key, duration_months, price, is_active")
       .eq("is_active", true),
     (supabase as any)
-      .from("head_admin_settings")
+      .from("salezy_head_admin_settings")
       .select("addon_combo_price")
       .limit(1)
       .maybeSingle(),

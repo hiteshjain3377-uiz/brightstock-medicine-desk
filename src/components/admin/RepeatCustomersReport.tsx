@@ -119,11 +119,11 @@ export const RepeatCustomersReport = ({ storeId }: Props) => {
           .in("status", ALLOWED_STATUSES)
           .limit(50000),
         supabase
-          .from("customer_stamps")
+          .from("salezy_customer_stamps")
           .select("customer_phone, stamps, total_earned")
           .eq("store_id", storeId),
         supabase
-          .from("customer_memberships")
+          .from("salezy_customer_memberships")
           .select("customer_phone, tier, end_date")
           .eq("store_id", storeId),
       ]);

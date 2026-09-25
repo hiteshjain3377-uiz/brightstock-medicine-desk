@@ -3140,4 +3140,16 @@ DO $$ DECLARE r record; BEGIN
   END LOOP;
 END $$;
 
+
+-- Signup gate password (service_role only)
+CREATE TABLE IF NOT EXISTS public.salezy_store_signup_gate_settings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  password text NOT NULL DEFAULT 'START-SALEZY',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT ALL ON public.salezy_store_signup_gate_settings TO service_role;
+ALTER TABLE public.salezy_store_signup_gate_settings ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.salezy_store_signup_gate_settings (password)
+SELECT 'START-SALEZY' WHERE NOT EXISTS (SELECT 1 FROM public.salezy_store_signup_gate_settings);
+
 NOTIFY pgrst, 'reload schema';

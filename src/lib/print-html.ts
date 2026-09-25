@@ -134,3 +134,83 @@ export function printHtmlDocument(fullHtml: string): void {
     }
   }
 }
+
+/**
+ * Prints markup using the *main document* so that `@page` rules (physical label
+ * size, zero margins) are honoured by Chrome — printing an iframe makes the
+ * browser fall back to the top document's page setup, which produced oversized
+ * A4 pages with header/footer artifacts (date, URL, "1/7").
+ *
+ * Everything else on the page is hidden for the duration of the print.
+ */
+export function printInPage(bodyHtml: string, css: string, rootId = "barcode-print-root"): void {
+  document.getElementById(rootId)?.remove();
+  document.getElementById(`${rootId}-style`)?.remove();
+
+  const root = document.createElement("div");
+  root.id = rootId;
+  root.innerHTML = bodyHtml;
+
+  const style = document.createElement("style");
+  style.id = `${rootId}-style`;
+  // Keep the supplied print CSS at the stylesheet's top level. In particular,
+  // @page must not be nested inside @media print: Chromium can ignore a
+  // dynamically inserted nested @page rule and then falls back to A4 with its
+  // date, title, URL and page-number header/footer bands.
+  style.textContent = `
+    ${css}
+    @media screen {
+      #${rootId} { display: none !important; }
+    }
+    @media print {
+      /* Hide the whole app shell, keep only the label root. */
+      html > body > *:not(#${rootId}) { display: none !important; }
+      html, body {
+        margin: 0 !important; padding: 0 !important; border: 0 !important;
+        background: #fff !important;
+        width: auto !important; height: auto !important;
+        min-height: 0 !important; max-height: none !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      #${rootId} {
+        display: block !important; position: static !important;
+        margin: 0 !important; padding: 0 !important;
+        width: auto !important; height: auto !important;
+        visibility: visible !important; opacity: 1 !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+  document.body.appendChild(root);
+
+  let done = false;
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    setTimeout(() => {
+      root.remove();
+      style.remove();
+      window.removeEventListener("afterprint", cleanup);
+    }, 300);
+  };
+
+  // Chrome/Edge/Firefox fire afterprint; Safari often does not, so also use a
+  // long safety timer. window.print() is synchronous in Chrome/Safari and
+  // async in Firefox — both are covered.
+  window.addEventListener("afterprint", cleanup);
+
+  // Two frames give the browser time to lay out the mm-sized labels before the
+  // print dialog snapshots the document.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      try {
+        window.print();
+      } catch (err) {
+        console.error("print failed", err);
+      }
+      setTimeout(cleanup, 60_000);
+    }),
+  );
+}

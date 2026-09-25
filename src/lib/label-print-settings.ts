@@ -1,0 +1,220 @@
+/**
+ * Configurable label / sticker print settings.
+ *
+ * A SINGLE geometry function (`resolveLabelLayout`) drives both the on-screen
+ * sticker preview and the printed output, so what the user sees in the preview
+ * is exactly what the printer produces (same mm box, same paddings, same bar
+ * height, same font sizes).
+ */
+
+export type LabelPaper =
+  | "label-50x25"
+  | "label-38x25"
+  | "label-100x50"
+  | "a4-sheet"
+  | "custom";
+
+export interface LabelPrintSettings {
+  paper: LabelPaper;
+  /** Legacy single margin in mm — used as fallback for marginX/marginY. */
+  margin: number;
+  /** Horizontal inner margin (mm). */
+  marginX?: number;
+  /** Vertical inner margin (mm). */
+  marginY?: number;
+  /** Custom label width in mm (used when paper === "custom"). */
+  customWidthMm?: number;
+  /** Custom label height in mm (used when paper === "custom"). */
+  customHeightMm?: number;
+  /** Barcode scale multiplier — raises module width & height together. */
+  scale: number;
+  /** Show the human-readable code under the graphic. */
+  showCode: boolean;
+  /** Show the item name under the code. */
+  showName: boolean;
+}
+
+export const PAPER_PRESETS: Record<
+  LabelPaper,
+  { label: string; widthMm: number; heightMm?: number; stickerWidthMm: number }
+> = {
+  "label-50x25": { label: "Label roll 50 × 25 mm", widthMm: 50, heightMm: 25, stickerWidthMm: 50 },
+  "label-38x25": { label: "Label roll 38 × 25 mm", widthMm: 38, heightMm: 25, stickerWidthMm: 38 },
+  "label-100x50": { label: "Label roll 100 × 50 mm", widthMm: 100, heightMm: 50, stickerWidthMm: 100 },
+  "a4-sheet": { label: "A4 sheet (multiple per page)", widthMm: 210, stickerWidthMm: 45 },
+  custom: { label: "Custom size", widthMm: 50, heightMm: 25, stickerWidthMm: 50 },
+};
+
+export const DEFAULT_LABEL_SETTINGS: LabelPrintSettings = {
+  paper: "label-50x25",
+  margin: 2,
+  marginX: 2,
+  marginY: 1.5,
+  customWidthMm: 50,
+  customHeightMm: 25,
+  scale: 1,
+  showCode: true,
+  showName: true,
+};
+
+const STORAGE_KEY = "label_print_settings_v1";
+
+export function loadLabelSettings(): LabelPrintSettings {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_LABEL_SETTINGS;
+    const parsed = JSON.parse(raw);
+    return clampSettings({ ...DEFAULT_LABEL_SETTINGS, ...parsed });
+  } catch {
+    return DEFAULT_LABEL_SETTINGS;
+  }
+}
+
+export function saveLabelSettings(settings: LabelPrintSettings): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    /* storage unavailable — settings stay for this session only */
+  }
+}
+
+const num = (v: unknown, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+export function clampSettings(s: LabelPrintSettings): LabelPrintSettings {
+  const margin = Math.min(15, Math.max(0, num(s.margin, 2)));
+  const width = Math.min(300, Math.max(15, num(s.customWidthMm, 50)));
+  const height = Math.min(300, Math.max(10, num(s.customHeightMm, 25)));
+  return {
+    ...s,
+    margin,
+    marginX: Math.min(Math.max(width / 2 - 3, 0), Math.max(0, num(s.marginX, margin))),
+    marginY: Math.min(Math.max(height / 2 - 2, 0), Math.max(0, num(s.marginY, Math.min(margin, 3)))),
+    customWidthMm: width,
+    customHeightMm: height,
+    scale: Math.min(2, Math.max(0.6, num(s.scale, 1))),
+  };
+}
+
+export interface LabelLayout {
+  /** True for roll labels (one physical label per page). */
+  isRoll: boolean;
+  /** Physical label width in mm. */
+  labelWmm: number;
+  /** Physical label height in mm. */
+  labelHmm: number;
+  /** Inner paddings in mm. */
+  padXmm: number;
+  padYmm: number;
+  /** Height reserved for the bars, in mm. */
+  barMm: number;
+  /** Font sizes in pt. */
+  codePt: number;
+  namePt: number;
+  /** jsbarcode geometry. */
+  moduleWidth: number;
+  barPixelHeight: number;
+  quietZone: number;
+  /** Page setup for @page. */
+  pageSize: string;
+  pageMargin: string;
+}
+
+/** Single source of truth for preview + print geometry. */
+export function resolveLabelLayout(input: LabelPrintSettings): LabelLayout {
+  const s = clampSettings(input);
+  const preset = PAPER_PRESETS[s.paper] ?? PAPER_PRESETS["label-50x25"];
+  const isCustom = s.paper === "custom";
+  const isRoll = isCustom || !!preset.heightMm;
+
+  const labelWmm = isCustom
+    ? (s.customWidthMm as number)
+    : isRoll
+      ? preset.widthMm
+      : preset.stickerWidthMm;
+  const labelHmm = isCustom ? (s.customHeightMm as number) : (preset.heightMm ?? 25);
+
+  const padXmm = Math.min(s.marginX ?? s.margin, labelWmm / 2 - 2);
+  const padYmm = Math.min(s.marginY ?? Math.min(s.margin, 3), labelHmm / 2 - 1.5);
+
+  const codePt = +(6.5 * s.scale).toFixed(1);
+  const namePt = +(5.5 * s.scale).toFixed(1);
+  // ~0.42mm of height per pt of text (font size + leading), per visible line.
+  const textMm = (s.showCode ? codePt * 0.42 : 0) + (s.showName ? namePt * 0.42 : 0);
+  const barMm = Math.max(4, +(labelHmm - padYmm * 2 - textMm - 0.6).toFixed(2));
+
+  const base = labelWmm >= 100 ? 3 : labelWmm >= 50 ? 2 : 1.6;
+  const moduleWidth = Math.max(1.2, +(base * s.scale).toFixed(2));
+
+  return {
+    isRoll,
+    labelWmm,
+    labelHmm,
+    padXmm: Math.max(0, +padXmm.toFixed(2)),
+    padYmm: Math.max(0, +padYmm.toFixed(2)),
+    barMm,
+    codePt,
+    namePt,
+    moduleWidth,
+    barPixelHeight: Math.round(Math.max(30, barMm * 4)),
+    /** Quiet zone in modules, per CODE128 spec (min 10). */
+    quietZone: Math.round(10 * moduleWidth),
+    pageSize: isRoll ? `${labelWmm}mm ${labelHmm}mm` : "A4 portrait",
+    pageMargin: isRoll ? "0" : `${s.margin}mm`,
+  };
+}
+
+/** Barcode graphic geometry (kept for existing callers). */
+export function barcodeGeometry(s: LabelPrintSettings) {
+  const l = resolveLabelLayout(s);
+  return { width: l.moduleWidth, height: l.barPixelHeight, margin: l.quietZone };
+}
+
+/**
+ * Print stylesheet for the sticker sheet.
+ *
+ * Cross-browser notes:
+ * - `@page { margin: 0 }` is what removes the browser header/footer bands
+ *   (date, page title, URL, page number) in Chrome, Edge and Firefox.
+ * - both `break-*` and legacy `page-break-*` properties are emitted so Safari
+ *   and Firefox paginate one label per page as well.
+ */
+export function labelPrintCss(s: LabelPrintSettings, scopeSelector = ""): string {
+  const l = resolveLabelLayout(s);
+  const sc = scopeSelector;
+
+  const sheet = l.isRoll
+    ? `${sc} .sheet { display: block; }`
+    : `${sc} .sheet { display: flex; flex-wrap: wrap; gap: 2mm; align-content: flex-start; }`;
+
+  return `
+    @page { size: ${l.pageSize}; margin: ${l.pageMargin}; }
+    ${sc} *, ${sc} *::before, ${sc} *::after { box-sizing: border-box; }
+    ${sc ? "" : `html, body { margin: 0 !important; padding: 0 !important; background: #fff; }`}
+    ${sc} { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    ${sheet}
+    ${sc} .sticker {
+      width: ${l.labelWmm}mm; height: ${l.labelHmm}mm;
+      padding: ${l.padYmm}mm ${l.padXmm}mm;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden; text-align: center; line-height: 1;
+      break-inside: avoid; page-break-inside: avoid;
+      ${l.isRoll ? "break-after: page; page-break-after: always;" : ""}
+    }
+    ${l.isRoll ? `${sc} .sticker:last-child { break-after: auto; page-break-after: auto; }` : ""}
+    ${sc} .bc { width: 100%; height: ${l.barMm}mm; }
+    ${sc} .bc svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+    ${sc} .code { font-size: ${l.codePt}pt; font-weight: 700; letter-spacing: 0.2px;
+      margin-top: 0.4mm; width: 100%; white-space: nowrap; overflow: hidden; }
+    ${sc} .name { font-size: ${l.namePt}pt; margin-top: 0.3mm; width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  `;
+}
+
+/** Legacy standalone-document variant (kept for callers printing a full HTML doc). */
+export function labelPrintCssStandalone(s: LabelPrintSettings): string {
+  return labelPrintCss(s, "");
+}

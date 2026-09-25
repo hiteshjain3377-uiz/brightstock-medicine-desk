@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
   ShoppingCart, ClipboardList, Gift, Settings, UtensilsCrossed as MenuIcon, QrCode, BarChart3, Wallet,
-  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat
+  ChevronLeft, ChevronRight, Menu, X, ChefHat, Armchair, Users, Package, Monitor, BookOpen, Bot, CalendarDays, Lock, HelpCircle, AppWindow, Plug, Receipt, Percent, Repeat, Boxes
 } from "lucide-react";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { PRO_ONLY_TABS, LOCAL_HIDDEN_TABS } from "@/lib/subscription-plans";
@@ -26,6 +26,7 @@ import { StoreSettings } from "@/components/store/StoreSettings";
 
 import { CustomerManagement } from "@/components/store/CustomerManagement";
 import { InventoryManagement } from "@/components/store/InventoryManagement";
+import { UniqueItemsList } from "@/components/store/UniqueItemsList";
 import { StoreSwitcher } from "@/components/store/StoreSwitcher";
 import { StoreAssistant } from "@/components/store/StoreAssistant";
 import { OrderNotification } from "@/components/store/OrderNotification";
@@ -61,6 +62,7 @@ const AdminDashboard = () => {
   const [customerDetailsEnabled, setCustomerDetailsEnabled] = useState(false);
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
+  const [linkedBranches, setLinkedBranches] = useState<Array<{ storeId: string; label: string; prefix: string }>>([]);
   const activeTabRef = useRef(activeTab);
   useEffect(() => {
     activeTabRef.current = activeTab;
@@ -89,6 +91,7 @@ const AdminDashboard = () => {
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     { id: "qrcodes", label: "QR Catalog", icon: QrCode },
     { id: "inventory", label: "Inventory", icon: Package },
+    { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "customers", label: "Customers", icon: Users },
     { id: "promotions", label: "Promotions", icon: Gift },
     { id: "softwares", label: "My Softwares", icon: AppWindow },
@@ -155,6 +158,21 @@ const AdminDashboard = () => {
     };
     loadStore();
   }, [navigate]);
+
+  // Linked branches for the Unique Items branch filter (salezy_ tables only)
+  useEffect(() => {
+    if (!storeData?.id) return;
+    (async () => {
+      const { data: links } = await supabase
+        .from("salezy_linked_stores")
+        .select("linked_store_id")
+        .eq("primary_store_id", storeData.id);
+      const ids = (links || []).map((l: any) => l.linked_store_id).filter(Boolean);
+      if (ids.length === 0) { setLinkedBranches([]); return; }
+      const { data: stores } = await supabase.from("salezy_stores").select("id, name").in("id", ids);
+      setLinkedBranches((stores || []).map((s: any) => ({ storeId: s.id, label: s.name, prefix: "salezy" })));
+    })();
+  }, [storeData?.id]);
 
   // Fetch pending order count
   useEffect(() => {
@@ -271,6 +289,8 @@ const AdminDashboard = () => {
         return <OrderManagement storeId={storeData.id} />;
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
+      case "unique-items":
+        return <UniqueItemsList storeId={storeData.id} branches={linkedBranches} />;
       case "customers":
         return <CustomerManagement storeId={storeData.id} />;
       case "discounts":

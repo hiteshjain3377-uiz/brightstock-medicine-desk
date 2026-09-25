@@ -5,7 +5,7 @@
 -- Safe to re-run.
 -- ============================================================
 
-ALTER TABLE public."SALEzy_stores"
+ALTER TABLE public.salezy_stores
   ADD COLUMN IF NOT EXISTS address_city    text,
   ADD COLUMN IF NOT EXISTS address_state   text,
   ADD COLUMN IF NOT EXISTS address_country text,

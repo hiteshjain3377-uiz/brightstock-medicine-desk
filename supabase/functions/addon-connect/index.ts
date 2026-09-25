@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
     // Best-effort webhook so the add-on knows the connection is live
     if (software.webhook_enabled && software.webhook_endpoint) {
       try {
-        await admin.functions.invoke("SALEzy-webhook-dispatch", {
+        await admin.functions.invoke("menufy-webhook-dispatch", {
           body: {
             store_id,
             software_id,

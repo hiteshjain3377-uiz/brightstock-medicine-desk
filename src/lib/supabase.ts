@@ -1,6 +1,6 @@
 // SharedBackend client — points at the consolidated Supabase project that hosts
-// data for SALEzy + other softwares. Tables are namespaced with the `SALEzy_`
-// prefix and storage buckets with the `SALEzy-` prefix.
+// data for SALEzy + other softwares. Tables are namespaced with the `salezy_`
+// prefix and storage buckets with the `salezy-` prefix.
 //
 // NOTE: Edge functions are NOT yet migrated to SharedBackend. For any
 // `supabase.functions.invoke(...)` call, import the legacy client from

@@ -293,8 +293,8 @@ CREATE TABLE IF NOT EXISTS public.salezy_food_aggregators (
 CREATE TABLE IF NOT EXISTS public.salezy_head_admin_settings (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    access_code text DEFAULT 'HEADADMIN2024'::text NOT NULL,
-    password text DEFAULT 'HEADADMIN2024'::text NOT NULL,
+    access_code text DEFAULT 'SALEZY-BISIONN-008'::text NOT NULL,
+    password text DEFAULT 'SALEZY-BISIONN-008'::text NOT NULL,
     admin_name text DEFAULT 'Head Admin'::text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
@@ -3151,5 +3151,24 @@ GRANT ALL ON public.salezy_store_signup_gate_settings TO service_role;
 ALTER TABLE public.salezy_store_signup_gate_settings ENABLE ROW LEVEL SECURITY;
 INSERT INTO public.salezy_store_signup_gate_settings (password)
 SELECT 'START-SALEZY' WHERE NOT EXISTS (SELECT 1 FROM public.salezy_store_signup_gate_settings);
+
+NOTIFY pgrst, 'reload schema';
+
+-- Head Admin credentials
+
+-- Head Admin credentials
+ALTER TABLE public.salezy_head_admin_settings
+  ALTER COLUMN access_code SET DEFAULT 'SALEZY-BISIONN-008',
+  ALTER COLUMN password    SET DEFAULT 'SALEZY-BISIONN-008';
+
+UPDATE public.salezy_head_admin_settings
+SET access_code = 'SALEZY-BISIONN-008',
+    password    = 'SALEZY-BISIONN-008',
+    updated_at  = now()
+WHERE id IS NOT NULL;
+
+INSERT INTO public.salezy_head_admin_settings (access_code, password)
+SELECT 'SALEZY-BISIONN-008', 'SALEZY-BISIONN-008'
+WHERE NOT EXISTS (SELECT 1 FROM public.salezy_head_admin_settings);
 
 NOTIFY pgrst, 'reload schema';

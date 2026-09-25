@@ -77,7 +77,7 @@ const SubscriptionCheckout = () => {
   useEffect(() => {
     const fetchSettings = async () => {
       const { data } = await supabase
-        .from("SALEzy_head_admin_settings")
+        .from("salezy_head_admin_settings")
         .select("subscription_gst_percent, addon_combo_price")
         .limit(1)
         .single();
@@ -94,7 +94,7 @@ const SubscriptionCheckout = () => {
   useEffect(() => {
     const fetchAddons = async () => {
       const { data } = await supabase
-        .from("SALEzy_addon_plans" as any)
+        .from("salezy_addon_plans" as any)
         .select("*")
         .eq("is_active", true)
         .eq("duration_months", 12);
@@ -152,7 +152,7 @@ const SubscriptionCheckout = () => {
     }
     const fetchStore = async () => {
       const { data } = await supabase
-        .from("SALEzy_stores")
+        .from("salezy_stores")
         .select("name, email")
         .eq("id", storeId!)
         .single();
@@ -214,7 +214,7 @@ const SubscriptionCheckout = () => {
     if (!promoCode.trim()) return;
     setIsApplyingPromo(true);
     const { data, error } = await supabase
-      .from("SALEzy_registration_promo_codes")
+      .from("salezy_registration_promo_codes")
       .select("*")
       .eq("code", promoCode.trim().toUpperCase())
       .eq("is_active", true)
@@ -436,7 +436,7 @@ const SubscriptionCheckout = () => {
               payment_status: "completed",
               upi_transaction_id: response.razorpay_payment_id,
             }));
-            const { error: addonError } = await supabase.from("SALEzy_store_addon_subscriptions" as any).insert(addonRows);
+            const { error: addonError } = await supabase.from("salezy_store_addon_subscriptions" as any).insert(addonRows);
             if (addonError) throw addonError;
             await enableStoreAddonFeatures(resolvedStoreId, selectedAddonPlans.map((p) => p.addon_key));
           }

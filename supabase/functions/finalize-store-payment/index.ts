@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const hostSupabase = createHostClient();
 
     const { data: pending, error: loadErr } = await localSupabase
-      .from("SALEzy_pending_store_payments")
+      .from("salezy_pending_store_payments")
       .select("*")
       .eq("id", pendingId)
       .maybeSingle();
@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
     let accessCode = "";
     try {
       const { data: rpcCode, error: rpcErr } = await hostSupabase.rpc(
-        "generate_store_access_code",
+        "salezy_generate_store_access_code",
         { _store_name: storeName } as never,
       );
       if (!rpcErr && typeof rpcCode === "string" && rpcCode.length > 0) {
@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: newStore, error: storeErr } = await hostSupabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .insert(storeRow)
       .select()
       .single();
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
       // shows the plan price (₹X) and never the combined registration + add-ons total.
       planAmount = Number(sd.planPrice) || 0;
       const { data: newSub } = await hostSupabase
-        .from("SALEzy_store_subscriptions")
+        .from("salezy_store_subscriptions")
         .insert({
           store_id: newStore.id,
           plan_type: sd.selectedPlan.id,
@@ -218,11 +218,11 @@ Deno.serve(async (req) => {
           upi_transaction_id: paymentId,
         };
       });
-      await hostSupabase.from("SALEzy_store_addon_subscriptions").insert(addonRows);
+      await hostSupabase.from("salezy_store_addon_subscriptions").insert(addonRows);
     }
 
     // Registration request audit row
-    await hostSupabase.from("SALEzy_store_registration_requests").insert({
+    await hostSupabase.from("salezy_store_registration_requests").insert({
       store_name: storeName,
       owner_name: storeRow.owner_name,
       owner_email: storeRow.owner_email || storeEmail,
@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
 
     // Mark pending paid
     await localSupabase
-      .from("SALEzy_pending_store_payments")
+      .from("salezy_pending_store_payments")
       .update({
         status: "paid",
         created_store_id: newStore.id,

@@ -103,14 +103,14 @@ export async function fetchStoreOperatingHours(
   // kitchen, orders, analytics) follows the same daily refresh time.
   let data: any = null;
   const withColumn = await supabase
-    .from("SALEzy_stores")
+    .from("salezy_stores")
     .select("catalog_open_time, catalog_close_time, business_day_reset_time")
     .eq("id", storeId)
     .maybeSingle();
 
   if (withColumn.error) {
     const fallback = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("catalog_open_time, catalog_close_time")
       .eq("id", storeId)
       .maybeSingle();

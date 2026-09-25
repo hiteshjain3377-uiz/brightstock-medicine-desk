@@ -41,7 +41,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
-        table: 'SALEzy_orders',
+        table: 'salezy_orders',
         filter: `store_id=eq.${storeId}`
       }, () => {
         fetchPendingPayments();
@@ -53,7 +53,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   const loadStoreFlag = async () => {
     const { data } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("wallet_enabled")
       .eq("id", storeId)
       .maybeSingle();
@@ -62,7 +62,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   const fetchPendingPayments = async () => {
     const { data } = await supabase
-      .from("SALEzy_orders")
+      .from("salezy_orders")
       .select("*")
       .eq("store_id", storeId)
       .gte("created_at", `${today}T00:00:00`)
@@ -75,7 +75,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
 
   const handlePayment = async (orderId: string, method: string) => {
     const { error } = await supabase
-      .from("SALEzy_orders")
+      .from("salezy_orders")
       .update({ payment_method: method, payment_status: "paid", counter_name: counterName })
       .eq("id", orderId);
     if (error) {
@@ -111,7 +111,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
         note: "Pending payment cleared from wallet",
       });
       const { error } = await supabase
-        .from("SALEzy_orders")
+        .from("salezy_orders")
         .update({ payment_method: "wallet", payment_status: "paid", counter_name: counterName })
         .eq("id", order.id);
       if (error) throw error;

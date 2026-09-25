@@ -91,7 +91,7 @@ export const ManualPlatformOrder = ({
 
   const fetchAggregators = async () => {
     const { data } = await supabase
-      .from("SALEzy_food_aggregators")
+      .from("salezy_food_aggregators")
       .select("id, name")
       .eq("store_id", storeId)
       .eq("is_active", true);
@@ -105,13 +105,13 @@ export const ManualPlatformOrder = ({
   const fetchCatalogData = async () => {
     // Fetch categories - using 'any' to bypass Supabase types issue
     const categoriesResult: { data: Category[] | null } = await (supabase as any)
-      .from("SALEzy_catalog_categories")
+      .from("salezy_catalog_categories")
       .select("id, name")
       .eq("store_id", storeId)
       .order("display_order");
     
     const { data: itemsData } = await supabase
-      .from("SALEzy_catalog_items")
+      .from("salezy_catalog_items")
       .select("id, name, price, category_id")
       .eq("store_id", storeId)
       .eq("is_available", true);
@@ -122,7 +122,7 @@ export const ManualPlatformOrder = ({
 
   const fetchStoreSettings = async () => {
     const { data } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("gst_percentage")
       .eq("id", storeId)
       .single();
@@ -207,7 +207,7 @@ export const ManualPlatformOrder = ({
       // Get today's order count for order number
       const today = new Date().toISOString().split("T")[0];
       const { count } = await supabase
-        .from("SALEzy_orders")
+        .from("salezy_orders")
         .select("*", { count: "exact", head: true })
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`);
@@ -216,7 +216,7 @@ export const ManualPlatformOrder = ({
 
       // Create order
       const { data: order, error: orderError } = await supabase
-        .from("SALEzy_orders")
+        .from("salezy_orders")
         .insert({
           store_id: storeId,
           order_number: orderNumber,
@@ -250,7 +250,7 @@ export const ManualPlatformOrder = ({
         status: "pending",
       }));
 
-      const { error: itemsError } = await supabase.from("SALEzy_order_items").insert(itemsToInsert);
+      const { error: itemsError } = await supabase.from("salezy_order_items").insert(itemsToInsert);
 
       if (itemsError) throw itemsError;
 

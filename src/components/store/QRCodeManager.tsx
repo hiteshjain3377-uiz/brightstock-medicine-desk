@@ -38,7 +38,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   const fetchStore = async () => {
     const { data } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("id, name, slug")
       .eq("id", storeId)
       .single();
@@ -47,7 +47,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   const fetchTables = async () => {
     const { data } = await supabase
-      .from("SALEzy_store_tables")
+      .from("salezy_store_tables")
       .select("id, table_number, capacity, section, status")
       .eq("store_id", storeId)
       .order("table_number");

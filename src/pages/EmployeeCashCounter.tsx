@@ -52,7 +52,7 @@ const EmployeeCashCounter = () => {
       .channel(`counter-new-order-alert-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "SALEzy_orders", filter: `store_id=eq.${storeId}` },
+        { event: "INSERT", schema: "public", table: "salezy_orders", filter: `store_id=eq.${storeId}` },
         () => {
           if (activeTabRef.current !== "orders") {
             setNewOrderAlertCount((c) => c + 1);
@@ -81,7 +81,7 @@ const EmployeeCashCounter = () => {
 
   const loadStore = async () => {
     const { data: store } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .select("name, logo_url")
       .eq("id", storeId!)
       .single();
@@ -101,7 +101,7 @@ const EmployeeCashCounter = () => {
   const checkCounterPassword = async () => {
     setCheckingAuth(true);
     const { data } = await supabase
-      .from("SALEzy_store_counters")
+      .from("salezy_store_counters")
       .select("password")
       .eq("store_id", storeId!)
       .eq("counter_name", decodedCounterName)
@@ -128,7 +128,7 @@ const EmployeeCashCounter = () => {
     }
 
     const { data } = await supabase
-      .from("SALEzy_store_counters")
+      .from("salezy_store_counters")
       .select("password")
       .eq("store_id", storeId!)
       .eq("counter_name", decodedCounterName)

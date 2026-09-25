@@ -61,15 +61,15 @@ export const HoldStoreCard = ({ storeId }: HoldStoreCardProps) => {
     };
 
     await Promise.all([
-      extend("SALEzy_store_subscriptions"),
-      extend("SALEzy_store_addon_subscriptions"),
+      extend("salezy_store_subscriptions"),
+      extend("salezy_store_addon_subscriptions"),
     ]);
   };
 
   const doHold = async () => {
     setSubmitting(true);
     const { error } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .update({ is_on_hold: true, hold_started_at: new Date().toISOString() })
       .eq("id", storeId);
     setSubmitting(false);
@@ -100,7 +100,7 @@ export const HoldStoreCard = ({ storeId }: HoldStoreCardProps) => {
       console.error("Failed to extend timelines on resume", e);
     }
     const { error } = await supabase
-      .from("SALEzy_stores")
+      .from("salezy_stores")
       .update({ is_on_hold: false, hold_started_at: null })
       .eq("id", storeId);
     setSubmitting(false);

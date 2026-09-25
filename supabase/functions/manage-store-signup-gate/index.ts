@@ -26,7 +26,7 @@ const hostClient = () =>
 async function verifyHeadAdmin(accessCode: string, password: string) {
   if (!accessCode || !password) return false;
   const { data } = await hostClient()
-    .from("SALEzy_head_admin_settings")
+    .from("salezy_head_admin_settings")
     .select("access_code, password")
     .maybeSingle();
   if (!data) return false;

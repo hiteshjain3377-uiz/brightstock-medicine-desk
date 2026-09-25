@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     });
 
     const { data: pending, error: loadErr } = await supabase
-      .from("SALEzy_pending_store_payments")
+      .from("salezy_pending_store_payments")
       .select("*")
       .eq("id", pendingId)
       .maybeSingle();
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
         }
         orderId = rpData.id as string;
         await supabase
-          .from("SALEzy_pending_store_payments")
+          .from("salezy_pending_store_payments")
           .update({ razorpay_order_id: orderId })
           .eq("id", pending.id);
       }
@@ -201,7 +201,7 @@ Deno.serve(async (req) => {
       // Persist payment_id so finalize-store-payment can short-circuit
       // the payment_link lookup and create the store directly.
       await supabase
-        .from("SALEzy_pending_store_payments")
+        .from("salezy_pending_store_payments")
         .update({
           razorpay_order_id,
           payment_id: razorpay_payment_id,

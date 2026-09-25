@@ -146,7 +146,7 @@ const SubscriptionInvoice = ({
       const [settingsRes, storeRes] = await Promise.all([
         safe(async () =>
           supabase
-            .from("SALEzy_head_admin_settings" as any)
+            .from("salezy_head_admin_settings" as any)
             .select(
               "company_name, company_address, company_city, company_country, company_pincode, company_email, company_gst_number, company_state, gst_tax_type, invoice_sac_code, subscription_gst_percent"
             )
@@ -155,7 +155,7 @@ const SubscriptionInvoice = ({
         safe(async () =>
           storeId
             ? supabase
-                .from("SALEzy_stores" as any)
+                .from("salezy_stores" as any)
                 .select(
                   "name, email, address, address_city, address_state, address_country, address_pincode, gst_number"
                 )
@@ -171,7 +171,7 @@ const SubscriptionInvoice = ({
       // Fallback for hosts that do not have the address breakdown columns yet.
       if (!store?.name && storeId) {
         const basic = await safe(async () =>
-          supabase.from("SALEzy_stores" as any).select("name, email, address, gst_number").eq("id", storeId).maybeSingle()
+          supabase.from("salezy_stores" as any).select("name, email, address, gst_number").eq("id", storeId).maybeSingle()
         );
         store = (basic as any)?.data ?? store;
       }
@@ -217,7 +217,7 @@ const SubscriptionInvoice = ({
       // Freeze the details onto the record so future views never drift.
       try {
         await supabase
-          .from((isAddonSub ? "SALEzy_store_addon_subscriptions" : "SALEzy_store_subscriptions") as any)
+          .from((isAddonSub ? "salezy_store_addon_subscriptions" : "salezy_store_subscriptions") as any)
           .update({ invoice_snapshot: built } as any)
           .eq("id", subscriptionId);
       } catch {

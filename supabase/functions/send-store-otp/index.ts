@@ -57,7 +57,7 @@ const handler = async (req: Request): Promise<Response> => {
     // ---- Rate limiting ----
     const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60 * 1000).toISOString();
     const { data: recentOtps, error: recentError } = await hostSupabase
-      .from("SALEzy_store_admin_otp")
+      .from("salezy_store_admin_otp")
       .select("created_at")
       .eq("email", normalizedEmailLookup)
       .gte("created_at", windowStart)
@@ -108,7 +108,7 @@ const handler = async (req: Request): Promise<Response> => {
     // delayed/out-of-order, so deleting the previous row can make the code the user
     // just received look "incorrect" if a newer code was generated meanwhile.
     await hostSupabase
-      .from("SALEzy_store_admin_otp")
+      .from("salezy_store_admin_otp")
       .update({ verified: true })
       .eq("email", normalizedEmailLookup)
       .eq("verified", false)
@@ -116,7 +116,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Store OTP in database
     const { data: insertedOtp, error: insertError } = await hostSupabase
-      .from("SALEzy_store_admin_otp")
+      .from("salezy_store_admin_otp")
       .insert({
         email: normalizedEmailLookup,
         otp_code: otpCode,

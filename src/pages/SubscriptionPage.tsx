@@ -72,7 +72,7 @@ const SubscriptionPage = () => {
   useEffect(() => {
     (async () => {
       const { data } = await supabase
-        .from("SALEzy_addon_plans" as any)
+        .from("salezy_addon_plans" as any)
         .select("addon_key, duration_months, price")
         .eq("is_active", true);
       setAddonPlans((data as any) || []);
@@ -100,7 +100,7 @@ const SubscriptionPage = () => {
       try {
         const parsed = JSON.parse(storedStore);
         const { data, error } = await supabase
-          .from("SALEzy_stores")
+          .from("salezy_stores")
           .select("id, name, email, status, created_at")
           .eq("id", parsed.id)
           .maybeSingle();
@@ -117,7 +117,7 @@ const SubscriptionPage = () => {
         setIsFrozen(resolvedStore.status === "frozen");
 
         const { data: subs } = await supabase
-          .from("SALEzy_store_subscriptions")
+          .from("salezy_store_subscriptions")
           .select("*")
           .eq("store_id", data.id)
           .in("payment_status", ["completed", "paid"])
@@ -143,7 +143,7 @@ const SubscriptionPage = () => {
     if (!store?.id) return;
     const channel = supabase
       .channel('store-activation-watch')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'SALEzy_stores', filter: `id=eq.${store.id}` },
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'salezy_stores', filter: `id=eq.${store.id}` },
         (payload: any) => {
           if (payload.new.status === 'active') {
             setStoreActivated(true);
@@ -178,7 +178,7 @@ const SubscriptionPage = () => {
     const endDate = addMonths(startDate, selectedPlan.duration);
 
     const { data: newSubscription, error } = await supabase
-      .from("SALEzy_store_subscriptions")
+      .from("salezy_store_subscriptions")
       .insert({
         store_id: store.id,
         plan_type: selectedPlan.id,

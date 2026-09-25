@@ -9,7 +9,7 @@ export interface StoreHoldState {
 }
 
 /**
- * Watches `SALEzy_stores.is_on_hold` for a given store and updates in realtime.
+ * Watches `salezy_stores.is_on_hold` for a given store and updates in realtime.
  * Safe-by-default: any error (missing columns, network) is treated as "not on hold".
  */
 export const useStoreHold = (storeId: string | null | undefined): StoreHoldState => {
@@ -26,7 +26,7 @@ export const useStoreHold = (storeId: string | null | undefined): StoreHoldState
     }
     try {
       const { data, error } = await supabase
-        .from("SALEzy_stores")
+        .from("salezy_stores")
         .select("is_on_hold, hold_started_at")
         .eq("id", storeId)
         .maybeSingle();
@@ -52,7 +52,7 @@ export const useStoreHold = (storeId: string | null | undefined): StoreHoldState
       .channel(`store-hold-${storeId}`)
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "SALEzy_stores", filter: `id=eq.${storeId}` },
+        { event: "UPDATE", schema: "public", table: "salezy_stores", filter: `id=eq.${storeId}` },
         (payload) => {
           const next: any = payload.new;
           if (next && "is_on_hold" in next) {

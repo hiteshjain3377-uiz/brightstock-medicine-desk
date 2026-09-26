@@ -18,7 +18,7 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://SALEzy.bisionn.in'
+const SITE_URL = 'https://salezy.bisionn.in'
 const LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
 const BISIONN_LOGO_URL =
@@ -75,23 +75,20 @@ const SubscriptionConfirmationEmail = ({
   isFreeTrial = false,
   loginUrl,
 }: SubscriptionConfirmationProps) => {
-  // Reverse-compute breakdown if not provided. Stored amount is GST-inclusive grand total.
+  // Stored amount is the BASE price (excluding GST). GST is added on top.
   const computedSubtotal =
-    subtotal !== undefined && subtotal !== null
-      ? subtotal
-      : isFreeTrial
-        ? 0
-        : Math.round(amount / (1 + gstPercent / 100))
+    subtotal !== undefined && subtotal !== null ? subtotal : isFreeTrial ? 0 : amount
   const computedGst =
     gstAmount !== undefined && gstAmount !== null
       ? gstAmount
       : isFreeTrial
         ? 0
-        : amount - computedSubtotal
+        : Math.round(computedSubtotal * gstPercent) / 100
+  const grandTotal = isFreeTrial ? 0 : Math.round((computedSubtotal + computedGst) * 100) / 100
   const monthlyRate =
     durationMonths > 0 && !isFreeTrial ? Math.round(computedSubtotal / durationMonths) : 0
   const statusLabel = isFreeTrial ? 'Free Trial' : 'Paid'
-  const totalLabel = isFreeTrial ? 'Free' : fmtAmount(amount, currencySymbol)
+  const totalLabel = isFreeTrial ? 'Free' : fmtAmount(grandTotal, currencySymbol)
 
   return (
     <Html lang="en" dir="ltr">
@@ -193,7 +190,7 @@ const SubscriptionConfirmationEmail = ({
               <Column align="right">
                 <Text style={invoiceMetaLabel}>From</Text>
                 <Text style={billToName}>SALEzy by Bisionn</Text>
-                <Text style={billToSub}>Store Management Platform</Text>
+                <Text style={billToSub}>Retail Management Platform</Text>
                 <Text style={billToSub}>support@bisionn.in</Text>
               </Column>
             </Row>
@@ -259,7 +256,7 @@ const SubscriptionConfirmationEmail = ({
                     <Text style={{ ...totalsLabel, fontWeight: 700, color: '#111827', fontSize: '14px' }}>Grand Total</Text>
                   </Column>
                   <Column align="right">
-                    <Text style={{ ...totalsValue, fontWeight: 800, color: ACCENT, fontSize: '15px' }}>{fmtAmount(amount, currencySymbol)}</Text>
+                    <Text style={{ ...totalsValue, fontWeight: 800, color: ACCENT, fontSize: '15px' }}>{fmtAmount(grandTotal, currencySymbol)}</Text>
                   </Column>
                 </Row>
               </Section>
@@ -328,7 +325,7 @@ export const template = {
   displayName: 'Subscription Confirmation + E-Bill',
   previewData: {
     ownerName: 'Rahul',
-    storeName: 'Spice Garden Store',
+    storeName: 'SALEzy Electronics',
     storeEmail: 'owner@spicegarden.com',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',
@@ -345,7 +342,7 @@ export const template = {
     invoiceNumber: 'MFB-A1B2C3D4',
     invoiceDate: '22 Apr 2026',
     isFreeTrial: false,
-    loginUrl: 'https://SALEzy.bisionn.in/admin/login',
+    loginUrl: 'https://salezy.bisionn.in/admin/login',
   },
 } satisfies TemplateEntry
 

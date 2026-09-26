@@ -17,7 +17,7 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://SALEzy.bisionn.in'
+const SITE_URL = 'https://salezy.bisionn.in'
 const LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
 const BISIONN_LOGO_URL =
@@ -151,7 +151,7 @@ const SubscriptionExpiryEmail = ({
             <Section style={warningBox}>
               <Text style={warningTitle}>What happens if you don't renew?</Text>
               <Text style={warningItem}>• Dashboard access will be paused</Text>
-              <Text style={warningItem}>• Digital catalog and ordering will be disabled</Text>
+              <Text style={warningItem}>• Digital menu and ordering will be disabled</Text>
               <Text style={warningItem}>• Billing & POS features will stop working</Text>
               <Text style={warningItem}>• Your data stays safe for future access</Text>
             </Section>
@@ -200,7 +200,7 @@ export const template = {
   displayName: 'Subscription Expiring / Expired Alert',
   previewData: {
     ownerName: 'Rahul Sharma',
-    storeName: 'Café Aurora',
+    storeName: 'Aurora Retail',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',
     endDate: '30 Apr 2026',

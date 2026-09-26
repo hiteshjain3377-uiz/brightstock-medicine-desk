@@ -16,7 +16,7 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'SALEzy by Bisionn'
-const SITE_URL = 'https://SALEzy.bisionn.in'
+const SITE_URL = 'https://salezy.bisionn.in'
 const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
 
 interface WelcomeEmailProps {
@@ -50,12 +50,12 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
           We're thrilled to have you on board! Your store
           {storeName ? <> <strong>{storeName}</strong></> : ''} has been
           successfully created on <strong>{SITE_NAME}</strong> and is now ready
-          to accept orders, manage catalogs, and grow your business.
+          to accept orders, manage menus, and grow your business.
         </Text>
 
         <Section style={featureBox}>
           <Text style={featureTitle}>Here's what you can do next:</Text>
-          <Text style={featureItem}>• Set up your digital catalog and categories</Text>
+          <Text style={featureItem}>• Set up your digital menu and categories</Text>
           <Text style={featureItem}>• Configure tables and QR codes</Text>
           <Text style={featureItem}>• Add staff counters and start billing</Text>
           <Text style={featureItem}>• Track orders and analytics in real time</Text>
@@ -123,8 +123,8 @@ export const template = {
   displayName: 'Store Created – Congratulations Email',
   previewData: {
     name: 'Rahul',
-    storeName: 'Spice Garden Store',
-    loginUrl: 'https://SALEzy.bisionn.in/admin/login',
+    storeName: 'SALEzy Electronics',
+    loginUrl: 'https://salezy.bisionn.in/admin/login',
     accessCode: 'SPI-A1B2C3',
     password: 'SPI-A1B2C3',
   },

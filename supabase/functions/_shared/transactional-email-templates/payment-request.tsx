@@ -142,7 +142,7 @@ export const template = {
   displayName: 'Store Registration – Payment Request',
   previewData: {
     ownerName: 'Rahul',
-    storeName: 'Spice Garden Store',
+    storeName: 'SALEzy Electronics',
     planLabel: 'Starter — 3 Months · Store Registration',
     amount: 1788,
     currencySymbol: '₹',
@@ -206,7 +206,7 @@ const amountValue = {
   margin: '0',
 }
 const divider = {
-  borderTop: '1px dashed #fca5a5',
+  borderTop: '1px dashed #bfd7fa',
   margin: '14px 0 10px',
 }
 const button = {

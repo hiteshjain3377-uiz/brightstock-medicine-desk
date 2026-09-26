@@ -141,7 +141,7 @@ export const template = {
   previewData: {
     ownerName: 'Rahul Sharma',
     stores: [
-      { name: 'Café Aurora', access_code: 'CAF123', admin_password: 'CAF123' },
+      { name: 'Aurora Retail', access_code: 'CAF123', admin_password: 'CAF123' },
       { name: 'Aurora Express', access_code: 'AUR456', admin_password: 'secret' },
     ],
   },

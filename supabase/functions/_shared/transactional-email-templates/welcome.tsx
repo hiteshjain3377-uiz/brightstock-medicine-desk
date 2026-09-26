@@ -123,7 +123,7 @@ export const template = {
   displayName: 'Store Created – Congratulations Email',
   previewData: {
     name: 'Rahul',
-    storeName: 'Spice Garden Cafe',
+    storeName: 'SALEzy Electronics',
     loginUrl: 'https://salezy.bisionn.in/admin/login',
     accessCode: 'SPI-A1B2C3',
     password: 'SPI-A1B2C3',

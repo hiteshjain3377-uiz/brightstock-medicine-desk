@@ -200,7 +200,7 @@ export const template = {
   displayName: 'Subscription Expiring / Expired Alert',
   previewData: {
     ownerName: 'Rahul Sharma',
-    storeName: 'Café Aurora',
+    storeName: 'Aurora Retail',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',
     endDate: '30 Apr 2026',

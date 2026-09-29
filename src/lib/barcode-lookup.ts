@@ -29,7 +29,7 @@ async function findSalezyItem(code: string, storeId?: string) {
     let q = supabase.from("salezy_catalog_items").select("*");
     q = loose ? q.ilike("barcode", code) : q.eq("barcode", code);
     if (scoped && storeId) q = q.eq("store_id", storeId);
-    const { data, error } = await q.order("updated_at", { ascending: false }).limit(1);
+    const { data, error } = await q.limit(1);
     return !error && data && data.length ? (data[0] as any) : null;
   };
   if (storeId) {

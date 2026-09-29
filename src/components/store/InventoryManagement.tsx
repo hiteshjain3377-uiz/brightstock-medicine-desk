@@ -45,6 +45,23 @@ interface InventoryManagementProps {
   storeId: string;
 }
 
+type ItemType = "veg" | "nonveg" | "na";
+
+const EMPTY_FORM = {
+  name: "",
+  category_id: "",
+  item_type: "na" as ItemType,
+  stock: "",
+  purchase_unit: "",
+  price: "",
+  barcode: "",
+  hsn_code: "",
+  sku: "",
+  batch_number: "",
+  manufacture_date: "",
+  expiry_date: "",
+};
+
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
 
@@ -74,15 +91,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [newCategoryDesc, setNewCategoryDesc] = useState("");
 
   // New item form
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    price: "",
-    category_id: "",
-    is_vegetarian: false,
-    is_bestseller: false,
-    stock: "",
-  });
+  const [formData, setFormData] = useState({ ...EMPTY_FORM });
+  const [dialogTab, setDialogTab] = useState<"basics" | "extras">("basics");
 
   // Load threshold from localStorage
   useEffect(() => {
@@ -178,37 +188,52 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const resetForm = () => {
-    setFormData({ name: "", description: "", price: "", category_id: "", is_vegetarian: false, is_bestseller: false, stock: "", });
+    setFormData({ ...EMPTY_FORM });
+    setDialogTab("basics");
   };
 
   const handleSaveItem = async () => {
-    if (!formData.name || !formData.price || !formData.category_id || formData.stock === "") {
-      toast({ title: "Please fill required fields (Name, Price, Category, Stock)", variant: "destructive" });
+    if (!formData.name.trim() || !formData.price || !formData.category_id || formData.stock === "") {
+      setDialogTab("basics");
+      toast({ title: "Please fill required fields (Name, Category, Stock, Selling Price)", variant: "destructive" });
       return;
     }
+    const stockNum = parseFloat(formData.stock);
+    const vegFlag = formData.item_type === "veg" ? true : formData.item_type === "nonveg" ? false : null;
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       store_id: storeId,
-      name: formData.name,
-      description: formData.description || null,
+      name: formData.name.trim(),
       price: parseFloat(formData.price),
       category_id: formData.category_id,
-      is_veg: formData.is_vegetarian,
-      is_vegetarian: formData.is_vegetarian,
-      is_bestseller: formData.is_bestseller,
-      stock: parseInt(formData.stock),
-      is_available: parseInt(formData.stock) > 0,
+      is_veg: vegFlag,
+      is_vegetarian: vegFlag,
+      stock: stockNum,
+      is_available: stockNum > 0,
+      purchase_unit: formData.purchase_unit || null,
+      barcode: formData.barcode.trim() || null,
+      hsn_code: formData.hsn_code.trim() || null,
+      sku: formData.sku.trim() || null,
+      batch_number: formData.batch_number.trim() || null,
+      manufacture_date: formData.manufacture_date || null,
+      expiry_date: formData.expiry_date || null,
     };
 
-    if (editItem) {
-      const { error } = await supabase.from("salezy_catalog_items").update(payload).eq("id", editItem.id);
-      if (error) { toast({ title: "Failed to update", variant: "destructive" }); return; }
-      toast({ title: "Item updated" });
-    } else {
-      const { error } = await supabase.from("salezy_catalog_items").insert(payload);
-      if (error) { toast({ title: "Failed to add item", variant: "destructive" }); return; }
-      toast({ title: "Item added to inventory" });
+    // Retry without any column the store table doesn't have yet.
+    const run = async (p: Record<string, unknown>) =>
+      editItem
+        ? supabase.from("salezy_catalog_items").update(p as never).eq("id", editItem.id)
+        : supabase.from("salezy_catalog_items").insert(p as never);
+    let res = await run(payload);
+    for (let i = 0; i < 10 && res.error; i++) {
+      const msg = `${res.error.message ?? ""} ${(res.error as any).details ?? ""}`;
+      const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
+      if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      delete payload[m[1]];
+      res = await run(payload);
     }
+    if (res.error) { toast({ title: editItem ? "Failed to update" : "Failed to add item", variant: "destructive" }); return; }
+    toast({ title: editItem ? "Item updated" : "Item added to inventory" });
 
     setAddDialogOpen(false);
     setEditItem(null);
@@ -216,18 +241,34 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     fetchData();
   };
 
-  const openEdit = (item: InventoryItem) => {
+  const openEdit = async (item: InventoryItem) => {
     setEditItem(item);
-    setFormData({
+    setDialogTab("basics");
+    const base = {
+      ...EMPTY_FORM,
       name: item.name,
-      description: item.description || "",
       price: item.price.toString(),
       category_id: item.category_id,
-      is_vegetarian: item.is_vegetarian,
-      is_bestseller: item.is_bestseller,
+      item_type: (item.is_veg === true ? "veg" : item.is_veg === false && (item as any).is_veg !== null ? "nonveg" : "na") as ItemType,
       stock: item.stock !== null ? item.stock.toString() : "",
-    });
+    };
+    setFormData(base);
     setAddDialogOpen(true);
+    const { data } = await supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle();
+    if (data) {
+      const d = data as any;
+      setFormData(f => ({
+        ...f,
+        item_type: d.is_veg === true ? "veg" : d.is_veg === false ? "nonveg" : "na",
+        purchase_unit: d.purchase_unit ?? "",
+        barcode: d.barcode ?? "",
+        hsn_code: d.hsn_code ?? "",
+        sku: d.sku ?? "",
+        batch_number: d.batch_number ?? "",
+        manufacture_date: d.manufacture_date ?? "",
+        expiry_date: d.expiry_date ?? "",
+      }));
+    }
   };
 
   // ---- Excel Bulk Upload/Download ----

@@ -1791,7 +1791,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           </CardContent>
         </Card>
 
-        <BargainPriceSettingCard storeId={storeId} />
 
         {/* Daily Refresh Time (IST) - full width, standalone */}
         <Card className="md:col-span-2">
@@ -2426,6 +2425,9 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             )}
           </CardContent>
         </Card>
+
+        {/* Bargain Price */}
+        <BargainPriceSettingCard storeId={storeId} />
 
         {/* Order Ticket + Bill Mode */}
         <Card className="md:col-span-2">

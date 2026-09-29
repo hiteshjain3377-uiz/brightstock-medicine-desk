@@ -24,13 +24,24 @@ export function isLookupCandidate(value: string): boolean {
   return /^[A-Za-z0-9-]{4,}$/.test((value || "").trim());
 }
 
+const ts = (r: any) => new Date(r?.updated_at || r?.created_at || 0).getTime();
+
 async function findSalezyItem(code: string, storeId?: string) {
   const run = async (loose: boolean, scoped: boolean) => {
     let q = supabase.from("salezy_catalog_items").select("*");
     q = loose ? q.ilike("barcode", code) : q.eq("barcode", code);
     if (scoped && storeId) q = q.eq("store_id", storeId);
-    const { data, error } = await q.limit(1);
-    return !error && data && data.length ? (data[0] as any) : null;
+    const { data, error } = await q.limit(50);
+    if (error || !data || !data.length) return null;
+    // Newest entry wins; any field it left empty is taken from older entries.
+    const rows = [...(data as any[])].sort((a, b) => ts(b) - ts(a));
+    const merged: any = { ...rows[0] };
+    for (const r of rows.slice(1)) {
+      for (const k of Object.keys(r)) {
+        if ((merged[k] === null || merged[k] === undefined || merged[k] === "") && r[k] !== null && r[k] !== "") merged[k] = r[k];
+      }
+    }
+    return merged;
   };
   if (storeId) {
     const r = (await run(false, true)) || (await run(true, true));

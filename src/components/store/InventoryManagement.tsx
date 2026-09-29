@@ -596,17 +596,20 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             </h2>
             <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
           </div>
-          <div className="flex flex-col items-start sm:items-end gap-1.5">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold tracking-widest text-muted-foreground">SUPPORTED BY</span>
+          <div className="flex flex-col items-start sm:items-end gap-2">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-medium tracking-wide text-muted-foreground">SUPPORTED BY</span>
               <img src={geminiLogo.url} alt="Gemini" className="h-4 w-auto" />
             </div>
-            <div className="flex items-center gap-1">
-              <Button asChild size="sm">
-                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
-                  SALEzy Receipt Scrapper
-                </a>
-              </Button>
+            <div className="flex items-center gap-3">
+              <a
+                href="https://gemini.google.com/app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center rounded-lg border border-primary bg-background px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
+              >
+                SALEzy Receipt Scrapper
+              </a>
               <ExtractorInfoDialog />
             </div>
           </div>

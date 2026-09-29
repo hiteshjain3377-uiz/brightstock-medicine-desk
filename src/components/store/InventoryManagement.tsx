@@ -21,6 +21,8 @@ import {
 import { cn } from "@/lib/utils";
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { PurchaseUnitSelect } from "./PurchaseUnitSelect";
 
 interface InventoryItem {
   id: string;
@@ -44,6 +46,23 @@ interface Category {
 interface InventoryManagementProps {
   storeId: string;
 }
+
+type ItemType = "veg" | "nonveg" | "na";
+
+const EMPTY_FORM = {
+  name: "",
+  category_id: "",
+  item_type: "na" as ItemType,
+  stock: "",
+  purchase_unit: "",
+  price: "",
+  barcode: "",
+  hsn_code: "",
+  sku: "",
+  batch_number: "",
+  manufacture_date: "",
+  expiry_date: "",
+};
 
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
@@ -74,15 +93,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [newCategoryDesc, setNewCategoryDesc] = useState("");
 
   // New item form
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    price: "",
-    category_id: "",
-    is_vegetarian: false,
-    is_bestseller: false,
-    stock: "",
-  });
+  const [formData, setFormData] = useState({ ...EMPTY_FORM });
+  const [dialogTab, setDialogTab] = useState<"basics" | "extras">("basics");
 
   // Load threshold from localStorage
   useEffect(() => {
@@ -178,37 +190,52 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const resetForm = () => {
-    setFormData({ name: "", description: "", price: "", category_id: "", is_vegetarian: false, is_bestseller: false, stock: "", });
+    setFormData({ ...EMPTY_FORM });
+    setDialogTab("basics");
   };
 
   const handleSaveItem = async () => {
-    if (!formData.name || !formData.price || !formData.category_id || formData.stock === "") {
-      toast({ title: "Please fill required fields (Name, Price, Category, Stock)", variant: "destructive" });
+    if (!formData.name.trim() || !formData.price || !formData.category_id || formData.stock === "") {
+      setDialogTab("basics");
+      toast({ title: "Please fill required fields (Name, Category, Stock, Selling Price)", variant: "destructive" });
       return;
     }
+    const stockNum = parseFloat(formData.stock);
+    const vegFlag = formData.item_type === "veg" ? true : formData.item_type === "nonveg" ? false : null;
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       store_id: storeId,
-      name: formData.name,
-      description: formData.description || null,
+      name: formData.name.trim(),
       price: parseFloat(formData.price),
       category_id: formData.category_id,
-      is_veg: formData.is_vegetarian,
-      is_vegetarian: formData.is_vegetarian,
-      is_bestseller: formData.is_bestseller,
-      stock: parseInt(formData.stock),
-      is_available: parseInt(formData.stock) > 0,
+      is_veg: vegFlag,
+      is_vegetarian: vegFlag,
+      stock: stockNum,
+      is_available: stockNum > 0,
+      purchase_unit: formData.purchase_unit || null,
+      barcode: formData.barcode.trim() || null,
+      hsn_code: formData.hsn_code.trim() || null,
+      sku: formData.sku.trim() || null,
+      batch_number: formData.batch_number.trim() || null,
+      manufacture_date: formData.manufacture_date || null,
+      expiry_date: formData.expiry_date || null,
     };
 
-    if (editItem) {
-      const { error } = await supabase.from("salezy_catalog_items").update(payload).eq("id", editItem.id);
-      if (error) { toast({ title: "Failed to update", variant: "destructive" }); return; }
-      toast({ title: "Item updated" });
-    } else {
-      const { error } = await supabase.from("salezy_catalog_items").insert(payload);
-      if (error) { toast({ title: "Failed to add item", variant: "destructive" }); return; }
-      toast({ title: "Item added to inventory" });
+    // Retry without any column the store table doesn't have yet.
+    const run = async (p: Record<string, unknown>) =>
+      editItem
+        ? supabase.from("salezy_catalog_items").update(p as never).eq("id", editItem.id)
+        : supabase.from("salezy_catalog_items").insert(p as never);
+    let res = await run(payload);
+    for (let i = 0; i < 10 && res.error; i++) {
+      const msg = `${res.error.message ?? ""} ${(res.error as any).details ?? ""}`;
+      const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
+      if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      delete payload[m[1]];
+      res = await run(payload);
     }
+    if (res.error) { toast({ title: editItem ? "Failed to update" : "Failed to add item", variant: "destructive" }); return; }
+    toast({ title: editItem ? "Item updated" : "Item added to inventory" });
 
     setAddDialogOpen(false);
     setEditItem(null);
@@ -216,18 +243,34 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     fetchData();
   };
 
-  const openEdit = (item: InventoryItem) => {
+  const openEdit = async (item: InventoryItem) => {
     setEditItem(item);
-    setFormData({
+    setDialogTab("basics");
+    const base = {
+      ...EMPTY_FORM,
       name: item.name,
-      description: item.description || "",
       price: item.price.toString(),
       category_id: item.category_id,
-      is_vegetarian: item.is_vegetarian,
-      is_bestseller: item.is_bestseller,
+      item_type: (item.is_veg === true ? "veg" : item.is_veg === false && (item as any).is_veg !== null ? "nonveg" : "na") as ItemType,
       stock: item.stock !== null ? item.stock.toString() : "",
-    });
+    };
+    setFormData(base);
     setAddDialogOpen(true);
+    const { data } = await supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle();
+    if (data) {
+      const d = data as any;
+      setFormData(f => ({
+        ...f,
+        item_type: d.is_veg === true ? "veg" : d.is_veg === false ? "nonveg" : "na",
+        purchase_unit: d.purchase_unit ?? "",
+        barcode: d.barcode ?? "",
+        hsn_code: d.hsn_code ?? "",
+        sku: d.sku ?? "",
+        batch_number: d.batch_number ?? "",
+        manufacture_date: d.manufacture_date ?? "",
+        expiry_date: d.expiry_date ?? "",
+      }));
+    }
   };
 
   // ---- Excel Bulk Upload/Download ----
@@ -730,63 +773,114 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Inventory Item"}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label>Item Name *</Label>
-              <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Paneer Butter Masala" />
-            </div>
-            <div>
-              <Label>Description</Label>
-              <Textarea value={formData.description} onChange={e => setFormData(f => ({ ...f, description: e.target.value }))} placeholder="Brief description..." rows={2} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Price ({cs}) *</Label>
-                <Input type="number" value={formData.price} onChange={e => setFormData(f => ({ ...f, price: e.target.value }))} placeholder="0" />
-              </div>
-              <div>
-                <Label>Category *</Label>
-                {!isCreatingCategory ? (
-                  <div className="space-y-2">
-                    <Select value={formData.category_id} onValueChange={v => setFormData(f => ({ ...f, category_id: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                      <SelectContent>
-                        {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setIsCreatingCategory(true)} className="w-full">
-                      <Plus className="w-4 h-4 mr-1" /> New Category
-                    </Button>
+          <Tabs value={dialogTab} onValueChange={v => setDialogTab(v as "basics" | "extras")}>
+            <TabsList className="grid w-full grid-cols-2 gap-1 bg-muted/60 p-1 rounded-lg">
+              <TabsTrigger value="basics" className="w-full rounded-md shadow-none data-[state=active]:bg-background data-[state=active]:shadow-sm">Basics</TabsTrigger>
+              <TabsTrigger value="extras" className="w-full rounded-md shadow-none data-[state=active]:bg-background data-[state=active]:shadow-sm">Extras</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="basics" className="mt-4">
+              <div className="rounded-xl border border-border p-3 space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Item Name *</Label>
+                    <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Wireless Mouse" />
                   </div>
-                ) : (
-                  <div className="space-y-2 p-3 border border-border rounded-lg bg-muted/50">
-                    <Input value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} placeholder="Category name" />
-                    <Input value={newCategoryDesc} onChange={e => setNewCategoryDesc(e.target.value)} placeholder="Description (optional)" />
-                    <div className="flex gap-2">
-                      <Button type="button" size="sm" onClick={handleInlineAddCategory} className="flex-1">Create</Button>
-                      <Button type="button" variant="outline" size="sm" onClick={() => { setIsCreatingCategory(false); setNewCategoryName(""); setNewCategoryDesc(""); }}>Cancel</Button>
-                    </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Category *</Label>
+                    {!isCreatingCategory ? (
+                      <Select value={formData.category_id} onValueChange={v => v === "__new__" ? setIsCreatingCategory(true) : setFormData(f => ({ ...f, category_id: v }))}>
+                        <SelectTrigger><SelectValue placeholder="Category" /></SelectTrigger>
+                        <SelectContent>
+                          {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                          <SelectItem value="__new__">+ New Category</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="space-y-2 p-2 border border-border rounded-lg bg-muted/50">
+                        <Input value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} placeholder="Category name" />
+                        <div className="flex gap-2">
+                          <Button type="button" size="sm" onClick={handleInlineAddCategory} className="flex-1">Create</Button>
+                          <Button type="button" variant="outline" size="sm" onClick={() => { setIsCreatingCategory(false); setNewCategoryName(""); setNewCategoryDesc(""); }}>Cancel</Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Item Type</Label>
+                  <div className="flex gap-2">
+                    {([["veg", "Veg"], ["nonveg", "Non-Veg"], ["na", "NA"]] as const).map(([val, label]) => (
+                      <Button key={val} type="button" size="sm"
+                        variant={formData.item_type === val ? "secondary" : "outline"}
+                        className={cn(formData.item_type === val && "ring-1 ring-primary")}
+                        onClick={() => setFormData(f => ({ ...f, item_type: val }))}>
+                        {val === "veg" && <span className="w-2 h-2 rounded-full bg-primary mr-1.5" />}
+                        {val === "nonveg" && <span className="w-2 h-2 rounded-full bg-destructive mr-1.5" />}
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">NA shows no veg/non-veg marker in the list.</p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Stock *</Label>
+                    <Input type="number" min="0" step="any" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Qty" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Unit</Label>
+                    <PurchaseUnitSelect value={formData.purchase_unit} onChange={v => setFormData(f => ({ ...f, purchase_unit: v }))} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Selling Price/MRP ({cs}) *</Label>
+                    <Input type="number" min="0" step="any" value={formData.price} onChange={e => setFormData(f => ({ ...f, price: e.target.value }))} placeholder="Price" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Barcode</Label>
+                    <Input value={formData.barcode} onChange={e => setFormData(f => ({ ...f, barcode: e.target.value }))} placeholder="Barcode" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">HSN Code</Label>
+                    <Input value={formData.hsn_code} onChange={e => setFormData(f => ({ ...f, hsn_code: e.target.value }))} placeholder="HSN" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">SKU Code</Label>
+                    <Input value={formData.sku} onChange={e => setFormData(f => ({ ...f, sku: e.target.value }))} placeholder="SKU" />
+                  </div>
+                </div>
               </div>
-            </div>
-            <div>
-              <Label>Stock Quantity *</Label>
-              <Input type="number" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Enter stock count" min="0" />
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <Switch checked={formData.is_vegetarian} onCheckedChange={v => setFormData(f => ({ ...f, is_vegetarian: v }))} />
-                <Label>Vegetarian</Label>
+            </TabsContent>
+
+            <TabsContent value="extras" className="mt-4">
+              <div className="rounded-xl border border-border p-3 space-y-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Batch</Label>
+                  <Input value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">MFG Date</Label>
+                    <Input type="date" value={formData.manufacture_date} onChange={e => setFormData(f => ({ ...f, manufacture_date: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Expiry Date</Label>
+                    <Input type="date" value={formData.expiry_date} onChange={e => setFormData(f => ({ ...f, expiry_date: e.target.value }))} />
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Switch checked={formData.is_bestseller} onCheckedChange={v => setFormData(f => ({ ...f, is_bestseller: v }))} />
-                <Label>Bestseller</Label>
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
+            </TabsContent>
+          </Tabs>
+          <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => { setAddDialogOpen(false); setEditItem(null); resetForm(); }}>Cancel</Button>
+            {dialogTab === "basics" && (
+              <Button variant="secondary" onClick={() => setDialogTab("extras")}>Next</Button>
+            )}
             <Button onClick={handleSaveItem}>{editItem ? "Update" : "Add Item"}</Button>
           </DialogFooter>
         </DialogContent>

@@ -816,7 +816,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         variant={formData.item_type === val ? "secondary" : "outline"}
                         className={cn(formData.item_type === val && "ring-1 ring-primary")}
                         onClick={() => setFormData(f => ({ ...f, item_type: val }))}>
-                        {val === "veg" && <span className="w-2 h-2 rounded-full bg-success mr-1.5" />}
+                        {val === "veg" && <span className="w-2 h-2 rounded-full bg-primary mr-1.5" />}
                         {val === "nonveg" && <span className="w-2 h-2 rounded-full bg-destructive mr-1.5" />}
                         {label}
                       </Button>

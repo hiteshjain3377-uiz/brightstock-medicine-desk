@@ -101,7 +101,20 @@ interface CartItem {
   isMembership?: boolean;
   membershipTier?: string;
   membershipId?: string;
+  /** Negotiated per-unit price (Bargain Price feature). Undefined = regular price. */
+  bargainUnitPrice?: number;
 }
+
+/** Regular (list) unit price of a cart line, including modifiers. */
+const regularUnitPrice = (item: CartItem) => {
+  if (item.isMembership) return item.totalPrice / Math.max(1, item.quantity);
+  const base = item.variant ? item.variant.price : (item.catalogItem?.price || 0);
+  const mods = (item.modifiers || []).reduce((s, m) => s + (Number(m.price) || 0), 0);
+  return base + mods;
+};
+/** Effective unit price actually charged (bargain price if set). */
+const effectiveUnitPrice = (item: CartItem) =>
+  item.bargainUnitPrice != null ? item.bargainUnitPrice : regularUnitPrice(item);
 
 interface DiscountMilestone {
   id: string;
@@ -194,6 +207,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [bargainEnabled, setBargainEnabled] = useState(false);
+  const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let active = true;
+    (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle()
+      .then(({ data }: any) => { if (active) setBargainEnabled(!!data?.bargain_price_enabled); });
+    return () => { active = false; };
+  }, [storeId]);
+  const applyBargain = (cartId: string, raw: string) => {
+    setCart(prev => prev.map(item => {
+      if (item.id !== cartId) return item;
+      const regular = regularUnitPrice(item);
+      const v = raw.trim() === "" ? NaN : Number(raw);
+      const bargain = Number.isFinite(v) && v >= 0 && Math.abs(v - regular) > 0.004 ? round2(v) : undefined;
+      return { ...item, bargainUnitPrice: bargain, totalPrice: round2(item.quantity * (bargain ?? regular)) };
+    }));
+  };
   const cartCountRef = useRef(0);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [focusedItemIdx, setFocusedItemIdx] = useState(0);
@@ -846,7 +876,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (existingIndex >= 0) {
       const updated = [...cart];
       updated[existingIndex].quantity += 1;
-      updated[existingIndex].totalPrice = updated[existingIndex].quantity * price;
+      updated[existingIndex].totalPrice = round2(updated[existingIndex].quantity * (updated[existingIndex].bargainUnitPrice ?? price));
       cartCountRef.current = updated.length;
       setCart(updated);
     } else {
@@ -926,9 +956,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             newQty = Math.max(1, mi.stock - otherLinesQty);
           }
         }
-        const basePrice = item.variant ? item.variant.price : (item.catalogItem?.price || 0);
-        const modifiersTotal = (item.modifiers || []).reduce((sum, mod) => sum + (Number(mod.price) || 0), 0);
-        const unitPrice = basePrice + modifiersTotal;
+        const unitPrice = effectiveUnitPrice(item);
         return { ...item, quantity: newQty, totalPrice: round2(newQty * unitPrice) };
       }
       return item;
@@ -1338,6 +1366,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Tag the order with counter-origin flag (best-effort: silently ignored if
     // the column hasn't been migrated yet). Only counter-link orders are tagged
     // so admin POS never appears in per-counter analytics.
+    // Bargain Price: remember what the bill would have been at regular prices
+    // (best-effort — ignored if the column hasn't been migrated yet).
+    if (cart.some(c => c.bargainUnitPrice != null)) {
+      const regularSubtotal = round2(cart.reduce((s, c) => s + regularUnitPrice(c) * c.quantity, 0));
+      const originalTotal = round2(getTotal() + (regularSubtotal - getSubtotal()));
+      try {
+        await (supabase as any).from("salezy_orders").update({ bargain_original_total: originalTotal }).eq("id", order.id);
+      } catch (e) {
+        console.warn("bargain_original_total skipped:", e);
+      }
+    }
+
     if (hideCounterSelector) {
       try {
         await (supabase as any)
@@ -1362,13 +1402,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       quantity: item.quantity,
       unit_price: item.isMembership
         ? item.totalPrice
-        : item.variant ? item.variant.price : item.catalogItem!.price,
+        : item.bargainUnitPrice != null
+          ? item.bargainUnitPrice
+          : item.variant ? item.variant.price : item.catalogItem!.price,
       total_price: item.totalPrice,
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,
+      ...(item.bargainUnitPrice != null
+        ? { original_unit_price: round2(regularUnitPrice(item)) }
+        : {}),
     }));
     
-    const { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems);
+    let { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems as any);
+    if (itemsError && /original_unit_price/i.test(`${itemsError.message} ${(itemsError as any).details ?? ""}`)) {
+      // Column not migrated yet — save without the regular-price reference.
+      const stripped = orderItems.map(({ original_unit_price, ...rest }: any) => rest);
+      ({ error: itemsError } = await supabase.from("salezy_order_items").insert(stripped as any));
+    }
     
     if (itemsError) {
       toast({ title: "Error creating order items", description: itemsError.message, variant: "destructive" });
@@ -1574,7 +1624,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           name: item.isMembership ? (item.customName || "Membership") : item.catalogItem!.name,
           variant: item.variant?.name,
           quantity: item.quantity,
-          unitPrice: round2(item.isMembership ? item.totalPrice : (item.variant ? item.variant.price : item.catalogItem!.price)),
+          unitPrice: round2(item.isMembership ? item.totalPrice : (item.bargainUnitPrice ?? (item.variant ? item.variant.price : item.catalogItem!.price))),
           totalPrice: round2(item.totalPrice),
         })),
         subtotal: snapSubtotal,
@@ -1972,8 +2022,35 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       <Plus className="w-3 h-3" />
                     </Button>
                   </div>
-                  <span className="font-bold">{cs}{item.totalPrice.toFixed(2)}</span>
+                  <div className="text-right">
+                    {item.bargainUnitPrice != null && (
+                      <div className="text-xs text-muted-foreground line-through tabular-nums">
+                        {cs}{round2(regularUnitPrice(item) * item.quantity).toFixed(2)}
+                      </div>
+                    )}
+                    <span className="font-bold">{cs}{item.totalPrice.toFixed(2)}</span>
+                  </div>
                 </div>
+                {bargainEnabled && !item.isMembership && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">Bargain price / unit</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="0.01"
+                      placeholder={regularUnitPrice(item).toFixed(2)}
+                      value={bargainDrafts[item.id] ?? (item.bargainUnitPrice != null ? String(item.bargainUnitPrice) : "")}
+                      onChange={(e) => setBargainDrafts(d => ({ ...d, [item.id]: e.target.value }))}
+                      onBlur={(e) => {
+                        applyBargain(item.id, e.target.value);
+                        setBargainDrafts(d => { const n = { ...d }; delete n[item.id]; return n; });
+                      }}
+                      onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                      className="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-xs tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </div>

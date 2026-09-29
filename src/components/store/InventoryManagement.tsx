@@ -3,6 +3,8 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ExtractorInfoDialog } from "@/components/store/ExtractorInfoDialog";
+import geminiLogo from "@/assets/gemini-logo.png.asset.json";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -587,11 +589,27 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-start gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">
-            Inventory Management
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
+        <div className="w-full flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-bold">
+              Inventory Management
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
+          </div>
+          <div className="flex flex-col items-start sm:items-end gap-1.5">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold tracking-widest text-muted-foreground">SUPPORTED BY</span>
+              <img src={geminiLogo.url} alt="Gemini" className="h-4 w-auto" />
+            </div>
+            <div className="flex items-center gap-1">
+              <Button asChild size="sm">
+                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+                  SALEzy Receipt Scrapper
+                </a>
+              </Button>
+              <ExtractorInfoDialog />
+            </div>
+          </div>
         </div>
         <div className="flex gap-2 flex-wrap">
           <Button variant="outline" size="sm" onClick={exportInventoryToExcel}>

@@ -207,12 +207,6 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
           <h2 className="text-2xl font-bold">Unique Items</h2>
           <p className="text-sm text-muted-foreground mt-1">Consolidated list of unique products in your inventory</p>
         </div>
-        <BranchFilterDropdown 
-          primaryStoreId={storeId} 
-          connectedStoreIds={branches.map(b => b.storeId)} 
-          connectedBranches={branches}
-          onBranchChange={setCurrentScopeIds} 
-        />
       </div>
 
 

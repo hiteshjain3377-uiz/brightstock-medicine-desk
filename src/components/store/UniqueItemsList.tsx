@@ -186,8 +186,6 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
       "Barcode": item.barcode || "—",
       "SKU": item.sku || "—",
       "HSN Code": item.hsn_code || "—",
-      "Tax Mode": item.tax_mode || "Default",
-      "Source": item.sources.join(", "),
     }));
 
     const ws = XLSX.utils.json_to_sheet(exportData);
@@ -265,8 +263,6 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
                     <TableHead>Barcode</TableHead>
                     <TableHead>SKU</TableHead>
                     <TableHead>HSN Code</TableHead>
-                    <TableHead>Tax Mode</TableHead>
-                    <TableHead>Source</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -289,9 +285,6 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
                       <TableCell className="font-mono text-xs">
                         {item.hsn_code || <span className="font-sans text-muted-foreground/70">Not set</span>}
                       </TableCell>
-                      <TableCell className="capitalize">{item.tax_mode || "Default"}</TableCell>
-
-                      <TableCell className="text-xs text-muted-foreground">{item.sources.join(", ")}</TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="outline"

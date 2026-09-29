@@ -619,8 +619,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </Button>
         </div>
           <div className="flex flex-col items-start lg:items-end gap-1 order-1 lg:order-2">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-medium tracking-wide text-muted-foreground">SUPPORTED BY</span>
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] md:text-xs font-normal text-muted-foreground">SUPPORTED BY</span>
               <img src={geminiLogo.url} alt="Gemini" className="h-3.5 w-auto" />
             </div>
             <div className="flex items-center gap-1">

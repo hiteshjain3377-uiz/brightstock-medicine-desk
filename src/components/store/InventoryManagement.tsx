@@ -23,6 +23,8 @@ import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PurchaseUnitSelect } from "./PurchaseUnitSelect";
+import { generateUniqueBarcode } from "@/lib/barcode-generator";
+import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
 
 interface InventoryItem {
   id: string;
@@ -64,6 +66,9 @@ const EMPTY_FORM = {
   expiry_date: "",
 };
 
+type ItemForm = typeof EMPTY_FORM;
+type BlockKey = "main" | number;
+
 export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const cs = useCurrency(storeId);
 
@@ -93,8 +98,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [newCategoryDesc, setNewCategoryDesc] = useState("");
 
   // New item form
-  const [formData, setFormData] = useState({ ...EMPTY_FORM });
+  const [formData, setFormData] = useState<ItemForm>({ ...EMPTY_FORM });
+  const [extraItems, setExtraItems] = useState<ItemForm[]>([]);
   const [dialogTab, setDialogTab] = useState<"basics" | "extras">("basics");
+  const barcodeRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const lookupTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const [lookingUp, setLookingUp] = useState<BlockKey | null>(null);
+  const [generating, setGenerating] = useState<BlockKey | null>(null);
 
   // Load threshold from localStorage
   useEffect(() => {
@@ -191,7 +201,87 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const resetForm = () => {
     setFormData({ ...EMPTY_FORM });
+    setExtraItems([]);
     setDialogTab("basics");
+  };
+
+  // ---- Barcode auto-fill / generation ----
+  const applyLookup = async (key: BlockKey, code: string) => {
+    if (!isLookupCandidate(code)) return;
+    setLookingUp(key);
+    const res = await lookupItemByBarcode(code, storeId);
+    setLookingUp(null);
+    if (!res) return;
+    const readCurrent = key === "main" ? formData : extraItems[key as number];
+    const catId = res.category_id && categories.some(c => c.id === res.category_id)
+      ? res.category_id
+      : categories.find(c => c.name.trim().toLowerCase() === (res.category_name || "").trim().toLowerCase())?.id || "";
+    const patch: Partial<ItemForm> = {};
+    const put = (k: keyof ItemForm, v: string) => { if (v) (patch as any)[k] = v; };
+    put("name", res.name); put("price", res.price); put("purchase_unit", res.purchase_unit);
+    put("sku", res.sku); put("hsn_code", res.hsn_code); put("batch_number", res.batch_number);
+    put("manufacture_date", res.manufacture_date); put("expiry_date", res.expiry_date);
+    put("category_id", catId);
+    if (res.item_type) patch.item_type = res.item_type;
+    void readCurrent;
+    const stillSame = (b: ItemForm) => b.barcode.trim() === code.trim();
+    if (key === "main") setFormData(f => stillSame(f) ? { ...f, ...patch } : f);
+    else setExtraItems(list => list.map((x, j) => j === key && stillSame(x) ? { ...x, ...patch } : x));
+    toast({ title: "Details filled from barcode", description: res.name });
+  };
+
+  const onBarcodeChange = (key: BlockKey, value: string, set: (v: string) => void) => {
+    set(value);
+    const k = String(key);
+    clearTimeout(lookupTimers.current[k]);
+    lookupTimers.current[k] = setTimeout(() => applyLookup(key, value), 350);
+  };
+
+  const handleGenerate = async (key: BlockKey, set: (v: string) => void) => {
+    setGenerating(key);
+    const code = await generateUniqueBarcode([formData.barcode, ...extraItems.map(x => x.barcode)]);
+    setGenerating(null);
+    set(code);
+  };
+
+  const renderBarcodeInput = (key: BlockKey, value: string, set: (v: string) => void) => (
+    <div className="relative">
+      <Input
+        ref={el => { barcodeRefs.current[String(key)] = el; }}
+        value={value}
+        onChange={e => onBarcodeChange(key, e.target.value, set)}
+        placeholder="Paste to auto-fill"
+        className="pr-9"
+      />
+      <Button type="button" size="icon" title="Generate unique barcode (BSN + 10 digits)"
+        className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+        disabled={generating === key}
+        onClick={() => handleGenerate(key, set)}>
+        {lookingUp === key || generating === key ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+      </Button>
+    </div>
+  );
+
+  const buildPayload = (f: ItemForm): Record<string, unknown> => {
+    const stockNum = parseFloat(f.stock);
+    const vegFlag = f.item_type === "veg" ? true : f.item_type === "nonveg" ? false : null;
+    return {
+      store_id: storeId,
+      name: f.name.trim(),
+      price: parseFloat(f.price),
+      category_id: f.category_id,
+      is_veg: vegFlag,
+      is_vegetarian: vegFlag,
+      stock: stockNum,
+      is_available: stockNum > 0,
+      purchase_unit: f.purchase_unit || null,
+      barcode: f.barcode.trim() || null,
+      hsn_code: f.hsn_code.trim() || null,
+      sku: f.sku.trim() || null,
+      batch_number: f.batch_number.trim() || null,
+      manufacture_date: f.manufacture_date || null,
+      expiry_date: f.expiry_date || null,
+    };
   };
 
   const handleSaveItem = async () => {
@@ -200,42 +290,40 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "Please fill required fields (Name, Category, Stock, Selling Price)", variant: "destructive" });
       return;
     }
-    const stockNum = parseFloat(formData.stock);
-    const vegFlag = formData.item_type === "veg" ? true : formData.item_type === "nonveg" ? false : null;
-
-    const payload: Record<string, unknown> = {
-      store_id: storeId,
-      name: formData.name.trim(),
-      price: parseFloat(formData.price),
-      category_id: formData.category_id,
-      is_veg: vegFlag,
-      is_vegetarian: vegFlag,
-      stock: stockNum,
-      is_available: stockNum > 0,
-      purchase_unit: formData.purchase_unit || null,
-      barcode: formData.barcode.trim() || null,
-      hsn_code: formData.hsn_code.trim() || null,
-      sku: formData.sku.trim() || null,
-      batch_number: formData.batch_number.trim() || null,
-      manufacture_date: formData.manufacture_date || null,
-      expiry_date: formData.expiry_date || null,
-    };
+    const pick = (a: string, b: string) => (a && a.trim() !== "" ? a : b);
+    const extras = editItem ? [] : extraItems.filter(x => x.name.trim()).map(x => ({
+      ...x,
+      category_id: pick(x.category_id, formData.category_id),
+      stock: pick(x.stock, formData.stock),
+      price: pick(x.price, formData.price),
+      purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
+      hsn_code: pick(x.hsn_code, formData.hsn_code),
+      batch_number: pick(x.batch_number, formData.batch_number),
+      manufacture_date: pick(x.manufacture_date, formData.manufacture_date),
+      expiry_date: pick(x.expiry_date, formData.expiry_date),
+    }));
+    const codes = [formData, ...extras].map(x => x.barcode.trim().toUpperCase()).filter(Boolean);
+    if (new Set(codes).size !== codes.length) {
+      toast({ title: "Two items have the same barcode", variant: "destructive" });
+      return;
+    }
+    const payloads = [buildPayload(formData), ...extras.map(buildPayload)];
 
     // Retry without any column the store table doesn't have yet.
-    const run = async (p: Record<string, unknown>) =>
+    const run = async (p: Record<string, unknown>[]) =>
       editItem
-        ? supabase.from("salezy_catalog_items").update(p as never).eq("id", editItem.id)
+        ? supabase.from("salezy_catalog_items").update(p[0] as never).eq("id", editItem.id)
         : supabase.from("salezy_catalog_items").insert(p as never);
-    let res = await run(payload);
+    let res = await run(payloads);
     for (let i = 0; i < 10 && res.error; i++) {
       const msg = `${res.error.message ?? ""} ${(res.error as any).details ?? ""}`;
       const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
-      if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
-      delete payload[m[1]];
-      res = await run(payload);
+      if (!m || !(m[1] in payloads[0]) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      payloads.forEach(p => delete p[m[1]]);
+      res = await run(payloads);
     }
-    if (res.error) { toast({ title: editItem ? "Failed to update" : "Failed to add item", variant: "destructive" }); return; }
-    toast({ title: editItem ? "Item updated" : "Item added to inventory" });
+    if (res.error) { toast({ title: editItem ? "Failed to update" : "Failed to add item", description: res.error.message, variant: "destructive" }); return; }
+    toast({ title: editItem ? "Item updated" : payloads.length > 1 ? `${payloads.length} items added to inventory` : "Item added to inventory" });
 
     setAddDialogOpen(false);
     setEditItem(null);
@@ -769,7 +857,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={v => { if (!v) { setAddDialogOpen(false); setEditItem(null); resetForm(); } }}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Inventory Item"}</DialogTitle>
           </DialogHeader>
@@ -843,7 +931,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Barcode</Label>
-                    <Input value={formData.barcode} onChange={e => setFormData(f => ({ ...f, barcode: e.target.value }))} placeholder="Barcode" />
+                    {renderBarcodeInput("main", formData.barcode, v => setFormData(f => ({ ...f, barcode: v })))}
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">HSN Code</Label>
@@ -855,6 +943,72 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                 </div>
               </div>
+
+              {!editItem && extraItems.map((ex, i) => {
+                const upd = (patch: Partial<ItemForm>) => setExtraItems(list => list.map((x, j) => j === i ? { ...x, ...patch } : x));
+                return (
+                  <div key={i} className="rounded-xl border border-border p-3 space-y-3 mt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">Extra Item {i + 2}</span>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setExtraItems(list => list.filter((_, j) => j !== i))}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Input value={ex.name} onChange={e => upd({ name: e.target.value })} placeholder={`Item ${i + 2} name`} />
+                      <Select value={ex.category_id || "__shared__"} onValueChange={v => upd({ category_id: v === "__shared__" ? "" : v })}>
+                        <SelectTrigger><SelectValue placeholder="Category (shared)" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__shared__">Category (shared)</SelectItem>
+                          {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex gap-2">
+                      {([["veg", "Veg"], ["nonveg", "Non-Veg"], ["na", "NA"]] as const).map(([val, label]) => (
+                        <Button key={val} type="button" size="sm"
+                          variant={ex.item_type === val ? "secondary" : "outline"}
+                          className={cn(ex.item_type === val && "ring-1 ring-primary")}
+                          onClick={() => upd({ item_type: val })}>
+                          {val === "veg" && <span className="w-2 h-2 rounded-full bg-primary mr-1.5" />}
+                          {val === "nonveg" && <span className="w-2 h-2 rounded-full bg-destructive mr-1.5" />}
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5"><Label className="text-xs">Stock</Label><Input type="number" min="0" step="any" value={ex.stock} onChange={e => upd({ stock: e.target.value })} placeholder="Shared" /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">Unit</Label><PurchaseUnitSelect value={ex.purchase_unit} onChange={v => upd({ purchase_unit: v })} /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">Selling Price/MRP ({cs})</Label><Input type="number" min="0" step="any" value={ex.price} onChange={e => upd({ price: e.target.value })} placeholder="Shared" /></div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5"><Label className="text-xs">Barcode</Label>{renderBarcodeInput(i, ex.barcode, v => upd({ barcode: v }))}</div>
+                      <div className="space-y-1.5"><Label className="text-xs">HSN Code</Label><Input value={ex.hsn_code} onChange={e => upd({ hsn_code: e.target.value })} placeholder="Shared" /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">SKU Code</Label><Input value={ex.sku} onChange={e => upd({ sku: e.target.value })} placeholder="SKU" /></div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5"><Label className="text-xs">Batch</Label><Input value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="Shared" /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">MFG Date</Label><Input type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">Expiry Date</Label><Input type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {!editItem && (
+                <>
+                  <Button type="button" variant="outline" className="mt-3" onClick={() => {
+                    const idx = extraItems.length;
+                    setExtraItems(list => [...list, { ...EMPTY_FORM }]);
+                    setTimeout(() => barcodeRefs.current[String(idx)]?.focus(), 50);
+                  }}>
+                    <Plus className="h-4 w-4 mr-2" /> Add another item
+                  </Button>
+                  {extraItems.length > 0 && (
+                    <p className="text-xs text-muted-foreground mt-2">Each item can have its own price and stock. Fields left empty use the values of the first item.</p>
+                  )}
+                </>
+              )}
             </TabsContent>
 
             <TabsContent value="extras" className="mt-4">

@@ -53,6 +53,24 @@ export type Database = {
         }
         Relationships: []
       }
+      barcode_catalog: {
+        Row: {
+          barcode: string
+          created_at: string
+          item_name: string
+        }
+        Insert: {
+          barcode: string
+          created_at?: string
+          item_name: string
+        }
+        Update: {
+          barcode?: string
+          created_at?: string
+          item_name?: string
+        }
+        Relationships: []
+      }
       bill_records: {
         Row: {
           created_at: string

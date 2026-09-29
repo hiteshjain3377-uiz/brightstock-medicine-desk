@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790671956026,
+      "tag": "0000_create_barcode_catalog",
+      "breakpoints": true
+    }
+  ]
+}

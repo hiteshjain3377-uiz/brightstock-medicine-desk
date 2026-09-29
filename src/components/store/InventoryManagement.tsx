@@ -589,32 +589,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-start gap-4">
-        <div className="w-full flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold">
-              Inventory Management
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
-          </div>
-          <div className="flex flex-col items-start sm:items-end gap-2">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-medium tracking-wide text-muted-foreground">SUPPORTED BY</span>
-              <img src={geminiLogo.url} alt="Gemini" className="h-4 w-auto" />
-            </div>
-            <div className="flex items-center gap-3">
-              <a
-                href="https://gemini.google.com/app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center rounded-lg border border-primary bg-background px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
-              >
-                SALEzy Receipt Scrapper
-              </a>
-              <ExtractorInfoDialog />
-            </div>
-          </div>
+        <div>
+          <h2 className="text-2xl font-bold">
+            Inventory Management
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">Stock-tracked products only · Auto-deduct on sales</p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="flex gap-2 flex-wrap order-2 lg:order-1">
           <Button variant="outline" size="sm" onClick={exportInventoryToExcel}>
             <Download className="w-4 h-4 mr-1" /> Export Excel
           </Button>
@@ -635,6 +617,24 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <Button size="sm" onClick={() => { resetForm(); setEditItem(null); setAddDialogOpen(true); }}>
             <Plus className="w-4 h-4 mr-1" /> Add Item
           </Button>
+        </div>
+          <div className="flex flex-col items-start lg:items-end gap-1 order-1 lg:order-2">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-medium tracking-wide text-muted-foreground">SUPPORTED BY</span>
+              <img src={geminiLogo.url} alt="Gemini" className="h-3.5 w-auto" />
+            </div>
+            <div className="flex items-center gap-1">
+              <a
+                href="https://gemini.google.com/app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center rounded-md border border-primary bg-background px-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/5"
+              >
+                SALEzy Receipt Scrapper
+              </a>
+              <ExtractorInfoDialog />
+            </div>
+          </div>
         </div>
       </div>
 

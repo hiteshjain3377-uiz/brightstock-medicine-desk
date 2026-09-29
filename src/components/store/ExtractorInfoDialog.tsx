@@ -6,7 +6,7 @@ export function ExtractorInfoDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="How to use the Receipt Scrapper">
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:text-primary" aria-label="How to use the Receipt Scrapper">
           <Info className="w-4 h-4" />
         </Button>
       </DialogTrigger>

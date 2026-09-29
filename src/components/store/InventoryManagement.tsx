@@ -628,7 +628,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 href="https://gemini.google.com/app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center rounded-md border border-primary bg-background px-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/5"
+                className="inline-flex h-9 items-center rounded-md border border-primary/70 bg-transparent px-3 md:px-2 text-xs md:text-[11px] font-medium text-primary transition-colors hover:bg-primary/5"
               >
                 SALEzy Receipt Scrapper
               </a>

@@ -78,6 +78,7 @@ interface Order {
   token_number?: number | null;
   kot_printed?: boolean | null;
   bill_printed?: boolean | null;
+  bargain_original_total?: number | null;
 }
 
 export const formatToken = (n: number | null | undefined) =>
@@ -92,6 +93,7 @@ interface OrderItem {
   modifiers: any;
   special_instructions: string | null;
   status: string;
+  original_unit_price?: number | null;
 }
 
 interface StoreSettings {
@@ -1063,7 +1065,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <Clock className="w-3 h-3" />
                     {format(new Date(order.created_at), 'h:mm a')}
                   </div>
-                  <div className="font-bold text-lg">{cs}{order.total_amount}</div>
+                  <div className="text-right">
+                    {order.bargain_original_total != null && Number(order.bargain_original_total) !== Number(order.total_amount) && (
+                      <div className="text-xs text-muted-foreground line-through tabular-nums">{cs}{Number(order.bargain_original_total).toFixed(2)}</div>
+                    )}
+                    <div className="font-bold text-lg">{cs}{order.total_amount}</div>
+                  </div>
                 </div>
 
                 {/* Khata badges */}
@@ -1270,7 +1277,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                             <p className="text-xs text-muted-foreground truncate">{item.special_instructions}</p>
                           )}
                         </div>
-                        <span className="tabular-nums text-foreground whitespace-nowrap">{cs}{Number(item.total_price || 0).toFixed(2)}</span>
+                        <div className="text-right">
+                          {item.original_unit_price != null && Number(item.original_unit_price) !== Number(item.unit_price) && (
+                            <div className="text-xs text-muted-foreground line-through tabular-nums whitespace-nowrap">{cs}{(Number(item.original_unit_price) * item.quantity).toFixed(2)}</div>
+                          )}
+                          <span className="tabular-nums text-foreground whitespace-nowrap">{cs}{Number(item.total_price || 0).toFixed(2)}</span>
+                        </div>
                       </div>
                     ))}
                   </div>

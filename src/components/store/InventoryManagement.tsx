@@ -611,9 +611,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Bell className="w-4 h-4 mr-1" /> Alerts
           </Button>
           
-          <Button variant="outline" size="sm" onClick={fetchData}>
-            <RefreshCw className="w-4 h-4 mr-1" /> Refresh
-          </Button>
           <Button size="sm" onClick={() => { resetForm(); setEditItem(null); setAddDialogOpen(true); }}>
             <Plus className="w-4 h-4 mr-1" /> Add Item
           </Button>

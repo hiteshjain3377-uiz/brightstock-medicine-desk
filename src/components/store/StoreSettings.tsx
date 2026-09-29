@@ -37,6 +37,7 @@ import { useEmailOtp } from "@/hooks/useEmailOtp";
 
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
+import { BargainPriceSettingCard } from "./BargainPriceSettingCard";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
 import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
@@ -1789,6 +1790,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             <BillFormatPreview format={settings.default_bill_format} />
           </CardContent>
         </Card>
+
+        <BargainPriceSettingCard storeId={storeId} />
 
         {/* Daily Refresh Time (IST) - full width, standalone */}
         <Card className="md:col-span-2">

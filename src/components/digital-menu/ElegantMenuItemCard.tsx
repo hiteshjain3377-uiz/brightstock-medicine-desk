@@ -53,7 +53,7 @@ const ElegantCatalogItemCard = ({ item, modifiers, totalQuantity, recommendedIte
           <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${cardBg} 0%, transparent 60%)` }} />
           {item.is_bestseller && (
             <div className="absolute top-3 left-3 flex items-center gap-1 px-2 py-1 text-[9px] tracking-[0.15em] uppercase" style={{ backgroundColor: `rgba(212,175,55,0.9)`, color: '#0d0d0d', fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 700, borderRadius: '2px' }}>
-              <Star className="h-2.5 w-2.5 fill-current" />Chef's Pick
+              <Star className="h-2.5 w-2.5 fill-current" />Top Pick
             </div>
           )}
         </div>

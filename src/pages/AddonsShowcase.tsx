@@ -45,7 +45,7 @@ const ADDONS: Addon[] = [
       "Captures verified customer phone numbers for re-marketing",
       "Fully digital and trackable — no printing, no lost cards, no fraud",
       "Converts first-time guests into long-term regulars predictably",
-      "Differentiates your brand from cafés without a retention program",
+      "Differentiates your brand from stores without a retention program",
     ],
     outcomes: [
       { label: "Repeat-visit lift", value: "25–40%" },
@@ -126,7 +126,7 @@ const ADDONS: Addon[] = [
     ],
     benefits: [
       "Locks in customer loyalty for the entire membership duration",
-      "Premium, branded experience that elevates your café's positioning",
+      "Premium, branded experience that elevates your store's positioning",
       "Boosts average customer lifetime value significantly",
       "Differentiates you from competitors without a membership tier",
       "Generates upfront, predictable revenue at the point of sale",

@@ -1003,7 +1003,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </head>
         <body>
           <div class="header">
-            <h1>${storeInfo?.name || 'Restaurant'}</h1>
+            <h1>${storeInfo?.name || 'Store'}</h1>
             <h2>DAILY CASH REGISTER REPORT</h2>
             <p><strong>${currentCounter.counter_name}</strong>${currentCounter.cashier_name ? ` — Cashier: ${currentCounter.cashier_name}` : ''}</p>
             <p>Date: ${format(new Date(selectedDate), 'dd MMMM yyyy')}</p>

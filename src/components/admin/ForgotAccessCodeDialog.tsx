@@ -106,7 +106,7 @@ const ForgotAccessCodeDialog = ({ open, onOpenChange }: ForgotAccessCodeDialogPr
                 <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="storeName"
-                  placeholder="e.g. Café Aurora"
+                  placeholder="e.g. Aurora Mart"
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
                   className="pl-9"

@@ -278,7 +278,7 @@ const SubscriptionPage = () => {
               {/* Title */}
               <div className="text-center mb-10">
                 <h1 className="text-3xl md:text-4xl font-extrabold mb-3 text-foreground leading-tight">
-                  Everything your café needs.<br />One simple price.
+                  Everything your store needs.<br />One simple price.
                 </h1>
                 <p className="text-muted-foreground max-w-lg mx-auto text-sm md:text-base">
                   Zero hidden fees. Zero surprise charges.<br />

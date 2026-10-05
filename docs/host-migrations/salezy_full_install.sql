@@ -3224,3 +3224,11 @@ NOTIFY pgrst, 'reload schema';
 ALTER TABLE public.salezy_stores ADD COLUMN IF NOT EXISTS bill_qr_enabled boolean NOT NULL DEFAULT true;
 ALTER TABLE public.salezy_stores ADD COLUMN IF NOT EXISTS receipt_popup_enabled boolean NOT NULL DEFAULT true;
 NOTIFY pgrst, 'reload schema';
+
+-- ===== 2026-10-05_salezy_label_print_settings.sql =====
+-- Per-store barcode label / printer settings (custom size, margins, scale, field toggles).
+ALTER TABLE public.salezy_stores
+  ADD COLUMN IF NOT EXISTS label_print_settings jsonb;
+COMMENT ON COLUMN public.salezy_stores.label_print_settings IS
+  'Barcode sticker settings for this store only (JSON).';
+NOTIFY pgrst, 'reload schema';

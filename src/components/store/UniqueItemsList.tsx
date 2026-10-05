@@ -312,7 +312,7 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
         </CardContent>
       </Card>
 
-      <BarcodePrintDialog open={printOpen} onOpenChange={setPrintOpen} item={printItem} />
+      <BarcodePrintDialog open={printOpen} onOpenChange={setPrintOpen} item={printItem} storeId={storeId} />
     </div>
   );
 };

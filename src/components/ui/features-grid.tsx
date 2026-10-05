@@ -5,33 +5,33 @@ const featuresBentoDesktop = desktopAsset.url;
 const featuresBentoTablet = tabletAsset.url;
 const featuresBentoMobile = mobileAsset.url;
 import S5 from "@/assets/features/S5.png";
-import { BarChart3, CalendarCheck, Monitor, MapPin, Wallet } from "lucide-react";
+import { BarChart3, ScanBarcode, Boxes, BookOpen, Wallet } from "lucide-react";
 
 const addonFeatures = [
   {
+    icon: ScanBarcode,
+    title: "Barcode Billing & Label Printing",
+    description: "Scan or paste barcodes to bill instantly, generate unique barcodes and print custom-size labels.",
+  },
+  {
+    icon: Boxes,
+    title: "Inventory & Stock Tracking",
+    description: "Stock updates with every sale — track units, batches, MFG and expiry dates, HSN and SKU codes.",
+  },
+  {
+    icon: BookOpen,
+    title: "Customer Khata & Dues",
+    description: "Record credit sales and pending payments per customer, and clear dues on the next bill.",
+  },
+  {
     icon: BarChart3,
-    title: "Section-wise Order Analytics",
-    description: "Track sales, orders, and trends per counter to optimize staffing and revenue.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Table & Reservations System",
-    description: "Let customers book tables online and manage reservations in real time.",
-  },
-  {
-    icon: Monitor,
-    title: "Operations Display (KDS)",
-    description: "Real-time order display for operations staff to streamline preparation.",
-  },
-  {
-    icon: MapPin,
-    title: "Catalog Geo-Fencing & WiFi Lock",
-    description: "Restrict catalog access by location or WiFi network for in-store exclusivity.",
+    title: "Sales Analytics & Reports",
+    description: "See best sellers, slow-moving stock, peak hours and daily cash reports in real time.",
   },
   {
     icon: Wallet,
     title: "Multiple Cash Counters with Analytics",
-    description: "Run multiple counters with per-counter cash register and detailed analytics.",
+    description: "Run multiple counters with per-counter cash register, expenses and detailed analytics.",
   },
 ];
 

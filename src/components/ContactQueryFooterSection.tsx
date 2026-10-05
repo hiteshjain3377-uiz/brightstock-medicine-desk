@@ -119,7 +119,7 @@ const ContactQueryFooterSection = () => {
             We&apos;d love to answer your questions
           </h2>
           <p className="max-w-lg text-base leading-7 text-muted-foreground">
-            Get a personalised online demo and see how SALEzy can help run your store, store, or food business better.
+            Get a personalised online demo and see how SALEzy can help run your retail store or shop better.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5 pt-4">

@@ -50,7 +50,7 @@ const LoyaltyCardShowcase = () => {
             Reward Every Visit, Build Lifelong Customers
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto text-sm md:text-base">
-            Turn one-time guests into regulars with a beautiful digital stamp card built into your catalog.
+            Turn one-time shoppers into regulars with a beautiful digital stamp card built into your catalog.
           </p>
           <button
             onClick={() => setShowVideo(true)}

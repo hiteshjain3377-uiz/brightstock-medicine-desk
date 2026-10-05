@@ -37,7 +37,7 @@ const loyaltyBenefits = [
   {
     icon: Users,
     title: "Turn Walk-ins into Regulars",
-    description: "Give first-time visitors a reason to return. When they know a reward is waiting after their next few visits, they'll choose your café over the one next door.",
+    description: "Give first-time visitors a reason to return. When they know a reward is waiting after their next few visits, they'll choose your store over the one next door.",
   },
   {
     icon: ShieldCheck,
@@ -134,7 +134,7 @@ const LoyaltyBenefits = () => {
 
           <p className="text-lg sm:text-xl text-primary-foreground/70 max-w-2xl mx-auto mb-8">
             Loyalty discounts + WhatsApp billing — the ultimate combo to delight customers,
-            drive repeat visits, and run a paperless café. All automatic. All free.
+            drive repeat visits, and run a paperless store. All automatic. All free.
           </p>
 
           <Button
@@ -171,8 +171,8 @@ const LoyaltyBenefits = () => {
 
       {/* Loyalty Benefits */}
       <div className="max-w-5xl mx-auto px-4 py-10">
-        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">🎯 Loyalty Discounts — Why Your Café Needs This</h2>
-        <p className="text-center text-muted-foreground mb-10">Every successful café has one thing in common — loyal customers who keep coming back.</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">🎯 Loyalty Discounts — Why Your Store Needs This</h2>
+        <p className="text-center text-muted-foreground mb-10">Every successful store has one thing in common — loyal customers who keep coming back.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {loyaltyBenefits.map((b) => (
             <Card key={b.title} className="hover:border-primary/30 transition-colors">
@@ -231,7 +231,7 @@ const LoyaltyBenefits = () => {
           <CardContent className="pt-6 text-center">
             <Star className="w-8 h-8 text-yellow-500 mx-auto mb-3" />
             <blockquote className="text-lg italic text-foreground/90 mb-3">
-              "Cafés that implement loyalty programs see an average of 35% increase in customer visit frequency within the first 3 months."
+              "Stores that implement loyalty programs see an average of 35% increase in customer visit frequency within the first 3 months."
             </blockquote>
             <p className="text-sm text-muted-foreground">— Store Industry Research</p>
           </CardContent>

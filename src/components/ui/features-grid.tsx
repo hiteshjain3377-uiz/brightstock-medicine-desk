@@ -11,7 +11,7 @@ const addonFeatures = [
   {
     icon: BarChart3,
     title: "Section-wise Order Analytics",
-    description: "Track sales, orders, and trends per table to optimize seating and revenue.",
+    description: "Track sales, orders, and trends per counter to optimize staffing and revenue.",
   },
   {
     icon: CalendarCheck,
@@ -44,11 +44,11 @@ export const FeaturesGrid = () => {
             Features
           </span>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Powerful Tools for Modern Cafés
+            Powerful Tools for Modern Retail Stores
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            Digital catalogs, smart analytics, and seamless operations — 
-            we handle the tech so you can focus on the experience.
+            Fast billing, barcode inventory, and smart analytics — 
+            we handle the tech so you can focus on selling.
           </p>
         </div>
         <div className="w-full">
@@ -97,7 +97,7 @@ export const FeaturesGrid = () => {
           <div className="flex justify-end">
             <img
               src={S5}
-              alt="SALEzy Table Management on Desktop"
+              alt="SALEzy Retail Management on Desktop"
               className="w-full h-auto"
               loading="lazy"
             />

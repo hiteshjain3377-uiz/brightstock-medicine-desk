@@ -19,6 +19,8 @@ interface UniqueItem {
   hsn_code: string | null;
   tax_mode: string | null;
   stock: number;
+  price: number | null;
+  unit: string | null;
   sources: string[];
 }
 
@@ -27,7 +29,7 @@ interface Props {
   branches?: Array<{ storeId: string; label: string; prefix?: string | null }>;
 }
 
-const EXTENDED_COLUMNS = "id, name, category_id, barcode, sku, hsn_code, tax_mode, gst_rate, batch_number, manufacture_date, expiry_date, stock";
+const EXTENDED_COLUMNS = "id, name, category_id, barcode, sku, hsn_code, tax_mode, gst_rate, batch_number, manufacture_date, expiry_date, stock, price, purchase_unit";
 const BASE_COLUMNS = "name, category_id";
 /** Columns we must never drop, even when a table lacks other extended ones. */
 const REQUIRED_COLUMNS = ["name", "category_id"];
@@ -50,6 +52,11 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
   const [currentScopeIds, setCurrentScopeIds] = useState<string[]>([]);
   const [printItem, setPrintItem] = useState<BarcodePrintItem | null>(null);
   const [printOpen, setPrintOpen] = useState(false);
+  const [storeName, setStoreName] = useState("");
+  useEffect(() => {
+    supabase.from("salezy_stores" as never).select("name").eq("id", storeId).maybeSingle()
+      .then(({ data }: any) => setStoreName(data?.name || ""));
+  }, [storeId]);
 
   const branchKey = branches.map(b => `${b.storeId}:${b.label}:${b.prefix || ""}`).join("|") + "|" + currentScopeIds.join("|");
 
@@ -132,6 +139,8 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
               hsn_code: item.hsn_code ?? null,
               tax_mode: item.tax_mode ?? null,
               stock: Number(item.stock) || 0,
+              price: item.price != null ? Number(item.price) : null,
+              unit: item.purchase_unit ?? null,
               sources: [scope.label],
             });
           } else {
@@ -141,6 +150,8 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
             if (!existing.sku) existing.sku = item.sku ?? null;
             if (!existing.hsn_code) existing.hsn_code = item.hsn_code ?? null;
             if (!existing.tax_mode) existing.tax_mode = item.tax_mode ?? null;
+            if (existing.price == null && item.price != null) existing.price = Number(item.price);
+            if (!existing.unit) existing.unit = item.purchase_unit ?? null;
             existing.stock += Number(item.stock) || 0;
             if (!existing.sources.includes(scope.label)) existing.sources.push(scope.label);
           }
@@ -285,7 +296,7 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
                           size="sm"
                           disabled={!item.barcode}
                           onClick={() => {
-                            setPrintItem({ name: item.name, barcode: item.barcode!, stock: item.stock });
+                            setPrintItem({ name: item.name, barcode: item.barcode!, stock: item.stock, sku: item.sku, hsn: item.hsn_code, unit: item.unit, price: item.price, storeName });
                             setPrintOpen(true);
                           }}
                         >

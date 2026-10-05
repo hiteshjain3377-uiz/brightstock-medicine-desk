@@ -1,11 +1,12 @@
 import { BarcodeGraphic } from "./BarcodeGraphic";
-import { resolveLabelLayout, type LabelPrintSettings } from "@/lib/label-print-settings";
+import { resolveLabelLayout, extraLabelLines, type LabelPrintSettings, type LabelItemData } from "@/lib/label-print-settings";
 
 const MM_TO_PX = 96 / 25.4;
 
 interface Props {
   name: string;
   barcode: string;
+  data?: Partial<LabelItemData>;
   settings: LabelPrintSettings;
   /** Preview box width on screen, in CSS px. The label is scaled to fit it. */
   boxWidth?: number;
@@ -16,10 +17,12 @@ interface Props {
  * thing down to fit on screen. Because it uses the SAME layout numbers as the
  * print stylesheet, the preview is a true 1:1 representation of the print.
  */
-export const StickerPreview = ({ name, barcode, settings, boxWidth = 200 }: Props) => {
+export const StickerPreview = ({ name, barcode, data, settings, boxWidth = 200 }: Props) => {
   const l = resolveLabelLayout(settings);
   const naturalW = l.labelWmm * MM_TO_PX;
   const naturalH = l.labelHmm * MM_TO_PX;
+  const extra = extraLabelLines(settings, { name, barcode, ...data });
+  const line = { fontSize: `${l.namePt}pt`, width: "100%", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" };
   const scale = Math.min(1, boxWidth / naturalW);
 
   return (
@@ -47,6 +50,7 @@ export const StickerPreview = ({ name, barcode, settings, boxWidth = 200 }: Prop
           textAlign: "center",
         }}
       >
+        {extra.top && <div style={{ ...line, fontWeight: 700, marginBottom: "0.3mm" }}>{extra.top}</div>}
         <div style={{ width: "100%", height: `${l.barMm}mm` }}>
           <BarcodeGraphic
             value={barcode}
@@ -85,6 +89,7 @@ export const StickerPreview = ({ name, barcode, settings, boxWidth = 200 }: Prop
             {name}
           </div>
         )}
+        {extra.meta && <div style={{ ...line, marginTop: "0.3mm" }}>{extra.meta}</div>}
       </div>
     </div>
   );

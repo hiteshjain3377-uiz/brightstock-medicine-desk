@@ -18,6 +18,7 @@ import {
   labelPrintCss,
   loadLabelSettings,
   saveLabelSettings,
+  extraLabelLines,
   type LabelPaper,
   type LabelPrintSettings,
 } from "@/lib/label-print-settings";
@@ -26,6 +27,11 @@ export interface BarcodePrintItem {
   name: string;
   barcode: string;
   stock: number;
+  sku?: string | null;
+  hsn?: string | null;
+  unit?: string | null;
+  price?: number | null;
+  storeName?: string | null;
 }
 
 interface Props {
@@ -74,11 +80,15 @@ export const BarcodePrintDialog = ({ open, onOpenChange, item, items }: Props) =
       margin: layout.quietZone,
     });
     if (!svg) return null;
+    const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const extra = extraLabelLines(settings, target);
     return `
       <div class="sticker">
+        ${extra.top ? `<div class="store">${esc(extra.top)}</div>` : ""}
         <div class="bc">${svg}</div>
         ${settings.showCode ? `<div class="code">${target.barcode}</div>` : ""}
-        ${settings.showName ? `<div class="name">${target.name.replace(/</g, "&lt;")}</div>` : ""}
+        ${settings.showName ? `<div class="name">${esc(target.name)}</div>` : ""}
+        ${extra.meta ? `<div class="meta">${esc(extra.meta)}</div>` : ""}
       </div>`;
   };
 
@@ -174,6 +184,7 @@ export const BarcodePrintDialog = ({ open, onOpenChange, item, items }: Props) =
                     <StickerPreview
                       name={target.name}
                       barcode={target.barcode}
+                      data={target}
                       settings={settings}
                       boxWidth={220}
                     />

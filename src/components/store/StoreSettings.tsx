@@ -2251,12 +2251,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 <div className="space-y-3">
                   <Label>Theme Preset</Label>
                   <p className="text-xs text-muted-foreground">Select the theme style for your digital catalog</p>
-                  {!isPro && (
-                    <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs">
-                      <Lock className="w-3.5 h-3.5 shrink-0" />
-                      <span>Premium themes require a <strong>Pro Plan</strong>. Upgrade to unlock all themes.</span>
-                    </div>
-                  )}
                   <div className="flex flex-wrap gap-3">
                     <button type="button" onClick={() => { handleChange("catalog_theme", "default"); handleChange("catalog_bg_color", "#001635"); handleChange("catalog_primary_color", "#003a77"); }}
                       className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.catalog_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
@@ -2272,51 +2266,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                       </div>
                       <span className="text-[10px] font-medium text-muted-foreground">Default</span>
                     </button>
-                    {[
-                      { key: "comic", label: "Bold", bg: "#FFF9C4", primary: "#FF1744", colors: ["#FFF9C4", "#FF1744", "#2979FF"], borderClass: "border-2 border-black", threeCol: true },
-                      { key: "minimal", label: "Minimal", bg: "#FFFFFF", primary: "#111111", colors: ["#FFFFFF", "#111111"], borderClass: "border border-gray-200" },
-                      { key: "elegant", label: "Elegant", bg: "#FFFDF7", primary: "#D4AF37", colors: ["#FFFDF7", "#D4AF37"], borderStyle: { border: '1px solid #D4AF37' } },
-                      { key: "coffee", label: "Coffee", bg: "#ddc4a6", primary: "#703424", colors: ["#ddc4a6", "#703424"], borderStyle: { border: '1px solid rgba(112, 52, 36, 0.3)' } },
-                      { key: "fresh", label: "Fresh", bg: "#134230", primary: "#fff6d5", colors: ["#134230", "#fff6d5"], borderStyle: { border: '1px solid #fff6d5' } },
-                      { key: "cloud", label: "Soft", bg: "#F5F0E8", primary: "#7CB9E8", colors: ["#F5F0E8", "#7CB9E8", "#F5D76E"], borderStyle: { border: '1px solid rgba(124,185,232,0.4)' }, threeCol: true },
-                    ].map(theme => {
-                      const isLocked = !isPro;
-                      return (
-                        <button
-                          key={theme.key}
-                          type="button"
-                          onClick={() => {
-                            handleChange("catalog_theme", theme.key);
-                            handleChange("catalog_bg_color", theme.bg);
-                            handleChange("catalog_primary_color", theme.primary);
-                          }}
-                          className={`relative flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${
-                            settings.catalog_theme === theme.key ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"
-                          }`}
-                        >
-                          {isLocked && (
-                            <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center z-10">
-                              <Lock className="w-2.5 h-2.5 text-white" />
-                            </div>
-                          )}
-                          <div className="relative group">
-                            <div className={`flex rounded-md overflow-hidden w-16 h-10 ${theme.borderClass || ''}`} style={theme.borderStyle || {}}>
-                              {theme.colors.map((c, i) => (
-                                <div key={i} className="h-full" style={{ backgroundColor: c, width: `${100 / theme.colors.length}%` }} />
-                              ))}
-                            </div>
-                            <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme(theme.key); }}
-                              className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
-                              <Eye className="w-3.5 h-3.5 text-white" />
-                            </button>
-                          </div>
-                          <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-0.5">
-                            {theme.label}
-                            {isLocked && <Lock className="w-2.5 h-2.5 ml-0.5" />}
-                          </span>
-                        </button>
-                      );
-                    })}
                   </div>
                 </div>
 

@@ -49,6 +49,7 @@ import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 import type { AddonKey } from "@/lib/subscription-plans";
 import { IdCard } from "lucide-react";
 import { isKotBillModeEnabled, setKotBillModeEnabled } from "@/lib/kot-bill-mode";
+import { LabelPrinterSettingsCard } from "./LabelPrinterSettingsCard";
 
 interface StoreSettingsProps {
   storeId: string;
@@ -2099,6 +2100,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           </CardContent>
         </Card>
 
+        <LabelPrinterSettingsCard />
       </div>
         </TabsContent>
 

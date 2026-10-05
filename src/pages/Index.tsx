@@ -1,7 +1,8 @@
 import bisionnLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
 import onionLogoAsset from "@/assets/onion-logo.png.asset.json";
-import whyChooseUsImage from "@/assets/why-choose-us.webp";
-import whyChooseUsMobileImage from "@/assets/why-choose-us-mobile.webp";
+import whyChooseUsAsset from "@/assets/why-choose-us-retail.webp.asset.json";
+const whyChooseUsImage = whyChooseUsAsset.url;
+const whyChooseUsMobileImage = whyChooseUsAsset.url;
 import localRmsBanner from "@/assets/local-rms-banner.webp.asset.json";
 import localRmsBannerMobile from "@/assets/local-rms-banner-mobile.webp.asset.json";
 import { useState, useEffect } from "react";

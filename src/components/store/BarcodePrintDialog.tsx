@@ -92,7 +92,7 @@ export const BarcodePrintDialog = ({ open, onOpenChange, item, items, storeId }:
         <div class="bc">${svg}</div>
         ${settings.showCode ? `<div class="code">${target.barcode}</div>` : ""}
         ${settings.showName ? `<div class="name">${esc(target.name)}</div>` : ""}
-        ${extra.meta ? `<div class="meta">${esc(extra.meta)}</div>` : ""}
+        ${extra.meta.length ? `<div class="meta" style="grid-template-columns:repeat(${extra.cols},minmax(0,1fr))">${extra.meta.map(m => `<div>${esc(m)}</div>`).join("")}</div>` : ""}
       </div>`;
   };
 

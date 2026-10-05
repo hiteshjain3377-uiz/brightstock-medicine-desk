@@ -603,8 +603,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="dine_in">Dine In</SelectItem>
-              <SelectItem value="takeaway">Takeaway</SelectItem>
+              <SelectItem value="dine_in">Without Packaging</SelectItem>
+              <SelectItem value="takeaway">With Packaging</SelectItem>
               <SelectItem value="delivery">Delivery</SelectItem>
             </SelectContent>
           </Select>

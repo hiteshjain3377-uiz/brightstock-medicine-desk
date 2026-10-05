@@ -1,6 +1,9 @@
-import featuresBentoDesktop from "@/assets/features/features-bento-desktop.png";
-import featuresBentoTablet from "@/assets/features/features-bento-tablet.png";
-import featuresBentoMobile from "@/assets/features/features-bento-mobile.webp";
+import desktopAsset from "@/assets/features/features-retail-desktop.webp.asset.json";
+import tabletAsset from "@/assets/features/features-retail-tablet.webp.asset.json";
+import mobileAsset from "@/assets/features/features-retail-mobile.webp.asset.json";
+const featuresBentoDesktop = desktopAsset.url;
+const featuresBentoTablet = tabletAsset.url;
+const featuresBentoMobile = mobileAsset.url;
 import S5 from "@/assets/features/S5.png";
 import { BarChart3, CalendarCheck, Monitor, MapPin, Wallet } from "lucide-react";
 

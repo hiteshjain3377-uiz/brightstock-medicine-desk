@@ -61,16 +61,26 @@ export interface LabelItemData {
   price?: number | null;
 }
 
-/** Text lines (besides barcode/code/name) shown on the label per settings. */
-export function extraLabelLines(s: LabelPrintSettings, d: LabelItemData): { top: string | null; meta: string | null } {
+/** Number of meta toggles that are on (each becomes one grid cell). */
+export function metaFieldCount(s: LabelPrintSettings): number {
+  return [s.showQty, s.showUnit, s.showSku, s.showHsn, s.showPrice].filter(Boolean).length;
+}
+
+/** Grid columns for the meta cells: 1, 2 or 3 depending on how many are on. */
+export function metaColumns(count: number): number {
+  return count <= 1 ? 1 : count <= 4 ? 2 : 3;
+}
+
+/** Extra label content (besides barcode/code/name) per settings. */
+export function extraLabelLines(s: LabelPrintSettings, d: LabelItemData): { top: string | null; meta: string[]; cols: number } {
   const top = s.showStoreName && d.storeName ? d.storeName : null;
   const parts: string[] = [];
-  if (s.showQty && d.stock != null) parts.push(`Qty: ${d.stock}${s.showUnit && d.unit ? " " + d.unit : ""}`);
-  else if (s.showUnit && d.unit) parts.push(`Unit: ${d.unit}`);
+  if (s.showQty && d.stock != null) parts.push(`Qty: ${d.stock}`);
+  if (s.showUnit && d.unit) parts.push(`Unit: ${d.unit}`);
   if (s.showSku && d.sku) parts.push(`SKU: ${d.sku}`);
   if (s.showHsn && d.hsn) parts.push(`HSN: ${d.hsn}`);
   if (s.showPrice && d.price != null) parts.push(`MRP: \u20B9${Number(d.price).toFixed(2)}`);
-  return { top, meta: parts.length ? parts.join(" · ") : null };
+  return { top, meta: parts, cols: metaColumns(parts.length) };
 }
 
 export const PAPER_PRESETS: Record<
@@ -223,9 +233,10 @@ export function resolveLabelLayout(input: LabelPrintSettings): LabelLayout {
   const codePt = +(6.5 * s.scale).toFixed(1);
   const namePt = +(5.5 * s.scale).toFixed(1);
   // ~0.42mm of height per pt of text (font size + leading), per visible line.
-  const metaOn = s.showQty || s.showSku || s.showHsn || s.showUnit || s.showPrice;
+  const metaCount = metaFieldCount(s);
+  const metaRows = metaCount ? Math.ceil(metaCount / metaColumns(metaCount)) : 0;
   const textMm = (s.showCode ? codePt * 0.42 : 0) + (s.showName ? namePt * 0.42 : 0)
-    + (s.showStoreName ? namePt * 0.42 : 0) + (metaOn ? namePt * 0.42 : 0);
+    + (s.showStoreName ? namePt * 0.42 : 0) + metaRows * namePt * 0.42;
   const barMm = Math.max(4, +(labelHmm - padYmm * 2 - textMm - 0.6).toFixed(2));
 
   const base = labelWmm >= 100 ? 3 : labelWmm >= 50 ? 2 : 1.6;
@@ -297,7 +308,8 @@ export function labelPrintCss(s: LabelPrintSettings, scopeSelector = ""): string
     ${sc} .store { font-size: ${l.namePt}pt; font-weight: 700; margin-bottom: 0.3mm; width: 100%;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     ${sc} .meta { font-size: ${l.namePt}pt; margin-top: 0.3mm; width: 100%;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      display: grid; column-gap: 1mm; row-gap: 0.2mm; }
+    ${sc} .meta > div { white-space: nowrap; overflow: hidden; text-overflow: clip; min-width: 0; }
   `;
 }
 

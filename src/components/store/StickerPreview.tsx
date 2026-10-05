@@ -89,7 +89,13 @@ export const StickerPreview = ({ name, barcode, data, settings, boxWidth = 200 }
             {name}
           </div>
         )}
-        {extra.meta && <div style={{ ...line, marginTop: "0.3mm" }}>{extra.meta}</div>}
+        {extra.meta.length > 0 && (
+          <div style={{ fontSize: `${l.namePt}pt`, marginTop: "0.3mm", width: "100%", display: "grid", gridTemplateColumns: `repeat(${extra.cols}, minmax(0, 1fr))`, columnGap: "1mm", rowGap: "0.2mm" }}>
+            {extra.meta.map((m, i) => (
+              <div key={i} style={{ whiteSpace: "nowrap", overflow: "hidden", minWidth: 0 }}>{m}</div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

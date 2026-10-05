@@ -62,7 +62,6 @@ interface Order {
   created_at: string;
   is_online_order: boolean | null;
   online_platform: string | null;
-  store_tables?: { table_number: string } | null;
   milestone_discount?: number | null;
   milestone_percent?: number | null;
   membership_discount?: number | null;
@@ -259,24 +258,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
 
     if (data) {
-      // Fetch table numbers separately (no FK between salezy_orders.table_id and salezy_store_tables.id)
-      const tableIds = Array.from(new Set(data.map((o: any) => o.table_id).filter(Boolean)));
-      let tableMap: Record<string, string> = {};
-      if (tableIds.length > 0) {
-        const { data: tables } = await supabase
-          .from("salezy_store_tables")
-          .select("id, table_number")
-          .in("id", tableIds as string[]);
-        (tables || []).forEach((t: any) => { tableMap[t.id] = t.table_number; });
-      }
-
       setOrders(data.map((o: any) => ({
         ...o,
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
-        store_tables: o.table_id && tableMap[o.table_id]
-          ? { table_number: tableMap[o.table_id] }
-          : null,
       })));
     }
     setIsLoading(false);
@@ -354,10 +339,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       return;
     }
     
-    // Update table status if order is completed and was in-store
-    if (newStatus === "completed" && order?.table_id) {
-      await supabase.from("salezy_store_tables").update({ status: "available" }).eq("id", order.table_id);
-    }
 
     // If this is a fresh rejection (not already rejected), pull back the
     // loyalty stamp that was awarded to the customer when they placed it.
@@ -498,7 +479,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
-        tableNumber: order.store_tables?.table_number,
         tokenNumber: kotMode ? (order.token_number ?? null) : null,
       },
     }, cs, storeSettings.kot_bill_print_delay_ms);
@@ -528,7 +508,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date(order.created_at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
-        ${order.store_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.store_tables.table_number}</span></div>` : ""}
       </div>
       <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
         <span style="width:26px">QTY</span><span style="flex:1">ITEM</span>
@@ -850,7 +829,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       paymentMethod: receiptOrder.payment_method || "cash",
       customerName: receiptOrder.customer_name || undefined,
       customerPhone: receiptOrder.customer_phone || undefined,
-      tableNumber: receiptOrder.store_tables?.table_number,
     };
   };
 
@@ -1016,11 +994,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         </span>
                       )}
                     </div>
-                    {order.store_tables?.table_number && (
-                      <div className="text-sm font-medium text-primary mt-1">
-                        Table {order.store_tables.table_number}
-                      </div>
-                    )}
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <Badge className={getStatusColor(order.status)}>
@@ -1241,12 +1214,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   <div>
                     <span className="text-muted-foreground">Phone:</span>
                     <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
-                  </div>
-                )}
-                {selectedOrder.store_tables?.table_number && (
-                  <div>
-                    <span className="text-muted-foreground">Table:</span>
-                    <span className="ml-2">{selectedOrder.store_tables.table_number}</span>
                   </div>
                 )}
                 <div>

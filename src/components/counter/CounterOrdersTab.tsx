@@ -57,7 +57,6 @@ interface Order {
   promo_code?: string | null;
   stamp_reward_discount?: number | null;
   stamp_reward_label?: string | null;
-  store_tables?: { table_number: string } | null;
   token_number?: number | null;
   special_instructions?: string | null;
 }
@@ -180,22 +179,10 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     }
 
     if (data && data.length > 0) {
-      // Fetch table numbers separately (no FK between salezy_orders.table_id and salezy_store_tables.id)
-      const tableIds = [...new Set(data.map((o: any) => o.table_id).filter(Boolean))];
-      let tableMap: Record<string, string> = {};
-      if (tableIds.length > 0) {
-        const { data: tables } = await supabase
-          .from("salezy_store_tables")
-          .select("id, table_number")
-          .in("id", tableIds as string[]);
-        tableMap = Object.fromEntries((tables || []).map((t: any) => [t.id, t.table_number]));
-      }
-
       setOrders(data.map((o: any) => ({
         ...o,
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
-        store_tables: o.table_id && tableMap[o.table_id] ? { table_number: tableMap[o.table_id] } : null,
       })));
     } else {
       setOrders([]);
@@ -469,7 +456,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
-        tableNumber: order.store_tables?.table_number,
         tokenNumber: shouldShowToken() ? tokenNumber : null,
         orderNote,
       },
@@ -727,11 +713,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                       </span>
                     )}
                   </div>
-                  {order.store_tables?.table_number && (
-                    <div className="text-sm font-medium text-primary mt-1">
-                      Table {order.store_tables.table_number}
-                    </div>
-                  )}
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <Badge className={getStatusColor(order.status)}>
@@ -877,12 +858,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <div>
                     <span className="text-muted-foreground">Phone:</span>
                     <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
-                  </div>
-                )}
-                {selectedOrder.store_tables?.table_number && (
-                  <div>
-                    <span className="text-muted-foreground">Table:</span>
-                    <span className="ml-2">{selectedOrder.store_tables.table_number}</span>
                   </div>
                 )}
                 <div>

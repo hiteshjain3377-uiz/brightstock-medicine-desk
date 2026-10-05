@@ -1227,13 +1227,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     // Validate customer details only when an add-on requires them
-    if (requireCustomerDetails) {
-      if (!customerName.trim()) {
-        toast({ title: "Customer name is required", variant: "destructive" });
-        return;
-      }
+    {
+      // Name and phone are optional; a phone, if entered, must be 10 digits
       const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
-      if (!phoneDigits || phoneDigits.length !== 10) {
+      if (phoneDigits && phoneDigits.length !== 10) {
         toast({ title: "Valid 10-digit phone number is required", variant: "destructive" });
         return;
       }
@@ -2493,10 +2490,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">
-                <Label>Customer Name {requireCustomerDetails && <span className="text-primary">*</span>}</Label>
+                <Label>Customer Name </Label>
                 <Input 
                   data-pos-field
-                  placeholder={requireCustomerDetails ? "Required" : "Optional"}
+                  placeholder="Optional"
                   value={customerName}
                   onChange={e => { handleCustomerNameChange(e.target.value); setSuggestionIdx(-1); }}
                   onFocus={() => {
@@ -2547,12 +2544,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 )}
               </div>
               <div>
-                <Label>Phone Number {requireCustomerDetails && <span className="text-primary">*</span>}</Label>
+                <Label>Phone Number </Label>
                 <div className="flex gap-2">
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
                     data-pos-field
-                    placeholder={requireCustomerDetails ? "10 digit number" : "Optional"}
+                    placeholder="Optional"
                     value={customerPhone}
                     onChange={e => handleCustomerPhoneChange(e.target.value)}
                     maxLength={10}

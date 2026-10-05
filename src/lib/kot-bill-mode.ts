@@ -13,7 +13,9 @@ const KEY = "SALEzy:kot_bill_mode_enabled";
 
 export function isKotBillModeEnabled(): boolean {
   try {
-    return localStorage.getItem(KEY) === "1";
+    // Mode removed from Settings — always off so the standard formats show.
+    void KEY;
+    return false;
   } catch {
     return false;
   }

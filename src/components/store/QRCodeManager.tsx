@@ -13,21 +13,12 @@ interface Store {
   slug: string | null;
 }
 
-interface StoreTable {
-  id: string;
-  table_number: string;
-  capacity: number | null;
-  section: string | null;
-  status: string | null;
-}
-
 interface QRCodeManagerProps {
   storeId: string;
 }
 
 const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
   const [store, setStore] = useState<Store | null>(null);
-  const [tables, setTables] = useState<StoreTable[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [tab, setTab] = useState("tables");
 
@@ -42,15 +33,6 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
       .eq("id", storeId)
       .single();
     if (data) setStore(data);
-  };
-
-  const fetchTables = async () => {
-    const { data } = await supabase
-      .from("salezy_store_tables")
-      .select("id, table_number, capacity, section, status")
-      .eq("store_id", storeId)
-      .order("table_number");
-    if (data) setTables(data);
   };
 
   const getBaseUrl = () => {
@@ -139,44 +121,6 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
     }
   };
 
-  const printAllTableQRs = () => {
-    const printWindow = window.open("", "_blank");
-    if (printWindow && store && tables.length > 0) {
-      const qrCards = tables.map(t => `
-        <div class="card">
-          <h2>${store.name}</h2>
-          <p class="table-label">Table ${t.table_number}</p>
-          <p class="section">${t.section || ""} • ${t.capacity || 0} seats</p>
-          <img src="${getQRCodeUrl(t.table_number)}" alt="Table ${t.table_number} QR" />
-          <p class="scan">Scan to order</p>
-        </div>
-      `).join("");
-
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>${store.name} - All Table QR Codes</title>
-            <style>
-              body { margin:0; padding:20px; font-family:'Arial',sans-serif; }
-              .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; }
-              .card { text-align:center; padding:24px; border:2px solid #1a1a1a; border-radius:16px; page-break-inside:avoid; }
-              h2 { margin:0 0 2px; font-size:16px; font-weight:800; text-transform:uppercase; letter-spacing:1px; }
-              .table-label { margin:0; font-size:18px; color:#d97706; font-weight:700; }
-              .section { margin:2px 0 12px; font-size:10px; color:#888; text-transform:uppercase; letter-spacing:2px; }
-              img { width:180px; height:180px; border-radius:12px; }
-              .scan { margin-top:10px; font-size:11px; font-weight:600; }
-              @media print { .grid { grid-template-columns:repeat(2, 1fr); } }
-            </style>
-          </head>
-          <body>
-            <div class="grid">${qrCards}</div>
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
-      printWindow.onload = () => printWindow.print();
-    }
-  };
 
   if (!store) {
     return (

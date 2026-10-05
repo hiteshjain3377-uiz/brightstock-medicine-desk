@@ -83,14 +83,6 @@ interface ItemModifier {
   is_available?: boolean | null;
 }
 
-interface StoreTable {
-  id: string;
-  table_number: string;
-  capacity: number;
-  status: string;
-  section: string | null;
-}
-
 interface CartItem {
   id: string;
   catalogItem: CatalogItem | null;

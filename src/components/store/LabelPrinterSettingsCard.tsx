@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Printer } from "lucide-react";
 import {
-  PAPER_PRESETS, resolveLabelLayout, clampSettings, loadLabelSettings, saveLabelSettings,
+  PAPER_PRESETS, resolveLabelLayout, clampSettings, loadLabelSettings, saveLabelSettings, EXTRA_LABEL_FIELDS,
   type LabelPaper, type LabelPrintSettings,
 } from "@/lib/label-print-settings";
 

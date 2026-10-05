@@ -104,22 +104,53 @@ export const DEFAULT_LABEL_SETTINGS: LabelPrintSettings = {
 
 const STORAGE_KEY = "label_print_settings_v1";
 
-export function loadLabelSettings(): LabelPrintSettings {
+const keyFor = (storeId?: string | null) => (storeId ? `${STORAGE_KEY}:${storeId}` : STORAGE_KEY);
+
+/** Per-store settings (cached on this device). Falls back to defaults. */
+export function loadLabelSettings(storeId?: string | null): LabelPrintSettings {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(keyFor(storeId));
     if (!raw) return DEFAULT_LABEL_SETTINGS;
-    const parsed = JSON.parse(raw);
-    return clampSettings({ ...DEFAULT_LABEL_SETTINGS, ...parsed });
+    return clampSettings({ ...DEFAULT_LABEL_SETTINGS, ...JSON.parse(raw) });
   } catch {
     return DEFAULT_LABEL_SETTINGS;
   }
 }
 
-export function saveLabelSettings(settings: LabelPrintSettings): void {
+/** Saves for this store only: device cache + salezy_stores.label_print_settings. */
+export function saveLabelSettings(settings: LabelPrintSettings, storeId?: string | null): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(keyFor(storeId), JSON.stringify(settings));
   } catch {
-    /* storage unavailable — settings stay for this session only */
+    /* storage unavailable */
+  }
+  if (!storeId) return;
+  if (saveTimers[storeId]) clearTimeout(saveTimers[storeId]);
+  saveTimers[storeId] = setTimeout(async () => {
+    const { supabase } = await import("@/lib/supabase");
+    await (supabase as any)
+      .from("salezy_stores")
+      .update({ label_print_settings: settings })
+      .eq("id", storeId);
+  }, 500);
+}
+const saveTimers: Record<string, ReturnType<typeof setTimeout>> = {};
+
+/** Pulls this store's saved settings from the database (if the column exists). */
+export async function syncLabelSettingsFromDb(storeId: string): Promise<LabelPrintSettings | null> {
+  try {
+    const { supabase } = await import("@/lib/supabase");
+    const { data, error } = await (supabase as any)
+      .from("salezy_stores")
+      .select("label_print_settings")
+      .eq("id", storeId)
+      .maybeSingle();
+    if (error || !data?.label_print_settings) return null;
+    const s = clampSettings({ ...DEFAULT_LABEL_SETTINGS, ...data.label_print_settings });
+    try { localStorage.setItem(keyFor(storeId), JSON.stringify(s)); } catch { /* ignore */ }
+    return s;
+  } catch {
+    return null;
   }
 }
 

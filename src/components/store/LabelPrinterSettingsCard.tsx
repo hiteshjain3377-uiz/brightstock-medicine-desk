@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,16 +8,20 @@ import { Slider } from "@/components/ui/slider";
 import { Printer } from "lucide-react";
 import { StickerPreview } from "./StickerPreview";
 import {
-  resolveLabelLayout, clampSettings, loadLabelSettings, saveLabelSettings, EXTRA_LABEL_FIELDS,
+  resolveLabelLayout, clampSettings, loadLabelSettings, saveLabelSettings, syncLabelSettingsFromDb, EXTRA_LABEL_FIELDS,
   type LabelPrintSettings,
 } from "@/lib/label-print-settings";
 
-export const LabelPrinterSettingsCard = () => {
-  const [settings, setSettings] = useState<LabelPrintSettings>(() => loadLabelSettings());
+export const LabelPrinterSettingsCard = ({ storeId }: { storeId: string }) => {
+  const [settings, setSettings] = useState<LabelPrintSettings>(() => loadLabelSettings(storeId));
+  useEffect(() => {
+    setSettings(loadLabelSettings(storeId));
+    syncLabelSettingsFromDb(storeId).then(s => { if (s) setSettings(s); });
+  }, [storeId]);
   const update = (patch: Partial<LabelPrintSettings>) => {
     const next = clampSettings({ ...settings, ...patch });
     setSettings(next);
-    saveLabelSettings(next);
+    saveLabelSettings(next, storeId);
   };
   const layout = resolveLabelLayout(settings);
   return (

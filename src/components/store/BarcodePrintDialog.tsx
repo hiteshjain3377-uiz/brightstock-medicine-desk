@@ -18,6 +18,7 @@ import {
   labelPrintCss,
   loadLabelSettings,
   saveLabelSettings,
+  syncLabelSettingsFromDb,
   extraLabelLines,
   type LabelPaper,
   type LabelPrintSettings,
@@ -41,13 +42,15 @@ interface Props {
   item?: BarcodePrintItem | null;
   /** Multiple items saved in the same action — each gets its own sticker count. */
   items?: BarcodePrintItem[] | null;
+  /** Store whose label settings to use. */
+  storeId?: string;
 }
 
-export const BarcodePrintDialog = ({ open, onOpenChange, item, items }: Props) => {
+export const BarcodePrintDialog = ({ open, onOpenChange, item, items, storeId }: Props) => {
   const { toast } = useToast();
   const [copies, setCopies] = useState<string[]>([]);
   const [showSettings, setShowSettings] = useState(false);
-  const [settings, setSettings] = useState<LabelPrintSettings>(() => loadLabelSettings());
+  const [settings, setSettings] = useState<LabelPrintSettings>(() => loadLabelSettings(storeId));
 
   /** Only items that actually carry a barcode can be printed. */
   const printable = useMemo(() => {
@@ -60,13 +63,14 @@ export const BarcodePrintDialog = ({ open, onOpenChange, item, items }: Props) =
   useEffect(() => {
     if (!open) return;
     setCopies(printable.map(i => String(Math.max(1, i.stock || 1))));
-    setSettings(loadLabelSettings());
+    setSettings(loadLabelSettings(storeId));
+    if (storeId) syncLabelSettingsFromDb(storeId).then(s => { if (s) setSettings(s); });
   }, [open, signature]);
 
   const update = (patch: Partial<LabelPrintSettings>) => {
     const next = clampSettings({ ...settings, ...patch });
     setSettings(next);
-    saveLabelSettings(next);
+    saveLabelSettings(next, storeId);
   };
 
   const countAt = (i: number) => Math.max(1, Math.min(500, parseInt(copies[i] ?? "") || 1));

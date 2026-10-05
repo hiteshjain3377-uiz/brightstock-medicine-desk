@@ -17,7 +17,8 @@ import {
   Play,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import salezyLogo from "@/assets/favicon.png";
+import salezyDp from "@/assets/salezy-whatsapp-dp.png.asset.json";
+const salezyLogo = salezyDp.url;
 import { AddonTermsDialog, WHATSAPP_BILL_TERMS } from "@/components/AddonTermsDialog";
 
 const WhatsAppBillShowcase = () => {

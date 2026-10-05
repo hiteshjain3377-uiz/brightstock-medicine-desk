@@ -52,7 +52,7 @@ const sendBrowserNotification = (title: string, body: string) => {
   try {
     const notif = new Notification(title, {
       body,
-      icon: "/favicon.ico",
+      icon: "/icons/favicon.png",
       tag: `${title}-${Date.now()}`,
     });
     setTimeout(() => notif.close(), 8000);

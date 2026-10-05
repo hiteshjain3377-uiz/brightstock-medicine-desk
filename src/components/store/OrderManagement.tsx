@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { syncBillQrFromDb } from "@/lib/bill-qr-visibility";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
@@ -117,6 +118,7 @@ interface OrderManagementProps {
 
 export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   const cs = useCurrency(storeId);
+  useEffect(() => { if (storeId) void syncBillQrFromDb(storeId); }, [storeId]);
   const { isLocal } = useSubscriptionTier(storeId);
 
   const { toast } = useToast();

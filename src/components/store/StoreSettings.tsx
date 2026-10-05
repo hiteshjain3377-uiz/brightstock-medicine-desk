@@ -38,6 +38,8 @@ import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { BargainPriceSettingCard } from "./BargainPriceSettingCard";
+import { isBillQrEnabled, setBillQrEnabled, syncBillQrFromDb } from "@/lib/bill-qr-visibility";
+import { isReceiptPopupEnabled, setReceiptPopupEnabled, syncReceiptPopupFromDb } from "@/lib/receipt-popup";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
 import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
@@ -224,6 +226,13 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   const cs = useCurrency(storeId);
 
   const { toast } = useToast();
+  const [billQr, setBillQr] = useState<boolean>(() => isBillQrEnabled(storeId));
+  const [receiptPopup, setReceiptPopup] = useState<boolean>(() => (storeId ? isReceiptPopupEnabled(storeId) : true));
+  useEffect(() => {
+    if (!storeId) return;
+    syncBillQrFromDb(storeId).then(setBillQr);
+    syncReceiptPopupFromDb(storeId).then(setReceiptPopup);
+  }, [storeId]);
   const { isPro, isLocal } = useSubscriptionTier(storeId);
   const { hasAddon, isLoading: addonsLoading, refetch: refetchAddons } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
@@ -2428,6 +2437,66 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Bargain Price */}
         <BargainPriceSettingCard storeId={storeId} />
+
+        {/* Order Receipt Pop-up */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Receipt className="w-5 h-5" />
+              Order Receipt Pop-up
+            </CardTitle>
+            <CardDescription>Show or skip the receipt window after placing an order from POS</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Show receipt after order</Label>
+                <p className="text-sm text-muted-foreground">
+                  When off, the Order Receipt window won't appear. Orders are still saved and show in Orders, reports and records as usual.
+                </p>
+              </div>
+              <Switch
+                checked={receiptPopup}
+                onCheckedChange={(checked) => {
+                  setReceiptPopup(checked);
+                  setReceiptPopupEnabled(storeId, checked).then((ok) => {
+                    if (!ok) toast({ title: "Saved on this device only", description: "Couldn't sync this setting to your other devices. Please try again.", variant: "destructive" });
+                  });
+                }}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Payment QR on Bill */}
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Receipt className="w-5 h-5" />
+              Payment QR on Bill
+            </CardTitle>
+            <CardDescription>Show or hide the UPI payment QR code on printed bills</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between p-4 border rounded-lg">
+              <div className="space-y-1">
+                <Label className="font-medium">Show payment QR on bill</Label>
+                <p className="text-sm text-muted-foreground">
+                  When off, the "Scan to Pay" QR code is removed from all bills and receipts.
+                </p>
+              </div>
+              <Switch
+                checked={billQr}
+                onCheckedChange={(checked) => {
+                  setBillQr(checked);
+                  setBillQrEnabled(storeId, checked).then((ok) => {
+                    if (!ok) toast({ title: "Saved on this device only", description: "Couldn't sync the QR setting to your other devices. Please try again.", variant: "destructive" });
+                  });
+                }}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Order Ticket + Bill Mode */}
         <Card className="md:col-span-2">

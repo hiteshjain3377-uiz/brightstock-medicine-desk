@@ -3220,3 +3220,7 @@ ALTER TABLE public.salezy_stores      ADD COLUMN IF NOT EXISTS bargain_price_ena
 ALTER TABLE public.salezy_orders      ADD COLUMN IF NOT EXISTS bargain_original_total numeric(12,2);
 ALTER TABLE public.salezy_order_items ADD COLUMN IF NOT EXISTS original_unit_price numeric(12,2);
 NOTIFY pgrst, 'reload schema';
+-- SALEzy: "Payment QR on Bill" + "Order Receipt Pop-up" module toggles (run once in the shared project's SQL Editor; safe to re-run)
+ALTER TABLE public.salezy_stores ADD COLUMN IF NOT EXISTS bill_qr_enabled boolean NOT NULL DEFAULT true;
+ALTER TABLE public.salezy_stores ADD COLUMN IF NOT EXISTS receipt_popup_enabled boolean NOT NULL DEFAULT true;
+NOTIFY pgrst, 'reload schema';

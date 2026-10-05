@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -250,7 +251,7 @@ function renderReceiptBody(
   const dateStr = receipt.date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   const timeStr = receipt.date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
 
-  const upiQrUrl = store.upiId
+  const upiQrUrl = store.upiId && isBillQrEnabled()
     ? `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`upi://pay?pa=${store.upiId}&pn=${store.upiName || store.name}&am=${receipt.total.toFixed(2)}&cu=INR`)}`
     : null;
 

@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
 import { getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface ReceiptItem {
@@ -308,7 +309,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         </div>
 
         {/* UPI QR Code - Always show if UPI ID is configured */}
-        {store.upiId && (
+        {store.upiId && isBillQrEnabled() && (
           <div className="text-center border-t border-dashed border-gray-800 pt-1 mb-1">
             <div style={{ fontSize: "8px", marginBottom: "2px" }}>Scan to Pay {currencySymbol}{total.toFixed(2)}</div>
             <img

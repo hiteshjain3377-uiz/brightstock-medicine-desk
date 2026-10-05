@@ -2451,8 +2451,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <div className="space-y-2">
               <Tabs value={orderType} onValueChange={(v) => setOrderType(v as "dine_in" | "takeaway")}>
                 <TabsList className="grid grid-cols-2 w-full">
-                  <TabsTrigger value="dine_in">Dine In</TabsTrigger>
-                  <TabsTrigger value="takeaway">Takeaway</TabsTrigger>
+                  <TabsTrigger value="dine_in">Without Packaging</TabsTrigger>
+                  <TabsTrigger value="takeaway">With Packaging</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>

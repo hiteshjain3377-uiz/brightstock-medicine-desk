@@ -197,8 +197,8 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
   const isPositiveChange = parseFloat(salesChange) >= 0;
 
   const orderTypeData = [
-    { name: "In-Store", value: stats.dineInOrders, color: CHART_COLORS[0] },
-    { name: "Takeaway", value: stats.takeawayOrders, color: CHART_COLORS[1] },
+    { name: "Without Packaging", value: stats.dineInOrders, color: CHART_COLORS[0] },
+    { name: "With Packaging", value: stats.takeawayOrders, color: CHART_COLORS[1] },
     { name: "Delivery", value: stats.deliveryOrders, color: CHART_COLORS[2] },
   ].filter(d => d.value > 0);
 

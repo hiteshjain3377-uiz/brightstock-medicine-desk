@@ -345,7 +345,7 @@ export const ManualPlatformOrder = ({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="delivery">Delivery</SelectItem>
-                  <SelectItem value="takeaway">Takeaway</SelectItem>
+                  <SelectItem value="takeaway">With Packaging</SelectItem>
                 </SelectContent>
               </Select>
             </div>

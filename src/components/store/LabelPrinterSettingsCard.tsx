@@ -20,7 +20,7 @@ export const LabelPrinterSettingsCard = () => {
   };
   const layout = resolveLabelLayout(settings);
   return (
-    <Card>
+    <Card className="md:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Printer className="w-5 h-5" /> Label & printer settings</CardTitle>
         <CardDescription>Used when printing barcode stickers.</CardDescription>

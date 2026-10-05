@@ -1802,6 +1802,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         </Card>
 
 
+        <LabelPrinterSettingsCard />
         {/* Daily Refresh Time (IST) - full width, standalone */}
         <Card className="md:col-span-2">
           <CardHeader>
@@ -2100,7 +2101,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           </CardContent>
         </Card>
 
-        <LabelPrinterSettingsCard />
       </div>
         </TabsContent>
 

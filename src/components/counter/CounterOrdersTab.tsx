@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { syncBillQrFromDb } from "@/lib/bill-qr-visibility";
 import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -78,6 +79,7 @@ type TabFilter = "all" | "pending" | "accepted" | "rejected" | "completed";
 
 export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const cs = useCurrency(storeId);
+  useEffect(() => { if (storeId) void syncBillQrFromDb(storeId); }, [storeId]);
 
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);

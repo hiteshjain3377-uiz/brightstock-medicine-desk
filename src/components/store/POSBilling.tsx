@@ -36,6 +36,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { round2, moneyEquals } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
+import { syncBillQrFromDb } from "@/lib/bill-qr-visibility";
+import { isReceiptPopupEnabled, syncReceiptPopupFromDb } from "@/lib/receipt-popup";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
@@ -176,6 +178,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
+  useEffect(() => { if (storeId) { void syncBillQrFromDb(storeId); void syncReceiptPopupFromDb(storeId); } }, [storeId]);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [variants, setVariants] = useState<ItemVariant[]>([]);
   const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
@@ -1695,10 +1698,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       description: duesToastDescription,
     });
 
-    // Show receipt dialog
-    setShowReceipt(true);
+    // Show receipt dialog (unless the store turned the receipt pop-up off)
     setIsCheckoutOpen(false);
     setIsProcessing(false);
+    if (isReceiptPopupEnabled(storeId)) {
+      setShowReceipt(true);
+    } else {
+      handleSkipPrint();
+    }
   };
 
   const handlePrintAndReset = () => {
@@ -1948,7 +1955,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       <div className="hidden lg:block p-4 border-b border-border">
         <Button
           variant="outline"
-          className="w-full"
+          className="w-full h-auto min-h-10 py-2 whitespace-normal text-center leading-tight text-sm sm:text-base"
           onClick={() => setShowManualOrder(true)}
         >
           <Globe className="w-4 h-4 mr-2" />

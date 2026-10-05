@@ -85,7 +85,7 @@ export const PAPER_PRESETS: Record<
 };
 
 export const DEFAULT_LABEL_SETTINGS: LabelPrintSettings = {
-  paper: "label-50x25",
+  paper: "custom",
   margin: 2,
   marginX: 2,
   marginY: 1.5,
@@ -129,6 +129,11 @@ const num = (v: unknown, fallback: number) => {
 };
 
 export function clampSettings(s: LabelPrintSettings): LabelPrintSettings {
+  // Only custom sizes are offered now; presets map onto custom dimensions.
+  if (s.paper !== "custom") {
+    const pr = PAPER_PRESETS[s.paper];
+    s = { ...s, paper: "custom", customWidthMm: s.customWidthMm ?? pr?.widthMm ?? 50, customHeightMm: s.customHeightMm ?? pr?.heightMm ?? 25 };
+  }
   const margin = Math.min(15, Math.max(0, num(s.margin, 2)));
   const width = Math.min(300, Math.max(15, num(s.customWidthMm, 50)));
   const height = Math.min(300, Math.max(10, num(s.customHeightMm, 25)));

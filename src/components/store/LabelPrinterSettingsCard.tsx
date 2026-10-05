@@ -6,9 +6,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Printer } from "lucide-react";
+import { StickerPreview } from "./StickerPreview";
 import {
-  PAPER_PRESETS, resolveLabelLayout, clampSettings, loadLabelSettings, saveLabelSettings, EXTRA_LABEL_FIELDS,
-  type LabelPaper, type LabelPrintSettings,
+  resolveLabelLayout, clampSettings, loadLabelSettings, saveLabelSettings, EXTRA_LABEL_FIELDS,
+  type LabelPrintSettings,
 } from "@/lib/label-print-settings";
 
 export const LabelPrinterSettingsCard = () => {
@@ -27,22 +28,19 @@ export const LabelPrinterSettingsCard = () => {
       </CardHeader>
       <CardContent>
                 <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label>Paper / label size</Label>
-                    <Select
-                      value={settings.paper}
-                      onValueChange={(v: LabelPaper) => update({ paper: v })}
-                    >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {(Object.keys(PAPER_PRESETS) as LabelPaper[]).map(k => (
-                          <SelectItem key={k} value={k}>{PAPER_PRESETS[k].label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">Sticker preview — actual size {layout.labelWmm} × {layout.labelHmm} mm</p>
+                    <div className="flex justify-center rounded-md border bg-muted/30 p-4">
+                      <StickerPreview
+                        name="Sample Product"
+                        barcode="BSN1234567890"
+                        data={{ storeName: "Your Store", stock: 10, sku: "SKU-001", hsn: "6109", unit: "pcs", price: 999 }}
+                        settings={settings}
+                        boxWidth={280}
+                      />
+                    </div>
                   </div>
 
-                  {settings.paper === "custom" && (
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1.5">
                         <Label htmlFor="label-w">Label width (mm)</Label>
@@ -69,7 +67,6 @@ export const LabelPrinterSettingsCard = () => {
                         />
                       </div>
                     </div>
-                  )}
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-sm">
@@ -98,22 +95,6 @@ export const LabelPrinterSettingsCard = () => {
                       onValueChange={([v]) => update({ marginY: v })}
                     />
                   </div>
-
-                  {settings.paper === "a4-sheet" && (
-                    <div className="space-y-1.5">
-                      <div className="flex justify-between text-sm">
-                        <Label>Page margin (A4)</Label>
-                        <span className="text-muted-foreground">{settings.margin} mm</span>
-                      </div>
-                      <Slider
-                        min={0}
-                        max={15}
-                        step={0.5}
-                        value={[settings.margin]}
-                        onValueChange={([v]) => update({ margin: v })}
-                      />
-                    </div>
-                  )}
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-sm">

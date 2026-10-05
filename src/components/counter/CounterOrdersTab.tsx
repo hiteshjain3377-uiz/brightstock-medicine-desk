@@ -469,7 +469,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
-        tableNumber: order.store_tables?.table_number,
         tokenNumber: shouldShowToken() ? tokenNumber : null,
         orderNote,
       },
@@ -727,11 +726,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                       </span>
                     )}
                   </div>
-                  {order.store_tables?.table_number && (
-                    <div className="text-sm font-medium text-primary mt-1">
-                      Table {order.store_tables.table_number}
-                    </div>
-                  )}
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <Badge className={getStatusColor(order.status)}>
@@ -877,12 +871,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <div>
                     <span className="text-muted-foreground">Phone:</span>
                     <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
-                  </div>
-                )}
-                {selectedOrder.store_tables?.table_number && (
-                  <div>
-                    <span className="text-muted-foreground">Table:</span>
-                    <span className="ml-2">{selectedOrder.store_tables.table_number}</span>
                   </div>
                 )}
                 <div>

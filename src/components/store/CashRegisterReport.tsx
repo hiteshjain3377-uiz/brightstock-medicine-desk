@@ -567,7 +567,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     }
     
     if (orderData?.table_id) {
-      await supabase.from("salezy_store_tables").update({ status: "available" }).eq("id", orderData.table_id);
     }
     
     const paidOrder = pendingOrders.find(o => o.id === orderId);

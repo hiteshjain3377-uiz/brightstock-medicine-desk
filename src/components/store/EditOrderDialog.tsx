@@ -365,7 +365,6 @@ body{font-family:'Courier New',monospace;font-size:11px;width:58mm;background:#f
   <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
   <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
   <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
-  ${order.store_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.store_tables.table_number}</span></div>` : ""}
 </div>
 <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
   <span style="width:26px">QTY</span><span style="flex:1">ADDITIONAL ITEM</span>

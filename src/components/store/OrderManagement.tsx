@@ -356,7 +356,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     
     // Update table status if order is completed and was in-store
     if (newStatus === "completed" && order?.table_id) {
-      await supabase.from("salezy_store_tables").update({ status: "available" }).eq("id", order.table_id);
     }
 
     // If this is a fresh rejection (not already rejected), pull back the
@@ -498,7 +497,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
-        tableNumber: order.store_tables?.table_number,
         tokenNumber: kotMode ? (order.token_number ?? null) : null,
       },
     }, cs, storeSettings.kot_bill_print_delay_ms);
@@ -528,7 +526,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         <div style="display:flex;justify-content:space-between"><span>Order:</span><span style="font-weight:bold">${order.order_number}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Time:</span><span>${new Date(order.created_at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span></div>
         <div style="display:flex;justify-content:space-between"><span>Type:</span><span style="text-transform:uppercase">${order.order_type.replace("_"," ")}</span></div>
-        ${order.store_tables?.table_number ? `<div style="display:flex;justify-content:space-between"><span>Table:</span><span style="font-weight:bold">${order.store_tables.table_number}</span></div>` : ""}
       </div>
       <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:2px 0;font-weight:bold;font-size:10px;display:flex">
         <span style="width:26px">QTY</span><span style="flex:1">ITEM</span>
@@ -850,7 +847,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       paymentMethod: receiptOrder.payment_method || "cash",
       customerName: receiptOrder.customer_name || undefined,
       customerPhone: receiptOrder.customer_phone || undefined,
-      tableNumber: receiptOrder.store_tables?.table_number,
     };
   };
 
@@ -1016,11 +1012,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         </span>
                       )}
                     </div>
-                    {order.store_tables?.table_number && (
-                      <div className="text-sm font-medium text-primary mt-1">
-                        Table {order.store_tables.table_number}
-                      </div>
-                    )}
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <Badge className={getStatusColor(order.status)}>
@@ -1241,12 +1232,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   <div>
                     <span className="text-muted-foreground">Phone:</span>
                     <span className="ml-2">{maskPhoneNumber(selectedOrder.customer_phone)}</span>
-                  </div>
-                )}
-                {selectedOrder.store_tables?.table_number && (
-                  <div>
-                    <span className="text-muted-foreground">Table:</span>
-                    <span className="ml-2">{selectedOrder.store_tables.table_number}</span>
                   </div>
                 )}
                 <div>

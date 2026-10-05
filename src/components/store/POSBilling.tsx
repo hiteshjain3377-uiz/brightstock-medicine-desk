@@ -187,7 +187,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     variant?: ItemVariant;
     selected: ItemModifier[];
   } | null>(null);
-  const [tables, setTables] = useState<StoreTable[]>([]);
   const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
   const [loyaltyDiscounts, setLoyaltyDiscounts] = useState<LoyaltyDiscount[]>([]);
   const [loyaltyDiscountPercent, setLoyaltyDiscountPercent] = useState(0);
@@ -499,12 +498,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const fetchData = async () => {
-    const [catRes, itemRes, varRes, modRes, tableRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
+    const [catRes, itemRes, varRes, modRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
       supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
       supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).order("display_order"),
       supabase.from("salezy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
       supabase.from("salezy_item_modifiers").select("*").eq("store_id", storeId),
-      supabase.from("salezy_store_tables").select("*").eq("store_id", storeId).order("table_number"),
       supabase.from("salezy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
       supabase.from("salezy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
       supabase.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
@@ -543,7 +541,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCatalogItems(displayableItems);
     setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.catalog_item_id)));
     setModifiers(uniqueDisplayableModifiers);
-    setTables(tableRes.data || []);
     setDiscountMilestones(milestoneRes.data || []);
     setPromoCodes(promoRes.data || []);
     setLoyaltyDiscounts((loyaltyRes.data || []).map(d => ({
@@ -1577,10 +1574,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       console.error("POS stamp credit failed:", stampErr);
     }
 
-    // Table stays available - no auto-occupy
-
     // Store last order data for receipt — snapshot every value rounded to 2dp
-    const tableInfo = tables.find(t => t.id === selectedTable);
     const memInfo = getMembershipDiscountInfo();
     const snapSubtotal = getSubtotal();
     const snapGst = getGSTAmount();
@@ -1616,7 +1610,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     setLastOrderData({
       orderNumber,
-      tableNumber: tableInfo?.table_number,
       tokenNumber: (typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
       snapshot: {
 

@@ -566,8 +566,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       console.warn("is_counter_origin clear skipped:", e);
     }
     
-    if (orderData?.table_id) {
-    }
     
     const paidOrder = pendingOrders.find(o => o.id === orderId);
     if (paidOrder) {

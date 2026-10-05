@@ -62,7 +62,6 @@ interface Order {
   created_at: string;
   is_online_order: boolean | null;
   online_platform: string | null;
-  store_tables?: { table_number: string } | null;
   milestone_discount?: number | null;
   milestone_percent?: number | null;
   membership_discount?: number | null;
@@ -259,24 +258,10 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
 
     if (data) {
-      // Fetch table numbers separately (no FK between salezy_orders.table_id and salezy_store_tables.id)
-      const tableIds = Array.from(new Set(data.map((o: any) => o.table_id).filter(Boolean)));
-      let tableMap: Record<string, string> = {};
-      if (tableIds.length > 0) {
-        const { data: tables } = await supabase
-          .from("salezy_store_tables")
-          .select("id, table_number")
-          .in("id", tableIds as string[]);
-        (tables || []).forEach((t: any) => { tableMap[t.id] = t.table_number; });
-      }
-
       setOrders(data.map((o: any) => ({
         ...o,
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
-        store_tables: o.table_id && tableMap[o.table_id]
-          ? { table_number: tableMap[o.table_id] }
-          : null,
       })));
     }
     setIsLoading(false);
@@ -354,9 +339,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       return;
     }
     
-    // Update table status if order is completed and was in-store
-    if (newStatus === "completed" && order?.table_id) {
-    }
 
     // If this is a fresh rejection (not already rejected), pull back the
     // loyalty stamp that was awarded to the customer when they placed it.

@@ -59,7 +59,6 @@ export interface EditOrderDialogProps {
     payment_method: string | null;
     status: string;
     order_type: string;
-    store_tables?: { table_number: string } | null;
     special_instructions?: string | null;
     // Discount breakdown — used to recompute totals on edit
     milestone_discount?: number | null;

@@ -10,22 +10,22 @@ const faqs = [
   {
     question: "What is SALEzy and how does it work?",
     answer:
-      "SALEzy is an all-in-one digital store management platform. It provides QR code digital catalogs, a powerful POS billing system, operations display, analytics, and more — all accessible from any device with no app download required.",
+      "SALEzy is an all-in-one retail store management platform. It brings fast POS billing, barcode-based inventory, customer khata and dues, loyalty, GST invoices and analytics together — accessible from any device with no app download required.",
   },
   {
-    question: "Do my customers need to download an app?",
+    question: "Can I bill quickly using barcodes?",
     answer:
-      "No. Customers simply scan a QR code at their table to view your full catalog, place orders, and even pay — all through their phone's browser. Zero downloads, zero friction.",
+      "Yes. Scan or paste a barcode to add products to the bill instantly. SALEzy can also generate unique barcodes for your items and print labels in your custom sticker size.",
   },
   {
     question: "Can I manage multiple stores from one account?",
     answer:
-      "Absolutely. SALEzy's multi-store management lets you oversee catalogs, orders, analytics, and staff across all your locations from a single dashboard.",
+      "Absolutely. SALEzy's multi-store management lets you oversee inventory, sales, analytics, and staff across all your branches from a single dashboard.",
   },
   {
-    question: "How does the Operations Display System (KDS) work?",
+    question: "How does SALEzy help me manage stock?",
     answer:
-      "When an order is placed, it instantly appears on your operations display screen. Your staff can mark items as preparing or ready, keeping the entire workflow — from order to serve — perfectly in sync.",
+      "Every sale updates your stock automatically. Track units, batches, MFG and expiry dates, HSN and SKU codes, and get a clear view of what's selling and what needs restocking.",
   },
   {
     question: "Is there a free trial available?",

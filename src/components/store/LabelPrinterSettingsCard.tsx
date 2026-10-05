@@ -24,6 +24,15 @@ export const LabelPrinterSettingsCard = ({ storeId }: { storeId: string }) => {
     saveLabelSettings(next, storeId);
   };
   const layout = resolveLabelLayout(settings);
+  // Free-typing drafts for the size boxes; committed (and clamped) on blur / Enter.
+  const [wDraft, setWDraft] = useState<string | null>(null);
+  const [hDraft, setHDraft] = useState<string | null>(null);
+  const commit = (key: "customWidthMm" | "customHeightMm", raw: string | null, reset: () => void) => {
+    reset();
+    if (raw === null) return;
+    const n = parseFloat(raw);
+    if (Number.isFinite(n) && n > 0) update({ [key]: n } as Partial<LabelPrintSettings>);
+  };
   return (
     <Card className="md:col-span-2">
       <CardHeader>
@@ -50,24 +59,24 @@ export const LabelPrinterSettingsCard = ({ storeId }: { storeId: string }) => {
                         <Label htmlFor="label-w">Label width (mm)</Label>
                         <Input
                           id="label-w"
-                          type="number"
-                          min={15}
-                          max={300}
-                          step={0.5}
-                          value={settings.customWidthMm ?? 50}
-                          onChange={e => update({ customWidthMm: Number(e.target.value) })}
+                          type="text"
+                          inputMode="decimal"
+                          value={wDraft ?? String(settings.customWidthMm ?? 50)}
+                          onChange={e => setWDraft(e.target.value.replace(/[^0-9.]/g, ""))}
+                          onBlur={() => commit("customWidthMm", wDraft, () => setWDraft(null))}
+                          onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                         />
                       </div>
                       <div className="space-y-1.5">
                         <Label htmlFor="label-h">Label height (mm)</Label>
                         <Input
                           id="label-h"
-                          type="number"
-                          min={10}
-                          max={300}
-                          step={0.5}
-                          value={settings.customHeightMm ?? 25}
-                          onChange={e => update({ customHeightMm: Number(e.target.value) })}
+                          type="text"
+                          inputMode="decimal"
+                          value={hDraft ?? String(settings.customHeightMm ?? 25)}
+                          onChange={e => setHDraft(e.target.value.replace(/[^0-9.]/g, ""))}
+                          onBlur={() => commit("customHeightMm", hDraft, () => setHDraft(null))}
+                          onKeyDown={e => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
                         />
                       </div>
                     </div>

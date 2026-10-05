@@ -2470,21 +2470,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <TabsTrigger value="takeaway">Takeaway</TabsTrigger>
                 </TabsList>
               </Tabs>
-              {orderType === "dine_in" && (
-                <Select value={selectedTable} onValueChange={setSelectedTable}>
-                  <SelectTrigger className="w-full h-11" data-pos-field>
-                    <SelectValue placeholder="Select Table" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {tables.map(table => (
-                      <SelectItem key={table.id} value={table.id} className="py-3">
-                        Table {table.table_number} ({table.capacity} seats) - {table.section || "General"}
-                        {table.status !== "available" ? ` [${table.status}]` : ""}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
             </div>
 
             {/* Customer Details */}

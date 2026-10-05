@@ -32,6 +32,45 @@ export interface LabelPrintSettings {
   showCode: boolean;
   /** Show the item name under the code. */
   showName: boolean;
+  showStoreName?: boolean;
+  showQty?: boolean;
+  showSku?: boolean;
+  showHsn?: boolean;
+  showUnit?: boolean;
+  showPrice?: boolean;
+}
+
+/** Extra optional label lines (key → toggle label). */
+export const EXTRA_LABEL_FIELDS = [
+  ["showStoreName", "Print store name"],
+  ["showQty", "Print quantity"],
+  ["showSku", "Print SKU"],
+  ["showHsn", "Print HSN"],
+  ["showUnit", "Print unit"],
+  ["showPrice", "Print price"],
+] as const;
+
+export interface LabelItemData {
+  name: string;
+  barcode: string;
+  storeName?: string | null;
+  stock?: number | null;
+  sku?: string | null;
+  hsn?: string | null;
+  unit?: string | null;
+  price?: number | null;
+}
+
+/** Text lines (besides barcode/code/name) shown on the label per settings. */
+export function extraLabelLines(s: LabelPrintSettings, d: LabelItemData): { top: string | null; meta: string | null } {
+  const top = s.showStoreName && d.storeName ? d.storeName : null;
+  const parts: string[] = [];
+  if (s.showQty && d.stock != null) parts.push(`Qty: ${d.stock}${s.showUnit && d.unit ? " " + d.unit : ""}`);
+  else if (s.showUnit && d.unit) parts.push(`Unit: ${d.unit}`);
+  if (s.showSku && d.sku) parts.push(`SKU: ${d.sku}`);
+  if (s.showHsn && d.hsn) parts.push(`HSN: ${d.hsn}`);
+  if (s.showPrice && d.price != null) parts.push(`MRP: \u20B9${Number(d.price).toFixed(2)}`);
+  return { top, meta: parts.length ? parts.join(" · ") : null };
 }
 
 export const PAPER_PRESETS: Record<
@@ -55,6 +94,12 @@ export const DEFAULT_LABEL_SETTINGS: LabelPrintSettings = {
   scale: 1,
   showCode: true,
   showName: true,
+  showStoreName: false,
+  showQty: false,
+  showSku: false,
+  showHsn: false,
+  showUnit: false,
+  showPrice: false,
 };
 
 const STORAGE_KEY = "label_print_settings_v1";
@@ -142,7 +187,9 @@ export function resolveLabelLayout(input: LabelPrintSettings): LabelLayout {
   const codePt = +(6.5 * s.scale).toFixed(1);
   const namePt = +(5.5 * s.scale).toFixed(1);
   // ~0.42mm of height per pt of text (font size + leading), per visible line.
-  const textMm = (s.showCode ? codePt * 0.42 : 0) + (s.showName ? namePt * 0.42 : 0);
+  const metaOn = s.showQty || s.showSku || s.showHsn || s.showUnit || s.showPrice;
+  const textMm = (s.showCode ? codePt * 0.42 : 0) + (s.showName ? namePt * 0.42 : 0)
+    + (s.showStoreName ? namePt * 0.42 : 0) + (metaOn ? namePt * 0.42 : 0);
   const barMm = Math.max(4, +(labelHmm - padYmm * 2 - textMm - 0.6).toFixed(2));
 
   const base = labelWmm >= 100 ? 3 : labelWmm >= 50 ? 2 : 1.6;
@@ -210,6 +257,10 @@ export function labelPrintCss(s: LabelPrintSettings, scopeSelector = ""): string
     ${sc} .code { font-size: ${l.codePt}pt; font-weight: 700; letter-spacing: 0.2px;
       margin-top: 0.4mm; width: 100%; white-space: nowrap; overflow: hidden; }
     ${sc} .name { font-size: ${l.namePt}pt; margin-top: 0.3mm; width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    ${sc} .store { font-size: ${l.namePt}pt; font-weight: 700; margin-bottom: 0.3mm; width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    ${sc} .meta { font-size: ${l.namePt}pt; margin-top: 0.3mm; width: 100%;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   `;
 }

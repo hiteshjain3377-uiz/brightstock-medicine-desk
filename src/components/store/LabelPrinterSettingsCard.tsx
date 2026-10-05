@@ -148,6 +148,12 @@ export const LabelPrinterSettingsCard = () => {
                       onCheckedChange={v => update({ showName: v })}
                     />
                   </div>
+                  {EXTRA_LABEL_FIELDS.map(([key, label]) => (
+                    <div key={key} className="flex items-center justify-between">
+                      <Label htmlFor={key} className="text-sm">{label}</Label>
+                      <Switch id={key} checked={!!settings[key]} onCheckedChange={v => update({ [key]: v } as Partial<LabelPrintSettings>)} />
+                    </div>
+                  ))}
                 </div>
       </CardContent>
     </Card>

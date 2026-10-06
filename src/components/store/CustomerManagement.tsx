@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -313,6 +314,23 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             total_spent: order.payment_status === "paid" ? Number(order.total_amount) : 0,
             stamps: stampsMap.get(phone) || 0,
           });
+        }
+      });
+
+      // LINKup shared loyalty: stamps, wallet and membership across grouped branches
+      const groupMap = new Map<string, Awaited<ReturnType<typeof getGroupLoyalty>>>();
+      await Promise.all(
+        Array.from(customerMap.keys()).map(async (phone) => {
+          const g = await getGroupLoyalty(storeId, phone).catch(() => null);
+          if (g) groupMap.set(phone, g);
+        }),
+      );
+      groupMap.forEach((g, phone) => {
+        stampsMap.set(phone, g.stamps);
+        const w = walletMap.get(phone);
+        walletMap.set(phone, { id: w?.id ?? "", balance: g.wallet_balance });
+        if (g.membership && !membershipMap.has(phone)) {
+          membershipMap.set(phone, { tier: g.membership.tier, end: g.membership.end_date ?? null, birth_date: g.membership.birth_date ?? null });
         }
       });
 

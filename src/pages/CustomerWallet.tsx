@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { decodeWalletId } from "@/lib/customer-wallet";
@@ -57,13 +58,11 @@ const CustomerWallet = () => {
             .from("salezy_customers")
             .select("name, phone, wallet_balance")
             .eq("id", customerId)
-            .eq("store_id", storeId)
             .maybeSingle(),
           supabase
             .from("salezy_customer_wallet_transactions")
             .select("id, type, amount, balance_after, note, payment_method, created_at")
             .eq("customer_id", customerId)
-            .eq("store_id", storeId)
             .order("created_at", { ascending: false })
             .limit(50),
         ]);
@@ -74,12 +73,17 @@ const CustomerWallet = () => {
           return;
         }
 
+        const phoneForGroup = String((custRes.data as any).phone || "");
+        const group = phoneForGroup
+          ? await getGroupLoyalty(storeId, phoneForGroup).catch(() => null)
+          : null;
+
         setData({
           storeName: storeRes.data?.name || "Store",
           storeLogo: storeRes.data?.logo_url || null,
           customerName: custRes.data.name || "Customer",
           customerPhone: (custRes.data as any).phone || null,
-          balance: Number(custRes.data.wallet_balance || 0),
+          balance: group ? group.wallet_balance : Number(custRes.data.wallet_balance || 0),
           transactions: ((txnRes.data as any[]) || []) as WalletTxn[],
         });
         setLoading(false);

@@ -958,6 +958,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return round2(storeSettings?.takeaway_packing_charge || 0);
   };
 
+  // Per-item tax: an item's own tax % (set in Inventory) wins; otherwise the
+  // store default GST. Mixed carts use a value-weighted effective rate.
+  const getLineGstPercent = (item: CartItem) => {
+    const own = item.isMembership ? null : (item.catalogItem as any)?.gst_rate;
+    const n = own === null || own === undefined || own === "" ? NaN : Number(own);
+    return Number.isFinite(n) ? n : (storeSettings?.gst_percentage || 0);
+  };
+  const getEffectiveGstPercent = () => {
+    const storePct = storeSettings?.gst_percentage || 0;
+    const packing = getPackingCharge();
+    let base = packing, weighted = packing * storePct;
+    for (const it of cart) { base += it.totalPrice; weighted += it.totalPrice * getLineGstPercent(it); }
+    if (base <= 0) return storePct;
+    return Math.round((weighted / base) * 100) / 100;
+  };
+
   // Pre-discount taxable base = subtotal + packing.
   const getPreDiscountTaxableBase = () => round2(getSubtotal() + getPackingCharge());
 
@@ -1092,7 +1108,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // GST is computed on the net taxable value (after discounts, with packing inside the base).
   const getGSTAmount = () => {
-    const gstPercent = storeSettings?.gst_percentage || 0;
+    const gstPercent = getEffectiveGstPercent();
     if (gstPercent <= 0) return 0;
     return splitGstFromTaxable(getNetTaxable(), gstPercent).totalGstAmount;
   };
@@ -1580,7 +1596,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         })),
         subtotal: snapSubtotal,
         gstAmount: snapGst,
-        gstPercent: storeSettings?.gst_percentage || 0,
+        gstPercent: getEffectiveGstPercent(),
         packingCharge: snapPacking,
         milestoneDiscount: snapMilestone,
         milestonePercent: getMilestoneDiscount(),
@@ -2121,8 +2137,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 <span>{cs}{getNetTaxable().toFixed(2)}</span>
               </div>
             )}
-            {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
-              const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
+            {getEffectiveGstPercent() > 0 && getGSTAmount() > 0 ? (() => {
+              const g = splitGstFromTaxable(getNetTaxable(), getEffectiveGstPercent());
               const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
               return (
                 <>
@@ -2896,8 +2912,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span>{cs}{getNetTaxable().toFixed(2)}</span>
                 </div>
               )}
-              {storeSettings?.gst_percentage && getGSTAmount() > 0 ? (() => {
-                const g = splitGstFromTaxable(getNetTaxable(), storeSettings.gst_percentage);
+              {getEffectiveGstPercent() > 0 && getGSTAmount() > 0 ? (() => {
+                const g = splitGstFromTaxable(getNetTaxable(), getEffectiveGstPercent());
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 return (
                   <>

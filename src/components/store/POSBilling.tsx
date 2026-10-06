@@ -1811,12 +1811,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     let active = true;
     setCheckoutMembership("loading");
     (async () => {
-      const { data } = await (supabase as any)
-        .from("salezy_customer_memberships")
-        .select("tier, end_date, birth_date")
-        .eq("store_id", storeId)
-        .eq("customer_phone", phoneDigits)
-        .maybeSingle();
+      const data = await getGroupLoyalty(storeId, phoneDigits)
+        .then((g) => g.membership)
+        .catch(() => null);
       if (!active) return;
       setCheckoutMembership(data || null);
     })();

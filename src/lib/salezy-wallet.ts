@@ -175,10 +175,21 @@ export const applySALEzyWalletTransaction = async (
     _order_number: input.orderNumber || null,
   };
 
-  const { data, error } = await (supabase as any).rpc("salezy_apply_wallet_transaction", args);
+  // LINKup grouped wallet (same as per-store when the branch isn't grouped)
+  const { data, error } = await (supabase as any).rpc("apply_salezy_group_wallet_transaction", args);
+  if (!error) {
+    const r = (data ?? {}) as Record<string, unknown>;
+    if (r.status === "insufficient_balance") {
+      throw new Error(`Insufficient wallet balance (available ${Number(r.group_balance ?? r.balance ?? 0).toFixed(2)})`);
+    }
+    const res = normalizeRpcResult(data);
+    if (r.group_balance != null) res.balance = Number(r.group_balance) || 0;
+    return res;
+  }
 
-  if (!error) return normalizeRpcResult(data);
-  if (!isMissingWalletRpc(error)) throw error;
-
+  // Fallback for local-plan stores / older backends
+  const { data: d2, error: e2 } = await (supabase as any).rpc("salezy_apply_wallet_transaction", args);
+  if (!e2) return normalizeRpcResult(d2);
+  if (!isMissingWalletRpc(e2)) throw e2;
   return applyWalletTransactionDirectly(input);
 };

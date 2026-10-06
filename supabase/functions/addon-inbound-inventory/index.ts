@@ -61,6 +61,9 @@ interface InboundItem {
   category?: string;
   unit?: string;
   is_veg?: boolean;
+  gst_rate?: number | string | null;
+  tax_percentage?: number | string | null;
+  tax_mode?: string | null;
   merge_mode?: "merge" | "separate" | string;
 }
 
@@ -123,7 +126,7 @@ Deno.serve(async (req) => {
       return json({ error: "items required" }, 400);
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+    const admin = createClient(HOST_URL, HOST_KEY, {
       auth: { persistSession: false },
     });
 
@@ -195,6 +198,11 @@ Deno.serve(async (req) => {
       const buyingPrice = Number(it.buying_price ?? it.unit_price ?? 0) || 0;
       const isVeg = it.is_veg === false ? false : true;
       const mode = resolveMergeMode(it, bodyMergeMode);
+      const rawTax = it.gst_rate ?? it.tax_percentage;
+      const taxNum = rawTax === null || rawTax === undefined || rawTax === "" ? null : Number(rawTax);
+      const taxFields: Record<string, unknown> = {};
+      if (taxNum !== null && Number.isFinite(taxNum)) taxFields.gst_rate = taxNum;
+      if (typeof it.tax_mode === "string" && it.tax_mode.trim()) taxFields.tax_mode = it.tax_mode.trim().toLowerCase();
       console.log(`[inbound-inventory] item="${name}" qty=${qty} price=${sellingPrice} mode=${mode} keys=${Object.keys(it as Record<string, unknown>).join(",")}`);
 
       if (mode === "merge") {
@@ -220,6 +228,7 @@ Deno.serve(async (req) => {
               is_vegetarian: isVeg,
               is_available: true,
               category_id: categoryId,
+              ...taxFields,
             })
             .eq("id", row.id);
           if (updErr) return json({ error: `update failed for "${name}": ${updErr.message}` }, 500);
@@ -238,6 +247,7 @@ Deno.serve(async (req) => {
           is_vegetarian: isVeg,
           is_available: true,
           expense_id,
+          ...taxFields,
         });
         if (insErr) return json({ error: `insert failed for "${name}": ${insErr.message}` }, 500);
         created++;
@@ -269,6 +279,7 @@ Deno.serve(async (req) => {
           is_vegetarian: isVeg,
           is_available: true,
           expense_id,
+          ...taxFields,
         });
         if (insErr) return json({ error: `insert failed for "${finalName}": ${insErr.message}` }, 500);
         created++;

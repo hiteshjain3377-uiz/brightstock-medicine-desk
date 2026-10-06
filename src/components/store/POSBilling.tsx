@@ -961,9 +961,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   // Per-item tax: an item's own tax % (set in Inventory) wins; otherwise the
   // store default GST. Mixed carts use a value-weighted effective rate.
   const getLineGstPercent = (item: CartItem) => {
-    const own = item.isMembership ? null : (item.catalogItem as any)?.gst_rate;
-    const n = own === null || own === undefined || own === "" ? NaN : Number(own);
-    return Number.isFinite(n) ? n : (storeSettings?.gst_percentage || 0);
+    if (item.isMembership || !item.catalogItem) return storeSettings?.gst_percentage || 0;
+    const ci = item.catalogItem as any;
+    // Price already includes tax (Expenses software "inclusive") → add nothing.
+    if (!(Number(ci.tax_percentage) > 0) && String(ci.tax_mode || "").toLowerCase() === "inclusive") return 0;
+    for (const v of [ci.tax_percentage, ci.gst_rate]) {
+      if (v === null || v === undefined || v === "") continue;
+      const n = Number(v);
+      if (Number.isFinite(n) && (n > 0 || v === ci.gst_rate)) return n;
+    }
+    return storeSettings?.gst_percentage || 0;
   };
   const getEffectiveGstPercent = () => {
     const storePct = storeSettings?.gst_percentage || 0;

@@ -1034,7 +1034,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                 <div className="flex justify-between items-center mb-3">
                   <div className="text-sm text-muted-foreground flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    {format(new Date(order.created_at), 'h:mm a')}
+                    {format(new Date(order.created_at), 'dd MMM yyyy, h:mm a')}
                   </div>
                   <div className="text-right">
                     {order.bargain_original_total != null && Number(order.bargain_original_total) !== Number(order.total_amount) && (
@@ -1197,8 +1197,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   <span className="ml-2 capitalize">{selectedOrder.order_type.replace("_", " ")}</span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Time:</span>
-                  <span className="ml-2">{format(new Date(selectedOrder.created_at), 'h:mm a')}</span>
+                  <span className="text-muted-foreground">Date &amp; Time:</span>
+                  <span className="ml-2">{format(new Date(selectedOrder.created_at), 'dd MMM yyyy, h:mm a')}</span>
                 </div>
                 {selectedOrder.customer_name && (
                   <div>

@@ -738,7 +738,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    {format(new Date(order.created_at), "h:mm a")}
+                    {format(new Date(order.created_at), "dd MMM yyyy, h:mm a")}
                   </span>
                   <span className="text-lg font-bold">{cs}{order.total_amount.toLocaleString()}</span>
                 </div>
@@ -841,8 +841,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <span className="ml-2 capitalize">{selectedOrder.order_type.replace("_", " ")}</span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Time:</span>
-                  <span className="ml-2">{format(new Date(selectedOrder.created_at), "h:mm a")}</span>
+                  <span className="text-muted-foreground">Date &amp; Time:</span>
+                  <span className="ml-2">{format(new Date(selectedOrder.created_at), "dd MMM yyyy, h:mm a")}</span>
                 </div>
                 {selectedOrder.customer_name && (
                   <div>

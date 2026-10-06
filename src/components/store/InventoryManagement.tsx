@@ -62,6 +62,7 @@ const EMPTY_FORM = {
   price: "",
   barcode: "",
   hsn_code: "",
+  gst_rate: "",
   sku: "",
   batch_number: "",
   manufacture_date: "",
@@ -279,6 +280,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       purchase_unit: f.purchase_unit || null,
       barcode: f.barcode.trim() || null,
       hsn_code: f.hsn_code.trim() || null,
+      gst_rate: f.gst_rate === "" || f.gst_rate == null ? null : Number(f.gst_rate),
       sku: f.sku.trim() || null,
       batch_number: f.batch_number.trim() || null,
       manufacture_date: f.manufacture_date || null,
@@ -300,6 +302,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       price: pick(x.price, formData.price),
       purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
       hsn_code: pick(x.hsn_code, formData.hsn_code),
+      gst_rate: pick(x.gst_rate ?? "", formData.gst_rate),
       batch_number: pick(x.batch_number, formData.batch_number),
       manufacture_date: pick(x.manufacture_date, formData.manufacture_date),
       expiry_date: pick(x.expiry_date, formData.expiry_date),
@@ -355,6 +358,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         purchase_unit: d.purchase_unit ?? "",
         barcode: d.barcode ?? "",
         hsn_code: d.hsn_code ?? "",
+        gst_rate: d.gst_rate == null ? "" : String(Number(d.gst_rate)),
         sku: d.sku ?? "",
         batch_number: d.batch_number ?? "",
         manufacture_date: d.manufacture_date ?? "",
@@ -960,6 +964,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <Input value={formData.sku} onChange={e => setFormData(f => ({ ...f, sku: e.target.value }))} placeholder="SKU" />
                   </div>
                 </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Tax %</Label>
+                    <Input type="number" min="0" max="100" step="any" value={formData.gst_rate} onChange={e => setFormData(f => ({ ...f, gst_rate: e.target.value }))} placeholder="Store default" />
+                  </div>
+                  <p className="col-span-2 self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
+                </div>
               </div>
 
               {!editItem && extraItems.map((ex, i) => {
@@ -1003,6 +1015,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <div className="space-y-1.5"><Label className="text-xs">Barcode</Label>{renderBarcodeInput(i, ex.barcode, v => upd({ barcode: v }))}</div>
                       <div className="space-y-1.5"><Label className="text-xs">HSN Code</Label><Input value={ex.hsn_code} onChange={e => upd({ hsn_code: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">SKU Code</Label><Input value={ex.sku} onChange={e => upd({ sku: e.target.value })} placeholder="SKU" /></div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="space-y-1.5"><Label className="text-xs">Batch</Label><Input value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="Shared" /></div>

@@ -47,6 +47,7 @@ import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
 
 interface Category {
@@ -637,14 +638,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const loadWalletForPhone = async (phone: string) => {
     try {
-      const { data } = await supabase
-        .from("salezy_customers")
-        .select("id, wallet_balance")
-        .eq("store_id", storeId)
-        .eq("phone", phone)
-        .maybeSingle();
-      setWalletCustomerId((data as any)?.id ?? null);
-      setWalletBalance(Number((data as any)?.wallet_balance ?? 0) || 0);
+      const w = await resolveWalletCustomer(storeId, phone);
+      setWalletCustomerId(w?.id ?? null);
+      setWalletBalance(w?.balance ?? 0);
     } catch {
       setWalletBalance(0);
       setWalletCustomerId(null);
@@ -709,13 +705,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         setCustomerStamps(0);
         return;
       }
-      const { data: stampRow } = await supabase
-        .from("salezy_customer_stamps")
-        .select("stamps")
-        .eq("store_id", storeId)
-        .eq("customer_phone", phone)
-        .maybeSingle();
-      setCustomerStamps(Number(stampRow?.stamps ?? 0));
+      const group = await getGroupLoyalty(storeId, phone);
+      setCustomerStamps(group.stamps);
       setStampReward({
         isEnabled: true,
         stampsRequired: Number(settings.stamps_required) || 10,
@@ -1229,12 +1220,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // expired/cancelled membership can never grant a discount on this bill.
     const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
     if (phoneDigits.length === 10) {
-      const { data: freshMembership } = await (supabase as any)
-        .from("salezy_customer_memberships")
-        .select("tier, end_date, birth_date")
-        .eq("store_id", storeId)
-        .eq("customer_phone", phoneDigits)
-        .maybeSingle();
+      const freshMembership = await getGroupLoyalty(storeId, phoneDigits)
+        .then((g) => g.membership)
+        .catch(() => null);
       const stillValid = freshMembership && (!freshMembership.end_date || new Date(freshMembership.end_date).getTime() >= Date.now());
       if (!stillValid && getMembershipDiscountAmount() > 0) {
         setCheckoutMembership(freshMembership || null);
@@ -1531,35 +1519,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           (minOrderValue <= 0 || getTotal() >= minOrderValue)
         ) {
           const stampsRequired = Number(stampSettings.stamps_required) || 10;
-          const { data: existingStamp } = await supabase
-            .from("salezy_customer_stamps")
-            .select("id, stamps, total_earned")
-            .eq("store_id", storeId)
-            .eq("customer_phone", stampPhone)
-            .maybeSingle();
-          const previousStamps = existingStamp?.stamps ?? 0;
-          const nextStamps = previousStamps + 1;
-          const rewardEarned = nextStamps >= stampsRequired;
-          if (existingStamp?.id) {
-            await supabase
-              .from("salezy_customer_stamps")
-              .update({
-                stamps: rewardEarned ? 0 : nextStamps,
-                customer_name: customerName || null,
-                total_earned: (existingStamp.total_earned ?? 0) + 1,
-                last_stamp_at: new Date().toISOString(),
-              })
-              .eq("id", existingStamp.id);
-          } else {
-            await supabase.from("salezy_customer_stamps").insert({
-              store_id: storeId,
-              customer_phone: stampPhone,
-              customer_name: customerName || null,
-              stamps: rewardEarned ? 0 : nextStamps,
-              total_earned: 1,
-              last_stamp_at: new Date().toISOString(),
-            });
-          }
+          await (supabase as any).rpc("credit_salezy_group_stamp", {
+            _store_id: storeId,
+            _customer_phone: stampPhone,
+            _order_id: order.id,
+            _customer_name: customerName || null,
+            _stamps_required: stampsRequired,
+          });
         }
       }
     } catch (stampErr) {

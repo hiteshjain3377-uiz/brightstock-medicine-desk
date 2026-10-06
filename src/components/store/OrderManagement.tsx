@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { Search, Filter, Clock, ChefHat, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -651,13 +652,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
     const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
     try {
-      const { data, error } = await (supabase as any)
-        .from("salezy_customers")
-        .select("id, name, wallet_balance")
-        .eq("store_id", storeId)
-        .eq("phone", order.customer_phone)
-        .maybeSingle();
-      if (error) throw error;
+      const w = await resolveWalletCustomer(storeId, phoneDigits);
+      const data = w ? { id: w.id, name: w.name, wallet_balance: w.balance } : null;
       if (!data?.id) {
         toast({ title: "Customer not found in wallet records", variant: "destructive" });
         return;

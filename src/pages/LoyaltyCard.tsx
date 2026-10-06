@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, MouseEvent } from "react";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useLocation, useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -92,12 +93,9 @@ const LoyaltyCard = () => {
             .select("stamps_required, reward_type, reward_value, reward_label")
             .eq("store_id", storeId)
             .maybeSingle(),
-          supabase
-            .from("salezy_customer_stamps")
-            .select("stamps, customer_name")
-            .eq("store_id", storeId)
-            .eq("customer_phone", phone)
-            .maybeSingle(),
+          getGroupLoyalty(storeId, phone)
+            .then((g) => ({ data: { stamps: g.stamps, customer_name: g.customer_name ?? null } }))
+            .catch(() => ({ data: null as { stamps: number; customer_name: string | null } | null })),
           supabase
             .from("salezy_orders")
             .select("customer_name")

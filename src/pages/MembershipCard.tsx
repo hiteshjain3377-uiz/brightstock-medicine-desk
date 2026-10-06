@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, MouseEvent } from "react";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useParams } from "react-router-dom";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { supabase } from "@/lib/supabase";
@@ -168,12 +169,9 @@ const MembershipCard = () => {
       try {
         const [storeRes, memRes] = await Promise.all([
           supabase.from("salezy_stores").select("name, logo_url").eq("id", storeId).maybeSingle(),
-          (supabase as any)
-            .from("salezy_customer_memberships")
-            .select("*")
-            .eq("store_id", storeId)
-            .eq("customer_phone", phone)
-            .maybeSingle(),
+          getGroupLoyalty(storeId, phone)
+            .then((g) => ({ data: g.membership }))
+            .catch(() => ({ data: null as any })),
         ]);
         if (!storeRes.data) {
           setError("Store not found.");

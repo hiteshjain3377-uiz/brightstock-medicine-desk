@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { maskPhoneNumber } from "@/lib/phone-mask";
@@ -335,13 +336,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     if (!order.customer_phone) { toast({ title: "Customer phone is missing", variant: "destructive" }); return; }
     const phoneDigits = order.customer_phone.replace(/[^0-9]/g, "");
     try {
-      const { data, error } = await (supabase as any)
-        .from("salezy_customers")
-        .select("id, name, wallet_balance")
-        .eq("store_id", storeId)
-        .eq("phone", order.customer_phone)
-        .maybeSingle();
-      if (error) throw error;
+      const w = await resolveWalletCustomer(storeId, phoneDigits);
+      const data = w ? { id: w.id, name: w.name, wallet_balance: w.balance } : null;
       if (!data?.id) { toast({ title: "Customer not found in wallet records", variant: "destructive" }); return; }
       const url = buildWalletUrl(storeId, data.id);
       const msg = buildWalletWhatsAppMessage(storeSettings?.name || "our store", order.customer_name || data.name || null, Number(data.wallet_balance) || 0, url, cs);

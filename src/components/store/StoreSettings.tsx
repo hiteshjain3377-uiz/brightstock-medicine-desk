@@ -1546,7 +1546,19 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               />
               <p className="text-xs text-muted-foreground">e.g., Pure Veg | Since 2020 | Family Store</p>
             </div>
+          </CardContent>
+        </Card>
 
+        {/* Contact & Location */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              Contact & Location
+            </CardTitle>
+            <CardDescription>Contact details and location settings</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="address">Address</Label>
               <Textarea
@@ -1590,19 +1602,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 COUNTRY in bold capitals below, followed by the PIN.
               </p>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Contact & Location */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin className="w-5 h-5" />
-              Contact & Location
-            </CardTitle>
-            <CardDescription>Contact details and location settings</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <Input

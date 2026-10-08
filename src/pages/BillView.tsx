@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import bisionnWordmark from "@/assets/bisionn-wordmark.png.asset.json";
+import bisionnWordmarkSrc from "@/assets/bisionn-logo.png";
+const bisionnWordmark = { url: bisionnWordmarkSrc };
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {

@@ -1,3 +1,4 @@
+import { isBtPrinterActive, tryPrintHtmlViaBluetooth } from "@/lib/bluetooth-printer";
 /**
  * Reliable browser print helper.
  *
@@ -19,7 +20,50 @@
  * The in-document script waits for window.load (all images decoded) then
  * calls window.print(), which the driver accepts reliably.
  */
-export function printHtmlDocument(fullHtml: string): void {
+// Thermal-friendly spacing applied to every bill format (USB + Bluetooth):
+// a little more line height and breathing room around dashed separators so
+// lines never touch or cross text on 58/80mm paper.
+const SPACING_CSS = `
+<style id="__salezy-receipt-spacing">
+  /* Classic thermal-printer look: bold-ish, crisp monospace, larger sizes.
+     Keeps existing bold lines (e.g. GRAND TOTAL) and relative size hierarchy. */
+  html,body,body *{font-family:'Lucida Console','Consolas','DejaVu Sans Mono','Droid Sans Mono','Roboto Mono','Menlo',monospace !important;color:#000 !important;letter-spacing:0 !important}
+  body{font-size:12px !important;font-weight:500}
+  [style*="font-size: 7px"],[style*="font-size:7px"]{font-size:10px !important}
+  [style*="font-size: 8px"],[style*="font-size:8px"]{font-size:11px !important}
+  [style*="font-size: 9px"],[style*="font-size:9px"]{font-size:12px !important}
+  [style*="font-size: 10px"],[style*="font-size:10px"]{font-size:12px !important}
+  [style*="font-size: 11px"],[style*="font-size:11px"]{font-size:14px !important}
+  [style*="font-size: 12px"],[style*="font-size:12px"]{font-size:15px !important}
+  [style*="font-size: 14px"],[style*="font-size:14px"]{font-size:16px !important}
+  [style*="width: 40px"]{width:auto !important;min-width:56px;white-space:nowrap}
+  [style*="width: 20px"]{width:auto !important;min-width:28px}
+  body{line-height:1.4 !important;-webkit-font-smoothing:none}
+  body div,body span{line-height:1.4}
+  body img{display:block;margin-left:auto;margin-right:auto}
+  [style*="justify-content: space-between"],[style*="justify-content:space-between"]{gap:6px;align-items:baseline}
+  [style*="justify-content: space-between"] > span:last-child{white-space:nowrap;text-align:right}
+  .border-b,[style*="border-bottom"]{padding-bottom:3px !important;margin-bottom:4px !important}
+  .border-t,[style*="border-top"]{padding-top:3px !important;margin-top:4px !important}
+  .hr{margin:6px 0 !important}
+</style>`;
+
+export function printHtmlDocument(rawHtml: string): void {
+  const fullHtml = /<\/head>/i.test(rawHtml)
+    ? rawHtml.replace(/<\/head>/i, `${SPACING_CSS}</head>`)
+    : SPACING_CSS + rawHtml;
+  // Optional Bluetooth printer (per device). Falls back to the normal print
+  // window when not connected, unsupported, or the print fails.
+  if (isBtPrinterActive()) {
+    tryPrintHtmlViaBluetooth(fullHtml).then((ok) => {
+      if (!ok) printViaBrowser(fullHtml);
+    });
+    return;
+  }
+  printViaBrowser(fullHtml);
+}
+
+function printViaBrowser(fullHtml: string): void {
   try {
     const iframe = document.createElement("iframe");
     iframe.setAttribute("aria-hidden", "true");
@@ -134,6 +178,7 @@ export function printHtmlDocument(fullHtml: string): void {
     }
   }
 }
+
 
 /**
  * Prints markup using the *main document* so that `@page` rules (physical label

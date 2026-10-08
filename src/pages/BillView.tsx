@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import bisionnLogoDark from "@/assets/bisionn-logo.png";
-import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
+import bisionnWordmarkSrc from "@/assets/bisionn-logo.png";
+const bisionnWordmark = { url: bisionnWordmarkSrc };
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {
@@ -186,7 +186,7 @@ const BillView = () => {
           .no-print { display: none !important; }
         }
       `}</style>
-      <div className="bill-page min-h-screen bg-[#f1f5f3] py-8 px-3 flex justify-center items-start">
+      <div className="bill-page min-h-screen bg-[#f1f5f3] py-1 px-3 flex justify-center items-start">
         <div className="w-full max-w-[400px] flex flex-col items-center">
 
           <div
@@ -231,8 +231,8 @@ const BillView = () => {
                   <div className="text-[12px] font-semibold text-neutral-800 truncate">{bill.order_number}</div>
                 </div>
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Type</div>
-                  <div className="text-[12px] font-semibold text-neutral-800">{(bill.order_type || "dine_in").replace(/_/g, " ").toUpperCase()}</div>
+                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Packaging</div>
+                  <div className="text-[12px] font-semibold text-neutral-800">{(({ dine_in: "WITHOUT PACKAGING", takeaway: "WITH PACKAGING", delivery: "HOME DELIVERY", online: "ONLINE ORDER" } as Record<string, string>)[bill.order_type || "dine_in"] || (bill.order_type || "").replace(/_/g, " ").toUpperCase())}</div>
                 </div>
                 <div>
                   <div className="text-[9px] uppercase tracking-wider text-neutral-400">Date</div>
@@ -321,7 +321,7 @@ const BillView = () => {
                         </div>
                       )
                     )}
-                    {hasDiscount && (
+                    {(hasDiscount || g) && (
                       <div className="flex justify-between font-semibold text-neutral-800 border-t border-neutral-200 pt-1">
                         <span>Taxable Value</span>
                         <span>{fmt(taxableValue)}</span>
@@ -404,16 +404,7 @@ const BillView = () => {
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex flex-col items-center gap-1.5 text-neutral-600 hover:text-neutral-900 transition-colors"
                 >
-                  <img
-                    src={bisionnLogoDark}
-                    alt="BISIONN"
-                    className="h-5 w-auto object-contain block dark:hidden"
-                  />
-                  <img
-                    src={bisionnLogoLight}
-                    alt="BISIONN"
-                    className="h-5 w-auto object-contain hidden dark:block"
-                  />
+                  <img src={bisionnWordmark.url} alt="BISIONN" className="h-5 w-auto object-contain block" />
                   <span className="text-[9px] font-semibold tracking-[0.25em] uppercase">Powered by BLEU</span>
                 </a>
               </div>

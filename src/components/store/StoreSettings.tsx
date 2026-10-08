@@ -1608,9 +1608,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <Label htmlFor="phone">Phone Number</Label>
               <Input
                 id="phone"
-                value={formatMaskedPhone(settings.contact_number)}
-                onChange={(e) => handleChange("contact_number", e.target.value)}
-                placeholder="+91 XXXXX43210"
+                type="tel"
+                inputMode="tel"
+                maxLength={15}
+                value={settings.contact_number || ""}
+                onChange={(e) => handleChange("contact_number", e.target.value.replace(/[^0-9+\s-]/g, ""))}
+                placeholder="e.g. 9876543210"
               />
               <p className="text-xs text-muted-foreground">Call button on digital catalog and displayed on bills</p>
             </div>

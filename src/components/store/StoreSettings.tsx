@@ -31,7 +31,6 @@ import { OtpStatusIndicator } from "@/components/shared/OtpStatusIndicator";
 import SubscriptionHistoryTab from "./SubscriptionHistoryTab";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { REQUIRED_FACE_SAMPLES, getFaceSamplePrompt, serializeFaceRegistration, verifyFaceMatch, checkFaceUniqueness } from "@/lib/face-verification";
-import { formatMaskedPhone } from "@/lib/phone-mask";
 import { usePwaInstall } from "@/hooks/usePwaInstall";
 import { useEmailOtp } from "@/hooks/useEmailOtp";
 
@@ -1608,9 +1607,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <Label htmlFor="phone">Phone Number</Label>
               <Input
                 id="phone"
-                value={formatMaskedPhone(settings.contact_number)}
-                onChange={(e) => handleChange("contact_number", e.target.value)}
-                placeholder="+91 XXXXX43210"
+                type="tel"
+                inputMode="tel"
+                maxLength={15}
+                value={settings.contact_number || ""}
+                onChange={(e) => handleChange("contact_number", e.target.value.replace(/[^0-9+\s-]/g, ""))}
+                placeholder="e.g. 9876543210"
               />
               <p className="text-xs text-muted-foreground">Call button on digital catalog and displayed on bills</p>
             </div>
@@ -2628,12 +2630,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 <Label htmlFor="business_whatsapp">Business WhatsApp Number</Label>
                 <Input
                   id="business_whatsapp"
-                  value={formatMaskedPhone(settings.business_whatsapp_number)}
+                  type="tel" inputMode="tel" maxLength={15} value={settings.business_whatsapp_number || ""}
                   onChange={(e) => {
                     const val = e.target.value.replace(/[^0-9+]/g, '');
                     handleChange("business_whatsapp_number", val);
                   }}
-                  placeholder="+91 XXXXX43210"
+                  placeholder="e.g. 9876543210"
                 />
                 <p className="text-xs text-muted-foreground">
                   This number is used for the POS WhatsApp billing. Customers will receive bills from this number's WhatsApp session.

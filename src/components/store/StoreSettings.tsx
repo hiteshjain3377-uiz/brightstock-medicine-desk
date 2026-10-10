@@ -1,3 +1,4 @@
+import { BluetoothPrinterCard } from "./BluetoothPrinterCard";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -1805,6 +1806,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
 
         <LabelPrinterSettingsCard storeId={storeId} />
+        <div className="md:col-span-2"><BluetoothPrinterCard /></div>
         {/* Daily Refresh Time (IST) - full width, standalone */}
         <Card className="md:col-span-2">
           <CardHeader>

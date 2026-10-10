@@ -1806,7 +1806,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
 
         <LabelPrinterSettingsCard storeId={storeId} />
-        <div className="md:col-span-2"><BluetoothPrinterCard /></div>
         {/* Daily Refresh Time (IST) - full width, standalone */}
         <Card className="md:col-span-2">
           <CardHeader>
@@ -2392,6 +2391,9 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Bargain Price */}
         <BargainPriceSettingCard storeId={storeId} />
+
+        {/* Bluetooth Printer */}
+        <BluetoothPrinterCard />
 
         {/* Order Receipt Pop-up */}
         <Card className="md:col-span-2">

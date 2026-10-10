@@ -1685,8 +1685,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const fmt = !kotOn && (rawFmt === "kot_thermal58" || rawFmt === "kot_thermal80")
       ? (rawFmt === "kot_thermal80" ? "thermal80" : "thermal58")
       : rawFmt;
-    // Order Ticket + Bill combo formats: print operations ticket then customer receipt.
-    if ((fmt === "kot_thermal58" || fmt === "kot_thermal80") && lastOrderData && storeSettings) {
+    // Any non-58mm format (80mm, A4, A5, Order Ticket combos) uses the format
+    // builder so the chosen paper size is respected. Plain 58mm keeps the classic receipt.
+    if (fmt !== "thermal58" && lastOrderData && storeSettings) {
       const snap = lastOrderData.snapshot;
       printInFormat(fmt as any, {
         store: {

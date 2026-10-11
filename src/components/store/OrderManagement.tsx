@@ -762,18 +762,18 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     
     const platform = order.online_platform.toLowerCase();
     switch (platform) {
-      case "zomato":
+      case "amazon":
         return (
           <Badge className="text-xs bg-red-500/20 text-red-500 border-red-500/30">
             <Globe className="w-3 h-3 mr-1" />
-            Zomato
+            Amazon
           </Badge>
         );
-      case "swiggy":
+      case "flipkart":
         return (
           <Badge className="text-xs bg-orange-500/20 text-orange-500 border-orange-500/30">
             <Globe className="w-3 h-3 mr-1" />
-            Swiggy
+            Flipkart
           </Badge>
         );
       default:
@@ -863,8 +863,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
             <SelectContent>
               <SelectItem value="all">All Platforms</SelectItem>
               <SelectItem value="instore">In-Store</SelectItem>
-              <SelectItem value="zomato">Zomato</SelectItem>
-              <SelectItem value="swiggy">Swiggy</SelectItem>
+              <SelectItem value="amazon">Amazon</SelectItem>
+              <SelectItem value="flipkart">Flipkart</SelectItem>
             </SelectContent>
           </Select>
           <Select value={typeFilter} onValueChange={setTypeFilter}>

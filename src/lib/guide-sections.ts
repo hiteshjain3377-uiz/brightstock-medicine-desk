@@ -235,7 +235,7 @@ export const guideSections: GuideSection[] = [
         tab: "Online Orders",
         steps: [
           "Online orders from QR Catalog appear with a special badge.",
-          "Platform orders (Zomato, Swiggy) show the platform name.",
+          "Platform orders (Amazon, Flipkart) show the platform name.",
           "Accept online orders quickly — customers see live status.",
           "Handle manual platform orders using the 'Add Platform Order' button.",
           "Delivery orders show customer address for dispatch."
@@ -626,14 +626,14 @@ export const guideSections: GuideSection[] = [
     id: "external-platforms",
     title: "External Platforms",
     icon: Bike,
-    description: "Manage online sales platforms (Zomato, Swiggy, etc.) connected to your store.",
+    description: "Manage online sales platforms (Amazon, Flipkart, etc.) connected to your store.",
     subGuides: [
       {
         tab: "Add a Platform",
         steps: [
           "Go to Settings → General and find the 'External Platforms' card.",
           "Click 'Add Platform' to open the form.",
-          "Enter the platform name (e.g. Zomato, Swiggy, Uber Eats, DoorDash).",
+          "Enter the platform name (e.g. Amazon, Flipkart, Meesho, JioMart).",
           "Toggle it Active so it appears in POS and Order Management.",
           "Click Save — the platform is now available across your store."
         ]
@@ -660,7 +660,7 @@ export const guideSections: GuideSection[] = [
     ],
     tips: [
       "Add every platform you receive orders from — it improves analytics accuracy.",
-      "Use consistent names (e.g. always 'Zomato' instead of 'zomato' or 'ZOMATO').",
+      "Use consistent names (e.g. always 'Amazon' instead of 'amazon' or 'AMAZON').",
       "Disable seasonal platforms instead of deleting to keep your reporting history."
     ]
   },
@@ -933,14 +933,14 @@ export const guideSections: GuideSection[] = [
     id: "online-platform-orders",
     title: "Online Platform Orders",
     icon: Truck,
-    description: "Manage orders from Zomato, Swiggy, and other platforms.",
+    description: "Manage orders from Amazon, Flipkart, and other platforms.",
     subGuides: [
       {
         tab: "Add Platform Order",
         steps: [
           "Go to POS or Orders tab.",
           "Click 'Add Platform Order' button.",
-          "Select the platform: Zomato, Swiggy, or Other.",
+          "Select the platform: Amazon, Flipkart, or Other.",
           "Enter the platform order number.",
           "Add items from your catalog to the order.",
           "Enter customer details if available.",
@@ -953,7 +953,7 @@ export const guideSections: GuideSection[] = [
         steps: [
           "Go to Settings → General.",
           "Find the 'Platform Integration' section.",
-          "Enter API keys for Zomato or Swiggy if available.",
+          "Enter API keys for Amazon or Flipkart if available.",
           "For custom platforms, enter the platform name.",
           "Platform orders appear with a special badge in Orders tab."
         ]

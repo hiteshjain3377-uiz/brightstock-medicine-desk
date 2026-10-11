@@ -174,8 +174,8 @@ export const OrderNotification = ({ storeId, onNavigateToOrders, onNavigateToRes
   const getOrderTypeBadge = (orderType: string, platform?: string | null) => {
     if (platform) {
       const colors: Record<string, string> = {
-        zomato: "bg-red-500/20 text-red-600 border-red-500/30",
-        swiggy: "bg-orange-500/20 text-orange-600 border-orange-500/30",
+        amazon: "bg-red-500/20 text-red-600 border-red-500/30",
+        flipkart: "bg-orange-500/20 text-orange-600 border-orange-500/30",
       };
       return <Badge className={cn("text-xs", colors[platform.toLowerCase()] || "bg-purple-500/20 text-purple-600")}>{platform}</Badge>;
     }

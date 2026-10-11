@@ -534,17 +534,17 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       );
     }
     const platform = order.online_platform.toLowerCase();
-    if (platform === "zomato") {
+    if (platform === "amazon") {
       return (
         <Badge className="text-xs bg-red-500/20 text-red-500 border-red-500/30">
-          <Globe className="w-3 h-3 mr-1" /> Zomato
+          <Globe className="w-3 h-3 mr-1" /> Amazon
         </Badge>
       );
     }
-    if (platform === "swiggy") {
+    if (platform === "flipkart") {
       return (
         <Badge className="text-xs bg-orange-500/20 text-orange-500 border-orange-500/30">
-          <Globe className="w-3 h-3 mr-1" /> Swiggy
+          <Globe className="w-3 h-3 mr-1" /> Flipkart
         </Badge>
       );
     }
@@ -589,8 +589,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
             <SelectContent>
               <SelectItem value="all">All Platforms</SelectItem>
               <SelectItem value="instore">In-Store</SelectItem>
-              <SelectItem value="zomato">Zomato</SelectItem>
-              <SelectItem value="swiggy">Swiggy</SelectItem>
+              <SelectItem value="amazon">Amazon</SelectItem>
+              <SelectItem value="flipkart">Flipkart</SelectItem>
             </SelectContent>
           </Select>
           <Select value={typeFilter} onValueChange={setTypeFilter}>

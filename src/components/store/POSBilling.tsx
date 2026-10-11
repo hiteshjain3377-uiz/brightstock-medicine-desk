@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera } from "lucide-react";
+import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
@@ -203,6 +204,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [searchQuery, setSearchQuery] = useState("");
   const [scanValue, setScanValue] = useState("");
   const scanInputRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [bargainEnabled, setBargainEnabled] = useState(false);
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
@@ -879,8 +881,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   // Barcode scanner: each scan adds the product; repeat scans increase quantity.
-  const handleBarcodeScan = () => {
-    const code = scanValue.trim();
+  const handleBarcodeScan = (raw?: string) => {
+    const code = (raw ?? scanValue).trim();
     setScanValue("");
     if (!code) return;
     const item = catalogItems.find(i => String((i as any).barcode || "").trim().toLowerCase() === code.toLowerCase());
@@ -891,7 +893,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     } else {
       addToCart(item);
     }
-    requestAnimationFrame(() => scanInputRef.current?.focus());
+    if (raw === undefined) requestAnimationFrame(() => scanInputRef.current?.focus());
   };
 
   useEffect(() => {
@@ -1957,7 +1959,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Barcode Scanner */}
       <div className="p-4 border-b border-border">
-        <div className="relative">
+        <div className="flex gap-2">
+          <div className="relative flex-1">
           <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             ref={scanInputRef}
@@ -1969,7 +1972,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             autoComplete="off"
             aria-label="Scan barcode"
           />
+          </div>
+          <Button type="button" variant="outline" size="icon" onClick={() => setCameraOpen(true)} aria-label="Scan with camera" title="Scan with camera">
+            <Camera className="w-4 h-4" />
+          </Button>
         </div>
+        <CameraBarcodeScanner
+          open={cameraOpen}
+          onOpenChange={(o) => { setCameraOpen(o); if (!o) requestAnimationFrame(() => scanInputRef.current?.focus()); }}
+          onDetected={(code) => handleBarcodeScan(code)}
+        />
       </div>
 
       {/* Cart Items */}

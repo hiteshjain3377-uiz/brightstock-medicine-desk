@@ -1773,7 +1773,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             <RadioGroup
               value={settings.default_bill_format}
               onValueChange={(v) => handleChange("default_bill_format", v)}
-              className="grid grid-cols-2 md:grid-cols-3 gap-3"
+              className="grid grid-cols-2 md:grid-cols-4 gap-3"
             >
               {([
                 { value: "thermal58", label: "Thermal 58mm", desc: "Small receipt printer" },

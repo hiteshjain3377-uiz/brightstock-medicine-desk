@@ -1395,7 +1395,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
                 <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
                   <Globe className="w-12 h-12 mb-2 opacity-20" />
                   <p>No online platform orders</p>
-                  <p className="text-xs">Integrate Zomato/Swiggy to see platform breakdown</p>
+                  <p className="text-xs">Integrate Amazon/Flipkart to see platform breakdown</p>
                 </div>
               )}
             </div>

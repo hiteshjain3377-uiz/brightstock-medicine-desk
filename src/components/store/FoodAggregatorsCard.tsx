@@ -78,7 +78,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
             External Platforms
           </CardTitle>
           <CardDescription>
-            Add your external sales platforms (e.g., Zomato, Swiggy, Uber Eats) to use them in POS orders
+            Add your external sales platforms (e.g., Amazon, Flipkart, Meesho) to use them in POS orders
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -123,7 +123,7 @@ export const FoodAggregatorsCard = ({ storeId }: { storeId: string }) => {
                 <Input
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g., Zomato, Swiggy, Uber Eats"
+                  placeholder="e.g., Amazon, Flipkart, Meesho"
                   className="h-9"
                   autoFocus
                   onKeyDown={(e) => e.key === "Enter" && addAggregator()}

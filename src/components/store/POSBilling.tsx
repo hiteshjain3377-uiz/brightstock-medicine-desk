@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
@@ -201,6 +201,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [scanValue, setScanValue] = useState("");
+  const scanInputRef = useRef<HTMLInputElement>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [bargainEnabled, setBargainEnabled] = useState(false);
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
@@ -875,6 +877,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCart(updated);
     }
   };
+
+  // Barcode scanner: each scan adds the product; repeat scans increase quantity.
+  const handleBarcodeScan = () => {
+    const code = scanValue.trim();
+    setScanValue("");
+    if (!code) return;
+    const item = catalogItems.find(i => String((i as any).barcode || "").trim().toLowerCase() === code.toLowerCase());
+    if (!item) {
+      toast({ title: "Product not found", description: `No product with barcode ${code}`, variant: "destructive" });
+    } else if (!item.is_available) {
+      toast({ title: "Unavailable", description: `${item.name} is marked unavailable`, variant: "destructive" });
+    } else {
+      addToCart(item);
+    }
+    requestAnimationFrame(() => scanInputRef.current?.focus());
+  };
+
+  useEffect(() => {
+    const t = setTimeout(() => scanInputRef.current?.focus(), 300);
+    return () => clearTimeout(t);
+  }, []);
 
   // Entry point — opens modifier picker if item has add-ons, else adds directly.
   const handleAddItemClick = (item: CatalogItem, variant?: ItemVariant) => {
@@ -1930,6 +1953,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <Globe className="w-4 h-4 mr-2" />
           Platform Phone Order
         </Button>
+      </div>
+
+      {/* Barcode Scanner */}
+      <div className="p-4 border-b border-border">
+        <div className="relative">
+          <ScanBarcode className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            ref={scanInputRef}
+            value={scanValue}
+            onChange={(e) => setScanValue(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleBarcodeScan(); } }}
+            placeholder="Scan barcode to add product"
+            className="pl-9"
+            autoComplete="off"
+            aria-label="Scan barcode"
+          />
+        </div>
       </div>
 
       {/* Cart Items */}

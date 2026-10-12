@@ -1,4 +1,5 @@
 import { BluetoothPrinterCard } from "./BluetoothPrinterCard";
+import { RawBtPrinterCard } from "./RawBtPrinterCard";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -2394,6 +2395,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Bluetooth Printer */}
         <BluetoothPrinterCard />
+        <RawBtPrinterCard />
 
         {/* Order Receipt Pop-up */}
         <Card className="md:col-span-2">

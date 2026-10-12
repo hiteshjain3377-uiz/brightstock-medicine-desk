@@ -1,3 +1,4 @@
+import { isRawBtActive, tryPrintHtmlViaRawBt } from "@/lib/rawbt-printer";
 import { isBtPrinterActive, tryPrintHtmlViaBluetooth } from "@/lib/bluetooth-printer";
 /**
  * Reliable browser print helper.
@@ -56,6 +57,13 @@ export function printHtmlDocument(rawHtml: string): void {
   // window when not connected, unsupported, or the print fails.
   if (isBtPrinterActive()) {
     tryPrintHtmlViaBluetooth(fullHtml).then((ok) => {
+      if (!ok) printViaBrowser(fullHtml);
+    });
+    return;
+  }
+  // Optional RawBT mode for Android POS terminals with a built-in printer.
+  if (isRawBtActive()) {
+    tryPrintHtmlViaRawBt(fullHtml).then((ok) => {
       if (!ok) printViaBrowser(fullHtml);
     });
     return;

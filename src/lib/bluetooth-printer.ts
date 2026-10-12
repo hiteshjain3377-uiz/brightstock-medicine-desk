@@ -205,7 +205,7 @@ async function write(data: Uint8Array) {
 }
 
 /** Convert a canvas to an ESC/POS raster (GS v 0) byte stream. */
-function canvasToEscPos(canvas: HTMLCanvasElement, cfg: BtPrinterConfig): Uint8Array {
+export function canvasToEscPos(canvas: HTMLCanvasElement, cfg: BtPrinterConfig): Uint8Array {
   const dotsWidth = cfg.width === 80 ? 576 : 384;
   const scale = dotsWidth / canvas.width;
   const h = Math.max(1, Math.round(canvas.height * scale));
@@ -242,7 +242,7 @@ function canvasToEscPos(canvas: HTMLCanvasElement, cfg: BtPrinterConfig): Uint8A
 }
 
 /** Render a full HTML document offscreen and return a canvas of its body. */
-async function renderHtml(fullHtml: string, cfg: BtPrinterConfig): Promise<HTMLCanvasElement> {
+export async function renderHtml(fullHtml: string, cfg: BtPrinterConfig): Promise<HTMLCanvasElement> {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
   Object.assign(iframe.style, {
@@ -310,7 +310,7 @@ function hasInk(c: HTMLCanvasElement): boolean {
 
 /** Returns true when printed via Bluetooth; false means caller should fall back. */
 /** Paper width chosen by the bill format itself (Settings → Default Bill Format). */
-function detectHtmlWidth(html: string): 58 | 80 | null {
+export function detectHtmlWidth(html: string): 58 | 80 | null {
   const page = html.match(/@page\s*\{[^}]*size\s*:\s*(\d+)mm/i);
   if (page) return Number(page[1]) >= 70 ? 80 : 58;
   if (/\b(72|76|80)mm\b/i.test(html)) return 80;

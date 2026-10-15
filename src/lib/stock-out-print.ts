@@ -154,8 +154,9 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
     ${row("Money recovered:", m(t.recovered))}
     ${t.pending > 0 ? row("Pending refunds:", m(t.pending)) : ""}
     ${row("NET LOSS (COST):", t.costMissing ? `${m(t.netLoss)} + XPNDly` : m(t.netLoss), "font-weight:bold;font-size: 11px;border-top:1px solid #000;padding-top:2px;margin-top:2px")}
-    ${t.costMissing ? `<div style="font-size: 7px;margin-top:2px">Items without a cost price are not included. Connect XPNDly to add them.</div>` : ""}
   </div>`);
+  const showNote = t.costMissing || rows.some((r) => (r.reason === "Return" || r.supplier_name) && !r.supplier_name);
+  const note = showNote ? section(`<div style="font-size: 9px">Note: "Connect XPNDly" means the cost price or vendor name is not available for some items. Value lost (cost) and Net loss include only items that have a cost price. Connect the XPNDly expenses software to get cost prices and vendors automatically.</div>`) : "";
 
   const footer = `<div style="font-size: 9px;margin-top:10px">Checked by: ________________</div>
     <div style="font-size: 9px;margin-top:10px">Signature: ________________</div>
@@ -174,6 +175,6 @@ body{font-family:'Courier New',Courier,monospace;font-size:10px;line-height:1.2;
 .receipt-container{width:${width};padding:2mm;margin:0 auto}img{display:block}
 ${isThermal ? ".receipt-container,.receipt-container *{page-break-inside:avoid;break-inside:avoid}" : ""}
 @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>${fitScript}</head><body>
-<div class="receipt-container">${header}${title}${info}${itemsBlock}${totals}${footer}</div></body></html>`;
+<div class="receipt-container">${header}${title}${info}${itemsBlock}${totals}${note}${footer}</div></body></html>`;
   printHtmlDocument(html);
 }

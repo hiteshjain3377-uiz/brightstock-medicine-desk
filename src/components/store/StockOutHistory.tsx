@@ -191,7 +191,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
         </CardContent></Card>
         <Card><CardContent className="pt-4 pb-4 flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center"><Wallet className="w-5 h-5 text-destructive" /></div>
-          <div><p className="text-xl font-bold">{totals.costKnown ? <>{`${cs}${totals.costLost.toFixed(2)}`}{totals.costMissing && <span className="text-xs font-normal text-muted-foreground"> + Connect Expenses</span>}</> : <span className="text-sm">Connect Expenses</span>}</p><p className="text-xs text-muted-foreground">Value lost (cost)</p></div>
+          <div><p className="text-xl font-bold">{totals.costKnown ? <>{`${cs}${totals.costLost.toFixed(2)}`}{totals.costMissing && <span className="text-xs font-normal text-muted-foreground"> + Connect XPNDly</span>}</> : <span className="text-sm">Connect XPNDly</span>}</p><p className="text-xs text-muted-foreground">Value lost (cost)</p></div>
         </CardContent></Card>
         <Card><CardContent className="pt-4 pb-4 flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center"><Wallet className="w-5 h-5 text-destructive" /></div>

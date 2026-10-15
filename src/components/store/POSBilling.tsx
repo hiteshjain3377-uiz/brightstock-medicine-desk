@@ -1957,12 +1957,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <Globe className="w-4 h-4 mr-2" />
           Platform Phone Order
         </Button>
-      </div>
-
         <Button variant="outline" className="w-full mt-2" onClick={() => setReturnOpen(true)}>
           <Undo2 className="w-4 h-4 mr-2" />
           New Return
         </Button>
+      </div>
       {/* Barcode Scanner */}
       <div className="p-4 border-b border-border">
         <div className="flex gap-2">
@@ -3507,6 +3506,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           )}
         </DialogContent>
       </Dialog>
+      <CustomerReturnDialog storeId={storeId} open={returnOpen} onOpenChange={setReturnOpen} onSaved={() => { loadMenu?.(); }} />
     </div>
   );
 };

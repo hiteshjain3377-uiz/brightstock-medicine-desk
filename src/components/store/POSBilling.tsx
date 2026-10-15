@@ -1948,16 +1948,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const cartPanelInner = (
     <>
       {/* Phone Order Button — desktop only (mobile/tablet has it above the catalog) */}
-      <div className="hidden lg:block p-4 border-b border-border">
+      <div className="hidden lg:grid grid-cols-2 gap-2 p-4 border-b border-border">
         <Button
           variant="outline"
-          className="w-full h-auto min-h-10 py-2 whitespace-normal text-center leading-tight text-sm sm:text-base"
+          className="w-full h-auto min-h-10 py-2 px-2 whitespace-normal text-center leading-tight text-sm"
           onClick={() => setShowManualOrder(true)}
         >
-          <Globe className="w-4 h-4 mr-2" />
+          <Globe className="w-4 h-4 mr-2 shrink-0" />
           Platform Phone Order
         </Button>
-        <Button variant="outline" className="w-full mt-2" onClick={() => setReturnOpen(true)}>
+        <Button variant="outline" className="w-full h-auto min-h-10 py-2 px-2 text-sm" onClick={() => setReturnOpen(true)}>
           <Undo2 className="w-4 h-4 mr-2" />
           New Return
         </Button>

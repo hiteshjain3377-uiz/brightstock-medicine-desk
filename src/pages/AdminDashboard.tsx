@@ -439,7 +439,7 @@ const AdminDashboard = () => {
                 <Button 
                   variant="ghost" 
                   size="icon"
-                  className="w-full h-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                  className="w-full h-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={handleLogout}
                 >
                   <LogOut className="w-4 h-4" />
@@ -457,7 +457,7 @@ const AdminDashboard = () => {
             <Button 
               variant="ghost" 
               size="sm"
-              className="w-full h-8 justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+              className="w-full h-8 justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
               onClick={handleLogout}
             >
               <LogOut className="w-4 h-4 mr-2" />

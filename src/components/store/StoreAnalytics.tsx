@@ -1,3 +1,4 @@
+import { ReturnsAnalyticsCard } from "./ReturnsAnalyticsCard";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1072,6 +1073,12 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
           </CardContent>
         </Card>
       </div>
+
+      {(() => {
+        const tr = getBusinessDayRange(getCurrentBusinessDate(storeHours.resetTime), storeHours.catalogOpenTime, storeHours.catalogCloseTime, storeHours.resetTime);
+        const ws = new Date(new Date(tr.start).getTime() - 6 * 86_400_000).toISOString();
+        return <ReturnsAnalyticsCard storeId={storeId} revenue={revenue} todayStart={tr.start} weekStart={ws} formatCurrency={formatCurrency} />;
+      })()}
 
       {/* Dues KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

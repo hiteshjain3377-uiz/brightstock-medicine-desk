@@ -89,7 +89,7 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
     setSaving(true);
     try {
       try { localStorage.setItem(`salezy:stockout-by:${storeId}`, by); } catch { /* ignore */ }
-      const r = await saveCustomerReturn({ storeId, orderId: order?.id, orderNumber: order?.order_number, customerName, customerPhone, refundMode: refundMode === "No refund (exchange)" ? refundMode : refundMode, note, performedBy: by, lines: refundMode === "No refund (exchange)" ? lines.map((l) => ({ ...l, refund_amount: 0 })) : lines });
+      const r = await saveCustomerReturn({ storeId, orderId: order?.id, orderNumber: order?.order_number, customerName, customerPhone, refundMode: refundMode === "No refund (exchange)" ? refundMode : refundMode, note, performedBy: by, counterName: order?.counter_name || null, fullyReturned: !!order && orderItems.length > 0 && orderItems.every((i: any) => i.left - (lines.find((l) => l.key === i.id)?.quantity || 0) <= 0), lines: refundMode === "No refund (exchange)" ? lines.map((l) => ({ ...l, refund_amount: 0 })) : lines });
       toast({ title: `Return saved · ${r.creditNote}` });
       onOpenChange(false); onSaved();
     } catch (e: any) {

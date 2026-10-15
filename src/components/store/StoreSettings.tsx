@@ -43,6 +43,7 @@ import { isBillQrEnabled, setBillQrEnabled, syncBillQrFromDb } from "@/lib/bill-
 import { isReceiptPopupEnabled, setReceiptPopupEnabled, syncReceiptPopupFromDb } from "@/lib/receipt-popup";
 import { useCurrency } from "@/hooks/useCurrency";
 import { YourDetailsTab } from "./YourDetailsTab";
+import { LoggedInDevices } from "./LoggedInDevices";
 import { AddonRequiredDialog } from "@/components/subscription/AddonRequiredDialog";
 import AddonPurchaseSection from "@/components/subscription/AddonPurchaseSection";
 import { useStoreCurrencyPricing } from "@/hooks/useStoreCurrencyPricing";
@@ -2110,7 +2111,9 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Tab: Your Details */}
         <TabsContent value="your-details">
-          <YourDetailsTab storeId={storeId} />
+          <YourDetailsTab storeId={storeId}>
+            <LoggedInDevices storeId={storeId} />
+          </YourDetailsTab>
         </TabsContent>
 
         {/* Tab 2: Digital Catalog */}

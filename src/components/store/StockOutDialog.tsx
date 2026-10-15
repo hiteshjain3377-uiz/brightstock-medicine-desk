@@ -26,7 +26,7 @@ interface Props {
   onDone: (itemId: string, newStock: number, available: boolean) => void;
 }
 
-const byKey = (storeId: string) => `menufy:stockout-by:${storeId}`;
+const byKey = (storeId: string) => `salezy:stockout-by:${storeId}`;
 
 export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
   const { toast } = useToast();

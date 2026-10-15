@@ -107,7 +107,7 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
       const basePayload = {
         id: crypto.randomUUID(),
         store_id: storeId,
-        menu_item_id: item.id,
+        catalog_item_id: item.id,
         item_name: item.name,
         quantity: q,
         reason,

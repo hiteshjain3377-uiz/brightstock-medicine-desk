@@ -17,7 +17,7 @@ import {
 } from 'npm:@react-email/components@0.0.22'
 import { BrandFooter } from './_footer.tsx'
 
-const LOGO_URL = 'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
+const LOGO_URL = 'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
 
 interface InviteEmailProps {
   siteName: string

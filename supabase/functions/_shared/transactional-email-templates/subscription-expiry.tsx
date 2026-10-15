@@ -19,7 +19,7 @@ import type { TemplateEntry } from './registry.ts'
 const SITE_NAME = 'SALEzy by Bisionn'
 const SITE_URL = 'https://salezy.bisionn.in'
 const LOGO_URL =
-  'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png'
+  'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
 const BISIONN_LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 

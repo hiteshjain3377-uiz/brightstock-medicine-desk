@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
+import { revertStampForRejectedOrder } from "@/lib/stamp-revert";
 
 export const RETURN_REASONS = [
   "Wrong size / colour",
@@ -40,6 +41,10 @@ export interface ReturnInput {
   refundMode: string;
   note?: string | null;
   performedBy?: string | null;
+  /** Counter the original sale was billed at (for cash-till logging). */
+  counterName?: string | null;
+  /** True when every item of the linked order has now been returned. */
+  fullyReturned?: boolean;
   lines: ReturnLine[];
 }
 
@@ -93,5 +98,47 @@ export async function saveCustomerReturn(input: ReturnInput) {
   }
   const { error } = await (supabase as any).from("salezy_customer_returns").insert(rows);
   if (error) throw error;
+
+  // Cash refunds leave the till — log them as a counter cash-out so the
+  // cash register closes correctly. Best-effort: the return is already saved.
+  if (totalRefund > 0 && input.refundMode === "Cash") {
+    try {
+      const businessDate = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+      await (supabase as any).from("salezy_counter_expenses").insert({
+        store_id: input.storeId,
+        counter_name: (input.counterName || "Admin").trim() || "Admin",
+        business_date: businessDate,
+        amount: totalRefund,
+        category: "Customer Refund",
+        note: `Return ${cn}${input.orderNumber ? ` · order ${input.orderNumber}` : ""}${input.customerName ? ` · ${input.customerName}` : ""}`,
+        cashier_name: input.performedBy || null,
+        created_by_key: null,
+      });
+    } catch (e) { console.warn("cash refund log failed", e); }
+  }
+
+  // Whole order returned → take back the loyalty stamp earned for it.
+  if (input.fullyReturned && input.orderId && phone) {
+    await revertStampForRejectedOrder({ storeId: input.storeId, customerPhone: phone, orderId: input.orderId }).catch(() => null);
+  }
+
   return { creditNote: cn, totalRefund };
+}
+
+export interface OrderReturnSummary { qty: number; refund: number }
+
+/** Returned quantity + refund per order id, for order-list tags. */
+export async function fetchReturnsByOrder(orderIds: string[]): Promise<Map<string, OrderReturnSummary>> {
+  const map = new Map<string, OrderReturnSummary>();
+  if (!orderIds.length) return map;
+  for (let i = 0; i < orderIds.length; i += 200) {
+    const { data } = await (supabase as any).from("salezy_customer_returns")
+      .select("order_id, quantity, refund_amount").in("order_id", orderIds.slice(i, i + 200));
+    (data || []).forEach((r: any) => {
+      const m = map.get(r.order_id) || { qty: 0, refund: 0 };
+      m.qty += Number(r.quantity) || 0; m.refund += Number(r.refund_amount) || 0;
+      map.set(r.order_id, m);
+    });
+  }
+  return map;
 }

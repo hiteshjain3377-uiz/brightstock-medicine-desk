@@ -1,3 +1,4 @@
+import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-returns";
 import { useState, useEffect, useRef } from "react";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { Search, Filter, Clock, ChefHat, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText } from "lucide-react";
@@ -240,6 +241,8 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     setWalletModuleEnabled(!!(storeRes as any)?.data?.wallet_enabled);
   };
 
+  const [returnsByOrder, setReturnsByOrder] = useState<Map<string, OrderReturnSummary>>(new Map());
+
   const fetchOrders = async () => {
     setIsLoading(true);
 
@@ -264,6 +267,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
       })));
+      fetchReturnsByOrder(data.map((o: any) => o.id)).then(setReturnsByOrder).catch(() => {});
     }
     setIsLoading(false);
   };
@@ -984,6 +988,12 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       {getOrderTypeIcon(order.order_type)}
                       <span className="font-mono font-bold">{order.order_number}</span>
+                      {returnsByOrder.get(order.id) && (
+                        <Badge variant="outline" className="border-primary/40 text-primary text-[10px]">
+                          Returned · {returnsByOrder.get(order.id)!.qty} item{returnsByOrder.get(order.id)!.qty === 1 ? "" : "s"}
+                          {returnsByOrder.get(order.id)!.refund > 0 ? ` · ₹${returnsByOrder.get(order.id)!.refund.toFixed(2)} refunded` : ""}
+                        </Badge>
+                      )}
                       {kotMode && order.token_number != null && (
                         <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                           {formatToken(order.token_number)}

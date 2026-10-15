@@ -41,6 +41,8 @@ interface Customer {
   name: string;
   phone: string;
   total_orders: number;
+  returns_count?: number;
+  refunded?: number;
   total_spent: number;
   stamps: number;
   last_reminded_at?: string | null;
@@ -355,6 +357,20 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           c.birth_date = m.birth_date;
         }
       });
+
+      // Customer returns: count + refunded per phone
+      try {
+        const { data: rets } = await (supabase as any).from("salezy_customer_returns")
+          .select("customer_phone, refund_amount, return_group_id").eq("store_id", storeId).not("customer_phone", "is", null);
+        const seen = new Set<string>();
+        (rets || []).forEach((r: any) => {
+          const c = customerMap.get(r.customer_phone);
+          if (!c) return;
+          const g = `${r.customer_phone}:${r.return_group_id}`;
+          if (!seen.has(g)) { seen.add(g); c.returns_count = (c.returns_count || 0) + 1; }
+          c.refunded = (c.refunded || 0) + (Number(r.refund_amount) || 0);
+        });
+      } catch { /* returns table optional */ }
 
       const sorted = Array.from(customerMap.values()).sort((a, b) => b.total_spent - a.total_spent);
       setCustomers(sorted);
@@ -986,7 +1002,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                         +91 {customer.phone}
                       </div>
                     </TableCell>
-                    <TableCell className="text-center">{customer.total_orders}</TableCell>
+                    <TableCell className="text-center">
+                      {customer.total_orders}
+                      {(customer.returns_count || 0) > 0 && (
+                        <div className="text-[10px] text-muted-foreground whitespace-nowrap">
+                          {customer.returns_count} return{customer.returns_count === 1 ? "" : "s"}{(customer.refunded || 0) > 0 ? ` · ₹${customer.refunded!.toFixed(0)}` : ""}
+                        </div>
+                      )}
+                    </TableCell>
                     <TableCell className="text-center">
                       {(customer.dues_balance || 0) > 0 ? (
                         <Button

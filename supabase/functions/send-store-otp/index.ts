@@ -192,7 +192,7 @@ const handler = async (req: Request): Promise<Response> => {
                     <td align="center">
                       <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
                       <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 SALEzy. All rights reserved.</p>
-                      <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU</a>
+                      <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU CAPITAL</a>
                     </td>
                   </tr>
                 </table>

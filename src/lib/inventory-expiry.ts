@@ -62,5 +62,6 @@ export const STOCK_OUT_REASONS = [
   "Defective",
   "Wastage",
   "Lost / Stolen",
+  "Return",
   "Other",
 ] as const;

@@ -50,6 +50,7 @@ import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
+import { CustomerReturnDialog } from "./CustomerReturnDialog";
 
 interface Category {
   id: string;

@@ -20,6 +20,8 @@ export interface StockOutTotals {
   sellingLost: number;
   costLost: number;
   costKnown: boolean;
+  /** True when at least one entry has no saved cost price (excluded from cost totals). */
+  costMissing: boolean;
   recovered: number;
   pending: number;
   netLoss: number;
@@ -27,22 +29,20 @@ export interface StockOutTotals {
 
 export function computeStockOutTotals(rows: StockOutPrintRow[]): StockOutTotals {
   let qty = 0, sellingLost = 0, costLost = 0, recovered = 0, pending = 0;
-  let costKnown = false;
+  let costKnown = false, costMissing = false;
   for (const r of rows) {
     const q = Number(r.quantity) || 0;
     qty += q;
     sellingLost += q * (Number(r.unit_price) || 0);
-    // Cost basis per entry: saved cost price, or selling price only when no cost exists.
+    // Only entries with a saved cost price count toward the cost total.
     if (r.unit_cost != null && Number(r.unit_cost) > 0) { costKnown = true; costLost += q * Number(r.unit_cost); }
-    else costLost += q * (Number(r.unit_price) || 0);
+    else costMissing = true;
     const amt = Number(r.refund_amount) || 0;
     if (r.reason === "Return" && amt > 0) {
       if (r.refund_status === "Pending") pending += amt; else recovered += amt;
     }
   }
-  if (!costKnown) costLost = 0;
-  const base = costKnown ? costLost : sellingLost;
-  return { entries: rows.length, qty, sellingLost, costLost, costKnown, recovered, pending, netLoss: Math.max(base - recovered, 0) };
+  return { entries: rows.length, qty, sellingLost, costLost, costKnown, costMissing, recovered, pending, netLoss: Math.max(costLost - recovered, 0) };
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -133,7 +133,9 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
         items += `<div style="margin-bottom:3px">${itemRow(esc(r.item_name), q, v)}`;
         const meta: string[] = [`Time: ${fmtT(r.created_at)}`];
         if (r.performed_by) meta.push(`By: ${esc(r.performed_by)}`);
-        meta.push(`Cost: ${r.unit_cost != null && Number(r.unit_cost) > 0 ? m(q * Number(r.unit_cost)) : "Connect Expenses"}`);
+        meta.push(r.unit_cost != null && Number(r.unit_cost) > 0
+          ? `Cost: ${m(q * Number(r.unit_cost))}`
+          : `Cost: Connect Expenses`);
         if (r.reason === "Return" || r.supplier_name) meta.push(`Vendor: ${esc(r.supplier_name || "Connect Expenses")}`);
         if (r.reason === "Return" && r.refund_amount) meta.push(`Refund: ${m(Number(r.refund_amount))} (${esc(r.refund_status || "Received")})`);
         if (r.note) meta.push(`Note: ${esc(r.note)}`);
@@ -148,10 +150,11 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
   const totals = section(`<div style="font-size: 9px">
     ${row("Total Qty:", String(t.qty))}
     ${row("Value lost (selling):", m(t.sellingLost))}
-    ${row("Value lost (cost):", t.costKnown ? m(t.costLost) : "Connect Expenses")}
+    ${row("Value lost (cost):", !t.costKnown ? "Connect Expenses" : t.costMissing ? `${m(t.costLost)} + Connect Expenses` : m(t.costLost))}
     ${row("Money recovered:", m(t.recovered))}
     ${t.pending > 0 ? row("Pending refunds:", m(t.pending)) : ""}
-    ${row("NET LOSS (COST):", t.costKnown ? m(t.netLoss) : "N/A", "font-weight:bold;font-size: 11px;border-top:1px solid #000;padding-top:2px;margin-top:2px")}
+    ${row("NET LOSS (COST):", !t.costKnown ? "N/A" : t.costMissing ? `${m(t.netLoss)} + Expenses` : m(t.netLoss), "font-weight:bold;font-size: 11px;border-top:1px solid #000;padding-top:2px;margin-top:2px")}
+    ${t.costMissing && t.costKnown ? `<div style="font-size: 7px">Items without a cost price are not included. Connect Expenses to add them.</div>` : ""}
   </div>`);
 
   const footer = `<div style="font-size: 9px;margin-top:10px">Checked by: ________________</div>

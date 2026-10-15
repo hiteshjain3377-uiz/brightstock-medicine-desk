@@ -163,11 +163,17 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
 
   const width = o.paper === "a4" ? "190mm" : o.paper === "80" ? "72mm" : "48mm";
   const page = o.paper === "a4" ? "A4" : `${o.paper}mm auto`;
+  const isThermal = o.paper !== "a4";
+  const paperMm = o.paper === "80" ? 80 : 58;
+  // Thermal: size the page to the full receipt height so it prints as one
+  // continuous strip with no page breaks, however long it gets.
+  const fitScript = isThermal ? `<script>(function(){function fit(){try{var el=document.querySelector('.receipt-container');var h=Math.ceil((el?el.scrollHeight:document.body.scrollHeight)*25.4/96)+12;var s=document.createElement('style');s.textContent='@page{size:${paperMm}mm '+h+'mm;margin:0}';document.head.appendChild(s);}catch(e){}}if(document.readyState==='complete')fit();else window.addEventListener('load',fit);})();</script>` : "";
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stock-Out Report</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}@page{size:${page};margin:${o.paper === "a4" ? "10mm" : "0"}}
+<style>*{margin:0;padding:0;box-sizing:border-box}@page{size:${isThermal ? `${paperMm}mm 3000mm` : page};margin:${o.paper === "a4" ? "10mm" : "0"}}
 body{font-family:'Courier New',Courier,monospace;font-size:10px;line-height:1.2;background:#fff;color:#000}
 .receipt-container{width:${width};padding:2mm;margin:0 auto}img{display:block}
-@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
+${isThermal ? ".receipt-container,.receipt-container *{page-break-inside:avoid;break-inside:avoid}" : ""}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>${fitScript}</head><body>
 <div class="receipt-container">${header}${title}${info}${itemsBlock}${totals}${footer}</div></body></html>`;
   printHtmlDocument(html);
 }

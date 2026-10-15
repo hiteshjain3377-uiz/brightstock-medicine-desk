@@ -1638,16 +1638,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             </div>
 
 
-            <div className="space-y-2">
-              <Label htmlFor="google_review_url">Google review URL</Label>
-              <Input
-                id="google_review_url"
-                value={settings.google_review_url}
-                onChange={(e) => handleChange("google_review_url", e.target.value)}
-                placeholder="https://g.page/r/..."
-              />
-              <p className="text-xs text-muted-foreground">Google review link for customers to leave reviews</p>
-            </div>
           </CardContent>
         </Card>
 

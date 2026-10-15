@@ -1,7 +1,7 @@
 import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-returns";
 import { useState, useEffect, useRef } from "react";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
-import { Search, Filter, Clock, ChefHat, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText } from "lucide-react";
+import { Search, Filter, Clock, ShoppingBag, CheckCircle, XCircle, Truck, Utensils, Coffee, Eye, Printer, RefreshCw, Wallet, Smartphone, CreditCard, Globe, Store, MessageCircle, CalendarIcon, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -747,7 +747,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   const getOrderTypeIcon = (type: string) => {
     switch (type) {
-      case "dine_in": return <Utensils className="w-4 h-4" />;
+      case "dine_in": return <ShoppingBag className="w-4 h-4" />;
       case "takeaway": return <Coffee className="w-4 h-4" />;
       case "delivery": return <Truck className="w-4 h-4" />;
       default: return null;
@@ -1116,7 +1116,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                             onClick={() => handlePrintKOT(order)}
                             title="Print Operations Order Ticket (no prices) & send to operations"
                           >
-                            <ChefHat className="w-4 h-4 mr-1" />
+                            <ShoppingBag className="w-4 h-4 mr-1" />
                             Order Ticket
                           </Button>
                         )}
@@ -1398,7 +1398,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         handlePrintKOT(ord);
                       }}
                     >
-                      <ChefHat className="w-4 h-4 mr-1" />
+                      <ShoppingBag className="w-4 h-4 mr-1" />
                       Print Order Ticket
                     </Button>
                     <Button

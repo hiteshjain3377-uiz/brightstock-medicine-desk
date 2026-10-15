@@ -183,15 +183,15 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
                   </Select>
                 ) : (
                   <Select value="" onValueChange={() => {}}>
-                    <SelectTrigger><SelectValue placeholder="Connect Expenses" /></SelectTrigger>
-                    <SelectContent><SelectItem value="connect" disabled>Connect Expenses to see your vendors</SelectItem></SelectContent>
+                    <SelectTrigger><SelectValue placeholder="Connect XPNDly" /></SelectTrigger>
+                    <SelectContent><SelectItem value="connect" disabled>Connect XPNDly to see your vendors</SelectItem></SelectContent>
                   </Select>
                 )}
               </div>
               <div>
                 <Label>Amount refunded / credited</Label>
                 <Input type="number" min={0} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} />
-                {unitCost == null && <p className="text-xs text-muted-foreground mt-1">Cost price not set — using selling price. Connect Expenses to use cost price.</p>}
+                {unitCost == null && <p className="text-xs text-muted-foreground mt-1">Cost price not set — using selling price. Connect XPNDly to use cost price.</p>}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>

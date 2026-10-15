@@ -113,7 +113,7 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
       const merged = new Map<string, { q: number; v: number; refund: number; vendors: Set<string> }>();
       for (const r of list) {
         const cur = merged.get(r.item_name) || { q: 0, v: 0, refund: 0, vendors: new Set<string>() };
-        if (r.reason === "Return") cur.vendors.add(r.supplier_name || "Connect Expenses");
+        if (r.reason === "Return") cur.vendors.add(r.supplier_name || "Connect XPNDly");
         cur.q += Number(r.quantity) || 0;
         cur.v += (Number(r.quantity) || 0) * (Number(r.unit_price) || 0);
         cur.refund += Number(r.refund_amount) || 0;
@@ -135,8 +135,8 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
         if (r.performed_by) meta.push(`By: ${esc(r.performed_by)}`);
         meta.push(r.unit_cost != null && Number(r.unit_cost) > 0
           ? `Cost: ${m(q * Number(r.unit_cost))}`
-          : `Cost: Connect Expenses`);
-        if (r.reason === "Return" || r.supplier_name) meta.push(`Vendor: ${esc(r.supplier_name || "Connect Expenses")}`);
+          : `Cost: Connect XPNDly`);
+        if (r.reason === "Return" || r.supplier_name) meta.push(`Vendor: ${esc(r.supplier_name || "Connect XPNDly")}`);
         if (r.reason === "Return" && r.refund_amount) meta.push(`Refund: ${m(Number(r.refund_amount))} (${esc(r.refund_status || "Received")})`);
         if (r.note) meta.push(`Note: ${esc(r.note)}`);
         items += meta.map((x) => `<div style="font-size: 8px;padding-left:6px">${x}</div>`).join("") + `</div>`;
@@ -150,11 +150,11 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
   const totals = section(`<div style="font-size: 9px">
     ${row("Total Qty:", String(t.qty))}
     ${row("Value lost (selling):", m(t.sellingLost))}
-    ${row("Value lost (cost):", !t.costKnown ? "Connect Expenses" : t.costMissing ? `${m(t.costLost)} + Connect Expenses` : m(t.costLost))}
+    ${row("Value lost (cost):", !t.costKnown ? "Connect XPNDly" : t.costMissing ? `${m(t.costLost)} + Connect XPNDly` : m(t.costLost))}
     ${row("Money recovered:", m(t.recovered))}
     ${t.pending > 0 ? row("Pending refunds:", m(t.pending)) : ""}
-    ${row("NET LOSS (COST):", !t.costKnown ? "N/A" : t.costMissing ? `${m(t.netLoss)} + Expenses` : m(t.netLoss), "font-weight:bold;font-size: 11px;border-top:1px solid #000;padding-top:2px;margin-top:2px")}
-    ${t.costMissing && t.costKnown ? `<div style="font-size: 7px">Items without a cost price are not included. Connect Expenses to add them.</div>` : ""}
+    ${row("NET LOSS (COST):", t.costMissing ? `${m(t.netLoss)} + XPNDly` : m(t.netLoss), "font-weight:bold;font-size: 11px;border-top:1px solid #000;padding-top:2px;margin-top:2px")}
+    ${t.costMissing ? `<div style="font-size: 7px;margin-top:2px">Items without a cost price are not included. Connect XPNDly to add them.</div>` : ""}
   </div>`);
 
   const footer = `<div style="font-size: 9px;margin-top:10px">Checked by: ________________</div>

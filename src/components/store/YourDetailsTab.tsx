@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +42,7 @@ const EMPTY: DetailsForm = {
   second_owner_whatsapp_number: "",
 };
 
-export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { children?: React.ReactNode }) => {
+export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { children?: ReactNode }) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

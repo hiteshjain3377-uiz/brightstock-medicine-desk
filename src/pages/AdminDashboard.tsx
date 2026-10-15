@@ -43,6 +43,8 @@ import { RepeatCustomersReport } from "@/components/admin/RepeatCustomersReport"
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
+import { callSessions, clearSessionToken, describeDevice } from "@/lib/admin-session";
+import { isDemoMode as isDemoSession } from "@/lib/supabase";
 import { refreshStorageMode } from "@/lib/storage-mode";
 import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 import { cn } from "@/lib/utils";
@@ -238,8 +240,31 @@ const AdminDashboard = () => {
       supabase.removeChannel(channel);
     };
   }, [storeData?.id, navigate, toast]);
+  // Track this device's login; sign out if removed from another device
+  useEffect(() => {
+    if (!storeData?.id || isDemoSession()) return;
+    const id = storeData.id;
+    const kick = () => {
+      clearSessionToken();
+      localStorage.removeItem("currentStore");
+      setCurrentLocalStoreId(null);
+      toast({ title: "Signed out", description: "This device's access was removed.", variant: "destructive" });
+      navigate("/admin/login");
+    };
+    const check = async (action: string) => {
+      try {
+        const r = await callSessions(action, id, action === "register" ? { device_name: describeDevice() } : {});
+        if (r?.revoked) kick();
+      } catch { /* network issue: try again later */ }
+    };
+    check("register");
+    const t = setInterval(() => check("check"), 30000);
+    return () => clearInterval(t);
+  }, [storeData?.id, navigate, toast]);
+
   const handleLogout = () => {
     localStorage.removeItem("currentStore");
+    clearSessionToken();
     setCurrentLocalStoreId(null);
     toast({ title: "Logged out successfully" });
     navigate("/admin/login");

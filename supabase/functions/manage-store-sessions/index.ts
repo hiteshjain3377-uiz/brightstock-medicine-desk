@@ -18,9 +18,7 @@ Deno.serve(async (req) => {
     if (typeof session_token !== "string" || session_token.length < 20 || session_token.length > 200)
       return json({ error: "Invalid session" }, 400);
 
-    const db = createHostClient(); void ({
-      auth: { persistSession: false },
-    });
+    const db = createHostClient();
 
     const { data: me } = await db.from("salezy_store_admin_sessions").select("*")
       .eq("session_token", session_token).maybeSingle();

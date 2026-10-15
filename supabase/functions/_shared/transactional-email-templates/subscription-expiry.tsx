@@ -26,7 +26,7 @@ const BISIONN_LOGO_URL =
 const ACCENT = '#003a77'
 const WARNING = '#003a77'
 const URGENT = '#003a77'
-const SOFT_BG = '#ddedfc'
+const SOFT_BG = '#bfd7fa'
 
 interface SubscriptionExpiryProps {
   ownerName?: string
@@ -200,7 +200,7 @@ export const template = {
   displayName: 'Subscription Expiring / Expired Alert',
   previewData: {
     ownerName: 'Rahul Sharma',
-    storeName: 'Aurora Retail',
+    storeName: 'SALEzy Mart',
     planLabel: 'Pro — 12 Months',
     tierLabel: 'Pro',
     endDate: '30 Apr 2026',

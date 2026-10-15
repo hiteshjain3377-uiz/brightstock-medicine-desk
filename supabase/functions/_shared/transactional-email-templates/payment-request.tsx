@@ -181,7 +181,7 @@ const text = {
   margin: '0 0 20px',
 }
 const invoiceBox = {
-  backgroundColor: '#ddedfc',
+  backgroundColor: '#bfd7fa',
   borderRadius: '12px',
   padding: '20px 24px',
   margin: '24px 0',
@@ -206,7 +206,7 @@ const amountValue = {
   margin: '0',
 }
 const divider = {
-  borderTop: '1px dashed #bfd7fa',
+  borderTop: '1px dashed #fca5a5',
   margin: '14px 0 10px',
 }
 const button = {

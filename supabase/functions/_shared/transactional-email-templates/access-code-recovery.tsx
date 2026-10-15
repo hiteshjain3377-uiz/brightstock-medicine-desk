@@ -23,7 +23,7 @@ const BISIONN_LOGO_URL =
   'https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png'
 
 const ACCENT = '#003a77'
-const SOFT_BG = '#ddedfc'
+const SOFT_BG = '#bfd7fa'
 
 interface StoreCredential {
   name: string
@@ -141,7 +141,7 @@ export const template = {
   previewData: {
     ownerName: 'Rahul Sharma',
     stores: [
-      { name: 'Aurora Retail', access_code: 'CAF123', admin_password: 'CAF123' },
+      { name: 'SALEzy Mart', access_code: 'CAF123', admin_password: 'CAF123' },
       { name: 'Aurora Express', access_code: 'AUR456', admin_password: 'secret' },
     ],
   },

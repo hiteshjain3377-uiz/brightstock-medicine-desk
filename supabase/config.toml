@@ -1,1 +1,3 @@
 project_id = "qfznipevmvunjnrakibg"
+[functions.manage-store-sessions]
+verify_jwt = false

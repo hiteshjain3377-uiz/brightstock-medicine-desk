@@ -3232,3 +3232,4 @@ ALTER TABLE public.salezy_stores
 COMMENT ON COLUMN public.salezy_stores.label_print_settings IS
   'Barcode sticker settings for this store only (JSON).';
 NOTIFY pgrst, 'reload schema';
+

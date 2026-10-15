@@ -1206,6 +1206,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 onChange={e => setLowStockThreshold(parseInt(e.target.value) || 1)}
               />
             </div>
+            <div>
+              <Label>Near expiry alert (days before expiry)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={nearDays}
+                onChange={e => setNearDays(Math.max(0, parseInt(e.target.value) || 0))}
+              />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAlertConfig(false)}>Cancel</Button>

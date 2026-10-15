@@ -9,6 +9,7 @@ import { PackageMinus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { insertRow, updateRow } from "@/lib/offline/writes";
 import { STOCK_OUT_REASONS } from "@/lib/inventory-expiry";
+import { supabase } from "@/lib/supabase";
 
 export interface StockOutTarget {
   id: string;
@@ -35,6 +36,12 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
   const [note, setNote] = useState("");
   const [by, setBy] = useState("");
   const [saving, setSaving] = useState(false);
+  const [unitCost, setUnitCost] = useState<number | null>(null);
+  const [vendors, setVendors] = useState<{ id: string; name: string }[]>([]);
+  const [vendorId, setVendorId] = useState("");
+  const [refundAmount, setRefundAmount] = useState("");
+  const [refundStatus, setRefundStatus] = useState("Received");
+  const [refundMode, setRefundMode] = useState("Cash");
 
   useEffect(() => {
     if (!item) return;
@@ -42,10 +49,31 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
     setReason(item.expired ? "Expired" : "");
     setNote("");
     try { setBy(localStorage.getItem(byKey(storeId)) || ""); } catch { setBy(""); }
+    setUnitCost(null); setVendorId(""); setRefundAmount(""); setRefundStatus("Received"); setRefundMode("Cash");
+    let alive = true;
+    (async () => {
+      try {
+        const { data, error } = await (supabase as any).from("salezy_catalog_items").select("cost_price").eq("id", item.id).maybeSingle();
+        const c = !error && data && data.cost_price != null && Number(data.cost_price) > 0 ? Number(data.cost_price) : null;
+        if (alive) setUnitCost(c);
+      } catch { /* offline or no column */ }
+      try {
+        const { data, error } = await (supabase as any).from("salezy_expenses_vendors").select("id, name").eq("store_id", storeId).order("name");
+        if (alive) setVendors(!error && Array.isArray(data) ? data : []);
+      } catch { if (alive) setVendors([]); }
+    })();
+    return () => { alive = false; };
   }, [item, storeId]);
 
+  const isReturn = reason === "Return";
+  useEffect(() => {
+    if (!isReturn) return;
+    const qn = parseInt(qty);
+    if (Number.isFinite(qn) && qn > 0) setRefundAmount(String(((unitCost ?? item?.price ?? 0) * qn).toFixed(2)));
+  }, [isReturn, qty, unitCost, item]);
+
   const current = Math.max(item?.stock ?? 0, 0);
-  const q = parseFloat(qty);
+  const q = parseInt(qty);
   const qtyValid = Number.isFinite(q) && q > 0 && q <= current;
   const noteNeeded = reason === "Other" && !note.trim();
   const canSave = !!item && qtyValid && !!reason && !noteNeeded && !saving;
@@ -64,7 +92,20 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
         { label: `Stock out · ${item.name}` },
       );
       if (upd.error) throw new Error(upd.error);
-      const ins = await insertRow(storeId, "inventory_stock_outs", {
+      const vendor = vendors.find((v) => v.id === vendorId);
+      const extra: Record<string, unknown> = { unit_cost: unitCost };
+      if (isReturn) {
+        Object.assign(extra, {
+          return_type: "supplier",
+          refund_amount: Number(refundAmount) || 0,
+          refund_status: refundStatus,
+          refund_mode: refundMode,
+          supplier_name: vendor?.name || null,
+          vendor_id: vendor?.id || null,
+        });
+      }
+      const basePayload = {
+        id: crypto.randomUUID(),
         store_id: storeId,
         catalog_item_id: item.id,
         item_name: item.name,
@@ -76,7 +117,12 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
         stock_after: newStock,
         unit_price: Number(item.price) || 0,
         created_at: new Date().toISOString(),
-      }, `Stock out · ${item.name}`);
+      };
+      let ins = await insertRow(storeId, "inventory_stock_outs", { ...basePayload, ...extra }, `Stock out · ${item.name}`);
+      // Older database without the new money columns: still save the basic history.
+      if (ins.error && /column|schema cache/i.test(String(ins.error))) {
+        ins = await insertRow(storeId, "inventory_stock_outs", basePayload, `Stock out · ${item.name}`);
+      }
       if (ins.error) {
         toast({
           title: "Stock reduced, but history wasn't saved",
@@ -86,7 +132,7 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
       } else {
         toast({
           title: `${q} × ${item.name} stocked out`,
-          description: (upd.queued || ins.queued) ? "Saved on this device — will sync when internet is back." : newStock === 0 ? "Item is now out of stock and hidden from billing." : undefined,
+          description: (upd.queued || ins.queued) ? "Saved on this device — will sync when internet is back." : newStock === 0 ? "Item is now out of stock and hidden from POS." : undefined,
         });
       }
       try { if (by.trim()) localStorage.setItem(byKey(storeId), by.trim()); } catch { /* ignore */ }
@@ -111,9 +157,9 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
         <div className="space-y-4">
           <div>
             <Label>Quantity to remove *</Label>
-            <Input type="number" step="any" min={0} max={current} value={qty} onChange={(e) => setQty(e.target.value)} />
+            <Input type="number" min={1} max={current} value={qty} onChange={(e) => setQty(e.target.value)} />
             {qty !== "" && !qtyValid && (
-              <p className="text-xs text-destructive mt-1">Enter a number more than 0 and up to {current}.</p>
+              <p className="text-xs text-destructive mt-1">Enter a number between 1 and {current}.</p>
             )}
           </div>
           <div>
@@ -125,6 +171,46 @@ export function StockOutDialog({ storeId, item, onClose, onDone }: Props) {
               </SelectContent>
             </Select>
           </div>
+          {isReturn && (
+            <div className="space-y-3 rounded-md border p-3">
+              <p className="text-sm font-medium">Return to supplier</p>
+              <div>
+                <Label>Vendor</Label>
+                {vendors.length > 0 ? (
+                  <Select value={vendorId} onValueChange={setVendorId}>
+                    <SelectTrigger><SelectValue placeholder="Select vendor (optional)" /></SelectTrigger>
+                    <SelectContent>{vendors.map((v) => <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>)}</SelectContent>
+                  </Select>
+                ) : (
+                  <Select value="" onValueChange={() => {}}>
+                    <SelectTrigger><SelectValue placeholder="Connect Expenses" /></SelectTrigger>
+                    <SelectContent><SelectItem value="connect" disabled>Connect Expenses to see your vendors</SelectItem></SelectContent>
+                  </Select>
+                )}
+              </div>
+              <div>
+                <Label>Amount refunded / credited</Label>
+                <Input type="number" min={0} step="0.01" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} />
+                {unitCost == null && <p className="text-xs text-muted-foreground mt-1">Cost price not set — using selling price. Connect Expenses to use cost price.</p>}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label>Refund status</Label>
+                  <Select value={refundStatus} onValueChange={setRefundStatus}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{["Received", "Pending", "Credit note"].map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Refund mode</Label>
+                  <Select value={refundMode} onValueChange={setRefundMode}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{["Cash", "UPI", "Bank", "Adjust in next bill"].map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          )}
           <div>
             <Label>Note{reason === "Other" ? " *" : ""}</Label>
             <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={reason === "Other" ? "Describe the reason" : "Optional"} maxLength={300} />

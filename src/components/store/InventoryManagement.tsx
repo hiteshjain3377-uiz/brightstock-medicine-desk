@@ -17,10 +17,13 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Package, Search, Filter, Plus, Edit2, Trash2, AlertTriangle,
   TrendingUp, PackageX, PackageCheck, RefreshCw, Save, X,
-  Download, Upload, Bell, Settings, Leaf, Star, Sparkles
+  Download, Upload, Bell, Settings, Leaf, Star, Sparkles, PackageMinus, CalendarClock
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { StockOutDialog, type StockOutTarget } from "./StockOutDialog";
+import { StockOutHistory } from "./StockOutHistory";
+import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatExpiryDate, daysUntilExpiry } from "@/lib/inventory-expiry";
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -40,6 +43,7 @@ interface InventoryItem {
   stock: number | null;
   category_id: string;
   category_name?: string;
+  expiry_date?: string | null;
 }
 
 interface Category {
@@ -109,15 +113,23 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [lookingUp, setLookingUp] = useState<BlockKey | null>(null);
   const [generating, setGenerating] = useState<BlockKey | null>(null);
 
+  // Stock out / expiry
+  const [stockOutTarget, setStockOutTarget] = useState<StockOutTarget | null>(null);
+  const [invTab, setInvTab] = useState("inventory");
+  const [historyKey, setHistoryKey] = useState(0);
+  const [nearDays, setNearDays] = useState(() => getNearExpiryDays(storeId));
+
   // Load threshold from localStorage
   useEffect(() => {
     const saved = localStorage.getItem(`inventory_low_stock_threshold_${storeId}`);
     if (saved) setLowStockThreshold(parseInt(saved));
+    setNearDays(getNearExpiryDays(storeId));
   }, [storeId]);
 
   const saveThreshold = (val: number) => {
     setLowStockThreshold(val);
     localStorage.setItem(`inventory_low_stock_threshold_${storeId}`, val.toString());
+    setNearExpiryDays(storeId, nearDays);
     setShowAlertConfig(false);
     setAlertDismissed(false);
     toast({ title: `Low stock threshold set to ${val}` });
@@ -127,7 +139,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
       supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id").eq("store_id", storeId).not("stock", "is", null).order("name"),
+      supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date").eq("store_id", storeId).not("stock", "is", null).order("name"),
       supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -589,6 +601,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const inStock = items.filter(i => i.stock === null || i.stock > lowStockThreshold).length;
   const lowStockItems = items.filter(i => i.stock !== null && i.stock > 0 && i.stock <= lowStockThreshold);
   const outOfStock = items.filter(i => i.stock !== null && i.stock <= 0).length;
+  const nearExpiryItems = items
+    .filter(i => { const st = expiryState(i.expiry_date, nearDays); return st === "near" || st === "expired"; })
+    .sort((a, b) => (daysUntilExpiry(a.expiry_date) ?? 0) - (daysUntilExpiry(b.expiry_date) ?? 0));
+  const openStockOut = (item: InventoryItem) => setStockOutTarget({
+    id: item.id, name: item.name, stock: item.stock, price: Number(item.price) || 0,
+    is_available: item.is_available, expired: expiryState(item.expiry_date, nearDays) === "expired",
+  });
 
   return (
     <div className="space-y-6">
@@ -639,6 +658,18 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         </div>
       </div>
 
+      <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
+        <TabsList className="flex-wrap h-auto">
+          <TabsTrigger value="inventory">Inventory</TabsTrigger>
+          <TabsTrigger value="near-expiry" className="gap-1.5">
+            Near Expiry
+            {nearExpiryItems.length > 0 && (
+              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{nearExpiryItems.length}</Badge>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
+        </TabsList>
+        <TabsContent value="inventory" className="space-y-6 mt-0">
       {/* Low Stock Alert Banner */}
       {lowStockItems.length > 0 && !alertDismissed && (
         <Card className="border-yellow-500/50 bg-yellow-500/5">
@@ -860,6 +891,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <Button size="icon" variant="ghost" className="h-8 w-8" title="Stock out" disabled={(item.stock ?? 0) <= 0} onClick={() => openStockOut(item)}>
+                            <PackageMinus className="w-4 h-4" />
+                          </Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => openEdit(item)}>
                             <Edit2 className="w-4 h-4" />
                           </Button>
@@ -876,6 +910,84 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="near-expiry" className="mt-0">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2"><CalendarClock className="w-4 h-4" /> Near Expiry Items</CardTitle>
+              <CardDescription>
+                Items expiring within {nearDays} day{nearDays === 1 ? "" : "s"}, and items already expired. They stay in inventory and billing until you stock them out.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {nearExpiryItems.length === 0 ? (
+                <div className="py-10 text-center text-sm text-muted-foreground">No items are near expiry. Add an expiry date to items from Edit Item.</div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Item</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Stock</TableHead>
+                        <TableHead>Expiry Date</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {nearExpiryItems.map(item => {
+                        const st = expiryState(item.expiry_date, nearDays);
+                        return (
+                          <TableRow key={item.id}>
+                            <TableCell className="font-medium">{item.name}</TableCell>
+                            <TableCell><Badge variant="secondary" className="text-xs">{item.category_name}</Badge></TableCell>
+                            <TableCell>{item.stock ?? "—"}</TableCell>
+                            <TableCell className="whitespace-nowrap">{formatExpiryDate(item.expiry_date)}</TableCell>
+                            <TableCell>
+                              <Badge
+                                variant={st === "expired" ? "destructive" : "outline"}
+                                className={cn("text-xs", st === "near" && "bg-orange-500/10 text-orange-600 border-orange-500/30")}
+                              >
+                                {expiryLabel(item.expiry_date)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <Button size="sm" variant="outline" disabled={(item.stock ?? 0) <= 0} onClick={() => openStockOut(item)}>
+                                  <PackageMinus className="w-4 h-4 mr-1" /> Stock Out
+                                </Button>
+                                <Button size="sm" variant="ghost" onClick={() => openEdit(item)}>
+                                  <Edit2 className="w-4 h-4 mr-1" /> Edit
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="stock-out-history" className="mt-0">
+          <StockOutHistory storeId={storeId} refreshKey={historyKey} />
+        </TabsContent>
+      </Tabs>
+
+      <StockOutDialog
+        storeId={storeId}
+        item={stockOutTarget}
+        onClose={() => setStockOutTarget(null)}
+        onDone={(id, newStock, available) => {
+          setItems(prev => prev.map(i => i.id === id ? { ...i, stock: newStock, is_available: available } : i));
+          setHistoryKey(k => k + 1);
+        }}
+      />
 
       {/* Add/Edit Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={v => { if (!v) { setAddDialogOpen(false); setEditItem(null); resetForm(); } }}>
@@ -1092,6 +1204,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 min="1"
                 value={lowStockThreshold}
                 onChange={e => setLowStockThreshold(parseInt(e.target.value) || 1)}
+              />
+            </div>
+            <div>
+              <Label>Near expiry alert (days before expiry)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={nearDays}
+                onChange={e => setNearDays(Math.max(0, parseInt(e.target.value) || 0))}
               />
             </div>
           </div>

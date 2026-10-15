@@ -1,0 +1,223 @@
+import { useEffect, useMemo, useState } from "react";
+import * as XLSX from "xlsx";
+import { supabase } from "@/lib/supabase";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Download, RefreshCw, Search, PackageMinus, Hash, Wallet } from "lucide-react";
+import { useCurrency } from "@/hooks/useCurrency";
+import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
+import { getPresetBusinessRange } from "@/lib/business-day";
+import { STOCK_OUT_REASONS } from "@/lib/inventory-expiry";
+import { getUnsyncedRows } from "@/lib/offline/writes";
+
+interface Row {
+  id: string;
+  item_name: string;
+  quantity: number;
+  reason: string;
+  note: string | null;
+  performed_by: string | null;
+  stock_before: number | null;
+  stock_after: number | null;
+  unit_price: number;
+  created_at: string;
+  pending?: boolean;
+}
+
+const PRESETS = [
+  { key: "today", label: "Today" },
+  { key: "yesterday", label: "Yesterday" },
+  { key: "7days", label: "Last 7 days" },
+  { key: "month", label: "This month" },
+  { key: "year", label: "This year" },
+  { key: "custom", label: "Custom range" },
+];
+
+export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refreshKey: number }) {
+  const cs = useCurrency(storeId);
+  const { resetTime } = useStoreBusinessDay(storeId);
+  const [preset, setPreset] = useState("today");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [reason, setReason] = useState("all");
+  const [search, setSearch] = useState("");
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [setupMissing, setSetupMissing] = useState(false);
+
+  const range = useMemo(() => {
+    if (preset === "custom") {
+      if (!from || !to) return null;
+      return {
+        start: new Date(`${from}T00:00:00`).toISOString(),
+        end: new Date(`${to}T23:59:59.999`).toISOString(),
+      };
+    }
+    return getPresetBusinessRange(preset, resetTime);
+  }, [preset, from, to, resetTime]);
+
+  const load = async () => {
+    if (!range) return;
+    setLoading(true);
+    const { data, error } = await (supabase as any)
+      .from("salezy_inventory_stock_outs")
+      .select("id, item_name, quantity, reason, note, performed_by, stock_before, stock_after, unit_price, created_at")
+      .eq("store_id", storeId)
+      .gte("created_at", range.start)
+      .lt("created_at", range.end)
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    setSetupMissing(!!error && /does not exist|schema cache|relation/i.test(String(error.message)));
+
+    // Include stock-outs saved on this device that haven't synced yet.
+    let pending: Row[] = [];
+    try {
+      const local = await getUnsyncedRows(storeId, "inventory_stock_outs");
+      const ids = new Set(((data as Row[]) || []).map((r) => r.id));
+      pending = (local as Row[])
+        .filter((l) => !ids.has(l.id))
+        .map((l) => ({ ...l, pending: true }))
+        .filter((r) => r.created_at >= range.start && r.created_at < range.end);
+    } catch { /* ignore */ }
+
+    setRows([...pending, ...(((data as Row[]) || []))].sort((a, b) => b.created_at.localeCompare(a.created_at)));
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [storeId, range?.start, range?.end, refreshKey]);
+
+  const filtered = rows.filter((r) =>
+    (reason === "all" || r.reason === reason) &&
+    (!search || r.item_name.toLowerCase().includes(search.toLowerCase())),
+  );
+
+  const totalQty = filtered.reduce((s, r) => s + (Number(r.quantity) || 0), 0);
+  const totalValue = filtered.reduce((s, r) => s + (Number(r.quantity) || 0) * (Number(r.unit_price) || 0), 0);
+
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+
+  const exportExcel = () => {
+    const data = filtered.map((r) => ({
+      "Date": fmtDate(r.created_at),
+      "Time": fmtTime(r.created_at),
+      "Item": r.item_name,
+      "Quantity": r.quantity,
+      "Reason": r.reason,
+      "Note": r.note || "",
+      "Done By": r.performed_by || "",
+      "Stock Before": r.stock_before ?? "",
+      "Stock After": r.stock_after ?? "",
+      "Unit Price": Number(r.unit_price) || 0,
+      "Value Lost": (Number(r.quantity) || 0) * (Number(r.unit_price) || 0),
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws["!cols"] = [{ wch: 14 }, { wch: 10 }, { wch: 25 }, { wch: 10 }, { wch: 20 }, { wch: 30 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Stock Out History");
+    XLSX.writeFile(wb, `stock_out_history_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
+  return (
+    <div className="space-y-4">
+      {setupMissing && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="py-3 text-sm text-destructive">
+            Stock-out history needs a one-time setup on the database. Please ask your admin to complete it.
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card><CardContent className="pt-4 pb-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><PackageMinus className="w-5 h-5 text-primary" /></div>
+          <div><p className="text-2xl font-bold">{filtered.length}</p><p className="text-xs text-muted-foreground">Stock-outs</p></div>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center"><Hash className="w-5 h-5 text-yellow-600" /></div>
+          <div><p className="text-2xl font-bold">{totalQty}</p><p className="text-xs text-muted-foreground">Total quantity</p></div>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4 pb-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center"><Wallet className="w-5 h-5 text-destructive" /></div>
+          <div><p className="text-2xl font-bold">{cs}{totalValue.toFixed(2)}</p><p className="text-xs text-muted-foreground">Estimated value lost</p></div>
+        </CardContent></Card>
+      </div>
+
+      <Card>
+        <CardContent className="pt-4 space-y-4">
+          <div className="flex flex-col md:flex-row gap-2 md:items-center">
+            <Select value={preset} onValueChange={setPreset}>
+              <SelectTrigger className="md:w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>{PRESETS.map((p) => <SelectItem key={p.key} value={p.key}>{p.label}</SelectItem>)}</SelectContent>
+            </Select>
+            {preset === "custom" && (
+              <div className="flex gap-2">
+                <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="md:w-40" />
+                <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="md:w-40" />
+              </div>
+            )}
+            <Select value={reason} onValueChange={setReason}>
+              <SelectTrigger className="md:w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All reasons</SelectItem>
+                {STOCK_OUT_REASONS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input placeholder="Search item..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={load}><RefreshCw className="w-4 h-4 mr-1" /> Refresh</Button>
+              <Button variant="outline" size="sm" onClick={exportExcel} disabled={filtered.length === 0}><Download className="w-4 h-4 mr-1" /> Export</Button>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="py-10 text-center text-sm text-muted-foreground">Loading...</div>
+          ) : filtered.length === 0 ? (
+            <div className="py-10 text-center text-sm text-muted-foreground">No stock-outs in this period.</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Item</TableHead>
+                    <TableHead className="text-right">Qty</TableHead>
+                    <TableHead>Reason</TableHead>
+                    <TableHead>Note</TableHead>
+                    <TableHead>Done by</TableHead>
+                    <TableHead className="text-center">Stock (before → after)</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filtered.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell className="whitespace-nowrap">{fmtDate(r.created_at)}</TableCell>
+                      <TableCell className="whitespace-nowrap">{fmtTime(r.created_at)}</TableCell>
+                      <TableCell className="font-medium">
+                        {r.item_name}
+                        {r.pending && <Badge variant="outline" className="ml-2 text-[10px]">Not synced</Badge>}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold">{r.quantity}</TableCell>
+                      <TableCell><Badge variant={r.reason === "Expired" ? "destructive" : "secondary"} className="text-xs">{r.reason}</Badge></TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-[220px]">{r.note || "—"}</TableCell>
+                      <TableCell className="text-sm">{r.performed_by || "—"}</TableCell>
+                      <TableCell className="text-center text-sm whitespace-nowrap">{r.stock_before ?? "—"} → {r.stock_after ?? "—"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

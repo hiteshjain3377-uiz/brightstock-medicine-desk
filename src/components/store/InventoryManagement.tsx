@@ -23,6 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { StockOutDialog, type StockOutTarget } from "./StockOutDialog";
 import { StockOutHistory } from "./StockOutHistory";
+import { CustomerReturnsTab } from "./CustomerReturnsTab";
 import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatExpiryDate, daysUntilExpiry } from "@/lib/inventory-expiry";
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -668,6 +669,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
+          <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
         </TabsList>
         <TabsContent value="inventory" className="space-y-6 mt-0">
       {/* Low Stock Alert Banner */}
@@ -972,6 +974,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="customer-returns" className="mt-0">
+          <CustomerReturnsTab storeId={storeId} onChanged={fetchData} />
         </TabsContent>
 
         <TabsContent value="stock-out-history" className="mt-0">

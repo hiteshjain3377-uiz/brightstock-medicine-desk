@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2 } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
@@ -50,6 +50,7 @@ import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
+import { CustomerReturnDialog } from "./CustomerReturnDialog";
 
 interface Category {
   id: string;
@@ -159,6 +160,7 @@ interface POSBillingProps {
 }
 
 export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
+  const [returnOpen, setReturnOpen] = useState(false);
   const cs = useCurrency(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
@@ -1955,8 +1957,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <Globe className="w-4 h-4 mr-2" />
           Platform Phone Order
         </Button>
+        <Button variant="outline" className="w-full mt-2" onClick={() => setReturnOpen(true)}>
+          <Undo2 className="w-4 h-4 mr-2" />
+          New Return
+        </Button>
       </div>
-
       {/* Barcode Scanner */}
       <div className="p-4 border-b border-border">
         <div className="flex gap-2">
@@ -3501,6 +3506,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           )}
         </DialogContent>
       </Dialog>
+      <CustomerReturnDialog storeId={storeId} open={returnOpen} onOpenChange={setReturnOpen} onSaved={() => { fetchData(); }} />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
-import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, Utensils, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
+import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, ShoppingBag, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { maskPhoneNumber } from "@/lib/phone-mask";
 import { Button } from "@/components/ui/button";
@@ -489,7 +489,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   const getOrderTypeIcon = (type: string) => {
     switch (type) {
-      case "dine_in": return <Utensils className="w-4 h-4" />;
+      case "dine_in": return <ShoppingBag className="w-4 h-4" />;
       case "takeaway": return <Coffee className="w-4 h-4" />;
       case "delivery": return <Truck className="w-4 h-4" />;
       default: return null;

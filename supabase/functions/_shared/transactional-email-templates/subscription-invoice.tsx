@@ -7,12 +7,14 @@ import {
   Head,
   Heading,
   Html,
+  Img,
   Preview,
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = 'SALEzy by Bisionn'
+const LOGO_URL = 'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
 
 interface SubscriptionInvoiceProps {
   ownerName?: string
@@ -34,6 +36,7 @@ const SubscriptionInvoiceEmail = ({
     </Preview>
     <Body style={main}>
       <Container style={container}>
+        <Img src={LOGO_URL} alt="SALEzy" width="160" style={{ display: 'block', margin: '0 auto 24px', height: 'auto' }} />
         <Heading style={h1}>Subscription Invoice</Heading>
         <Text style={text}>
           Dear <strong>{ownerName || storeName || 'Customer'}</strong>,

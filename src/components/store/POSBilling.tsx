@@ -3506,7 +3506,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           )}
         </DialogContent>
       </Dialog>
-      <CustomerReturnDialog storeId={storeId} open={returnOpen} onOpenChange={setReturnOpen} onSaved={() => { loadMenu?.(); }} />
+      <CustomerReturnDialog storeId={storeId} open={returnOpen} onOpenChange={setReturnOpen} onSaved={() => { fetchData(); }} />
     </div>
   );
 };

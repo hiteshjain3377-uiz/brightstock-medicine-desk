@@ -17,7 +17,7 @@ export const BrandFooter = () => (
     />
     <Text style={copyText}>© 2025 SALEzy. All rights reserved.</Text>
     <Link href="http://bleuaiofficial.in/" style={poweredBy}>
-      POWERED BY BLEU
+      POWERED BY BLEU CAPITAL
     </Link>
   </Section>
 )

@@ -307,7 +307,7 @@ const SubscriptionConfirmationEmail = ({
               © 2025 SALEzy. All rights reserved.
             </Text>
             <a href="http://bleuaiofficial.in/" style={brandFooterLink}>
-              POWERED BY BLEU
+              POWERED BY BLEU CAPITAL
             </a>
           </Section>
         </Container>

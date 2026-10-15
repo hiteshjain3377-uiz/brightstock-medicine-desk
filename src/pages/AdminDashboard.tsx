@@ -44,7 +44,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { callSessions, clearSessionToken, describeDevice } from "@/lib/admin-session";
-import { isDemoMode as isDemoSession } from "@/lib/supabase";
+import { isDemoMode as isDemoSession } from "@/lib/demo-supabase";
 import { refreshStorageMode } from "@/lib/storage-mode";
 import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 import { cn } from "@/lib/utils";

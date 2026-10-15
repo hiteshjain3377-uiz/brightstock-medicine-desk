@@ -11,7 +11,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Laptop, Smartphone, Loader2, LogOut, Eye, EyeOff } from "lucide-react";
 import { callSessions } from "@/lib/admin-session";
-import { isDemoMode } from "@/lib/supabase";
+import { isDemoMode } from "@/lib/demo-supabase";
 
 interface Session {
   id: string; device_name: string; created_at: string; last_seen_at: string; current: boolean;

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-returns";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, ShoppingBag, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -83,6 +84,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [returnsByOrder, setReturnsByOrder] = useState<Map<string, OrderReturnSummary>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
@@ -185,6 +187,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         is_online_order: o.is_online_order ?? false,
         online_platform: o.online_platform ?? null,
       })));
+      fetchReturnsByOrder(data.map((o: any) => o.id)).then(setReturnsByOrder).catch(() => {});
     } else {
       setOrders([]);
     }
@@ -703,6 +706,12 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
                   <div className="flex items-center gap-2 flex-wrap">
                     {getOrderTypeIcon(order.order_type)}
                     <span className="font-mono font-bold">{order.order_number}</span>
+                    {returnsByOrder.get(order.id) && (
+                      <Badge variant="outline" className="border-primary/40 text-primary text-[10px]">
+                        Returned · {returnsByOrder.get(order.id)!.qty} item{returnsByOrder.get(order.id)!.qty === 1 ? "" : "s"}
+                        {returnsByOrder.get(order.id)!.refund > 0 ? ` · ₹${returnsByOrder.get(order.id)!.refund.toFixed(2)} refunded` : ""}
+                      </Badge>
+                    )}
                     {kotMode && order.token_number != null && (
                       <span className="inline-flex items-center bg-primary text-primary-foreground font-mono font-semibold text-sm px-2 py-0.5 rounded-none">
                         {formatToken(order.token_number)}

@@ -322,10 +322,6 @@ const EmployeeCashCounter = () => {
         )}
         {activeTab === "orders" && (
           <div className="p-4 space-y-4">
-            <div>
-              <h2 className="text-xl font-bold">Orders</h2>
-              <p className="text-sm text-muted-foreground">Track and manage all incoming orders</p>
-            </div>
             <CounterOrdersTab storeId={storeId!} />
           </div>
         )}

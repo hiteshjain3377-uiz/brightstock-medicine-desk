@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
+import { customerGstHtml } from "@/lib/customer-gst";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -116,6 +117,7 @@ interface PrintData {
     paymentMethod: string;
     customerName?: string;
     customerPhone?: string;
+    customerGstNumber?: string | null;
     tableNumber?: string;
     tokenNumber?: number | null;
     orderNote?: string | null;
@@ -296,6 +298,7 @@ function renderReceiptBody(
             <td><strong>Type:</strong> ${receipt.orderType.replace("_", " ").toUpperCase()}</td>
             ${receipt.tableNumber ? `<td style="text-align:right;"><strong>Table:</strong> ${receipt.tableNumber}</td>` : "<td></td>"}
           </tr>
+          ${receipt.customerGstNumber ? `<tr><td colspan="2" style="overflow-wrap:anywhere;">${customerGstHtml(receipt.customerGstNumber)}</td></tr>` : ""}
           ${receipt.customerName ? `<tr><td><strong>Customer:</strong> ${receipt.customerName}</td><td style="text-align:right;">${receipt.customerPhone ? `<strong>Phone:</strong> ${receipt.customerPhone}` : ""}</td></tr>` : ""}
         </table>
 
@@ -385,6 +388,7 @@ function renderReceiptBody(
           <div style="display:flex;justify-content:space-between;"><span>Date:</span><span>${dateStr} ${timeStr}</span></div>
           <div style="display:flex;justify-content:space-between;"><span>Type:</span><span style="text-transform:uppercase;">${receipt.orderType.replace("_", " ")}</span></div>
           ${receipt.tableNumber ? `<div style="display:flex;justify-content:space-between;"><span>Table:</span><span>${receipt.tableNumber}</span></div>` : ""}
+          ${receipt.customerGstNumber ? `<div style="overflow-wrap:anywhere;">${customerGstHtml(receipt.customerGstNumber)}</div>` : ""}
           ${receipt.customerName ? `<div style="display:flex;justify-content:space-between;"><span>Customer:</span><span>${receipt.customerName}</span></div>` : ""}
         </div>
 

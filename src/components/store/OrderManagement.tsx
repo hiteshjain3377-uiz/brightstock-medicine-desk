@@ -51,6 +51,7 @@ interface Order {
   table_id: string | null;
   customer_name: string | null;
   customer_phone: string | null;
+  customer_gst_number?: string | null;
   order_type: string;
   status: string;
   subtotal: number;
@@ -484,6 +485,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
+        customerGstNumber: order.customer_gst_number,
         tokenNumber: kotMode ? (order.token_number ?? null) : null,
       },
     }, cs, storeSettings.kot_bill_print_delay_ms);
@@ -587,6 +589,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       storeSlug: storeSettings.slug,
       customerName: order.customer_name || "Customer",
       customerPhone: order.customer_phone,
+      customerGstNumber: order.customer_gst_number,
       orderNumber: order.order_number,
       orderTotal: order.total_amount,
       paymentMethod: order.payment_method || undefined,
@@ -829,6 +832,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       paymentMethod: receiptOrder.payment_method || "cash",
       customerName: receiptOrder.customer_name || undefined,
       customerPhone: receiptOrder.customer_phone || undefined,
+      customerGstNumber: receiptOrder.customer_gst_number,
     };
   };
 

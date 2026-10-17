@@ -1,12 +1,14 @@
 import { supabase } from "@/lib/supabase";
 import { getDisplayDiscountAmount, safeNum } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
+import { normalizeCustomerGst } from "@/lib/customer-gst";
 
 interface BillData {
   storeName: string;
   storeSlug: string;
   customerName: string;
   customerPhone: string;
+  customerGstNumber?: string | null;
   orderNumber: string;
   orderTotal: number;
   paymentMethod?: string;
@@ -81,6 +83,7 @@ export async function generateBillPdfAndSendWhatsApp(data: BillData) {
       logo_url: logoUrl || null,
       customer_name: customerName,
       customer_phone: customerPhone,
+      ...(normalizeCustomerGst(data.customerGstNumber) ? { customer_gst_number: normalizeCustomerGst(data.customerGstNumber) } : {}),
       order_total: moneyOrNull(safeNum(orderTotal)),
       subtotal: moneyOrNull(subtotal),
       gst_amount: moneyOrNull(gstAmount),

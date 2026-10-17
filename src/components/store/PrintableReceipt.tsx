@@ -31,6 +31,7 @@ interface ReceiptData {
   total: number | null;
   paymentMethod: string;
   customerName?: string;
+  customerGstNumber?: string | null;
   customerPhone?: string;
   tableNumber?: string;
   tokenNumber?: number | null;
@@ -168,11 +169,8 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
               <span>{receipt.tableNumber}</span>
             </div>
           )}
-          {receipt.customerName && (
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Customer:</span>
-              <span>{receipt.customerName}</span>
-            </div>
+          {receipt.customerGstNumber && (
+            <div className="break-words">Customer GST: {receipt.customerGstNumber}</div>
           )}
         </div>
 

@@ -86,6 +86,7 @@ export function makeIndexedDbOrdersRepo(storeId: string): OrdersRepo {
         "order_type",
         "customer_name",
         "customer_phone",
+        "customer_gst_number",
         "subtotal",
         "tax_amount",
         "discount_amount",

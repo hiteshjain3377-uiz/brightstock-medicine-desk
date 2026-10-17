@@ -623,7 +623,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
 
     const { data: fullOrder } = await supabase
       .from("salezy_orders")
-      .select("subtotal, tax_amount, discount_amount")
+      .select("subtotal, tax_amount, discount_amount, customer_gst_number")
       .eq("id", order.id)
       .maybeSingle();
 

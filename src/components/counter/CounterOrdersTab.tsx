@@ -215,7 +215,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         prevStatus,
         nextStatus: "accepted",
         customerPhone: order.customer_phone,
-        customerGstNumber: order.customer_gst_number,
         storeId,
       })
     ) {
@@ -256,7 +255,6 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         prevStatus,
         nextStatus: "rejected",
         customerPhone: order.customer_phone,
-        customerGstNumber: order.customer_gst_number,
         storeId,
       })
     ) {

@@ -304,7 +304,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         prevStatus,
         nextStatus: "accepted",
         customerPhone: order.customer_phone,
-        customerGstNumber: order.customer_gst_number,
         storeId,
       })
     ) {

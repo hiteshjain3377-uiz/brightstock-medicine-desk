@@ -50,6 +50,7 @@ import { WalletRechargeDialog } from "./WalletRechargeDialog";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
+import { normalizeCustomerGst, getCustomerGstError } from "@/lib/customer-gst";
 import { CustomerReturnDialog } from "./CustomerReturnDialog";
 
 interface Category {
@@ -264,6 +265,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [selectedTable, setSelectedTable] = useState<string>("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [customerGstNumber, setCustomerGstNumber] = useState("");
+  const [customerGstTouched, setCustomerGstTouched] = useState(false);
+  const customerGstError = getCustomerGstError(customerGstNumber);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [specialInstructions, setSpecialInstructions] = useState("");
   
@@ -296,6 +300,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       paymentMethod: string;
       customerName?: string;
       customerPhone?: string;
+      customerGstNumber?: string | null;
       previousDuesCleared?: number;
       newDueAmount?: number;
       amountPaid?: number;
@@ -1236,6 +1241,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const handleCheckout = async () => {
+    if (customerGstError) {
+      setCustomerGstTouched(true);
+      toast({ title: "Invalid Customer GST", description: customerGstError, variant: "destructive" });
+      document.getElementById("pos-customer-gst")?.focus();
+      return;
+    }
     // Hard guard against rapid double-clicks: the React state `isProcessing`
     // only flips after an `await` below, so a fast second click could enter
     // this function before the button disables. The ref blocks that window.
@@ -1349,6 +1360,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         table_id: selectedTable || null,
         customer_name: customerName || null,
         customer_phone: customerPhone || null,
+        ...(normalizeCustomerGst(customerGstNumber) ? { customer_gst_number: normalizeCustomerGst(customerGstNumber) } : {}),
         order_type: orderType,
         status: "accepted",
         subtotal: getSubtotal(),
@@ -1647,6 +1659,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           : paymentMethod,
         customerName: customerName || undefined,
         customerPhone: customerPhone || undefined,
+        customerGstNumber: normalizeCustomerGst(customerGstNumber),
         previousDuesCleared,
         newDueAmount: dueAmount,
         amountPaid,
@@ -1673,6 +1686,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCart([]);
       setCustomerName("");
       setCustomerPhone("");
+      setCustomerGstNumber("");
       setDeliveryAddress("");
       setSpecialInstructions("");
       setSelectedTable("");
@@ -1749,6 +1763,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           paymentMethod: snap?.paymentMethod ?? "cash",
           customerName: snap?.customerName,
           customerPhone: snap?.customerPhone,
+          customerGstNumber: snap?.customerGstNumber,
           tableNumber: lastOrderData.tableNumber,
           tokenNumber: lastOrderData.tokenNumber ?? null,
           orderNote: specialInstructions || null,
@@ -1763,6 +1778,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       setCart([]);
       setCustomerName("");
       setCustomerPhone("");
+      setCustomerGstNumber("");
       setDeliveryAddress("");
       setSpecialInstructions("");
       setSelectedTable("");
@@ -1786,6 +1802,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setCart([]);
     setCustomerName("");
     setCustomerPhone("");
+    setCustomerGstNumber("");
     setDeliveryAddress("");
     setSpecialInstructions("");
     setSelectedTable("");
@@ -2574,6 +2591,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             </div>
 
+            <div className="space-y-1">
+              <Label htmlFor="pos-customer-gst">Customer GST</Label>
+              <Input
+                id="pos-customer-gst"
+                data-pos-field
+                placeholder="Optional"
+                value={customerGstNumber}
+                onChange={e => setCustomerGstNumber(e.target.value.toUpperCase())}
+                onBlur={() => setCustomerGstTouched(true)}
+                maxLength={15}
+                aria-invalid={customerGstTouched && !!customerGstError}
+                aria-describedby={customerGstTouched && customerGstError ? "pos-customer-gst-error" : undefined}
+                className={customerGstTouched && customerGstError ? "border-destructive focus-visible:ring-destructive" : undefined}
+                autoComplete="off"
+              />
+              {customerGstTouched && customerGstError && (
+                <p id="pos-customer-gst-error" role="alert" className="text-xs text-destructive">{customerGstError}</p>
+              )}
+            </div>
+
+
             {/* Membership status / quick-sell */}
             {customerPhone.replace(/[^0-9]/g, "").length === 10 && (
               <div className="rounded-lg border border-border p-3 space-y-2">
@@ -3211,6 +3249,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     paymentMethod: lastOrderData.snapshot?.paymentMethod ?? paymentMethod,
                     customerName: lastOrderData.snapshot?.customerName,
                     customerPhone: lastOrderData.snapshot?.customerPhone,
+                    customerGstNumber: lastOrderData.snapshot?.customerGstNumber,
                     tableNumber: lastOrderData.tableNumber,
                     tokenNumber: lastOrderData.tokenNumber ?? null,
 
@@ -3236,6 +3275,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         storeId: storeId,
                         customerName: customerName || 'Customer',
                         customerPhone: customerPhone,
+                        customerGstNumber: snap?.customerGstNumber,
                         orderNumber: lastOrderData?.orderNumber || '',
                         orderTotal: snap?.total ?? getTotal(),
                         paymentMethod: snap?.paymentMethod ?? paymentMethod,

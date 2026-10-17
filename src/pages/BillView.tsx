@@ -239,10 +239,12 @@ const BillView = () => {
                   <div className="text-[12px] font-semibold text-neutral-800">{dateStr}</div>
                   <div className="text-[10px] text-neutral-500">{timeStr}</div>
                 </div>
-                <div>
-                  <div className="text-[9px] uppercase tracking-wider text-neutral-400">Customer</div>
-                  <div className="text-[12px] font-semibold text-neutral-800 truncate">{bill.customer_name}</div>
-                </div>
+                {bill.customer_gst_number && (
+                  <div className="col-span-2 min-w-0">
+                    <div className="text-[9px] uppercase text-muted-foreground">Customer GST</div>
+                    <div className="text-[12px] font-semibold break-words">{bill.customer_gst_number}</div>
+                  </div>
+                )}
               </div>
 
               {/* Items */}

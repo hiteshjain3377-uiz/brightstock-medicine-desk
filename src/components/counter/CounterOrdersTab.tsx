@@ -36,6 +36,7 @@ interface Order {
   order_number: string;
   customer_name: string | null;
   customer_phone: string | null;
+  customer_gst_number?: string | null;
   order_type: string;
   status: string;
   total_amount: number;
@@ -214,6 +215,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         prevStatus,
         nextStatus: "accepted",
         customerPhone: order.customer_phone,
+        customerGstNumber: order.customer_gst_number,
         storeId,
       })
     ) {
@@ -254,6 +256,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         prevStatus,
         nextStatus: "rejected",
         customerPhone: order.customer_phone,
+        customerGstNumber: order.customer_gst_number,
         storeId,
       })
     ) {
@@ -282,6 +285,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       storeSlug: storeSettings.slug,
       customerName: order.customer_name || "Customer",
       customerPhone: order.customer_phone,
+      customerGstNumber: order.customer_gst_number,
       orderNumber: order.order_number,
       orderTotal: order.total_amount,
       paymentMethod: order.payment_method || undefined,
@@ -455,6 +459,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
         paymentMethod: order.payment_method || "cash",
         customerName: order.customer_name || undefined,
         customerPhone: order.customer_phone || undefined,
+        customerGstNumber: order.customer_gst_number,
         tokenNumber: shouldShowToken() ? tokenNumber : null,
         orderNote,
       },

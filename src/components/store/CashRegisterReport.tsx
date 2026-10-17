@@ -633,6 +633,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       storeSlug: storeInfo.slug,
       customerName: order.customer_name || "Customer",
       customerPhone: order.customer_phone,
+      customerGstNumber: fullOrder?.customer_gst_number,
       orderNumber: order.order_number,
       orderTotal: order.total_amount,
       paymentMethod,

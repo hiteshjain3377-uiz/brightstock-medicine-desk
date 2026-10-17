@@ -31,6 +31,7 @@ interface ReceiptData {
   total: number | null;
   paymentMethod: string;
   customerName?: string;
+  customerGstNumber?: string | null;
   customerPhone?: string;
   tableNumber?: string;
   tokenNumber?: number | null;

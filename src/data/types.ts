@@ -20,6 +20,7 @@ export interface Order {
   order_type: string;
   customer_name?: string | null;
   customer_phone?: string | null;
+  customer_gst_number?: string | null;
   subtotal: number;
   tax_amount: number;
   discount_amount: number;

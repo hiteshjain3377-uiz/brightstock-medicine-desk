@@ -13,6 +13,7 @@ interface BillRecord {
   store_phone: string | null;
   logo_url: string | null;
   customer_name: string;
+  customer_gst_number?: string | null;
   customer_phone: string;
   order_number: string;
   order_total: number;

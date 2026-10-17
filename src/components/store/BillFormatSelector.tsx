@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
+import { customerGstHtml } from "@/lib/customer-gst";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -116,6 +117,7 @@ interface PrintData {
     paymentMethod: string;
     customerName?: string;
     customerPhone?: string;
+    customerGstNumber?: string | null;
     tableNumber?: string;
     tokenNumber?: number | null;
     orderNote?: string | null;

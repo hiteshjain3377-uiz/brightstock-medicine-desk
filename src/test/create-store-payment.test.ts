@@ -1,9 +1,8 @@
 // Exercise the actual expressions on the registration page without sending
 // payments or creating stores in the shared backend.
-import { readFileSync } from "node:fs";
+import source from "../pages/CreateStore.tsx?raw";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(new URL("../pages/CreateStore.tsx", import.meta.url), "utf8");
 const paymentHandler = source.slice(source.indexOf("const handleConfirmPayment ="));
 const bypassCondition = paymentHandler.match(/if \(([^\n]+)\) \{\s*await createStoreAfterPayment\(null\)/)?.[1];
 const statusExpression = source.match(/registration_fee: registrationFee,\s*payment_status: ([^\n]+),/)?.[1];

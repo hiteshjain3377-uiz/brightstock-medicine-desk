@@ -73,12 +73,12 @@ export function DefaultPromotionCard({ storeId, symbol }: { storeId: string; sym
           <div className="flex items-center gap-2"><RadioGroupItem id="default-discount-percentage" value="percentage" /><Label htmlFor="default-discount-percentage">Percentage (%)</Label></div>
           <div className="flex items-center gap-2"><RadioGroupItem id="default-discount-amount" value="flat" /><Label htmlFor="default-discount-amount">Amount ({symbol})</Label></div>
         </RadioGroup>
-        <div className="space-y-2 max-w-sm">
+        <div className="space-y-2 w-full">
           <Label htmlFor="default-discount-value">{type === "percentage" ? "Discount percentage (%)" : `Discount amount (${symbol})`}</Label>
           <Input id="default-discount-value" type="number" min="0" max={type === "percentage" ? 100 : undefined} step="0.01" value={value} onChange={e => setValue(e.target.value)} disabled={loading || saving || loadError} />
         </div>
         {loadError && <p className="text-sm text-destructive">Could not load the default promotion. Please reopen Promotions.</p>}
-        <Button onClick={save} disabled={loading || saving || loadError}><Save className="h-4 w-4 mr-2" />{saving ? "Saving…" : "Save Default Promotion"}</Button>
+        <Button className="w-full" onClick={save} disabled={loading || saving || loadError}><Save className="h-4 w-4 mr-2" />{saving ? "Saving…" : "Save Default Promotion"}</Button>
       </CardContent>
     </Card>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { expenseSpendType, expenseAmounts, expensePaymentStatus, rawMaterialBreakdown } from "@/lib/expense-spend";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,14 @@ type ExpenseEntry = {
   description: string | null;
   payment_method: string | null;
   created_at: string;
+  expense_type?: string | null;
+  tax_amount?: number | null;
+  gst_rate?: number | null;
+  tax_mode?: string | null;
+  notes?: string | null;
+  line_items?: unknown;
+  invoice_number?: string | null;
+  invoice_date?: string | null;
 };
 
 type VendorRow = { id: string; store_id: string; name: string; code?: string | null };
@@ -66,7 +75,7 @@ type InventoryPurchase = {
 
 type Range = { from: Date; to: Date; label: string };
 
-const PALETTE = ["hsl(var(--primary))", "#f59e0b", "#10b981", "#6366f1", "#ec4899", "#14b8a6", "#8b5cf6", "#ef4444", "#22c55e", "#0ea5e9"];
+const PALETTE = [1, 5, 3, 4, 2].map((n) => `hsl(var(--chart-${n}))`);
 
 /* ---------- Component ---------- */
 export function ExpensesAggregation({ storeId, storeName }: { storeId: string; storeName?: string }) {
@@ -78,6 +87,8 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   const [customTo, setCustomTo] = useState<string>(format(endOfMonth(new Date()), "yyyy-MM-dd"));
 
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [rawMaterials, setRawMaterials] = useState<ExpenseEntry[]>([]);
   const [operational, setOperational] = useState<ExpenseEntry[]>([]);
   const [inventory, setInventory] = useState<InventoryPurchase[]>([]);
   const [vendors, setVendors] = useState<VendorRow[]>([]);
@@ -126,24 +137,26 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     const toDate = format(range.to, "yyyy-MM-dd");
 
     // Single source of truth: the shared-backend `salezy_expenses` table.
-    // Both inventory purchases and operational expenses live in this table,
-    // differentiated by the `expense_type` column ("inventory" | "operational").
+    // Inventory, operational and raw material spend stay separate; payments are excluded.
     const rows = await safeFrom<any>("salezy_expenses", (q) =>
       q.gte("expense_date", fromDate).lte("expense_date", toDate)
        .order("expense_date", { ascending: false }).limit(10000));
 
     const ops: ExpenseEntry[] = [];
     const inv: InventoryPurchase[] = [];
+    const raw: ExpenseEntry[] = [];
     const vendMap = new Map<string, VendorRow>();
 
     for (const r of rows) {
+      const spendType = expenseSpendType(r);
+      if (spendType === "payment") continue;
       if (r.vendor_name) {
         const key = (r.vendor_id as string) || `name:${r.vendor_name}`;
         if (!vendMap.has(key)) {
           vendMap.set(key, { id: key, store_id: r.store_id, name: r.vendor_name, code: r.vendor_code ?? null });
         }
       }
-      if (r.expense_type === "inventory") {
+      if (spendType === "inventory") {
         inv.push({
           id: r.id,
           store_id: r.store_id,
@@ -157,7 +170,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           total_cost: Number(r.total_cost) || Number(r.amount) || 0,
         });
       } else {
-        ops.push({
+        (spendType === "raw_material" ? raw : ops).push({
           id: r.id,
           store_id: r.store_id,
           expense_date: r.expense_date,
@@ -168,10 +181,19 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           description: r.description ?? r.notes ?? null,
           payment_method: r.payment_method ?? null,
           created_at: r.created_at,
+          expense_type: r.expense_type,
+          tax_amount: Number(r.tax_amount) || 0,
+          gst_rate: r.gst_rate ?? null,
+          tax_mode: r.tax_mode ?? null,
+          notes: r.notes ?? null,
+          line_items: r.line_items,
+          invoice_number: r.invoice_number ?? null,
+          invoice_date: r.invoice_date ?? null,
         });
       }
     }
 
+    setRawMaterials(raw);
     setOperational(ops);
     setInventory(inv);
     setVendors(Array.from(vendMap.values()).sort((a, b) => a.name.localeCompare(b.name)));
@@ -196,6 +218,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   /* ---------- Derived ---------- */
   const inventoryTotal = useMemo(() => inventory.reduce((s, r) => s + (Number(r.total_cost) || Number(r.unit_cost) * Number(r.quantity) || 0), 0), [inventory]);
   const operationalTotal = useMemo(() => operational.reduce((s, r) => s + (Number(r.amount) || 0), 0), [operational]);
+  const rawMaterialTotal = useMemo(() => rawMaterials.reduce((s, r) => s + expenseAmounts(r).total, 0), [rawMaterials]);
   const vendorSpend = useMemo(() => {
     const map = new Map<string, { name: string; total: number; entries: number; last: string }>();
     const push = (name: string | null, amt: number, when: string) => {
@@ -210,14 +233,15 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
     // must NOT inflate the Vendor Payouts KPI. Rows without a vendor tag are
     // grouped under "Unassigned" so the KPI still reflects total vendor spend.
     inventory.forEach((r) => push(r.vendor_name, Number(r.total_cost) || Number(r.unit_cost) * Number(r.quantity) || 0, (r.purchased_at || "").slice(0, 10)));
+    rawMaterials.filter((r) => r.vendor_name?.trim()).forEach((r) => push(r.vendor_name, r.amount, r.expense_date));
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
-  }, [inventory]);
+  }, [inventory, rawMaterials]);
 
   const vendorTotal = useMemo(() => vendorSpend.reduce((s, v) => s + v.total, 0), [vendorSpend]);
 
 
-  const totalSpend = inventoryTotal + operationalTotal;
-  const entriesCount = operational.length + inventory.length;
+  const totalSpend = inventoryTotal + operationalTotal + rawMaterialTotal;
+  const entriesCount = operational.length + inventory.length + rawMaterials.length;
   const days = Math.max(1, differenceInCalendarDays(range.to, range.from) + 1);
   const avgPerDay = totalSpend / days;
 
@@ -227,7 +251,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       ? eachMonthOfInterval({ start: range.from, end: range.to }).map((d) => format(d, "MMM yyyy"))
       : eachDayOfInterval({ start: range.from, end: range.to }).map((d) => format(d, "MMM dd"));
     const key = (d: string) => useMonthly ? format(new Date(d), "MMM yyyy") : format(new Date(d), "MMM dd");
-    const map = new Map(buckets.map((b) => [b, { name: b, Inventory: 0, Operational: 0 }]));
+    const map = new Map(buckets.map((b) => [b, { name: b, Inventory: 0, Operational: 0, "Raw Materials": 0 }]));
     operational.forEach((r) => {
       const k = key(r.expense_date);
       const cur = map.get(k); if (cur) cur.Operational += Number(r.amount) || 0;
@@ -236,18 +260,22 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       const k = key(r.purchased_at);
       const cur = map.get(k); if (cur) cur.Inventory += Number(r.total_cost) || Number(r.unit_cost) * Number(r.quantity) || 0;
     });
+    rawMaterials.forEach((r) => {
+      const cur = map.get(key(r.expense_date));
+      if (cur) cur["Raw Materials"] += r.amount;
+    });
     return Array.from(map.values());
-  }, [operational, inventory, range, days]);
+  }, [operational, inventory, rawMaterials, range, days]);
 
   const splitData = useMemo(() => [
-    { name: "Inventory", value: inventoryTotal },
-    { name: "Operational", value: operationalTotal },
-    { name: "Vendor Payouts", value: vendorTotal },
-  ].filter((x) => x.value > 0), [inventoryTotal, operationalTotal, vendorTotal]);
+    { name: "Inventory", value: inventoryTotal, color: PALETTE[0] },
+    { name: "Operational", value: operationalTotal, color: PALETTE[1] },
+    { name: "Raw Materials", value: rawMaterialTotal, color: PALETTE[2] },
+  ].filter((x) => x.value > 0), [inventoryTotal, operationalTotal, rawMaterialTotal]);
 
   const topCategories = useMemo(() => {
     const map = new Map<string, number>();
-    operational.forEach((r) => {
+    [...operational, ...rawMaterials].forEach((r) => {
       const k = r.category || "Uncategorised";
       map.set(k, (map.get(k) || 0) + (Number(r.amount) || 0));
     });
@@ -256,7 +284,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       map.set(k, (map.get(k) || 0) + (Number(r.total_cost) || Number(r.unit_cost) * Number(r.quantity) || 0));
     });
     return Array.from(map.entries()).map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total).slice(0, 10);
-  }, [operational, inventory]);
+  }, [operational, inventory, rawMaterials]);
 
   const topVendors = useMemo(() => vendorSpend.slice(0, 10).map((v) => ({ name: v.name, total: v.total })), [vendorSpend]);
 
@@ -270,6 +298,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           { Metric: "Total Spend", Value: totalSpend.toFixed(2) },
           { Metric: "Inventory Spend", Value: inventoryTotal.toFixed(2) },
           { Metric: "Operational Spend", Value: operationalTotal.toFixed(2) },
+          { Metric: "Raw Material Spend", Value: rawMaterialTotal.toFixed(2) },
           { Metric: "Vendor Payouts", Value: vendorTotal.toFixed(2) },
           { Metric: "Entries", Value: entriesCount },
           { Metric: "Avg / Day", Value: avgPerDay.toFixed(2) },
@@ -279,6 +308,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
         name: "Inventory",
         data: inventory.map((r) => ({
           Date: (r.purchased_at || "").slice(0, 10),
+          "Expense Type": "inventory",
           Item: r.item_name,
           Category: r.category ?? "",
           Vendor: r.vendor_name ?? "",
@@ -293,10 +323,15 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
           Date: r.expense_date,
           Category: r.category ?? "",
           Vendor: r.vendor_name ?? "",
+          "Expense Type": r.expense_type || "operational",
           Amount: Number(r.amount).toFixed(2),
           Method: r.payment_method ?? "",
           Description: r.description ?? "",
         })),
+      },
+      {
+        name: "Raw Materials",
+        data: rawMaterials.map((r) => ({ Date: r.expense_date, "Expense Type": "raw_material", Category: r.category || "", Description: r.description || "", Vendor: r.vendor_name || "", "Payment Method": r.payment_method || "", GST: r.gst_rate ?? "", "Base Amount": expenseAmounts(r).base, "GST Amount": expenseAmounts(r).gst, "Total Amount": r.amount, "Payment Status": expensePaymentStatus(r.notes) })),
       },
       {
         name: "Vendors",
@@ -305,7 +340,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
         })),
       },
     ];
-    exportSheetsToExcel(sheets, `expenses-${storeName || "store"}-${format(range.from, "yyyyMMdd")}-${format(range.to, "yyyyMMdd")}.xlsx`);
+    exportSheetsToExcel(activeTab === "raw_material" ? sheets.filter((s) => s.name === "Raw Materials") : sheets, `expenses-${storeName || "store"}-${format(range.from, "yyyyMMdd")}-${format(range.to, "yyyyMMdd")}.xlsx`);
     toast({ title: "Export ready" });
   };
 
@@ -345,31 +380,26 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
       </div>
 
       {/* KPI cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
         <KpiCard title="Total Spend" value={fmt(totalSpend)} icon={<TrendingDown className="h-4 w-4" />} loading={loading} />
         <KpiCard title="Inventory Spend" value={fmt(inventoryTotal)} icon={<Package className="h-4 w-4" />} loading={loading} />
         <KpiCard title="Operational Spend" value={fmt(operationalTotal)} icon={<Receipt className="h-4 w-4" />} loading={loading} />
+        <KpiCard title="Raw Material Spend" value={fmt(rawMaterialTotal)} icon={<Package className="h-4 w-4" />} loading={loading} />
         <KpiCard title="Vendor Payouts" value={fmt(vendorTotal)} icon={<Building2 className="h-4 w-4" />} loading={loading} />
         <KpiCard title="Entries" value={String(entriesCount)} icon={<Hash className="h-4 w-4" />} loading={loading} />
         <KpiCard title="Avg / Day" value={fmt(avgPerDay)} icon={<CalendarClock className="h-4 w-4" />} loading={loading} />
       </div>
 
-      {/* Empty state */}
-      {!loading && entriesCount === 0 ? (
-        <Card>
-          <CardContent className="py-16 text-center text-sm text-muted-foreground">
-            No expenses found for this store in the selected date range.
-            <div className="text-xs mt-1">Change the date range or refresh after new expenses are added.</div>
-          </CardContent>
-        </Card>
-      ) : (
-        <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid grid-cols-4 w-full max-w-2xl">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="inventory">Inventory</TabsTrigger>
-            <TabsTrigger value="operational">Operational</TabsTrigger>
-            <TabsTrigger value="vendors">Vendor-wise</TabsTrigger>
-          </TabsList>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <div className="overflow-x-auto">
+            <TabsList className="grid grid-cols-5 w-full min-w-[560px] max-w-3xl">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="inventory">Inventory</TabsTrigger>
+              <TabsTrigger value="operational">Operational</TabsTrigger>
+              <TabsTrigger value="raw_material">Raw Materials</TabsTrigger>
+              <TabsTrigger value="vendors">Vendor-wise</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="overview" className="space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -385,6 +415,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
                       <Legend />
                       <Line type="monotone" dataKey="Inventory" stroke={PALETTE[0]} strokeWidth={2} dot={false} />
                       <Line type="monotone" dataKey="Operational" stroke={PALETTE[1]} strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="Raw Materials" stroke={PALETTE[2]} strokeWidth={2} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -395,7 +426,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie data={splitData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e) => e.name}>
-                        {splitData.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
+                        {splitData.map((source) => <Cell key={source.name} fill={source.color} />)}
                       </Pie>
                       <Tooltip formatter={(v: number) => fmt(v)} />
                     </PieChart>
@@ -444,11 +475,72 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
             <OperationalTable rows={operational} vendors={vendors} fmt={fmt} loading={loading} />
           </TabsContent>
 
+          <TabsContent value="raw_material">
+            <RawMaterialsTable rows={rawMaterials} fmt={fmt} loading={loading} />
+          </TabsContent>
+
           <TabsContent value="vendors">
             <VendorTable rows={vendorSpend} fmt={fmt} loading={loading} />
           </TabsContent>
         </Tabs>
-      )}
+    </div>
+  );
+}
+
+function RawMaterialsTable({ rows, fmt, loading }: { rows: ExpenseEntry[]; fmt: (n: number) => string; loading: boolean }) {
+  const f = useFilters(rows);
+  const [detail, setDetail] = useState<ExpenseEntry | null>(null);
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader className="pb-2"><CardTitle className="text-sm">Raw Material Expenses</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <FilterBar f={f} />
+          {loading ? <Skeleton className="h-40 w-full" /> : <div className="overflow-x-auto">
+            <Table>
+              <TableHeader><TableRow>
+                <TableHead className="cursor-pointer" onClick={() => f.toggleSort("expense_date")}>Date</TableHead>
+                <TableHead>Category</TableHead><TableHead>Description</TableHead><TableHead>Vendor</TableHead>
+                <TableHead>Payment Method</TableHead><TableHead>GST</TableHead><TableHead className="text-right">Base Amount</TableHead>
+                <TableHead className="text-right">GST Amount</TableHead><TableHead className="text-right cursor-pointer" onClick={() => f.toggleSort("amount")}>Total Amount</TableHead><TableHead>Payment Status</TableHead>
+              </TableRow></TableHeader>
+              <TableBody>
+                {f.pageRows.length === 0 ? <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">No raw material expenses in this range.</TableCell></TableRow> : f.pageRows.map((r) => {
+                  const amounts = expenseAmounts(r);
+                  return <TableRow key={r.id} className="cursor-pointer" onClick={() => setDetail(r)}>
+                    <TableCell className="whitespace-nowrap">{r.expense_date}</TableCell><TableCell><Badge variant="secondary">{r.category || "—"}</Badge></TableCell>
+                    <TableCell className="min-w-[180px]">{r.description || "—"}</TableCell><TableCell>{r.vendor_name || "—"}</TableCell><TableCell>{r.payment_method || "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap">{r.gst_rate == null ? "—" : `${r.gst_rate}%`}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">{fmt(amounts.base)}</TableCell><TableCell className="text-right whitespace-nowrap">{fmt(amounts.gst)}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap font-medium">{fmt(amounts.total)}</TableCell><TableCell className="whitespace-nowrap"><Badge variant="outline">{expensePaymentStatus(r.notes)}</Badge></TableCell>
+                  </TableRow>;
+                })}
+              </TableBody>
+            </Table>
+          </div>}
+          <Pager page={f.page} setPage={f.setPage} pageCount={f.pageCount} total={f.filtered.length} />
+        </CardContent>
+      </Card>
+      <div className="grid gap-3 md:grid-cols-3">
+        {(["item", "vendor", "month"] as const).map((by) => <Card key={by}>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Spend by {by}</CardTitle></CardHeader>
+          <CardContent className="max-h-64 overflow-y-auto space-y-2">
+            {rawMaterialBreakdown(f.filtered, by).map((entry) => <Row key={entry.name} k={entry.name} v={fmt(entry.total)} />)}
+            {!f.filtered.length && <p className="text-sm text-muted-foreground">No expenses in this range.</p>}
+          </CardContent>
+        </Card>)}
+      </div>
+      <Sheet open={!!detail} onOpenChange={(open) => !open && setDetail(null)}>
+        <SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Raw Material Expense</SheetTitle></SheetHeader>
+          {detail && <div className="mt-4 space-y-2 text-sm">
+            <Row k="Date" v={detail.expense_date} /><Row k="Description" v={detail.description || "—"} /><Row k="Vendor" v={detail.vendor_name || "—"} />
+            <Row k="Invoice Number" v={detail.invoice_number || "—"} /><Row k="Invoice Date" v={detail.invoice_date || "—"} /><Row k="Tax Mode" v={detail.tax_mode || "—"} />
+            <Row k="Base Amount" v={fmt(expenseAmounts(detail).base)} /><Row k="GST Amount" v={fmt(expenseAmounts(detail).gst)} /><Row k="Total Amount" v={fmt(detail.amount)} />
+            <Row k="Payment Method" v={detail.payment_method || "—"} /><Row k="Payment Status" v={expensePaymentStatus(detail.notes)} />
+            <Row k="Notes" v={detail.notes || "—"} />
+          </div>}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

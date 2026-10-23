@@ -3,7 +3,7 @@ import { Receipt } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 /** Module: item prices include or exclude GST (salezy_stores.prices_include_gst). */
@@ -47,22 +47,15 @@ export function GstPricingModeCard({ storeId }: { storeId: string }) {
         <CardDescription>Choose whether your item prices already include GST or GST is added on top at billing.</CardDescription>
       </CardHeader>
       <CardContent>
-        <RadioGroup value={include ? "include" : "exclude"} onValueChange={save} disabled={loading || saving} className="grid gap-3 md:grid-cols-2">
-          <Label htmlFor="gst-exclude" className="flex items-start gap-3 p-4 border rounded-lg cursor-pointer">
-            <RadioGroupItem id="gst-exclude" value="exclude" className="mt-1" />
-            <div className="space-y-1">
-              <p className="font-medium">Exclude GST</p>
-              <p className="text-sm text-muted-foreground font-normal">GST is added on top. Item ₹100 at 18% → bill ₹118.</p>
-            </div>
-          </Label>
-          <Label htmlFor="gst-include" className="flex items-start gap-3 p-4 border rounded-lg cursor-pointer">
-            <RadioGroupItem id="gst-include" value="include" className="mt-1" />
-            <div className="space-y-1">
-              <p className="font-medium">Include GST</p>
-              <p className="text-sm text-muted-foreground font-normal">Price already has GST. Item ₹118 at 18% → bill ₹118 (₹18 GST shown inside).</p>
-            </div>
-          </Label>
-        </RadioGroup>
+        <div className="flex items-center justify-between p-4 border rounded-lg">
+          <div className="space-y-1">
+            <Label htmlFor="gst-include-toggle" className="font-medium">Prices Include GST</Label>
+            <p className="text-sm text-muted-foreground">
+              When enabled, item prices already include GST (₹118 at 18% → bill ₹118, ₹18 GST shown inside). When off, GST is added on top (₹100 at 18% → bill ₹118).
+            </p>
+          </div>
+          <Switch id="gst-include-toggle" checked={include} disabled={loading || saving} onCheckedChange={(v) => save(v ? "include" : "exclude")} />
+        </div>
       </CardContent>
     </Card>
   );

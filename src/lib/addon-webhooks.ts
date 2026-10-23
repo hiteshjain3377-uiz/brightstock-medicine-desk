@@ -7,6 +7,7 @@ import { getStorageModeSync } from "@/lib/storage-mode";
 export type AddonEvent =
   | "order.completed"
   | "order.created"
+  | "return.created"
   | "expense.created"
   | "cash_register.closed"
   | "customer.created"

@@ -1445,6 +1445,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           ? item.bargainUnitPrice
           : item.variant ? item.variant.price : item.catalogItem!.price,
       total_price: item.totalPrice,
+      // Exact GST % and amount charged on this line, so returns can reverse it precisely.
+      gst_rate: round2(getLineGstPercent(item)),
+      tax_amount: round2(item.totalPrice * getLineGstPercent(item) / 100),
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,
       ...(item.bargainUnitPrice != null
@@ -1453,9 +1456,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }));
     
     let { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems as any);
+    if (itemsError && /gst_rate|tax_amount/i.test(`${itemsError.message} ${(itemsError as any).details ?? ""}`)) {
+      // Line-tax columns not migrated yet — save without them.
+      const noTax = orderItems.map(({ gst_rate, tax_amount, ...rest }: any) => rest);
+      ({ error: itemsError } = await supabase.from("salezy_order_items").insert(noTax as any));
+    }
     if (itemsError && /original_unit_price/i.test(`${itemsError.message} ${(itemsError as any).details ?? ""}`)) {
       // Column not migrated yet — save without the regular-price reference.
-      const stripped = orderItems.map(({ original_unit_price, ...rest }: any) => rest);
+      const stripped = orderItems.map(({ original_unit_price, gst_rate, tax_amount, ...rest }: any) => rest);
       ({ error: itemsError } = await supabase.from("salezy_order_items").insert(stripped as any));
     }
     
@@ -1563,6 +1571,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         quantity: it.quantity,
         unit_price: it.unit_price,
         total_price: it.total_price,
+        catalog_item_id: it.catalog_item_id,
+        gst_rate: (it as any).gst_rate,
+        tax_amount: (it as any).tax_amount,
       })),
     });
 

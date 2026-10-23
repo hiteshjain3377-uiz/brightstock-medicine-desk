@@ -21,6 +21,7 @@ const HOST_KEY = getHostServiceRoleKey();
 const EVENT_PERMISSION: Record<string, string> = {
   "order.completed": "orders",
   "order.created": "orders",
+  "return.created": "orders",
   "expense.created": "expenses",
   "expenses.snapshot": "expenses",
   "cash_register.closed": "cash_register",

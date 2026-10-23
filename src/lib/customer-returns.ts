@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { applySALEzyWalletTransaction } from "@/lib/salezy-wallet";
 import { revertStampForRejectedOrder } from "@/lib/stamp-revert";
+import { fireAddonEvent } from "@/lib/addon-webhooks";
 
 export const RETURN_REASONS = [
   "Wrong size / colour",
@@ -26,7 +27,10 @@ export interface ReturnLine {
   item_name: string;
   quantity: number;
   unit_price: number;
+  /** GST per single unit. */
   tax_amount: number;
+  /** Exact GST % the item was sold at. */
+  gst_rate?: number | null;
   restocked: boolean;
   reason: string;
   refund_amount: number;
@@ -90,14 +94,46 @@ export async function saveCustomerReturn(input: ReturnInput) {
       order_id: input.orderId || null, order_number: input.orderNumber || null,
       catalog_item_id: l.catalog_item_id, item_name: l.item_name, quantity: l.quantity,
       unit_price: l.unit_price, tax_amount: l.tax_amount, restocked: l.restocked,
+      gst_rate: l.gst_rate ?? null,
+      taxable_amount: Math.round(l.unit_price * l.quantity * 100) / 100,
+      line_tax_amount: Math.round(l.tax_amount * l.quantity * 100) / 100,
       stock_before: before, stock_after: after, reason: l.reason,
       refund_amount: l.refund_amount, refund_mode: input.refundMode,
       customer_name: input.customerName || null, customer_phone: phone || null,
       note: input.note || null, performed_by: input.performedBy || null,
     });
   }
-  const { error } = await (supabase as any).from("salezy_customer_returns").insert(rows);
+  let { error } = await (supabase as any).from("salezy_customer_returns").insert(rows);
+  if (error && /gst_rate|taxable_amount|line_tax_amount/i.test(`${error.message} ${error.details ?? ""}`)) {
+    // GST columns not migrated yet — save without them.
+    ({ error } = await (supabase as any).from("salezy_customer_returns")
+      .insert(rows.map(({ gst_rate, taxable_amount, line_tax_amount, ...r }) => r)));
+  }
   if (error) throw error;
+
+  // Tell connected add-ons (Accountancy) so they reverse the sale and its GST.
+  const totalTaxable = rows.reduce((s, r) => s + r.taxable_amount, 0);
+  const totalTax = rows.reduce((s, r) => s + r.line_tax_amount, 0);
+  void fireAddonEvent(input.storeId, "return.created", {
+    return_group_id: groupId,
+    credit_note_number: cn,
+    order_id: input.orderId || null,
+    order_number: input.orderNumber || null,
+    customer_name: input.customerName || null,
+    customer_phone: phone || null,
+    refund_mode: input.refundMode,
+    taxable_amount: Math.round(totalTaxable * 100) / 100,
+    tax_amount: Math.round(totalTax * 100) / 100,
+    cgst_amount: Math.round(totalTax / 2 * 100) / 100,
+    sgst_amount: Math.round((totalTax - Math.round(totalTax / 2 * 100) / 100) * 100) / 100,
+    refund_amount: Math.round(totalRefund * 100) / 100,
+    returned_at: new Date().toISOString(),
+    items: rows.map((r) => ({
+      catalog_item_id: r.catalog_item_id, item_name: r.item_name, quantity: r.quantity,
+      unit_price: r.unit_price, gst_rate: r.gst_rate, taxable_amount: r.taxable_amount,
+      tax_amount: r.line_tax_amount, refund_amount: r.refund_amount, restocked: r.restocked,
+    })),
+  });
 
   // Cash refunds leave the till — log them as a counter cash-out so the
   // cash register closes correctly. Best-effort: the return is already saved.

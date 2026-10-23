@@ -50,13 +50,44 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
     setLines([]);
   };
 
-  const addFromOrder = (i: any) => {
+  // Exact GST % of a catalog item, same rule as POS: item tax % → item GST → store default.
+  const itemGstRate = async (catalogId: string | null): Promise<number | null> => {
+    if (!catalogId) return null;
+    const { data } = await (supabase as any).from("salezy_catalog_items").select("*").eq("id", catalogId).maybeSingle();
+    if (!data) return null;
+    if (!(Number(data.tax_percentage) > 0) && String(data.tax_mode || "").toLowerCase() === "inclusive") return 0;
+    for (const v of [data.tax_percentage, data.gst_rate]) {
+      if (v === null || v === undefined || v === "") continue;
+      const n = Number(v);
+      if (Number.isFinite(n)) return n;
+    }
+    return null;
+  };
+  const storeGstRate = async (): Promise<number> => {
+    const { data } = await (supabase as any).from("salezy_stores").select("gst_percentage").eq("id", storeId).maybeSingle();
+    return Number(data?.gst_percentage) || 0;
+  };
+
+  const addFromOrder = async (i: any) => {
     if (i.left <= 0 || lines.some((l) => l.key === i.id)) return;
     const qty = Number(i.quantity) || 1;
     const unit = (Number(i.total_price) || Number(i.unit_price) * qty) / qty;
-    const orderTaxRatio = order && Number(order.subtotal) > 0 ? Number(order.tax_amount || 0) / Number(order.subtotal) : 0;
-    const tax = Math.round(unit * orderTaxRatio * 100) / 100;
-    setLines((ls) => [...ls, { key: i.id, catalog_item_id: i.catalog_item_id || null, item_name: i.item_name, quantity: 1, unit_price: unit, tax_amount: tax, restocked: true, reason: RETURN_REASONS[0], refund_amount: Math.round((unit + tax) * 100) / 100, maxQty: i.left }]);
+    let rate: number | null = i.gst_rate !== null && i.gst_rate !== undefined ? Number(i.gst_rate) : null;
+    let tax: number;
+    if (rate !== null && Number.isFinite(rate)) {
+      // Exact tax charged at sale time on this line.
+      tax = Number(i.tax_amount) > 0 ? Number(i.tax_amount) / qty : unit * rate / 100;
+    } else {
+      // Older orders: fall back to the item's GST %, then the order's blended rate.
+      rate = await itemGstRate(i.catalog_item_id || null);
+      if (rate === null) {
+        const r = order && Number(order.subtotal) > 0 ? Number(order.tax_amount || 0) / Number(order.subtotal) : 0;
+        rate = Math.round(r * 10000) / 100;
+      }
+      tax = unit * rate / 100;
+    }
+    tax = Math.round(tax * 100) / 100;
+    setLines((ls) => ls.some((l) => l.key === i.id) ? ls : [...ls, { key: i.id, catalog_item_id: i.catalog_item_id || null, item_name: i.item_name, quantity: 1, unit_price: unit, tax_amount: tax, gst_rate: rate, restocked: true, reason: RETURN_REASONS[0], refund_amount: Math.round((unit + tax) * 100) / 100, maxQty: i.left }]);
   };
 
   const searchItems = async (q: string) => {
@@ -66,9 +97,13 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
     setItemResults(data || []);
   };
 
-  const addCatalog = (it: any) => {
-    setLines((ls) => [...ls, { key: crypto.randomUUID(), catalog_item_id: it.id, item_name: it.name, quantity: 1, unit_price: Number(it.price) || 0, tax_amount: 0, restocked: true, reason: RETURN_REASONS[0], refund_amount: Number(it.price) || 0, maxQty: null }]);
+  const addCatalog = async (it: any) => {
     setItemQuery(""); setItemResults([]);
+    let rate = await itemGstRate(it.id);
+    if (rate === null) rate = await storeGstRate();
+    const unit = Number(it.price) || 0;
+    const tax = Math.round(unit * rate / 100 * 100) / 100;
+    setLines((ls) => [...ls, { key: crypto.randomUUID(), catalog_item_id: it.id, item_name: it.name, quantity: 1, unit_price: unit, tax_amount: tax, gst_rate: rate, restocked: true, reason: RETURN_REASONS[0], refund_amount: Math.round((unit + tax) * 100) / 100, maxQty: null }]);
   };
 
   const upd = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => {

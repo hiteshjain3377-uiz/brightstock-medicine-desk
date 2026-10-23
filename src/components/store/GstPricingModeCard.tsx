@@ -1,75 +1,68 @@
 import { useEffect, useState } from "react";
-import { Receipt, CheckCircle2 } from "lucide-react";
+import { Receipt } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 
-/** Admin module toggle for the Bargain Price feature (salezy_stores.prices_include_gst). */
+/** Module: item prices include or exclude GST (salezy_stores.prices_include_gst). */
 export function GstPricingModeCard({ storeId }: { storeId: string }) {
   const { toast } = useToast();
-  const [enabled, setEnabled] = useState(false);
+  const [include, setInclude] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
-    (supabase as any)
-      .from("salezy_stores")
-      .select("prices_include_gst")
-      .eq("id", storeId)
-      .maybeSingle()
+    (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle()
       .then(({ data }: any) => {
         if (!active) return;
-        setEnabled(!!data?.prices_include_gst);
+        setInclude(!!data?.prices_include_gst);
         setLoading(false);
       });
     return () => { active = false; };
   }, [storeId]);
 
-  const toggle = async (next: boolean) => {
+  const save = async (value: string) => {
+    const next = value === "include";
     setSaving(true);
-    setEnabled(next);
-    const { error } = await (supabase as any)
-      .from("salezy_stores")
-      .update({ prices_include_gst: next })
-      .eq("id", storeId);
+    setInclude(next);
+    const { error } = await (supabase as any).from("salezy_stores").update({ prices_include_gst: next }).eq("id", storeId);
     setSaving(false);
     if (error) {
-      setEnabled(!next);
-      toast({ title: "Could not update Bargain Price", description: error.message, variant: "destructive" });
+      setInclude(!next);
+      toast({ title: "Could not update GST pricing", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: next ? "Bargain Price turned on" : "Bargain Price turned off" });
+    toast({ title: next ? "Item prices now include GST" : "Item prices now exclude GST" });
   };
 
   return (
     <Card className="md:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Receipt className="w-5 h-5" /> Bargain Price
+          <Receipt className="w-5 h-5" /> GST Pricing
         </CardTitle>
-        <CardDescription>
-          Let staff set a negotiated selling price for an item in the billing cart (e.g. MRP ₹1000, sold at ₹800).
-        </CardDescription>
+        <CardDescription>Choose whether your item prices already include GST or GST is added on top at billing.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex items-center justify-between p-4 border rounded-lg">
-          <div className="space-y-1">
-            <Label htmlFor="bargain-toggle" className="font-medium">Enable Bargain Price</Label>
-            <p className="text-sm text-muted-foreground">
-              When enabled, each item in the billing cart gets a <strong>Bargain price / unit</strong> box. Orders sold at a bargain price show both the original and the sold price.
-            </p>
-          </div>
-          <Switch id="bargain-toggle" checked={enabled} disabled={loading || saving} onCheckedChange={toggle} />
-        </div>
-        {enabled && (
-          <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Bargain Price is active. Staff can set a negotiated price for any item while billing.</span>
-          </div>
-        )}
+      <CardContent>
+        <RadioGroup value={include ? "include" : "exclude"} onValueChange={save} disabled={loading || saving} className="grid gap-3 md:grid-cols-2">
+          <Label htmlFor="gst-exclude" className="flex items-start gap-3 p-4 border rounded-lg cursor-pointer">
+            <RadioGroupItem id="gst-exclude" value="exclude" className="mt-1" />
+            <div className="space-y-1">
+              <p className="font-medium">Exclude GST</p>
+              <p className="text-sm text-muted-foreground font-normal">GST is added on top. Item ₹100 at 18% → bill ₹118.</p>
+            </div>
+          </Label>
+          <Label htmlFor="gst-include" className="flex items-start gap-3 p-4 border rounded-lg cursor-pointer">
+            <RadioGroupItem id="gst-include" value="include" className="mt-1" />
+            <div className="space-y-1">
+              <p className="font-medium">Include GST</p>
+              <p className="text-sm text-muted-foreground font-normal">Price already has GST. Item ₹118 at 18% → bill ₹118 (₹18 GST shown inside).</p>
+            </div>
+          </Label>
+        </RadioGroup>
       </CardContent>
     </Card>
   );

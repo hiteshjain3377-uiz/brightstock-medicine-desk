@@ -521,7 +521,7 @@ const CreateStore = () => {
         second_owner_contact_number: secondOwnerContactNumber.trim() || null,
         second_owner_whatsapp_number: secondOwnerWhatsappNumber.trim() || null,
         registration_fee: registrationFee,
-        payment_status: isFreeTrial ? "pending" : "completed",
+        payment_status: paymentInfo?.paymentId || totalAmount <= 0 ? "completed" : "pending",
         status: "approved",
         created_store_id: newStore.id,
       });
@@ -579,8 +579,9 @@ const CreateStore = () => {
       setIsProcessingPayment(false);
     };
 
-    // Free trial / zero total — no Razorpay needed
-    if (isFreeTrial || totalAmount <= 0) {
+    // Only a truly zero total skips Razorpay. A free-trial plan still needs
+    // payment when registration fee, add-ons or GST make the total above 0.
+    if (totalAmount <= 0) {
       await createStoreAfterPayment(null);
       return;
     }

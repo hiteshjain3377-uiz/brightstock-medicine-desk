@@ -1333,13 +1333,13 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold">Business Settings</h2>
-        <p className="text-muted-foreground">Configure your store details for digital catalog and billing</p>
+        <p className="text-muted-foreground">Configure your store details and billing</p>
       </div>
 
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
-          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-7">
+          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
             <TabsTrigger value="subscription-overview" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />
               Subscription
@@ -1352,21 +1352,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <IdCard className="w-3.5 h-3.5 hidden sm:inline" />
               Your Details
             </TabsTrigger>
-            <TabsTrigger
-              value="digital-catalog"
-              disabled={isLocal}
-              onClick={(e) => {
-                if (isLocal) {
-                  e.preventDefault();
-                  toast({ title: "Not available on Local plan", description: "Digital Catalog requires a cloud plan.", variant: "destructive" });
-                }
-              }}
-              className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
-            >
-              <Smartphone className="w-3.5 h-3.5 hidden sm:inline" />
-              Digital Catalog
-              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
-            </TabsTrigger>
+            {/* Digital Catalog is hidden; retain its settings for future restoration. */}
             <TabsTrigger
               value="modules"
               disabled={isLocal}

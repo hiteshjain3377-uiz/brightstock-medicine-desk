@@ -251,6 +251,19 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     const k = String(key);
     clearTimeout(lookupTimers.current[k]);
     lookupTimers.current[k] = setTimeout(() => applyLookup(key, value), 350);
+    // Auto-open the next "Extra Item" block once a barcode is entered in the last block.
+    clearTimeout(lookupTimers.current[`next-${k}`]);
+    if (!editItem && value.trim().length >= 6) {
+      lookupTimers.current[`next-${k}`] = setTimeout(() => {
+        setExtraItems(list => {
+          const isLast = key === "main" ? list.length === 0 : key === list.length - 1;
+          if (!isLast) return list;
+          const idx = list.length;
+          setTimeout(() => barcodeRefs.current[String(idx)]?.focus(), 60);
+          return [...list, { ...EMPTY_FORM }];
+        });
+      }, 700);
+    }
   };
 
   const handleGenerate = async (key: BlockKey, set: (v: string) => void) => {

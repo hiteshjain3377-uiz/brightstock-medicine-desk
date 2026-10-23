@@ -210,11 +210,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [bargainEnabled, setBargainEnabled] = useState(false);
+  const [pricesIncludeGst, setPricesIncludeGst] = useState(false);
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
   useEffect(() => {
     let active = true;
     (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle()
       .then(({ data }: any) => { if (active) setBargainEnabled(!!data?.bargain_price_enabled); });
+    (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle()
+      .then(({ data }: any) => { if (active) setPricesIncludeGst(!!data?.prices_include_gst); });
     return () => { active = false; };
   }, [storeId]);
   const applyBargain = (cartId: string, raw: string) => {
@@ -1142,18 +1145,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     getMilestoneDiscountAmount() + getLoyaltyDiscountAmount() + getMembershipDiscountAmount() + getPromoDiscountAmount() + getStampRewardDiscountAmount()
   );
 
-  // Net taxable value = preDiscountBase - cascaded discounts.
-  const getNetTaxable = () => Math.max(0, round2(getPreDiscountTaxableBase() - getTotalDiscount()));
+  // Amount after cascaded discounts (prices as entered).
+  const getAfterDiscount = () => Math.max(0, round2(getPreDiscountTaxableBase() - getTotalDiscount()));
 
-  // GST is computed on the net taxable value (after discounts, with packing inside the base).
+  // GST: "exclude" mode adds it on top; "include" mode extracts it from the price.
   const getGSTAmount = () => {
     const gstPercent = getEffectiveGstPercent();
     if (gstPercent <= 0) return 0;
-    return splitGstFromTaxable(getNetTaxable(), gstPercent).totalGstAmount;
+    if (pricesIncludeGst) return round2(getAfterDiscount() * gstPercent / (100 + gstPercent));
+    return splitGstFromTaxable(getAfterDiscount(), gstPercent).totalGstAmount;
   };
 
+  // Net taxable value (excluding GST).
+  const getNetTaxable = () => pricesIncludeGst ? round2(getAfterDiscount() - getGSTAmount()) : getAfterDiscount();
+
   // Final total: keep two decimal precision, no rupee rounding.
-  const getTotal = () => round2(getNetTaxable() + getGSTAmount());
+  const getTotal = () => pricesIncludeGst ? getAfterDiscount() : round2(getNetTaxable() + getGSTAmount());
 
   const getMilestoneMembershipPromoInput = () => {
     const info = getMembershipDiscountInfo();
@@ -1447,7 +1454,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       total_price: item.totalPrice,
       // Exact GST % and amount charged on this line, so returns can reverse it precisely.
       gst_rate: round2(getLineGstPercent(item)),
-      tax_amount: round2(item.totalPrice * getLineGstPercent(item) / 100),
+      tax_amount: pricesIncludeGst
+        ? round2(item.totalPrice * getLineGstPercent(item) / (100 + getLineGstPercent(item)))
+        : round2(item.totalPrice * getLineGstPercent(item) / 100),
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,
       ...(item.bargainUnitPrice != null
@@ -2231,7 +2240,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               </div>
             )}
             {getEffectiveGstPercent() > 0 && getGSTAmount() > 0 ? (() => {
-              const g = splitGstFromTaxable(getNetTaxable(), getEffectiveGstPercent());
+              const g = pricesIncludeGst ? splitGst(getGSTAmount(), getEffectiveGstPercent()) : splitGstFromTaxable(getNetTaxable(), getEffectiveGstPercent());
               const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
               return (
                 <>

@@ -2174,7 +2174,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           )}
 
           {/* Promo Code Input */}
-          {promoCodes.length > 0 && !appliedPromo && (
+          {!appliedPromo && (
             <div className="flex gap-2">
               <Input
                 placeholder="Enter promo code"

@@ -1571,6 +1571,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         quantity: it.quantity,
         unit_price: it.unit_price,
         total_price: it.total_price,
+        catalog_item_id: it.catalog_item_id,
+        gst_rate: (it as any).gst_rate,
+        tax_amount: (it as any).tax_amount,
       })),
     });
 

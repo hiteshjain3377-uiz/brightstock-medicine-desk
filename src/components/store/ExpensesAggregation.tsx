@@ -487,6 +487,64 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   );
 }
 
+function RawMaterialsTable({ rows, fmt, loading }: { rows: ExpenseEntry[]; fmt: (n: number) => string; loading: boolean }) {
+  const f = useFilters(rows);
+  const [detail, setDetail] = useState<ExpenseEntry | null>(null);
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader className="pb-2"><CardTitle className="text-sm">Raw Material Expenses</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <FilterBar f={f} />
+          {loading ? <Skeleton className="h-40 w-full" /> : <div className="overflow-x-auto">
+            <Table>
+              <TableHeader><TableRow>
+                <TableHead className="cursor-pointer" onClick={() => f.toggleSort("expense_date")}>Date</TableHead>
+                <TableHead>Category</TableHead><TableHead>Description</TableHead><TableHead>Vendor</TableHead>
+                <TableHead>Payment Method</TableHead><TableHead>GST</TableHead><TableHead className="text-right">Base Amount</TableHead>
+                <TableHead className="text-right">GST Amount</TableHead><TableHead className="text-right cursor-pointer" onClick={() => f.toggleSort("amount")}>Total Amount</TableHead><TableHead>Payment Status</TableHead>
+              </TableRow></TableHeader>
+              <TableBody>
+                {f.pageRows.length === 0 ? <TableRow><TableCell colSpan={10} className="text-center py-8 text-muted-foreground">No raw material expenses in this range.</TableCell></TableRow> : f.pageRows.map((r) => {
+                  const amounts = expenseAmounts(r);
+                  return <TableRow key={r.id} className="cursor-pointer" onClick={() => setDetail(r)}>
+                    <TableCell className="whitespace-nowrap">{r.expense_date}</TableCell><TableCell><Badge variant="secondary">{r.category || "—"}</Badge></TableCell>
+                    <TableCell className="min-w-[180px]">{r.description || "—"}</TableCell><TableCell>{r.vendor_name || "—"}</TableCell><TableCell>{r.payment_method || "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap">{r.gst_rate == null ? "—" : `${r.gst_rate}%`}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">{fmt(amounts.base)}</TableCell><TableCell className="text-right whitespace-nowrap">{fmt(amounts.gst)}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap font-medium">{fmt(amounts.total)}</TableCell><TableCell className="whitespace-nowrap"><Badge variant="outline">{expensePaymentStatus(r.notes)}</Badge></TableCell>
+                  </TableRow>;
+                })}
+              </TableBody>
+            </Table>
+          </div>}
+          <Pager page={f.page} setPage={f.setPage} pageCount={f.pageCount} total={f.filtered.length} />
+        </CardContent>
+      </Card>
+      <div className="grid gap-3 md:grid-cols-3">
+        {(["item", "vendor", "month"] as const).map((by) => <Card key={by}>
+          <CardHeader className="pb-2"><CardTitle className="text-sm">Spend by {by}</CardTitle></CardHeader>
+          <CardContent className="max-h-64 overflow-y-auto space-y-2">
+            {rawMaterialBreakdown(f.filtered, by).map((entry) => <Row key={entry.name} k={entry.name} v={fmt(entry.total)} />)}
+            {!f.filtered.length && <p className="text-sm text-muted-foreground">No expenses in this range.</p>}
+          </CardContent>
+        </Card>)}
+      </div>
+      <Sheet open={!!detail} onOpenChange={(open) => !open && setDetail(null)}>
+        <SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>Raw Material Expense</SheetTitle></SheetHeader>
+          {detail && <div className="mt-4 space-y-2 text-sm">
+            <Row k="Date" v={detail.expense_date} /><Row k="Description" v={detail.description || "—"} /><Row k="Vendor" v={detail.vendor_name || "—"} />
+            <Row k="Invoice Number" v={detail.invoice_number || "—"} /><Row k="Invoice Date" v={detail.invoice_date || "—"} /><Row k="Tax Mode" v={detail.tax_mode || "—"} />
+            <Row k="Base Amount" v={fmt(expenseAmounts(detail).base)} /><Row k="GST Amount" v={fmt(expenseAmounts(detail).gst)} /><Row k="Total Amount" v={fmt(detail.amount)} />
+            <Row k="Payment Method" v={detail.payment_method || "—"} /><Row k="Payment Status" v={expensePaymentStatus(detail.notes)} />
+            <Row k="Notes" v={detail.notes || "—"} />
+          </div>}
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
 /* ---------- KPI Card ---------- */
 function KpiCard({ title, value, icon, loading }: { title: string; value: string; icon: React.ReactNode; loading: boolean }) {
   return (

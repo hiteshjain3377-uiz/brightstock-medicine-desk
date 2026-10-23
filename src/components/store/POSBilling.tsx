@@ -3036,7 +3036,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </div>
               )}
               {getEffectiveGstPercent() > 0 && getGSTAmount() > 0 ? (() => {
-                const g = splitGstFromTaxable(getNetTaxable(), getEffectiveGstPercent());
+                const g = pricesIncludeGst ? splitGst(getGSTAmount(), getEffectiveGstPercent()) : splitGstFromTaxable(getNetTaxable(), getEffectiveGstPercent());
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 return (
                   <>

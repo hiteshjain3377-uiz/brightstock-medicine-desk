@@ -5,6 +5,7 @@ import {
   Shield, Printer, Truck, Smartphone, Bell, CreditCard, FileText,
   Bot, Blocks, Download, Bike, Stamp, Crown
 } from "lucide-react";
+import { settingsModuleKnowledge } from "./settings-module-knowledge";
 
 
 
@@ -23,6 +24,18 @@ export interface GuideSection {
 }
 
 export const guideSections: GuideSection[] = [
+  ...settingsModuleKnowledge.map((module): GuideSection => ({
+    id: module.id,
+    title: module.title,
+    icon: module.id === "logged-in-devices" ? Shield : module.id.includes("printer") ? Printer : Settings,
+    description: module.purpose,
+    subGuides: [
+      { tab: "Purpose & Benefits", steps: [module.purpose, ...module.benefits] },
+      { tab: "Set Up", steps: module.setup },
+      { tab: "How to Use", steps: module.usage },
+      { tab: "Important Notes", steps: module.notes },
+    ],
+  })),
   {
     id: "dashboard",
     title: "Dashboard",

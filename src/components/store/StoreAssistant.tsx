@@ -4,6 +4,7 @@ import { Send, Bot, User, Trash2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
+import { findSettingsModuleKnowledge, settingsModuleAnswer } from "@/lib/settings-module-knowledge";
 
 type Msg = { role: "user" | "assistant"; content: string; followUps?: string[] };
 
@@ -164,6 +165,8 @@ const FOLLOW_UP_MAP: Record<string, string[]> = {
 };
 
 function getFollowUps(query: string): string[] {
+  const module = findSettingsModuleKnowledge(query);
+  if (module) return ["How to set up Bluetooth Printer?", "How to use GST Pricing?", "How to remove a logged-in device?"];
   const q = query.toLowerCase().trim();
   for (const [key, followUps] of Object.entries(FOLLOW_UP_MAP)) {
     if (q.includes(key)) return followUps;
@@ -1242,6 +1245,8 @@ const normalize = (s: string) =>
 
 // Determine if query is a data query or a knowledge query
 async function findAnswer(query: string, storeId: string, cs: string = "₹"): Promise<string> {
+  const module = findSettingsModuleKnowledge(query);
+  if (module) return settingsModuleAnswer(module);
   const q = normalize(query);
 
   // If the query is a "how to" / guidance question, check knowledge base FIRST
@@ -1307,7 +1312,13 @@ const SUGGESTIONS = [
   "Show this week's revenue",
   "Show my subscription status",
   "Show peak hours",
-  "Show today's reservations",
+  "How to use Bargain Price?",
+  "How to set up GST Pricing?",
+  "How to manage Logged-in Devices?",
+  "How to connect a Bluetooth Printer?",
+  "How to set up RawBT?",
+  "How to use Order Receipt Pop-up?",
+  "How to show Payment QR on Bill?",
 ];
 
 export const StoreAssistant = ({ storeId }: { storeId: string }) => {
@@ -1363,7 +1374,7 @@ export const StoreAssistant = ({ storeId }: { storeId: string }) => {
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
             <h3 className="text-lg font-semibold text-foreground mb-1">How can I help you today?</h3>
             <p className="text-sm text-muted-foreground mb-6 max-w-md">
-              Ask about features, get how-to guides, or check your live store data — orders, sales, tables & more.
+              Ask about store settings, printers, billing, orders and sales.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
               {SUGGESTIONS.map((s) => (

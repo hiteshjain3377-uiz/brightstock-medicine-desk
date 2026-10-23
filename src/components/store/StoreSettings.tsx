@@ -39,6 +39,7 @@ import { useEmailOtp } from "@/hooks/useEmailOtp";
 import { Lock } from "lucide-react";
 import { FoodAggregatorsCard } from "./FoodAggregatorsCard";
 import { BargainPriceSettingCard } from "./BargainPriceSettingCard";
+import { GstPricingModeCard } from "./GstPricingModeCard";
 import { isBillQrEnabled, setBillQrEnabled, syncBillQrFromDb } from "@/lib/bill-qr-visibility";
 import { isReceiptPopupEnabled, setReceiptPopupEnabled, syncReceiptPopupFromDb } from "@/lib/receipt-popup";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -2385,6 +2386,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Bargain Price */}
         <BargainPriceSettingCard storeId={storeId} />
+        <GstPricingModeCard storeId={storeId} />
 
         {/* Bluetooth Printer */}
         <BluetoothPrinterCard />

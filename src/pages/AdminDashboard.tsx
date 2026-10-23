@@ -99,7 +99,8 @@ const AdminDashboard = () => {
     { id: "softwares", label: "My Softwares", icon: AppWindow },
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
-    { id: "expenses", label: "Expenses", icon: Receipt },
+    // Temporarily hidden; keep the Expenses implementation available for restoration.
+    // { id: "expenses", label: "Expenses", icon: Receipt },
     // Hidden: { id: "discounts", label: "Discounts", icon: Percent },
     // Hidden: { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
   ];

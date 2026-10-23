@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export function DefaultPromotionCard({ storeId, symbol }: { storeId: string; symbol: string }) {
   const [enabled, setEnabled] = useState(false);
+  const [promotionId, setPromotionId] = useState<string | null>(null);
   const [type, setType] = useState("percentage");
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(true);
@@ -22,11 +23,12 @@ export function DefaultPromotionCard({ storeId, symbol }: { storeId: string; sym
     let active = true;
     setLoading(true);
     setLoadError(false);
-    supabase.from("salezy_promo_codes").select("is_active, discount_type, discount_value")
+    supabase.from("salezy_promo_codes").select("id, is_active, discount_type, discount_value")
       .eq("store_id", storeId).eq("code", DEFAULT_PROMOTION_CODE).maybeSingle()
       .then(({ data, error }) => {
         if (!active) return;
         const promotion = data as DefaultPromotion | null;
+        setPromotionId(data?.id ?? null);
         setEnabled(!!promotion?.is_active);
         setType(promotion?.discount_type || "percentage");
         setValue(promotion ? String(promotion.discount_value) : "");
@@ -43,13 +45,18 @@ export function DefaultPromotionCard({ storeId, symbol }: { storeId: string; sym
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("salezy_promo_codes").upsert({
+    const payload = {
       store_id: storeId, code: DEFAULT_PROMOTION_CODE, description: "Default promotion",
       discount_type: type, discount_value: amount, is_active: enabled,
       min_order_value: null, max_discount: null, usage_limit: null,
-    }, { onConflict: "store_id,code" }).select("id").single();
+    };
+    const query = promotionId
+      ? supabase.from("salezy_promo_codes").update(payload).eq("id", promotionId).eq("store_id", storeId)
+      : supabase.from("salezy_promo_codes").insert(payload);
+    const { data, error } = await query.select("id").single();
     setSaving(false);
     if (error) { toast.error("Could not save default promotion", { description: error.message }); return; }
+    setPromotionId(data?.id ?? null);
     toast.success("Default promotion saved");
     window.dispatchEvent(new CustomEvent("salezy-promotions-updated", { detail: { storeId } }));
   };

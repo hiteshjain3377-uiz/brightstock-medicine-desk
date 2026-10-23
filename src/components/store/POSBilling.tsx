@@ -52,6 +52,7 @@ import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDuesBlock, splitGst, splitGstFromTaxable, validateDuesBlock } from "@/lib/order-math";
 import { normalizeCustomerGst, getCustomerGstError } from "@/lib/customer-gst";
 import { CustomerReturnDialog } from "./CustomerReturnDialog";
+import { DEFAULT_PROMOTION_CODE, defaultPromotionDiscount, defaultPromotionLabel, promotionDiscount, type DefaultPromotion } from "@/lib/default-promotion";
 
 interface Category {
   id: string;
@@ -201,6 +202,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   } | null>(null);
   const [customerStamps, setCustomerStamps] = useState(0);
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
+  const [defaultPromotion, setDefaultPromotion] = useState<DefaultPromotion | null>(null);
   const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
   
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -370,10 +372,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const onFocus = () => fetchData();
     const refreshTimer = window.setInterval(fetchData, 5000);
     window.addEventListener("focus", onFocus);
+    window.addEventListener("salezy-promotions-updated", onFocus);
     return () => {
       supabase.removeChannel(channel);
       window.clearInterval(refreshTimer);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("salezy-promotions-updated", onFocus);
     };
   }, [storeId]);
 
@@ -549,7 +553,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.catalog_item_id)));
     setModifiers(uniqueDisplayableModifiers);
     setDiscountMilestones(milestoneRes.data || []);
-    setPromoCodes(promoRes.data || []);
+    setDefaultPromotion((promoRes.data || []).find(p => p.code === DEFAULT_PROMOTION_CODE) || null);
+    setPromoCodes((promoRes.data || []).filter(p => p.code !== DEFAULT_PROMOTION_CODE));
     setLoyaltyDiscounts((loyaltyRes.data || []).map(d => ({
       id: d.id,
       visit_threshold: d.visit_threshold,
@@ -1118,7 +1123,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // Promo applies LAST on the already-cascaded base.
   const getPromoDiscountAmount = () => {
-    if (!appliedPromo) return 0;
     const base = Math.max(0, round2(
       getPreDiscountTaxableBase()
         - getMilestoneDiscountAmount()
@@ -1126,8 +1130,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         - getLoyaltyDiscountAmount()
         - getStampRewardDiscountAmount()
     ));
-    return round2((base * appliedPromo.discount_value) / 100);
+    const automatic = defaultPromotionDiscount(base, defaultPromotion);
+    return round2(automatic + (appliedPromo ? promotionDiscount(base - automatic, appliedPromo.discount_type, Number(appliedPromo.discount_value)) : 0));
   };
+
+  const getPromotionLabel = () => [defaultPromotionLabel(defaultPromotion, cs), appliedPromo?.code].filter(Boolean).join(" + ") || undefined;
 
   const getStampRewardLabel = () => {
     if (!stampReward) return "Stamp Reward";
@@ -1171,7 +1178,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       membershipPercent: info.percent,
       membershipLabel: info.isBirthday ? "Birthday Discount" : "Member Discount",
       promoDiscount: getPromoDiscountAmount(),
-      promoCode: appliedPromo?.code,
+      promoCode: getPromotionLabel(),
       stampRewardDiscount: getStampRewardDiscountAmount(),
       stampRewardLabel: getStampRewardLabel(),
     };
@@ -1391,7 +1398,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         membership_percent: getMembershipDiscountInfo().percent,
         membership_label: (() => { const m = getMembershipDiscountInfo(); return m.isBirthday ? "Birthday Discount" : (getMembershipDiscountAmount() > 0 ? "Member Discount" : null); })(),
         promo_discount: getPromoDiscountAmount(),
-        promo_code: appliedPromo?.code || null,
+        promo_code: getPromotionLabel() || null,
         stamp_reward_discount: getStampRewardDiscountAmount(),
         stamp_reward_label: getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : null,
         due_amount: dueAmount,
@@ -1670,7 +1677,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         membershipPercent: memInfo.percent,
         membershipLabel: memInfo.isBirthday ? "Birthday Discount" : "Member Discount",
         promoDiscount: snapPromo,
-        promoCode: appliedPromo?.code,
+        promoCode: getPromotionLabel(),
         stampRewardDiscount: snapStampReward,
         stampRewardLabel: snapStampRewardLabel,
         total: snapTotal,
@@ -3315,7 +3322,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         membershipPercent: snap?.membershipPercent ?? getMembershipDiscountInfo().percent,
                         membershipLabel: snap?.membershipLabel,
                         promoDiscount: snap?.promoDiscount ?? getPromoDiscountAmount(),
-                        promoCode: snap?.promoCode ?? appliedPromo?.code,
+                        promoCode: snap?.promoCode ?? getPromotionLabel(),
                         stampRewardDiscount: snap?.stampRewardDiscount ?? getStampRewardDiscountAmount(),
                         stampRewardLabel: snap?.stampRewardLabel ?? (getStampRewardDiscountAmount() > 0 ? getStampRewardLabel() : undefined),
                         orderType: orderType,

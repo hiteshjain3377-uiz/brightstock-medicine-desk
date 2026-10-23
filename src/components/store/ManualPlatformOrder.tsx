@@ -26,6 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
+import { DEFAULT_PROMOTION_CODE, defaultPromotionDiscount, defaultPromotionLabel, type DefaultPromotion } from "@/lib/default-promotion";
 
 interface CatalogItem {
   id: string;
@@ -80,12 +81,16 @@ export const ManualPlatformOrder = ({
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [gstPercentage, setGstPercentage] = useState(5);
+  const [defaultPromotion, setDefaultPromotion] = useState<DefaultPromotion | null>(null);
 
   useEffect(() => {
     if (open) {
       fetchCatalogData();
       fetchStoreSettings();
       fetchAggregators();
+      supabase.from("salezy_promo_codes").select("is_active, discount_type, discount_value")
+        .eq("store_id", storeId).eq("code", DEFAULT_PROMOTION_CODE).maybeSingle()
+        .then(({ data }) => setDefaultPromotion(data));
     }
   }, [open, storeId]);
 
@@ -186,8 +191,10 @@ export const ManualPlatformOrder = ({
   };
 
   const subtotal = round2(orderItems.reduce((sum, i) => sum + i.totalPrice, 0));
-  const taxAmount = splitGstFromTaxable(subtotal, gstPercentage).totalGstAmount;
-  const totalAmount = round2(subtotal + taxAmount);
+  const discountAmount = defaultPromotionDiscount(subtotal, defaultPromotion);
+  const promotionLabel = defaultPromotionLabel(defaultPromotion, cs);
+  const taxAmount = splitGstFromTaxable(subtotal - discountAmount, gstPercentage).totalGstAmount;
+  const totalAmount = round2(subtotal - discountAmount + taxAmount);
 
   const filteredItems = catalogItems.filter((item) => {
     const matchesCategory = selectedCategory === "all" || item.category_id === selectedCategory;
@@ -226,7 +233,9 @@ export const ManualPlatformOrder = ({
           status: "pending",
           subtotal,
           tax_amount: taxAmount,
-          discount_amount: 0,
+          discount_amount: discountAmount,
+          promo_discount: discountAmount,
+          promo_code: promotionLabel || null,
           total_amount: totalAmount,
           payment_status: "pending",
           special_instructions: specialInstructions || null,
@@ -262,7 +271,9 @@ export const ManualPlatformOrder = ({
         payment_status: "pending",
         subtotal,
         tax_amount: taxAmount,
-        discount_amount: 0,
+        discount_amount: discountAmount,
+        promo_discount: discountAmount,
+        promo_code: promotionLabel || null,
         total_amount: totalAmount,
         is_online_order: true,
         online_platform: platform,

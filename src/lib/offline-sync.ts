@@ -34,6 +34,8 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
             subtotal: orderData.subtotal,
             tax_amount: orderData.tax_amount || 0,
             discount_amount: orderData.discount_amount || 0,
+            promo_discount: orderData.promo_discount || 0,
+            promo_code: orderData.promo_code || null,
             total_amount: orderData.total_amount,
             payment_method: orderData.payment_method || null,
             payment_status: orderData.payment_status || "pending",

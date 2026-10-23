@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { splitGstFromTaxable } from "@/lib/order-math";
 import { round2 } from "@/lib/money";
+import { DEFAULT_PROMOTION_CODE, defaultPromotionDiscount, defaultPromotionLabel, type DefaultPromotion } from "@/lib/default-promotion";
 import { canApplyStampReward, getStampRewardMinimumBase } from "@/lib/stamp-reward-eligibility";
 import { Input } from "@/components/ui/input";
 import {
@@ -171,6 +172,7 @@ const DigitalCatalog = () => {
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
   const [discountMilestones, setDiscountMilestones] = useState<DiscountMilestone[]>([]);
+  const [defaultPromotion, setDefaultPromotion] = useState<DefaultPromotion | null>(null);
   const [availableTables, setAvailableTables] = useState<StoreTable[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -398,6 +400,9 @@ const DigitalCatalog = () => {
       fetchAvailableTables(data.id),
       fetchLoyaltyDiscounts(data.id),
       fetchMembershipPlans(data.id),
+      supabase.from("salezy_promo_codes").select("is_active, discount_type, discount_value")
+        .eq("store_id", data.id).eq("code", DEFAULT_PROMOTION_CODE).maybeSingle()
+        .then(({ data: promotion }) => setDefaultPromotion(promotion)),
     ]);
     setLoading(false);
   };
@@ -909,7 +914,6 @@ const DigitalCatalog = () => {
 
   // Promo applies LAST on the already-cascaded base.
   const getPromoDiscountAmount = () => {
-    if (!appliedPromoCode) return 0;
     const base = Math.max(0, r2(
       getPreDiscountTaxableBase()
         - getMilestoneDiscountAmount()
@@ -917,8 +921,11 @@ const DigitalCatalog = () => {
         - getLoyaltyDiscountAmount()
         - getStampRewardDiscountAmount()
     ));
-    return r2(base * appliedPromoCode.discount_value / 100);
+    const automatic = defaultPromotionDiscount(base, defaultPromotion);
+    return r2(automatic + (appliedPromoCode ? (base - automatic) * appliedPromoCode.discount_value / 100 : 0));
   };
+
+  const getPromotionLabel = () => [defaultPromotionLabel(defaultPromotion, cs), appliedPromoCode?.code].filter(Boolean).join(" + ") || undefined;
 
   const getTotalDiscountAmount = () =>
     getMilestoneDiscountAmount() + getMembershipDiscountAmount() + getLoyaltyDiscountAmount() + getStampRewardDiscountAmount() + getPromoDiscountAmount();
@@ -944,6 +951,11 @@ const DigitalCatalog = () => {
     }
 
     setApplyingPromo(true);
+    if (code === DEFAULT_PROMOTION_CODE) {
+      toast.error("This promotion is applied automatically");
+      setApplyingPromo(false);
+      return;
+    }
     try {
       const { data, error } = await supabase
         .from("salezy_promo_codes")
@@ -1107,7 +1119,7 @@ const DigitalCatalog = () => {
             membership_percent: memInfo.percent || 0,
             membership_label: memInfo.percent > 0 ? (memInfo.label || null) : null,
             promo_discount: getPromoDiscountAmount() || 0,
-            promo_code: appliedPromoCode?.code || null,
+            promo_code: getPromotionLabel() || null,
             stamp_reward_discount: getStampRewardDiscountAmount() || 0,
             stamp_reward_label: stampRewardEligible ? (stampReward?.rewardLabel || null) : null,
           })
@@ -2487,7 +2499,7 @@ const DigitalCatalog = () => {
                   <span>-{cs}{money(getMilestoneDiscountAmount())}</span>
                 </div>
               )}
-              {appliedPromoCode && (
+              {getPromoDiscountAmount() > 0 && (
                 <div className={`flex items-center justify-between text-[10px] ${isComic ? 'text-green-700 font-bold' : isMinimal ? 'text-green-600' : ''}`}
                   style={
                     isElegant ? { color: '#8B7332', fontFamily: "'Cormorant Garamond', Georgia, serif" }
@@ -2498,7 +2510,7 @@ const DigitalCatalog = () => {
                     : {}
                   }
                 >
-                  <span>Promo: {appliedPromoCode.code}</span>
+                  <span>Promo: {getPromotionLabel()}</span>
                   <span>-{cs}{money(getPromoDiscountAmount())}</span>
                 </div>
               )}

@@ -11,6 +11,7 @@ import { formatToken } from "./OrderManagement";
 import { shouldShowToken } from "@/lib/kot-bill-mode";
 import { round2 } from "@/lib/money";
 import { splitGstFromTaxable } from "@/lib/order-math";
+import { promotionDiscount, readDefaultPromotionSnapshot } from "@/lib/default-promotion";
 
 interface ExistingItem {
   id: string;
@@ -215,8 +216,12 @@ export const EditOrderDialog = ({
   const oldMembershipAmt = round2(Number(order?.membership_discount || 0));
   const oldPromoAmt = round2(Number(order?.promo_discount || 0));
   const oldPromoBase = Math.max(0, round2(oldTaxableBase - oldMilestoneAmt - oldMembershipAmt - stampReward));
-  const promoPct = oldPromoAmt > 0 && oldPromoBase > 0 ? round2((oldPromoAmt / oldPromoBase) * 100) : 0;
-  const newPromoDiscount = round2((afterStamp * promoPct) / 100);
+  const defaultSnapshot = readDefaultPromotionSnapshot(order?.promo_code);
+  const oldDefault = defaultSnapshot ? promotionDiscount(oldPromoBase, defaultSnapshot.type, defaultSnapshot.value) : 0;
+  const codeBase = Math.max(0, oldPromoBase - oldDefault);
+  const promoPct = oldPromoAmt > oldDefault && codeBase > 0 ? round2(((oldPromoAmt - oldDefault) / codeBase) * 100) : 0;
+  const newDefault = defaultSnapshot ? promotionDiscount(afterStamp, defaultSnapshot.type, defaultSnapshot.value) : 0;
+  const newPromoDiscount = round2(newDefault + promotionDiscount(afterStamp - newDefault, "percentage", promoPct));
 
   const newTotalDiscount = round2(newMilestoneDiscount + newMembershipDiscount + stampReward + newPromoDiscount);
   const netTaxable = Math.max(0, round2(newTaxableBase - newTotalDiscount));
@@ -529,7 +534,7 @@ ${lines.map(l => `<div style="display:flex;margin-bottom:3px"><span style="width
           )}
           {(newPromoDiscount > 0 || oldPromoAmt > 0) && (
             <div className="flex justify-between text-green-600">
-              <span>Promo{order.promo_code ? ` (${order.promo_code})` : ""} ({promoPct}%)</span>
+              <span>Promo{order.promo_code ? ` (${order.promo_code})` : ""}{!defaultSnapshot ? ` (${promoPct}%)` : ""}</span>
               <span className="tabular-nums">−{currencySymbol}{oldPromoAmt.toFixed(2)} {hasChanges && <span className="text-primary">→ −{currencySymbol}{newPromoDiscount.toFixed(2)}</span>}</span>
             </div>
           )}

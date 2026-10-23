@@ -472,8 +472,9 @@ export const ManualPlatformOrder = ({
                     <span>Subtotal</span>
                     <span>{cs}{subtotal.toFixed(2)}</span>
                   </div>
+                  {discountAmount > 0 && <div className="flex justify-between text-primary"><span>Promo ({promotionLabel})</span><span>−{cs}{discountAmount.toFixed(2)}</span></div>}
                   {(() => {
-                    const g = splitGstFromTaxable(subtotal, gstPercentage);
+                    const g = splitGstFromTaxable(subtotal - discountAmount, gstPercentage);
                     const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                     return (
                       <>

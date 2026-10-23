@@ -20,7 +20,6 @@ import { OrderManagement } from "@/components/store/OrderManagement";
 import { PromotionManagement } from "@/components/store/PromotionManagement";
 import { StoreAnalytics } from "@/components/store/StoreAnalytics";
 import { CashRegisterReport } from "@/components/store/CashRegisterReport";
-import QRCodeManager from "@/components/store/QRCodeManager";
 import { StoreSettings } from "@/components/store/StoreSettings";
 
 
@@ -91,7 +90,7 @@ const AdminDashboard = () => {
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    { id: "qrcodes", label: "QR Catalog", icon: QrCode },
+    // QR Catalog is hidden; its implementation remains available for restoration.
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "customers", label: "Customers", icon: Users },
@@ -331,8 +330,6 @@ const AdminDashboard = () => {
         return <ExpensesAggregation storeId={storeData.id} storeName={storeData.name} />;
       case "promotions":
         return <PromotionManagement storeId={storeData.id} onNavigateToSettings={() => setActiveTab("settings")} />;
-      case "qrcodes":
-        return <QRCodeManager storeId={storeData.id} />;
       case "softwares":
         return <SoftwareManager storeId={storeData.id} />;
       case "helpguide":

@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCurrency } from "@/hooks/useCurrency";
 import { MembershipPlansSection } from "./MembershipPlansSection";
+import { DefaultPromotionCard } from "./DefaultPromotionCard";
+import { DEFAULT_PROMOTION_CODE } from "@/lib/default-promotion";
 
 interface DiscountMilestone {
   id: string;
@@ -204,7 +206,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     if (error) {
       console.error("Error fetching promo codes:", error);
     } else {
-      setPromoCodes(data || []);
+      setPromoCodes((data || []).filter(p => p.code !== DEFAULT_PROMOTION_CODE));
     }
   };
 
@@ -302,6 +304,11 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
     const code = newCode.trim().toUpperCase();
     const discount = parseFloat(newCodeDiscount);
     const minOrder = newCodeMinOrder ? parseFloat(newCodeMinOrder) : null;
+
+    if (code === DEFAULT_PROMOTION_CODE) {
+      toast.error("This code is reserved for the default promotion");
+      return;
+    }
 
     if (!code || code.length < 3 || code.length > 20) {
       toast.error("Code must be 3-20 characters");
@@ -560,6 +567,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       </div>
 
       {/* Promo Codes Section */}
+      <DefaultPromotionCard storeId={storeId} symbol={cs} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

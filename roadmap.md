@@ -7,3 +7,7 @@
 # Assistant and Help & Info module guidance
 - [x] Add purpose, setup, usage, benefits and limitations for all seven requested settings.
 - [x] Verify assistant topic matching (8 tests) and all seven Help & Info guides and assistant answers in preview.
+
+# Raw Materials expenses
+- [ ] Add read-only Raw Materials sub-tab, totals, breakdowns, charts and export using salezy_expenses.
+- [ ] Verify spend separation, payment statuses and the Expenses page; confirm shared-backend schema compatibility.

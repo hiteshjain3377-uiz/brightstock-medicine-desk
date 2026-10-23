@@ -1,3 +1,4 @@
 # Architecture rules
+- Keep requested settings-module guidance in a shared knowledge source consumed by the assistant and Help & Info so setup instructions and limitations stay consistent.
 - Store the default promotion as a reserved per-store row in `salezy_promo_codes`; use existing promotion fields so no new schema or unrelated store settings are required.
 - Calculate default promotions through `src/lib/default-promotion.ts` and snapshot their type/value in the order's promotion label; order edits and reprints must preserve the original configuration.

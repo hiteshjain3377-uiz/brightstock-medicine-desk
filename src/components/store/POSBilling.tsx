@@ -287,6 +287,27 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [specialInstructions, setSpecialInstructions] = useState("");
   
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  // Load existing customer names (from past orders) when checkout opens on Starter/Local.
+  useEffect(() => {
+    if (!isCheckoutOpen || canUseCustomerContact || !storeId) return;
+    let alive = true;
+    (supabase as any).from("salezy_orders").select("customer_name, customer_phone")
+      .eq("store_id", storeId).not("customer_name", "is", null).neq("customer_name", "")
+      .then(({ data }: any) => {
+        if (!alive) return;
+        const keys = new Set<string>();
+        (data || []).forEach((o: any) => { if (!o.customer_phone) { const k = customerKeyForOrder(null, o.customer_name); if (k) keys.add(k); } });
+        setKnownNameKeys(keys);
+      });
+    return () => { alive = false; };
+  }, [isCheckoutOpen, canUseCustomerContact, storeId]);
+  // Fetch the name-based khata balance as the name changes (Starter/Local).
+  useEffect(() => {
+    if (canUseCustomerContact) return;
+    if (duesKey) void checkPreviousDues(duesKey);
+    else { setPreviousDueBalance(0); setClearDuesAmount(0); if (paymentMethod === "due") setPaymentMethod("cash"); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duesKey, canUseCustomerContact]);
   const [paymentMethod, setPaymentMethod] = useState<string>("cash");
   const [promoCode, setPromoCode] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);

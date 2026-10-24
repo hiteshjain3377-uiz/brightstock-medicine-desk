@@ -1,427 +1,96 @@
-import * as React from 'npm:react@18.3.1'
-import { renderAsync } from 'npm:@react-email/components@0.0.22'
-import { createClient } from 'npm:@supabase/supabase-js@2'
-import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+// Compatibility endpoint for existing feature callers. Store-creation messages
+// are fixed templates whose recipients and data are read from persisted events.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3.25.76';
+import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts';
+import { sendStoreCreatedEmails } from '../_shared/store-created-emails.ts';
+import { createHostClient } from '../_shared/host-client.ts';
 
-// Configuration baked in at scaffold time — do NOT change these manually.
-// To update, re-run the email domain setup flow.
-const SITE_NAME = "SALEzy"
-// SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
-// It MUST match the subdomain delegated to Lovable's nameservers — never the root domain.
-// The email API looks up this exact domain; a mismatch causes "No email domain record found".
-const SENDER_DOMAIN = "notify.salezy.bisionn.in"
-// FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
-// When display_from_root is enabled, this can be the root domain for cleaner branding,
-// even though actual sending uses the subdomain above.
-const FROM_DOMAIN = "salezy.bisionn.in"
+const schema = z.object({
+  templateName: z.string().min(1).max(80),
+  recipientEmail: z.string().email().optional(),
+  idempotencyKey: z.string().min(1).max(255),
+  templateData: z.record(z.unknown()).default({}),
+});
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+const fmt = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
-}
-
-// Generate a cryptographically random 32-byte hex token
-function generateToken(): string {
-  const bytes = new Uint8Array(32)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
-}
-
-const timingSafeEqual = (a: string, b: string) => {
-  const enc = new TextEncoder()
-  const aBytes = enc.encode(a)
-  const bBytes = enc.encode(b)
-  if (aBytes.length !== bBytes.length) return false
-  let diff = 0
-  for (let i = 0; i < aBytes.length; i += 1) diff |= aBytes[i] ^ bBytes[i]
-  return diff === 0
-}
-
-const decodeJwtPayload = (token: string): Record<string, unknown> | null => {
-  const parts = token.split('.')
-  if (parts.length < 2) return null
+Deno.serve(async req => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const payload = parts[1]
-      .replaceAll('-', '+')
-      .replaceAll('_', '/')
-      .padEnd(Math.ceil(parts[1].length / 4) * 4, '=')
-    return JSON.parse(atob(payload)) as Record<string, unknown>
-  } catch {
-    return null
-  }
-}
-
-Deno.serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
-  }
-
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')
-  const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  const supabasePublishableKey = Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || ''
-  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') || ''
-  const publishableKeysCsv = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || ''
-  const acceptedPublicKeys = new Set(
-    [supabasePublishableKey, supabaseAnonKey, ...publishableKeysCsv.split(',')]
-      .map((k) => k.trim())
-      .filter(Boolean)
-  )
-
-  if (!supabaseUrl || !supabaseServiceKey) {
-    console.error('Missing required environment variables')
-    return new Response(
-      JSON.stringify({ error: 'Server configuration error' }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
-  }
-
-  const authHeader = req.headers.get('authorization') || ''
-  const bearer = authHeader.toLowerCase().startsWith('bearer ')
-    ? authHeader.slice(7).trim()
-    : ''
-  const apiKey = (req.headers.get('apikey') || '').trim()
-  // Service call: either header carrying the service role key is sufficient
-  // (server-to-server callers often set only Authorization, not apikey).
-  const isServiceCall =
-    timingSafeEqual(bearer, supabaseServiceKey) ||
-    timingSafeEqual(apiKey, supabaseServiceKey)
-  // Accept normal client calls where the SDK sends the publishable/anon key
-  // as `apikey` OR as the Bearer token (anon session). Allow any configured
-  // publishable key, or any sb_publishable_* / sb_secret_* token (rotation-safe).
-  // Older projects can still expose a legacy anon JWT as the publishable key;
-  // accept same-project anon/authenticated JWTs so UI sends don't get blocked.
-  const isSameProjectJwt = (k: string) => {
-    const claims = decodeJwtPayload(k)
-    const role = claims?.role
-    const ref = claims?.ref
-    return (
-      (role === 'anon' || role === 'authenticated') &&
-      typeof ref === 'string' &&
-      supabaseUrl.includes(`${ref}.`)
-    )
-  }
-  const looksPublishable = (k: string) =>
-    k.length > 0 &&
-    (acceptedPublicKeys.has(k) ||
-      k.startsWith('sb_publishable_') ||
-      k.startsWith('sb_secret_') ||
-      isSameProjectJwt(k))
-  const isPublicClientCall = looksPublishable(apiKey) || looksPublishable(bearer)
-
-  if (!isServiceCall && !isPublicClientCall) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-
-  // Parse request body
-  let templateName: string
-  let recipientEmail: string
-  let idempotencyKey: string
-  let messageId: string
-  let templateData: Record<string, any> = {}
-  try {
-    const body = await req.json()
-    templateName = body.templateName || body.template_name
-    recipientEmail = body.recipientEmail || body.recipient_email
-    messageId = crypto.randomUUID()
-    idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
-    if (body.templateData && typeof body.templateData === 'object') {
-      templateData = body.templateData
+    const parsed = schema.safeParse(await req.json());
+    if (!parsed.success) return json({ error: parsed.error.flatten() }, 400);
+    const { templateName, idempotencyKey, templateData, recipientEmail } = parsed.data;
+    const url = Deno.env.get('SUPABASE_URL');
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!url || !serviceKey) return json({ error: 'Server configuration error' }, 500);
+    const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const key = req.headers.get('apikey') || '';
+    const serviceCall = token === serviceKey || key === serviceKey;
+    const publicKeys = [Deno.env.get('SUPABASE_ANON_KEY'), Deno.env.get('SUPABASE_PUBLISHABLE_KEY'), ...(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') || '').split(',')].filter(Boolean);
+    let authorized = serviceCall || publicKeys.includes(key) || publicKeys.includes(token);
+    if (!authorized && token) {
+      const client = createClient(url, serviceKey, { auth: { persistSession: false } });
+      const { data, error } = await client.auth.getUser(token);
+      authorized = !error && !!data.user;
     }
-  } catch {
-    return new Response(
-      JSON.stringify({ error: 'Invalid JSON in request body' }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    if (!authorized) return json({ error: 'Unauthorized' }, 401);
+
+    if (templateName === 'welcome' || templateName === 'subscription-confirmation') {
+      const host = createHostClient();
+      let storeId: string | undefined;
+      let subscription: Record<string, any> | null = null;
+      if (templateName === 'welcome') storeId = idempotencyKey.replace(/^welcome-/, '');
+      else {
+        const subscriptionId = idempotencyKey.replace(/^sub-confirm-/, '');
+        if (!z.string().uuid().safeParse(subscriptionId).success) return json({ error: 'Invalid subscription event' }, 400);
+        const { data, error } = await host.from('salezy_store_subscriptions').select('*').eq('id', subscriptionId).maybeSingle();
+        if (error) throw error;
+        subscription = data;
+        storeId = data?.store_id;
       }
-    )
-  }
-
-  if (!templateName) {
-    return new Response(
-      JSON.stringify({ error: 'templateName is required' }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      if (!z.string().uuid().safeParse(storeId).success) return json({ error: 'Invalid store event' }, 400);
+      const { data: store, error } = await host.from('salezy_stores').select('*').eq('id', storeId).maybeSingle();
+      if (error) throw error;
+      if (!store || !store.email_verified || store.status !== 'active') return json({ error: 'Verified active store required' }, 400);
+      if (!subscription) {
+        const { data, error: subError } = await host.from('salezy_store_subscriptions').select('*').eq('store_id', store.id).eq('payment_status', 'completed').order('created_at', { ascending: false }).limit(1).maybeSingle();
+        if (subError) throw subError;
+        subscription = data;
       }
-    )
-  }
-
-  // 1. Look up template from registry (early — needed to resolve recipient)
-  const template = TEMPLATES[templateName]
-
-  if (!template) {
-    console.error('Template not found in registry', { templateName })
-    return new Response(
-      JSON.stringify({
-        error: `Template '${templateName}' not found. Available: ${Object.keys(TEMPLATES).join(', ')}`,
-      }),
-      {
-        status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      if (!subscription || subscription.payment_status !== 'completed') return json({ error: 'Completed subscription required' }, 400);
+      const recipient = String(store.email || '').trim().toLowerCase();
+      if (!z.string().email().safeParse(recipient).success) return json({ error: 'Store email is invalid' }, 400);
+      const planId = String(subscription.plan_type);
+      const tierLabel = planId.startsWith('pro_') ? 'Pro' : planId.startsWith('local_') ? 'Local' : 'Starter';
+      const durationMonths = Number(planId.match(/_(\d+)/)?.[1]) || 0;
+      const confirmation = {
+        ownerName: store.owner_name, storeName: store.name, storeEmail: recipient,
+        planLabel: `${tierLabel} — ${durationMonths} Months`, tierLabel, durationMonths,
+        startDate: fmt(subscription.start_date), endDate: subscription.end_date ? fmt(subscription.end_date) : '',
+        amount: Number(subscription.amount) || 0, currencySymbol: store.currency_symbol || '₹',
+        paymentMethod: Number(subscription.amount) === 0 ? 'Free Trial' : 'Online',
+        upiTransactionId: subscription.upi_transaction_id,
+        invoiceNumber: `MFB-${String(subscription.id).slice(0, 8).toUpperCase()}`,
+        invoiceDate: fmt(subscription.created_at || subscription.start_date), isFreeTrial: Number(subscription.amount) === 0,
+        loginUrl: 'https://salezy.bisionn.in/admin/login',
+      };
+      const welcome = { name: store.owner_name, storeName: store.name, accessCode: store.access_code, password: store.admin_password, loginUrl: 'https://salezy.bisionn.in/admin/login' };
+      // A creation trigger sends the pair; renewal confirmations send only their e-bill.
+      if (templateName === 'welcome') {
+        const results = await sendStoreCreatedEmails(sendTemplateEmail, { storeId: store.id, subscriptionId: String(subscription.id), recipient, welcome, confirmation });
+        const failed = results.some(result => 'error' in result);
+        return json({ success: !failed, results }, failed ? 502 : 200);
       }
-    )
-  }
-
-  // Resolve effective recipient: template-level `to` takes precedence over
-  // the caller-provided recipientEmail. This allows notification templates
-  // to always send to a fixed address (e.g., site owner from env var).
-  const effectiveRecipient = template.to || recipientEmail
-
-  if (!effectiveRecipient) {
-    return new Response(
-      JSON.stringify({
-        error: 'recipientEmail is required (unless the template defines a fixed recipient)',
-      }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
-  }
-
-  // Create Supabase client with service role (bypasses RLS)
-  const supabase = createClient(supabaseUrl, supabaseServiceKey)
-
-  // 2. Check suppression list (fail-closed: if we can't verify, don't send)
-  const { data: suppressed, error: suppressionError } = await supabase
-    .from('suppressed_emails')
-    .select('id')
-    .eq('email', effectiveRecipient.toLowerCase())
-    .maybeSingle()
-
-  if (suppressionError) {
-    console.error('Suppression check failed — refusing to send', {
-      error: suppressionError,
-      effectiveRecipient,
-    })
-    return new Response(
-      JSON.stringify({ error: 'Failed to verify suppression status' }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
-  }
-
-  if (suppressed) {
-    // Log the suppressed attempt
-    await supabase.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: templateName,
-      recipient_email: effectiveRecipient,
-      status: 'suppressed',
-    })
-
-    console.log('Email suppressed', { effectiveRecipient, templateName })
-    return new Response(
-      JSON.stringify({ success: false, reason: 'email_suppressed' }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
-  }
-
-  // 3. Get or create unsubscribe token (one token per email address)
-  const normalizedEmail = effectiveRecipient.toLowerCase()
-  let unsubscribeToken: string
-
-  // Check for existing token for this email
-  const { data: existingToken, error: tokenLookupError } = await supabase
-    .from('email_unsubscribe_tokens')
-    .select('token, used_at')
-    .eq('email', normalizedEmail)
-    .maybeSingle()
-
-  if (tokenLookupError) {
-    console.error('Token lookup failed', {
-      error: tokenLookupError,
-      email: normalizedEmail,
-    })
-    await supabase.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: templateName,
-      recipient_email: effectiveRecipient,
-      status: 'failed',
-      error_message: 'Failed to look up unsubscribe token',
-    })
-    return new Response(
-      JSON.stringify({ error: 'Failed to prepare email' }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
-  }
-
-  if (existingToken && !existingToken.used_at) {
-    // Reuse existing unused token
-    unsubscribeToken = existingToken.token
-  } else if (!existingToken) {
-    // Create new token — upsert handles concurrent inserts gracefully
-    unsubscribeToken = generateToken()
-    const { error: tokenError } = await supabase
-      .from('email_unsubscribe_tokens')
-      .upsert(
-        { token: unsubscribeToken, email: normalizedEmail },
-        { onConflict: 'email', ignoreDuplicates: true }
-      )
-
-    if (tokenError) {
-      console.error('Failed to create unsubscribe token', {
-        error: tokenError,
-      })
-      await supabase.from('email_send_log').insert({
-        message_id: messageId,
-        template_name: templateName,
-        recipient_email: effectiveRecipient,
-        status: 'failed',
-        error_message: 'Failed to create unsubscribe token',
-      })
-      return new Response(
-        JSON.stringify({ error: 'Failed to prepare email' }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      )
+      return json({ success: true, ...await sendTemplateEmail('subscription-confirmation', recipient, { idempotencyKey: `sub-confirm-${subscription.id}`, templateData: confirmation }) });
     }
-
-    // If another request raced us, our upsert was silently ignored.
-    // Re-read to get the actual stored token.
-    const { data: storedToken, error: reReadError } = await supabase
-      .from('email_unsubscribe_tokens')
-      .select('token')
-      .eq('email', normalizedEmail)
-      .maybeSingle()
-
-    if (reReadError || !storedToken) {
-      console.error('Failed to read back unsubscribe token after upsert', {
-        error: reReadError,
-        email: normalizedEmail,
-      })
-      await supabase.from('email_send_log').insert({
-        message_id: messageId,
-        template_name: templateName,
-        recipient_email: effectiveRecipient,
-        status: 'failed',
-        error_message: 'Failed to confirm unsubscribe token storage',
-      })
-      return new Response(
-        JSON.stringify({ error: 'Failed to prepare email' }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      )
-    }
-    unsubscribeToken = storedToken.token
-  } else {
-    // Token exists but is already used — email should have been caught by suppression check above.
-    // This is a safety fallback; log and skip sending.
-    console.warn('Unsubscribe token already used but email not suppressed', {
-      email: normalizedEmail,
-    })
-    await supabase.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: templateName,
-      recipient_email: effectiveRecipient,
-      status: 'suppressed',
-      error_message:
-        'Unsubscribe token used but email missing from suppressed list',
-    })
-    return new Response(
-      JSON.stringify({ success: false, reason: 'email_suppressed' }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
+    // Existing non-creation features retain their call contract during migration.
+    if (!recipientEmail) return json({ error: 'Recipient required' }, 400);
+    const result = await sendTemplateEmail(templateName, recipientEmail, { idempotencyKey, templateData });
+    return json({ success: result.sent, ...result });
+  } catch (error) {
+    console.error('App email failed:', error);
+    return json({ error: error instanceof Error ? error.message : 'Email failed' }, 502);
   }
-
-  // 4. Render React Email template to HTML and plain text
-  const html = await renderAsync(
-    React.createElement(template.component, templateData)
-  )
-  const plainText = await renderAsync(
-    React.createElement(template.component, templateData),
-    { plainText: true }
-  )
-
-  // Resolve subject — supports static string or dynamic function
-  const resolvedSubject =
-    typeof template.subject === 'function'
-      ? template.subject(templateData)
-      : template.subject
-
-  // 5. Enqueue the pre-rendered email for async processing by the dispatcher.
-  // The dispatcher (process-email-queue) handles sending, retries, and rate-limit backoff.
-
-  // Log pending BEFORE enqueue so we have a record even if enqueue crashes
-  await supabase.from('email_send_log').insert({
-    message_id: messageId,
-    template_name: templateName,
-    recipient_email: effectiveRecipient,
-    status: 'pending',
-  })
-
-  const { error: enqueueError } = await supabase.rpc('enqueue_email', {
-    queue_name: 'transactional_emails',
-    payload: {
-      message_id: messageId,
-      to: effectiveRecipient,
-      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
-      subject: resolvedSubject,
-      html,
-      text: plainText,
-      purpose: 'transactional',
-      label: templateName,
-      idempotency_key: idempotencyKey,
-      unsubscribe_token: unsubscribeToken,
-      queued_at: new Date().toISOString(),
-    },
-  })
-
-  if (enqueueError) {
-    console.error('Failed to enqueue email', {
-      error: enqueueError,
-      templateName,
-      effectiveRecipient,
-    })
-
-    await supabase.from('email_send_log').insert({
-      message_id: messageId,
-      template_name: templateName,
-      recipient_email: effectiveRecipient,
-      status: 'failed',
-      error_message: 'Failed to enqueue email',
-    })
-
-    return new Response(JSON.stringify({ error: 'Failed to enqueue email' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-
-  console.log('Transactional email enqueued', { templateName, effectiveRecipient })
-
-  return new Response(
-    JSON.stringify({ success: true, queued: true }),
-    {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    }
-  )
-})
+});

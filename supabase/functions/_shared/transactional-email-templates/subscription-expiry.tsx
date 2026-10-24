@@ -21,7 +21,7 @@ const SITE_URL = 'https://salezy.bisionn.in'
 const LOGO_URL =
   'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
 const BISIONN_LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/e6a48392-8496-4a03-8cba-bb0d0a30bc3c/bisionn-email-footer-uploaded.png'
+  'https://salezy.bisionn.in/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png'
 
 const ACCENT = '#003a77'
 const WARNING = '#003a77'

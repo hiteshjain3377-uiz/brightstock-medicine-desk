@@ -65,7 +65,9 @@ const Index = () => {
   const allFeatures = [
     ...STARTER_FEATURES.map((f) => ({ name: f, starter: true, pro: true, local: localSet.has(f) })),
     ...PRO_FEATURES.map((f) => ({ name: f, starter: false, pro: true, local: false })),
-  ].sort((a, b) => {
+  ].filter((feature) =>
+    feature.name !== "Combo & Occasion Catalogs" && feature.name !== "Item Variants & Modifiers"
+  ).sort((a, b) => {
     const count = (x: typeof a) => (x.local ? 1 : 0) + (x.starter ? 1 : 0) + (x.pro ? 1 : 0);
     return count(b) - count(a);
   });

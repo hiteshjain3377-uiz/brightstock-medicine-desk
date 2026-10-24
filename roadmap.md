@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# SALEzy email branding
+- [x] Correct verification and other email brand accents and broken logos; deploy five affected send/preview functions. Seven deployed app previews render, account verification preview responds, and SALEzy logos and blue OTP rendering verified. Inbox rendering was not tested.
+
 # Signup add-on selection
 - [x] Disable and clear add-ons on Starter/free-trial and Local plans on both signup pages; 25 tests pass, both page transitions and charge removal verified with isolated email verification.
 

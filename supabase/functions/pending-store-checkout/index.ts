@@ -77,7 +77,11 @@ Deno.serve(async (req) => {
       .eq("id", pendingId)
       .maybeSingle();
 
-    if (loadErr || !pending) {
+    if (loadErr) {
+      console.error("Pending checkout lookup failed:", loadErr);
+      return json({ error: "Could not load payment request. Please try again." }, 500);
+    }
+    if (!pending) {
       return json({ error: "Payment request not found" }, 404);
     }
 

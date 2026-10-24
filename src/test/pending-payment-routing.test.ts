@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import ts from "typescript";
 import createSource from "../../supabase/functions/create-store-payment-link/index.ts?raw";

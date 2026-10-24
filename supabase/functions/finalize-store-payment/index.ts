@@ -61,7 +61,11 @@ Deno.serve(async (req) => {
       .eq("id", pendingId)
       .maybeSingle();
 
-    if (loadErr || !pending) {
+    if (loadErr) {
+      console.error("Pending finalization lookup failed:", loadErr);
+      return json({ error: "Could not load pending payment. Please try again." }, 500);
+    }
+    if (!pending) {
       return json({ error: "Pending record not found" }, 404);
     }
 

@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { defaultPromotionDiscount, promotionDiscount, readDefaultPromotionSnapshot } from "./default-promotion";
+import { defaultPromotionDiscount, promotionDiscount, readDefaultPromotionSnapshot, isValidPromotionValue } from "./default-promotion";
 
 describe("default promotion rules", () => {
+  it("allows fixed-amount promo codes above 100", () => {
+    expect(isValidPromotionValue("flat", 500)).toBe(true);
+    expect(promotionDiscount(2000, "flat", 500)).toBe(500);
+  });
+  it("allows percentage promo codes up to 100 and rejects invalid values", () => {
+    expect(isValidPromotionValue("percentage", 10)).toBe(true);
+    expect(promotionDiscount(2000, "percentage", 10)).toBe(200);
+    expect(isValidPromotionValue("percentage", 101)).toBe(false);
+    expect(isValidPromotionValue("flat", 0)).toBe(false);
+    expect(isValidPromotionValue("flat", Infinity)).toBe(false);
+  });
   it("applies a fixed amount to every new order regardless of subtotal", () => {
     const config = { is_active: true, discount_type: "flat", discount_value: 100 };
     expect(defaultPromotionDiscount(1000, config)).toBe(100);

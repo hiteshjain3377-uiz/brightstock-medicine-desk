@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Promo-code discount type
+- [ ] Add amount/percentage selection to promo-code creation and correct saved-code display; test both calculations and verify creation and checkout.
+
 # POS customer name suggestions
 - [x] Show all saved names starting with two typed letters in the shared store POS and cash-counter checkout, including name-only customers; nine tests pass and demo dropdown mouse/keyboard selection verified. Real-store verification remains unavailable without an authenticated connected-store session.
 

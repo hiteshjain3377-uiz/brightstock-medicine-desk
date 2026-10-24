@@ -1,6 +1,8 @@
 # Default promotion discount
 
 # SALEzy email branding
+- [ ] Restore a visible Bisionn footer logo in every email and verify deployed rendering.
+- [ ] Ensure successful store creation sends both the subscription e-bill and congratulations emails; test and deploy affected functions.
 - [x] Correct verification and other email brand accents and broken logos; deploy five affected send/preview functions. Seven deployed app previews render, account verification preview responds, and SALEzy logos and blue OTP rendering verified. Inbox rendering was not tested.
 
 # Signup add-on selection

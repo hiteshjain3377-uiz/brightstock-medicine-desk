@@ -71,6 +71,13 @@ Deno.serve(async (req) => {
 
     // Already finalized — return basic info, but not credentials.
     if (pending.status === "paid" && pending.created_store_id) {
+      // Retry the persisted creation event safely; managed idempotency prevents duplicates.
+      const emailResponse = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE_ROLE}` },
+        body: JSON.stringify({ templateName: "welcome", idempotencyKey: `welcome-${pending.created_store_id}` }),
+      });
+      if (!emailResponse.ok) console.error("Store email retry failed:", emailResponse.status, await emailResponse.text());
       return json({
         status: "paid",
         alreadyActivated: true,

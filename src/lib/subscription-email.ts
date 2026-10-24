@@ -89,6 +89,9 @@ export const sendSubscriptionConfirmationEmail = (
         },
       },
     })
+    .then(({ data, error }) => {
+      if (error || data?.success === false) console.error("Subscription confirmation email failed:", error || data);
+    })
     .catch((err) =>
       console.error("Subscription confirmation email failed:", err),
     );

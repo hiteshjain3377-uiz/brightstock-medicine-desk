@@ -446,23 +446,8 @@ const CreateStore = () => {
           .select("id")
           .single();
 
-        // Send subscription confirmation + e-bill (non-blocking)
-        if (newSub?.id) {
-          sendSubscriptionConfirmationEmail({
-            subscriptionId: newSub.id,
-            recipientEmail: storeEmail.trim().toLowerCase(),
-            ownerName: ownerName.trim(),
-            storeName: storeName.trim(),
-            planLabel: buildPlanLabel(selectedPlan.id, selectedPlan.name),
-            tierLabel: getPlanTierLabel(selectedPlan.id),
-            durationMonths: selectedPlan.duration,
-            startDate,
-            endDate,
-            amount: isFreeTrial ? 0 : planPrice,
-            paymentMethod: isFreeTrial ? "Free Trial" : "Online",
-            loginUrl: `${window.location.origin}/admin/login`,
-          });
-        }
+        // Both creation emails are dispatched together from persisted store data below.
+        if (!newSub?.id) console.error("Store subscription was not created; email confirmation cannot be sent.");
       }
 
       // Activate selected optional add-ons for the new store
@@ -491,8 +476,8 @@ const CreateStore = () => {
 
       void syncStoreById("head-admin", newStore.id);
 
-      // Send branded welcome email to the store owner (non-blocking)
-      void edgeClient.functions.invoke("send-transactional-email", {
+      // The store event sends both congratulations and the subscription e-bill.
+      await edgeClient.functions.invoke("send-transactional-email", {
         body: {
           templateName: "welcome",
           recipientEmail: storeEmail.trim().toLowerCase(),
@@ -505,7 +490,12 @@ const CreateStore = () => {
             password,
           },
         },
-      }).catch((err) => console.error("Welcome email enqueue failed:", err));
+      }).then(({ data, error }) => {
+        if (error || data?.success === false) {
+          console.error("Store creation emails failed:", error || data);
+          toast({ title: "Store created", description: "Your store is ready, but confirmation emails could not be sent. Please contact us.", variant: "destructive" });
+        }
+      }).catch((err) => console.error("Store creation emails failed:", err));
 
       await supabase.from("salezy_store_registration_requests").insert({
         store_name: storeName.trim(),

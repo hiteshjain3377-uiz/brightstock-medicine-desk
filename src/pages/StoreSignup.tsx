@@ -26,7 +26,6 @@ import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, canSelectSignupAddons, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
-import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
 import { useEmailOtp } from "@/hooks/useEmailOtp";

@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# SALEzy email branding
+- [ ] Correct verification and other email brand accents and broken logos; deploy affected emails and verify rendered branding and image loading.
+
 # Signup add-on selection
 - [x] Disable and clear add-ons on Starter/free-trial and Local plans on both signup pages; 25 tests pass, both page transitions and charge removal verified with isolated email verification.
 

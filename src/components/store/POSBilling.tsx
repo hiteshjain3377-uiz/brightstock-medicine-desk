@@ -1,3 +1,4 @@
+import { resolveDuesKey, customerKeyForOrder } from "@/lib/customer-name-key";
 import { useState, useEffect, useRef } from "react";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2 } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
@@ -277,6 +278,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   useEffect(() => {
     if (!canUseCustomerContact) { setCustomerPhone(""); setCustomerGstNumber(""); setCustomerGstTouched(false); }
   }, [canUseCustomerContact, customerPhone, customerGstNumber]);
+  // Starter/Local: no phone, so dues are tied to a name that already exists in Customers.
+  const [knownNameKeys, setKnownNameKeys] = useState<Set<string>>(new Set());
+  const duesKey = resolveDuesKey({ isPro: canUseCustomerContact, phone: customerPhone, name: customerName, knownNameKeys });
+  const duesReady = !!duesKey;
   const customerGstError = canUseCustomerContact ? getCustomerGstError(customerGstNumber) : null;
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [specialInstructions, setSpecialInstructions] = useState("");
@@ -1240,7 +1245,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const getWalletSplitPlan = () => {
     const total = getTotal();
-    const previousDuesCleared = customerPhone.replace(/[^0-9]/g, "").length === 10
+    const previousDuesCleared = duesReady
       ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
       : 0;
     const payableBeforeNewDue = round2(total + previousDuesCleared);
@@ -1320,9 +1325,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // - dueAmount: this bill's grand total carried forward (when payment method is "due")
     // - previousDuesCleared: old khata being settled with this bill (capped at balance)
     // - amountPaid: actually collected in cash/upi/card today
-    const phoneForDues = (customerPhone || "").replace(/[^0-9]/g, "");
+    const phoneForDues = duesKey || "";
     const grandTotalNow = getTotal();
-    const previousDuesCleared = phoneForDues.length === 10
+    const previousDuesCleared = phoneForDues
       ? round2(Math.min(Math.max(0, clearDuesAmount), previousDueBalance))
       : 0;
     const requestedDue = round2(Math.max(0, parseFloat(markDueInput) || 0));
@@ -1496,7 +1501,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Apply customer dues atomically (server-side RPC handles ledger + balance)
     let remainingDuesAfter = previousDueBalance;
-    if (phoneForDues.length === 10 && (dueAmount > 0 || previousDuesCleared > 0)) {
+    if (phoneForDues && (dueAmount > 0 || previousDuesCleared > 0)) {
       const { data: duesRes, error: duesErr } = await (supabase as any).rpc("salezy_apply_customer_due", {
         _store_id: storeId,
         _customer_phone: phoneForDues,
@@ -2741,7 +2746,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 ].map((method, mi) => {
                   const phone10 = customerPhone.replace(/[^0-9]/g, "").length === 10;
                   const disabled =
-                    (method.value === "due" && !phone10) ||
+                    (method.value === "due" && !duesReady) ||
                     (method.value === "wallet" && !phone10);
                   return (
                     <Button
@@ -2760,8 +2765,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       }}
                       disabled={disabled}
                       title={
-                        method.value === "due" && !phone10
-                          ? "Enter 10-digit phone to mark as due"
+                        method.value === "due" && !duesReady
+                          ? (canUseCustomerContact ? "Enter 10-digit phone to mark as due" : "Enter the name of an existing customer to mark as due")
                           : method.value === "wallet" && !phone10
                             ? "Enter 10-digit phone to pay from wallet"
                             : ""
@@ -2957,7 +2962,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             </div>
 
             {/* Previous Dues (Khata) panel */}
-            {customerPhone.replace(/[^0-9]/g, "").length === 10 && previousDueBalance > 0 && (
+            {duesReady && previousDueBalance > 0 && (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-medium text-amber-700 dark:text-amber-400">

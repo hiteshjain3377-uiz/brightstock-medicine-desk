@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { hasPlanFeature, getCounterLimit, resolveSubscriptionTier } from "./plan-entitlements";
+import { hasPlanFeature, getCounterLimit, getPermittedCounters, resolveSubscriptionTier } from "./plan-entitlements";
 
 describe("homepage plan entitlements", () => {
   for (const feature of ["Cash Counters (Multiple)", "Counter & Staff Performance Analytics", "Advanced Customer Insights", "Customer Lifetime Value Tracking"]) {
@@ -20,6 +20,16 @@ describe("homepage plan entitlements", () => {
     expect(getCounterLimit("local")).toBe(0);
     expect(getCounterLimit("starter")).toBe(1);
     expect(getCounterLimit("pro")).toBe(Infinity);
+  });
+  it("keeps only the earliest active counter available after downgrade to Starter", () => {
+    const counters = [
+      { id: "b", created_at: "2026-10-24", is_active: true },
+      { id: "inactive", created_at: "2026-10-20", is_active: false },
+      { id: "a", created_at: "2026-10-24", is_active: true },
+    ];
+    expect(getPermittedCounters(counters, getCounterLimit("starter")).map(c => c.id)).toEqual(["a"]);
+    expect(getPermittedCounters(counters, getCounterLimit("local"))).toEqual([]);
+    expect(getPermittedCounters(counters, getCounterLimit("pro")).map(c => c.id)).toEqual(["a", "b"]);
   });
   it("retains common retail features on Local", () => {
     expect(hasPlanFeature("local", "Bargain Price")).toBe(true);

@@ -20,6 +20,7 @@ import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { getPermittedCounters } from "@/lib/plan-entitlements";
 import { CounterExpense, fetchCounterExpenses } from "@/lib/counter-expenses";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
@@ -669,7 +670,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   };
 
   const STARTER_COUNTER_LIMIT = 1;
-  const permittedCounterIds = new Set(storeCounters.filter(sc => sc.is_active !== false).slice(0, counterLimit).map(sc => sc.id));
+  const permittedCounterIds = new Set(getPermittedCounters(storeCounters, counterLimit).map(sc => sc.id));
 
   const addCounter = async () => {
     if (tierLoading || counterLimit === 0) {

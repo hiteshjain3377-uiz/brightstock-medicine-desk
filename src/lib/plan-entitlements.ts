@@ -10,6 +10,11 @@ export const getCounterLimit = (tier: PlanTier | null): number =>
   hasPlanFeature(tier, "Cash Counters (Multiple)") ? Infinity :
   hasPlanFeature(tier, "Cash Counter (1 Counter)") ? 1 : 0;
 
+export const getPermittedCounters = <T extends { id: string; created_at?: string | null; is_active?: boolean | null }>(counters: T[], limit: number): T[] =>
+  counters.filter(counter => counter.is_active !== false)
+    .sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "") || a.id.localeCompare(b.id))
+    .slice(0, limit);
+
 export interface EntitlementSubscription {
   plan_type: string;
   upi_transaction_id?: string | null;

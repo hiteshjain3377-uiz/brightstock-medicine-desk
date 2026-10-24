@@ -23,6 +23,7 @@ import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { refreshStorageMode } from "@/lib/storage-mode";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { getPermittedCounters } from "@/lib/plan-entitlements";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
@@ -90,10 +91,10 @@ const EmployeeCashCounter = () => {
     if (!storeId || counterLimit === 0) { setCheckingCounter(false); return; }
     void (async () => {
       const { data, error } = await supabase.from("salezy_store_counters")
-        .select("id, counter_name, is_active").eq("store_id", storeId).eq("is_active", true)
+        .select("id, counter_name, is_active, created_at").eq("store_id", storeId).eq("is_active", true)
         .order("created_at").order("id");
       if (alive) {
-        setCounterAllowed(!error && (data || []).slice(0, counterLimit).some(c => c.counter_name === decodedCounterName));
+        setCounterAllowed(!error && getPermittedCounters(data || [], counterLimit).some(c => c.counter_name === decodedCounterName));
         setCheckingCounter(false);
       }
     })();

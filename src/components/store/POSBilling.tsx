@@ -1234,7 +1234,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     setAppliedPromo(foundPromo);
-    toast({ title: `Promo ${foundPromo.code} applied! ${foundPromo.discount_value}% off` });
+    toast({ title: `Promo ${foundPromo.code} applied! ${foundPromo.discount_type === "percentage" ? `${foundPromo.discount_value}%` : `${cs}${Number(foundPromo.discount_value).toFixed(2)}`} off` });
   };
 
   const removePromo = () => {
@@ -2212,7 +2212,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/30 p-2 rounded-lg border border-green-200 dark:border-green-800">
               <span className="text-sm text-green-700 dark:text-green-300">
                 <Badge variant="default" className="mr-2">{appliedPromo.code}</Badge>
-                {appliedPromo.discount_value}% off applied!
+                {appliedPromo.discount_type === "percentage" ? `${appliedPromo.discount_value}%` : `${cs}${Number(appliedPromo.discount_value).toFixed(2)}`} off applied!
               </span>
               <Button variant="ghost" size="sm" onClick={removePromo} className="text-red-500 h-6">
                 <Trash2 className="w-3 h-3" />

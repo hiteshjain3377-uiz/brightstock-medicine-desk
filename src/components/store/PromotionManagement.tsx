@@ -23,7 +23,7 @@ import {
 import { useCurrency } from "@/hooks/useCurrency";
 import { MembershipPlansSection } from "./MembershipPlansSection";
 import { DefaultPromotionCard } from "./DefaultPromotionCard";
-import { DEFAULT_PROMOTION_CODE } from "@/lib/default-promotion";
+import { DEFAULT_PROMOTION_CODE, isValidPromotionValue } from "@/lib/default-promotion";
 
 interface DiscountMilestone {
   id: string;
@@ -92,6 +92,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
   const [newCode, setNewCode] = useState("");
   const [newCodeDescription, setNewCodeDescription] = useState("");
   const [newCodeDiscount, setNewCodeDiscount] = useState("");
+  const [newCodeDiscountType, setNewCodeDiscountType] = useState<"percentage" | "flat">("percentage");
   const [newCodeMinOrder, setNewCodeMinOrder] = useState("");
   const [savingCode, setSavingCode] = useState(false);
 
@@ -318,8 +319,8 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
       toast.error("Code can only contain letters and numbers");
       return;
     }
-    if (isNaN(discount) || discount <= 0 || discount > 100) {
-      toast.error("Please enter a valid discount percentage (1-100)");
+    if (!isValidPromotionValue(newCodeDiscountType, discount)) {
+      toast.error(newCodeDiscountType === "percentage" ? "Enter a percentage greater than 0 and up to 100" : "Enter a discount amount greater than 0");
       return;
     }
 
@@ -331,7 +332,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
           store_id: storeId,
           code,
           description: newCodeDescription.trim() || null,
-          discount_type: "percentage",
+          discount_type: newCodeDiscountType,
           discount_value: discount,
           min_order_value: minOrder,
           is_active: true
@@ -592,7 +593,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                       <Badge variant={promo.is_active ? "default" : "secondary"} className="font-mono text-sm">
                         {promo.code}
                       </Badge>
-                      <span className="font-semibold text-green-600">{promo.discount_value}% OFF</span>
+                      <span className="font-semibold text-primary">{promo.discount_type === "percentage" ? `${promo.discount_value}%` : `${cs}${Number(promo.discount_value).toFixed(2)}`} OFF</span>
                     </div>
                     {promo.description && (
                       <p className="text-sm text-muted-foreground mt-1">{promo.description}</p>
@@ -633,10 +634,24 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
           {/* Add New Promo Code */}
           <div className="pt-4 border-t border-border space-y-3">
+            <div className="space-y-2">
+              <Label>Discount Type</Label>
+              <RadioGroup value={newCodeDiscountType} onValueChange={value => { if (value === "flat" || value === "percentage") setNewCodeDiscountType(value); }} className="flex flex-wrap gap-5">
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="percentage" id="promo-discount-percentage" />
+                  <Label htmlFor="promo-discount-percentage">Percentage (%)</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="flat" id="promo-discount-amount" />
+                  <Label htmlFor="promo-discount-amount">Fixed Amount ({cs})</Label>
+                </div>
+              </RadioGroup>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">Code</label>
+                <label htmlFor="promo-code" className="text-sm font-medium mb-1 block">Code</label>
                 <Input
+                  id="promo-code"
                   placeholder="e.g., XMAS50"
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value.toUpperCase())}
@@ -644,9 +659,13 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Discount %</label>
+                <label htmlFor="promo-discount-value" className="text-sm font-medium mb-1 block">{newCodeDiscountType === "percentage" ? "Discount %" : `Discount Amount (${cs})`}</label>
                 <Input
+                  id="promo-discount-value"
                   type="number"
+                  min="0.01"
+                  max={newCodeDiscountType === "percentage" ? 100 : undefined}
+                  step="0.01"
                   placeholder="e.g., 50"
                   value={newCodeDiscount}
                   onChange={(e) => setNewCodeDiscount(e.target.value)}

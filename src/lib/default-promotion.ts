@@ -8,6 +8,11 @@ export interface DefaultPromotion {
   discount_value: number;
 }
 
+export function isValidPromotionValue(type: string, value: number): boolean {
+  return Number.isFinite(value) && value > 0 &&
+    (type === "flat" || (type === "percentage" && value <= 100));
+}
+
 export function promotionDiscount(base: number, type: string, value: number): number {
   const available = Math.max(0, round2(base));
   if (!Number.isFinite(value) || value <= 0) return 0;

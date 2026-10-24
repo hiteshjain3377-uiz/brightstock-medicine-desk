@@ -2357,14 +2357,22 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       {/* Catalog Section */}
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
         {/* Platform Phone Order — visible above catalog on mobile/tablet only */}
-        <div className="lg:hidden mb-3">
+        <div className="lg:hidden mb-3 grid grid-cols-2 gap-2">
           <Button
             variant="outline"
-            className="w-full"
+            className="w-full h-auto min-h-10 py-2 px-2 whitespace-normal text-center leading-tight"
             onClick={() => setShowManualOrder(true)}
           >
-            <Globe className="w-4 h-4 mr-2" />
+            <Globe className="w-4 h-4 mr-2 shrink-0" />
             Platform Phone Order
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full h-auto min-h-10 py-2 px-2"
+            onClick={() => setReturnOpen(true)}
+          >
+            <Undo2 className="w-4 h-4 mr-2 shrink-0" />
+            New Return
           </Button>
         </div>
         {/* Counter selector removed as requested */}

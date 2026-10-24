@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# POS customer name suggestions
+- [ ] Show all saved names starting with two typed letters in store POS and cash-counter checkout, including name-only customers; test matching and verify the dropdown.
+
 # Signup payment-link repair
 - [x] Route pending payment creation, checkout and finalization to the shared store backend; deploy all three functions, pass 12 tests and verify deployed checkout lookup returns 404 rather than a missing-table error.
 - [ ] Verify a real signup payment email reaches the inbox: fresh verified signup submission and recipient delivery confirmation are required; link creation/email dispatch were exercised with isolated provider responses only.

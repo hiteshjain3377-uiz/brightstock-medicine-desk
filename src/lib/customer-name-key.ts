@@ -21,6 +21,33 @@ export const customerKeyForOrder = (phone: string | null | undefined, name: stri
   return customerNameKey(name);
 };
 
+export interface CustomerSuggestion {
+  name: string;
+  phone: string;
+}
+
+/** Include name-only customers and avoid repeating the same customer. */
+export const customerSuggestionsFromOrders = (orders: Array<{
+  customer_name?: string | null;
+  customer_phone?: string | null;
+}>): CustomerSuggestion[] => {
+  const customers = new Map<string, CustomerSuggestion>();
+  for (const order of orders) {
+    const name = String(order.customer_name || "").trim().replace(/\s+/g, " ");
+    const key = customerKeyForOrder(order.customer_phone, name);
+    if (!name || !key) continue;
+    customers.set(key, { name, phone: order.customer_phone || "" });
+  }
+  return Array.from(customers.values()).sort((a, b) => a.name.localeCompare(b.name));
+};
+
+export const matchingCustomerNames = (customers: CustomerSuggestion[], input: string) => {
+  const prefix = normalizeCustomerName(input);
+  return prefix.length >= 2
+    ? customers.filter(customer => normalizeCustomerName(customer.name).startsWith(prefix))
+    : [];
+};
+
 /** Dues identity at checkout. Pro uses the phone; other plans use the name, but
  *  only when that name already belongs to a customer in the Customers tab. */
 export const resolveDuesKey = (opts: {

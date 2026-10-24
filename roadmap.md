@@ -1,7 +1,8 @@
 # Default promotion discount
 
 # Signup payment-link repair
-- [ ] Route pending payment creation, checkout and finalization to the shared store backend; verify link creation and email acceptance.
+- [x] Route pending payment creation, checkout and finalization to the shared store backend; deploy all three functions, pass 12 tests and verify deployed checkout lookup returns 404 rather than a missing-table error.
+- [ ] Verify a real signup payment email reaches the inbox: fresh verified signup submission and recipient delivery confirmation are required; link creation/email dispatch were exercised with isolated provider responses only.
 
 # SALEzy email branding
 - [x] Restore visible pastel/dark Bisionn footers across app, auth and OTP emails; all seven deployed app previews and verification render with loaded logos.

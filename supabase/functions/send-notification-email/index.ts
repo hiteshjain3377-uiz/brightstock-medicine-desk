@@ -43,7 +43,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 0; margin: 0; background: #f3f4f6; color: #1a1a1a; }
             .wrapper { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
             .card { background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-            .header { background: linear-gradient(135deg, #001635 0%, #003366 100%); padding: 40px 32px; text-align: center; }
+            .header { background: #003a77; padding: 40px 32px; text-align: center; }
             .header h1 { color: #ffffff; font-size: 28px; margin: 0 0 8px; font-weight: 700; }
             .header p { color: rgba(255,255,255,0.7); font-size: 14px; margin: 0; }
             .confetti { font-size: 48px; margin-bottom: 16px; display: block; }
@@ -54,9 +54,9 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             .info-row:last-child { border-bottom: none; }
             .info-label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
             .info-value { font-size: 14px; color: #111827; font-weight: 700; font-family: monospace; letter-spacing: 2px; }
-            .cta-box { background: linear-gradient(135deg, #001635, #003366); border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px; }
+            .cta-box { background: #003a77; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px; }
             .cta-box p { color: rgba(255,255,255,0.8); font-size: 13px; margin: 0 0 16px; }
-            .cta-btn { display: inline-block; background: #ffffff; color: #001635; font-weight: 700; font-size: 14px; padding: 12px 32px; border-radius: 8px; text-decoration: none; }
+            .cta-btn { display: inline-block; background: #ffffff; color: #003a77; font-weight: 700; font-size: 14px; padding: 12px 32px; border-radius: 8px; text-decoration: none; }
             .tips { padding: 20px; background: #f9fafb; border-radius: 12px; margin-bottom: 24px; }
             .tips h3 { font-size: 14px; color: #374151; margin: 0 0 12px; font-weight: 600; }
             .tip-item { font-size: 13px; color: #6b7280; padding: 4px 0; line-height: 1.5; }
@@ -132,7 +132,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 0; margin: 0; background: #f3f4f6; color: #1a1a1a; }
             .wrapper { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
             .card { background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-            .header { background: linear-gradient(135deg, #001635 0%, #003366 100%); padding: 40px 32px; text-align: center; }
+            .header { background: #003a77; padding: 40px 32px; text-align: center; }
             .header h1 { color: #ffffff; font-size: 24px; margin: 0 0 8px; font-weight: 700; }
             .header p { color: rgba(255,255,255,0.7); font-size: 14px; margin: 0; }
             .icon { font-size: 48px; margin-bottom: 16px; display: block; }
@@ -145,7 +145,7 @@ const getEmailHtml = (type: string, employeeName: string, details?: Notification
             .detail-box { background: white; border-radius: 8px; padding: 12px; }
             .detail-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
             .detail-value { font-size: 14px; color: #111827; font-weight: 700; margin-top: 2px; }
-            .amount-highlight { background: #001635; color: white; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 24px; }
+            .amount-highlight { background: #003a77; color: white; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 24px; }
             .amount-label { font-size: 12px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; }
             .amount-value { font-size: 32px; font-weight: 800; color: #ffffff; margin-top: 4px; }
             .invoice-note { font-size: 13px; color: #6b7280; text-align: center; padding: 16px; background: #f9fafb; border-radius: 8px; margin-bottom: 24px; }
@@ -306,7 +306,11 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Missing required fields: to, subject, employeeName, type");
     }
 
-    const html = getEmailHtml(type, employeeName, details, invoiceHtml);
+    const logoHeader = '<div style="text-align:center;padding:24px;background:#ffffff;"><img src="https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" /></div>';
+    const emailContent = getEmailHtml(type, employeeName, details, invoiceHtml);
+    const html = emailContent.includes('<body>')
+      ? emailContent.replace('<body>', `<body>${logoHeader}`)
+      : `${logoHeader}${emailContent}`;
 
     const emailResponse = await resend.emails.send({
       from: "SALEzy by Bisionn <onboarding@resend.dev>",

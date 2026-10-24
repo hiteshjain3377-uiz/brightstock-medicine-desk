@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowRightLeft } from "lucide-react";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,9 +24,12 @@ interface StoreSwitchDialogProps {
 export const StoreSwitchDialog = ({
   open,
   onOpenChange,
+  currentStoreId,
   currentStoreName,
   targetStore,
 }: StoreSwitchDialogProps) => {
+  const currentPlan = useSubscriptionTier(currentStoreId);
+  const targetPlan = useSubscriptionTier(open ? targetStore.id : null);
   const { toast } = useToast();
   const [switching, setSwitching] = useState(false);
 
@@ -34,6 +38,10 @@ export const StoreSwitchDialog = ({
   }, [open]);
 
   const performSwitch = () => {
+    if (!currentPlan.hasFeature("Multi-Store Management") || !targetPlan.hasFeature("Multi-Store Management")) {
+      toast({ title: "Store switching is unavailable", description: "Both stores require an active Starter or Pro subscription.", variant: "destructive" });
+      return;
+    }
     setSwitching(true);
 
     localStorage.setItem(
@@ -69,7 +77,7 @@ export const StoreSwitchDialog = ({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={switching}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={performSwitch} disabled={switching}>
+          <AlertDialogAction onClick={performSwitch} disabled={switching || targetPlan.isLoading || !currentPlan.hasFeature("Multi-Store Management") || !targetPlan.hasFeature("Multi-Store Management")}>
             {switching ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

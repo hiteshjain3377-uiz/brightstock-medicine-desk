@@ -664,11 +664,12 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .from("salezy_store_counters")
       .select("*")
       .eq("store_id", storeId)
-      .order("created_at");
+      .order("created_at").order("id");
     if (data) setStoreCounters(data);
   };
 
   const STARTER_COUNTER_LIMIT = 1;
+  const permittedCounterIds = new Set(storeCounters.filter(sc => sc.is_active !== false).slice(0, counterLimit).map(sc => sc.id));
 
   const addCounter = async () => {
     if (tierLoading || counterLimit === 0) {
@@ -720,7 +721,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   };
 
   const updateStoreCounter = async () => {
-    if (!editingCounter) return;
+    if (!editingCounter || !permittedCounterIds.has(editingCounter.id)) return;
     const { error } = await supabase
       .from("salezy_store_counters")
       .update({
@@ -1612,7 +1613,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         {/* Cash Counters Tab */}
-        <TabsContent value="counters" className="space-y-6">
+        {counterLimit > 0 && <TabsContent value="counters" className="space-y-6">
           <Card>
             <CardHeader>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -1650,6 +1651,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <h3 className="font-semibold text-base truncate">{sc.counter_name}</h3>
+                          {!permittedCounterIds.has(sc.id) && <Badge variant="outline">Unavailable on current plan</Badge>}
                           {sc.password && (
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary border-primary/30">
                               🔒
@@ -1670,6 +1672,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             setEditCounterCashier(sc.cashier_name || "");
                             setShowEditCounter(true);
                           }}
+                          disabled={!permittedCounterIds.has(sc.id)}
                         >
                           <FileText className="w-3.5 h-3.5 mr-1" /> Edit
                         </Button>
@@ -1681,6 +1684,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                             navigator.clipboard.writeText(url);
                             toast({ title: "Link copied!", description: `Share this link with the ${sc.counter_name} cashier.` });
                           }}
+                          disabled={!permittedCounterIds.has(sc.id)}
                         >
                           <Share2 className="w-3.5 h-3.5 mr-1" /> Share Link
                         </Button>
@@ -1701,7 +1705,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
               )}
             </CardContent>
           </Card>
-        </TabsContent>
+        </TabsContent>}
 
         <TabsContent value="history">
           <CashHistoryReport storeId={storeId} />

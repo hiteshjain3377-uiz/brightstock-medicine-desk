@@ -79,7 +79,7 @@ const AdminDashboard = () => {
   }, []);
 
 
-  const { isPro, isLocal, isLoading: tierLoading, hasFeature, counterLimit } = useSubscriptionTier(storeData?.id || null);
+  const { tier, isPro, isLocal, isLoading: tierLoading, hasFeature, counterLimit } = useSubscriptionTier(storeData?.id || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
 
   // Build nav items dynamically based on operations setting + tier
@@ -175,7 +175,7 @@ const AdminDashboard = () => {
       const { data: stores } = await supabase.from("salezy_stores").select("id, name").in("id", ids);
       setLinkedBranches((stores || []).map((s: any) => ({ storeId: s.id, label: s.name, prefix: "salezy" })));
     })();
-  }, [storeData?.id, isLocal, tierLoading]);
+  }, [storeData?.id, tier, tierLoading]);
 
   // Fetch pending order count
   useEffect(() => {
@@ -285,6 +285,7 @@ const AdminDashboard = () => {
   }
 
   const renderContent = () => {
+    if (!tier) return <p className="text-muted-foreground">An active subscription is required to use store features.</p>;
     if ((activeTab === "cashcounters" && counterLimit === 0) ||
         (isLocal && LOCAL_HIDDEN_TABS.includes(activeTab)) ||
         (!isPro && ["repeat-customers"].includes(activeTab))) {

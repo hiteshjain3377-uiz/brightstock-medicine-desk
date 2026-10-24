@@ -237,7 +237,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     syncBillQrFromDb(storeId).then(setBillQr);
     syncReceiptPopupFromDb(storeId).then(setReceiptPopup);
   }, [storeId]);
-  const { isPro, isLocal } = useSubscriptionTier(storeId);
+  const { isPro, isLocal, hasFeature, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId);
   const { hasAddon, isLoading: addonsLoading, refetch: refetchAddons } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
@@ -651,6 +651,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   };
 
   const handleSave = async () => {
+    if (tierLoading) return;
     // Check if starter user selected pro-only features
     if (!isPro) {
       const proFeaturesSelected: string[] = [];
@@ -716,7 +717,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           wallet_enabled: settings.wallet_enabled,
           business_whatsapp_number: settings.business_whatsapp_number || null,
           currency: settings.currency,
-          cash_counters_enabled: settings.cash_counters_enabled,
+          cash_counters_enabled: counterLimit > 0 && settings.cash_counters_enabled,
           catalog_link_password: settings.catalog_link_password || null,
           inventory_link_password: settings.inventory_link_password || null,
           orders_link_password: settings.orders_link_password || null,
@@ -1355,18 +1356,10 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             {/* Digital Catalog is hidden; retain its settings for future restoration. */}
             <TabsTrigger
               value="modules"
-              disabled={isLocal}
-              onClick={(e) => {
-                if (isLocal) {
-                  e.preventDefault();
-                  toast({ title: "Not available on Local plan", description: "Modules require a cloud plan.", variant: "destructive" });
-                }
-              }}
               className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"
             >
               <ToggleLeft className="w-3.5 h-3.5 hidden sm:inline" />
               Modules
-              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
             </TabsTrigger>
             <TabsTrigger
               value="shared-links"
@@ -2018,7 +2011,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         {/* External Platforms - moved directly below Change Password */}
         <FoodAggregatorsCard storeId={storeId} />
 
-        <MultiStoreManagement storeId={storeId} />
+        {hasFeature("Multi-Store Management") && <MultiStoreManagement storeId={storeId} />}
 
         {/* Install App Section */}
         <Card className="md:col-span-2">
@@ -2354,14 +2347,17 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 </p>
               </div>
               <Switch
-                checked={settings.cash_counters_enabled}
+                checked={counterLimit > 0 && settings.cash_counters_enabled}
+                disabled={counterLimit === 0 || tierLoading}
                 onCheckedChange={(checked) => {
+                  if (counterLimit === 0 || tierLoading) return;
                   handleChange("cash_counters_enabled", checked);
                   onCashCountersSettingChange?.(checked);
                 }}
               />
             </div>
-            {settings.cash_counters_enabled && (
+            {counterLimit === 0 && <p className="text-sm text-muted-foreground">Cash counters require Starter or Pro. Starter includes one counter; Pro includes multiple counters.</p>}
+            {counterLimit > 0 && settings.cash_counters_enabled && (
               <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-3 rounded">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Cash Counters is active. The Cash Counters tab will appear in the sidebar after saving.</span>
@@ -2637,7 +2633,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
         {/* Tab 4: Shared Links */}
         <TabsContent value="shared-links">
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2" hidden={!hasFeature("Store Manager App")}>
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

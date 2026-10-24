@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { StoreSwitchDialog } from "./StoreSwitchDialog";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 
 interface StoreSwitcherProps {
   currentStoreId: string;
@@ -28,14 +29,16 @@ interface LinkedStore {
 }
 
 export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = false }: StoreSwitcherProps) => {
+  const { hasFeature, tier } = useSubscriptionTier(currentStoreId);
   const [linkedStores, setLinkedStores] = useState<LinkedStore[]>([]);
   const [loading, setLoading] = useState(true);
   const [switchDialogOpen, setSwitchDialogOpen] = useState(false);
   const [targetStore, setTargetStore] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
+    if (!hasFeature("Multi-Store Management")) { setLinkedStores([]); return; }
     fetchLinkedStores();
-  }, [currentStoreId]);
+  }, [currentStoreId, tier]);
 
   const fetchLinkedStores = async () => {
     try {
@@ -94,12 +97,13 @@ export const StoreSwitcher = ({ currentStoreId, currentStoreName, collapsed = fa
   };
 
   const handleSwitchStore = (store: { id: string; name: string }) => {
+    if (!hasFeature("Multi-Store Management")) return;
     setTargetStore(store);
     setSwitchDialogOpen(true);
   };
 
   // If no linked stores, don't show dropdown
-  if (!loading && linkedStores.length === 0) {
+  if (!hasFeature("Multi-Store Management") || (!loading && linkedStores.length === 0)) {
     return null;
   }
 

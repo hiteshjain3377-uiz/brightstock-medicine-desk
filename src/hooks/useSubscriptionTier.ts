@@ -1,64 +1,51 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { getEffectivePlanType, getTierFromSubscription, type PlanTier } from "@/lib/subscription-plans";
+import { getEffectivePlanType, type PlanTier } from "@/lib/subscription-plans";
+import { hasPlanFeature, getCounterLimit, resolveSubscriptionTier, type EntitlementSubscription } from "@/lib/plan-entitlements";
 
-interface UseSubscriptionTierResult {
-  tier: PlanTier;
-  isLoading: boolean;
-  isPro: boolean;
-  isLocal: boolean;
-  planType: string | null;
-}
+interface TierState { storeId: string | null; tier: PlanTier | null; planType: string | null; loading: boolean }
 
-export const useSubscriptionTier = (storeId: string | null): UseSubscriptionTierResult => {
-  const [tier, setTier] = useState<PlanTier>("starter");
-  const [planType, setPlanType] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export const useSubscriptionTier = (storeId: string | null) => {
+  const [state, setState] = useState<TierState>({ storeId: null, tier: null, planType: null, loading: true });
 
   useEffect(() => {
-    if (!storeId) {
-      setIsLoading(false);
-      return;
-    }
-
-    const fetchTier = async () => {
-      const { data: subs } = await supabase
-        .from("salezy_store_subscriptions")
-        .select("plan_type, upi_transaction_id, end_date, payment_status, amount")
-        .eq("store_id", storeId)
-        .in("payment_status", ["completed", "paid"])
-        .order("created_at", { ascending: false });
-
-      if (subs && subs.length > 0) {
-        const activeSub = subs.find(s => {
-          if (!s.end_date) return true;
-          return new Date(s.end_date) > new Date();
-        });
-
-        if (activeSub) {
-          const resolvedPlanType = getEffectivePlanType(activeSub.plan_type, activeSub.upi_transaction_id);
-          const resolvedTier = getTierFromSubscription(activeSub.plan_type, activeSub.upi_transaction_id);
-          // amount === 0 means free starter — but only downgrade non-local plans.
-          if (activeSub.amount === 0 && resolvedTier !== "local") {
-            setTier("starter");
-          } else {
-            setTier(resolvedTier);
-          }
-          setPlanType(resolvedPlanType);
-        }
+    let alive = true;
+    let request = 0;
+    setState({ storeId, tier: null, planType: null, loading: Boolean(storeId) });
+    if (!storeId) return;
+    const refresh = async () => {
+      const currentRequest = ++request;
+      try {
+        const { data, error } = await supabase.from("salezy_store_subscriptions")
+          .select("plan_type, upi_transaction_id, start_date, end_date, payment_status")
+          .eq("store_id", storeId).order("created_at", { ascending: false });
+        if (!alive || currentRequest !== request) return;
+        const subscriptions = error ? [] : (data || []) as EntitlementSubscription[];
+        const tier = resolveSubscriptionTier(subscriptions);
+        const active = subscriptions.find(sub => resolveSubscriptionTier([sub]) !== null);
+        setState({ storeId, tier, planType: active ? getEffectivePlanType(active.plan_type, active.upi_transaction_id) : null, loading: false });
+      } catch {
+        if (alive && currentRequest === request) setState({ storeId, tier: null, planType: null, loading: false });
       }
-
-      setIsLoading(false);
     };
-
-    fetchTier();
+    void refresh();
+    const channel = supabase.channel(`plan-entitlements-${storeId}-${Math.random()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "salezy_store_subscriptions", filter: `store_id=eq.${storeId}` }, refresh)
+      .subscribe();
+    const timer = setInterval(refresh, 30000);
+    const visible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", visible);
+    return () => { alive = false; clearInterval(timer); document.removeEventListener("visibilitychange", visible); void supabase.removeChannel(channel); };
   }, [storeId]);
 
+  const tier = state.storeId === storeId ? state.tier : null;
   return {
     tier,
-    isLoading,
+    isLoading: Boolean(storeId) && (state.storeId !== storeId || state.loading),
     isPro: tier === "pro",
     isLocal: tier === "local",
-    planType,
+    planType: state.storeId === storeId ? state.planType : null,
+    hasFeature: (feature: string) => hasPlanFeature(tier, feature),
+    counterLimit: getCounterLimit(tier),
   };
 };

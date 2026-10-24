@@ -8,6 +8,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Trophy, Clock, TrendingUp, ShoppingBag, Loader2, FileSpreadsheet } from "lucide-react";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { Button } from "@/components/ui/button";
 import * as XLSX from "xlsx";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +61,7 @@ const CHART_COLORS = [
 ];
 
 export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAnalyticsProps) => {
+  const { isPro } = useSubscriptionTier(storeId);
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
   const { toast } = useToast();
@@ -73,11 +75,12 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
   const [expenses, setExpenses] = useState<CounterExpense[]>([]);
 
   useEffect(() => {
-    fetchAnalytics();
+    if (isPro) fetchAnalytics();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storeId, period, selectedDate, dateRange?.start, dateRange?.end]);
+  }, [storeId, period, selectedDate, dateRange?.start, dateRange?.end, isPro]);
 
   const fetchAnalytics = async () => {
+    if (!isPro) return;
     setIsLoading(true);
 
     let startIso: string;
@@ -241,6 +244,7 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
   };
 
   const exportToExcel = () => {
+    if (!isPro) return;
     if (counterPerf.length === 0) {
       toast({ title: "No data to export", variant: "destructive" });
       return;
@@ -327,6 +331,8 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
   };
 
   const topCounter = counterPerf[0];
+
+  if (!isPro) return <p className="text-muted-foreground">Counter analytics requires a Pro subscription.</p>;
 
   if (isLoading) {
     return (

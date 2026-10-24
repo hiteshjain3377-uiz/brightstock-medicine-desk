@@ -1,4 +1,12 @@
 # Default promotion discount
+
+# Subscription feature enforcement
+- [x] Match frontend Local, Starter and Pro access to the homepage feature comparison.
+- [x] Guard counter creation and direct counter URLs, Pro reports, store switching and Local staff-link exclusions.
+- [x] Verify 14 plan-rule tests and isolated Pro → Starter → Local dashboard transitions; latest build OK.
+- [ ] Enforce plan restrictions at the connected store service: its schema/policies cannot be changed through this project's Cloud migration tools; direct table operations remain unprotected by these frontend checks.
+- [ ] Verify signed-in real-store tier changes: no authenticated browser session for the external connected store service is available.
+
 - [x] Add per-store enabled, amount/percentage and value controls in Promotions.
 - [x] Apply and retain default discounts on new orders and existing receipt/order displays.
 - [x] Verify calculations (27 tests), preview saving, both discount types and completed-order receipt. Existing promotion storage needs no migration.

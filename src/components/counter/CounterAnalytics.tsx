@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { useCurrency } from "@/hooks/useCurrency";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { getCurrencyIcon } from "@/lib/currency-icons";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { Wallet, Smartphone, CreditCard, ShoppingBag, TrendingUp, Calendar, BookMarked, Receipt } from "lucide-react";
@@ -30,6 +31,7 @@ const RANGES = [
 ];
 
 export const CounterAnalytics = ({ storeId, counterName }: Props) => {
+  const { isPro } = useSubscriptionTier(storeId);
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
   const [rangeIdx, setRangeIdx] = useState(1);
@@ -73,15 +75,16 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   }, [rangeIdx, storeHours.resetTime, storeHours.catalogOpenTime, storeHours.catalogCloseTime, bdTick]);
 
   useEffect(() => {
-    if (!storeId || !counterName) return;
+    if (!storeId || !counterName || !isPro) return;
     let cancelled = false;
     fetchCounterExpenses({ storeId, counterName, fromDate, toDate }).then((rows) => {
       if (!cancelled) setExpenses(rows);
     });
     return () => { cancelled = true; };
-  }, [storeId, counterName, fromDate, toDate]);
+  }, [storeId, counterName, fromDate, toDate, isPro]);
 
   useEffect(() => {
+    if (!isPro) return;
     let cancelled = false;
     (async () => {
       setLoading(true);
@@ -120,7 +123,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [storeId, counterName, from, to]);
+  }, [storeId, counterName, from, to, isPro]);
 
   const kpis = useMemo(() => {
     const k = { totalRevenue: 0, totalOrders: orders.length, cash: 0, upi: 0, card: 0, wallet: 0, avgTicket: 0 };
@@ -156,6 +159,8 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
   }, [orders]);
 
   const money = (n: number) => `${cs}${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+
+  if (!isPro) return <p className="text-muted-foreground">Counter analytics requires a Pro subscription.</p>;
 
   return (
     <div className="space-y-4">

@@ -22,9 +22,14 @@ import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { refreshStorageMode } from "@/lib/storage-mode";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { getPermittedCounters } from "@/lib/plan-entitlements";
 
 const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
+  const { isPro, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId || null);
+  const [counterAllowed, setCounterAllowed] = useState(false);
+  const [checkingCounter, setCheckingCounter] = useState(true);
   const { isOnHold, holdStartedAt } = useStoreHold(storeId);
   const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
   const { toast } = useToast();
@@ -79,11 +84,29 @@ const EmployeeCashCounter = () => {
     }
   }, [storeId, decodedCounterName]);
 
+  useEffect(() => {
+    let alive = true;
+    setCounterAllowed(false);
+    setCheckingCounter(true);
+    if (!storeId || counterLimit === 0) { setCheckingCounter(false); return; }
+    void (async () => {
+      const { data, error } = await supabase.from("salezy_store_counters")
+        .select("id, counter_name, is_active, created_at").eq("store_id", storeId).eq("is_active", true)
+        .order("created_at").order("id");
+      if (alive) {
+        setCounterAllowed(!error && getPermittedCounters(data || [], counterLimit).some(c => c.counter_name === decodedCounterName));
+        setCheckingCounter(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [storeId, decodedCounterName, counterLimit]);
+
   const loadStore = async () => {
+    if (!storeId) return;
     const { data: store } = await supabase
       .from("salezy_stores")
       .select("name, logo_url")
-      .eq("id", storeId!)
+      .eq("id", storeId)
       .single();
 
     if (!store) {
@@ -91,19 +114,20 @@ const EmployeeCashCounter = () => {
       setIsLoading(false);
       return;
     }
-    setCurrentLocalStoreId(storeId!);
-    await refreshStorageMode(storeId!);
+    setCurrentLocalStoreId(storeId);
+    await refreshStorageMode(storeId);
     setStoreName(store.name);
     setLogoUrl(store.logo_url);
     setIsLoading(false);
   };
 
   const checkCounterPassword = async () => {
+    if (!storeId) return;
     setCheckingAuth(true);
     const { data } = await supabase
       .from("salezy_store_counters")
       .select("password")
-      .eq("store_id", storeId!)
+      .eq("store_id", storeId)
       .eq("counter_name", decodedCounterName)
       .single();
 
@@ -122,6 +146,7 @@ const EmployeeCashCounter = () => {
   };
 
   const handlePasswordSubmit = async () => {
+    if (!storeId || !counterAllowed || counterLimit === 0) return;
     if (!passwordInput.trim()) {
       setPasswordError("Please enter the password");
       return;
@@ -130,7 +155,7 @@ const EmployeeCashCounter = () => {
     const { data } = await supabase
       .from("salezy_store_counters")
       .select("password")
-      .eq("store_id", storeId!)
+      .eq("store_id", storeId)
       .eq("counter_name", decodedCounterName)
       .single();
 
@@ -145,7 +170,7 @@ const EmployeeCashCounter = () => {
     }
   };
 
-  if (isLoading || checkingAuth) {
+  if (isLoading || checkingAuth || tierLoading || checkingCounter) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
@@ -168,6 +193,10 @@ const EmployeeCashCounter = () => {
         </Card>
       </div>
     );
+  }
+
+  if (!storeId || counterLimit === 0 || !counterAllowed) {
+    return <p className="p-6 text-muted-foreground">This counter is not available under the store’s current subscription. Starter includes one active counter; Pro includes multiple counters.</p>;
   }
 
   // Password gate
@@ -224,7 +253,7 @@ const EmployeeCashCounter = () => {
     { value: "pos", label: "POS Billing", icon: ShoppingBag },
     { value: "orders", label: "Orders", icon: ListOrdered },
     { value: "customers", label: "Customers", icon: Users },
-    { value: "analytics", label: "Analytics", icon: BarChart3 },
+    ...(isPro ? [{ value: "analytics", label: "Analytics", icon: BarChart3 }] : []),
   ];
 
   return (
@@ -334,7 +363,7 @@ const EmployeeCashCounter = () => {
             <CustomerManagement storeId={storeId!} />
           </div>
         )}
-        {activeTab === "analytics" && (
+        {isPro && activeTab === "analytics" && (
           <div className="p-4 space-y-4">
             <div>
               <h2 className="text-xl font-bold">Counter Analytics</h2>

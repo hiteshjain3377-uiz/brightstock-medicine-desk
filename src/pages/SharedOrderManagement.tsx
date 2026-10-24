@@ -10,9 +10,11 @@ import { Lock, ClipboardList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useStoreHold } from "@/hooks/useStoreHold";
 import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 
 const SharedOrderManagement = () => {
   const { storeId } = useParams<{ storeId: string }>();
+  const { hasFeature, isLoading: tierLoading } = useSubscriptionTier(storeId || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeId);
   const { toast } = useToast();
 
@@ -91,7 +93,7 @@ const SharedOrderManagement = () => {
     }
   };
 
-  if (isLoading || checkingAuth) {
+  if (isLoading || checkingAuth || tierLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
@@ -115,6 +117,8 @@ const SharedOrderManagement = () => {
   if (isOnHold) {
     return <StoreHoldOverlay storeName={storeName} holdStartedAt={holdStartedAt} />;
   }
+
+  if (!hasFeature("Store Manager App")) return <p className="p-6 text-muted-foreground">Staff access links require an active Starter or Pro subscription.</p>;
 
   if (requiresPassword && !isAuthenticated) {
     return (

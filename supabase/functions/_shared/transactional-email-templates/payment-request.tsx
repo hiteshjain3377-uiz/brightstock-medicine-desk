@@ -117,7 +117,7 @@ const PaymentRequestEmail = ({
         <Section style={brandFooter}>
           <hr style={brandFooterDivider} />
           <Img
-            src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png"
+            src="https://salezy.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png"
             alt="Bisionn"
             width="120"
             style={brandFooterLogo}
@@ -206,7 +206,7 @@ const amountValue = {
   margin: '0',
 }
 const divider = {
-  borderTop: '1px dashed #fca5a5',
+  borderTop: '1px dashed #bfd7fa',
   margin: '14px 0 10px',
 }
 const button = {

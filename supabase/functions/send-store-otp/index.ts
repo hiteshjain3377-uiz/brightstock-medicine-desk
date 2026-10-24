@@ -148,7 +148,7 @@ const handler = async (req: Request): Promise<Response> => {
           <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #eeeeee;border-radius:12px;overflow:hidden;">
             <tr>
               <td align="center" style="padding:32px 40px 8px 40px;">
-                <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/SALEzy-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" />
+                <img src="https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png" alt="SALEzy" width="160" style="display:block;height:auto;margin:0 auto;" />
               </td>
             </tr>
             <tr>
@@ -164,8 +164,8 @@ const handler = async (req: Request): Promise<Response> => {
             </tr>
             <tr>
               <td align="center" style="padding:28px 40px;">
-                <div style="display:inline-block;padding:20px 32px;background:#fdf2f4;border:2px dashed #bf2235;border-radius:12px;">
-                  <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#bf2235;font-family:'Inter','Helvetica Neue',Arial,sans-serif;">${otpCode}</span>
+                <div style="display:inline-block;padding:20px 32px;background:#edf5ff;border:2px dashed #003a77;border-radius:12px;">
+                  <span style="font-size:38px;font-weight:800;letter-spacing:12px;color:#003a77;font-family:'Inter','Helvetica Neue',Arial,sans-serif;">${otpCode}</span>
                 </div>
               </td>
             </tr>
@@ -191,7 +191,7 @@ const handler = async (req: Request): Promise<Response> => {
                   </tr>
                   <tr>
                     <td align="center">
-                      <img src="https://lbewsqjhemkaifdfwebu.supabase.co/storage/v1/object/public/store-logos/bisionn-logo-clean.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
+                      <img src="https://salezy.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
                       <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 SALEzy. All rights reserved.</p>
                       <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU CAPITAL</a>
                     </td>

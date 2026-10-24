@@ -1,4 +1,5 @@
 # Architecture rules
+- Keep signup pending-payment rows on the shared host client in creation, checkout and finalization; local Cloud remains the endpoint for managed email and function calls.
 - Keep Cloud auth email dispatch in the scaffolded createAuthEmailHandler; customize templates without replacing managed verification, sending, or retries.
 - Send store-creation emails through the managed send helper with event-derived idempotency keys, await both independent sends, and derive browser-triggered recipients and credentials from persisted store/subscription records.
 - Use the shared signup add-on eligibility helper for selection controls, clearing selections, and derived charge/payload lists on both signup pages so restricted selections never enter checkout.

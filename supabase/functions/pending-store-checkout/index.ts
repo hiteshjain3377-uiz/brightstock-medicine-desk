@@ -14,6 +14,7 @@
 //        store + subscription + add-ons.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createHostClient } from "../_shared/host-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -68,9 +69,7 @@ Deno.serve(async (req) => {
       return json({ error: "Invalid pendingId" }, 400);
     }
 
-    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
-      auth: { persistSession: false },
-    });
+    const supabase = createHostClient();
 
     const { data: pending, error: loadErr } = await supabase
       .from("salezy_pending_store_payments")

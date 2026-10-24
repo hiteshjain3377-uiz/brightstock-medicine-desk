@@ -54,12 +54,9 @@ Deno.serve(async (req) => {
       return json({ error: "Invalid pendingId" }, 400);
     }
 
-    const localSupabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
-      auth: { persistSession: false },
-    });
     const hostSupabase = createHostClient();
 
-    const { data: pending, error: loadErr } = await localSupabase
+    const { data: pending, error: loadErr } = await hostSupabase
       .from("salezy_pending_store_payments")
       .select("*")
       .eq("id", pendingId)
@@ -252,7 +249,7 @@ Deno.serve(async (req) => {
     });
 
     // Mark pending paid
-    await localSupabase
+    await hostSupabase
       .from("salezy_pending_store_payments")
       .update({
         status: "paid",

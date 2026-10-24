@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Signup payment-link repair
+- [ ] Route pending payment creation, checkout and finalization to the shared store backend; verify link creation and email acceptance.
+
 # SALEzy email branding
 - [x] Restore visible pastel/dark Bisionn footers across app, auth and OTP emails; all seven deployed app previews and verification render with loaded logos.
 - [x] Replace retired queue sending, await both store emails, derive creation email data from persisted records and deduplicate retries; nine tests pass, invalid/unauthorized deployed requests rejected. Real payment-to-inbox delivery was not exercised.

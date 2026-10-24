@@ -13,6 +13,7 @@ import {
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { BrandFooter } from '../email-templates/_footer.tsx'
 
 const SITE_NAME = 'SALEzy by Bisionn'
 const LOGO_URL = 'https://salezy.bisionn.in/__l5e/assets-v1/a6e2e440-4d27-4188-b868-1dc8c37d035c/salezy-email-logo.png'
@@ -49,6 +50,7 @@ const HeadAdminOtpEmail = ({ otp, expiresInMinutes = 10 }: HeadAdminOtpProps) =>
         </Text>
 
         <Text style={footer}>— The {SITE_NAME} Team</Text>
+        <BrandFooter />
       </Container>
     </Body>
   </Html>

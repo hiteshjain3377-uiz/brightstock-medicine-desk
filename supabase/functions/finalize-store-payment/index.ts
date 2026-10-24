@@ -5,6 +5,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createHostClient } from "../_shared/host-client.ts";
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,9 +41,10 @@ Deno.serve(async (req) => {
   try {
     const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID");
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
+    if (!SUPABASE_URL || !SERVICE_ROLE) return json({ error: "Server configuration error" }, 500);
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
       return json({ error: "Razorpay keys not configured" }, 500);
     }
@@ -253,17 +255,10 @@ Deno.serve(async (req) => {
       })
       .eq("id", pendingId);
 
-    // Helper to enqueue a transactional email (non-blocking)
+    // Await delivery acceptance before the worker returns; never use detached fetches.
+    const emailTasks: Promise<unknown>[] = [];
     const sendEmail = (templateName: string, idempotencyKey: string, templateData: Record<string, unknown>) => {
-      void fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${SERVICE_ROLE}`,
-          apikey: SERVICE_ROLE,
-        },
-        body: JSON.stringify({ templateName, recipientEmail: storeEmail, idempotencyKey, templateData }),
-      }).catch((e) => console.error(`${templateName} email failed:`, e));
+      emailTasks.push(sendTemplateEmail(templateName, storeEmail, { idempotencyKey, templateData }));
     };
 
     const loginUrl = `${(sd.callbackOrigin || "https://SALEzy.bisionn.in").replace(/\/$/, "")}/admin/login`;
@@ -309,6 +304,9 @@ Deno.serve(async (req) => {
         loginUrl,
       });
     }
+
+    const emailResults = await Promise.allSettled(emailTasks);
+    for (const result of emailResults) if (result.status === "rejected") console.error("Store creation email failed:", result.reason);
 
     return json({
       status: "paid",

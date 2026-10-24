@@ -85,7 +85,8 @@ Deno.serve(async req => {
       }
       return json({ success: true, ...await sendTemplateEmail('subscription-confirmation', recipient, { idempotencyKey: `sub-confirm-${subscription.id}`, templateData: confirmation }) });
     }
-    // Existing non-creation features retain their call contract during migration.
+    // Only trusted feature functions may use the legacy non-creation contract.
+    if (!serviceCall) return json({ error: 'Server-side feature trigger required' }, 403);
     if (!recipientEmail) return json({ error: 'Recipient required' }, 400);
     const result = await sendTemplateEmail(templateName, recipientEmail, { idempotencyKey, templateData });
     return json({ success: result.sent, ...result });

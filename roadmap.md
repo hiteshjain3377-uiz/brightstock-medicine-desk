@@ -1,6 +1,8 @@
 # Default promotion discount
 
 # SALEzy email branding
+- [x] Restore visible pastel/dark Bisionn footers across app, auth and OTP emails; all seven deployed app previews and verification render with loaded logos.
+- [x] Replace retired queue sending, await both store emails, derive creation email data from persisted records and deduplicate retries; nine tests pass, invalid/unauthorized deployed requests rejected. Real payment-to-inbox delivery was not exercised.
 - [x] Correct verification and other email brand accents and broken logos; deploy five affected send/preview functions. Seven deployed app previews render, account verification preview responds, and SALEzy logos and blue OTP rendering verified. Inbox rendering was not tested.
 
 # Signup add-on selection

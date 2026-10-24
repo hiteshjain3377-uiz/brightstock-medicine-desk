@@ -1,5 +1,6 @@
 # Architecture rules
 - Keep Cloud auth email dispatch in the scaffolded createAuthEmailHandler; customize templates without replacing managed verification, sending, or retries.
+- Send store-creation emails through the managed send helper with event-derived idempotency keys, await both independent sends, and derive browser-triggered recipients and credentials from persisted store/subscription records.
 - Use the shared signup add-on eligibility helper for selection controls, clearing selections, and derived charge/payload lists on both signup pages so restricted selections never enter checkout.
 - Resolve frontend plan entitlements from active subscription rows and shared feature lists, refreshing on changes and failing closed; these guards are not a security boundary, so connected-service policies must enforce the same rules independently.
 - Keep requested settings-module guidance in a shared knowledge source consumed by the assistant and Help & Info so setup instructions and limitations stay consistent.

@@ -4,7 +4,7 @@ import * as React from 'npm:react@18.3.1'
 import { Hr, Img, Link, Section, Text } from 'npm:@react-email/components@0.0.22'
 
 const FOOTER_LOGO_URL =
-  'https://salezy.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png'
+  'https://salezy.bisionn.in/__l5e/assets-v1/41cf9d74-4259-4e19-a748-e9e0ca02c3a9/bisionn-email-footer-color.png'
 
 export const BrandFooter = () => (
   <Section style={footerSection}>

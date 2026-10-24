@@ -191,7 +191,7 @@ const handler = async (req: Request): Promise<Response> => {
                   </tr>
                   <tr>
                     <td align="center">
-                      <img src="https://salezy.bisionn.in/__l5e/assets-v1/1d000c9b-fc0a-4734-8106-48ecc1b09c1f/bisionn-footer-logo-new.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
+                      <img src="https://salezy.bisionn.in/__l5e/assets-v1/41cf9d74-4259-4e19-a748-e9e0ca02c3a9/bisionn-email-footer-color.png" alt="Bisionn" width="120" style="display:block;margin:0 auto 12px;height:auto;" />
                       <p style="margin:0 0 6px 0;font-size:12px;color:#6b7280;text-align:center;">© 2025 SALEzy. All rights reserved.</p>
                       <a href="http://bleuaiofficial.in/" style="font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;letter-spacing:2px;">POWERED BY BLEU CAPITAL</a>
                     </td>

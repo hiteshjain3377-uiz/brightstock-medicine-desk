@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# POS promo-code suggestions
+- [x] Add active-code prefix suggestions after two letters to shared POS; 14 tests pass and demo dropdown selection applies the discount. Real-store verification remains unavailable without an authenticated connected-store session.
+
 # Promo-code discount type
 - [x] Add amount/percentage selection to promo-code creation and correct saved-code and checkout labels; nine tests pass, both types saved in demo and ₹500 code applied with correct checkout total. Real-store verification requires an authenticated connected-store session.
 

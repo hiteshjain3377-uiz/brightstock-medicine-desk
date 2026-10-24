@@ -1,4 +1,5 @@
 # Architecture rules
+- Share active promo-code prefix filtering through the promo-code suggestions helper in the shared POS so store and cash-counter suggestions follow the same eligibility rules.
 - Share saved-customer name parsing and prefix matching through the customer-name helper used by the shared POS checkout so store and staff suggestions stay consistent.
 - Keep signup pending-payment rows on the shared host client in creation, checkout and finalization; local Cloud remains the endpoint for managed email and function calls.
 - Keep Cloud auth email dispatch in the scaffolded createAuthEmailHandler; customize templates without replacing managed verification, sending, or retries.

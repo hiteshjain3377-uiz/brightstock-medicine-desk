@@ -1,4 +1,5 @@
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
+import { matchingPromoCodes } from "@/lib/promo-code-suggestions";
 import { useState, useEffect, useRef } from "react";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2 } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
@@ -311,6 +312,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   }, [duesKey, canUseCustomerContact]);
   const [paymentMethod, setPaymentMethod] = useState<string>("cash");
   const [promoCode, setPromoCode] = useState("");
+  const [showPromoSuggestions, setShowPromoSuggestions] = useState(false);
+  const [promoSuggestionIdx, setPromoSuggestionIdx] = useState(-1);
+  const promoSuggestions = matchingPromoCodes(promoCodes, promoCode);
+  const selectPromoSuggestion = (promo: PromoCode) => {
+    setPromoCode(promo.code);
+    setShowPromoSuggestions(false);
+    setPromoSuggestionIdx(-1);
+  };
   const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const checkoutInFlightRef = useRef(false);
@@ -1234,6 +1243,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     setAppliedPromo(foundPromo);
+    setShowPromoSuggestions(false);
     toast({ title: `Promo ${foundPromo.code} applied! ${foundPromo.discount_type === "percentage" ? `${foundPromo.discount_value}%` : `${cs}${Number(foundPromo.discount_value).toFixed(2)}`} off` });
   };
 
@@ -2198,12 +2208,60 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           {/* Promo Code Input */}
           {!appliedPromo && (
             <div className="flex gap-2">
-              <Input
-                placeholder="Enter promo code"
-                value={promoCode}
-                onChange={e => setPromoCode(e.target.value.toUpperCase())}
-                className="flex-1"
-              />
+              <div className="relative flex-1 min-w-0">
+                <Input
+                  role="combobox"
+                  aria-label="Promo code"
+                  aria-autocomplete="list"
+                  aria-expanded={showPromoSuggestions && promoSuggestions.length > 0}
+                  aria-controls={showPromoSuggestions && promoSuggestions.length > 0 ? "pos-promo-suggestions" : undefined}
+                  aria-activedescendant={showPromoSuggestions && promoSuggestions[promoSuggestionIdx] ? `pos-promo-suggestion-${promoSuggestionIdx}` : undefined}
+                  placeholder="Enter promo code"
+                  value={promoCode}
+                  autoComplete="off"
+                  onChange={e => { setPromoCode(e.target.value.toUpperCase()); setShowPromoSuggestions(true); setPromoSuggestionIdx(-1); }}
+                  onFocus={() => { setShowPromoSuggestions(true); setPromoSuggestionIdx(-1); }}
+                  onBlur={() => { setShowPromoSuggestions(false); setPromoSuggestionIdx(-1); }}
+                  onKeyDown={e => {
+                    if (!showPromoSuggestions || promoSuggestions.length === 0) return;
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setPromoSuggestionIdx(i => e.key === "ArrowDown" ? (i + 1) % promoSuggestions.length : (i <= 0 ? promoSuggestions.length - 1 : i - 1));
+                    } else if (e.key === "Enter" && promoSuggestions[promoSuggestionIdx]) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      selectPromoSuggestion(promoSuggestions[promoSuggestionIdx]);
+                    } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setShowPromoSuggestions(false);
+                      setPromoSuggestionIdx(-1);
+                    }
+                  }}
+                />
+                {showPromoSuggestions && promoSuggestions.length > 0 && (
+                  <div id="pos-promo-suggestions" role="listbox" aria-label="Active promo-code suggestions" className="absolute bottom-full mb-1 z-50 w-full bg-card border border-border rounded-md shadow-lg max-h-40 overflow-auto">
+                    {promoSuggestions.map((promo, i) => (
+                      <Button
+                        key={promo.id}
+                        id={`pos-promo-suggestion-${i}`}
+                        role="option"
+                        aria-selected={i === promoSuggestionIdx}
+                        variant="ghost"
+                        type="button"
+                        className={`w-full h-auto rounded-none px-3 py-2 text-left justify-between gap-2 ${i === promoSuggestionIdx ? "bg-muted" : "hover:bg-muted"}`}
+                        onMouseDown={e => e.preventDefault()}
+                        onMouseEnter={() => setPromoSuggestionIdx(i)}
+                        onClick={() => selectPromoSuggestion(promo)}
+                      >
+                        <span className="font-medium whitespace-normal break-all">{promo.code}</span>
+                        <span className="text-muted-foreground text-xs shrink-0">{promo.discount_type === "percentage" ? `${promo.discount_value}%` : `${cs}${Number(promo.discount_value).toFixed(2)}`} off</span>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <Button onClick={applyPromoCode} variant="outline">Apply</Button>
             </div>
           )}

@@ -1,4 +1,4 @@
-import { resolveDuesKey, customerKeyForOrder } from "@/lib/customer-name-key";
+import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
 import { useState, useEffect, useRef } from "react";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2 } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
@@ -287,14 +287,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [specialInstructions, setSpecialInstructions] = useState("");
   
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  // Load existing customer names (from past orders) when checkout opens on Starter/Local.
+  // Refresh suggestions when checkout opens, including recently saved name-only customers.
   useEffect(() => {
-    if (!isCheckoutOpen || canUseCustomerContact || !storeId) return;
+    if (!isCheckoutOpen || !storeId) return;
     let alive = true;
     (supabase as any).from("salezy_orders").select("customer_name, customer_phone")
       .eq("store_id", storeId).not("customer_name", "is", null).neq("customer_name", "")
       .then(({ data }: any) => {
         if (!alive) return;
+        setPastCustomers(customerSuggestionsFromOrders(data || []));
         const keys = new Set<string>();
         (data || []).forEach((o: any) => { if (!o.customer_phone) { const k = customerKeyForOrder(null, o.customer_name); if (k) keys.add(k); } });
         setKnownNameKeys(keys);
@@ -628,30 +629,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       .from("salezy_orders")
       .select("customer_name, customer_phone")
       .eq("store_id", storeId)
-      .not("customer_phone", "is", null)
-      .neq("customer_phone", "");
+      .not("customer_name", "is", null)
+      .neq("customer_name", "");
     if (data) {
-      const map = new Map<string, { name: string; phone: string }>();
-      data.forEach((o) => {
-        if (o.customer_phone && o.customer_name) {
-          map.set(o.customer_phone, { name: o.customer_name, phone: o.customer_phone });
-        }
-      });
-      setPastCustomers(Array.from(map.values()));
+      setPastCustomers(customerSuggestionsFromOrders(data));
     }
   };
 
   const handleCustomerNameChange = (val: string) => {
     setCustomerName(val);
-    if (val.length >= 2) {
-      const matches = pastCustomers.filter(c =>
-        c.name.toLowerCase().includes(val.toLowerCase())
-      );
-      setCustomerSuggestions(matches.slice(0, 5));
-      setShowSuggestions(matches.length > 0);
-    } else {
-      setShowSuggestions(false);
-    }
+    const matches = matchingCustomerNames(pastCustomers, val);
+    setCustomerSuggestions(matches);
+    setShowSuggestions(matches.length > 0);
   };
 
   const handleCustomerPhoneChange = (val: string) => {
@@ -775,14 +764,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const selectCustomerSuggestion = (c: { name: string; phone: string }) => {
     setCustomerName(c.name);
-    setCustomerPhone(c.phone);
-    checkLoyaltyDiscount(c.phone);
-    checkStampReward(c.phone);
-    checkPreviousDues(c.phone);
-    if (hasWalletAddon && c.phone.replace(/[^0-9]/g, "").length === 10) {
-      loadWalletForPhone(c.phone.replace(/[^0-9]/g, ""));
-    }
+    if (canUseCustomerContact) handleCustomerPhoneChange(c.phone);
     setShowSuggestions(false);
+    setSuggestionIdx(-1);
   };
 
   const filteredItems = catalogItems.filter(item => {
@@ -2579,19 +2563,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             {/* Customer Details */}
             <div className="space-y-3">
               <div className="relative">
-                <Label>Customer Name </Label>
+                <Label htmlFor="pos-customer-name">Customer Name </Label>
                 <Input 
+                  id="pos-customer-name"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={showSuggestions && customerSuggestions.length > 0}
+                  aria-controls={showSuggestions ? "pos-customer-suggestions" : undefined}
+                  aria-activedescendant={showSuggestions && suggestionIdx >= 0 ? `pos-customer-suggestion-${suggestionIdx}` : undefined}
                   data-pos-field
                   placeholder="Optional"
                   value={customerName}
                   onChange={e => { handleCustomerNameChange(e.target.value); setSuggestionIdx(-1); }}
                   onFocus={() => {
-                    if (customerName.length >= 2) {
-                      const matches = pastCustomers.filter(c => c.name.toLowerCase().includes(customerName.toLowerCase()));
-                      setCustomerSuggestions(matches.slice(0, 5));
-                      setShowSuggestions(matches.length > 0);
-                      setSuggestionIdx(-1);
-                    }
+                    const matches = matchingCustomerNames(pastCustomers, customerName);
+                    setCustomerSuggestions(matches);
+                    setShowSuggestions(matches.length > 0);
+                    setSuggestionIdx(-1);
                   }}
                   onBlur={() => setTimeout(() => { setShowSuggestions(false); setSuggestionIdx(-1); }, 200)}
                   onKeyDown={(e) => {
@@ -2599,15 +2587,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     const n = customerSuggestions.length;
                     if (e.key === "ArrowDown") {
                       e.preventDefault();
+                      e.stopPropagation();
                       setSuggestionIdx(i => (i + 1) % n);
                     } else if (e.key === "ArrowUp") {
                       e.preventDefault();
+                      e.stopPropagation();
                       setSuggestionIdx(i => (i <= 0 ? n - 1 : i - 1));
                     } else if (e.key === "Enter" && suggestionIdx >= 0) {
                       e.preventDefault();
+                      e.stopPropagation();
                       selectCustomerSuggestion(customerSuggestions[suggestionIdx]);
                       setSuggestionIdx(-1);
                     } else if (e.key === "Escape") {
+                      e.preventDefault();
+                      e.stopPropagation();
                       setShowSuggestions(false);
                       setSuggestionIdx(-1);
                     }
@@ -2616,18 +2609,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   autoComplete="off"
                 />
                 {showSuggestions && customerSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-40 overflow-auto">
+                  <div id="pos-customer-suggestions" role="listbox" aria-label="Customer name suggestions" className="absolute z-50 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-40 overflow-auto">
                     {customerSuggestions.map((c, i) => (
-                      <button
+                      <Button
                         key={i}
+                        id={`pos-customer-suggestion-${i}`}
+                        role="option"
+                        aria-selected={i === suggestionIdx}
+                        variant="ghost"
                         type="button"
-                        className={`w-full text-left px-3 py-2 text-sm flex justify-between items-center ${i === suggestionIdx ? "bg-muted" : "hover:bg-muted"}`}
-                        onMouseDown={() => selectCustomerSuggestion(c)}
+                        className={`w-full h-auto rounded-none text-left px-3 py-2 text-sm flex justify-between items-center ${i === suggestionIdx ? "bg-muted" : "hover:bg-muted"}`}
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={() => selectCustomerSuggestion(c)}
                         onMouseEnter={() => setSuggestionIdx(i)}
                       >
-                        <span className="font-medium">{c.name}</span>
-                        <span className="text-muted-foreground text-xs">+91 {maskPhoneNumber(c.phone)}</span>
-                      </button>
+                        <span className="font-medium whitespace-normal break-words">{c.name}</span>
+                        {canUseCustomerContact && c.phone && <span className="text-muted-foreground text-xs shrink-0">+91 {maskPhoneNumber(c.phone)}</span>}
+                      </Button>
                     ))}
                   </div>
                 )}

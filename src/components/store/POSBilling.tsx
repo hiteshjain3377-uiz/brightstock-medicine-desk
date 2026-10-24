@@ -44,6 +44,7 @@ import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { WalletRechargeDialog } from "./WalletRechargeDialog";
@@ -272,7 +273,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerGstNumber, setCustomerGstNumber] = useState("");
   const [customerGstTouched, setCustomerGstTouched] = useState(false);
-  const customerGstError = getCustomerGstError(customerGstNumber);
+  const { isPro: canUseCustomerContact } = useSubscriptionTier(storeId);
+  useEffect(() => {
+    if (!canUseCustomerContact) { setCustomerPhone(""); setCustomerGstNumber(""); setCustomerGstTouched(false); }
+  }, [canUseCustomerContact, customerPhone, customerGstNumber]);
+  const customerGstError = canUseCustomerContact ? getCustomerGstError(customerGstNumber) : null;
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [specialInstructions, setSpecialInstructions] = useState("");
   
@@ -2607,7 +2612,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   <span className="flex items-center px-3 border border-input rounded-md bg-muted text-sm text-muted-foreground">+91</span>
                   <Input 
                     data-pos-field
-                    placeholder="Optional"
+                    placeholder={canUseCustomerContact ? "Optional" : "Unable to use (Pro plan only)"}
+                    disabled={!canUseCustomerContact}
                     value={customerPhone}
                     onChange={e => handleCustomerPhoneChange(e.target.value)}
                     maxLength={10}
@@ -2623,7 +2629,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               <Input
                 id="pos-customer-gst"
                 data-pos-field
-                placeholder="Optional"
+                placeholder={canUseCustomerContact ? "Optional" : "Unable to use (Pro plan only)"}
+                disabled={!canUseCustomerContact}
                 value={customerGstNumber}
                 onChange={e => setCustomerGstNumber(e.target.value.toUpperCase())}
                 onBlur={() => setCustomerGstTouched(true)}

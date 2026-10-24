@@ -101,7 +101,7 @@ const WelcomeEmail = ({ name, storeName, loginUrl, accessCode, password }: Welco
         <Section style={brandFooter}>
           <hr style={brandFooterDivider} />
           <Img
-            src="https://salezy.bisionn.in/__l5e/assets-v1/41cf9d74-4259-4e19-a748-e9e0ca02c3a9/bisionn-email-footer-color.png"
+            src="https://salezy.bisionn.in/__l5e/assets-v1/e6a48392-8496-4a03-8cba-bb0d0a30bc3c/bisionn-email-footer-uploaded.png"
             alt="Bisionn"
             width="120"
             style={brandFooterLogo}

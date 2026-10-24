@@ -2014,7 +2014,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         {hasFeature("Multi-Store Management") && <MultiStoreManagement storeId={storeId} />}
 
         {/* Install App Section */}
-        {hasFeature("Store Manager App") && <Card className="md:col-span-2">
+        <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Download className="w-5 h-5" />
@@ -2074,7 +2074,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               </div>
             </div>
           </CardContent>
-        </Card>}
+        </Card>
 
       </div>
         </TabsContent>

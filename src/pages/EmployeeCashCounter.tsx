@@ -28,6 +28,7 @@ const EmployeeCashCounter = () => {
   const { storeId, counterName } = useParams<{ storeId: string; counterName: string }>();
   const { isPro, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId || null);
   const [counterAllowed, setCounterAllowed] = useState(false);
+  const [checkingCounter, setCheckingCounter] = useState(true);
   const { isOnHold, holdStartedAt } = useStoreHold(storeId);
   const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
   const { toast } = useToast();
@@ -85,12 +86,16 @@ const EmployeeCashCounter = () => {
   useEffect(() => {
     let alive = true;
     setCounterAllowed(false);
-    if (!storeId || counterLimit === 0) return;
+    setCheckingCounter(true);
+    if (!storeId || counterLimit === 0) { setCheckingCounter(false); return; }
     void (async () => {
       const { data, error } = await supabase.from("salezy_store_counters")
         .select("id, counter_name, is_active").eq("store_id", storeId).eq("is_active", true)
         .order("created_at").order("id");
-      if (alive) setCounterAllowed(!error && (data || []).slice(0, counterLimit).some(c => c.counter_name === decodedCounterName));
+      if (alive) {
+        setCounterAllowed(!error && (data || []).slice(0, counterLimit).some(c => c.counter_name === decodedCounterName));
+        setCheckingCounter(false);
+      }
     })();
     return () => { alive = false; };
   }, [storeId, decodedCounterName, counterLimit]);
@@ -164,7 +169,7 @@ const EmployeeCashCounter = () => {
     }
   };
 
-  if (isLoading || checkingAuth || tierLoading) {
+  if (isLoading || checkingAuth || tierLoading || checkingCounter) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />

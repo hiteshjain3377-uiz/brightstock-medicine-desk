@@ -332,6 +332,8 @@ export const CounterAnalytics = ({ storeId, selectedDate, dateRange }: CounterAn
 
   const topCounter = counterPerf[0];
 
+  if (!isPro) return <p className="text-muted-foreground">Counter analytics requires a Pro subscription.</p>;
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">

@@ -3,7 +3,6 @@
 // creates the actual store + subscription + add-ons using the stored signup
 // data. Idempotent — safe to call multiple times.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createHostClient } from "../_shared/host-client.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 
@@ -54,18 +53,19 @@ Deno.serve(async (req) => {
       return json({ error: "Invalid pendingId" }, 400);
     }
 
-    const localSupabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
-      auth: { persistSession: false },
-    });
     const hostSupabase = createHostClient();
 
-    const { data: pending, error: loadErr } = await localSupabase
+    const { data: pending, error: loadErr } = await hostSupabase
       .from("salezy_pending_store_payments")
       .select("*")
       .eq("id", pendingId)
       .maybeSingle();
 
-    if (loadErr || !pending) {
+    if (loadErr) {
+      console.error("Pending finalization lookup failed:", loadErr);
+      return json({ error: "Could not load pending payment. Please try again." }, 500);
+    }
+    if (!pending) {
       return json({ error: "Pending record not found" }, 404);
     }
 
@@ -252,7 +252,7 @@ Deno.serve(async (req) => {
     });
 
     // Mark pending paid
-    await localSupabase
+    await hostSupabase
       .from("salezy_pending_store_payments")
       .update({
         status: "paid",

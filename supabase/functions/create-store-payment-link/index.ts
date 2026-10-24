@@ -3,7 +3,7 @@
 // (notify.email = true). After payment, the callback URL on the link brings
 // the user back to the app where finalize-store-payment creates the store.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createHostClient } from "../_shared/host-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,8 +20,13 @@ Deno.serve(async (req) => {
   try {
     const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID");
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!SUPABASE_URL || !SERVICE_ROLE) {
+      return new Response(JSON.stringify({ error: "Server configuration error" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
       return new Response(
         JSON.stringify({ error: "Razorpay keys not configured" }),
@@ -57,9 +62,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
-      auth: { persistSession: false },
-    });
+    // Pending rows live alongside SALEzy stores in the shared backend.
+    // SUPABASE_URL remains the local function endpoint for email dispatch.
+    const supabase = createHostClient();
 
     // 1. Insert pending record (gets the id we'll embed in the callback URL)
     const { data: pending, error: insErr } = await supabase
@@ -153,7 +158,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    await supabase
+    const { error: saveError } = await supabase
       .from("salezy_pending_store_payments")
       .update({
         razorpay_payment_link_id: rpData.id,
@@ -161,6 +166,13 @@ Deno.serve(async (req) => {
         razorpay_short_url: rpData.short_url,
       })
       .eq("id", pendingId);
+
+    if (saveError) {
+      console.error("Payment link persistence failed:", saveError);
+      return new Response(JSON.stringify({ error: "Could not save payment link. Please try again." }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // 3. Send our own SALEzy-branded payment request email (don't rely on Razorpay's template)
     try {

@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Signup payment-link repair
+- [x] Route pending payment creation, checkout and finalization to the shared store backend; deploy all three functions, pass 12 tests and verify deployed checkout lookup returns 404 rather than a missing-table error.
+- [ ] Verify a real signup payment email reaches the inbox: fresh verified signup submission and recipient delivery confirmation are required; link creation/email dispatch were exercised with isolated provider responses only.
+
 # SALEzy email branding
 - [x] Restore visible pastel/dark Bisionn footers across app, auth and OTP emails; all seven deployed app previews and verification render with loaded logos.
 - [x] Replace retired queue sending, await both store emails, derive creation email data from persisted records and deduplicate retries; nine tests pass, invalid/unauthorized deployed requests rejected. Real payment-to-inbox delivery was not exercised.

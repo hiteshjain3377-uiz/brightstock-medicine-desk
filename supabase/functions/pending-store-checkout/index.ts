@@ -13,7 +13,7 @@
 //        row, then forwards to finalize-store-payment which will create the
 //        store + subscription + add-ons.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createHostClient } from "../_shared/host-client.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,8 +54,9 @@ Deno.serve(async (req) => {
   try {
     const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID");
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!SUPABASE_URL || !SERVICE_ROLE) return json({ error: "Server configuration error" }, 500);
 
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
       return json({ error: "Razorpay keys not configured" }, 500);
@@ -68,9 +69,7 @@ Deno.serve(async (req) => {
       return json({ error: "Invalid pendingId" }, 400);
     }
 
-    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
-      auth: { persistSession: false },
-    });
+    const supabase = createHostClient();
 
     const { data: pending, error: loadErr } = await supabase
       .from("salezy_pending_store_payments")
@@ -78,7 +77,11 @@ Deno.serve(async (req) => {
       .eq("id", pendingId)
       .maybeSingle();
 
-    if (loadErr || !pending) {
+    if (loadErr) {
+      console.error("Pending checkout lookup failed:", loadErr);
+      return json({ error: "Could not load payment request. Please try again." }, 500);
+    }
+    if (!pending) {
       return json({ error: "Payment request not found" }, 404);
     }
 

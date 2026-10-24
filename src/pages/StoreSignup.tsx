@@ -24,7 +24,7 @@ import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
 import { useDbPlans } from "@/hooks/useDbPlans";
-import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, canSelectSignupAddons, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
 import { sendSubscriptionConfirmationEmail, buildPlanLabel, getPlanTierLabel } from "@/lib/subscription-email";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
@@ -149,9 +149,10 @@ const StoreSignup = () => {
       });
   }, []);
 
+  const addonsAllowed = canSelectSignupAddons(selectedPlanId);
+
   const toggleAddon = (key: string) => {
-    // Add-ons are not supported on Local (desktop) plans
-    if (selectedPlanId?.startsWith("local_")) return;
+    if (!addonsAllowed) return;
     setSelectedAddons((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -160,12 +161,12 @@ const StoreSignup = () => {
     });
   };
 
-  // Clear any selected add-ons whenever the user switches to a Local plan
+  // Clear selections whenever the user leaves a Pro signup plan
   useEffect(() => {
-    if (selectedPlanId?.startsWith("local_")) {
+    if (!addonsAllowed) {
       setSelectedAddons((prev) => (prev.size === 0 ? prev : new Set()));
     }
-  }, [selectedPlanId]);
+  }, [addonsAllowed]);
   const [promoCode, setPromoCode] = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoApplied, setPromoApplied] = useState(false);
@@ -207,7 +208,7 @@ const StoreSignup = () => {
 
   const planPrice = isFreeTrial ? 0 : adjustPrice(selectedPlan?.price || 0);
   const adjustedRegistrationFee = includeRegistrationFee ? adjustPrice(registrationFee) : 0;
-  const selectedAddonPlans = addonPlans.filter((p) => selectedAddons.has(p.addon_key));
+  const selectedAddonPlans = addonsAllowed ? addonPlans.filter((p) => selectedAddons.has(p.addon_key)) : [];
   const addonsTotal = selectedAddonPlans.reduce((sum, p) => sum + adjustPrice(p.price), 0);
   const subtotal = adjustedRegistrationFee + planPrice + addonsTotal;
   const subtotalAfterDiscount = Math.max(0, subtotal - promoDiscount);
@@ -1189,16 +1190,16 @@ const StoreSignup = () => {
                         <p className="text-xs text-muted-foreground">
                           Sold separately — power up your store with these add-ons.
                         </p>
-                        {selectedPlanId?.startsWith("local_") && (
+                        {!addonsAllowed && (
                           <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-md px-3 py-2">
-                            Add-ons are not available on the Local (desktop) plan. Choose a Starter or Pro plan to enable add-ons.
+                            Add-ons are not available on Starter plans (including the free trial) or Local (desktop) plans. Choose a Pro plan to enable add-ons.
                           </p>
                         )}
-                        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${selectedPlanId?.startsWith("local_") ? "opacity-50 pointer-events-none" : ""}`}>
+                        <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${!addonsAllowed ? "opacity-50 pointer-events-none" : ""}`}>
                           {ADDON_CATALOG.map((addon) => {
                             const plan = addonPlans.find((p) => p.addon_key === addon.key);
                             if (!plan) return null;
-                            const isSelected = selectedAddons.has(addon.key);
+                            const isSelected = addonsAllowed && selectedAddons.has(addon.key);
                             const video = ADDON_VIDEOS[addon.key];
                             return (
                               <div
@@ -1228,11 +1229,13 @@ const StoreSignup = () => {
                                     </div>
                                   </button>
                                 )}
-                                <button
+                                <Button
                                   type="button"
+                                  variant="ghost"
+                                  disabled={!addonsAllowed}
                                   onClick={() => toggleAddon(addon.key)}
                                   aria-pressed={isSelected}
-                                  className="w-full text-left"
+                                  className="block h-auto w-full whitespace-normal p-0 text-left hover:bg-transparent disabled:opacity-100"
                                 >
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <h5 className="text-sm font-semibold text-foreground">{addon.name}</h5>
@@ -1245,7 +1248,7 @@ const StoreSignup = () => {
                                     {cs}{adjustPrice(plan.price).toLocaleString()}
                                     <span className="text-[10px] font-normal text-muted-foreground"> /12mo</span>
                                   </p>
-                                </button>
+                                </Button>
                               </div>
                             );
                           })}

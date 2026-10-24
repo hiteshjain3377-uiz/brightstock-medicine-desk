@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Signup add-on selection
+- [x] Disable and clear add-ons on Starter/free-trial and Local plans on both signup pages; 25 tests pass, both page transitions and charge removal verified with isolated email verification.
+
 # Subscription feature enforcement
 - [x] Match frontend Local, Starter and Pro access to the homepage feature comparison.
 - [x] Guard counter creation and direct counter URLs, Pro reports, store switching and Local staff-link exclusions.

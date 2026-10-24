@@ -1,4 +1,5 @@
 # Architecture rules
+- Use the shared signup add-on eligibility helper for selection controls, clearing selections, and derived charge/payload lists on both signup pages so restricted selections never enter checkout.
 - Resolve frontend plan entitlements from active subscription rows and shared feature lists, refreshing on changes and failing closed; these guards are not a security boundary, so connected-service policies must enforce the same rules independently.
 - Keep requested settings-module guidance in a shared knowledge source consumed by the assistant and Help & Info so setup instructions and limitations stay consistent.
 - Store the default promotion as a reserved per-store row in `salezy_promo_codes`; use existing promotion fields so no new schema or unrelated store settings are required.

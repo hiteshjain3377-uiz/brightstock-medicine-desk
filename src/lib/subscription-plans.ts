@@ -2,6 +2,10 @@
 
 export type PlanTier = "starter" | "pro" | "local";
 
+/** Signup add-ons are selectable only on explicitly selected Pro plans. */
+export const canSelectSignupAddons = (planId?: string | null): boolean =>
+  typeof planId === "string" && /^pro_\d+$/.test(planId);
+
 export interface SubscriptionPlan {
   id: string;       // plan_key matching DB
   tier: PlanTier;

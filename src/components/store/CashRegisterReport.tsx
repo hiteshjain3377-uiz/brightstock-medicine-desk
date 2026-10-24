@@ -19,6 +19,7 @@ import { getBusinessDayRange, fetchStoreOperatingHours, shiftBusinessDate } from
 import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
 import { CashHistoryReport } from "./CashHistoryReport";
 import { CounterAnalytics } from "./CounterAnalytics";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { CounterExpense, fetchCounterExpenses } from "@/lib/counter-expenses";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { fireAddonEvent } from "@/lib/addon-webhooks";
@@ -137,7 +138,9 @@ interface CounterData {
   closed_at?: string | null;
 }
 
-export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs = [], isPro = false }: CashRegisterReportProps) => {
+export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, hideTabs: requestedHiddenTabs = [] }: CashRegisterReportProps) => {
+  const { isPro, counterLimit, isLoading: tierLoading } = useSubscriptionTier(storeId);
+  const hideTabs = [...requestedHiddenTabs, ...(!isPro ? ["analytics"] : []), ...(counterLimit === 0 ? ["counters"] : [])];
   const cs = useCurrency(storeId);
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
@@ -668,6 +671,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   const STARTER_COUNTER_LIMIT = 1;
 
   const addCounter = async () => {
+    if (tierLoading || counterLimit === 0) {
+      toast({ title: "Cash counters are not included in this plan", variant: "destructive" });
+      return;
+    }
     // Check starter plan limit
     if (!isPro && storeCounters.length >= STARTER_COUNTER_LIMIT) {
       toast({ 
@@ -1161,7 +1168,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                 History
               </TabsTrigger>
             )}
-            {!hideTabs.includes("analytics") && (
+            {isPro && !hideTabs.includes("analytics") && (
               <TabsTrigger value="analytics" className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" />
                 Analytics
@@ -1701,7 +1708,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         </TabsContent>
 
         <TabsContent value="analytics">
-          {(() => {
+          {isPro && (() => {
             const now = new Date();
             let range: { start: string; end: string } | undefined;
             switch (analyticsPreset) {

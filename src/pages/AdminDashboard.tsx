@@ -79,7 +79,7 @@ const AdminDashboard = () => {
   }, []);
 
 
-  const { isPro, isLocal, isLoading: tierLoading } = useSubscriptionTier(storeData?.id || null);
+  const { isPro, isLocal, isLoading: tierLoading, hasFeature, counterLimit } = useSubscriptionTier(storeData?.id || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
 
   // Build nav items dynamically based on operations setting + tier
@@ -89,7 +89,7 @@ const AdminDashboard = () => {
     { id: "pos", label: "POS", icon: ShoppingCart },
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
-    ...(cashCountersEnabled ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
+    ...(cashCountersEnabled && counterLimit > 0 ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     // QR Catalog is hidden; its implementation remains available for restoration.
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
@@ -164,6 +164,7 @@ const AdminDashboard = () => {
   // Linked branches for the Unique Items branch filter (salezy_ tables only)
   useEffect(() => {
     if (!storeData?.id) return;
+    if (!hasFeature("Multi-Store Management")) { setLinkedBranches([]); return; }
     (async () => {
       const { data: links } = await supabase
         .from("salezy_linked_stores")
@@ -174,7 +175,7 @@ const AdminDashboard = () => {
       const { data: stores } = await supabase.from("salezy_stores").select("id, name").in("id", ids);
       setLinkedBranches((stores || []).map((s: any) => ({ storeId: s.id, label: s.name, prefix: "salezy" })));
     })();
-  }, [storeData?.id]);
+  }, [storeData?.id, isLocal, tierLoading]);
 
   // Fetch pending order count
   useEffect(() => {
@@ -275,7 +276,7 @@ const AdminDashboard = () => {
     setMobileCatalogOpen(false);
   };
 
-  if (!storeData) {
+  if (!storeData || tierLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
@@ -284,6 +285,11 @@ const AdminDashboard = () => {
   }
 
   const renderContent = () => {
+    if ((activeTab === "cashcounters" && counterLimit === 0) ||
+        (isLocal && LOCAL_HIDDEN_TABS.includes(activeTab)) ||
+        (!isPro && ["repeat-customers"].includes(activeTab))) {
+      return <p className="text-muted-foreground">This feature is not included in your subscription plan.</p>;
+    }
     switch (activeTab) {
       case "dashboard":
         return <StoreDashboard storeId={storeData.id} storeName={storeData.name} />;

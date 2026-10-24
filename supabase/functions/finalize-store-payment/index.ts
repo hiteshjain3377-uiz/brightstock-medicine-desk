@@ -3,7 +3,6 @@
 // creates the actual store + subscription + add-ons using the stored signup
 // data. Idempotent — safe to call multiple times.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createHostClient } from "../_shared/host-client.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 

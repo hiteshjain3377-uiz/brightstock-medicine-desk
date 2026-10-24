@@ -13,7 +13,6 @@
 //        row, then forwards to finalize-store-payment which will create the
 //        store + subscription + add-ons.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { createHostClient } from "../_shared/host-client.ts";
 
 const corsHeaders = {
@@ -55,8 +54,9 @@ Deno.serve(async (req) => {
   try {
     const RAZORPAY_KEY_ID = Deno.env.get("RAZORPAY_KEY_ID");
     const RAZORPAY_KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET");
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!SUPABASE_URL || !SERVICE_ROLE) return json({ error: "Server configuration error" }, 500);
 
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
       return json({ error: "Razorpay keys not configured" }, 500);

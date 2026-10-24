@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sendLovableEmail } from "npm:@lovable.dev/email-js";
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
 
 const corsHeaders = {
@@ -267,40 +268,41 @@ salezy.bisionn.in`;
       unsubscribeToken = storedToken.token;
     }
 
-    // Enqueue email via Lovable's managed email queue
+    // Send directly through Lovable's managed email API (the old queue
+    // dispatcher pointed at a retired backend, so queued emails never left).
     const messageId = crypto.randomUUID();
-    const { error: enqueueError } = await emailSupabase.rpc("enqueue_email", {
-      queue_name: "transactional_emails",
-      payload: {
-        to: normalizedEmail,
-        from: "SALEzy <noreply@notify.salezy.bisionn.in>",
-        sender_domain: "notify.salezy.bisionn.in",
-        subject,
-        html,
-        text,
-        purpose: "transactional",
-        label: "store_admin_otp",
-        idempotency_key: `store-otp-${email}-${otpCode}`,
-        unsubscribe_token: unsubscribeToken,
-        message_id: messageId,
-        queued_at: new Date().toISOString(),
-      },
-    });
-
-    // Log as pending for dashboard tracking
-    await emailSupabase.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: "store_admin_otp",
-      recipient_email: email,
-      status: "pending",
-    });
-
-    if (enqueueError) {
-      console.error("Error enqueuing email:", enqueueError);
+    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    if (!apiKey) throw new Error("LOVABLE_API_KEY is not configured");
+    try {
+      await sendLovableEmail(
+        {
+          to: normalizedEmail,
+          from: "SALEzy <noreply@notify.salezy.bisionn.in>",
+          sender_domain: "notify.salezy.bisionn.in",
+          subject,
+          html,
+          text,
+          purpose: "transactional",
+          label: "store_admin_otp",
+          idempotency_key: `store-otp-${normalizedEmail}-${otpCode}`,
+          unsubscribe_token: unsubscribeToken,
+          message_id: messageId,
+        } as any,
+        { apiKey, sendUrl: Deno.env.get("LOVABLE_SEND_URL") },
+      );
+    } catch (sendError) {
+      console.error("Error sending OTP email:", sendError);
       throw new Error("Failed to send verification email");
     }
 
-    console.log("Store OTP queued successfully for", email);
+    await emailSupabase.from("email_send_log").insert({
+      message_id: messageId,
+      template_name: "store_admin_otp",
+      recipient_email: normalizedEmail,
+      status: "sent",
+    });
+
+    console.log("Store OTP sent successfully for", email);
 
     return new Response(
       JSON.stringify({

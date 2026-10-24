@@ -1,4 +1,10 @@
 # Default promotion discount
+
+# Subscription feature enforcement
+- [ ] Match Local, Starter and Pro access to the homepage feature comparison.
+- [ ] Enforce counter limits, Pro reports and Local cloud-feature exclusions.
+- [ ] Test plan rules and verify available dashboard flows.
+
 - [x] Add per-store enabled, amount/percentage and value controls in Promotions.
 - [x] Apply and retain default discounts on new orders and existing receipt/order displays.
 - [x] Verify calculations (27 tests), preview saving, both discount types and completed-order receipt. Existing promotion storage needs no migration.

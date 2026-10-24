@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { customerKeyForOrder, isNameKey } from "@/lib/customer-name-key";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { supabase } from "@/lib/supabase";
@@ -227,8 +228,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .from("salezy_orders")
           .select("customer_name, customer_phone, total_amount, payment_status")
           .eq("store_id", storeId)
-          .not("customer_phone", "is", null)
-          .neq("customer_phone", ""),
+          .or("customer_phone.neq.,customer_name.neq."),
         supabase
           .from("salezy_customer_stamps")
           .select("customer_phone, stamps")
@@ -302,8 +302,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       // Group by phone number
       const customerMap = new Map<string, Customer>();
       (ordersRes.data || []).forEach((order) => {
-        if (!order.customer_phone) return;
-        const phone = order.customer_phone;
+        const phone = customerKeyForOrder(order.customer_phone, order.customer_name);
+        if (!phone) return;
         const existing = customerMap.get(phone);
         if (existing) {
           existing.total_orders += 1;
@@ -324,7 +324,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       // LINKup shared loyalty: stamps, wallet and membership across grouped branches
       const groupMap = new Map<string, Awaited<ReturnType<typeof getGroupLoyalty>>>();
       await Promise.all(
-        Array.from(customerMap.keys()).map(async (phone) => {
+        Array.from(customerMap.keys()).filter((k) => !isNameKey(k)).map(async (phone) => {
           const g = await getGroupLoyalty(storeId, phone).catch(() => null);
           if (g) groupMap.set(phone, g);
         }),
@@ -1001,7 +1001,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                     <TableCell>
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3 h-3 text-muted-foreground" />
-                        +91 {customer.phone}
+                        {isNameKey(customer.phone) ? <span className="text-muted-foreground">No phone</span> : <>+91 {customer.phone}</>}
                       </div>
                     </TableCell>
                     <TableCell className="text-center">
@@ -1417,7 +1417,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               <div className="flex items-center justify-between border rounded-lg p-3 bg-primary/10 dark:bg-muted">
                 <div>
                   <div className="text-sm font-semibold">{duesTarget.name}</div>
-                  <div className="text-xs text-muted-foreground">+91 {duesTarget.phone}</div>
+                  <div className="text-xs text-muted-foreground">{isNameKey(duesTarget.phone) ? "No phone" : `+91 ${duesTarget.phone}`}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">Outstanding</div>

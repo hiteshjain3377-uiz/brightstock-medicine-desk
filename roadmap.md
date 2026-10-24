@@ -1,7 +1,7 @@
 # Default promotion discount
 
 # POS customer name suggestions
-- [ ] Show all saved names starting with two typed letters in store POS and cash-counter checkout, including name-only customers; test matching and verify the dropdown.
+- [x] Show all saved names starting with two typed letters in the shared store POS and cash-counter checkout, including name-only customers; nine tests pass and demo dropdown mouse/keyboard selection verified. Real-store verification remains unavailable without an authenticated connected-store session.
 
 # Signup payment-link repair
 - [x] Route pending payment creation, checkout and finalization to the shared store backend; deploy all three functions, pass 12 tests and verify deployed checkout lookup returns 404 rather than a missing-table error.

@@ -2074,7 +2074,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               </div>
             </div>
           </CardContent>
-        </Card>
+        </Card>}
 
       </div>
         </TabsContent>
@@ -2432,7 +2432,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               />
             </div>
           </CardContent>
-        </Card>}
+        </Card>
 
 
         <Card className="md:col-span-2">

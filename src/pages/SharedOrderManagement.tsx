@@ -118,6 +118,8 @@ const SharedOrderManagement = () => {
     return <StoreHoldOverlay storeName={storeName} holdStartedAt={holdStartedAt} />;
   }
 
+  if (!hasFeature("Store Manager App")) return <p className="p-6 text-muted-foreground">Staff access links require an active Starter or Pro subscription.</p>;
+
   if (requiresPassword && !isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -82,6 +83,7 @@ interface CustomerManagementProps {
 }
 
 export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
+  const { isPro } = useSubscriptionTier(storeId);
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
 
@@ -792,7 +794,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       </div>
 
       {/* Stats */}
-      <div className={`grid grid-cols-2 sm:grid-cols-3 ${walletEnabled ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-4`}>
+      <div className={`grid grid-cols-2 sm:grid-cols-3 ${isPro ? (walletEnabled ? "lg:grid-cols-5" : "lg:grid-cols-4") : "lg:grid-cols-3"} gap-4`}>
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -806,7 +808,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        {isPro && <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -818,8 +820,8 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               </div>
             </div>
           </CardContent>
-        </Card>
-        <Card>
+        </Card>}
+        {isPro && <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -831,7 +833,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
               </div>
             </div>
           </CardContent>
-        </Card>
+        </Card>}
         <Card className={totalDues > 0 ? "border-primary/30" : ""}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
@@ -971,7 +973,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                   {stampEnabled && <TableHead>Stamp Link</TableHead>}
                   {walletEnabled && <TableHead>Wallet Link</TableHead>}
                   {walletEnabled && <TableHead className="text-right">Balance</TableHead>}
-                  <TableHead className="text-right">Total Spent</TableHead>
+                  {isPro && <TableHead className="text-right">Total Spent</TableHead>}
                   {stampEnabled && <TableHead className="text-center">Status</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Membership</TableHead>}
                   {membershipEnabled && <TableHead className="text-center">Birthday</TableHead>}
@@ -1142,7 +1144,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
                       {cs}{(customer.wallet_balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </TableCell>
                     )}
-                    <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>
+                    {isPro && <TableCell className="text-right font-medium">{cs}{customer.total_spent.toLocaleString()}</TableCell>}
                     {stampEnabled && (
                     <TableCell className="text-center">
                       {customer.total_orders > 1 ? (

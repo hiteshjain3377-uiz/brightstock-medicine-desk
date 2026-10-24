@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { StoreSwitchDialog } from "./StoreSwitchDialog";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { resolveSubscriptionTier, hasPlanFeature } from "@/lib/plan-entitlements";
 
 interface MultiStoreManagementProps {
   storeId: string;
@@ -36,6 +38,7 @@ interface LinkedStore {
 }
 
 export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => {
+  const { hasFeature, tier } = useSubscriptionTier(storeId);
   const { toast } = useToast();
   const [linkedStores, setLinkedStores] = useState<LinkedStore[]>([]);
   const [loading, setLoading] = useState(true);
@@ -58,8 +61,9 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   const [currentStoreName, setCurrentStoreName] = useState("");
 
   useEffect(() => {
+    if (!hasFeature("Multi-Store Management")) { setLinkedStores([]); return; }
     fetchLinkedStores();
-  }, [storeId]);
+  }, [storeId, tier]);
 
   useEffect(() => {
     const fetchCurrentStoreName = async () => {
@@ -113,6 +117,7 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
   };
 
   const handleLinkStore = async () => {
+    if (!hasFeature("Multi-Store Management")) return;
     const code = newStoreCode.trim();
     const password = newStorePassword.trim();
 
@@ -172,6 +177,13 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
         return;
       }
 
+      const { data: subscriptions, error: subscriptionError } = await supabase.from("salezy_store_subscriptions")
+        .select("plan_type, upi_transaction_id, start_date, end_date, payment_status")
+        .eq("store_id", store.id).order("created_at", { ascending: false });
+      if (subscriptionError || !hasPlanFeature(resolveSubscriptionTier(subscriptions || []), "Multi-Store Management")) {
+        toast({ title: "Cannot link this store", description: "Both stores require an active Starter or Pro plan.", variant: "destructive" });
+        return;
+      }
       const { error: insertError } = await supabase
         .from("salezy_linked_stores")
         .insert({
@@ -247,6 +259,8 @@ export const MultiStoreManagement = ({ storeId }: MultiStoreManagementProps) => 
     setNewStoreCode("");
     setNewStorePassword("");
   };
+
+  if (!hasFeature("Multi-Store Management")) return null;
 
   if (loading) {
     return (

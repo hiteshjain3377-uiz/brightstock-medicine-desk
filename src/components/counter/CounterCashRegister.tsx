@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle, Receipt
+  Wallet, Smartphone, CreditCard, Save, AlertTriangle, RefreshCw, Coins, BookMarked, Crown, Inbox, AlertCircle, Receipt, Pencil
 } from "lucide-react";
 import { CounterExpenses } from "./CounterExpenses";
 import type { CounterExpense } from "@/lib/counter-expenses";
@@ -48,6 +48,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingOpening, setIsSavingOpening] = useState(false);
+  const [editingOpening, setEditingOpening] = useState(false);
   const [storeHours, setStoreHours] = useState<{ catalogOpenTime: string | null; catalogCloseTime: string | null; resetTime: string | null }>({ catalogOpenTime: null, catalogCloseTime: null, resetTime: null });
   const [storeHoursLoaded, setStoreHoursLoaded] = useState(false);
   const [walletEnabled, setWalletEnabled] = useState(false);
@@ -126,6 +127,12 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
   const cashierStorageKey = `counter_cashier_name:${storeId}:${counterName}`;
 
+  const fetchConfiguredCashier = async () => {
+    const { data } = await cq(ck(storeId, "counter:cashier", counterName), () => supabase.from("salezy_store_counters")
+      .select("cashier_name").eq("store_id", storeId).eq("counter_name", counterName).maybeSingle(), { fresh: true, exact: true });
+    return String(data?.cashier_name || "").trim();
+  };
+
   const loadData = async (dayOverride?: string) => {
     const day = dayOverride || today;
     const { data: cachedRecord } = await cq(ck(storeId, "cash_register", `${counterName}|${day}`), () =>
@@ -141,10 +148,11 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const candidate = pending || cachedRecord;
     const record = candidate?.date === day && candidate?.counter_name === counterName ? candidate : null;
 
+    setEditingOpening(false);
     if (record) {
       setExistingRecord(record);
       const name = (record as any).cashier_name || "";
-      setCashierName(name);
+      setCashierName(name || await fetchConfiguredCashier() || localStorage.getItem(cashierStorageKey) || "");
       if (name) localStorage.setItem(cashierStorageKey, name);
       setOpeningBalance(record.opening_balance || 0);
       setActualCash(record.actual_cash?.toString() || "");
@@ -155,7 +163,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       setOpeningBalance(0);
       setActualCash("");
       // Prefill cashier name from previous day (or localStorage)
-      const cached = localStorage.getItem(cashierStorageKey);
+      const cached = await fetchConfiguredCashier() || localStorage.getItem(cashierStorageKey);
       if (cached) {
         setCashierName(cached);
       } else {
@@ -324,6 +332,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
   };
 
   const saveOpeningBalance = async () => {
+    if (dayClosed || isSavingOpening) return;
     if (!storeHoursLoaded) {
       toast({ title: "Daily refresh time is still loading", description: "Please try again in a moment.", variant: "destructive" });
       return;
@@ -336,6 +345,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const res = await upsertCashRegister(
       storeId,
       {
+        ...(existingRecord || {}),
         store_id: storeId,
         date: today,
         counter_name: counterName,
@@ -360,11 +370,13 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       setExistingRecord(res.data);
       await writeCached(ck(storeId, "cash_register", `${counterName}|${today}`), res.data);
     }
-    loadData();
+    setEditingOpening(false);
+    void fetchSales(today);
   };
 
 
   const saveCashRegister = async () => {
+    if (dayClosed || editingOpening || isSaving) return;
     if (!storeHoursLoaded) {
       toast({ title: "Daily refresh time is still loading", description: "Please try again in a moment.", variant: "destructive" });
       return;
@@ -410,7 +422,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       setExistingRecord(res.data);
       await writeCached(ck(storeId, "cash_register", `${counterName}|${today}`), res.data);
     }
-    loadData();
+    void fetchSales(today);
   };
 
   return (
@@ -614,21 +626,22 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
               value={openingBalance}
               onChange={e => setOpeningBalance(parseFloat(e.target.value.replace(/[^0-9.]/g, "")) || 0)}
               onWheel={e => (e.target as HTMLInputElement).blur()}
-              disabled={openingSaved}
+              disabled={dayClosed || (openingSaved && !editingOpening)}
             />
 
-            {!openingSaved && (
+            {(!openingSaved || editingOpening) && (
               <Button
                 variant="outline"
                 onClick={saveOpeningBalance}
                 disabled={isSavingOpening || !storeHoursLoaded}
               >
                 <Save className="w-4 h-4 mr-2" />
-                {isSavingOpening ? "Saving..." : "Save Opening Balance"}
+                {isSavingOpening ? "Saving..." : editingOpening ? "Update Opening Balance" : "Save Opening Balance"}
               </Button>
             )}
-            {openingSaved && !dayClosed && (
-              <p className="text-xs text-muted-foreground">Opening balance locked for today. Enter actual cash in hand at end of day to close.</p>
+            {editingOpening && <Button variant="ghost" onClick={() => { setEditingOpening(false); setOpeningBalance(existingRecord?.opening_balance || 0); }}>Cancel</Button>}
+            {openingSaved && !editingOpening && !dayClosed && (
+              <Button variant="outline" size="sm" onClick={() => setEditingOpening(true)}><Pencil className="w-4 h-4 mr-2" />Edit Opening Balance</Button>
             )}
           </div>
           <div className="p-3 bg-muted rounded-lg space-y-2">
@@ -672,7 +685,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
             </div>
           )}
           <div className="flex gap-2">
-            <Button className="flex-1" onClick={handleSaveClick} disabled={!storeHoursLoaded || !openingSaved || dayClosed}>
+            <Button className="flex-1" onClick={handleSaveClick} disabled={!storeHoursLoaded || !openingSaved || dayClosed || editingOpening || isSaving}>
               <Save className="w-4 h-4 mr-2" />{dayClosed ? "Report Saved" : "Save Final Report"}
             </Button>
             <Button variant="outline" size="icon" onClick={() => fetchSales()}><RefreshCw className="w-4 h-4" /></Button>

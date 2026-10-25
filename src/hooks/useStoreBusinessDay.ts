@@ -17,13 +17,22 @@ export function useStoreBusinessDay(storeId?: string | null) {
   useEffect(() => {
     if (!storeId) return;
     let cancelled = false;
-    fetchStoreOperatingHours(supabase, storeId).then((h) => {
-      if (cancelled) return;
-      setResetTime(h.resetTime);
-      setBusinessDate(getCurrentBusinessDate(h.resetTime));
-      setLoaded(true);
-    });
-    return () => { cancelled = true; };
+    setLoaded(false);
+    const refresh = () => {
+      void fetchStoreOperatingHours(supabase, storeId).then(h => {
+        if (cancelled) return;
+        setResetTime(h.resetTime);
+        setBusinessDate(getCurrentBusinessDate(h.resetTime));
+        setLoaded(true);
+      });
+    };
+    const onStorage = (event: StorageEvent) => { if (event.key === `business_day_reset_time:${storeId}`) refresh(); };
+    const onVisibility = () => { if (document.visibilityState === "visible") refresh(); };
+    refresh();
+    const refreshTimer = window.setInterval(refresh, 5 * 60_000);
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { cancelled = true; window.clearInterval(refreshTimer); window.removeEventListener("storage", onStorage); document.removeEventListener("visibilitychange", onVisibility); };
   }, [storeId]);
 
   useEffect(() => {

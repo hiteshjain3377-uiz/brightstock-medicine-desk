@@ -11,6 +11,33 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="SALEzy" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script>
+      if (/^\/cash-counter\//.test(location.pathname)) {
+        const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && "ontouchend" in document);
+        const update = (selector, attribute, value) => {
+          const node = document.querySelector(selector);
+          if (!node) return;
+          node.setAttribute("data-salezy-original", node.getAttribute(attribute) || "");
+          node.setAttribute(attribute, value);
+        };
+        document.querySelector("title").setAttribute("data-salezy-original", document.title);
+        document.title = "SALEzy Counter";
+        update('meta[name="apple-mobile-web-app-title"]', "content", "SALEzy Counter");
+        update('meta[name="theme-color"]', "content", "#003a77");
+        update('link[rel="apple-touch-icon"]', "href", "/__l5e/assets-v1/a2baf42c-cb21-459a-bf57-8f902eeac5bd/salezy-counter-180.png");
+        const protectCounterIdentity = () => {
+          if (!/^\/cash-counter\//.test(location.pathname)) { observer.disconnect(); return; }
+          document.querySelectorAll('link[rel="manifest"]').forEach(link => {
+            if (link.id === "salezy-counter-manifest" && !ios) return;
+            if (link.id !== "salezy-counter-manifest") document.documentElement.setAttribute("data-salezy-admin-manifest", link.getAttribute("href") || "");
+            link.remove();
+          });
+        };
+        const observer = new MutationObserver(protectCounterIdentity);
+        protectCounterIdentity();
+        observer.observe(document.head, { childList: true });
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

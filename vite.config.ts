@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => {
         skipWaiting: true,
         // Only staff routes receive the offline shell; public deep links stay network-only.
         navigateFallback: "index.html",
-        navigateFallbackAllowlist: [/^\/(admin|cash-counter|shared)(\/|$)/],
+        navigateFallbackAllowlist: [/^\/(admin|cash-counter|counter-app|shared)(\/|$)/],
         navigateFallbackDenylist: [/^\/(catalog|bill|loyalty|loyalty-card|loyality-card|membership-card|wallet|reserve|create-store|store-signup)(\/|$)/],
         globPatterns: ["**/*.{html,js,css,ico,png,svg,woff2}"],
         runtimeCaching: [

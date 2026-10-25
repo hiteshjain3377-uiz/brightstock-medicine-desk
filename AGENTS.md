@@ -1,4 +1,6 @@
 # Architecture rules
+- Keep counter installation identity in the shared counter-PWA helper, with direct encoded per-counter start URLs and no Admin fallback; early head protection suppresses Admin manifests on counter links while runtime cleanup restores Admin metadata on navigation.
+- Merge counter enhancements into the existing shared retail components and authorized-store offline lifecycle; bundled café adapters, static amount-less billing QRs and plan bypasses must not replace SALEzy safeguards.
 - Recover lazy-route fetch failures through the shared route loader with a bounded reload window and a visible retry boundary; successful imports clear stale retry markers to prevent permanent blank screens.
 - Share active promo-code prefix filtering through the promo-code suggestions helper in the shared POS so store and cash-counter suggestions follow the same eligibility rules.
 - Share saved-customer name parsing and prefix matching through the customer-name helper used by the shared POS checkout so store and staff suggestions stay consistent.

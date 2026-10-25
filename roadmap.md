@@ -1,5 +1,11 @@
 # Default promotion discount
 
+# Attached complete counter app
+- [x] Merge separate counter installation identity, direct counter launch, responsive navigation, opening-balance editing, configured cashier defaults and business-day order filters with SALEzy prefixes and the supplied COUNTER PNG. Preserve retail, plan and offline safeguards; do not import the attachment's amount-less offline billing QR or re-enable intentionally disabled KOT behavior.
+- [x] Verify 128 regression tests, missing-target launcher, password rejection/unlock, saved launch identity, hosted logo rendering, opening balance 1000 → 1500 save/readback and phone Orders navigation without overflow using isolated service responses; build OK and no runtime errors.
+- [ ] Verify real-device installation and real-store billing/sync; browser installation requires actual Safari/Android devices, and the external connected-store service has no usable authenticated preview session. Cloud session minting found no auth users.
+- [ ] Integrate the attachment's optional deferred-payment setting only once destination support is confirmed; SALEzy has no matching admin setting and its external store schema cannot be managed here. Existing collection behavior remains unchanged.
+
 # Attached admin cash-counter analytics
 - [x] Compare the attached admin analytics screen and parent date controls against SALEzy: the screen matches after prefix/settings-name mapping except required Pro-only guards, and the analytics/date integration already exists. No application changes needed; unrelated helper/offline files were not replaced. 28 plan and offline protection tests pass.
 

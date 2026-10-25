@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Download, Share, PlusSquare, MoreVertical } from "lucide-react";
-import { isStandaloneApp } from "@/lib/counter-pwa";
+import { counterIosInstallUrl, isIosDevice, isStandaloneApp } from "@/lib/counter-pwa";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -46,6 +46,13 @@ export const CounterInstallButton = ({ compact = false }: { compact?: boolean })
   if (installed) return null;
 
   const handleClick = async () => {
+    if (isIosDevice()) {
+      const installUrl = counterIosInstallUrl(window.location.pathname);
+      if (installUrl) {
+        window.location.assign(installUrl);
+        return;
+      }
+    }
     if (deferred) {
       await deferred.prompt();
       const { outcome } = await deferred.userChoice;

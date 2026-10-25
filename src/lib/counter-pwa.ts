@@ -24,7 +24,7 @@ export function counterManifest(identity: CounterAppIdentity) {
     name: `SALEzy Counter · ${identity.storeName?.trim() || identity.counterName} · ${identity.counterName}`,
     short_name: "SALEzy Counter",
     start_url: path,
-    scope: `${path}/`,
+    scope: path,
     display: "standalone",
     orientation: "any",
     theme_color: COUNTER_THEME,

@@ -50,7 +50,7 @@ interface StoreDashboardProps {
 }
 
 const CHART_COLORS = [
-  "hsl(354, 68%, 45%)",
+  "hsl(var(--primary))",
   "hsl(215, 28%, 35%)",
   "hsl(107, 40%, 40%)",
   "hsl(31, 85%, 55%)",
@@ -390,7 +390,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
                   <XAxis dataKey="hour" tick={{ fontSize: 10 }} className="fill-muted-foreground" interval={1} />
                   <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" allowDecimals={false} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="orders" name="orders" fill="hsl(354, 68%, 45%)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="orders" name="orders" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

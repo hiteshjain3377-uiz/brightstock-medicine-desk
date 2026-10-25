@@ -1,7 +1,7 @@
 import { cq, ck } from "@/lib/offline/cached-query";
 import { updateRow, getUnsyncedRows } from "@/lib/offline/writes";
 import { isOnlineNow, useConnectivity } from "@/lib/offline/connectivity";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { fetchReturnsByOrder, type OrderReturnSummary } from "@/lib/customer-returns";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { CheckCircle, XCircle, Clock, Eye, RefreshCw, Store, ShoppingBag, Coffee, Truck, Smartphone, CreditCard, MessageCircle, Gift, Crown, Wallet as WalletIcon, FileText, Search, Globe, CalendarIcon } from "lucide-react";
@@ -15,7 +15,9 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { syncBillQrFromDb } from "@/lib/bill-qr-visibility";
-import { format, startOfDay, startOfMonth, startOfYear, subDays } from "date-fns";
+import { useStoreBusinessDay } from "@/hooks/useStoreBusinessDay";
+import { getPresetBusinessRange } from "@/lib/business-day";
+import { format, startOfDay, subDays } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -111,20 +113,11 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [dateTo, setDateTo] = useState<Date>(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
 
-  const handleDatePreset = (preset: string) => {
-    setDatePreset(preset);
-    const now = new Date();
-    switch (preset) {
-      case "today":
-        setDateFrom(startOfDay(now)); setDateTo(now); break;
-      case "7days":
-        setDateFrom(startOfDay(subDays(now, 7))); setDateTo(now); break;
-      case "month":
-        setDateFrom(startOfMonth(now)); setDateTo(now); break;
-      case "year":
-        setDateFrom(startOfYear(now)); setDateTo(now); break;
-    }
-  };
+  const { resetTime, businessDate, loaded: businessDayLoaded } = useStoreBusinessDay(storeId);
+  const activeRange = useMemo(() => datePreset === "custom"
+    ? { start: dateFrom.toISOString(), end: dateTo.toISOString() }
+    : getPresetBusinessRange(datePreset, resetTime), [datePreset, dateFrom, dateTo, resetTime, businessDate]);
+  const handleDatePreset = (preset: string) => setDatePreset(preset);
 
   useEffect(() => {
     fetchStoreSettings();
@@ -168,16 +161,16 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [storeId, dateFrom, dateTo, isOnline]);
+  }, [storeId, activeRange.start, activeRange.end, isOnline, businessDayLoaded]);
 
   const fetchOrders = async () => {
     setIsLoading(true);
-    const { data, error } = await cq(ck(storeId, "orders", `${dateFrom.toISOString()}|${dateTo.toISOString()}`), () => supabase
+    const { data, error } = await cq(ck(storeId, "orders", `${activeRange.start}|${activeRange.end}`), () => supabase
       .from("salezy_orders")
       .select("*")
       .eq("store_id", storeId)
-      .gte("created_at", dateFrom.toISOString())
-      .lte("created_at", dateTo.toISOString())
+      .gte("created_at", activeRange.start)
+      .lte("created_at", activeRange.end)
       .order("created_at", { ascending: false })
       .limit(500), { fresh: true });
 
@@ -187,7 +180,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       return;
     }
 
-    const pending = (await getUnsyncedRows(storeId, "orders")).filter(o => o.created_at >= dateFrom.toISOString() && o.created_at <= dateTo.toISOString());
+    const pending = (await getUnsyncedRows(storeId, "orders")).filter(o => o.created_at >= activeRange.start && o.created_at <= activeRange.end);
     const merged = new Map((data || []).map((o: any) => [o.id, o]));
     for (const row of pending) merged.set(row.id, { ...merged.get(row.id), ...row, pending_sync: true });
     const rows = Array.from(merged.values()).sort((a: any,b: any) => String(b.created_at).localeCompare(String(a.created_at)));

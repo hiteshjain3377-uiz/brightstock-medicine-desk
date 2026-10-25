@@ -46,6 +46,9 @@ async function mirrorStore(storeId: string) {
       cq(ck(storeId, "membership_plans"), () => sb.from("salezy_membership_plans").select("tier, price, duration_months, special_discount_percentage, birthday_discount_percentage, is_enabled").eq("store_id", storeId).eq("is_enabled", true)),
 
       // ---- Store settings used by billing / printing ----
+      cq(ck(storeId, "store:currency"), () => sb.from("salezy_stores").select("currency_symbol").eq("id", storeId).maybeSingle()),
+      cq(ck(storeId, "store:bargain"), () => sb.from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle()),
+      cq(ck(storeId, "store:gst_mode"), () => sb.from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle()),
       cq(ck(storeId, "store:pos_settings"), () => sb.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle()),
       cq(ck(storeId, "store:order_settings"), () => sb.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle()),
       cq(ck(storeId, "store:counter_settings"), () => sb.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle()),

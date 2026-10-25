@@ -573,7 +573,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       cq(ck(storeId, "loyalty_discounts"), () => supabase.from("salezy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }), { fresh: true }),
     ]);
     
-    const rawItems = (itemRes.data || []) as CatalogItem[];
+    const pendingStock = await getUnsyncedRows(storeId, "catalog_items");
+    const rawItems = (itemRes.data || []).map(item => ({ ...item, ...(pendingStock.find(r => r.id === item.id) || {}) })) as CatalogItem[];
     const displayableItems = getDisplayableCatalogItems(rawItems);
     const displayableItemIds = new Set(displayableItems.map((item) => item.id));
     const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getCatalogItemDedupeKey(item), item.id]));

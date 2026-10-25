@@ -1,3 +1,4 @@
+import { getUnsyncedRows, updateRow } from "@/lib/offline/writes";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
@@ -150,8 +151,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     (cats || []).forEach(c => { categoryMap[c.id] = c.name; });
     setCategories(cats || []);
 
+    const pending = await getUnsyncedRows(storeId, "catalog_items");
     const enriched = (catalogItems || []).map(item => ({
+      ...(pending.find(r => r.id === item.id) || {}),
       ...item,
+      ...(pending.find(r => r.id === item.id) || {}),
       is_veg: item.is_veg ?? item.is_vegetarian ?? false,
       is_vegetarian: item.is_veg ?? item.is_vegetarian ?? false,
       is_bestseller: item.is_bestseller ?? false,
@@ -167,14 +171,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
     const stockVal = newStock === "" ? null : parseInt(newStock);
-    const { error } = await supabase.from("salezy_catalog_items").update({
+    const { error, queued } = await updateRow(storeId, "catalog_items", itemId, {
       stock: stockVal,
       is_available: stockVal === null || stockVal > 0
-    }).eq("id", itemId);
+    });
     if (error) {
       toast({ title: "Failed to update stock", variant: "destructive" });
     } else {
-      toast({ title: "Stock updated" });
+      toast({ title: queued ? "Stock change saved on this device" : "Stock updated" });
       fetchData();
     }
     setEditingStock(null);

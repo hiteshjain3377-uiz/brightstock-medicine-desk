@@ -79,7 +79,7 @@ const EmployeeCashCounter = () => {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [checkingAuth, setCheckingAuth] = useState(true);
-  useOfflineStore(isAuthenticated && counterAllowed && !checkingAuth && !tierLoading ? storeId || null : null);
+  useOfflineStore(isAuthenticated && counterAllowed && !checkingAuth && !tierLoading && !isOnHold ? storeId || null : null);
 
   useEffect(() => {
     if (storeId) {

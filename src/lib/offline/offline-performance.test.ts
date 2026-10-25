@@ -9,7 +9,7 @@ import "fake-indexeddb/auto";
 import { describe, expect, it, vi, beforeAll } from "vitest";
 
 import { cq, ck, writeCached } from "./cached-query";
-import { upiQrDataUrl } from "@/lib/qr";
+import { buildUpiString, upiQrDataUrl } from "@/lib/qr";
 
 // Every cached read on a screen must be well under this, offline or online.
 const BUDGET_MS = 300;
@@ -67,6 +67,9 @@ describe("offline cached reads", () => {
 });
 
 describe("offline receipt printing", () => {
+  it("retains the exact bill amount and note in payment QR", () => {
+    expect(buildUpiString({ upiId: "test@upi", payeeName: "Test Store", amount: 1416, note: "SALE-1" })).toBe("upi://pay?pa=test%40upi&pn=Test%20Store&am=1416.00&cu=INR&tn=SALE-1");
+  });
   it("builds a static UPI QR locally within budget", () => {
     const started = performance.now();
     const url = upiQrDataUrl({ upiId: "test@upi", payeeName: "Test Store", amount: null, note: null }, 120);

@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Attached admin cash-counter analytics
+- [x] Compare the attached admin analytics screen and parent date controls against SALEzy: the screen matches after prefix/settings-name mapping except required Pro-only guards, and the analytics/date integration already exists. No application changes needed; unrelated helper/offline files were not replaced. 28 plan and offline protection tests pass.
+
 # Attached sync-status update
 - [x] Add the uploaded header indicator, grouped bill counts, attention details, Retry/Discard and Sync now using SALEzy names while retaining store isolation and bill protection; leave existing adapters and unrelated files unchanged.
 - [x] Run 58 offline, QR and entitlement regression tests; verify synced, grouped pending, offline, attention and Retry states in the demo preview. Latest build OK.

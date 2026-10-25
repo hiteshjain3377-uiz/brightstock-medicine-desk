@@ -500,8 +500,8 @@ const AdminDashboard = () => {
           </div>
           <Sheet open={mobileCatalogOpen} onOpenChange={setMobileCatalogOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                {mobileCatalogOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
+              <Button variant="ghost" size="icon" aria-label="Open menu">
+                {mobileCatalogOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-64 p-0">

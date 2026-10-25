@@ -1,3 +1,4 @@
+import { cq, ck } from "@/lib/offline/cached-query";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
@@ -139,9 +140,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const fetchData = async () => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
-      supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"),
-      supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date").eq("store_id", storeId).not("stock", "is", null).order("name"),
-      supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"),
+      cq(ck(storeId, "inv:categories"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"), { fresh: true }),
+      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
+      cq(ck(storeId, "inv:item_names"), () => supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
 
@@ -375,7 +376,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     };
     setFormData(base);
     setAddDialogOpen(true);
-    const { data } = await supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle();
+    const { data } = await cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
     if (data) {
       const d = data as any;
       setFormData(f => ({

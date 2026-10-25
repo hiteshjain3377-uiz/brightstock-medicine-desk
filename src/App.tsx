@@ -26,7 +26,7 @@ function lazyWithRetry<T extends ComponentType<any>>(
         /Importing a module script failed/i.test(msg) ||
         /ChunkLoadError/i.test(msg);
       const KEY = "__SALEzy_chunk_reload__";
-      if (isChunkError && !sessionStorage.getItem(KEY)) {
+      if (isChunkError && navigator.onLine && !sessionStorage.getItem(KEY)) {
         sessionStorage.setItem(KEY, "1");
         window.location.reload();
         // Return a never-resolving promise so React doesn't render anything

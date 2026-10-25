@@ -1,3 +1,4 @@
+import { canSaveCheckoutOffline } from "@/lib/offline/checkout-policy";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { useConnectivity, isOnlineNow } from "@/lib/offline/connectivity";
 import { insertRow, insertRows, updateRow, getUnsyncedRows } from "@/lib/offline/writes";
@@ -1326,7 +1327,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
     }
 
-    if (!canReadLive() && (paymentMethod === "wallet" || paymentMethod === "due" || clearDuesAmount > 0 || cart.some(c => c.isMembership) || getMembershipDiscountAmount() > 0 || getStampRewardDiscountAmount() > 0)) {
+    if (!canReadLive() && !canSaveCheckoutOffline({ paymentMethod, clearsDues: clearDuesAmount, membershipSale: cart.some(c => c.isMembership), membershipDiscount: getMembershipDiscountAmount(), stampDiscount: getStampRewardDiscountAmount() })) {
       toast({ title: "Connection needed", description: "Wallet, dues, membership and loyalty transactions need a connection. Cash, UPI and card billing can be saved offline.", variant: "destructive" });
       return;
     }

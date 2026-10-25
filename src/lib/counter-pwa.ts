@@ -1,6 +1,7 @@
 import icon192 from "@/assets/counter/salezy-counter-192.png.asset.json";
 import icon512 from "@/assets/counter/salezy-counter-512.png.asset.json";
 import appleIcon from "@/assets/counter/salezy-counter-180.png.asset.json";
+import { counterTarget } from "../../public/counter-install.js";
 
 const TARGET_KEY = "salezy_counter_app_target";
 const MANIFEST_ID = "salezy-counter-manifest";
@@ -15,6 +16,12 @@ export interface CounterAppIdentity {
 
 export function counterStartUrl({ storeId, counterName }: CounterAppIdentity): string {
   return `/cash-counter/${encodeURIComponent(storeId)}/${encodeURIComponent(counterName)}`;
+}
+
+/** Safari installs a separate document whose query carries the exact counter. */
+export function counterIosInstallUrl(path: string): string | null {
+  const search = new URLSearchParams({ counter: path }).toString();
+  return counterTarget(search, window.location.origin) ? `/counter-install.html?${search}` : null;
 }
 
 export function counterManifest(identity: CounterAppIdentity) {
@@ -43,7 +50,7 @@ export function rememberCounterTarget(identity: CounterAppIdentity) {
 export function readCounterTarget(): { path: string; storeName: string | null; counterName: string } | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(TARGET_KEY) || "null");
-    if (typeof parsed?.path !== "string" || !/^\/cash-counter\/[^/?#]+\/[^/?#]+\/?$/.test(parsed.path)) return null;
+    if (typeof parsed?.path !== "string" || !counterIosInstallUrl(parsed.path)) return null;
     return { path: parsed.path, storeName: parsed.storeName ?? null, counterName: parsed.counterName ?? "Counter" };
   } catch { return null; }
 }

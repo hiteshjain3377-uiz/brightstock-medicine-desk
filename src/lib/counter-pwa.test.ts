@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyCounterManifest, counterManifest, counterStartUrl, readCounterTarget, rememberCounterTarget } from "./counter-pwa";
+import { applyCounterManifest, counterIosInstallUrl, counterManifest, counterStartUrl, readCounterTarget, rememberCounterTarget } from "./counter-pwa";
+import { counterTarget } from "../../public/counter-install.js";
 
 describe("SALEzy counter installation isolation", () => {
   beforeEach(() => {
@@ -9,6 +10,20 @@ describe("SALEzy counter installation isolation", () => {
   });
   it("launches the selected counter directly with encoded special characters", () => {
     expect(counterStartUrl({ storeId: "store-1", counterName: "Till A / 50%" })).toBe("/cash-counter/store-1/Till%20A%20%2F%2050%25");
+  });
+  it("carries the exact counter on the iPhone install URL without storage", () => {
+    const path = "/cash-counter/store-1/Till%20A%20%2F%2050%25";
+    const install = counterIosInstallUrl(path);
+    expect(install).toBe("/counter-install.html?counter=%2Fcash-counter%2Fstore-1%2FTill%2520A%2520%252F%252050%2525");
+    expect(counterTarget(new URL(install || "", window.location.origin).search, window.location.origin)).toBe(path);
+    expect(localStorage.getItem("salezy_counter_app_target")).toBeNull();
+  });
+  it.each(["/admin/dashboard", "https://example.com/cash-counter/s/c", "//example.com/cash-counter/s/c", "/cash-counter/s/..", "/cash-counter/s/%2e%2e", "/cash-counter/s/%", "/cash-counter/s/%20", "/cash-counter/s/c?admin=true", "/cash-counter/s/c#admin", "/cash-counter/s/c\\admin", "/cash-counter/s/%00"])("rejects unsafe iPhone launch target %s", path => {
+    expect(counterIosInstallUrl(path)).toBeNull();
+    expect(counterTarget(new URLSearchParams({ counter: path }).toString(), window.location.origin)).toBeNull();
+  });
+  it("rejects an install page without a counter", () => {
+    expect(counterTarget("", window.location.origin)).toBeNull();
   });
   it("gives different counters separate identities without an Admin start URL", () => {
     const a = counterManifest({ storeId: "store-1", counterName: "Counter 1" });

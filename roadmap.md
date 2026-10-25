@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Attached iPhone counter fix
+- [ ] Add a separate manifest-free iPhone install document with exact-counter query validation and SALEzy branding; preserve Android installation, Admin identity and all billing/offline protections.
+- [ ] Test safe/unsafe targets and simulated iPhone installation/standalone opening; physical iPhone Home Screen installation requires device testing after publication.
+
 # Attached complete counter app
 - [x] Merge separate counter installation identity, direct counter launch, responsive navigation, opening-balance editing, configured cashier defaults and business-day order filters with SALEzy prefixes and the supplied COUNTER PNG. Preserve retail, plan and offline safeguards; do not import the attachment's amount-less offline billing QR or re-enable intentionally disabled KOT behavior.
 - [x] Verify 128 regression tests, missing-target launcher, password rejection/unlock, saved launch identity, hosted logo rendering, opening balance 1000 → 1500 save/readback and phone Orders navigation without overflow using isolated service responses; build OK and no runtime errors.

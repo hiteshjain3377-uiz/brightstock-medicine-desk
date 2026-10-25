@@ -229,9 +229,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
   useEffect(() => {
     let active = true;
-    (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle()
+    cq(ck(storeId, "store:bargain"), () => (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle(), { fresh: true })
       .then(({ data }: any) => { if (active) setBargainEnabled(!!data?.bargain_price_enabled); });
-    (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle()
+    cq(ck(storeId, "store:gst_mode"), () => (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle(), { fresh: true })
       .then(({ data }: any) => { if (active) setPricesIncludeGst(!!data?.prices_include_gst); });
     return () => { active = false; };
   }, [storeId]);

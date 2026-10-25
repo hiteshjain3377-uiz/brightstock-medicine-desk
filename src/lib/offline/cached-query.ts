@@ -11,9 +11,8 @@
  *  - IndexedDB can *hang* (blocked upgrade when several tabs are open). Every
  *    local access is therefore time-boxed, so a stuck database can never leave
  *    a screen permanently empty/loading.
- *  - Keys that embed a date range (orders) would never hit after the range
- *    changes, so an exact miss falls back to the newest snapshot sharing the
- *    same key prefix.
+ *  - Every key is exact and store-scoped; a miss never substitutes another
+ *    date, counter, or store snapshot.
  */
 import { getStorageModeSync } from "@/lib/storage-mode";
 import { offlineDb } from "./db";
@@ -63,22 +62,6 @@ function withTimeout<T>(p: PromiseLike<T>, ms: number, fallback: T): Promise<T> 
 async function exactCached<T>(key: string): Promise<T | undefined> {
   const row = await withTimeout(offlineDb.cached_reads.get(key), IDB_TIMEOUT_MS, undefined);
   return row ? (row.payload as T) : undefined;
-}
-
-/** Newest snapshot whose key starts with everything before the variable suffix. */
-async function prefixCached<T>(key: string): Promise<T | undefined> {
-  const lastColon = key.lastIndexOf(":");
-  if (lastColon <= 0) return undefined;
-  const prefix = key.slice(0, lastColon + 1);
-  const empty: { key: string; payload: unknown; fetched_at: string }[] = [];
-  const rows = await withTimeout(
-    offlineDb.cached_reads.where("key").startsWith(prefix).toArray(),
-    IDB_TIMEOUT_MS,
-    empty,
-  );
-  if (!rows.length) return undefined;
-  rows.sort((a, b) => (a.fetched_at < b.fetched_at ? 1 : -1));
-  return rows[0].payload as T;
 }
 
 async function readCached<T>(key: string, exactOnly = false): Promise<T | undefined> {

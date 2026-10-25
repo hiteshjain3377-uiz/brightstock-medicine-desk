@@ -60,9 +60,7 @@ export default defineConfig(({ mode }) => {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         clientsClaim: true,
         skipWaiting: true,
-        // Never let the service worker serve a cached app shell for browser
-        // navigations. The host already handles SPA fallback, and network-first
-        // navigations prevent stale mobile builds from showing old 404/badge UI.
+        // Only staff routes receive the offline shell; public deep links stay network-only.
         navigateFallback: "index.html",
         navigateFallbackAllowlist: [/^\/(admin|cash-counter|shared)(\/|$)/],
         navigateFallbackDenylist: [/^\/(catalog|bill|loyalty|loyalty-card|loyality-card|membership-card|wallet|reserve|create-store|store-signup)(\/|$)/],

@@ -369,7 +369,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .from("salezy_order_items")
       .select("*")
       .eq("order_id", order.id), { fresh: true });
-    setOrderItems(data || []);
+    setOrderItems([...(data || []), ...(await getUnsyncedRows(storeId, "order_items")).filter(i => i.order_id === order.id && !(data || []).some((r: any) => r.id === i.id))]);
   };
 
   const getOrderDiscountInput = (order: Order) => ({
@@ -390,7 +390,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .from("salezy_order_items")
       .select("*")
       .eq("order_id", order.id), { fresh: true });
-    const itemsArr = items || [];
+    const itemsArr = [...(items || []), ...(await getUnsyncedRows(storeId, "order_items")).filter(i => i.order_id === order.id && !(items || []).some((r: any) => r.id === i.id))];
     const rawFmt =
       (storeSettings.default_bill_format as
         | "thermal58"

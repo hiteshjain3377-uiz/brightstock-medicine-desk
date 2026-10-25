@@ -51,7 +51,6 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
           .select()
           .single();
 
-        if (!orderData.id) throw new Error("Legacy offline bill needs review before synchronization");
         if (orderError) throw orderError;
 
         // Insert order items

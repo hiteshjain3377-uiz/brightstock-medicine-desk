@@ -3,6 +3,7 @@ import { getStorageModeSync } from "@/lib/storage-mode";
 import { isDemoMode } from "@/lib/demo-supabase";
 import { offlineDb, type SyncEntity, type SyncQueueItem } from "./db";
 import { getOfflineStore } from "./session";
+import { countSyncChanges } from "./sync-counts";
 import { isOnlineNow, isNetworkError, subscribeConnectivity } from "./connectivity";
 
 export const TABLE_FOR_ENTITY: Record<SyncEntity, string> = {
@@ -14,23 +15,28 @@ export const TABLE_FOR_ENTITY: Record<SyncEntity, string> = {
 const PRIORITY: SyncEntity[] = ["orders", "order_items", "order_status", "table_status", "cash_register", "counter_expenses", "catalog_items", "inventory_stock_outs"];
 const listeners = new Set<() => void>();
 let counts = { pending: 0, failed: 0, conflict: 0 };
+const emptyCounts = { pending: 0, failed: 0, conflict: 0 };
+let countsStore: string | null = null;
 let running = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 let unsubscribe: (() => void) | undefined;
 const scoped = (item: SyncQueueItem) => item.store_id === getOfflineStore();
 async function refreshCounts() {
-  const all = (await offlineDb.sync_queue.toArray()).filter(scoped);
-  const next = { pending: all.filter(i => i.status === "pending" || i.status === "syncing").length,
-    failed: all.filter(i => i.status === "failed").length, conflict: all.filter(i => i.status === "conflict").length };
-  if (JSON.stringify(next) !== JSON.stringify(counts)) { counts = next; listeners.forEach(l => l()); }
+  const storeId = getOfflineStore();
+  const all = await offlineDb.sync_queue.toArray();
+  if (getOfflineStore() !== storeId) return;
+  const next = countSyncChanges(all, storeId);
+  if (countsStore !== storeId || JSON.stringify(next) !== JSON.stringify(counts)) {
+    countsStore = storeId; counts = next; listeners.forEach(l => l());
+  }
 }
-export const getSyncCounts = () => counts;
+export const getSyncCounts = () => countsStore === getOfflineStore() ? counts : emptyCounts;
 export function subscribeSyncState(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 export async function listAttentionItems() { return (await offlineDb.sync_queue.toArray()).filter(i => scoped(i) && (i.status === "failed" || i.status === "conflict")); }
 export async function retryItem(id: string) {
   const item = await offlineDb.sync_queue.get(id);
   if (!item || !scoped(item)) return;
-  await offlineDb.sync_queue.update(id, { status: "pending", retry_count: 0, next_attempt_at: 0 });
+  await offlineDb.sync_queue.update(id, { status: "pending", retry_count: 0, next_attempt_at: 0, last_error: null });
   notifyQueueChanged();
 }
 export async function discardItem(id: string) {

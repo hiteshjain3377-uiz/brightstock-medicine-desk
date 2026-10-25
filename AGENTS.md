@@ -13,6 +13,7 @@
 - Classify expense spend through `src/lib/expense-spend.ts`; expense reporting stays read-only to prevent purchases from mutating inventory or POS.
 - Keep cloud offline cache and durable UUID write queues in the SALEzy offline namespace; Local-plan operations stay on the existing per-store adapter so reconnect cannot upload Local data.
 - Drain offline queues only for the mounted authorized staff store, with parent-before-child retries and exact scoped snapshots; this prevents cross-store replay and stale-day substitution.
+- Render sync status in staff headers using active-store grouped action counts; never expose another store's queue or allow financial bills/lines to be discarded, so status controls preserve offline accounting safeguards.
 
 - Cache only the staff app shell for offline reopening; public customer deep links remain network-only to prevent stale invoice and loyalty pages.
 - Offline checkout excludes live wallet, dues and membership/stamp operations; this avoids reporting a financial ledger update that never reached the store service.

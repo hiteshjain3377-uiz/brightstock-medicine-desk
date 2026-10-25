@@ -1,6 +1,7 @@
 import { cq, ck } from "@/lib/offline/cached-query";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 import { useOfflineStore } from "@/hooks/useOfflineStore";
+import { SyncStatusChip } from "@/components/offline/SyncStatusChip";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -317,6 +318,7 @@ const EmployeeCashCounter = () => {
         </nav>
 
         <div className="p-3 border-t border-border flex flex-col items-center gap-1">
+          <SyncStatusChip className="mb-2" />
           <img src="/salezy-logo.png" alt="SALEzy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
         </div>
@@ -324,6 +326,7 @@ const EmployeeCashCounter = () => {
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
+        <div className="flex justify-end px-4 pt-4"><SyncStatusChip /></div>
         {activeTab === "register" && (
           <div className="p-4 space-y-4">
             <div>

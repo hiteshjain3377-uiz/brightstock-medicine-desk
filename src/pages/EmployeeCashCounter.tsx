@@ -1,3 +1,4 @@
+import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,6 +77,7 @@ const EmployeeCashCounter = () => {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [checkingAuth, setCheckingAuth] = useState(true);
+  useOfflineStore(isAuthenticated && counterAllowed && !checkingAuth && !tierLoading ? storeId || null : null);
 
   useEffect(() => {
     if (storeId) {

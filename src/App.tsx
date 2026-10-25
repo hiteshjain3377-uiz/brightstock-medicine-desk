@@ -6,7 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
-import { OfflineIndicator } from "./components/OfflineIndicator";
+import { OfflineBanner } from "./components/offline/OfflineBanner";
+import { SyncStatusChip } from "./components/offline/SyncStatusChip";
 import { StoreSignupGate } from "./components/StoreSignupGate";
 
 // Auto-recover from "Failed to fetch dynamically imported module" caused by
@@ -131,7 +132,8 @@ const App = () => (
             </Routes>
           </Suspense>
         </BrowserRouter>
-        <OfflineIndicator />
+        <OfflineBanner />
+        <SyncStatusChip />
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>

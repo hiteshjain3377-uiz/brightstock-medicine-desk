@@ -1,3 +1,4 @@
+import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { useState, useEffect, useRef } from "react";
 import salezyLogo from "@/assets/salezy-logo.png";
 import salezyIcon from "@/assets/salezy-icon.png";
@@ -81,6 +82,7 @@ const AdminDashboard = () => {
 
   const { tier, isPro, isLocal, isLoading: tierLoading, hasFeature, counterLimit } = useSubscriptionTier(storeData?.id || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
+  useOfflineStore(storeData?.id || null);
 
   // Build nav items dynamically based on operations setting + tier
   const allNavItems = [

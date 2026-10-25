@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Demo page import failure
+- [ ] Correct exhausted lazy-route recovery and verify the demo dashboard plus failed-import retry behavior without changing demo features.
+
 # Attached counter share-link analytics
 - [x] Compared the attached shared-link analytics: it already matches SALEzy after prefix/settings-name mapping, except SALEzy retains required Pro-only access. Analytics import, navigation and rendering already exist; no application changes needed. Supporting older files and unrelated reference-page changes were not imported; 30 protection tests pass.
 

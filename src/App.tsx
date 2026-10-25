@@ -9,6 +9,8 @@ import Index from "./pages/Index";
 import { OfflineBanner } from "./components/offline/OfflineBanner";
 import { SyncStatusChip } from "./components/offline/SyncStatusChip";
 import { StoreSignupGate } from "./components/StoreSignupGate";
+import { loadRoute } from "@/lib/route-import";
+import { RouteLoadBoundary } from "@/components/RouteLoadBoundary";
 
 // Auto-recover from "Failed to fetch dynamically imported module" caused by
 // stale hashed chunk names after a redeploy. We force a one-time hard reload
@@ -16,26 +18,7 @@ import { StoreSignupGate } from "./components/StoreSignupGate";
 function lazyWithRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ) {
-  return lazy(async () => {
-    try {
-      return await factory();
-    } catch (err: any) {
-      const msg = String(err?.message ?? err);
-      const isChunkError =
-        /Failed to fetch dynamically imported module/i.test(msg) ||
-        /Importing a module script failed/i.test(msg) ||
-        /ChunkLoadError/i.test(msg);
-      const KEY = "__SALEzy_chunk_reload__";
-      if (isChunkError && navigator.onLine && !sessionStorage.getItem(KEY)) {
-        sessionStorage.setItem(KEY, "1");
-        window.location.reload();
-        // Return a never-resolving promise so React doesn't render anything
-        // before the reload kicks in.
-        return await new Promise<{ default: T }>(() => {});
-      }
-      throw err;
-    }
-  });
+  return lazy(() => loadRoute(factory));
 }
 
 // Lazy-load heavy / less-frequently-hit routes so the initial bundle is small
@@ -87,6 +70,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <RouteLoadBoundary>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />
@@ -131,6 +115,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          </RouteLoadBoundary>
         </BrowserRouter>
         <OfflineBanner />
         <SyncStatusChip />

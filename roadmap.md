@@ -1,5 +1,10 @@
 # Default promotion discount
 
+# Attached offline QR update
+- [x] Merge persistent per-store payment QR storage and settings integration using SALEzy names, retaining amount-specific billing QRs and current retail features; keep existing hardened offline files rather than replace them with older café copies.
+- [x] Test QR regeneration, clearing, store isolation and offline rendering; 111 tests pass, preview Settings → offline POS shows the updated payee and exact ₹1,416 QR.
+- [ ] Verify real-store QR backup: an authenticated connected-store session is unavailable; local generation and isolated backup tests passed.
+
 # Attached offline update
 - [x] Integrate uploaded offline cache, durable queue, local QR helpers and selective screen changes using SALEzy names without replacing newer retail features.
 - [x] Test queued save/retry, parent-child ordering, sign-out/store/Local isolation, exact snapshots and retail regressions; preview offline cash receipt verified in demo.

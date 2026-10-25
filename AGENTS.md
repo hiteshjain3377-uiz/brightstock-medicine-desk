@@ -15,3 +15,4 @@
 
 - Cache only the staff app shell for offline reopening; public customer deep links remain network-only to prevent stale invoice and loyalty pages.
 - Offline checkout excludes live wallet, dues and membership/stamp operations; this avoids reporting a financial ledger update that never reached the store service.
+- Persist static UPI PNGs per store and payee through the shared QR cache, backing up only after a successful settings save through the Cloud asset function; billing QRs remain locally generated with the exact amount to prevent stale-payee and payment-amount regressions.

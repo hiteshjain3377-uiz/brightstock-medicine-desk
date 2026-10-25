@@ -1,5 +1,6 @@
-import { upiQrDataUrl } from "@/lib/qr";
-import { cq, ck } from "@/lib/offline/cached-query";
+import { getStaticUpiQr, syncStaticUpiQr } from "@/lib/upi-qr-cache";
+import { cq, ck, writeCached } from "@/lib/offline/cached-query";
+import { offlineDb } from "@/lib/offline/db";
 import { BluetoothPrinterCard } from "./BluetoothPrinterCard";
 import { RawBtPrinterCard } from "./RawBtPrinterCard";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -543,6 +544,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       if (error) throw error;
 
       if (data) {
+        void syncStaticUpiQr(storeId, data.upi_id, data.upi_name || data.name || "");
         setSettings({
           name: data.name || "",
           tagline: data.tagline || "",
@@ -783,6 +785,16 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       void syncStoreById("head-admin", storeId);
 
+      // Refresh payment snapshots immediately so offline tabs cannot show the old payee.
+      await Promise.all(["store:settings", "store:pos_settings", "store:order_settings", "store:counter_settings"].map(async name => {
+        try {
+          const cached = await offlineDb.cached_reads.get(ck(storeId, name));
+          if (cached?.payload && typeof cached.payload === "object") {
+            await writeCached(ck(storeId, name), { ...cached.payload, name: settings.name, upi_id: settings.upi_id, upi_name: settings.upi_name });
+          }
+        } catch { /* Device cache is optional; the saved store remains authoritative. */ }
+      }));
+      void syncStaticUpiQr(storeId, settings.upi_id, settings.upi_name || settings.name, { upload: true });
       toast({
         title: "Settings saved",
         description: "Your business settings have been updated successfully",
@@ -1720,7 +1732,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   <p className="text-sm font-medium mb-3">UPI QR Preview</p>
                   <div className="bg-white p-4 rounded-lg">
                     <img
-                      src={upiQrDataUrl({ upiId: settings.upi_id, payeeName: settings.upi_name || settings.name }, 150)}
+                      src={getStaticUpiQr(storeId, settings.upi_id, settings.upi_name || settings.name, 150)}
                       alt="UPI QR Code"
                       className="w-32 h-32"
                     />

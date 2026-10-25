@@ -87,7 +87,6 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
     // Generate UPI QR URL with exact amount
     const getUpiQrUrl = () => {
       if (!store.upiId) return null;
-      const upiPaymentString = `upi://pay?pa=${encodeURIComponent(store.upiId)}&pn=${encodeURIComponent(store.upiName || store.name)}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${receipt.orderNumber}`)}`;
       return upiQrDataUrl({ upiId: store.upiId, payeeName: store.upiName || store.name, amount: total, note: `Order ${receipt.orderNumber}` }, 120);
     };
 

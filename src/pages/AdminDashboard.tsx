@@ -84,7 +84,7 @@ const AdminDashboard = () => {
 
   const { tier, isPro, isLocal, isLoading: tierLoading, hasFeature, counterLimit } = useSubscriptionTier(storeData?.id || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
-  useOfflineStore(storeData?.id || null);
+  useOfflineStore(!tierLoading && tier && !isOnHold ? storeData?.id || null : null);
 
   // Build nav items dynamically based on operations setting + tier
   const allNavItems = [
@@ -126,7 +126,7 @@ const AdminDashboard = () => {
           .from("salezy_stores")
           .select("id, name, created_at, operations_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
-          .single(), { fresh: true });
+          .single(), { fresh: true, offlineOnlyFallback: true });
         
         if (fullStore) {
           // If store is frozen, only keep it frozen when the main plan is expired.

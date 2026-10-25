@@ -11,10 +11,10 @@ export interface StoreHoldState {
 
 /**
  * Watches `salezy_stores.is_on_hold` for a given store and updates in realtime.
- * Safe-by-default: any error (missing columns, network) is treated as "not on hold".
+ * Use the last known hold snapshot only offline; unknown states block operations.
  */
 export const useStoreHold = (storeId: string | null | undefined): StoreHoldState => {
-  const [isOnHold, setIsOnHold] = useState(false);
+  const [isOnHold, setIsOnHold] = useState(true);
   const [holdStartedAt, setHoldStartedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -30,12 +30,12 @@ export const useStoreHold = (storeId: string | null | undefined): StoreHoldState
         .from("salezy_stores")
         .select("is_on_hold, hold_started_at")
         .eq("id", storeId)
-        .maybeSingle(), { fresh: true });
+        .maybeSingle(), { fresh: true, offlineOnlyFallback: true });
       if (error) throw error;
-      setIsOnHold(!!(data as any)?.is_on_hold);
+      setIsOnHold(!data || !!(data as any)?.is_on_hold);
       setHoldStartedAt(((data as any)?.hold_started_at as string) ?? null);
     } catch {
-      setIsOnHold(false);
+      setIsOnHold(true);
       setHoldStartedAt(null);
     } finally {
       setIsLoading(false);

@@ -96,7 +96,7 @@ const EmployeeCashCounter = () => {
     void (async () => {
       const { data, error } = await cq(ck(storeId, "staff:permitted_counters"), () => supabase.from("salezy_store_counters")
         .select("id, counter_name, is_active, created_at").eq("store_id", storeId).eq("is_active", true)
-        .order("created_at").order("id"), { fresh: true });
+        .order("created_at").order("id"), { fresh: true, offlineOnlyFallback: true });
       if (alive) {
         setCounterAllowed(!error && getPermittedCounters(data || [], counterLimit).some(c => c.counter_name === decodedCounterName));
         setCheckingCounter(false);
@@ -111,7 +111,7 @@ const EmployeeCashCounter = () => {
       .from("salezy_stores")
       .select("name, logo_url")
       .eq("id", storeId)
-      .single(), { fresh: true });
+      .single(), { fresh: true, offlineOnlyFallback: true });
 
     if (!store) {
       setNotFound(true);

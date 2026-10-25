@@ -19,7 +19,7 @@ export const useSubscriptionTier = (storeId: string | null) => {
       try {
         const { data, error } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("salezy_store_subscriptions")
           .select("plan_type, upi_transaction_id, start_date, end_date, payment_status")
-          .eq("store_id", storeId).order("created_at", { ascending: false }), { fresh: true });
+          .eq("store_id", storeId).order("created_at", { ascending: false }), { fresh: true, offlineOnlyFallback: true });
         if (!alive || currentRequest !== request) return;
         const subscriptions = error ? [] : (data || []) as EntitlementSubscription[];
         const tier = resolveSubscriptionTier(subscriptions);

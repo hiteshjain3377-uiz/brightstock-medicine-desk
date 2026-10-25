@@ -99,7 +99,7 @@ export async function cq<T = any>(
    * Day-scoped data (a counter's cash register report) must never fall back to
    * another day's or counter's snapshot — an exact miss means "nothing saved".
    */
-  opts?: { exact?: boolean; fresh?: boolean },
+  opts?: { exact?: boolean; fresh?: boolean; offlineOnlyFallback?: boolean },
 ): Promise<CachedResult<T>> {
   const storeId = key.startsWith("salezy:store:") ? key.split(":")[2] : null;
   const localMode = storeId && getStorageModeSync(storeId) === "local";
@@ -144,6 +144,7 @@ export async function cq<T = any>(
     return { data: res.data ?? null, error: null, fromCache: false };
   }
 
+  if (opts?.offlineOnlyFallback && isOnlineNow()) return { data: null, error: res.error, fromCache: false };
   return { data: cached ?? null, error: cached !== undefined ? null : res.error, fromCache: cached !== undefined };
 }
 

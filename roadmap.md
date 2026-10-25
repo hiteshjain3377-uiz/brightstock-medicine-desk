@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Demo page import failure
+- [x] Corrected stale session reload markers and added a visible failed-import retry screen. Four tests pass; browser verification shows the demo dashboard loads and an intentionally blocked module recovers through Reload page. Original hosted download failure was not reproduced locally; demo features remain unchanged.
+
 # Attached counter share-link analytics
 - [x] Compared the attached shared-link analytics: it already matches SALEzy after prefix/settings-name mapping, except SALEzy retains required Pro-only access. Analytics import, navigation and rendering already exist; no application changes needed. Supporting older files and unrelated reference-page changes were not imported; 30 protection tests pass.
 

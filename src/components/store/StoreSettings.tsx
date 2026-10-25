@@ -1,3 +1,5 @@
+import { upiQrDataUrl } from "@/lib/qr";
+import { cq, ck } from "@/lib/offline/cached-query";
 import { BluetoothPrinterCard } from "./BluetoothPrinterCard";
 import { RawBtPrinterCard } from "./RawBtPrinterCard";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -532,11 +534,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const fetchSettings = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await cq(ck(storeId, "store:settings"), () => supabase
         .from("salezy_stores")
         .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, operations_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, catalog_link_password, inventory_link_password, orders_link_password, operations_link_password, reservation_link_password, customer_link_password, catalog_primary_color, catalog_bg_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, slug")
         .eq("id", storeId)
-        .maybeSingle();
+        .maybeSingle(), { fresh: true });
 
       if (error) throw error;
 
@@ -1718,7 +1720,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   <p className="text-sm font-medium mb-3">UPI QR Preview</p>
                   <div className="bg-white p-4 rounded-lg">
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=${encodeURIComponent(settings.upi_id)}&pn=${encodeURIComponent(settings.upi_name || settings.name)}`}
+                      src={upiQrDataUrl({ upiId: settings.upi_id, payeeName: settings.upi_name || settings.name }, 150)}
                       alt="UPI QR Code"
                       className="w-32 h-32"
                     />

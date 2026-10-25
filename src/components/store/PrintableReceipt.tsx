@@ -1,3 +1,4 @@
+import { upiQrDataUrl } from "@/lib/qr";
 import { forwardRef } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
 import { getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
@@ -87,7 +88,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
     const getUpiQrUrl = () => {
       if (!store.upiId) return null;
       const upiPaymentString = `upi://pay?pa=${encodeURIComponent(store.upiId)}&pn=${encodeURIComponent(store.upiName || store.name)}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${receipt.orderNumber}`)}`;
-      return `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(upiPaymentString)}`;
+      return upiQrDataUrl({ upiId: store.upiId, payeeName: store.upiName || store.name, amount: total, note: `Order ${receipt.orderNumber}` }, 120);
     };
 
     return (

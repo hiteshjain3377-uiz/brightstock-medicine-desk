@@ -1,3 +1,6 @@
+import { cq, ck } from "@/lib/offline/cached-query";
+import { isOnlineNow } from "@/lib/offline/connectivity";
+import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { useState, useEffect, useRef } from "react";
 import salezyLogo from "@/assets/salezy-logo.png";
 import salezyIcon from "@/assets/salezy-icon.png";
@@ -81,6 +84,7 @@ const AdminDashboard = () => {
 
   const { tier, isPro, isLocal, isLoading: tierLoading, hasFeature, counterLimit } = useSubscriptionTier(storeData?.id || null);
   const { isOnHold, holdStartedAt } = useStoreHold(storeData?.id || null);
+  useOfflineStore(!tierLoading && tier && !isOnHold ? storeData?.id || null : null);
 
   // Build nav items dynamically based on operations setting + tier
   const allNavItems = [
@@ -118,11 +122,11 @@ const AdminDashboard = () => {
       if (stored) {
         const store = JSON.parse(stored);
         // Fetch full store data including created_at and status
-        const { data: fullStore } = await supabase
+        const { data: fullStore } = await cq(ck(store.id, "staff:store"), () => supabase
           .from("salezy_stores")
           .select("id, name, created_at, operations_display_enabled, status, require_customer_details, cash_counters_enabled")
           .eq("id", store.id)
-          .single();
+          .single(), { fresh: true, offlineOnlyFallback: true });
         
         if (fullStore) {
           // If store is frozen, only keep it frozen when the main plan is expired.
@@ -145,7 +149,7 @@ const AdminDashboard = () => {
           // Seed local-routing context: every operational supabase.from(...) call
           // in store screens uses this store id to decide cloud vs IndexedDB.
           setCurrentLocalStoreId(fullStore.id);
-          await refreshStorageMode(fullStore.id);
+          if (isOnlineNow()) await refreshStorageMode(fullStore.id);
           setStoreData({ id: fullStore.id, name: fullStore.name, created_at: fullStore.created_at });
           setCustomerDetailsEnabled((fullStore as any).require_customer_details || false);
           setCashCountersEnabled((fullStore as any).cash_counters_enabled || false);
@@ -253,6 +257,7 @@ const AdminDashboard = () => {
       navigate("/admin/login");
     };
     const check = async (action: string) => {
+      if (!isOnlineNow()) return;
       try {
         const r = await callSessions(action, id, action === "register" ? { device_name: describeDevice() } : {});
         if (r?.revoked) kick();

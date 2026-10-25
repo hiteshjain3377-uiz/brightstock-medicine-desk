@@ -13,8 +13,8 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
-import { cq, ck } from "@/lib/offline/cached-query";
-import { upsertCashRegister } from "@/lib/offline/writes";
+import { cq, ck, writeCached } from "@/lib/offline/cached-query";
+import { upsertCashRegister, getUnsyncedRows } from "@/lib/offline/writes";
 import { format } from "date-fns";
 import { getBusinessDayRange, fetchStoreOperatingHours, getCurrentBusinessDate } from "@/lib/business-day";
 import {
@@ -128,15 +128,18 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
 
   const loadData = async (dayOverride?: string) => {
     const day = dayOverride || today;
-    const { data: record } = await cq(ck(storeId, "cash_register", `${counterName}|${day}`), () =>
+    const { data: cachedRecord } = await cq(ck(storeId, "cash_register", `${counterName}|${day}`), () =>
       supabase
         .from("salezy_cash_register")
         .select("*")
         .eq("store_id", storeId)
         .eq("date", day)
         .eq("counter_name", counterName)
-        .maybeSingle(),
+        .maybeSingle(), { exact: true, fresh: true },
     );
+    const pending = (await getUnsyncedRows(storeId, "cash_register")).find(r => r.date === day && r.counter_name === counterName);
+    const candidate = pending || cachedRecord;
+    const record = candidate?.date === day && candidate?.counter_name === counterName ? candidate : null;
 
     if (record) {
       setExistingRecord(record);
@@ -353,6 +356,10 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       title: res.queued ? "Opening balance saved offline" : "Opening balance saved!",
       description: res.queued ? "It will upload automatically once you're back online." : undefined,
     });
+    if (res.data) {
+      setExistingRecord(res.data);
+      await writeCached(ck(storeId, "cash_register", `${counterName}|${today}`), res.data);
+    }
     loadData();
   };
 
@@ -399,6 +406,10 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       title: res.queued ? "Cash register saved offline" : "Cash register saved!",
       description: res.queued ? "It will upload automatically once you're back online." : undefined,
     });
+    if (res.data) {
+      setExistingRecord(res.data);
+      await writeCached(ck(storeId, "cash_register", `${counterName}|${today}`), res.data);
+    }
     loadData();
   };
 

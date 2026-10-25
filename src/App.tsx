@@ -6,7 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
-import { OfflineIndicator } from "./components/OfflineIndicator";
+import { OfflineBanner } from "./components/offline/OfflineBanner";
+import { SyncStatusChip } from "./components/offline/SyncStatusChip";
 import { StoreSignupGate } from "./components/StoreSignupGate";
 
 // Auto-recover from "Failed to fetch dynamically imported module" caused by
@@ -25,7 +26,7 @@ function lazyWithRetry<T extends ComponentType<any>>(
         /Importing a module script failed/i.test(msg) ||
         /ChunkLoadError/i.test(msg);
       const KEY = "__SALEzy_chunk_reload__";
-      if (isChunkError && !sessionStorage.getItem(KEY)) {
+      if (isChunkError && navigator.onLine && !sessionStorage.getItem(KEY)) {
         sessionStorage.setItem(KEY, "1");
         window.location.reload();
         // Return a never-resolving promise so React doesn't render anything
@@ -131,7 +132,8 @@ const App = () => (
             </Routes>
           </Suspense>
         </BrowserRouter>
-        <OfflineIndicator />
+        <OfflineBanner />
+        <SyncStatusChip />
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>

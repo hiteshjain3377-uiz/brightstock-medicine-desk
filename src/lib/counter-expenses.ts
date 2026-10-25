@@ -1,3 +1,4 @@
+import { cq, ck } from "@/lib/offline/cached-query";
 // Counter cash expenses — money paid out of a counter's till.
 // Everything recorded here is cash by definition; there is no payment mode.
 import { supabase } from "@/lib/supabase";
@@ -39,17 +40,18 @@ export function getDeviceKey(): string {
 }
 
 export async function fetchExpenseCategories(storeId: string): Promise<string[]> {
-  const { data } = await (supabase as any)
+  const { data } = await cq(ck(storeId, "counter:expense_categories"), () => (supabase as any)
     .from("salezy_counter_expense_categories")
     .select("name, is_active, sort_order")
     .eq("store_id", storeId)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true }), { fresh: true });
 
   const rows = (data || []).filter((r: any) => r.is_active !== false);
   if (rows.length > 0) return rows.map((r: any) => r.name as string);
 
   // Seed defaults on first use, then fall back to them regardless of outcome.
   try {
+    if (!isOnlineNow()) return DEFAULT_EXPENSE_CATEGORIES;
     await (supabase as any).from("salezy_counter_expense_categories").insert(
       DEFAULT_EXPENSE_CATEGORIES.map((name, i) => ({ store_id: storeId, name, sort_order: i })),
     );
@@ -78,7 +80,7 @@ export async function fetchCounterExpenses(params: {
     .gte("business_date", params.fromDate)
     .lte("business_date", params.toDate)
     .order("created_at", { ascending: false });
-  const { data, error } = isOnlineNow() ? await q : { data: [], error: null as any };
+  const { data, error } = await cq(ck(params.storeId, "counter:expenses", `${params.fromDate}|${params.toDate}`), () => q, { exact: true, fresh: true });
 
   // Entries created on this device that haven't uploaded yet still belong on
   // the list, so the till total is always right — online or offline.

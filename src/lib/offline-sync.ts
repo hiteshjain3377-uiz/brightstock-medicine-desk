@@ -1,11 +1,13 @@
-import { supabase } from "@/lib/supabase";
+import { sharedBackendClient as supabase } from "@/lib/shared-backend";
+import { getOfflineStore } from "@/lib/offline/session";
+import { getStorageModeSync } from "@/lib/storage-mode";
 import { getUnsyncedOrders, markOrderSynced, addSyncLog } from "./offline-db";
 
 let isSyncing = false;
 
 export async function syncPendingOrders(): Promise<{ synced: number; failed: number }> {
   if (isSyncing) return { synced: 0, failed: 0 };
-  if (!navigator.onLine) return { synced: 0, failed: 0 };
+  if (!navigator.onLine || !getOfflineStore()) return { synced: 0, failed: 0 };
 
   isSyncing = true;
   let synced = 0;
@@ -20,12 +22,15 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
 
     for (const pending of pendingOrders) {
       try {
+        if (pending.storeId !== getOfflineStore() || getStorageModeSync(pending.storeId) === "local") continue;
         const orderData = pending.data;
 
+        if (!orderData.id) throw new Error("Legacy offline bill needs review before synchronization");
         // Insert the order
         const { data: order, error: orderError } = await supabase
           .from("salezy_orders")
-          .insert({
+          .upsert({
+            id: orderData.id,
             store_id: pending.storeId,
             order_number: orderData.order_number,
             order_type: orderData.order_type,
@@ -51,6 +56,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
         // Insert order items
         if (orderData.items && orderData.items.length > 0 && order) {
           const orderItems = orderData.items.map((item: any) => ({
+            id: item.id,
             order_id: order.id,
             catalog_item_id: item.catalog_item_id || null,
             item_name: item.item_name,
@@ -62,8 +68,8 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
             special_instructions: item.special_instructions || null,
           }));
 
-          const { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems);
-          if (itemsError) console.error("Failed to sync order items:", itemsError);
+          const { error: itemsError } = await supabase.from("salezy_order_items").upsert(orderItems, { onConflict: "id" });
+          if (itemsError) throw itemsError;
         }
 
         await markOrderSynced(pending.id);

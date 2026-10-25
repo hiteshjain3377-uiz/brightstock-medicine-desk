@@ -138,7 +138,7 @@ export async function addPendingOrder(storeId: string, orderData: any): Promise<
   await db.put("pendingOrders", {
     id,
     storeId,
-    data: orderData,
+    data: { ...orderData, id: orderData.id || crypto.randomUUID(), items: (orderData.items || []).map((item: any) => ({ ...item, id: item.id || crypto.randomUUID() })) },
     createdAt: new Date().toISOString(),
     synced: false,
   });

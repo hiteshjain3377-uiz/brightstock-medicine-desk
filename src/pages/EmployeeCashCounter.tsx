@@ -1,3 +1,6 @@
+import { cq, ck } from "@/lib/offline/cached-query";
+import { isOnlineNow } from "@/lib/offline/connectivity";
+import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,6 +79,7 @@ const EmployeeCashCounter = () => {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [checkingAuth, setCheckingAuth] = useState(true);
+  useOfflineStore(isAuthenticated && counterAllowed && !checkingAuth && !tierLoading && !isOnHold ? storeId || null : null);
 
   useEffect(() => {
     if (storeId) {
@@ -90,9 +94,9 @@ const EmployeeCashCounter = () => {
     setCheckingCounter(true);
     if (!storeId || counterLimit === 0) { setCheckingCounter(false); return; }
     void (async () => {
-      const { data, error } = await supabase.from("salezy_store_counters")
+      const { data, error } = await cq(ck(storeId, "staff:permitted_counters"), () => supabase.from("salezy_store_counters")
         .select("id, counter_name, is_active, created_at").eq("store_id", storeId).eq("is_active", true)
-        .order("created_at").order("id");
+        .order("created_at").order("id"), { fresh: true, offlineOnlyFallback: true });
       if (alive) {
         setCounterAllowed(!error && getPermittedCounters(data || [], counterLimit).some(c => c.counter_name === decodedCounterName));
         setCheckingCounter(false);
@@ -103,11 +107,11 @@ const EmployeeCashCounter = () => {
 
   const loadStore = async () => {
     if (!storeId) return;
-    const { data: store } = await supabase
+    const { data: store } = await cq(ck(storeId, "staff:counter_store"), () => supabase
       .from("salezy_stores")
       .select("name, logo_url")
       .eq("id", storeId)
-      .single();
+      .single(), { fresh: true, offlineOnlyFallback: true });
 
     if (!store) {
       setNotFound(true);
@@ -115,7 +119,7 @@ const EmployeeCashCounter = () => {
       return;
     }
     setCurrentLocalStoreId(storeId);
-    await refreshStorageMode(storeId);
+    if (isOnlineNow()) await refreshStorageMode(storeId);
     setStoreName(store.name);
     setLogoUrl(store.logo_url);
     setIsLoading(false);
@@ -124,6 +128,14 @@ const EmployeeCashCounter = () => {
   const checkCounterPassword = async () => {
     if (!storeId) return;
     setCheckingAuth(true);
+    if (!isOnlineNow()) {
+      // No password configuration/credential is cached. Only a counter already
+      // authenticated in this tab may reopen offline.
+      setIsAuthenticated(sessionStorage.getItem(`counter_auth_${storeId}_${decodedCounterName}`) === "true");
+      setRequiresPassword(true);
+      setCheckingAuth(false);
+      return;
+    }
     const { data } = await supabase
       .from("salezy_store_counters")
       .select("password")
@@ -141,12 +153,14 @@ const EmployeeCashCounter = () => {
     } else {
       // No password set, or counter not found in store_counters — allow access
       setIsAuthenticated(true);
+      sessionStorage.setItem(`counter_auth_${storeId}_${decodedCounterName}`, "true");
     }
     setCheckingAuth(false);
   };
 
   const handlePasswordSubmit = async () => {
     if (!storeId || !counterAllowed || counterLimit === 0) return;
+    if (!isOnlineNow()) { setPasswordError("Reconnect to sign in to this counter."); return; }
     if (!passwordInput.trim()) {
       setPasswordError("Please enter the password");
       return;

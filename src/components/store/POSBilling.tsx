@@ -1,3 +1,11 @@
+import { canSaveCheckoutOffline } from "@/lib/offline/checkout-policy";
+import { cq, ck } from "@/lib/offline/cached-query";
+import { useConnectivity, isOnlineNow } from "@/lib/offline/connectivity";
+import { insertRow, insertRows, updateRow, getUnsyncedRows } from "@/lib/offline/writes";
+import { newId, getDeviceTag } from "@/lib/offline/db";
+import { upiQrDataUrl } from "@/lib/qr";
+import { CachedDataNote } from "@/components/offline/CachedDataNote";
+import { getStorageModeSync } from "@/lib/storage-mode";
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
 import { matchingPromoCodes } from "@/lib/promo-code-suggestions";
 import { useState, useEffect, useRef } from "react";
@@ -167,6 +175,8 @@ interface POSBillingProps {
 export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBillingProps) => {
   const [returnOpen, setReturnOpen] = useState(false);
   const cs = useCurrency(storeId);
+  const { isOnline } = useConnectivity();
+  const canReadLive = () => isOnlineNow() || getStorageModeSync(storeId) === "local";
   const { hasAddon } = useStoreAddons(storeId);
   const hasWhatsAppAddon = hasAddon("whatsapp_bill");
   const hasLoyaltyAddon = hasAddon("loyalty_card");
@@ -219,9 +229,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
   useEffect(() => {
     let active = true;
-    (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle()
+    cq(ck(storeId, "store:bargain"), () => (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle(), { fresh: true })
       .then(({ data }: any) => { if (active) setBargainEnabled(!!data?.bargain_price_enabled); });
-    (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle()
+    cq(ck(storeId, "store:gst_mode"), () => (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle(), { fresh: true })
       .then(({ data }: any) => { if (active) setPricesIncludeGst(!!data?.prices_include_gst); });
     return () => { active = false; };
   }, [storeId]);
@@ -292,11 +302,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   useEffect(() => {
     if (!isCheckoutOpen || !storeId) return;
     let alive = true;
-    (supabase as any).from("salezy_orders").select("customer_name, customer_phone")
-      .eq("store_id", storeId).not("customer_name", "is", null).neq("customer_name", "")
-      .then(({ data }: any) => {
+    cq(ck(storeId, "past_customers"), () => (supabase as any).from("salezy_orders").select("customer_name, customer_phone")
+      .eq("store_id", storeId).not("customer_name", "is", null).neq("customer_name", ""), { fresh: true })
+      .then(async ({ data }: any) => {
         if (!alive) return;
-        setPastCustomers(customerSuggestionsFromOrders(data || []));
+        setPastCustomers(customerSuggestionsFromOrders([...(data || []), ...(await getUnsyncedRows(storeId, "orders"))]));
         const keys = new Set<string>();
         (data || []).forEach((o: any) => { if (!o.customer_phone) { const k = customerKeyForOrder(null, o.customer_name); if (k) keys.add(k); } });
         setKnownNameKeys(keys);
@@ -403,7 +413,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // Live-refresh catalog when availability/stock/items change in Inventory or Catalog
   useEffect(() => {
-    if (!storeId) return;
+    if (!storeId || !isOnline) return;
     const channel = supabase
       .channel(`pos-catalog-${storeId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "salezy_catalog_items", filter: `store_id=eq.${storeId}` }, () => fetchData())
@@ -414,13 +424,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const refreshTimer = window.setInterval(fetchData, 5000);
     window.addEventListener("focus", onFocus);
     window.addEventListener("salezy-promotions-updated", onFocus);
+    window.addEventListener("salezy-offline-synced", onFocus);
     return () => {
       supabase.removeChannel(channel);
       window.clearInterval(refreshTimer);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("salezy-promotions-updated", onFocus);
+      window.removeEventListener("salezy-offline-synced", onFocus);
     };
-  }, [storeId]);
+  }, [storeId, isOnline]);
 
   const [counterCanSellMembership, setCounterCanSellMembership] = useState(true);
   useEffect(() => {
@@ -488,11 +500,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchCounters = async () => {
     const today = new Date().toISOString().split("T")[0];
-    const { data } = await supabase
+    const { data } = await cq(ck(storeId, "pos:counters", today), () => supabase
       .from("salezy_cash_register")
       .select("counter_name")
       .eq("store_id", storeId)
-      .eq("date", today);
+      .eq("date", today), { fresh: true });
     
     const names = data?.map(d => (d as any).counter_name) || [];
     if (names.length === 0) names.push("Counter 1");
@@ -551,17 +563,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const fetchData = async () => {
     const [catRes, itemRes, varRes, modRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
-      supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"),
-      supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).order("display_order"),
-      supabase.from("salezy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true),
-      supabase.from("salezy_item_modifiers").select("*").eq("store_id", storeId),
-      supabase.from("salezy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }),
-      supabase.from("salezy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true),
-      supabase.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(),
-      supabase.from("salezy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }),
+      cq(ck(storeId, "catalog:categories:active"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"), { fresh: true }),
+      cq(ck(storeId, "catalog:items"), () => supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).order("display_order"), { fresh: true }),
+      cq(ck(storeId, "catalog:variants"), () => supabase.from("salezy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true), { fresh: true }),
+      cq(ck(storeId, "catalog:modifiers"), () => supabase.from("salezy_item_modifiers").select("*").eq("store_id", storeId), { fresh: true }),
+      cq(ck(storeId, "discount_milestones"), () => supabase.from("salezy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }), { fresh: true }),
+      cq(ck(storeId, "promo_codes"), () => supabase.from("salezy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true), { fresh: true }),
+      cq(ck(storeId, "store:pos_settings"), () => supabase.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "loyalty_discounts"), () => supabase.from("salezy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }), { fresh: true }),
     ]);
     
-    const rawItems = (itemRes.data || []) as CatalogItem[];
+    const pendingStock = await getUnsyncedRows(storeId, "catalog_items");
+    const rawItems = (itemRes.data || []).map(item => ({ ...item, ...(pendingStock.find(r => r.id === item.id) || {}) })) as CatalogItem[];
     const displayableItems = getDisplayableCatalogItems(rawItems);
     const displayableItemIds = new Set(displayableItems.map((item) => item.id));
     const displayableIdByDedupeKey = new Map(displayableItems.map((item) => [getCatalogItemDedupeKey(item), item.id]));
@@ -625,21 +638,21 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       });
     }
 
-    const { data: plansData } = await (supabase as any)
+    const { data: plansData } = await cq(ck(storeId, "membership_plans"), () => (supabase as any)
       .from("salezy_membership_plans")
       .select("tier, price, duration_months, special_discount_percentage, birthday_discount_percentage, is_enabled")
       .eq("store_id", storeId)
-      .eq("is_enabled", true);
+      .eq("is_enabled", true), { fresh: true });
     setMembershipPlans((plansData || []) as any);
   };
 
   const fetchPastCustomers = async () => {
-    const { data } = await supabase
+    const { data } = await cq(ck(storeId, "past_customers"), () => supabase
       .from("salezy_orders")
       .select("customer_name, customer_phone")
       .eq("store_id", storeId)
       .not("customer_name", "is", null)
-      .neq("customer_name", "");
+      .neq("customer_name", ""), { fresh: true });
     if (data) {
       setPastCustomers(customerSuggestionsFromOrders(data));
     }
@@ -685,6 +698,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const loadWalletForPhone = async (phone: string) => {
+    if (!canReadLive()) return;
     try {
       const w = await resolveWalletCustomer(storeId, phone);
       setWalletCustomerId(w?.id ?? null);
@@ -713,17 +727,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   };
 
   const checkLoyaltyDiscount = async (phone: string) => {
+    if (!canReadLive()) return;
     if (loyaltyDiscounts.length === 0) {
       setLoyaltyDiscountPercent(0);
       setCustomerVisitCount(0);
       return;
     }
     // Count past orders for this phone number at this store
-    const { count } = await supabase
-      .from("salezy_orders")
-      .select("*", { count: "exact", head: true })
-      .eq("store_id", storeId)
-      .eq("customer_phone", phone);
+    const { count } = await supabase.from("salezy_orders").select("*", { count: "exact", head: true }).eq("store_id", storeId).eq("customer_phone", phone);
 
     const visitCount = count || 0;
     setCustomerVisitCount(visitCount);
@@ -742,6 +753,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   // card (currentStamps + 1 >= stamps_required), apply the configured reward
   // (flat / percentage / free item) to the bill automatically.
   const checkStampReward = async (phone: string) => {
+    if (!canReadLive()) return;
     try {
       const { data: settings } = await (supabase as any)
         .from("salezy_stamp_settings")
@@ -1316,10 +1328,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
     }
 
+    if (!canReadLive() && !canSaveCheckoutOffline({ paymentMethod, clearsDues: clearDuesAmount, membershipSale: cart.some(c => c.isMembership), membershipDiscount: getMembershipDiscountAmount(), stampDiscount: getStampRewardDiscountAmount() })) {
+      toast({ title: "Connection needed", description: "Wallet, dues, membership and loyalty transactions need a connection. Cash, UPI and card billing can be saved offline.", variant: "destructive" });
+      return;
+    }
+
     // Re-verify membership validity right before placing the order so an
     // expired/cancelled membership can never grant a discount on this bill.
     const phoneDigits = customerPhone.replace(/[^0-9]/g, '');
-    if (phoneDigits.length === 10) {
+    if (canReadLive() && phoneDigits.length === 10) {
       const freshMembership = await getGroupLoyalty(storeId, phoneDigits)
         .then((g) => g.membership)
         .catch(() => null);
@@ -1334,7 +1351,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     setIsProcessing(true);
 
-    const orderNumber = generateOrderNumber();
+    const offlineOrder = !canReadLive();
+    const orderNumber = offlineOrder ? `${generateOrderNumber()}-${getDeviceTag()}-${Date.now().toString(36).toUpperCase()}` : generateOrderNumber();
 
     // ── Dues math ────────────────────────────────────────────────────────────
     // - dueAmount: this bill's grand total carried forward (when payment method is "due")
@@ -1391,9 +1409,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Create order - directly mark as accepted and paid for POS orders
     const membershipLine = cart.find((c) => c.isMembership);
-    const { data: order, error: orderError } = await supabase
-      .from("salezy_orders")
-      .insert({
+    const orderResult = await insertRow(storeId, "orders", {
+        id: newId(),
+        created_at: new Date().toISOString(),
         store_id: storeId,
         order_number: orderNumber,
         table_id: selectedTable || null,
@@ -1430,13 +1448,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         previous_dues_cleared: previousDuesCleared,
         amount_paid: amountPaid,
         wallet_paid_amount: walletPaidAmount,
-      } as any)
-      .select()
-      .single();
-
-    
-    if (orderError) {
-      toast({ title: "Error creating order", description: orderError.message, variant: "destructive" });
+      } as any, `Bill ${orderNumber}`);
+    const order = orderResult.data;
+    if (orderResult.error || !order) {
+      toast({ title: "Error creating order", description: orderResult.error || "Order could not be saved", variant: "destructive" });
       setIsProcessing(false);
       return;
     }
@@ -1450,7 +1465,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       const regularSubtotal = round2(cart.reduce((s, c) => s + regularUnitPrice(c) * c.quantity, 0));
       const originalTotal = round2(getTotal() + (regularSubtotal - getSubtotal()));
       try {
-        await (supabase as any).from("salezy_orders").update({ bargain_original_total: originalTotal }).eq("id", order.id);
+        await updateRow(storeId, "order_status", order.id, { bargain_original_total: originalTotal });
       } catch (e) {
         console.warn("bargain_original_total skipped:", e);
       }
@@ -1458,10 +1473,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     if (hideCounterSelector) {
       try {
-        await (supabase as any)
-          .from("salezy_orders")
-          .update({ is_counter_origin: true })
-          .eq("id", order.id);
+        await updateRow(storeId, "order_status", order.id, { is_counter_origin: true });
       } catch (e) {
         console.warn("is_counter_origin tag skipped:", e);
       }
@@ -1469,6 +1481,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     // Create order items
     const orderItems = cart.map(item => ({
+      id: newId(),
       order_id: order.id,
       catalog_item_id: item.catalogItem?.id || null,
       variant_id: item.variant?.id || null,
@@ -1496,20 +1509,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         : {}),
     }));
     
-    let { error: itemsError } = await supabase.from("salezy_order_items").insert(orderItems as any);
-    if (itemsError && /gst_rate|tax_amount/i.test(`${itemsError.message} ${(itemsError as any).details ?? ""}`)) {
+    let { error: itemsError } = await insertRows(storeId, "order_items", orderItems, `Items for ${orderNumber}`);
+    if (itemsError && /gst_rate|tax_amount/i.test(String(itemsError))) {
       // Line-tax columns not migrated yet — save without them.
       const noTax = orderItems.map(({ gst_rate, tax_amount, ...rest }: any) => rest);
-      ({ error: itemsError } = await supabase.from("salezy_order_items").insert(noTax as any));
+      ({ error: itemsError } = await insertRows(storeId, "order_items", noTax));
     }
-    if (itemsError && /original_unit_price/i.test(`${itemsError.message} ${(itemsError as any).details ?? ""}`)) {
+    if (itemsError && /original_unit_price/i.test(String(itemsError))) {
       // Column not migrated yet — save without the regular-price reference.
       const stripped = orderItems.map(({ original_unit_price, gst_rate, tax_amount, ...rest }: any) => rest);
-      ({ error: itemsError } = await supabase.from("salezy_order_items").insert(stripped as any));
+      ({ error: itemsError } = await insertRows(storeId, "order_items", stripped));
     }
     
     if (itemsError) {
-      toast({ title: "Error creating order items", description: itemsError.message, variant: "destructive" });
+      toast({ title: "Error creating order items", description: itemsError, variant: "destructive" });
       setIsProcessing(false);
       return;
     }
@@ -1589,7 +1602,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
     }
 
-    void fireAddonEvent(storeId, "order.completed", {
+    if (!orderResult.queued) void fireAddonEvent(storeId, "order.completed", {
       order_id: order.id,
       order_number: orderNumber,
       order_type: orderType,
@@ -1621,7 +1634,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // Credit a loyalty stamp for this POS order (in-store sales must also earn stamps)
     try {
       const stampPhone = (customerPhone || "").replace(/[^0-9]/g, "");
-      if (stampPhone.length === 10) {
+      if (!orderResult.queued && stampPhone.length === 10) {
         const { data: stampSettings } = await supabase
           .from("salezy_stamp_settings")
           .select("is_enabled, stamps_required, min_order_value")
@@ -1758,7 +1771,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     toast({
-      title: "Order placed successfully!",
+      title: orderResult.queued ? "Order saved offline" : "Order placed successfully!",
       description: duesToastDescription,
     });
 
@@ -1925,7 +1938,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // Look up membership for the checkout customer (shown inside Complete Order dialog)
   useEffect(() => {
-    if (!isCheckoutOpen) { setCheckoutMembership(null); return; }
+    if (!isCheckoutOpen || !canReadLive()) { setCheckoutMembership(null); return; }
     const phoneDigits = customerPhone.replace(/[^0-9]/g, "");
     if (phoneDigits.length !== 10) { setCheckoutMembership(null); return; }
     let active = true;
@@ -2324,6 +2337,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
               return (
                 <>
+      <CachedDataNote />
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">CGST ({fp(g.cgstPercent)}%)</span>
                     <span>{cs}{g.cgstAmount.toFixed(2)}</span>
@@ -3204,7 +3218,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
               <div className="bg-white p-4 rounded-lg text-center border">
                 <p className="text-sm font-medium mb-2">Scan to pay {cs}{(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}</p>
                 <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(storeSettings.upi_id)}&pn=${encodeURIComponent(storeSettings.upi_name || storeSettings.name)}&am=${(paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal()).toFixed(2)}&cu=INR`}
+                  src={upiQrDataUrl({ upiId: storeSettings.upi_id, payeeName: storeSettings.upi_name || storeSettings.name, amount: paymentMethod === "wallet" ? getWalletSplitPlan().otherAmount : getTotal() }, 200)}
                   alt="UPI QR Code"
                   className="w-48 h-48 mx-auto"
                 />

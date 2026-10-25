@@ -14,7 +14,7 @@ const isPreviewHost =
 // Public customer routes (bill links, digital catalog, loyalty card, reservation)
 // must NEVER be served by a stale service worker — older SW builds may have
 // cached an outdated index.html that breaks fresh invoice/loyalty links.
-const PUBLIC_ROUTES_RE = /^\/(bill|catalog|loyalty|loyalty-card|loyality-card|reserve)\//;
+const PUBLIC_ROUTES_RE = /^\/(bill|catalog|loyalty|loyalty-card|loyality-card|membership-card|wallet|reserve)(\/|$)/;
 const isPublicCustomerRoute = PUBLIC_ROUTES_RE.test(window.location.pathname);
 
 const shouldDisablePwa = isPreviewHost || isInIframe || isPublicCustomerRoute;
@@ -44,12 +44,17 @@ const resetPreviewPwaState = async () => {
 
 // Disable the PWA service worker permanently. It was serving stale mobile app
 // shells, which caused public customer deep links to render the in-app 404.
-if (shouldDisablePwa || "serviceWorker" in navigator || "caches" in window) {
+if (shouldDisablePwa) {
   void resetPreviewPwaState();
+} else if ("serviceWorker" in navigator && /^\/(admin|cash-counter|shared)(\/|$)/.test(window.location.pathname)) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  });
 }
 
 // Initialize offline sync
 setupAutoSync();
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<App />);
 

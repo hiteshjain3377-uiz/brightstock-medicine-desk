@@ -1,5 +1,10 @@
 # Default promotion discount
 
+# Attached sync-status update
+- [x] Add the uploaded header indicator, grouped bill counts, attention details, Retry/Discard and Sync now using SALEzy names while retaining store isolation and bill protection; leave existing adapters and unrelated files unchanged.
+- [x] Run 58 offline, QR and entitlement regression tests; verify synced, grouped pending, offline, attention and Retry states in the demo preview. Latest build OK.
+- [ ] Verify real-store uploads: an authenticated connected-store session is unavailable; isolated queue tests and preview states passed.
+
 # Demo page import failure
 - [x] Corrected stale session reload markers and added a visible failed-import retry screen. Four tests pass; browser verification shows the demo dashboard loads and an intentionally blocked module recovers through Reload page. Original hosted download failure was not reproduced locally; demo features remain unchanged.
 

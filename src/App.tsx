@@ -7,7 +7,6 @@ import { ThemeProvider } from "next-themes";
 import { lazy, Suspense, ComponentType } from "react";
 import Index from "./pages/Index";
 import { OfflineBanner } from "./components/offline/OfflineBanner";
-import { SyncStatusChip } from "./components/offline/SyncStatusChip";
 import { StoreSignupGate } from "./components/StoreSignupGate";
 import { loadRoute } from "@/lib/route-import";
 import { RouteLoadBoundary } from "@/components/RouteLoadBoundary";
@@ -118,7 +117,6 @@ const App = () => (
           </RouteLoadBoundary>
         </BrowserRouter>
         <OfflineBanner />
-        <SyncStatusChip />
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>

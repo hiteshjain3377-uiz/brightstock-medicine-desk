@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase", () => ({ supabase: { from: () => { throw new Error("Un
 vi.mock("@/lib/local-supabase", () => ({ isLocalRoutable: () => true, localFrom: () => ({ insert: (row: any) => ({ select: () => ({ maybeSingle: async () => ({ data: row, error: null }) }) }) }) }));
 import { offlineDb } from "./db";
 import { insertRow, insertRows, getUnsyncedRows } from "./writes";
-import { runSync, TABLE_FOR_ENTITY } from "./sync-engine";
+import { runSync, TABLE_FOR_ENTITY, discardItem, retryItem } from "./sync-engine";
 import { setOfflineStore } from "./session";
 
 beforeEach(async () => {
@@ -20,6 +20,28 @@ beforeEach(async () => {
 });
 afterEach(() => { setOfflineStore(null); });
 describe("durable SALEzy synchronization", () => {
+  it("never discards a financial bill or its lines", async () => {
+    const order = await insertRow("store-a", "orders", { order_number: "PROTECTED" });
+    await insertRows("store-a", "order_items", [{ order_id: order.data.id, item_name: "Soap" }]);
+    for (const entry of await offlineDb.sync_queue.toArray()) await discardItem(entry.id);
+    expect(await offlineDb.sync_queue.count()).toBe(2);
+  });
+  it("retry and discard cannot touch another store's change", async () => {
+    await insertRow("store-b", "counter_expenses", { amount: 10 });
+    const entry = await offlineDb.sync_queue.toCollection().first();
+    if (!entry) throw new Error("Expected a queued expense");
+    await offlineDb.sync_queue.update(entry.id, { status: "failed", last_error: "Denied" });
+    await retryItem(entry.id); await discardItem(entry.id);
+    expect(await offlineDb.sync_queue.get(entry.id)).toMatchObject({ status: "failed", last_error: "Denied" });
+  });
+  it("retry clears the old failure without changing the saved row ID", async () => {
+    await insertRow("store-a", "counter_expenses", { amount: 10 });
+    const entry = await offlineDb.sync_queue.toCollection().first();
+    if (!entry) throw new Error("Expected a queued expense");
+    await offlineDb.sync_queue.update(entry.id, { status: "failed", retry_count: 6, last_error: "Denied" });
+    await retryItem(entry.id);
+    expect(await offlineDb.sync_queue.get(entry.id)).toMatchObject({ row_id: entry.row_id, status: "pending", retry_count: 0, last_error: null });
+  });
   it("saves a UUID order and all line details on the device", async () => {
     const order = await insertRow("store-a", "orders", { order_number: "SALE-1", total_amount: 118 });
     expect(order.queued).toBe(true); expect(order.data.id).toMatch(/^[0-9a-f-]{36}$/);

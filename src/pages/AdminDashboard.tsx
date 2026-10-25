@@ -1,6 +1,7 @@
 import { cq, ck } from "@/lib/offline/cached-query";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 import { useOfflineStore } from "@/hooks/useOfflineStore";
+import { SyncStatusChip } from "@/components/offline/SyncStatusChip";
 import { useState, useEffect, useRef } from "react";
 import salezyLogo from "@/assets/salezy-logo.png";
 import salezyIcon from "@/assets/salezy-icon.png";
@@ -539,6 +540,7 @@ const AdminDashboard = () => {
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className="p-6">
+            {!isLocal && <div className="mb-4 flex justify-end"><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>

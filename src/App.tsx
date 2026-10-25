@@ -39,6 +39,7 @@ const AddonsShowcase = lazyWithRetry(() => import("./pages/AddonsShowcase"));
 const LoyaltyCard = lazyWithRetry(() => import("./pages/LoyaltyCard"));
 const MembershipCard = lazyWithRetry(() => import("./pages/MembershipCard"));
 const CustomerWallet = lazyWithRetry(() => import("./pages/CustomerWallet"));
+const CounterAppLauncher = lazyWithRetry(() => import("./pages/CounterAppLauncher"));
 const EmployeeCashCounter = lazyWithRetry(() => import("./pages/EmployeeCashCounter"));
 const SharedInventoryManagement = lazyWithRetry(() => import("./pages/SharedInventoryManagement"));
 const SharedOrderManagement = lazyWithRetry(() => import("./pages/SharedOrderManagement"));
@@ -100,6 +101,7 @@ const App = () => (
               <Route path="/shared/orders/:storeId" element={<SharedOrderManagement />} />
               
               <Route path="/shared/customers/:storeId" element={<SharedCustomerManagement />} />
+              <Route path="/counter-app" element={<CounterAppLauncher />} />
               <Route path="/cash-counter/:storeId/:counterName" element={<EmployeeCashCounter />} />
               <Route path="/reserve/:storeSlug" element={<CustomerReservation />} />
               <Route path="/head-admin/login" element={<HeadAdminLogin />} />

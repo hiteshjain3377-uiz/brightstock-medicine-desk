@@ -27,6 +27,10 @@ import { StoreHoldOverlay } from "@/components/shared/StoreHoldOverlay";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { refreshStorageMode } from "@/lib/storage-mode";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { applyCounterManifest, COUNTER_ICON_URL } from "@/lib/counter-pwa";
+import { CounterInstallButton } from "@/components/counter/CounterInstallButton";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Menu } from "lucide-react";
 import { getPermittedCounters } from "@/lib/plan-entitlements";
 
 const EmployeeCashCounter = () => {
@@ -35,7 +39,7 @@ const EmployeeCashCounter = () => {
   const [counterAllowed, setCounterAllowed] = useState(false);
   const [checkingCounter, setCheckingCounter] = useState(true);
   const { isOnHold, holdStartedAt } = useStoreHold(storeId);
-  const decodedCounterName = decodeURIComponent(counterName || "Counter 1");
+  const decodedCounterName = counterName || "Counter 1";
   const { toast } = useToast();
   const cs = useCurrency(storeId);
   const CurrencyIcon = getCurrencyIcon(cs);
@@ -45,6 +49,12 @@ const EmployeeCashCounter = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [activeTab, setActiveTab] = useState("register");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!storeId) return;
+    return applyCounterManifest({ storeId, counterName: decodedCounterName, storeName });
+  }, [storeId, decodedCounterName, storeName]);
   const [newOrderAlertCount, setNewOrderAlertCount] = useState(0);
   const activeTabRef = useRef(activeTab);
 
@@ -221,9 +231,7 @@ const EmployeeCashCounter = () => {
         <Card className="max-w-sm w-full">
           <CardContent className="pt-6 space-y-6">
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                <Lock className="w-8 h-8 text-primary" />
-              </div>
+              <img src={COUNTER_ICON_URL} alt="SALEzy Counter" className="w-16 h-16 mx-auto mb-4" />
               <h2 className="text-xl font-bold">{storeName}</h2>
               <p className="text-sm text-muted-foreground mt-1">{decodedCounterName}</p>
               <p className="text-sm text-muted-foreground mt-3">Enter the counter password to continue</p>
@@ -254,6 +262,7 @@ const EmployeeCashCounter = () => {
               </Button>
             </div>
 
+            <CounterInstallButton />
             <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
           </CardContent>
         </Card>
@@ -271,69 +280,70 @@ const EmployeeCashCounter = () => {
     ...(isPro ? [{ value: "analytics", label: "Analytics", icon: BarChart3 }] : []),
   ];
 
+  const navList = (onSelect?: () => void) => (
+    <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+      {catalogItems.map(item => {
+        const Icon = item.icon;
+        const active = activeTab === item.value;
+        return (
+          <Button key={item.value} variant={active ? "default" : "ghost"} className="w-full justify-start gap-3 h-10"
+            onClick={() => { setActiveTab(item.value); onSelect?.(); }}>
+            <Icon className="w-4 h-4 shrink-0" />
+            <span className="flex-1 text-left truncate">{item.label}</span>
+            {item.value === "orders" && newOrderAlertCount > 0 && !active && (
+              <span className="rounded-full bg-primary text-primary-foreground px-1.5 text-xs">{newOrderAlertCount}</span>
+            )}
+          </Button>
+        );
+      })}
+    </nav>
+  );
+  const sidebarHeader = (
+    <div className="p-4 border-b border-border">
+      <img src={COUNTER_ICON_URL} alt="SALEzy Counter" className="w-12 h-12 mb-2" />
+      <h1 className="text-base font-bold text-primary truncate">{storeName}</h1>
+      <p className="text-xs text-muted-foreground mt-0.5 truncate">{decodedCounterName}</p>
+      <div className="mt-2"><SyncStatusChip /></div>
+    </div>
+  );
+  const sidebarFooter = (
+    <div className="p-3 border-t border-border flex flex-col items-center gap-2">
+      <CounterInstallButton compact />
+      <p className="text-[10px] text-muted-foreground">Powered by SALEzy</p>
+    </div>
+  );
   return (
-    <div className="min-h-screen flex bg-white">
-
-      {storeId && (
-        <OrderNotification
-          storeId={storeId}
-          onNavigateToOrders={() => setActiveTab("orders")}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside className="w-[200px] min-w-[200px] bg-card border-r border-border flex flex-col h-screen sticky top-0">
-        <div className="p-4 border-b border-border">
-          {logoUrl && (
-            <img src={logoUrl} alt={storeName} className="w-12 h-12 rounded-lg object-cover mb-2" />
-          )}
-          <h1 className="text-base font-bold text-primary truncate">{storeName}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">{decodedCounterName}</p>
-        </div>
-
-        <nav className="flex-1 p-2 space-y-1">
-          {catalogItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.value;
-            return (
-              <button
-                key={item.value}
-                onClick={() => setActiveTab(item.value)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="flex-1 text-left">{item.label}</span>
-                {item.value === "orders" && newOrderAlertCount > 0 && !isActive && (
-                  <span className="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold animate-pulse ring-2 ring-destructive/40">
-                    {newOrderAlertCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-3 border-t border-border flex flex-col items-center gap-1">
-          <SyncStatusChip className="mb-2" />
-          <img src="/salezy-logo.png" alt="SALEzy" className="h-6 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
-        </div>
+    <div className="min-h-screen flex w-full bg-background">
+      <OrderNotification storeId={storeId} onNavigateToOrders={() => setActiveTab("orders")} />
+      <aside className="hidden lg:flex w-[220px] min-w-[220px] bg-card border-r border-border flex-col h-screen sticky top-0">
+        {sidebarHeader}
+        {navList()}
+        {sidebarFooter}
       </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <div className="flex justify-end px-4 pt-4"><SyncStatusChip /></div>
+      <main className="flex-1 min-w-0 overflow-x-hidden">
+        <div className="lg:hidden sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-card px-3 py-2">
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Open counter menu"><Menu className="w-5 h-5" /></Button></SheetTrigger>
+            <SheetContent side="left" className="w-[260px] p-0 flex flex-col">
+              {sidebarHeader}
+              {navList(() => setMobileNavOpen(false))}
+              {sidebarFooter}
+            </SheetContent>
+          </Sheet>
+          <img src={COUNTER_ICON_URL} alt="SALEzy Counter" className="w-8 h-8 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-primary truncate">{storeName}</p>
+            <p className="text-xs text-muted-foreground truncate">{decodedCounterName} · {catalogItems.find(item => item.value === activeTab)?.label}</p>
+          </div>
+          <SyncStatusChip />
+        </div>
         {activeTab === "register" && (
           <div className="p-4 space-y-4">
             <div>
               <h2 className="text-xl font-bold">Cash Register Report</h2>
               <p className="text-sm text-muted-foreground">Daily closing and payment breakdown</p>
             </div>
-            <CounterCashRegister storeId={storeId!} counterName={decodedCounterName} storeName={storeName} />
+            <CounterCashRegister storeId={storeId} counterName={decodedCounterName} storeName={storeName} />
           </div>
         )}
         {activeTab === "history" && (
@@ -342,7 +352,7 @@ const EmployeeCashCounter = () => {
               <h2 className="text-xl font-bold">Cash History</h2>
               <p className="text-sm text-muted-foreground">Past cash register records for {decodedCounterName}</p>
             </div>
-            <CashHistoryReport storeId={storeId!} counterName={decodedCounterName} />
+            <CashHistoryReport storeId={storeId} counterName={decodedCounterName} />
           </div>
         )}
         {activeTab === "pending" && (
@@ -351,7 +361,7 @@ const EmployeeCashCounter = () => {
               <h2 className="text-xl font-bold">Pending Payments</h2>
               <p className="text-sm text-muted-foreground">Orders awaiting payment completion</p>
             </div>
-            <CounterPendingPayments storeId={storeId!} counterName={decodedCounterName} />
+            <CounterPendingPayments storeId={storeId} counterName={decodedCounterName} />
           </div>
         )}
         {activeTab === "pos" && (
@@ -363,12 +373,12 @@ const EmployeeCashCounter = () => {
               </div>
               <POSKeyboardShortcutsHelp />
             </div>
-            <POSBilling storeId={storeId!} counterName={decodedCounterName} hideCounterSelector />
+            <POSBilling storeId={storeId} counterName={decodedCounterName} hideCounterSelector />
           </div>
         )}
         {activeTab === "orders" && (
           <div className="p-4 space-y-4">
-            <CounterOrdersTab storeId={storeId!} />
+            <CounterOrdersTab storeId={storeId} />
           </div>
         )}
         {activeTab === "customers" && (
@@ -377,7 +387,7 @@ const EmployeeCashCounter = () => {
               <h2 className="text-xl font-bold">Customers</h2>
               <p className="text-sm text-muted-foreground">Manage customer profiles, dues and loyalty</p>
             </div>
-            <CustomerManagement storeId={storeId!} />
+            <CustomerManagement storeId={storeId} />
           </div>
         )}
         {isPro && activeTab === "analytics" && (
@@ -386,7 +396,7 @@ const EmployeeCashCounter = () => {
               <h2 className="text-xl font-bold">Counter Analytics</h2>
               <p className="text-sm text-muted-foreground">Performance metrics for {decodedCounterName}</p>
             </div>
-            <CounterAnalytics storeId={storeId!} counterName={decodedCounterName} />
+            <CounterAnalytics storeId={storeId} counterName={decodedCounterName} />
           </div>
         )}
       </main>

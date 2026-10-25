@@ -17,7 +17,7 @@ const isPreviewHost =
 const PUBLIC_ROUTES_RE = /^\/(bill|catalog|loyalty|loyalty-card|loyality-card|membership-card|wallet|reserve)(\/|$)/;
 const isPublicCustomerRoute = PUBLIC_ROUTES_RE.test(window.location.pathname);
 
-const shouldDisablePwa = isPreviewHost || isInIframe || isPublicCustomerRoute;
+const shouldDisablePwa = import.meta.env.DEV || isPreviewHost || isInIframe || isPublicCustomerRoute || new URLSearchParams(window.location.search).get("sw") === "off";
 
 const resetPreviewPwaState = async () => {
   const registrations = await navigator.serviceWorker?.getRegistrations();
@@ -42,11 +42,10 @@ const resetPreviewPwaState = async () => {
   }
 };
 
-// Disable the PWA service worker permanently. It was serving stale mobile app
-// shells, which caused public customer deep links to render the in-app 404.
+// Keep the staff offline shell separate from preview and public customer pages.
 if (shouldDisablePwa) {
   void resetPreviewPwaState();
-} else if ("serviceWorker" in navigator && /^\/(admin|cash-counter|shared)(\/|$)/.test(window.location.pathname)) {
+} else if ("serviceWorker" in navigator && /^\/(admin|cash-counter|counter-app|shared)(\/|$)/.test(window.location.pathname)) {
   window.addEventListener("load", () => {
     void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
   });

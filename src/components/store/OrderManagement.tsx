@@ -962,20 +962,20 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-        <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1">
-          <TabsTrigger value="all" className="flex-1 min-w-[70px] text-xs sm:text-sm">
+        <TabsList className="w-full grid grid-cols-3 sm:grid-cols-5 h-auto gap-1 p-1">
+          <TabsTrigger value="all" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">
             ALL ({orderCounts.all})
           </TabsTrigger>
-          <TabsTrigger value="pending" className="flex-1 min-w-[70px] text-xs sm:text-sm text-yellow-500">
+          <TabsTrigger value="pending" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-yellow-500">
             PENDING ({orderCounts.pending})
           </TabsTrigger>
-          <TabsTrigger value="accepted" className="flex-1 min-w-[70px] text-xs sm:text-sm text-green-500">
+          <TabsTrigger value="accepted" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-green-500">
             ACCEPTED ({orderCounts.accepted})
           </TabsTrigger>
-          <TabsTrigger value="rejected" className="flex-1 min-w-[70px] text-xs sm:text-sm text-primary">
+          <TabsTrigger value="rejected" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-primary">
             REJECTED ({orderCounts.rejected})
           </TabsTrigger>
-          <TabsTrigger value="completed" className="flex-1 min-w-[70px] text-xs sm:text-sm text-blue-500">
+          <TabsTrigger value="completed" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-blue-500">
             COMPLETED ({orderCounts.completed})
           </TabsTrigger>
         </TabsList>

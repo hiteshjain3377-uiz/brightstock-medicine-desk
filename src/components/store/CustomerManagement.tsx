@@ -798,11 +798,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Users className="w-5 h-5 text-primary" />
               </div>
-              <div>
-                <p className="text-2xl font-bold">{totalCustomers}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight">{totalCustomers}</p>
                 <p className="text-xs text-muted-foreground">Total Customers</p>
               </div>
             </div>
@@ -811,11 +811,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         {isPro && <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                 <RefreshCcw className="w-5 h-5 text-primary" />
               </div>
-              <div>
-                <p className="text-2xl font-bold">{repeatCustomers}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight">{repeatCustomers}</p>
                 <p className="text-xs text-muted-foreground">Repeat Customers</p>
               </div>
             </div>
@@ -824,11 +824,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         {isPro && <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                 <CurrencyIcon className="w-5 h-5 text-primary" />
               </div>
-              <div>
-                <p className="text-2xl font-bold">{cs}{totalRevenue.toLocaleString()}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight">{cs}{totalRevenue.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Total Revenue</p>
               </div>
             </div>
@@ -837,11 +837,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card className={totalDues > 0 ? "border-primary/30" : ""}>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Wallet className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <p className={`text-2xl font-bold ${totalDues > 0 ? "text-primary" : ""}`}>
+                <p className={`text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight ${totalDues > 0 ? "text-primary" : ""}`}>
                   {cs}{totalDues.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -855,11 +855,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           <Card className="border-amber-500/30">
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-amber-500/10 flex items-center justify-center">
                   <Coins className="w-5 h-5 text-amber-600" />
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-amber-600">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight text-amber-600">
                     {cs}{totalWalletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -877,11 +877,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card className="border-green-subtle-foreground/30 dark:border-border">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-subtle dark:bg-muted flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-green-subtle dark:bg-muted flex items-center justify-center">
                 <TrendingUp className="w-5 h-5 text-green-subtle-foreground dark:text-foreground" />
               </div>
-              <div>
-                <p className="text-2xl font-bold text-green-subtle-foreground dark:text-foreground">
+              <div className="min-w-0 flex-1">
+                <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight text-green-subtle-foreground dark:text-foreground">
                   {cs}{duesStats.clearedToday.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">Dues Cleared Today</p>
@@ -892,11 +892,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card className="border-green-subtle-foreground/30 dark:border-border">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-green-subtle dark:bg-muted flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-green-subtle dark:bg-muted flex items-center justify-center">
                 <TrendingUp className="w-5 h-5 text-green-subtle-foreground dark:text-foreground" />
               </div>
-              <div>
-                <p className="text-2xl font-bold text-green-subtle-foreground dark:text-foreground">
+              <div className="min-w-0 flex-1">
+                <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight text-green-subtle-foreground dark:text-foreground">
                   {cs}{duesStats.clearedWeek.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
                 <p className="text-xs text-muted-foreground">Dues Cleared This Week</p>
@@ -907,11 +907,11 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-subtle dark:bg-muted flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-blue-subtle dark:bg-muted flex items-center justify-center">
                 <RefreshCcw className="w-5 h-5 text-blue-subtle-foreground dark:text-foreground" />
               </div>
-              <div>
-                <p className="text-2xl font-bold">{duesStats.clearanceRate.toFixed(1)}%</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-base sm:text-xl lg:text-2xl font-bold break-words leading-tight">{duesStats.clearanceRate.toFixed(1)}%</p>
                 <p className="text-xs text-muted-foreground">
                   Clearance Rate (7d) · +{cs}{duesStats.addedWeek.toFixed(0)} added
                 </p>

@@ -1021,7 +1021,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(revenue.today)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight">{formatCurrency(revenue.today)}</div>
             <div className={`text-xs flex items-center gap-1 ${Number(todayChange) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
               {Number(todayChange) >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
               {todayChange}% vs yesterday
@@ -1037,7 +1037,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(revenue.yesterdayRevenue)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight">{formatCurrency(revenue.yesterdayRevenue)}</div>
             <div className="text-xs text-muted-foreground">Previous business day</div>
           </CardContent>
         </Card>
@@ -1048,7 +1048,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             <CardTitle className="text-sm font-medium text-muted-foreground">This Week</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(revenue.week)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight">{formatCurrency(revenue.week)}</div>
             <div className="text-xs text-muted-foreground">Last 7 days</div>
           </CardContent>
         </Card>
@@ -1058,7 +1058,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             <CardTitle className="text-sm font-medium text-muted-foreground">This Month</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(revenue.month)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight">{formatCurrency(revenue.month)}</div>
             <div className="text-xs text-muted-foreground">{new Date().toLocaleString('default', { month: 'long' })}</div>
           </CardContent>
         </Card>
@@ -1068,7 +1068,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             <CardTitle className="text-sm font-medium text-muted-foreground">This Year</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(revenue.year)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight">{formatCurrency(revenue.year)}</div>
             <div className="text-xs text-muted-foreground">{new Date().getFullYear()}</div>
           </CardContent>
         </Card>
@@ -1087,7 +1087,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             <CardTitle className="text-sm font-medium text-muted-foreground">Outstanding Dues</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{formatCurrency(duesStats.outstanding)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight text-red-600">{formatCurrency(duesStats.outstanding)}</div>
             <div className="text-xs text-muted-foreground">Across all customers</div>
           </CardContent>
         </Card>
@@ -1096,7 +1096,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             <CardTitle className="text-sm font-medium text-muted-foreground">Recovered</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{formatCurrency(duesStats.recovered)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight text-green-600">{formatCurrency(duesStats.recovered)}</div>
             <div className="text-xs text-muted-foreground">
               {selectedRangeLabel}
             </div>
@@ -1107,7 +1107,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Recovered</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(duesStats.recoveredAll)}</div>
+            <div className="text-lg sm:text-xl lg:text-2xl font-bold break-words leading-tight">{formatCurrency(duesStats.recoveredAll)}</div>
             <div className="text-xs text-muted-foreground">All-time</div>
           </CardContent>
         </Card>
@@ -1118,7 +1118,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Weekly Trend */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <TrendingUp className="w-5 h-5" />
               Weekly Trend (Last 12 Weeks)
             </CardTitle>
@@ -1158,7 +1158,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Monthly Trend */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <TrendingUp className="w-5 h-5" />
               Monthly Trend (Last 12 Months)
             </CardTitle>
@@ -1201,7 +1201,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Peak Hours */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <Clock className="w-5 h-5" />
               Peak Hours
             </CardTitle>
@@ -1238,7 +1238,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Peak Days */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <CalendarIcon className="w-5 h-5" />
               Peak Days
             </CardTitle>
@@ -1278,7 +1278,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Online vs Offline Sales */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <Store className="w-5 h-5" />
               Online vs Offline Sales
             </CardTitle>
@@ -1333,7 +1333,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Platform-wise Sales */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <Globe className="w-5 h-5" />
               Sales by Platform
             </CardTitle>
@@ -1435,7 +1435,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Category Sales */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <Utensils className="w-5 h-5" />
               Sales by Category
             </CardTitle>
@@ -1491,7 +1491,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
         {/* Top 20 Items */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <TrendingUp className="w-5 h-5" />
               Top 20 Items
             </CardTitle>
@@ -1534,7 +1534,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
               <TrendingDown className="w-5 h-5 text-red-600" />
               Outstanding Dues — {selectedRangeLabel.replace(' - ', ' to ')}
             </CardTitle>
@@ -1560,7 +1560,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={duesTrend}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={duesTrend.length > 14 ? Math.floor(duesTrend.length / 10) : 0} />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval="preserveStartEnd" minTickGap={28} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Legend />
@@ -1588,7 +1588,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
       {walletEnabled && (
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-start gap-2 text-base sm:text-lg leading-snug [&>svg]:shrink-0 [&>svg]:mt-1">
             <TrendingUp className="w-5 h-5 text-amber-600" />
             Virtual Wallet Transactions — {selectedRangeLabel.replace(' - ', ' to ')}
           </CardTitle>
@@ -1603,7 +1603,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={walletTrend}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval={walletTrend.length > 14 ? Math.floor(walletTrend.length / 10) : 0} />
+                  <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} interval="preserveStartEnd" minTickGap={28} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickFormatter={(v) => `${cs}${(v/1000).toFixed(1)}k`} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Legend />

@@ -586,14 +586,14 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
               {promoCodes.map((promo) => (
                 <div
                   key={promo.id}
-                  className={`flex items-center gap-3 p-3 rounded-lg border ${promo.is_active ? 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-800' : 'bg-muted/50 border-border'}`}
+                  className={`flex items-start sm:items-center gap-2 sm:gap-3 p-3 rounded-lg border ${promo.is_active ? 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-800' : 'bg-muted/50 border-border'}`}
                 >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={promo.is_active ? "default" : "secondary"} className="font-mono text-sm">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Badge variant={promo.is_active ? "default" : "secondary"} className="font-mono text-xs sm:text-sm max-w-full truncate">
                         {promo.code}
                       </Badge>
-                      <span className="font-semibold text-primary">{promo.discount_type === "percentage" ? `${promo.discount_value}%` : `${cs}${Number(promo.discount_value).toFixed(2)}`} OFF</span>
+                      <span className="font-semibold text-primary whitespace-nowrap">{promo.discount_type === "percentage" ? `${promo.discount_value}%` : `${cs}${Number(promo.discount_value).toFixed(2)}`} OFF</span>
                     </div>
                     {promo.description && (
                       <p className="text-sm text-muted-foreground mt-1">{promo.description}</p>
@@ -605,7 +605,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
                       Used: {promo.used_count || 0} times
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                     <Switch
                       checked={promo.is_active || false}
                       onCheckedChange={(checked) => togglePromoCodeActive(promo.id, checked)}

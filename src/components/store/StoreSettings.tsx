@@ -1,5 +1,6 @@
 import { getStaticUpiQr, syncStaticUpiQr } from "@/lib/upi-qr-cache";
-import { cq, ck } from "@/lib/offline/cached-query";
+import { cq, ck, writeCached } from "@/lib/offline/cached-query";
+import { offlineDb } from "@/lib/offline/db";
 import { BluetoothPrinterCard } from "./BluetoothPrinterCard";
 import { RawBtPrinterCard } from "./RawBtPrinterCard";
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -784,6 +785,15 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       void syncStoreById("head-admin", storeId);
 
+      // Refresh payment snapshots immediately so offline tabs cannot show the old payee.
+      await Promise.all(["store:settings", "store:pos_settings", "store:order_settings", "store:counter_settings"].map(async name => {
+        try {
+          const cached = await offlineDb.cached_reads.get(ck(storeId, name));
+          if (cached?.payload && typeof cached.payload === "object") {
+            await writeCached(ck(storeId, name), { ...cached.payload, name: settings.name, upi_id: settings.upi_id, upi_name: settings.upi_name });
+          }
+        } catch { /* Device cache is optional; the saved store remains authoritative. */ }
+      }));
       void syncStaticUpiQr(storeId, settings.upi_id, settings.upi_name || settings.name, { upload: true });
       toast({
         title: "Settings saved",

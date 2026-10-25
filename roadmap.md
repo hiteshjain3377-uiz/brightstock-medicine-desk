@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Attached offline QR update
+- [ ] Merge persistent per-store payment QR storage and settings integration using SALEzy names, retaining amount-specific billing QRs and current retail features.
+- [ ] Test QR regeneration, clearing, store isolation and offline rendering.
+
 # Attached offline update
 - [x] Integrate uploaded offline cache, durable queue, local QR helpers and selective screen changes using SALEzy names without replacing newer retail features.
 - [x] Test queued save/retry, parent-child ordering, sign-out/store/Local isolation, exact snapshots and retail regressions; preview offline cash receipt verified in demo.

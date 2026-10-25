@@ -1,5 +1,10 @@
 # Default promotion discount
 
+# Attached complete counter app
+- [ ] Merge separate counter installation identity, direct counter launch and responsive counter navigation with SALEzy prefixes and the supplied COUNTER PNG; retain existing retail, plan and offline safeguards.
+- [ ] Verify launch isolation, branding, counter navigation and regression tests.
+- [ ] Verify real-device installation and real-store billing/sync; requires actual device installation and authorized connected-store access.
+
 # Attached admin cash-counter analytics
 - [x] Compare the attached admin analytics screen and parent date controls against SALEzy: the screen matches after prefix/settings-name mapping except required Pro-only guards, and the analytics/date integration already exists. No application changes needed; unrelated helper/offline files were not replaced. 28 plan and offline protection tests pass.
 

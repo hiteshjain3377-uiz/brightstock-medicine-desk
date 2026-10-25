@@ -153,13 +153,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
     const pending = await getUnsyncedRows(storeId, "catalog_items");
     const enriched = (catalogItems || []).map(item => ({
-      ...(pending.find(r => r.id === item.id) || {}),
       ...item,
       ...(pending.find(r => r.id === item.id) || {}),
       is_veg: item.is_veg ?? item.is_vegetarian ?? false,
       is_vegetarian: item.is_veg ?? item.is_vegetarian ?? false,
       is_bestseller: item.is_bestseller ?? false,
-      is_available: item.is_available ?? true,
+      is_available: pending.find(r => r.id === item.id)?.is_available ?? item.is_available ?? true,
       category_name: categoryMap[item.category_id] || "Uncategorized",
     }));
     setItems(enriched);

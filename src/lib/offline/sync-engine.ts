@@ -82,7 +82,8 @@ export async function runSync(): Promise<{ synced: number; failed: number }> {
           }
           if (result.error) throw result.error;
           await offlineDb.sync_queue.delete(item.id);
-          await offlineDb.local_rows.update(item.row_id, { synced: 1 });
+          const remaining = await offlineDb.sync_queue.filter(i => i.store_id === storeId && i.row_id === item.row_id).first();
+          await offlineDb.local_rows.update(item.row_id, { synced: remaining ? 0 : 1 });
           synced++;
         } catch (error) {
           const message = String((error as { message?: string })?.message ?? error);

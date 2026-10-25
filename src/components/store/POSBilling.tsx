@@ -732,11 +732,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       return;
     }
     // Count past orders for this phone number at this store
-    const { count } = await cq(ck(storeId, "past_customers"), () => supabase
-      .from("salezy_orders")
-      .select("*", { count: "exact", head: true })
-      .eq("store_id", storeId)
-      .eq("customer_phone", phone), { fresh: true });
+    const { count } = await supabase.from("salezy_orders").select("*", { count: "exact", head: true }).eq("store_id", storeId).eq("customer_phone", phone);
 
     const visitCount = count || 0;
     setCustomerVisitCount(visitCount);

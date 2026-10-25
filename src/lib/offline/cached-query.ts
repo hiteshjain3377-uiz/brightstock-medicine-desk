@@ -15,6 +15,7 @@
  *    changes, so an exact miss falls back to the newest snapshot sharing the
  *    same key prefix.
  */
+import { getStorageModeSync } from "@/lib/storage-mode";
 import { offlineDb } from "./db";
 import { isOnlineNow } from "./connectivity";
 
@@ -117,6 +118,12 @@ export async function cq<T = any>(
    */
   opts?: { exact?: boolean; fresh?: boolean },
 ): Promise<CachedResult<T>> {
+  const storeId = key.startsWith("salezy:store:") ? key.split(":")[2] : null;
+  const localMode = storeId && getStorageModeSync(storeId) === "local";
+  if (localMode) {
+    try { const res = await run(); return { ...res, fromCache: false }; }
+    catch (error) { return { data: null, error, fromCache: false }; }
+  }
   const cached = await readCached<T>(key, opts?.exact === true);
 
   if (cached !== undefined && !opts?.fresh) {

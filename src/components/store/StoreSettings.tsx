@@ -617,11 +617,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         // Address breakdown columns are fetched separately so older hosts
         // without these columns still load the rest of the settings.
         try {
-          const { data: addr } = await cq(ck(storeId, "store:settings"), () => (supabase as any)
+          const { data: addr } = await (supabase as any)
             .from("salezy_stores")
             .select("address_city, address_state, address_country, address_pincode")
             .eq("id", storeId)
-            .maybeSingle(), { fresh: true });
+            .maybeSingle();
           if (addr) {
             setSettings((prev) => ({
               ...prev,
@@ -952,11 +952,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const handleStartPasswordChange = async () => {
     try {
-      const { data: storeData, error: fetchError } = await cq(ck(storeId, "store:settings"), () => supabase
+      const { data: storeData, error: fetchError } = await supabase
         .from("salezy_stores")
         .select("email, owner_name")
         .eq("id", storeId)
-        .maybeSingle(), { fresh: true });
+        .maybeSingle();
 
       if (fetchError) throw fetchError;
 
@@ -1159,11 +1159,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   }, [faceChangeStep, startFaceCamera, stopFaceCamera]);
 
   const handleStartFaceChange = async () => {
-    const { data } = await cq(ck(storeId, "store:settings"), () => supabase
+    const { data } = await supabase
       .from("salezy_stores")
       .select("admin_face_data")
       .eq("id", storeId)
-      .maybeSingle(), { fresh: true });
+      .maybeSingle();
 
     if (!data?.admin_face_data) {
       toast({
@@ -1194,11 +1194,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     const capturedImage = canvas.toDataURL("image/jpeg", 0.8);
 
     try {
-      const { data: storeData } = await cq(ck(storeId, "store:settings"), () => supabase
+      const { data: storeData } = await supabase
         .from("salezy_stores")
         .select("admin_face_data, name")
         .eq("id", storeId)
-        .maybeSingle(), { fresh: true });
+        .maybeSingle();
 
       if (!storeData?.admin_face_data) {
         toast({

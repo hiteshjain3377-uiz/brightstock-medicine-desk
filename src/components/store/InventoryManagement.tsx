@@ -376,7 +376,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     };
     setFormData(base);
     setAddDialogOpen(true);
-    const { data } = await cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
+    const { data } = await cq(ck(storeId, "inv:item", item.id), () => supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
     if (data) {
       const d = data as any;
       setFormData(f => ({

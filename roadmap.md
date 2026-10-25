@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Attached offline update
+- [ ] Integrate the uploaded offline cache, queue, QR helpers and screen changes using SALEzy names without replacing newer retail features.
+- [ ] Test offline save/retry behavior and verify the running app; hosted offline reload requires a production service worker.
+
 # POS promo-code suggestions
 - [x] Add active-code prefix suggestions after two letters to shared POS; 14 tests pass and demo dropdown selection applies the discount. Real-store verification remains unavailable without an authenticated connected-store session.
 

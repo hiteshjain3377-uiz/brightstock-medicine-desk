@@ -75,7 +75,16 @@ export async function insertRows(storeId: string, table: string, rows: any[], la
       return { error: null, queued: true, data: payload };
     }
     return { error: error?.message ?? null, queued: false, data: payload };
-  } catch (error) { return { error: message(error), queued: false }; }
+  } catch (error) {
+    if (!deviceOnly(storeId) && isNetworkError(error)) {
+      for (const row of payload) {
+        const saved = await queue(storeId, entity, "insert", row.id, row, label);
+        if (saved.error) return saved;
+      }
+      return { error: null, queued: true, data: payload };
+    }
+    return { error: message(error), queued: false };
+  }
 }
 export async function updateRow(storeId: string, table: string, id: string, patch: any, opts?: { label?: string }): Promise<WriteResult> {
   const entity = entityFor(table);

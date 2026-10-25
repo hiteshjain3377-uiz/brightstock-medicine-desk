@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Attached counter share-link analytics
+- [x] Compared the attached shared-link analytics: it already matches SALEzy after prefix/settings-name mapping, except SALEzy retains required Pro-only access. Analytics import, navigation and rendering already exist; no application changes needed. Supporting older files and unrelated reference-page changes were not imported; 30 protection tests pass.
+
 # Attached offline QR update
 - [x] Merge persistent per-store payment QR storage and settings integration using SALEzy names, retaining amount-specific billing QRs and current retail features; keep existing hardened offline files rather than replace them with older café copies.
 - [x] Test QR regeneration, clearing, store isolation and offline rendering; 111 tests pass, preview Settings → offline POS shows the updated payee and exact ₹1,416 QR.

@@ -1,3 +1,4 @@
+import { cq, ck } from "@/lib/offline/cached-query";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -25,11 +26,11 @@ export const useStoreHold = (storeId: string | null | undefined): StoreHoldState
       return;
     }
     try {
-      const { data, error } = await supabase
+      const { data, error } = await cq(ck(storeId, "store:hold"), () => supabase
         .from("salezy_stores")
         .select("is_on_hold, hold_started_at")
         .eq("id", storeId)
-        .maybeSingle();
+        .maybeSingle(), { fresh: true });
       if (error) throw error;
       setIsOnHold(!!(data as any)?.is_on_hold);
       setHoldStartedAt(((data as any)?.hold_started_at as string) ?? null);

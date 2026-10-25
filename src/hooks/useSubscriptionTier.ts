@@ -1,3 +1,4 @@
+import { cq, ck } from "@/lib/offline/cached-query";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { getEffectivePlanType, type PlanTier } from "@/lib/subscription-plans";
@@ -16,9 +17,9 @@ export const useSubscriptionTier = (storeId: string | null) => {
     const refresh = async () => {
       const currentRequest = ++request;
       try {
-        const { data, error } = await supabase.from("salezy_store_subscriptions")
+        const { data, error } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("salezy_store_subscriptions")
           .select("plan_type, upi_transaction_id, start_date, end_date, payment_status")
-          .eq("store_id", storeId).order("created_at", { ascending: false });
+          .eq("store_id", storeId).order("created_at", { ascending: false }), { fresh: true });
         if (!alive || currentRequest !== request) return;
         const subscriptions = error ? [] : (data || []) as EntitlementSubscription[];
         const tier = resolveSubscriptionTier(subscriptions);

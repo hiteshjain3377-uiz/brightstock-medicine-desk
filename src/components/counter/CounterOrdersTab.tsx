@@ -284,7 +284,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       toast({ title: "Missing customer phone or store info", variant: "destructive" });
       return;
     }
-    const { data: items } = await cq(ck(storeId, "order_items", orderId), () => supabase
+    const { data: items } = await cq(ck(storeId, "order_items", order.id), () => supabase
       .from("salezy_order_items")
       .select("item_name, quantity, total_price")
       .eq("order_id", order.id), { fresh: true });
@@ -365,7 +365,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   const viewOrderDetails = async (order: Order) => {
     setSelectedOrder(order);
-    const { data } = await cq(ck(storeId, "order_items", orderId), () => supabase
+    const { data } = await cq(ck(storeId, "order_items", order.id), () => supabase
       .from("salezy_order_items")
       .select("*")
       .eq("order_id", order.id), { fresh: true });
@@ -386,7 +386,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
   const handleFormatPrint = async (order: Order) => {
     if (!storeSettings) return;
-    const { data: items } = await cq(ck(storeId, "order_items", orderId), () => supabase
+    const { data: items } = await cq(ck(storeId, "order_items", order.id), () => supabase
       .from("salezy_order_items")
       .select("*")
       .eq("order_id", order.id), { fresh: true });

@@ -1,3 +1,6 @@
+import { cq, ck } from "@/lib/offline/cached-query";
+import { isOnlineNow } from "@/lib/offline/connectivity";
+import { resolveSubscriptionTier } from "@/lib/plan-entitlements";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { CreditCard, Gift, Check, Crown, Clock, AlertCircle, TrendingUp } from "lucide-react";
@@ -95,6 +98,15 @@ export const SubscriptionGate = ({ storeId, storeName, storeCreatedAt, children 
 
   const checkSubscription = async (opts?: { silent?: boolean }) => {
     if (!opts?.silent) setIsLoading(true);
+
+    if (!isOnlineNow()) {
+      const { data } = await cq(ck(storeId, "subscription:entitlements"), () => supabase.from("salezy_store_subscriptions").select("*").eq("store_id", storeId));
+      const active = (data || []).find((sub: any) => resolveSubscriptionTier([sub]) !== null);
+      setSubscription(active || null);
+      setCanAccessDashboard(Boolean(active));
+      setIsLoading(false);
+      return;
+    }
 
     const { data: store } = await supabase
       .from("salezy_stores")

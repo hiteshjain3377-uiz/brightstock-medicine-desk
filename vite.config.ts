@@ -27,14 +27,14 @@ export default defineConfig(({ mode }) => {
     VitePWA({
       injectRegister: false,
       registerType: "autoUpdate",
-      selfDestroying: true,
+      selfDestroying: false,
       devOptions: { enabled: false },
       includeAssets: ["favicon.ico", "icons/SALEzy-icon-192.png", "icons/SALEzy-icon-512.png", "icons/apple-touch-icon.png"],
       manifest: {
         name: "SALEzy by Bisionn",
         short_name: "SALEzy",
         description: "Store Management Software",
-        theme_color: "#C0392B",
+        theme_color: "#003a77",
         background_color: "#ffffff",
         display: "standalone",
         orientation: "portrait-primary",
@@ -63,8 +63,10 @@ export default defineConfig(({ mode }) => {
         // Never let the service worker serve a cached app shell for browser
         // navigations. The host already handles SPA fallback, and network-first
         // navigations prevent stale mobile builds from showing old 404/badge UI.
-        navigateFallbackDenylist: [/^\/.*$/],
-        globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
+        navigateFallback: "index.html",
+        navigateFallbackAllowlist: [/^\/(admin|cash-counter|shared)(\/|$)/],
+        navigateFallbackDenylist: [/^\/(catalog|bill|loyalty|loyalty-card|loyality-card|membership-card|wallet|reserve|create-store|store-signup)(\/|$)/],
+        globPatterns: ["**/*.{html,js,css,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

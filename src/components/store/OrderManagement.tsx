@@ -579,7 +579,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     }
 
     // Fetch order items for the bill record
-    const { data: orderItems } = await cq(ck(storeId, "order_items", orderId), () => supabase
+    const { data: orderItems } = await cq(ck(storeId, "order_items", order.id), () => supabase
       .from("salezy_order_items")
       .select("item_name, quantity, total_price, variant_id")
       .eq("order_id", order.id), { fresh: true });

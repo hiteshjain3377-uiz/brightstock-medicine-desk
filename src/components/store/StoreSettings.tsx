@@ -1,4 +1,4 @@
-import { upiQrDataUrl } from "@/lib/qr";
+import { getStaticUpiQr, syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { BluetoothPrinterCard } from "./BluetoothPrinterCard";
 import { RawBtPrinterCard } from "./RawBtPrinterCard";
@@ -543,6 +543,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       if (error) throw error;
 
       if (data) {
+        void syncStaticUpiQr(storeId, data.upi_id, data.upi_name || data.name || "");
         setSettings({
           name: data.name || "",
           tagline: data.tagline || "",
@@ -783,6 +784,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       void syncStoreById("head-admin", storeId);
 
+      void syncStaticUpiQr(storeId, settings.upi_id, settings.upi_name || settings.name, { upload: true });
       toast({
         title: "Settings saved",
         description: "Your business settings have been updated successfully",
@@ -1720,7 +1722,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   <p className="text-sm font-medium mb-3">UPI QR Preview</p>
                   <div className="bg-white p-4 rounded-lg">
                     <img
-                      src={upiQrDataUrl({ upiId: settings.upi_id, payeeName: settings.upi_name || settings.name }, 150)}
+                      src={getStaticUpiQr(storeId, settings.upi_id, settings.upi_name || settings.name, 150)}
                       alt="UPI QR Code"
                       className="w-32 h-32"
                     />

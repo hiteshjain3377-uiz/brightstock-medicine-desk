@@ -4,6 +4,7 @@ import { useConnectivity, isOnlineNow } from "@/lib/offline/connectivity";
 import { insertRow, insertRows, updateRow, getUnsyncedRows } from "@/lib/offline/writes";
 import { newId, getDeviceTag } from "@/lib/offline/db";
 import { upiQrDataUrl } from "@/lib/qr";
+import { syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { CachedDataNote } from "@/components/offline/CachedDataNote";
 import { getStorageModeSync } from "@/lib/storage-mode";
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
@@ -615,6 +616,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       discount_percentage: Number(d.discount_percentage),
     })));
     if (storeRes.data) {
+      void syncStaticUpiQr(storeId, storeRes.data.upi_id, storeRes.data.upi_name || storeRes.data.name);
       setStoreSettings({
         name: storeRes.data.name,
         tagline: storeRes.data.tagline,

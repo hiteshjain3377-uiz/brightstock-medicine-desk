@@ -22,3 +22,4 @@
 - Offline checkout excludes live wallet, dues and membership/stamp operations; this avoids reporting a financial ledger update that never reached the store service.
 - Persist static UPI PNGs per store and payee through the shared QR cache, backing up only after a successful settings save through the Cloud asset function; billing QRs remain locally generated with the exact amount to prevent stale-payee and payment-amount regressions.
 - Model sellable sizes/colours/weights as `salezy_item_variants` rows with their own stock, price and barcode, built through `src/lib/variants.ts` and saved via `src/lib/variant-persistence.ts`; parent stock is the variant total so existing item-level reports keep working.
+- Derive variant replenishment alerts through the shared variant helpers using persisted SKU thresholds with the inventory default as fallback; parent totals must never hide a low or sold-out SKU.

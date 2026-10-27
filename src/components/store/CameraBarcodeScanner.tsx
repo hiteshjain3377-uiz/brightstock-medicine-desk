@@ -69,7 +69,19 @@ export const CameraBarcodeScanner = ({ open, onOpenChange, onDetected }: Props) 
         scannerRef.current = scanner;
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, disableFlip: false, qrbox: (w: number, h: number) => ({ width: Math.floor(Math.min(320, w * 0.9)), height: Math.floor(Math.min(160, h * 0.6)) }) },
+          {
+            fps: 15,
+            disableFlip: false,
+            // Wide scan strip so 1D retail barcodes (EAN/UPC) fit fully, even on phones.
+            qrbox: (w: number, h: number) => ({ width: Math.max(200, Math.floor(w * 0.92)), height: Math.max(120, Math.floor(Math.min(h * 0.5, w * 0.5))) }),
+            // Higher resolution + continuous focus gives enough detail to read thin bars on iPhone/Android.
+            videoConstraints: {
+              facingMode: "environment",
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+              advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet],
+            },
+          },
           (text) => {
             if (!cancelled) detectRef.current(text);
           },

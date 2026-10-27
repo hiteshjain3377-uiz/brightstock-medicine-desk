@@ -941,7 +941,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const code = (raw ?? scanValue).trim();
     setScanValue("");
     if (!code) return;
-    const variantHit = variants.find(v => String((v as any).barcode || "").trim().toLowerCase() === code.toLowerCase());
+    // Tolerant match: ignore case/spaces/dashes and leading zeros (UPC-A vs EAN-13 forms of the same code).
+    const norm = (v: unknown) => String(v ?? "").replace(/[\s-]/g, "").toLowerCase().replace(/^0+(?=\d)/, "");
+    const key = norm(code);
+    const sameCode = (v: unknown) => { const n = norm(v); return n !== "" && n === key; };
+    const variantHit = variants.find(v => sameCode((v as any).barcode));
     if (variantHit) {
       const parent = catalogItems.find(i => i.id === variantHit.catalog_item_id);
       const vStock = (variantHit as any).stock;
@@ -951,7 +955,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (raw === undefined) requestAnimationFrame(() => scanInputRef.current?.focus());
       return;
     }
-    const item = catalogItems.find(i => String((i as any).barcode || "").trim().toLowerCase() === code.toLowerCase());
+    const item = catalogItems.find(i => sameCode((i as any).barcode));
     if (!item) {
       toast({ title: "Product not found", description: `No product with barcode ${code}`, variant: "destructive" });
     } else if (!item.is_available) {

@@ -186,6 +186,19 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   useEffect(() => { fetchData(); }, [storeId]);
 
+  // Refresh sales-driven variant stock while this store's inventory is mounted.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible" && !addDialogOpen) void fetchData(); };
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [storeId, addDialogOpen]);
+
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
     const stockVal = newStock === "" ? null : parseInt(newStock);
@@ -1096,6 +1109,40 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         </CardContent>
       </Card>
         </TabsContent>
+
+        {canUseVariants && <TabsContent value="variant-alerts" className="mt-0 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold">Variant replenishment · {variantAlerts.length}</h3>
+            <Button variant="outline" size="sm" onClick={() => void fetchData()} disabled={loading}>
+              <RefreshCw className="h-4 w-4 mr-2" /> Refresh stock
+            </Button>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search products or variants..." aria-label="Search variant alerts" />
+            <Select value={filterCategory} onValueChange={setFilterCategory}>
+              <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">All Categories</SelectItem>
+                {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          {loading ? <p className="py-8 text-center text-muted-foreground">Checking stock…</p> : visibleVariantAlerts.length === 0 ?
+            <p className="py-8 text-center text-muted-foreground">{variantAlerts.length ? "No matching variant alerts" : "No variants need replenishing"}</p> :
+            <div className="overflow-x-auto border-y border-border">
+              <Table>
+                <TableHeader><TableRow><TableHead>Item / Variant</TableHead><TableHead>Stock left</TableHead><TableHead>Alert at ≤</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Action</TableHead></TableRow></TableHeader>
+                <TableBody>{visibleVariantAlerts.map(a => <TableRow key={a.variantId}>
+                  <TableCell><p className="font-medium">{a.itemName}</p><p className="text-sm text-muted-foreground">{a.variantName}</p></TableCell>
+                  <TableCell className="font-semibold">{a.stock}</TableCell><TableCell>{a.threshold}</TableCell>
+                  <TableCell><Badge variant={a.state === "out" ? "destructive" : "secondary"}>{a.state === "out" ? "Sold out" : "Low stock"}</Badge></TableCell>
+                  <TableCell className="text-right"><Button variant="outline" size="sm" onClick={() => {
+                    const item = items.find(i => i.id === a.itemId);
+                    if (item) void openEdit(item);
+                  }}><Edit2 className="h-4 w-4 mr-1" /> Update stock</Button></TableCell>
+                </TableRow>)}</TableBody>
+              </Table>
+            </div>}
+        </TabsContent>}
 
         <TabsContent value="near-expiry" className="mt-0">
           <Card>

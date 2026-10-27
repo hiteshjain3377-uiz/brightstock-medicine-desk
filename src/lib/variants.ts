@@ -121,7 +121,7 @@ export const validateVariantRows = (rows: VariantRow[]): string | null => {
   for (const r of rows) {
     if (r.price === "" || !(Number(r.price) >= 0)) return `Enter a price for ${r.name}`;
     if (r.stock === "" || !(Number(r.stock) >= 0)) return `Enter stock for ${r.name}`;
-    if (r.low_stock_threshold !== "" && (!Number.isFinite(Number(r.low_stock_threshold)) || Number(r.low_stock_threshold) < 0)) return `Enter a non-negative low-stock threshold for ${r.name}`;
+    if (r.low_stock_threshold !== "" && (!Number.isInteger(Number(r.low_stock_threshold)) || Number(r.low_stock_threshold) < 0)) return `Enter a non-negative whole-number low-stock threshold for ${r.name}`;
   }
   const codes = rows.map(r => r.barcode.trim().toUpperCase()).filter(Boolean);
   if (new Set(codes).size !== codes.length) return "Two variants have the same barcode";

@@ -8,9 +8,10 @@ import { syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { CachedDataNote } from "@/components/offline/CachedDataNote";
 import { getStorageModeSync } from "@/lib/storage-mode";
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
-import { matchingPromoCodes } from "@/lib/promo-code-suggestions";
+import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
+import { POSCouponBrowser } from "./POSCouponBrowser";
 import { useState, useEffect, useRef } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2 } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2, TicketPercent } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
@@ -142,6 +143,7 @@ interface LoyaltyDiscount {
 interface PromoCode {
   id: string;
   code: string;
+  description?: string | null;
   discount_type: string;
   discount_value: number;
   min_order_value: number | null;
@@ -323,6 +325,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   }, [duesKey, canUseCustomerContact]);
   const [paymentMethod, setPaymentMethod] = useState<string>("cash");
   const [promoCode, setPromoCode] = useState("");
+  const [couponBrowserOpen, setCouponBrowserOpen] = useState(false);
   const [showPromoSuggestions, setShowPromoSuggestions] = useState(false);
   const [promoSuggestionIdx, setPromoSuggestionIdx] = useState(-1);
   const promoSuggestions = matchingPromoCodes(promoCodes, promoCode);
@@ -478,7 +481,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (!isSpaceShortcut(e)) return;
-      if (isCheckoutOpen) return;
+      if (isCheckoutOpen || couponBrowserOpen) return;
       if (cartCountRef.current === 0) return;
       stopSpaceActivation(e);
       setIsCheckoutOpen(true);
@@ -496,7 +499,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("keyup", onKeyUp, true);
     };
-  }, [isCheckoutOpen]);
+  }, [isCheckoutOpen, couponBrowserOpen]);
 
 
   const fetchCounters = async () => {
@@ -1235,20 +1238,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return null;
   };
 
-  const applyPromoCode = () => {
-    const code = promoCode.trim().toUpperCase();
+  const applyPromoCode = (selectedCode = promoCode) => {
+    const code = selectedCode.trim().toUpperCase();
     if (!code) {
       toast({ title: "Please enter a promo code", variant: "destructive" });
       return;
     }
 
-    const foundPromo = promoCodes.find(p => p.code === code && p.is_active);
+    const foundPromo = promoCodes.find(p => p.code.toUpperCase() === code && p.is_active === true && code !== DEFAULT_PROMOTION_CODE);
     if (!foundPromo) {
       toast({ title: "Invalid or inactive promo code", variant: "destructive" });
       return;
     }
 
-    if (foundPromo.min_order_value && getSubtotal() < foundPromo.min_order_value) {
+    if (!meetsPromoMinimum(foundPromo, getSubtotal())) {
       toast({ 
         title: `Minimum order ${cs}${foundPromo.min_order_value} required`, 
         variant: "destructive" 
@@ -1257,6 +1260,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     }
 
     setAppliedPromo(foundPromo);
+    setPromoCode(foundPromo.code);
+    setCouponBrowserOpen(false);
     setShowPromoSuggestions(false);
     toast({ title: `Promo ${foundPromo.code} applied! ${foundPromo.discount_type === "percentage" ? `${foundPromo.discount_value}%` : `${cs}${Number(foundPromo.discount_value).toFixed(2)}`} off` });
   };
@@ -2221,6 +2226,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           )}
 
           {/* Promo Code Input */}
+          <Button type="button" variant="ghost" size="sm" className="w-full justify-between px-0 text-primary" onClick={() => { setCartDrawerOpen(false); setCouponBrowserOpen(true); }}>
+            <span className="flex items-center gap-2"><TicketPercent className="h-4 w-4" />View coupons</span>
+            <span className="text-xs text-muted-foreground">{activePromoCodes(promoCodes).length} active</span>
+          </Button>
           {!appliedPromo && (
             <div className="flex gap-2">
               <div className="relative flex-1 min-w-0">
@@ -2277,7 +2286,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   </div>
                 )}
               </div>
-              <Button onClick={applyPromoCode} variant="outline">Apply</Button>
+              <Button onClick={() => applyPromoCode()} variant="outline">Apply</Button>
             </div>
           )}
 
@@ -2621,6 +2630,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
 
       {/* Checkout Dialog */}
+      <POSCouponBrowser coupons={promoCodes} subtotal={getSubtotal()} currency={cs} appliedCode={appliedPromo?.code}
+        open={couponBrowserOpen} onOpenChange={setCouponBrowserOpen} onApply={applyPromoCode} />
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
         <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto">
           <DialogHeader>

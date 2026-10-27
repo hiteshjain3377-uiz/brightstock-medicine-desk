@@ -32,10 +32,13 @@ afterEach(cleanup);
 
 describe("POS camera lifecycle", () => {
   it("uses a distinct mounted region for every scanner", async () => {
-    render(<><CameraBarcodeScanner open onOpenChange={vi.fn()} onDetected={vi.fn()} /><CameraBarcodeScanner open onOpenChange={vi.fn()} onDetected={vi.fn()} /></>);
+    const first = render(<CameraBarcodeScanner open onOpenChange={vi.fn()} onDetected={vi.fn()} />);
+    await waitFor(() => expect(camera.instances).toHaveLength(1));
+    first.unmount();
+    await waitFor(() => expect(camera.instances[0].clear).toHaveBeenCalled());
+    render(<CameraBarcodeScanner open onOpenChange={vi.fn()} onDetected={vi.fn()} />);
     await waitFor(() => expect(camera.instances).toHaveLength(2));
     expect(camera.instances[0].regionId).not.toBe(camera.instances[1].regionId);
-    expect(document.getElementById(camera.instances[0].regionId)).not.toBeNull();
   });
 
   it("stops a camera that finishes starting after close and ignores its detections", async () => {

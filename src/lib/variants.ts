@@ -91,12 +91,37 @@ export const variantStockState = (stock: number | null | undefined, threshold: n
   return "ok";
 };
 
+export interface VariantStockRecord {
+  id: string;
+  name: string;
+  stock?: number | null;
+  low_stock_threshold?: number | null;
+}
+
+/** Blank thresholds inherit the inventory default; zero means alert only when sold out. */
+export const variantThreshold = (value: number | null | undefined, fallback: number): number =>
+  value != null && Number.isFinite(value) && value >= 0 ? value : fallback;
+
+/** Alert on the specific SKU, even when its parent product has plenty of stock. */
+export const getVariantStockAlerts = (
+  items: { id: string; name: string; category_id: string }[],
+  variantsByItem: Record<string, VariantStockRecord[]>,
+  defaultThreshold: number,
+) => items.flatMap(item => (variantsByItem[item.id] || []).flatMap(variant => {
+  const threshold = variantThreshold(variant.low_stock_threshold, defaultThreshold);
+  const state = variantStockState(variant.stock, threshold);
+  if (state !== "low" && state !== "out") return [];
+  return [{ itemId: item.id, itemName: item.name, categoryId: item.category_id,
+    variantId: variant.id, variantName: variant.name, stock: variant.stock ?? 0, threshold, state }];
+})).sort((a, b) => (a.state === "out" ? 0 : 1) - (b.state === "out" ? 0 : 1) || a.stock - b.stock || a.itemName.localeCompare(b.itemName));
+
 /** Validate rows before saving; returns an error message or null. */
 export const validateVariantRows = (rows: VariantRow[]): string | null => {
   if (rows.length === 0) return "Add at least one variant value";
   for (const r of rows) {
     if (r.price === "" || !(Number(r.price) >= 0)) return `Enter a price for ${r.name}`;
     if (r.stock === "" || !(Number(r.stock) >= 0)) return `Enter stock for ${r.name}`;
+    if (r.low_stock_threshold !== "" && (!Number.isFinite(Number(r.low_stock_threshold)) || Number(r.low_stock_threshold) < 0)) return `Enter a non-negative low-stock threshold for ${r.name}`;
   }
   const codes = rows.map(r => r.barcode.trim().toUpperCase()).filter(Boolean);
   if (new Set(codes).size !== codes.length) return "Two variants have the same barcode";

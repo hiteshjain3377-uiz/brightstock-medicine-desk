@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildCombinations, syncVariantRows, totalVariantStock, validateVariantRows, buildStockMatrix, variantStockState, normalizeOptions } from "./variants";
+import { buildCombinations, syncVariantRows, totalVariantStock, validateVariantRows, buildStockMatrix, variantStockState, normalizeOptions, getVariantStockAlerts, variantThreshold } from "./variants";
 
 describe("variants", () => {
   it("builds every size × colour combination", () => {
@@ -48,5 +48,46 @@ describe("variants", () => {
     ], "Colour", "Size");
     expect(m.rows).toEqual(["Black"]);
     expect(m.cells["Black::L"]).toBe(7);
+  });
+
+  const products = [{ id: "shirt", name: "T-shirt", category_id: "clothing" }];
+  it("alerts for specific sizes and colours despite healthy total stock", () => {
+    const alerts = getVariantStockAlerts(products, { shirt: [
+      { id: "m", name: "M / Red", stock: 2, low_stock_threshold: 3 },
+      { id: "l", name: "L / Red", stock: 100, low_stock_threshold: 3 },
+    ] }, 10);
+    expect(alerts.map(a => [a.itemName, a.variantName, a.stock, a.threshold, a.state])).toEqual([["T-shirt", "M / Red", 2, 3, "low"]]);
+  });
+  it("includes the threshold boundary and inherits the default when blank", () => {
+    expect(getVariantStockAlerts(products, { shirt: [{ id: "m", name: "M", stock: 10, low_stock_threshold: null }] }, 10)[0]?.state).toBe("low");
+    expect(variantThreshold(0, 10)).toBe(0);
+  });
+  it("shows sold-out variants first and skips untracked stock", () => {
+    const alerts = getVariantStockAlerts(products, { shirt: [
+      { id: "low", name: "M", stock: 1 }, { id: "none", name: "L", stock: null },
+      { id: "out", name: "XL", stock: 0, low_stock_threshold: 0 },
+    ] }, 10);
+    expect(alerts.map(a => [a.variantId, a.state])).toEqual([["out", "out"], ["low", "low"]]);
+  });
+  it("removes an alert when that variant is replenished", () => {
+    const variants = { shirt: [{ id: "m", name: "M", stock: 2, low_stock_threshold: 5 }] };
+    expect(getVariantStockAlerts(products, variants, 10)).toHaveLength(1);
+    variants.shirt[0].stock = 6;
+    expect(getVariantStockAlerts(products, variants, 10)).toHaveLength(0);
+  });
+  it("never includes variants from products outside the active store inventory", () => {
+    expect(getVariantStockAlerts(products, { other: [{ id: "other", name: "200g", stock: 0 }] }, 10)).toEqual([]);
+  });
+  it("rejects invalid thresholds while accepting blank and zero", () => {
+    const rows = syncVariantRows([{ name: "Weight", values: ["200g"] }], [], { price: "20" });
+    rows[0].stock = "5";
+    rows[0].low_stock_threshold = "-1";
+    expect(validateVariantRows(rows)).toMatch(/threshold/);
+    rows[0].low_stock_threshold = "Infinity";
+    expect(validateVariantRows(rows)).toMatch(/threshold/);
+    rows[0].low_stock_threshold = "0";
+    expect(validateVariantRows(rows)).toBeNull();
+    rows[0].low_stock_threshold = "";
+    expect(validateVariantRows(rows)).toBeNull();
   });
 });

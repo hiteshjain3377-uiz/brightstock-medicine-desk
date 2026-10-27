@@ -13,6 +13,8 @@ async function withColumnFallback(
     const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
     const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
     if (!m || REQUIRED.includes(m[1]) || !payloads.some(p => m[1] in p)) break;
+    // Never report a saved alert threshold when the connected store cannot persist it.
+    if (m[1] === "low_stock_threshold" && payloads.some(p => p.low_stock_threshold != null)) break;
     payloads.forEach(p => delete p[m[1]]);
     res = await run(payloads);
   }
@@ -45,8 +47,9 @@ export async function saveItemVariants(storeId: string, itemId: string, rows: Va
   }
   for (const [idx, r] of rows.entries()) {
     if (!r.id) continue;
+    const variantId = r.id;
     const res = await withColumnFallback([toPayload(storeId, itemId, r, idx)], p =>
-      supabase.from("salezy_item_variants").update(p[0] as never).eq("id", r.id!));
+      supabase.from("salezy_item_variants").update(p[0] as never).eq("id", variantId));
     if (res.error) return res;
   }
   const fresh = rows.map((r, idx) => (r.id ? null : toPayload(storeId, itemId, r, idx))).filter(Boolean) as Record<string, unknown>[];

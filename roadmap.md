@@ -1,5 +1,10 @@
 # Default promotion discount
 
+# Individual variant low-stock alerts
+- [x] Add per-variant thresholds and actionable inventory alerts for low/out-of-stock sizes, colours and weights without relying on parent totals; blank inherits the inventory threshold and zero alerts only when sold out.
+- [x] Pass 16 rule/persistence tests and verify creation, saved threshold readback, low/sold-out alerts and replenishment clearing alerts on desktop and a fresh phone-sized demo page; no page errors and latest build OK.
+- [ ] Verify real-store variant threshold persistence and sales-driven stock: authorized connected-store access is unavailable, and the previously supplied variant schema update must be applied there.
+
 # POS mobile camera scanner
 - [x] Remove duplicate camera dialogs from repeated POS cart layouts; isolate scanner regions and serialize start/stop with retry and photo capture fallback.
 - [x] Four camera lifecycle tests pass; Chromium simulated-video CODE128 decoding and photo decoding add a sample product to the POS cart at phone, tablet and desktop sizes, with one correctly placed preview, no page errors and close/reopen cleanup. Permission-denied guidance and Retry passed. Latest build OK; production camera hardware and real-store checkout were not exercised.

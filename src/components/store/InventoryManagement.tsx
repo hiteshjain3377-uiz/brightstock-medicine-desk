@@ -36,7 +36,7 @@ import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantStockMatrix";
 import { saveItemVariants } from "@/lib/variant-persistence";
-import { totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
+import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
 
 interface InventoryItem {
   id: string;
@@ -128,8 +128,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [nearDays, setNearDays] = useState(() => getNearExpiryDays(storeId));
   const { isPro: canUseVariants } = useSubscriptionTier(storeId);
   const [variantsByItem, setVariantsByItem] = useState<Record<string, StockVariant[]>>({});
-  type VariantDraft = { name: string; price: string; stock: string; barcode: string };
-  const EMPTY_DRAFT: VariantDraft = { name: "", price: "", stock: "", barcode: "" };
+  type VariantDraft = { name: string; price: string; stock: string; barcode: string; low_stock_threshold: string };
+  const EMPTY_DRAFT: VariantDraft = { name: "", price: "", stock: "", barcode: "", low_stock_threshold: "" };
   const [variantDrafts, setVariantDrafts] = useState<Record<string, VariantDraft>>({});
   const [extraVariants, setExtraVariants] = useState<VariantRow[][]>([]);
   const [variantOptions, setVariantOptions] = useState<VariantOption[]>([]);
@@ -139,7 +139,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   // Load threshold from localStorage
   useEffect(() => {
     const saved = localStorage.getItem(`inventory_low_stock_threshold_${storeId}`);
-    if (saved) setLowStockThreshold(parseInt(saved));
+    setLowStockThreshold(saved && Number.isFinite(Number(saved)) && Number(saved) >= 0 ? Number(saved) : 10);
+    setAlertDismissed(false);
     setNearDays(getNearExpiryDays(storeId));
   }, [storeId]);
 
@@ -184,6 +185,19 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   useEffect(() => { fetchData(); }, [storeId]);
+
+  // Refresh sales-driven variant stock while this store's inventory is mounted.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible" && !addDialogOpen) void fetchData(); };
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [storeId, addDialogOpen]);
 
 
   const handleStockUpdate = async (itemId: string, newStock: string) => {
@@ -410,7 +424,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const hadVariants = idx === 0 && editItem && (variantsByItem[editItem.id] || []).length > 0;
       if (e.rows.length || hadVariants) {
         const vres: any = await saveItemVariants(storeId, res.id, e.rows);
-        if (vres.error) toast({ title: `${e.label} saved, but variants failed`, description: vres.error.message, variant: "destructive" });
+        if (vres.error) {
+          toast({ title: `${e.label}: variants could not be saved`, description: vres.error.message, variant: "destructive" });
+          void fetchData();
+          return;
+        }
       }
       saved++;
     }
@@ -431,7 +449,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       if (rows.some(r => r.name.trim().toLowerCase() === name.toLowerCase())) { toast({ title: `${name} is already added`, variant: "destructive" }); return; }
       const price = d.price !== "" ? d.price : basePrice;
       if (price === "") { toast({ title: `Enter a price for ${name}`, variant: "destructive" }); return; }
-      setRows(list => [...list, { name, option_values: { Variant: name }, price, cost_price: "", stock: d.stock === "" ? "0" : d.stock, barcode: d.barcode.trim(), sku: "", low_stock_threshold: "" }]);
+      const row: VariantRow = { name, option_values: { Variant: name }, price, cost_price: "", stock: d.stock === "" ? "0" : d.stock, barcode: d.barcode.trim(), sku: "", low_stock_threshold: d.low_stock_threshold };
+      const error = validateVariantRows([row]);
+      if (error) { toast({ title: error, variant: "destructive" }); return; }
+      setRows(list => [...list, row]);
       setVariantDrafts(m => ({ ...m, [key]: EMPTY_DRAFT }));
     };
     return (
@@ -441,9 +462,16 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <p className="text-xs text-muted-foreground">{canUseVariants ? "Add sizes, colours or weights with their own price, stock and barcode" : "Pro plan only"}</p>
         </div>
         {rows.map((r, i) => (
-          <div key={r.id ?? i} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
-            <span className="flex-1 font-medium truncate">{r.name}</span>
-            <span className="text-xs text-muted-foreground">Stock {r.stock || 0}</span>
+          <div key={r.id ?? i} className="flex flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+            <span className="flex-1 min-w-24 font-medium break-words">{r.name}</span>
+            <label className="text-xs text-muted-foreground">Stock
+              <Input className="h-8 w-20 mt-1" type="number" min="0" step="any" value={r.stock} aria-label={`Stock for ${r.name}`}
+                onChange={e => setRows(list => list.map((v, j) => j === i ? { ...v, stock: e.target.value } : v))} />
+            </label>
+            <label className="text-xs text-muted-foreground">Alert at ≤
+              <Input className="h-8 w-24 mt-1" type="number" min="0" step="1" value={r.low_stock_threshold} placeholder={String(lowStockThreshold)} aria-label={`Low-stock threshold for ${r.name}`}
+                onChange={e => setRows(list => list.map((v, j) => j === i ? { ...v, low_stock_threshold: e.target.value } : v))} />
+            </label>
             {r.barcode && <span className="text-xs text-muted-foreground hidden sm:inline">{r.barcode}</span>}
             <span className="font-medium">{cs}{r.price}</span>
             <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove ${r.name}`}
@@ -453,10 +481,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </div>
         ))}
         {canUseVariants && (
-          <div className="grid grid-cols-2 sm:grid-cols-[1.5fr_1fr_1fr_1.5fr_auto] gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <Input value={d.name} onChange={e => setD({ name: e.target.value })} placeholder="e.g. 200g, L, Red" aria-label="Variant name" />
             <Input type="number" min="0" step="any" value={d.price} onChange={e => setD({ price: e.target.value })} placeholder={`${cs} Price`} aria-label="Variant price" />
             <Input type="number" min="0" step="any" value={d.stock} onChange={e => setD({ stock: e.target.value })} placeholder="Stock" aria-label="Variant stock" />
+            <label className="text-xs text-muted-foreground">Alert at ≤
+              <Input type="number" min="0" step="1" value={d.low_stock_threshold} onChange={e => setD({ low_stock_threshold: e.target.value })} placeholder={String(lowStockThreshold)} aria-label="Variant low-stock threshold" />
+            </label>
             <div className="flex gap-1">
               <Input value={d.barcode} onChange={e => setD({ barcode: e.target.value })} placeholder="Barcode" aria-label="Variant barcode" />
               <Button type="button" variant="outline" size="sm" className="shrink-0 px-2 text-xs" onClick={async () => {
@@ -723,13 +754,21 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   // Filtering
+  const variantAlerts = canUseVariants ? getVariantStockAlerts(items, variantsByItem, lowStockThreshold) : [];
+  const visibleVariantAlerts = variantAlerts.filter(a =>
+    (filterCategory === "all" || a.categoryId === filterCategory) &&
+    `${a.itemName} ${a.variantName}`.toLowerCase().includes(searchQuery.toLowerCase()));
+  const variantAlertSignature = variantAlerts.map(a => `${a.variantId}:${a.stock}:${a.threshold}`).join("|");
+  useEffect(() => { setAlertDismissed(false); }, [variantAlertSignature]);
   const filtered = items.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (canUseVariants && (variantsByItem[item.id] || []).some(v => v.name.toLowerCase().includes(searchQuery.toLowerCase()))) ||
       (item.description || "").toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = filterCategory === "all" || item.category_id === filterCategory;
     const matchesStock = filterStock === "all" ||
       (filterStock === "low" && item.stock !== null && item.stock > 0 && item.stock <= lowStockThreshold) ||
       (filterStock === "out" && item.stock !== null && item.stock <= 0) ||
+      (filterStock === "variants" && variantAlerts.some(a => a.itemId === item.id)) ||
       (filterStock === "in" && (item.stock === null || item.stock > lowStockThreshold));
     return matchesSearch && matchesCategory && matchesStock;
   });
@@ -799,6 +838,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="inventory">Inventory</TabsTrigger>
+          {canUseVariants && <TabsTrigger value="variant-alerts" className="gap-1.5">
+            Variant Alerts
+            {variantAlerts.length > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{variantAlerts.length}</Badge>}
+          </TabsTrigger>}
           <TabsTrigger value="near-expiry" className="gap-1.5">
             Near Expiry
             {nearExpiryItems.length > 0 && (
@@ -809,6 +852,16 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
         </TabsList>
         <TabsContent value="inventory" className="space-y-6 mt-0">
+      {variantAlerts.length > 0 && !alertDismissed && (
+        <div className="border-y border-border bg-accent/10 px-4 py-3 flex flex-wrap items-center gap-3">
+          <Bell className="h-5 w-5 text-accent shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold">{variantAlerts.length} variant{variantAlerts.length === 1 ? "" : "s"} need replenishing</p>
+            <p className="text-sm text-muted-foreground break-words">{variantAlerts.slice(0, 3).map(a => `${a.itemName} · ${a.variantName}: ${a.stock} left`).join("; ")}</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => setInvTab("variant-alerts")}>View variant alerts</Button>
+        </div>
+      )}
       {/* Low Stock Alert Banner */}
       {lowStockItems.length > 0 && !alertDismissed && (
         <Card className="border-yellow-500/50 bg-yellow-500/5">
@@ -922,6 +975,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 <SelectItem value="in">In Stock</SelectItem>
                 <SelectItem value="low">Low Stock (≤{lowStockThreshold})</SelectItem>
                 <SelectItem value="out">Out of Stock</SelectItem>
+                {canUseVariants && <SelectItem value="variants">Variants need stock</SelectItem>}
               </SelectContent>
             </Select>
           </div>
@@ -965,10 +1019,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                           {variantsByItem[item.id]?.length ? (
                             <>
                               <VariantChips variants={variantsByItem[item.id]} threshold={lowStockThreshold} />
-                              <button type="button" className="mt-1 text-[11px] font-medium text-primary hover:underline"
+                              <Button type="button" variant="link" className="h-auto p-0 mt-1 text-[11px] font-medium"
                                 onClick={() => setMatrixItem({ name: item.name, variants: variantsByItem[item.id] })}>
                                 {variantsByItem[item.id].length} variants · View stock
-                              </button>
+                              </Button>
                             </>
                           ) : null}
                           {item.description && (
@@ -1059,6 +1113,40 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         </CardContent>
       </Card>
         </TabsContent>
+
+        {canUseVariants && <TabsContent value="variant-alerts" className="mt-0 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold">Variant replenishment · {variantAlerts.length}</h3>
+            <Button variant="outline" size="sm" onClick={() => void fetchData()} disabled={loading}>
+              <RefreshCw className="h-4 w-4 mr-2" /> Refresh stock
+            </Button>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search products or variants..." aria-label="Search variant alerts" />
+            <Select value={filterCategory} onValueChange={setFilterCategory}>
+              <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">All Categories</SelectItem>
+                {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          {loading ? <p className="py-8 text-center text-muted-foreground">Checking stock…</p> : visibleVariantAlerts.length === 0 ?
+            <p className="py-8 text-center text-muted-foreground">{variantAlerts.length ? "No matching variant alerts" : "No variants need replenishing"}</p> :
+            <div className="overflow-x-auto border-y border-border">
+              <Table>
+                <TableHeader><TableRow><TableHead>Item / Variant</TableHead><TableHead>Stock left</TableHead><TableHead>Alert at ≤</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Action</TableHead></TableRow></TableHeader>
+                <TableBody>{visibleVariantAlerts.map(a => <TableRow key={a.variantId}>
+                  <TableCell><p className="font-medium">{a.itemName}</p><p className="text-sm text-muted-foreground">{a.variantName}</p></TableCell>
+                  <TableCell className="font-semibold">{a.stock}</TableCell><TableCell>{a.threshold}</TableCell>
+                  <TableCell><Badge variant={a.state === "out" ? "destructive" : "secondary"}>{a.state === "out" ? "Sold out" : "Low stock"}</Badge></TableCell>
+                  <TableCell className="text-right"><Button variant="outline" size="sm" onClick={() => {
+                    const item = items.find(i => i.id === a.itemId);
+                    if (item) void openEdit(item);
+                  }}><Edit2 className="h-4 w-4 mr-1" /> Update stock</Button></TableCell>
+                </TableRow>)}</TableBody>
+              </Table>
+            </div>}
+        </TabsContent>}
 
         <TabsContent value="near-expiry" className="mt-0">
           <Card>

@@ -33,6 +33,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PurchaseUnitSelect } from "./PurchaseUnitSelect";
 import { generateUniqueBarcode } from "@/lib/barcode-generator";
 import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { VariantEditor } from "./VariantEditor";
+import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantStockMatrix";
+import { saveItemVariants } from "@/lib/variant-persistence";
+import { totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
 
 interface InventoryItem {
   id: string;
@@ -74,6 +79,7 @@ const EMPTY_FORM = {
   batch_number: "",
   manufacture_date: "",
   expiry_date: "",
+  brand: "",
 };
 
 type ItemForm = typeof EMPTY_FORM;
@@ -121,6 +127,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [invTab, setInvTab] = useState("inventory");
   const [historyKey, setHistoryKey] = useState(0);
   const [nearDays, setNearDays] = useState(() => getNearExpiryDays(storeId));
+  const { isPro: canUseVariants } = useSubscriptionTier(storeId);
+  const [variantsByItem, setVariantsByItem] = useState<Record<string, StockVariant[]>>({});
+  const [hasVariants, setHasVariants] = useState(false);
+  const [variantOptions, setVariantOptions] = useState<VariantOption[]>([]);
+  const [variantRows, setVariantRows] = useState<VariantRow[]>([]);
+  const [matrixItem, setMatrixItem] = useState<{ name: string; variants: StockVariant[] } | null>(null);
 
   // Load threshold from localStorage
   useEffect(() => {
@@ -146,6 +158,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       cq(ck(storeId, "inv:item_names"), () => supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
+    const { data: vars } = await cq(ck(storeId, "inv:variants"), () => supabase.from("salezy_item_variants").select("*").eq("store_id", storeId).order("display_order"), { fresh: true });
+    const grouped: Record<string, StockVariant[]> = {};
+    ((vars || []) as any[]).forEach(v => { (grouped[v.catalog_item_id] ||= []).push(v); });
+    setVariantsByItem(grouped);
 
     const categoryMap: Record<string, string> = {};
     (cats || []).forEach(c => { categoryMap[c.id] = c.name; });
@@ -223,6 +239,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setFormData({ ...EMPTY_FORM });
     setExtraItems([]);
     setDialogTab("basics");
+    setHasVariants(false);
+    setVariantOptions([]);
+    setVariantRows([]);
   };
 
   // ---- Barcode auto-fill / generation ----
@@ -315,10 +334,41 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       batch_number: f.batch_number.trim() || null,
       manufacture_date: f.manufacture_date || null,
       expiry_date: f.expiry_date || null,
+      brand: f.brand.trim() || null,
     };
   };
 
   const handleSaveItem = async () => {
+    const useVariants = hasVariants && canUseVariants;
+    if (useVariants) {
+      const err = !formData.name.trim() || !formData.category_id ? "Please fill Name and Category" : validateVariantRows(variantRows);
+      if (err) { setDialogTab("basics"); toast({ title: err, variant: "destructive" }); return; }
+      const total = totalVariantStock(variantRows.map(r => ({ stock: r.stock })));
+      const minPrice = Math.min(...variantRows.map(r => Number(r.price) || 0));
+      const payload: Record<string, unknown> = {
+        ...buildPayload({ ...formData, stock: String(total), price: String(minPrice) }),
+        has_variants: true,
+        variant_options: variantOptions,
+      };
+      const run = () => editItem
+        ? supabase.from("salezy_catalog_items").update(payload as never).eq("id", editItem.id).select("id").maybeSingle()
+        : supabase.from("salezy_catalog_items").insert(payload as never).select("id").maybeSingle();
+      let res: any = await run();
+      for (let i = 0; i < 10 && res.error; i++) {
+        const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
+        const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
+        if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+        delete payload[m[1]];
+        res = await run();
+      }
+      const itemId = editItem?.id ?? res.data?.id;
+      if (res.error || !itemId) { toast({ title: "Failed to save item", description: res.error?.message, variant: "destructive" }); return; }
+      const vres: any = await saveItemVariants(storeId, itemId, variantRows);
+      if (vres.error) { toast({ title: "Item saved, but variants failed", description: vres.error.message, variant: "destructive" }); }
+      else toast({ title: `${formData.name.trim()} saved with ${variantRows.length} variants` });
+      setAddDialogOpen(false); setEditItem(null); resetForm(); fetchData();
+      return;
+    }
     if (!formData.name.trim() || !formData.price || !formData.category_id || formData.stock === "") {
       setDialogTab("basics");
       toast({ title: "Please fill required fields (Name, Category, Stock, Selling Price)", variant: "destructive" });
@@ -378,6 +428,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       stock: item.stock !== null ? item.stock.toString() : "",
     };
     setFormData(base);
+    const existing = variantsByItem[item.id] || [];
+    setHasVariants(existing.length > 0);
+    setVariantRows(existing.map((v: any) => ({
+      id: v.id, name: v.name, option_values: v.option_values || { Variant: v.name },
+      price: String(v.price ?? ""), cost_price: v.cost_price == null ? "" : String(v.cost_price),
+      stock: v.stock == null ? "" : String(v.stock), barcode: v.barcode ?? "", sku: v.sku ?? "",
+      low_stock_threshold: v.low_stock_threshold == null ? "" : String(v.low_stock_threshold),
+    })));
     setAddDialogOpen(true);
     const { data } = await cq(ck(storeId, "inv:item", item.id), () => supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
     if (data) {
@@ -393,7 +451,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         batch_number: d.batch_number ?? "",
         manufacture_date: d.manufacture_date ?? "",
         expiry_date: d.expiry_date ?? "",
+        brand: d.brand ?? "",
       }));
+      if (Array.isArray(d.variant_options) && d.variant_options.length) setVariantOptions(d.variant_options);
+      else {
+        const ex = variantsByItem[item.id] || [];
+        if (ex.length) setVariantOptions([{ name: "Variant", values: ex.map(v => v.name) }]);
+      }
     }
   };
 
@@ -842,6 +906,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <TableCell>
                         <div>
                           <p className="font-medium">{item.name}</p>
+                          {variantsByItem[item.id]?.length ? (
+                            <>
+                              <VariantChips variants={variantsByItem[item.id]} threshold={lowStockThreshold} />
+                              <button type="button" className="mt-1 text-[11px] font-medium text-primary hover:underline"
+                                onClick={() => setMatrixItem({ name: item.name, variants: variantsByItem[item.id] })}>
+                                {variantsByItem[item.id].length} variants · View stock
+                              </button>
+                            </>
+                          ) : null}
                           {item.description && (
                             <p className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">{item.description}</p>
                           )}
@@ -1070,7 +1143,27 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <p className="text-xs text-muted-foreground">NA shows no veg/non-veg marker in the list.</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Brand</Label>
+                    <Input value={formData.brand} onChange={e => setFormData(f => ({ ...f, brand: e.target.value }))} placeholder="e.g. Haldiram, Levi's" />
+                  </div>
+                  <div className="flex items-end justify-between gap-2 rounded-lg border border-border px-3 py-2">
+                    <div>
+                      <p className="text-xs font-medium">This item has variants</p>
+                      <p className="text-[10px] text-muted-foreground">{canUseVariants ? "Size, colour, weight…" : "Pro plan only"}</p>
+                    </div>
+                    <Switch checked={hasVariants && canUseVariants} disabled={!canUseVariants}
+                      onCheckedChange={v => { setHasVariants(v); if (v) setExtraItems([]); }} aria-label="This item has variants" />
+                  </div>
+                </div>
+
+                {hasVariants && canUseVariants && (
+                  <VariantEditor storeId={storeId} options={variantOptions} rows={variantRows} defaultPrice={formData.price}
+                    onChange={(o, r) => { setVariantOptions(o); setVariantRows(r); }} />
+                )}
+
+                <div className={cn("grid grid-cols-3 gap-3", hasVariants && canUseVariants && "hidden")}>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Stock *</Label>
                     <Input type="number" min="0" step="any" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Qty" />
@@ -1163,7 +1256,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 );
               })}
 
-              {!editItem && (
+              {!editItem && !(hasVariants && canUseVariants) && (
                 <>
                   <Button type="button" variant="outline" className="mt-3" onClick={() => {
                     const idx = extraItems.length;

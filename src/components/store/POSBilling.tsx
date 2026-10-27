@@ -941,6 +941,16 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const code = (raw ?? scanValue).trim();
     setScanValue("");
     if (!code) return;
+    const variantHit = variants.find(v => String((v as any).barcode || "").trim().toLowerCase() === code.toLowerCase());
+    if (variantHit) {
+      const parent = catalogItems.find(i => i.id === variantHit.catalog_item_id);
+      const vStock = (variantHit as any).stock;
+      if (!parent) toast({ title: "Product not found", description: `No product with barcode ${code}`, variant: "destructive" });
+      else if (vStock != null && Number(vStock) <= 0) toast({ title: "Out of stock", description: `${parent.name} – ${variantHit.name} is sold out`, variant: "destructive" });
+      else handleAddItemClick(parent, variantHit);
+      if (raw === undefined) requestAnimationFrame(() => scanInputRef.current?.focus());
+      return;
+    }
     const item = catalogItems.find(i => String((i as any).barcode || "").trim().toLowerCase() === code.toLowerCase());
     if (!item) {
       toast({ title: "Product not found", description: `No product with barcode ${code}`, variant: "destructive" });
@@ -2538,6 +2548,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           variant="outline"
                           size="sm"
                           className="h-6 text-xs px-2"
+                          disabled={(v as any).stock != null && Number((v as any).stock) <= 0}
+                          title={(v as any).stock != null ? `${(v as any).stock} left` : undefined}
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -2560,6 +2572,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           }}
                         >
                           {v.name} {cs}{v.price}
+                          {(v as any).stock != null && <span className="ml-1 text-muted-foreground">({(v as any).stock})</span>}
                         </Button>
                       ))}
                     </div>

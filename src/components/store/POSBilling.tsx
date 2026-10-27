@@ -8,10 +8,10 @@ import { syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { CachedDataNote } from "@/components/offline/CachedDataNote";
 import { getStorageModeSync } from "@/lib/storage-mode";
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
-import { matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
+import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
 import { POSCouponBrowser } from "./POSCouponBrowser";
 import { useState, useEffect, useRef } from "react";
-import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2 } from "lucide-react";
+import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2, TicketPercent } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { ManualPlatformOrder } from "./ManualPlatformOrder";
@@ -2226,8 +2226,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           )}
 
           {/* Promo Code Input */}
-          <POSCouponBrowser coupons={promoCodes} subtotal={getSubtotal()} currency={cs} appliedCode={appliedPromo?.code}
-            open={couponBrowserOpen} onOpenChange={setCouponBrowserOpen} onApply={applyPromoCode} />
+          <Button type="button" variant="ghost" size="sm" className="w-full justify-between px-0 text-primary" onClick={() => { setCartDrawerOpen(false); setCouponBrowserOpen(true); }}>
+            <span className="flex items-center gap-2"><TicketPercent className="h-4 w-4" />View coupons</span>
+            <span className="text-xs text-muted-foreground">{activePromoCodes(promoCodes).length} active</span>
+          </Button>
           {!appliedPromo && (
             <div className="flex gap-2">
               <div className="relative flex-1 min-w-0">
@@ -2628,6 +2630,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
 
       {/* Checkout Dialog */}
+      <POSCouponBrowser coupons={promoCodes} subtotal={getSubtotal()} currency={cs} appliedCode={appliedPromo?.code}
+        open={couponBrowserOpen} onOpenChange={setCouponBrowserOpen} onApply={applyPromoCode} />
       <Dialog open={isCheckoutOpen} onOpenChange={setIsCheckoutOpen}>
         <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto">
           <DialogHeader>

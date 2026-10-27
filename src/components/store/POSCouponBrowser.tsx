@@ -1,6 +1,6 @@
 import { TicketPercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { activePromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
 import { round2 } from "@/lib/money";
 
@@ -28,12 +28,6 @@ export function POSCouponBrowser({ coupons, subtotal, currency, appliedCode, ope
   const active = activePromoCodes(coupons);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="ghost" size="sm" className="w-full justify-between px-0 text-primary">
-          <span className="flex items-center gap-2"><TicketPercent className="h-4 w-4" />View coupons</span>
-          <span className="text-xs text-muted-foreground">{active.length} active</span>
-        </Button>
-      </DialogTrigger>
       <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[85dvh] flex flex-col rounded-lg p-4 sm:p-6">
         <DialogHeader className="pr-6 text-left">
           <DialogTitle className="flex items-center gap-2"><TicketPercent className="h-5 w-5 text-primary" />Available coupons</DialogTitle>

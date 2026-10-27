@@ -1,8 +1,8 @@
 # Default promotion discount
 
 # POS coupon browser
-- [ ] Add a shared active-store coupon browser to Admin POS and cash-counter POS, retaining typed suggestions and existing discount rules.
-- [ ] Verify coupon selection, minimum-order restrictions and both checkout views.
+- [x] Add a shared active-store coupon browser to Admin POS and cash-counter POS, retaining typed suggestions and existing discount rules.
+- [x] Verify 17 coupon/discount tests, Admin demo selection, phone-sized coupon layout without overflow and password-unlocked cash-counter selection with isolated store responses; minimum-order restrictions and inactive/default exclusions passed. Real connected-store access remains unavailable, so production checkout was not exercised.
 
 # Attached iPhone counter fix
 - [x] Add a separate manifest-free iPhone install document with shared exact-counter query validation, SALEzy branding and the existing uploaded icon served locally for Safari; retain Android installation, Admin identity and billing/offline protections.

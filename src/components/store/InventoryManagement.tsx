@@ -1356,6 +1356,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <VariantStockMatrix open={!!matrixItem} onOpenChange={o => !o && setMatrixItem(null)}
+        itemName={matrixItem?.name ?? ""} variants={matrixItem?.variants ?? []} threshold={lowStockThreshold} />
     </div>
   );
 };

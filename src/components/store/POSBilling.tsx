@@ -2572,6 +2572,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           }}
                         >
                           {v.name} {cs}{v.price}
+                          {(v as any).stock != null && <span className="ml-1 text-muted-foreground">({(v as any).stock})</span>}
                         </Button>
                       ))}
                     </div>

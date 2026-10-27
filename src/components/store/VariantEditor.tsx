@@ -43,7 +43,7 @@ export const VariantEditor = ({ storeId, options, rows, defaultPrice, onChange }
     const next = [...rows];
     for (let i = 0; i < next.length; i++) {
       if (!next[i].barcode) {
-        try { next[i] = { ...next[i], barcode: await generateUniqueBarcode(storeId) }; } catch { /* skip */ }
+        try { next[i] = { ...next[i], barcode: await generateUniqueBarcode(next.map(r => r.barcode)) }; } catch { /* skip */ }
       }
     }
     onChange(options, next);

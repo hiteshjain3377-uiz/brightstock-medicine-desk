@@ -77,6 +77,7 @@ export const PRO_FEATURES = [
   "Counter & Staff Performance Analytics",
   "Advanced Customer Insights",
   "Customer Lifetime Value Tracking",
+  "Inventory Variants (Size, Colour, Weight)",
 ];
 
 // Features included in the Local (Desktop) plan — all data stays on the user's PC.

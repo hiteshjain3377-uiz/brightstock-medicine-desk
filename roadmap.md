@@ -2,7 +2,7 @@
 
 # POS mobile camera scanner
 - [x] Remove duplicate camera dialogs from repeated POS cart layouts; isolate scanner regions and serialize start/stop with retry and photo capture fallback.
-- [ ] Verify barcode detection, cart additions, responsive previews, permission failures and close/reopen cleanup.
+- [x] Four camera lifecycle tests pass; Chromium simulated-video CODE128 decoding and photo decoding add a sample product to the POS cart at phone, tablet and desktop sizes, with one correctly placed preview, no page errors and close/reopen cleanup. Permission-denied guidance and Retry passed. Latest build OK; production camera hardware and real-store checkout were not exercised.
 - [ ] Verify physical iPhone/Android cameras; actual phone hardware is unavailable in the sandbox.
 
 # POS coupon browser

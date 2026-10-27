@@ -424,7 +424,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const hadVariants = idx === 0 && editItem && (variantsByItem[editItem.id] || []).length > 0;
       if (e.rows.length || hadVariants) {
         const vres: any = await saveItemVariants(storeId, res.id, e.rows);
-        if (vres.error) toast({ title: `${e.label} saved, but variants failed`, description: vres.error.message, variant: "destructive" });
+        if (vres.error) {
+          toast({ title: `${e.label}: variants could not be saved`, description: vres.error.message, variant: "destructive" });
+          void fetchData();
+          return;
+        }
       }
       saved++;
     }
@@ -465,7 +469,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 onChange={e => setRows(list => list.map((v, j) => j === i ? { ...v, stock: e.target.value } : v))} />
             </label>
             <label className="text-xs text-muted-foreground">Alert at ≤
-              <Input className="h-8 w-24 mt-1" type="number" min="0" step="any" value={r.low_stock_threshold} placeholder={String(lowStockThreshold)} aria-label={`Low-stock threshold for ${r.name}`}
+              <Input className="h-8 w-24 mt-1" type="number" min="0" step="1" value={r.low_stock_threshold} placeholder={String(lowStockThreshold)} aria-label={`Low-stock threshold for ${r.name}`}
                 onChange={e => setRows(list => list.map((v, j) => j === i ? { ...v, low_stock_threshold: e.target.value } : v))} />
             </label>
             {r.barcode && <span className="text-xs text-muted-foreground hidden sm:inline">{r.barcode}</span>}
@@ -482,7 +486,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Input type="number" min="0" step="any" value={d.price} onChange={e => setD({ price: e.target.value })} placeholder={`${cs} Price`} aria-label="Variant price" />
             <Input type="number" min="0" step="any" value={d.stock} onChange={e => setD({ stock: e.target.value })} placeholder="Stock" aria-label="Variant stock" />
             <label className="text-xs text-muted-foreground">Alert at ≤
-              <Input type="number" min="0" step="any" value={d.low_stock_threshold} onChange={e => setD({ low_stock_threshold: e.target.value })} placeholder={String(lowStockThreshold)} aria-label="Variant low-stock threshold" />
+              <Input type="number" min="0" step="1" value={d.low_stock_threshold} onChange={e => setD({ low_stock_threshold: e.target.value })} placeholder={String(lowStockThreshold)} aria-label="Variant low-stock threshold" />
             </label>
             <div className="flex gap-1">
               <Input value={d.barcode} onChange={e => setD({ barcode: e.target.value })} placeholder="Barcode" aria-label="Variant barcode" />

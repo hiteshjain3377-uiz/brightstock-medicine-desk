@@ -88,6 +88,7 @@ export const CameraBarcodeScanner = ({ open, onOpenChange, onDetected }: Props) 
     })();
     return () => {
       cancelled = true;
+      if (scannerRef.current === scanner) scannerRef.current = null;
       settled.current = (async () => {
         await start;
         await photoJob.current;
@@ -114,7 +115,6 @@ export const CameraBarcodeScanner = ({ open, onOpenChange, onDetected }: Props) 
       } finally {
         if (scannerRef.current === scanner) {
           setStarting(false);
-          setAttempt(value => value + 1);
         }
       }
     })();

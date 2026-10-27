@@ -2081,11 +2081,6 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             <Camera className="w-4 h-4" />
           </Button>
         </div>
-        <CameraBarcodeScanner
-          open={cameraOpen}
-          onOpenChange={(o) => { setCameraOpen(o); if (!o) requestAnimationFrame(() => scanInputRef.current?.focus()); }}
-          onDetected={(code) => handleBarcodeScan(code)}
-        />
       </div>
 
       {/* Cart Items */}
@@ -2641,6 +2636,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </DrawerContent>
       </Drawer>
 
+
+      {/* One camera session shared by desktop and mobile cart layouts. */}
+      <CameraBarcodeScanner
+        open={cameraOpen}
+        onOpenChange={(o) => { setCameraOpen(o); if (!o) requestAnimationFrame(() => scanInputRef.current?.focus()); }}
+        onDetected={(code) => handleBarcodeScan(code)}
+      />
 
       {/* Checkout Dialog */}
       <POSCouponBrowser coupons={promoCodes} subtotal={getSubtotal()} currency={cs} appliedCode={appliedPromo?.code}

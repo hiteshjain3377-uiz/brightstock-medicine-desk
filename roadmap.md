@@ -1,5 +1,10 @@
 # Default promotion discount
 
+# POS mobile camera scanner
+- [x] Remove duplicate camera dialogs from repeated POS cart layouts; isolate scanner regions and serialize start/stop with retry and photo capture fallback.
+- [ ] Verify barcode detection, cart additions, responsive previews, permission failures and close/reopen cleanup.
+- [ ] Verify physical iPhone/Android cameras; actual phone hardware is unavailable in the sandbox.
+
 # POS coupon browser
 - [x] Add a shared active-store coupon browser to Admin POS and cash-counter POS, retaining typed suggestions and existing discount rules.
 - [x] Verify 17 coupon/discount tests, Admin demo selection, phone-sized coupon layout without overflow and password-unlocked cash-counter selection with isolated store responses; minimum-order restrictions and inactive/default exclusions passed. Real connected-store access remains unavailable, so production checkout was not exercised.

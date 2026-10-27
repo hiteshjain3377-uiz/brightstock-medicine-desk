@@ -383,9 +383,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
       hsn_code: pick(x.hsn_code, formData.hsn_code),
       gst_rate: pick(x.gst_rate ?? "", formData.gst_rate),
-      batch_number: pick(x.batch_number, formData.batch_number),
-      manufacture_date: pick(x.manufacture_date, formData.manufacture_date),
-      expiry_date: pick(x.expiry_date, formData.expiry_date),
+      batch_number: x.batch_number,
+      manufacture_date: x.manufacture_date,
+      expiry_date: x.expiry_date,
     }));
     const codes = [formData, ...extras].map(x => x.barcode.trim().toUpperCase()).filter(Boolean);
     if (new Set(codes).size !== codes.length) {
@@ -1091,13 +1091,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Inventory Item"}</DialogTitle>
           </DialogHeader>
-          <Tabs value={dialogTab} onValueChange={v => setDialogTab(v as "basics" | "extras")}>
-            <TabsList className="grid w-full grid-cols-2 gap-1 bg-muted/60 p-1 rounded-lg">
-              <TabsTrigger value="basics" className="w-full rounded-md shadow-none data-[state=active]:bg-background data-[state=active]:shadow-sm">Basics</TabsTrigger>
-              <TabsTrigger value="extras" className="w-full rounded-md shadow-none data-[state=active]:bg-background data-[state=active]:shadow-sm">Extras</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="basics" className="mt-4">
+          <div>
               <div className="rounded-xl border border-border p-3 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
@@ -1200,6 +1194,21 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                   <p className="col-span-2 self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
                 </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Batch</Label>
+                    <Input value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">MFG Date</Label>
+                    <Input type="date" value={formData.manufacture_date} onChange={e => setFormData(f => ({ ...f, manufacture_date: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Expiry Date</Label>
+                    <Input type="date" value={formData.expiry_date} onChange={e => setFormData(f => ({ ...f, expiry_date: e.target.value }))} />
+                  </div>
+                </div>
               </div>
 
               {!editItem && extraItems.map((ex, i) => {
@@ -1270,32 +1279,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   )}
                 </>
               )}
-            </TabsContent>
-
-            <TabsContent value="extras" className="mt-4">
-              <div className="rounded-xl border border-border p-3 space-y-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Batch</Label>
-                  <Input value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">MFG Date</Label>
-                    <Input type="date" value={formData.manufacture_date} onChange={e => setFormData(f => ({ ...f, manufacture_date: e.target.value }))} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Expiry Date</Label>
-                    <Input type="date" value={formData.expiry_date} onChange={e => setFormData(f => ({ ...f, expiry_date: e.target.value }))} />
-                  </div>
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+          </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => { setAddDialogOpen(false); setEditItem(null); resetForm(); }}>Cancel</Button>
-            {dialogTab === "basics" && (
-              <Button variant="secondary" onClick={() => setDialogTab("extras")}>Next</Button>
-            )}
             <Button onClick={handleSaveItem}>{editItem ? "Update" : "Add Item"}</Button>
           </DialogFooter>
         </DialogContent>

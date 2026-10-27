@@ -383,9 +383,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
       hsn_code: pick(x.hsn_code, formData.hsn_code),
       gst_rate: pick(x.gst_rate ?? "", formData.gst_rate),
-      batch_number: pick(x.batch_number, formData.batch_number),
-      manufacture_date: pick(x.manufacture_date, formData.manufacture_date),
-      expiry_date: pick(x.expiry_date, formData.expiry_date),
+      batch_number: x.batch_number,
+      manufacture_date: x.manufacture_date,
+      expiry_date: x.expiry_date,
     }));
     const codes = [formData, ...extras].map(x => x.barcode.trim().toUpperCase()).filter(Boolean);
     if (new Set(codes).size !== codes.length) {

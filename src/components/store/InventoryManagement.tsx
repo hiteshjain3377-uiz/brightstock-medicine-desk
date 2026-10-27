@@ -1142,22 +1142,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <Label className="text-xs">Brand</Label>
                     <Input value={formData.brand} onChange={e => setFormData(f => ({ ...f, brand: e.target.value }))} placeholder="e.g. Haldiram, Levi's" />
                   </div>
-                  <div className="flex items-end justify-between gap-2 rounded-lg border border-border px-3 py-2">
-                    <div>
-                      <p className="text-xs font-medium">This item has variants</p>
-                      <p className="text-[10px] text-muted-foreground">{canUseVariants ? "Size, colour, weight…" : "Pro plan only"}</p>
-                    </div>
-                    <Switch checked={hasVariants && canUseVariants} disabled={!canUseVariants}
-                      onCheckedChange={v => { setHasVariants(v); if (v) setExtraItems([]); }} aria-label="This item has variants" />
-                  </div>
                 </div>
 
-                {hasVariants && canUseVariants && (
-                  <VariantEditor storeId={storeId} options={variantOptions} rows={variantRows} defaultPrice={formData.price}
-                    onChange={(o, r) => { setVariantOptions(o); setVariantRows(r); }} />
-                )}
-
-                <div className={cn("grid grid-cols-3 gap-3", hasVariants && canUseVariants && "hidden")}>
+                <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Stock *</Label>
                     <Input type="number" min="0" step="any" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Qty" />
@@ -1208,6 +1195,44 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <Label className="text-xs">Expiry Date</Label>
                     <Input type="date" value={formData.expiry_date} onChange={e => setFormData(f => ({ ...f, expiry_date: e.target.value }))} />
                   </div>
+                </div>
+
+                <div className="rounded-xl border border-border p-3 space-y-3">
+                  <div>
+                    <p className="text-sm font-semibold">Variants <span className="text-xs font-normal text-muted-foreground">(optional)</span></p>
+                    <p className="text-xs text-muted-foreground">{canUseVariants ? "Add sizes, colours or weights with their own price, stock and barcode" : "Pro plan only"}</p>
+                  </div>
+                  {variantRows.map((r, i) => (
+                    <div key={r.id ?? i} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+                      <span className="flex-1 font-medium truncate">{r.name}</span>
+                      <span className="text-xs text-muted-foreground">Stock {r.stock || 0}</span>
+                      {r.barcode && <span className="text-xs text-muted-foreground hidden sm:inline">{r.barcode}</span>}
+                      <span className="font-medium">{cs}{r.price}</span>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove ${r.name}`}
+                        onClick={() => setVariantRows(list => list.filter((_, j) => j !== i))}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                  {canUseVariants && (
+                    <div className="grid grid-cols-2 sm:grid-cols-[1.5fr_1fr_1fr_1.5fr_auto] gap-2">
+                      <Input value={variantDraft.name} onChange={e => setVariantDraft(d => ({ ...d, name: e.target.value }))} placeholder="e.g. 200g, L, Red" aria-label="Variant name" />
+                      <Input type="number" min="0" step="any" value={variantDraft.price} onChange={e => setVariantDraft(d => ({ ...d, price: e.target.value }))} placeholder={`${cs} Price`} aria-label="Variant price" />
+                      <Input type="number" min="0" step="any" value={variantDraft.stock} onChange={e => setVariantDraft(d => ({ ...d, stock: e.target.value }))} placeholder="Stock" aria-label="Variant stock" />
+                      <div className="flex gap-1">
+                        <Input value={variantDraft.barcode} onChange={e => setVariantDraft(d => ({ ...d, barcode: e.target.value }))} placeholder="Barcode" aria-label="Variant barcode" />
+                        <Button type="button" variant="outline" size="sm" className="shrink-0 px-2 text-xs" onClick={async () => {
+                          try {
+                            const code = await generateUniqueBarcode([formData.barcode, ...variantRows.map(r => r.barcode)]);
+                            setVariantDraft(d => ({ ...d, barcode: code }));
+                          } catch { toast({ title: "Could not generate barcode", variant: "destructive" }); }
+                        }}>Auto</Button>
+                      </div>
+                      <Button type="button" variant="outline" size="icon" aria-label="Add variant" onClick={addVariantDraft}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
 

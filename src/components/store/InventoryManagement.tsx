@@ -128,20 +128,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [nearDays, setNearDays] = useState(() => getNearExpiryDays(storeId));
   const { isPro: canUseVariants } = useSubscriptionTier(storeId);
   const [variantsByItem, setVariantsByItem] = useState<Record<string, StockVariant[]>>({});
-  const [variantDraft, setVariantDraft] = useState({ name: "", price: "", stock: "", barcode: "" });
-  const addVariantDraft = () => {
-    const name = variantDraft.name.trim();
-    if (!name) { toast({ title: "Enter a variant name", variant: "destructive" }); return; }
-    if (variantRows.some(r => r.name.trim().toLowerCase() === name.toLowerCase())) { toast({ title: `${name} is already added`, variant: "destructive" }); return; }
-    const price = variantDraft.price !== "" ? variantDraft.price : formData.price;
-    if (price === "") { toast({ title: `Enter a price for ${name}`, variant: "destructive" }); return; }
-    setVariantRows(list => [...list, {
-      name, option_values: { Variant: name }, price, cost_price: "",
-      stock: variantDraft.stock === "" ? "0" : variantDraft.stock,
-      barcode: variantDraft.barcode.trim(), sku: "", low_stock_threshold: "",
-    }]);
-    setVariantDraft({ name: "", price: "", stock: "", barcode: "" });
-  };
+  type VariantDraft = { name: string; price: string; stock: string; barcode: string };
+  const EMPTY_DRAFT: VariantDraft = { name: "", price: "", stock: "", barcode: "" };
+  const [variantDrafts, setVariantDrafts] = useState<Record<string, VariantDraft>>({});
+  const [extraVariants, setExtraVariants] = useState<VariantRow[][]>([]);
   const [variantOptions, setVariantOptions] = useState<VariantOption[]>([]);
   const [variantRows, setVariantRows] = useState<VariantRow[]>([]);
   const [matrixItem, setMatrixItem] = useState<{ name: string; variants: StockVariant[] } | null>(null);
@@ -251,7 +241,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setFormData({ ...EMPTY_FORM });
     setExtraItems([]);
     setDialogTab("basics");
-    setVariantDraft({ name: "", price: "", stock: "", barcode: "" });
+    setVariantDrafts({});
+    setExtraVariants([]);
     setVariantOptions([]);
     setVariantRows([]);
   };
@@ -350,83 +341,136 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     };
   };
 
-  const handleSaveItem = async () => {
-    const useVariants = variantRows.length > 0 && canUseVariants;
-    if (useVariants) {
-      const err = !formData.name.trim() || !formData.category_id ? "Please fill Name and Category" : validateVariantRows(variantRows);
-      const optionsToSave: VariantOption[] = variantOptions.length > 1 ? variantOptions : [{ name: "Variant", values: variantRows.map(r => r.name) }];
-      if (err) { setDialogTab("basics"); toast({ title: err, variant: "destructive" }); return; }
-      const total = totalVariantStock(variantRows.map(r => ({ stock: r.stock })));
-      const minPrice = formData.price !== "" ? Number(formData.price) : Math.min(...variantRows.map(r => Number(r.price) || 0));
-      const payload: Record<string, unknown> = {
-        ...buildPayload({ ...formData, stock: String(total), price: String(minPrice) }),
-        has_variants: true,
-        variant_options: optionsToSave,
-      };
-      const run = () => editItem
-        ? supabase.from("salezy_catalog_items").update(payload as never).eq("id", editItem.id).select("id").maybeSingle()
-        : supabase.from("salezy_catalog_items").insert(payload as never).select("id").maybeSingle();
-      let res: any = await run();
-      for (let i = 0; i < 10 && res.error; i++) {
-        const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
-        const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
-        if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
-        delete payload[m[1]];
-        res = await run();
-      }
-      const itemId = editItem?.id ?? res.data?.id;
-      if (res.error || !itemId) { toast({ title: "Failed to save item", description: res.error?.message, variant: "destructive" }); return; }
-      const vres: any = await saveItemVariants(storeId, itemId, variantRows);
-      if (vres.error) { toast({ title: "Item saved, but variants failed", description: vres.error.message, variant: "destructive" }); }
-      else toast({ title: `${formData.name.trim()} saved with ${variantRows.length} variants` });
-      setAddDialogOpen(false); setEditItem(null); resetForm(); fetchData();
-      return;
-    }
-    if (!formData.name.trim() || !formData.price || !formData.category_id || formData.stock === "") {
-      setDialogTab("basics");
-      toast({ title: "Please fill required fields (Name, Category, Stock, Selling Price)", variant: "destructive" });
-      return;
-    }
-    const pick = (a: string, b: string) => (a && a.trim() !== "" ? a : b);
-    const extras = editItem ? [] : extraItems.filter(x => x.name.trim()).map(x => ({
-      ...x,
-      category_id: pick(x.category_id, formData.category_id),
-      stock: pick(x.stock, formData.stock),
-      price: pick(x.price, formData.price),
-      purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
-      hsn_code: pick(x.hsn_code, formData.hsn_code),
-      gst_rate: pick(x.gst_rate ?? "", formData.gst_rate),
-      batch_number: x.batch_number,
-      manufacture_date: x.manufacture_date,
-      expiry_date: x.expiry_date,
-    }));
-    const codes = [formData, ...extras].map(x => x.barcode.trim().toUpperCase()).filter(Boolean);
-    if (new Set(codes).size !== codes.length) {
-      toast({ title: "Two items have the same barcode", variant: "destructive" });
-      return;
-    }
-    const payloads = [buildPayload(formData), ...extras.map(buildPayload)];
-
-    // Retry without any column the store table doesn't have yet.
-    const run = async (p: Record<string, unknown>[]) =>
-      editItem
-        ? supabase.from("salezy_catalog_items").update(p[0] as never).eq("id", editItem.id)
-        : supabase.from("salezy_catalog_items").insert(p as never);
-    let res = await run(payloads);
+  const saveCatalogRow = async (payload: Record<string, unknown>, editId?: string) => {
+    const run = () => editId
+      ? supabase.from("salezy_catalog_items").update(payload as never).eq("id", editId).select("id").maybeSingle()
+      : supabase.from("salezy_catalog_items").insert(payload as never).select("id").maybeSingle();
+    let res: any = await run();
     for (let i = 0; i < 10 && res.error; i++) {
-      const msg = `${res.error.message ?? ""} ${(res.error as any).details ?? ""}`;
+      const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
       const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
-      if (!m || !(m[1] in payloads[0]) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
-      payloads.forEach(p => delete p[m[1]]);
-      res = await run(payloads);
+      if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      delete payload[m[1]];
+      res = await run();
     }
-    if (res.error) { toast({ title: editItem ? "Failed to update" : "Failed to add item", description: res.error.message, variant: "destructive" }); return; }
-    toast({ title: editItem ? "Item updated" : payloads.length > 1 ? `${payloads.length} items added to inventory` : "Item added to inventory" });
+    return { id: (editId ?? res.data?.id) as string | undefined, error: res.error };
+  };
 
+  const handleSaveItem = async () => {
+    const pick = (a: string, b: string) => (a && a.trim() !== "" ? a : b);
+    const entries: { form: ItemForm; rows: VariantRow[]; label: string }[] = [
+      { form: formData, rows: canUseVariants ? variantRows : [], label: formData.name.trim() || "Item 1" },
+      ...(editItem ? [] : extraItems.map((x, i) => ({ x, rows: canUseVariants ? (extraVariants[i] || []) : [] }))
+        .filter(({ x }) => x.name.trim())
+        .map(({ x, rows }) => ({
+          rows, label: x.name.trim(),
+          form: {
+            ...x,
+            category_id: pick(x.category_id, formData.category_id),
+            stock: pick(x.stock, rows.length ? "0" : formData.stock),
+            price: pick(x.price, formData.price),
+            purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
+            hsn_code: pick(x.hsn_code, formData.hsn_code),
+            gst_rate: pick(x.gst_rate ?? "", formData.gst_rate),
+          },
+        }))),
+    ];
+    for (const e of entries) {
+      const f = e.form;
+      if (e.rows.length) {
+        const err = !f.name.trim() || !f.category_id ? "Please fill Name and Category" : validateVariantRows(e.rows);
+        if (err) { toast({ title: `${e.label}: ${err}`, variant: "destructive" }); return; }
+      } else if (!f.name.trim() || !f.price || !f.category_id || f.stock === "") {
+        toast({ title: `Please fill required fields for ${e.label} (Name, Category, Stock, Selling Price)`, variant: "destructive" });
+        return;
+      }
+    }
+    const codes = entries.flatMap(e => [e.form.barcode, ...e.rows.map(r => r.barcode)]).map(c => c.trim().toUpperCase()).filter(Boolean);
+    if (new Set(codes).size !== codes.length) {
+      toast({ title: "Two items or variants have the same barcode", variant: "destructive" });
+      return;
+    }
+    let saved = 0;
+    for (const [idx, e] of entries.entries()) {
+      let payload: Record<string, unknown>;
+      if (e.rows.length) {
+        const total = totalVariantStock(e.rows.map(r => ({ stock: r.stock })));
+        const price = e.form.price !== "" ? Number(e.form.price) : Math.min(...e.rows.map(r => Number(r.price) || 0));
+        const opts: VariantOption[] = idx === 0 && variantOptions.length > 1 ? variantOptions : [{ name: "Variant", values: e.rows.map(r => r.name) }];
+        payload = { ...buildPayload({ ...e.form, stock: String(total), price: String(price) }), has_variants: true, variant_options: opts };
+      } else {
+        payload = buildPayload(e.form);
+      }
+      const res = await saveCatalogRow(payload, idx === 0 ? editItem?.id : undefined);
+      if (res.error || !res.id) {
+        toast({ title: `Failed to save ${e.label}`, description: res.error?.message, variant: "destructive" });
+        if (saved) fetchData();
+        return;
+      }
+      const hadVariants = idx === 0 && editItem && (variantsByItem[editItem.id] || []).length > 0;
+      if (e.rows.length || hadVariants) {
+        const vres: any = await saveItemVariants(storeId, res.id, e.rows);
+        if (vres.error) toast({ title: `${e.label} saved, but variants failed`, description: vres.error.message, variant: "destructive" });
+      }
+      saved++;
+    }
+    toast({ title: editItem ? "Item updated" : saved > 1 ? `${saved} items added to inventory` : "Item added to inventory" });
     setAddDialogOpen(false);
     setEditItem(null);
     resetForm();
     fetchData();
+  };
+
+  const allVariantBarcodes = () => [formData.barcode, ...extraItems.map(x => x.barcode), ...variantRows.map(r => r.barcode), ...extraVariants.flat().map(r => r.barcode)];
+  const renderVariantsBox = (key: string, rows: VariantRow[], setRows: (fn: (r: VariantRow[]) => VariantRow[]) => void, basePrice: string) => {
+    const d = variantDrafts[key] || EMPTY_DRAFT;
+    const setD = (patch: Partial<VariantDraft>) => setVariantDrafts(m => ({ ...m, [key]: { ...(m[key] || EMPTY_DRAFT), ...patch } }));
+    const add = () => {
+      const name = d.name.trim();
+      if (!name) { toast({ title: "Enter a variant name", variant: "destructive" }); return; }
+      if (rows.some(r => r.name.trim().toLowerCase() === name.toLowerCase())) { toast({ title: `${name} is already added`, variant: "destructive" }); return; }
+      const price = d.price !== "" ? d.price : basePrice;
+      if (price === "") { toast({ title: `Enter a price for ${name}`, variant: "destructive" }); return; }
+      setRows(list => [...list, { name, option_values: { Variant: name }, price, cost_price: "", stock: d.stock === "" ? "0" : d.stock, barcode: d.barcode.trim(), sku: "", low_stock_threshold: "" }]);
+      setVariantDrafts(m => ({ ...m, [key]: EMPTY_DRAFT }));
+    };
+    return (
+      <div className="rounded-xl border border-border p-3 space-y-3">
+        <div>
+          <p className="text-sm font-semibold">Variants <span className="text-xs font-normal text-muted-foreground">(optional)</span></p>
+          <p className="text-xs text-muted-foreground">{canUseVariants ? "Add sizes, colours or weights with their own price, stock and barcode" : "Pro plan only"}</p>
+        </div>
+        {rows.map((r, i) => (
+          <div key={r.id ?? i} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+            <span className="flex-1 font-medium truncate">{r.name}</span>
+            <span className="text-xs text-muted-foreground">Stock {r.stock || 0}</span>
+            {r.barcode && <span className="text-xs text-muted-foreground hidden sm:inline">{r.barcode}</span>}
+            <span className="font-medium">{cs}{r.price}</span>
+            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove ${r.name}`}
+              onClick={() => setRows(list => list.filter((_, j) => j !== i))}>
+              <Trash2 className="h-4 w-4 text-destructive" />
+            </Button>
+          </div>
+        ))}
+        {canUseVariants && (
+          <div className="grid grid-cols-2 sm:grid-cols-[1.5fr_1fr_1fr_1.5fr_auto] gap-2">
+            <Input value={d.name} onChange={e => setD({ name: e.target.value })} placeholder="e.g. 200g, L, Red" aria-label="Variant name" />
+            <Input type="number" min="0" step="any" value={d.price} onChange={e => setD({ price: e.target.value })} placeholder={`${cs} Price`} aria-label="Variant price" />
+            <Input type="number" min="0" step="any" value={d.stock} onChange={e => setD({ stock: e.target.value })} placeholder="Stock" aria-label="Variant stock" />
+            <div className="flex gap-1">
+              <Input value={d.barcode} onChange={e => setD({ barcode: e.target.value })} placeholder="Barcode" aria-label="Variant barcode" />
+              <Button type="button" variant="outline" size="sm" className="shrink-0 px-2 text-xs" onClick={async () => {
+                try { setD({ barcode: await generateUniqueBarcode(allVariantBarcodes()) }); }
+                catch { toast({ title: "Could not generate barcode", variant: "destructive" }); }
+              }}>Auto</Button>
+            </div>
+            <Button type="button" variant="outline" size="icon" aria-label="Add variant" onClick={add}>
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+      </div>
+    );
   };
 
   const openEdit = async (item: InventoryItem) => {
@@ -1209,43 +1253,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-border p-3 space-y-3">
-                  <div>
-                    <p className="text-sm font-semibold">Variants <span className="text-xs font-normal text-muted-foreground">(optional)</span></p>
-                    <p className="text-xs text-muted-foreground">{canUseVariants ? "Add sizes, colours or weights with their own price, stock and barcode" : "Pro plan only"}</p>
-                  </div>
-                  {variantRows.map((r, i) => (
-                    <div key={r.id ?? i} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
-                      <span className="flex-1 font-medium truncate">{r.name}</span>
-                      <span className="text-xs text-muted-foreground">Stock {r.stock || 0}</span>
-                      {r.barcode && <span className="text-xs text-muted-foreground hidden sm:inline">{r.barcode}</span>}
-                      <span className="font-medium">{cs}{r.price}</span>
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove ${r.name}`}
-                        onClick={() => setVariantRows(list => list.filter((_, j) => j !== i))}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </div>
-                  ))}
-                  {canUseVariants && (
-                    <div className="grid grid-cols-2 sm:grid-cols-[1.5fr_1fr_1fr_1.5fr_auto] gap-2">
-                      <Input value={variantDraft.name} onChange={e => setVariantDraft(d => ({ ...d, name: e.target.value }))} placeholder="e.g. 200g, L, Red" aria-label="Variant name" />
-                      <Input type="number" min="0" step="any" value={variantDraft.price} onChange={e => setVariantDraft(d => ({ ...d, price: e.target.value }))} placeholder={`${cs} Price`} aria-label="Variant price" />
-                      <Input type="number" min="0" step="any" value={variantDraft.stock} onChange={e => setVariantDraft(d => ({ ...d, stock: e.target.value }))} placeholder="Stock" aria-label="Variant stock" />
-                      <div className="flex gap-1">
-                        <Input value={variantDraft.barcode} onChange={e => setVariantDraft(d => ({ ...d, barcode: e.target.value }))} placeholder="Barcode" aria-label="Variant barcode" />
-                        <Button type="button" variant="outline" size="sm" className="shrink-0 px-2 text-xs" onClick={async () => {
-                          try {
-                            const code = await generateUniqueBarcode([formData.barcode, ...variantRows.map(r => r.barcode)]);
-                            setVariantDraft(d => ({ ...d, barcode: code }));
-                          } catch { toast({ title: "Could not generate barcode", variant: "destructive" }); }
-                        }}>Auto</Button>
-                      </div>
-                      <Button type="button" variant="outline" size="icon" aria-label="Add variant" onClick={addVariantDraft}>
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
+                {renderVariantsBox("main", variantRows, setVariantRows, formData.price)}
               </div>
 
               {!editItem && extraItems.map((ex, i) => {
@@ -1254,7 +1262,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <div key={i} className="rounded-xl border border-border p-3 space-y-3 mt-3">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-semibold">Extra Item {i + 2}</span>
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => setExtraItems(list => list.filter((_, j) => j !== i))}>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts({}); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -1298,11 +1306,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <div className="space-y-1.5"><Label className="text-xs">MFG Date</Label><Input type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Expiry Date</Label><Input type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>
                     </div>
+                    {renderVariantsBox(`extra-${i}`, extraVariants[i] || [], fn => setExtraVariants(all => { const n = [...all]; n[i] = fn(n[i] || []); return n; }), ex.price || formData.price)}
                   </div>
                 );
               })}
 
-              {!editItem && variantRows.length === 0 && (
+              {!editItem && (
                 <>
                   <Button type="button" variant="outline" className="mt-3" onClick={() => {
                     const idx = extraItems.length;

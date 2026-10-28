@@ -15,11 +15,12 @@ import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Package, Search, Filter, Plus, Edit2, Trash2, AlertTriangle,
   TrendingUp, PackageX, PackageCheck, RefreshCw, Save, X,
-  Download, Upload, Bell, Settings, Leaf, Star, Sparkles, PackageMinus, CalendarClock
+  Download, Upload, Bell, Settings, Leaf, Star, Sparkles, PackageMinus, CalendarClock, Info
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -456,10 +457,23 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       setVariantDrafts(m => ({ ...m, [key]: EMPTY_DRAFT }));
     };
     return (
-      <div className="rounded-xl border border-border p-3 space-y-3">
-        <div>
+      <div className="col-span-full min-w-0 border-t border-border pt-4 space-y-3">
+        <div className="flex items-center gap-2">
           <p className="text-sm font-semibold">Variants <span className="text-xs font-normal text-muted-foreground">(optional)</span></p>
-          <p className="text-xs text-muted-foreground">{canUseVariants ? "Add sizes, colours or weights with their own price, stock and barcode" : "Pro plan only"}</p>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="About variants" title="About variants">
+                <Info className="h-4 w-4" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-sm" align="start">
+              <p className="font-semibold">When to use variants</p>
+              <p>Use variants when the same item comes in different sizes, colours or package weights: for example, a T-shirt in M and L, or Bhujia in 200g and 400g packs.</p>
+              <p>Each variant keeps its own price, stock, barcode and low-stock alert. Scanning its barcode in POS selects that specific variant.</p>
+              <p className="text-muted-foreground">Variants are optional and available on Pro. Leave this section empty for an item with no variations.</p>
+            </PopoverContent>
+          </Popover>
+          {!canUseVariants && <span className="text-xs text-muted-foreground">Pro plan only</span>}
         </div>
         {rows.map((r, i) => (
           <div key={r.id ?? i} className="flex flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
@@ -481,19 +495,19 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </div>
         ))}
         {canUseVariants && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <Input value={d.name} onChange={e => setD({ name: e.target.value })} placeholder="e.g. 200g, L, Red" aria-label="Variant name" />
             <Input type="number" min="0" step="any" value={d.price} onChange={e => setD({ price: e.target.value })} placeholder={`${cs} Price`} aria-label="Variant price" />
             <Input type="number" min="0" step="any" value={d.stock} onChange={e => setD({ stock: e.target.value })} placeholder="Stock" aria-label="Variant stock" />
             <label className="text-xs text-muted-foreground">Alert at ≤
               <Input type="number" min="0" step="1" value={d.low_stock_threshold} onChange={e => setD({ low_stock_threshold: e.target.value })} placeholder={String(lowStockThreshold)} aria-label="Variant low-stock threshold" />
             </label>
-            <div className="flex gap-1">
-              <Input value={d.barcode} onChange={e => setD({ barcode: e.target.value })} placeholder="Barcode" aria-label="Variant barcode" />
-              <Button type="button" variant="outline" size="sm" className="shrink-0 px-2 text-xs" onClick={async () => {
+            <div className="relative">
+              <Input value={d.barcode} onChange={e => setD({ barcode: e.target.value })} placeholder="Paste barcode" aria-label="Variant barcode" className="pr-10" />
+              <Button type="button" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" aria-label="Generate variant barcode" title="Generate unique variant barcode" onClick={async () => {
                 try { setD({ barcode: await generateUniqueBarcode(allVariantBarcodes()) }); }
                 catch { toast({ title: "Could not generate barcode", variant: "destructive" }); }
-              }}>Auto</Button>
+              }}><Sparkles className="h-3.5 w-3.5" /></Button>
             </div>
             <Button type="button" variant="outline" size="icon" aria-label="Add variant" onClick={add}>
               <Plus className="h-4 w-4" />
@@ -1231,13 +1245,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={v => { if (!v) { setAddDialogOpen(false); setEditItem(null); resetForm(); } }}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Inventory Item"}</DialogTitle>
           </DialogHeader>
           <div>
-              <div className="rounded-xl border border-border p-3 space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Item Name *</Label>
                     <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Wireless Mouse" />
@@ -1281,14 +1295,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <p className="text-xs text-muted-foreground">NA shows no veg/non-veg marker in the list.</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Brand</Label>
                     <Input value={formData.brand} onChange={e => setFormData(f => ({ ...f, brand: e.target.value }))} placeholder="e.g. Haldiram, Levi's" />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Stock *</Label>
                     <Input type="number" min="0" step="any" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Qty" />
@@ -1303,7 +1317,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Barcode</Label>
                     {renderBarcodeInput("main", formData.barcode, v => setFormData(f => ({ ...f, barcode: v })))}
@@ -1318,15 +1332,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Tax %</Label>
                     <Input type="number" min="0" max="100" step="any" value={formData.gst_rate} onChange={e => setFormData(f => ({ ...f, gst_rate: e.target.value }))} placeholder="Store default" />
                   </div>
-                  <p className="col-span-2 self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
+                  <p className="self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Batch</Label>
                     <Input value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
@@ -1347,14 +1361,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               {!editItem && extraItems.map((ex, i) => {
                 const upd = (patch: Partial<ItemForm>) => setExtraItems(list => list.map((x, j) => j === i ? { ...x, ...patch } : x));
                 return (
-                  <div key={i} className="rounded-xl border border-border p-3 space-y-3 mt-3">
-                    <div className="flex items-center justify-between">
+                  <div key={i} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
+                    <div className="col-span-full flex items-center justify-between">
                       <span className="text-sm font-semibold">Extra Item {i + 2}</span>
                       <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts({}); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="contents">
                       <Input value={ex.name} onChange={e => upd({ name: e.target.value })} placeholder={`Item ${i + 2} name`} />
                       <Select value={ex.category_id || "__shared__"} onValueChange={v => upd({ category_id: v === "__shared__" ? "" : v })}>
                         <SelectTrigger><SelectValue placeholder="Category (shared)" /></SelectTrigger>
@@ -1376,20 +1390,20 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         </Button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Stock</Label><Input type="number" min="0" step="any" value={ex.stock} onChange={e => upd({ stock: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Unit</Label><PurchaseUnitSelect value={ex.purchase_unit} onChange={v => upd({ purchase_unit: v })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Selling Price/MRP ({cs})</Label><Input type="number" min="0" step="any" value={ex.price} onChange={e => upd({ price: e.target.value })} placeholder="Shared" /></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Barcode</Label>{renderBarcodeInput(i, ex.barcode, v => upd({ barcode: v }))}</div>
                       <div className="space-y-1.5"><Label className="text-xs">HSN Code</Label><Input value={ex.hsn_code} onChange={e => upd({ hsn_code: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">SKU Code</Label><Input value={ex.sku} onChange={e => upd({ sku: e.target.value })} placeholder="SKU" /></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Batch</Label><Input value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">MFG Date</Label><Input type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Expiry Date</Label><Input type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>

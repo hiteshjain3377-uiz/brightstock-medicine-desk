@@ -1245,13 +1245,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={v => { if (!v) { setAddDialogOpen(false); setEditItem(null); resetForm(); } }}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Inventory Item"}</DialogTitle>
           </DialogHeader>
           <div>
-              <div className="rounded-xl border border-border p-3 space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Item Name *</Label>
                     <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Wireless Mouse" />
@@ -1295,14 +1295,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <p className="text-xs text-muted-foreground">NA shows no veg/non-veg marker in the list.</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Brand</Label>
                     <Input value={formData.brand} onChange={e => setFormData(f => ({ ...f, brand: e.target.value }))} placeholder="e.g. Haldiram, Levi's" />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Stock *</Label>
                     <Input type="number" min="0" step="any" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Qty" />
@@ -1317,7 +1317,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Barcode</Label>
                     {renderBarcodeInput("main", formData.barcode, v => setFormData(f => ({ ...f, barcode: v })))}
@@ -1332,15 +1332,15 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Tax %</Label>
                     <Input type="number" min="0" max="100" step="any" value={formData.gst_rate} onChange={e => setFormData(f => ({ ...f, gst_rate: e.target.value }))} placeholder="Store default" />
                   </div>
-                  <p className="col-span-2 self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
+                  <p className="self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="contents">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Batch</Label>
                     <Input value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
@@ -1361,14 +1361,14 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               {!editItem && extraItems.map((ex, i) => {
                 const upd = (patch: Partial<ItemForm>) => setExtraItems(list => list.map((x, j) => j === i ? { ...x, ...patch } : x));
                 return (
-                  <div key={i} className="rounded-xl border border-border p-3 space-y-3 mt-3">
-                    <div className="flex items-center justify-between">
+                  <div key={i} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
+                    <div className="col-span-full flex items-center justify-between">
                       <span className="text-sm font-semibold">Extra Item {i + 2}</span>
                       <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts({}); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="contents">
                       <Input value={ex.name} onChange={e => upd({ name: e.target.value })} placeholder={`Item ${i + 2} name`} />
                       <Select value={ex.category_id || "__shared__"} onValueChange={v => upd({ category_id: v === "__shared__" ? "" : v })}>
                         <SelectTrigger><SelectValue placeholder="Category (shared)" /></SelectTrigger>
@@ -1390,20 +1390,20 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         </Button>
                       ))}
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Stock</Label><Input type="number" min="0" step="any" value={ex.stock} onChange={e => upd({ stock: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Unit</Label><PurchaseUnitSelect value={ex.purchase_unit} onChange={v => upd({ purchase_unit: v })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Selling Price/MRP ({cs})</Label><Input type="number" min="0" step="any" value={ex.price} onChange={e => upd({ price: e.target.value })} placeholder="Shared" /></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Barcode</Label>{renderBarcodeInput(i, ex.barcode, v => upd({ barcode: v }))}</div>
                       <div className="space-y-1.5"><Label className="text-xs">HSN Code</Label><Input value={ex.hsn_code} onChange={e => upd({ hsn_code: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">SKU Code</Label><Input value={ex.sku} onChange={e => upd({ sku: e.target.value })} placeholder="SKU" /></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Batch</Label><Input value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">MFG Date</Label><Input type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Expiry Date</Label><Input type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>

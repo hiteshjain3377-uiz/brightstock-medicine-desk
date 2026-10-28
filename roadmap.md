@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Inventory form layout
+- [ ] Widen Add Inventory Item into two columns, match variant barcode generation to the item field, and add variant use-case information; verify the form interactions without changing saving rules.
+
 # Individual variant low-stock alerts
 - [x] Add per-variant thresholds and actionable inventory alerts for low/out-of-stock sizes, colours and weights without relying on parent totals; blank inherits the inventory threshold and zero alerts only when sold out.
 - [x] Pass 16 rule/persistence tests and verify creation, saved threshold readback, low/sold-out alerts and replenishment clearing alerts on desktop and a fresh phone-sized demo page; no page errors and latest build OK.

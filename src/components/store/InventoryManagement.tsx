@@ -468,7 +468,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             </PopoverTrigger>
             <PopoverContent className="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-sm" align="start">
               <p className="font-semibold">When to use variants</p>
-              <p>Use variants when the same item comes in different sizes, colours or package weights: for example, a T-shirt in M and L, or Bhujia in 200g and 400g packs.</p>
+              <p>Use variants when the same item comes in different sizes, colours or package weights: for example, a T-shirt in M and L, or Rice in 1kg and 5kg packs.</p>
               <p>Each variant keeps its own price, stock, barcode and low-stock alert. Scanning its barcode in POS selects that specific variant.</p>
               <p className="text-muted-foreground">Variants are optional and available on Pro. Leave this section empty for an item with no variations.</p>
             </PopoverContent>

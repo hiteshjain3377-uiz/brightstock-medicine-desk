@@ -1,7 +1,7 @@
 # Default promotion discount
 
 # Inventory form layout
-- [ ] Widen Add Inventory Item into two columns, match variant barcode generation to the item field, and add variant use-case information; verify the form interactions without changing saving rules.
+- [x] Widen Add Inventory Item into two columns, match variant barcode generation to the item field, and add variant use-case information. Preview verified two desktop columns, info opening, generated barcode, variant addition and separate controls for extra items; 16 variant tests pass and build OK. Saving rules are unchanged; real-store persistence was not exercised.
 
 # Individual variant low-stock alerts
 - [x] Add per-variant thresholds and actionable inventory alerts for low/out-of-stock sizes, colours and weights without relying on parent totals; blank inherits the inventory threshold and zero alerts only when sold out.

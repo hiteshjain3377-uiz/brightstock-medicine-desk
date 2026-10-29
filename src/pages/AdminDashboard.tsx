@@ -25,6 +25,7 @@ import { PromotionManagement } from "@/components/store/PromotionManagement";
 import { StoreAnalytics } from "@/components/store/StoreAnalytics";
 import { CashRegisterReport } from "@/components/store/CashRegisterReport";
 import { StoreSettings } from "@/components/store/StoreSettings";
+import QRCodeManager from "@/components/store/QRCodeManager";
 
 
 import { CustomerManagement } from "@/components/store/CustomerManagement";
@@ -95,7 +96,7 @@ const AdminDashboard = () => {
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled && counterLimit > 0 ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
-    // QR Catalog is hidden; its implementation remains available for restoration.
+    { id: "qrcodes", label: "QR Catalog", icon: QrCode },
     { id: "inventory", label: "Inventory", icon: Package },
     { id: "unique-items", label: "Unique Items", icon: Boxes },
     { id: "customers", label: "Customers", icon: Users },
@@ -103,10 +104,9 @@ const AdminDashboard = () => {
     { id: "softwares", label: "My Softwares", icon: AppWindow },
     { id: "helpguide", label: "Help & Guide", icon: HelpCircle },
     { id: "settings", label: "Settings", icon: Settings },
-    // Temporarily hidden; keep the Expenses implementation available for restoration.
-    // { id: "expenses", label: "Expenses", icon: Receipt },
-    // Hidden: { id: "discounts", label: "Discounts", icon: Percent },
-    // Hidden: { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
+    { id: "expenses", label: "Expenses", icon: Receipt },
+    { id: "discounts", label: "Discounts", icon: Percent },
+    { id: "repeat-customers", label: "Repeat Customers", icon: Repeat },
   ];
 
   // Filter: hide cloud-only tabs on Local plan; mark Pro-only tabs as locked otherwise.
@@ -325,6 +325,8 @@ const AdminDashboard = () => {
         );
       case "orders":
         return <OrderManagement storeId={storeData.id} />;
+      case "qrcodes":
+        return <QRCodeManager storeId={storeData.id} />;
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
       case "unique-items":

@@ -1354,7 +1354,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
-          <TabsList className="inline-flex w-max sm:grid sm:w-full sm:grid-cols-6">
+          <TabsList className="inline-flex w-max lg:grid lg:w-full lg:grid-cols-7">
             <TabsTrigger value="subscription-overview" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />
               Subscription
@@ -1367,7 +1367,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               <IdCard className="w-3.5 h-3.5 hidden sm:inline" />
               Your Details
             </TabsTrigger>
-            {/* Digital Catalog is hidden; retain its settings for future restoration. */}
+            <TabsTrigger value="digital-catalog" disabled={isLocal} className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed">
+              <BookOpen className="w-3.5 h-3.5 hidden sm:inline" />
+              Digital Catalog
+              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
+            </TabsTrigger>
             <TabsTrigger
               value="modules"
               className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed"

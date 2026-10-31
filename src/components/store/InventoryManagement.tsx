@@ -453,7 +453,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     fetchData();
   };
 
-  const allVariantBarcodes = () => [formData.barcode, ...extraItems.map(x => x.barcode), ...variantRows.map(r => r.barcode), ...extraVariants.flat().map(r => r.barcode)];
+  const allVariantBarcodes = () => [formData.barcode, ...extraItems.map(x => x.barcode), ...variantRows.map(r => r.barcode), ...extraVariants.flat().map(r => r.barcode), ...Object.values(variantDrafts).map(d => d.barcode)];
   const renderVariantsBox = (key: string, rows: VariantRow[], setRows: (fn: (r: VariantRow[]) => VariantRow[]) => void, basePrice: string) => {
     const d = variantDrafts[key] || EMPTY_DRAFT;
     const setD = (patch: Partial<VariantDraft>) => setVariantDrafts(m => ({ ...m, [key]: { ...(m[key] || EMPTY_DRAFT), ...patch } }));

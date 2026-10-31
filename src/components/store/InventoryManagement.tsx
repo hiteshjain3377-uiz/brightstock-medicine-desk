@@ -39,6 +39,8 @@ import { canUseInventoryVariants } from "@/lib/subscription-plans";
 import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantStockMatrix";
 import { saveItemVariants } from "@/lib/variant-persistence";
 import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
+import { collectVariantRows, EMPTY_VARIANT_DRAFT, hasVariantDraft, validateDates, type VariantDraft, type VariantDates } from "@/lib/variant-entry";
+import { getVariantExpiryEntries } from "@/lib/variant-expiry";
 
 interface InventoryItem {
   id: string;
@@ -53,6 +55,7 @@ interface InventoryItem {
   category_id: string;
   category_name?: string;
   expiry_date?: string | null;
+  manufacture_date?: string | null;
 }
 
 interface Category {
@@ -67,6 +70,7 @@ interface InventoryManagementProps {
 type ItemType = "veg" | "nonveg" | "na";
 
 const EMPTY_FORM = {
+  form_key: "main",
   name: "",
   category_id: "",
   item_type: "na" as ItemType,
@@ -131,13 +135,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const { tier } = useSubscriptionTier(storeId);
   const canUseVariants = canUseInventoryVariants(tier);
   const [variantsByItem, setVariantsByItem] = useState<Record<string, StockVariant[]>>({});
-  type VariantDraft = { name: string; price: string; stock: string; barcode: string; low_stock_threshold: string };
-  const EMPTY_DRAFT: VariantDraft = { name: "", price: "", stock: "", barcode: "", low_stock_threshold: "" };
+  const EMPTY_DRAFT = EMPTY_VARIANT_DRAFT;
   const [variantDrafts, setVariantDrafts] = useState<Record<string, VariantDraft>>({});
   const [extraVariants, setExtraVariants] = useState<VariantRow[][]>([]);
   const [variantOptions, setVariantOptions] = useState<VariantOption[]>([]);
   const [variantRows, setVariantRows] = useState<VariantRow[]>([]);
-  const [matrixItem, setMatrixItem] = useState<{ name: string; variants: StockVariant[] } | null>(null);
+  const [matrixItem, setMatrixItem] = useState<{ name: string; variants: StockVariant[]; dates: VariantDates } | null>(null);
 
   // Load threshold from localStorage
   useEffect(() => {
@@ -160,7 +163,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
       cq(ck(storeId, "inv:categories"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
+      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
       cq(ck(storeId, "inv:item_names"), () => supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -303,7 +306,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           if (!isLast) return list;
           const idx = list.length;
           setTimeout(() => barcodeRefs.current[String(idx)]?.focus(), 60);
-          return [...list, { ...EMPTY_FORM }];
+          return [...list, { ...EMPTY_FORM, form_key: crypto.randomUUID() }];
         });
       }, 700);
     }
@@ -375,23 +378,24 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
   const handleSaveItem = async () => {
     const pick = (a: string, b: string) => (a && a.trim() !== "" ? a : b);
-    const entries: { form: ItemForm; rows: VariantRow[]; label: string }[] = [
-      { form: formData, rows: canUseVariants ? variantRows : [], label: formData.name.trim() || "Item 1" },
-      ...(editItem ? [] : extraItems.map((x, i) => ({ x, rows: canUseVariants ? (extraVariants[i] || []) : [] }))
-        .filter(({ x }) => x.name.trim())
-        .map(({ x, rows }) => ({
-          rows, label: x.name.trim(),
-          form: {
-            ...x,
-            category_id: pick(x.category_id, formData.category_id),
-            stock: pick(x.stock, rows.length ? "0" : formData.stock),
-            price: pick(x.price, formData.price),
-            purchase_unit: pick(x.purchase_unit, formData.purchase_unit),
-            hsn_code: pick(x.hsn_code, formData.hsn_code),
-            gst_rate: pick(x.gst_rate ?? "", formData.gst_rate),
-          },
-        }))),
-    ];
+    const entries: { form: ItemForm; rows: VariantRow[]; label: string }[] = [];
+    const sources = [{ form: formData, rows: variantRows, key: "main" }, ...(editItem ? [] : extraItems.map((form, i) => ({ form, rows: extraVariants[i] || [], key: form.form_key })))];
+    for (const [index, source] of sources.entries()) {
+      const draft = variantDrafts[source.key] || EMPTY_DRAFT;
+      if (index > 0 && !source.form.name.trim() && !source.rows.length && !hasVariantDraft(draft)) continue;
+      const label = source.form.name.trim() || `Item ${index + 1}`;
+      const basePrice = index === 0 ? source.form.price : pick(source.form.price, formData.price);
+      const collected = canUseVariants ? collectVariantRows(source.rows, draft, basePrice, source.form) : { rows: [], error: null };
+      const dateError = validateDates(source.form);
+      if (collected.error || dateError) { toast({ title: `${label}: ${collected.error || dateError}`, variant: "destructive" }); return; }
+      const rows = collected.rows;
+      entries.push({ label, rows, form: index === 0 ? source.form : {
+        ...source.form, category_id: pick(source.form.category_id, formData.category_id),
+        stock: pick(source.form.stock, rows.length ? "0" : formData.stock), price: basePrice,
+        purchase_unit: pick(source.form.purchase_unit, formData.purchase_unit),
+        hsn_code: pick(source.form.hsn_code, formData.hsn_code), gst_rate: pick(source.form.gst_rate ?? "", formData.gst_rate),
+      } });
+    }
     for (const e of entries) {
       const f = e.form;
       if (e.rows.length) {
@@ -446,16 +450,23 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const renderVariantsBox = (key: string, rows: VariantRow[], setRows: (fn: (r: VariantRow[]) => VariantRow[]) => void, basePrice: string) => {
     const d = variantDrafts[key] || EMPTY_DRAFT;
     const setD = (patch: Partial<VariantDraft>) => setVariantDrafts(m => ({ ...m, [key]: { ...(m[key] || EMPTY_DRAFT), ...patch } }));
+    const itemDates = key === "main" ? formData : extraItems.find(item => item.form_key === key) || EMPTY_FORM;
+    const dateFields = (value: VariantDates, update: (patch: VariantDates) => void, label: string) => (
+      <div className="w-full space-y-2">
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Switch checked={value.use_item_dates !== false} onCheckedChange={checked => update({ use_item_dates: checked })} aria-label={`Use item dates for ${label}`} /> Use item dates
+        </label>
+        {value.use_item_dates === false && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-xs text-muted-foreground">Variant MFG Date<Input type="date" value={value.manufacture_date || ""} onChange={e => update({ manufacture_date: e.target.value })} aria-label={`MFG date for ${label}`} /></label>
+          <label className="text-xs text-muted-foreground">Variant Expiry Date<Input type="date" value={value.expiry_date || ""} onChange={e => update({ expiry_date: e.target.value })} aria-label={`Expiry date for ${label}`} /></label>
+        </div>}
+      </div>
+    );
     const add = () => {
-      const name = d.name.trim();
-      if (!name) { toast({ title: "Enter a variant name", variant: "destructive" }); return; }
-      if (rows.some(r => r.name.trim().toLowerCase() === name.toLowerCase())) { toast({ title: `${name} is already added`, variant: "destructive" }); return; }
-      const price = d.price !== "" ? d.price : basePrice;
-      if (price === "") { toast({ title: `Enter a price for ${name}`, variant: "destructive" }); return; }
-      const row: VariantRow = { name, option_values: { Variant: name }, price, cost_price: "", stock: d.stock === "" ? "0" : d.stock, barcode: d.barcode.trim(), sku: "", low_stock_threshold: d.low_stock_threshold };
-      const error = validateVariantRows([row]);
-      if (error) { toast({ title: error, variant: "destructive" }); return; }
-      setRows(list => [...list, row]);
+      if (!hasVariantDraft(d)) { toast({ title: "Enter a variant name", variant: "destructive" }); return; }
+      const result = collectVariantRows(rows, d, basePrice, itemDates);
+      if (result.error) { toast({ title: result.error, variant: "destructive" }); return; }
+      setRows(() => result.rows);
       setVariantDrafts(m => ({ ...m, [key]: EMPTY_DRAFT }));
     };
     return (
@@ -471,7 +482,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <PopoverContent className="w-80 max-w-[calc(100vw-2rem)] space-y-2 text-sm" align="start">
               <p className="font-semibold">When to use variants</p>
               <p>Use variants when the same item comes in different sizes, colours or package weights: for example, a T-shirt in M and L, or Rice in 1kg and 5kg packs.</p>
-              <p>Each variant keeps its own price, stock, barcode and low-stock alert. Scanning its barcode in POS selects that specific variant.</p>
+              <p>Each variant keeps its own price, stock, barcode and low-stock alert. Rice 1kg and Rice 5kg can also have different MFG and expiry dates. Scanning its barcode in POS selects that specific variant.</p>
               <p className="text-muted-foreground">Variants are optional and available on Starter and Pro. Leave this section empty for an item with no variations.</p>
             </PopoverContent>
           </Popover>
@@ -490,6 +501,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             </label>
             {r.barcode && <span className="text-xs text-muted-foreground hidden sm:inline">{r.barcode}</span>}
             <span className="font-medium">{cs}{r.price}</span>
+            {dateFields(r, patch => setRows(list => list.map((v, j) => j === i ? { ...v, ...patch } : v)), r.name)}
             <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove ${r.name}`}
               onClick={() => setRows(list => list.filter((_, j) => j !== i))}>
               <Trash2 className="h-4 w-4 text-destructive" />
@@ -514,6 +526,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Button type="button" variant="outline" size="icon" aria-label="Add variant" onClick={add}>
               <Plus className="h-4 w-4" />
             </Button>
+            <div className="col-span-full">{dateFields(d, setD, "new variant")}</div>
           </div>
         )}
       </div>
@@ -521,6 +534,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const openEdit = async (item: InventoryItem) => {
+    resetForm();
     setEditItem(item);
     setDialogTab("basics");
     const base = {
@@ -538,6 +552,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       price: String(v.price ?? ""), cost_price: v.cost_price == null ? "" : String(v.cost_price),
       stock: v.stock == null ? "" : String(v.stock), barcode: v.barcode ?? "", sku: v.sku ?? "",
       low_stock_threshold: v.low_stock_threshold == null ? "" : String(v.low_stock_threshold),
+      manufacture_date: v.manufacture_date || "", expiry_date: v.expiry_date || "", use_item_dates: v.use_item_dates !== false,
     })));
     setAddDialogOpen(true);
     const { data } = await cq(ck(storeId, "inv:item", item.id), () => supabase.from("salezy_catalog_items").select("*").eq("id", item.id).maybeSingle(), { fresh: true });
@@ -794,9 +809,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const inStock = items.filter(i => i.stock === null || i.stock > lowStockThreshold).length;
   const lowStockItems = items.filter(i => i.stock !== null && i.stock > 0 && i.stock <= lowStockThreshold);
   const outOfStock = items.filter(i => i.stock !== null && i.stock <= 0).length;
-  const nearExpiryItems = items
-    .filter(i => { const st = expiryState(i.expiry_date, nearDays); return st === "near" || st === "expired"; })
-    .sort((a, b) => (daysUntilExpiry(a.expiry_date) ?? 0) - (daysUntilExpiry(b.expiry_date) ?? 0));
+  const nearExpiryItems = getVariantExpiryEntries(items, canUseVariants ? variantsByItem : {}, nearDays);
   const openStockOut = (item: InventoryItem) => setStockOutTarget({
     id: item.id, name: item.name, stock: item.stock, price: Number(item.price) || 0,
     is_available: item.is_available, expired: expiryState(item.expiry_date, nearDays) === "expired",
@@ -1036,7 +1049,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                             <>
                               <VariantChips variants={variantsByItem[item.id]} threshold={lowStockThreshold} />
                               <Button type="button" variant="link" className="h-auto p-0 mt-1 text-[11px] font-medium"
-                                onClick={() => setMatrixItem({ name: item.name, variants: variantsByItem[item.id] })}>
+                                onClick={() => setMatrixItem({ name: item.name, variants: variantsByItem[item.id], dates: item })}>
                                 {variantsByItem[item.id].length} variants · View stock
                               </Button>
                             </>
@@ -1193,7 +1206,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         const st = expiryState(item.expiry_date, nearDays);
                         return (
                           <TableRow key={item.id}>
-                            <TableCell className="font-medium">{item.name}</TableCell>
+                            <TableCell className="font-medium">{item.name}{item.variantName && <span className="block text-xs text-muted-foreground">{item.variantName}</span>}</TableCell>
                             <TableCell><Badge variant="secondary" className="text-xs">{item.category_name}</Badge></TableCell>
                             <TableCell>{item.stock ?? "—"}</TableCell>
                             <TableCell className="whitespace-nowrap">{formatExpiryDate(item.expiry_date)}</TableCell>
@@ -1207,10 +1220,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex items-center justify-end gap-2">
-                                <Button size="sm" variant="outline" disabled={(item.stock ?? 0) <= 0} onClick={() => openStockOut(item)}>
+                                {!item.variantName && <Button size="sm" variant="outline" disabled={(item.stock ?? 0) <= 0} onClick={() => { const parent = items.find(i => i.id === item.itemId); if (parent) openStockOut(parent); }}>
                                   <PackageMinus className="w-4 h-4 mr-1" /> Stock Out
-                                </Button>
-                                <Button size="sm" variant="ghost" onClick={() => openEdit(item)}>
+                                </Button>}
+                                <Button size="sm" variant="ghost" onClick={() => { const parent = items.find(i => i.id === item.itemId); if (parent) void openEdit(parent); }}>
                                   <Edit2 className="w-4 h-4 mr-1" /> Edit
                                 </Button>
                               </div>
@@ -1363,10 +1376,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               {!editItem && extraItems.map((ex, i) => {
                 const upd = (patch: Partial<ItemForm>) => setExtraItems(list => list.map((x, j) => j === i ? { ...x, ...patch } : x));
                 return (
-                  <div key={i} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
+                  <div key={ex.form_key} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
                     <div className="col-span-full flex items-center justify-between">
                       <span className="text-sm font-semibold">Extra Item {i + 2}</span>
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts({}); }}>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts(all => { const next = { ...all }; delete next[ex.form_key]; return next; }); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -1410,7 +1423,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <div className="space-y-1.5"><Label className="text-xs">MFG Date</Label><Input type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Expiry Date</Label><Input type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>
                     </div>
-                    {renderVariantsBox(`extra-${i}`, extraVariants[i] || [], fn => setExtraVariants(all => { const n = [...all]; n[i] = fn(n[i] || []); return n; }), ex.price || formData.price)}
+                    {renderVariantsBox(ex.form_key, extraVariants[i] || [], fn => setExtraVariants(all => { const n = [...all]; n[i] = fn(n[i] || []); return n; }), ex.price || formData.price)}
                   </div>
                 );
               })}
@@ -1419,7 +1432,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 <>
                   <Button type="button" variant="outline" className="mt-3" onClick={() => {
                     const idx = extraItems.length;
-                    setExtraItems(list => [...list, { ...EMPTY_FORM }]);
+                    setExtraItems(list => [...list, { ...EMPTY_FORM, form_key: crypto.randomUUID() }]);
                     setTimeout(() => barcodeRefs.current[String(idx)]?.focus(), 50);
                   }}>
                     <Plus className="h-4 w-4 mr-2" /> Add another item
@@ -1494,7 +1507,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       </AlertDialog>
 
       <VariantStockMatrix open={!!matrixItem} onOpenChange={o => !o && setMatrixItem(null)}
-        itemName={matrixItem?.name ?? ""} variants={matrixItem?.variants ?? []} threshold={lowStockThreshold} />
+        itemName={matrixItem?.name ?? ""} variants={matrixItem?.variants ?? []} threshold={lowStockThreshold} itemDates={matrixItem?.dates} nearDays={nearDays} />
     </div>
   );
 };

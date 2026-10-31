@@ -965,7 +965,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-        <TabsList className="w-full grid grid-cols-3 sm:grid-cols-6 h-auto gap-1 p-1">
+        <TabsList className="w-full flex flex-wrap h-auto gap-1 p-1 [&>button]:flex-1 [&>button]:min-w-[100px]">
           <TabsTrigger value="all" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">
             ALL ({orderCounts.all})
           </TabsTrigger>
@@ -981,14 +981,14 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           <TabsTrigger value="completed" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-blue-500">
             COMPLETED ({orderCounts.completed})
           </TabsTrigger>
-          <TabsTrigger value="deleted" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">Deleted Orders</TabsTrigger>
+          <TabsTrigger value="deleted" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-destructive data-[state=active]:text-destructive">DELETED ORDERS</TabsTrigger>
         </TabsList>
       </Tabs>
       {statusFilter === "deleted" && <DeletedOrdersHistory storeId={storeId} onChanged={() => { void fetchOrders(); }} />}
       <DeleteOrderDialog order={deleteOrder} storeId={storeId} mode="admin" onClose={() => setDeleteOrder(null)} onDone={() => { void fetchOrders(); }} />
 
       {/* Orders Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className={statusFilter === "deleted" ? "hidden" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"}>
         {filteredOrders.length === 0 ? (
           <div className="col-span-full text-center py-12 text-muted-foreground">
             No orders found
@@ -1040,9 +1040,6 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         Edit
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" disabled={!isOnline || Boolean((order as any).pending_sync)} aria-label={`Delete order ${order.order_number}`} title="Delete order" onClick={() => setDeleteOrder(order)}>
-                      <DeleteIcon className="h-4 w-4 text-destructive" />
-                    </Button>
                   </div>
                 </div>
 
@@ -1164,6 +1161,17 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                       <MessageCircle className="w-4 h-4" />
                     </Button>
                   )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive border-destructive/40 hover:bg-destructive/10"
+                    disabled={!isOnline || Boolean((order as any).pending_sync)}
+                    aria-label={`Delete order ${order.order_number}`}
+                    title="Delete order"
+                    onClick={() => setDeleteOrder(order)}
+                  >
+                    <DeleteIcon className="h-4 w-4" />
+                  </Button>
                   {stampModuleEnabled && order.customer_phone && (
                     <Button
                       size="sm"

@@ -13,6 +13,9 @@ export interface VariantRow {
   barcode: string;
   sku: string;
   low_stock_threshold: string;
+  manufacture_date?: string | null;
+  expiry_date?: string | null;
+  use_item_dates?: boolean | null;
 }
 
 export const MAX_VARIANT_OPTIONS = 3;

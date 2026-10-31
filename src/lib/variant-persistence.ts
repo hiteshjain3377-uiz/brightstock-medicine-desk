@@ -15,6 +15,7 @@ async function withColumnFallback(
     if (!m || REQUIRED.includes(m[1]) || !payloads.some(p => m[1] in p)) break;
     // Never report a saved alert threshold when the connected store cannot persist it.
     if (m[1] === "low_stock_threshold" && payloads.some(p => p.low_stock_threshold != null)) break;
+    if (["manufacture_date", "expiry_date", "use_item_dates"].includes(m[1]) && payloads.some(p => p.use_item_dates === false || p.manufacture_date != null || p.expiry_date != null)) break;
     payloads.forEach(p => delete p[m[1]]);
     res = await run(payloads);
   }
@@ -34,6 +35,9 @@ const toPayload = (storeId: string, itemId: string, r: VariantRow, idx: number) 
   barcode: r.barcode.trim() || null,
   sku: r.sku.trim() || null,
   low_stock_threshold: r.low_stock_threshold === "" ? null : Number(r.low_stock_threshold),
+  use_item_dates: r.use_item_dates !== false,
+  manufacture_date: r.use_item_dates !== false ? null : r.manufacture_date || null,
+  expiry_date: r.use_item_dates !== false ? null : r.expiry_date || null,
 });
 
 /** Replace an item's variants with the given rows (update kept, insert new, delete removed). */

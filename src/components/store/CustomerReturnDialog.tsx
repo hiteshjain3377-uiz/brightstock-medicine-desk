@@ -38,7 +38,7 @@ export function CustomerReturnDialog({ storeId, open, onOpenChange, onSaved }: {
   const findOrder = async () => {
     const q = orderQuery.trim();
     if (!q) return;
-    const { data: o } = await (supabase as any).from("salezy_orders").select("*").eq("store_id", storeId).ilike("order_number", `%${q}%`).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: o } = await (supabase as any).from("salezy_orders").select("*").neq("status", "deleted").eq("store_id", storeId).ilike("order_number", `%${q}%`).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (!o) { toast({ title: "Order not found", variant: "destructive" }); return; }
     const { data: items } = await (supabase as any).from("salezy_order_items").select("*").eq("order_id", o.id);
     const { data: prev } = await (supabase as any).from("salezy_customer_returns").select("catalog_item_id, item_name, quantity").eq("order_id", o.id);

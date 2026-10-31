@@ -98,7 +98,7 @@ const LoyaltyCard = () => {
             .catch(() => ({ data: null as { stamps: number; customer_name: string | null } | null })),
           supabase
             .from("salezy_orders")
-            .select("customer_name")
+            .select("customer_name").neq("status", "deleted")
             .eq("store_id", storeId)
             .eq("customer_phone", phone)
             .order("created_at", { ascending: false })

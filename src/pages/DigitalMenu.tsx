@@ -562,7 +562,7 @@ const DigitalCatalog = () => {
     try {
       const { count } = await supabase
         .from("salezy_orders")
-        .select("*", { count: "exact", head: true })
+        .select("*", { count: "exact", head: true }).neq("status", "deleted")
         .eq("store_id", store.id)
         .eq("customer_phone", phone);
 

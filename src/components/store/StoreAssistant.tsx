@@ -668,7 +668,7 @@ const DATA_QUERIES: DataQuery[] = [
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("id, total_amount, status, order_type, payment_method")
+        .select("id, total_amount, status, order_type, payment_method").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`)
         .lte("created_at", `${today}T23:59:59`);
@@ -714,7 +714,7 @@ const DATA_QUERIES: DataQuery[] = [
       // Filter by store - get order ids for this store
       const { data: storeOrders } = await supabase
         .from("salezy_orders")
-        .select("id")
+        .select("id").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", thirtyDaysAgo);
 
@@ -816,7 +816,7 @@ const DATA_QUERIES: DataQuery[] = [
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("order_number, customer_name, total_amount, order_type, created_at, status")
+        .select("order_number, customer_name, total_amount, order_type, created_at, status").neq("status", "deleted")
         .eq("store_id", storeId)
         .in("status", ["pending", "preparing"])
         .gte("created_at", `${today}T00:00:00`)
@@ -897,7 +897,7 @@ const DATA_QUERIES: DataQuery[] = [
       const weekStartStr = weekStart.toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("id, total_amount, status, created_at")
+        .select("id, total_amount, status, created_at").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", `${weekStartStr}T00:00:00`);
 
@@ -940,7 +940,7 @@ const DATA_QUERIES: DataQuery[] = [
 
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("id, total_amount, status")
+        .select("id, total_amount, status").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", targetMonth.toISOString())
         .lt("created_at", nextMonth.toISOString());
@@ -963,7 +963,7 @@ const DATA_QUERIES: DataQuery[] = [
     fetch: async (storeId: string, cs: string) => {
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("order_number, customer_name, total_amount, order_type, status, payment_method, created_at")
+        .select("order_number, customer_name, total_amount, order_type, status, payment_method, created_at").neq("status", "deleted")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })
         .limit(5);
@@ -987,7 +987,7 @@ const DATA_QUERIES: DataQuery[] = [
       const today = new Date().toISOString().split("T")[0];
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("payment_method, total_amount")
+        .select("payment_method, total_amount").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", `${today}T00:00:00`)
         .lte("created_at", `${today}T23:59:59`);
@@ -1202,7 +1202,7 @@ const DATA_QUERIES: DataQuery[] = [
       const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
       const { data: orders, error } = await supabase
         .from("salezy_orders")
-        .select("created_at")
+        .select("created_at").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", sevenDaysAgo);
 

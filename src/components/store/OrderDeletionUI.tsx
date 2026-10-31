@@ -11,6 +11,19 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { deletionAction, type OrderDeletion, type DeletionAccess } from "@/lib/order-deletion";
 import { type DeletionMode } from "@/lib/order-deletion-access";
 
+const AuditLine = ({ label, value }: { label: string; value: string }) => (
+  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
+    <span className="text-muted-foreground">{label}</span>
+    <span className="min-w-0 break-words text-right">{value}</span>
+  </div>
+);
+
+const deletionBadge = (status: OrderDeletion["status"]) => (
+  <Badge variant={status === "approved" ? "destructive" : status === "pending" ? "secondary" : "outline"}>
+    {status === "approved" ? "DELETED" : status.toUpperCase()}
+  </Badge>
+);
+
 export function DeleteOrderDialog({ order, storeId, mode, counterName, onClose, onDone }: {
   order: { id: string; order_number: string; total_amount: number } | null;
   storeId: string; mode: DeletionMode; counterName?: string; onClose: () => void; onDone: () => void;
@@ -32,10 +45,10 @@ export function DeleteOrderDialog({ order, storeId, mode, counterName, onClose, 
     finally { setBusy(false); }
   };
   return <Dialog open={Boolean(order)} onOpenChange={o => { if (!o && !busy) onClose(); }}>
-    <DialogContent className="max-w-md">
+    <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
       <DialogHeader><DialogTitle>{mode === "admin" ? "Delete order" : "Request order deletion"} #{order?.order_number}</DialogTitle>
         <DialogDescription>{mode === "admin" ? "The original bill stays in Deleted Orders. Collected payments remain refunds owed; no refund is sent automatically." : "The order stays active until the store admin approves."}</DialogDescription></DialogHeader>
-      <p className="text-sm font-medium">Amount: {currency}{Number(order?.total_amount || 0).toFixed(2)}</p>
+      <p className="text-sm">Amount: <b>{currency}{Number(order?.total_amount || 0).toFixed(2)}</b></p>
       <Textarea aria-label="Deletion reason" placeholder="Reason for deleting (required)" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} />
       <Input type="password" autoComplete="current-password" aria-label={mode === "admin" ? "Store admin password" : "Counter password"} placeholder={mode === "admin" ? "Store admin password" : "Counter password"} value={password} onChange={e => setPassword(e.target.value)} />
       <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={busy || !reason.trim() || !password} onClick={submit}>{busy ? "Saving…" : mode === "admin" ? "Delete order" : "Send request"}</Button></DialogFooter>
@@ -101,30 +114,44 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
       <p className="text-sm font-medium">{rows.filter(r => r.status === "pending").length} pending deletion requests</p>
       <div className="flex flex-wrap gap-2">
         <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="max-w-xs" />
-        {(["all", "pending", "approved", "rejected"] as const).map(f => <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{f === "approved" ? "Deleted" : f[0].toUpperCase() + f.slice(1)}</Button>)}
+        {(["all", "approved", "pending", "rejected"] as const).map(f => <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{f === "approved" ? "Deleted" : f[0].toUpperCase() + f.slice(1)}</Button>)}
         <Button variant="ghost" onClick={() => { setAccess(null); setRows([]); }}>Lock history</Button>
       </div>
       {!list.length && <p className="py-6 text-sm text-muted-foreground">No deletion records yet.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {list.map(r => <div key={r.id} className="border border-border rounded-md p-4 space-y-2 min-w-0">
-          <div className="flex justify-between gap-2"><b>#{r.order_number}</b><Badge variant={r.status === "approved" ? "destructive" : "secondary"}>{r.status === "approved" ? "DELETED" : r.status.toUpperCase()}</Badge></div>
-          <p className="text-sm">{money(r.order_amount)} · {date(r.order_created_at)}</p>
-          <p className="text-sm break-words">{r.requested_by}: {r.reason}</p>
+          <div className="flex flex-wrap justify-between gap-2"><b>#{r.order_number}</b>{deletionBadge(r.status)}</div>
+          <AuditLine label="Amount" value={money(r.order_amount)} />
+          <AuditLine label="Order date" value={date(r.order_created_at)} />
+          <AuditLine label="Items" value={(r.order_snapshot?.items || []).map((item: any) => `${item.quantity} × ${item.item_name || item.name}${item.variant_label ? ` (${item.variant_label})` : ""}`).join(", ") || "—"} />
+          <AuditLine label={r.source === "counter" ? "Requested by" : "Deleted by"} value={r.requested_by} />
+          <AuditLine label="Date" value={date(r.created_at)} />
+          <AuditLine label="Reason" value={r.reason} />
+          {r.reviewed_by && <AuditLine label={r.status === "rejected" ? "Rejected by" : "Approved by"} value={r.reviewed_by} />}
           {r.refund_amount > 0 && <p className="text-sm text-destructive">Refund owed: {money(r.refund_amount)}</p>}
-          <Button size="sm" variant="outline" onClick={() => { setSelected(r); if (mode === "counter" && r.status !== "pending" && access) void deletionAction(access, "seen", { request_id: r.id }).then(() => reload(access)).catch(() => {}); }}><Eye className="h-4 w-4 mr-1" />View details</Button>
+          <Button size="sm" variant="outline" className="w-full" onClick={() => { setSelected(r); if (mode === "counter" && r.status !== "pending" && access) void deletionAction(access, "seen", { request_id: r.id }).then(() => reload(access)).catch(() => {}); }}><Eye className="h-4 w-4 mr-1" />View details</Button>
         </div>)}
       </div>
     </>}
     <Dialog open={Boolean(selected)} onOpenChange={o => { if (!o && !busy) setSelected(null); }}>
       <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Order #{selected?.order_number}</DialogTitle><DialogDescription>{selected?.status.toUpperCase()} · {selected?.requested_by}</DialogDescription></DialogHeader>
-        <p className="text-sm break-words">Reason: {selected?.reason}</p>
-        <p className="text-sm">Order date: {date(selected?.order_created_at || null)}</p>
-        <p className="text-sm">Payment: {selected?.order_snapshot?.payment_method} · {selected?.order_snapshot?.payment_status}</p>
-        <p className="text-sm">Customer: {selected?.order_snapshot?.customer_name || "—"}</p>
-        {selected?.reviewed_by && <p className="text-sm">Reviewed by {selected.reviewed_by} · {date(selected.reviewed_at)}</p>}
+        <DialogHeader><DialogTitle className="flex flex-wrap items-center gap-2">Order #{selected?.order_number} {selected && deletionBadge(selected.status)}</DialogTitle><DialogDescription>{selected?.source === "counter" ? `Requested by ${selected?.counter_name || selected?.requested_by}` : `Deleted by ${selected?.requested_by}`}</DialogDescription></DialogHeader>
+        {selected && <div className="space-y-2">
+          <AuditLine label="Order date" value={date(selected.order_created_at)} />
+          <AuditLine label="Amount" value={money(selected.order_amount)} />
+          <AuditLine label="Customer" value={selected.order_snapshot?.customer_name || "—"} />
+          <AuditLine label="Payment" value={`${selected.order_snapshot?.payment_method || "—"} · ${selected.order_snapshot?.payment_status || "pending"}`} />
+          <AuditLine label="Order type" value={selected.order_snapshot?.order_type || "—"} />
+          <AuditLine label="Requested / deleted by" value={selected.requested_by} />
+          <AuditLine label="Request time" value={date(selected.created_at)} />
+          <AuditLine label="Reason" value={selected.reason} />
+          <AuditLine label="Approval" value={selected.status} />
+          {selected.reviewed_by && <AuditLine label={selected.status === "rejected" ? "Rejected by" : "Approved by"} value={`${selected.reviewed_by} · ${date(selected.reviewed_at)}`} />}
+        </div>}
+        <div className="border-t border-border pt-2 text-sm font-medium">Items</div>
+        {selected && !(selected.order_snapshot?.items || []).length && <p className="text-sm text-muted-foreground">No items saved.</p>}
         {(selected?.order_snapshot?.items || []).map((item: any, i: number) => <div key={i} className="flex justify-between gap-3 text-sm"><span className="min-w-0 break-words">{item.quantity} × {item.item_name || item.name}{item.variant_label ? ` (${item.variant_label})` : ""}</span><span>{money(Number(item.total_price ?? (Number(item.unit_price ?? item.price) || 0) * Number(item.quantity || 0)))}</span></div>)}
-        {Number(selected?.refund_amount) > 0 && <p className="text-sm text-destructive">Refund owed: {money(selected?.refund_amount || 0)}</p>}
+        {Number(selected?.refund_amount) > 0 && <p className="text-sm text-destructive">Refund owed: {money(selected?.refund_amount || 0)} ({selected?.refund_method || "—"})</p>}
         {Number(selected?.dues_reversed) > 0 && <p className="text-sm">Dues removed: {money(selected?.dues_reversed || 0)}</p>}
         {mode === "admin" && selected?.status === "pending" && <DialogFooter><Button variant="outline" disabled={busy} onClick={() => decide("reject")}>Reject request</Button><Button variant="destructive" disabled={busy} onClick={() => decide("approve")}>Approve deletion</Button></DialogFooter>}
       </DialogContent>

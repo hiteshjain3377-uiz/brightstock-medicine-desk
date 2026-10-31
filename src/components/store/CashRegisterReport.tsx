@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { summarizeCashRegisterSales } from "@/lib/report-calculations";
 import { 
   Wallet, CreditCard, Smartphone, FileText, 
   Calendar, Printer, Download, RefreshCw, Clock, Save, AlertTriangle, MessageCircle,
@@ -76,6 +77,8 @@ interface DailySummary {
   deliverySales: number;
   taxCollected: number;
   discountsGiven: number;
+  refundTotal: number;
+  refundCount: number;
   duesTotal: number;
   duesCount: number;
   rechargeTotal: number;
@@ -329,7 +332,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .eq("store_id", storeId)
       .gte("created_at", bdStart2)
       .lt("created_at", bdEnd2)
-      .in("status", ["accepted", "completed", "preparing", "ready", "served"])
+      .in("status", ["accepted", "completed", "preparing", "ready", "served", "deleted"])
       .in("payment_status", ["paid", "partial", "due"]);
 
     if (error) {
@@ -338,12 +341,9 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       return;
     }
 
+    const { summary: salesSummary, perCounter } = summarizeCashRegisterSales(orders || []);
     const calcSummary: DailySummary = {
-      totalSales: 0, totalOrders: orders?.length || 0,
-      cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, otherSales: 0,
-      cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0,
-      dineInSales: 0, takeawaySales: 0, deliverySales: 0,
-      taxCollected: 0, discountsGiven: 0,
+      ...salesSummary,
       duesTotal: 0, duesCount: 0,
       rechargeTotal: 0, rechargeCount: 0,
       rechargeCash: 0, rechargeUpi: 0, rechargeCard: 0, rechargeOther: 0,
@@ -352,71 +352,6 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       membershipBronzeCount: 0, membershipSilverCount: 0, membershipGoldCount: 0, membershipTotalCount: 0,
     };
 
-    const perCounter = new Map<string, CounterSummary>();
-
-    orders?.forEach((order: any) => {
-      // Total sales = full bill regardless of payment status. Dues, partials
-      // and fully-paid orders all contribute their bill total. Payment-method
-      // breakdown still uses only the amount actually collected.
-      const bill = Number(order.total_amount || 0);
-      const paidAmt = order.payment_status === "paid"
-        ? bill
-        : order.payment_status === "due"
-          ? 0
-          : Number(order.amount_paid || 0);
-      let walletPart = Math.min(Number(order.wallet_paid_amount || 0), paidAmt);
-      let otherPart = Math.max(0, paidAmt - walletPart);
-      // Fallback: when method is 'wallet' but no wallet_paid_amount split was recorded,
-      // treat the collected amount as wallet so it doesn't fall into "other".
-      if ((order.payment_method || "").toLowerCase() === "wallet" && otherPart > 0) {
-        walletPart += otherPart;
-        otherPart = 0;
-      }
-      calcSummary.totalSales += bill;
-      calcSummary.taxCollected += order.tax_amount || 0;
-      calcSummary.discountsGiven += order.discount_amount || 0;
-
-      if (walletPart > 0) {
-        calcSummary.walletSales += walletPart;
-        calcSummary.walletOrderCount++;
-      }
-      if (otherPart > 0) {
-        switch (order.payment_method?.toLowerCase()) {
-          case "cash": calcSummary.cashSales += otherPart; calcSummary.cashOrderCount++; break;
-          case "upi": calcSummary.upiSales += otherPart; calcSummary.upiOrderCount++; break;
-          case "card": calcSummary.cardSales += otherPart; calcSummary.cardOrderCount++; break;
-          case "wallet": /* already accounted via walletPart */ break;
-          default: calcSummary.otherSales += otherPart;
-        }
-      }
-
-      switch (order.order_type) {
-        case "dine_in": calcSummary.dineInSales += bill; break;
-        case "takeaway": calcSummary.takeawaySales += bill; break;
-        case "delivery": calcSummary.deliverySales += bill; break;
-      }
-
-      if (!(order as any).is_counter_origin) return;
-      const cn = (order as any).counter_name;
-      if (!cn) return;
-      if (!perCounter.has(cn)) {
-        perCounter.set(cn, { totalSales: 0, totalOrders: 0, cashSales: 0, upiSales: 0, cardSales: 0, walletSales: 0, cashOrderCount: 0, upiOrderCount: 0, cardOrderCount: 0, walletOrderCount: 0 });
-      }
-      const cs = perCounter.get(cn)!;
-      cs.totalSales += bill;
-      cs.totalOrders++;
-      if (walletPart > 0) { cs.walletSales += walletPart; cs.walletOrderCount++; }
-      if (otherPart > 0) {
-        switch (order.payment_method?.toLowerCase()) {
-          case "cash": cs.cashSales += otherPart; cs.cashOrderCount++; break;
-          case "upi": cs.upiSales += otherPart; cs.upiOrderCount++; break;
-          case "card": cs.cardSales += otherPart; cs.cardOrderCount++; break;
-          case "wallet": /* already counted via walletPart */ break;
-        }
-      }
-    });
-
-
     // Dues aggregation: any order in window with due_amount > 0
     const { data: dueOrders } = await supabase
       .from("salezy_orders")
@@ -424,7 +359,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
       .eq("store_id", storeId)
       .gte("created_at", bdStart2)
       .lt("created_at", bdEnd2)
-      .gt("due_amount", 0);
+      .gt("due_amount", 0)
+      .neq("status", "deleted");
     dueOrders?.forEach((o: any) => {
       calcSummary.duesTotal += Number(o.due_amount || 0);
       calcSummary.duesCount += 1;
@@ -457,7 +393,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
         // membership rows are only the active card record and can be renewed
         // or removed before checkout, so they are not reliable sales receipts.
         const paidOrderIds = (orders || [])
-          .filter((o: any) => ["paid", "partial"].includes(String(o.payment_status || "").toLowerCase()))
+          .filter((o: any) => o.status !== "deleted" && ["paid", "partial"].includes(String(o.payment_status || "").toLowerCase()))
           .map((o: any) => o.id)
           .filter(Boolean);
         const membershipOrderItems: any[] = [];
@@ -881,6 +817,8 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
     const salesSummary = [
       { Metric: "Total Orders", Value: summary.totalOrders },
       { Metric: "Total Sales", Value: Number(summary.totalSales.toFixed(2)) },
+      { Metric: "Refund Owed", Value: Number(summary.refundTotal.toFixed(2)) },
+      { Metric: "Refund Orders", Value: summary.refundCount },
       { Metric: "Tax Collected", Value: Number(summary.taxCollected.toFixed(2)) },
       { Metric: "Discounts Given", Value: Number(summary.discountsGiven.toFixed(2)) },
       { Metric: "Dine-In Sales", Value: Number(summary.dineInSales.toFixed(2)) },
@@ -1024,6 +962,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
             <div class="section-title">SALES SUMMARY</div>
             <div class="row"><span>Total Orders:</span><span>${summary?.totalOrders || 0}</span></div>
             <div class="row"><span>Total Sales:</span><span>${cs}${summary?.totalSales.toFixed(2) || '0.00'}</span></div>
+            <div class="row"><span>Refund Owed (${summary?.refundCount || 0} orders):</span><span>${cs}${summary?.refundTotal.toFixed(2) || '0.00'}</span></div>
             <div class="row"><span>Tax Collected:</span><span>${cs}${summary?.taxCollected.toFixed(2) || '0.00'}</span></div>
             <div class="row"><span>Discounts Given:</span><span>${cs}${summary?.discountsGiven.toFixed(2) || '0.00'}</span></div>
           </div>
@@ -1389,6 +1328,10 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
                     </div>
                     <Separator />
                     <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Refund Owed ({summary.refundCount} orders)</span>
+                        <span>{cs}{summary.refundTotal.toFixed(2)}</span>
+                      </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Tax Collected</span>
                         <span>{cs}{summary.taxCollected.toFixed(2)}</span>

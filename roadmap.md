@@ -1,5 +1,10 @@
 # Default promotion discount
 
+# Uploaded cash register and analytics updates
+- [x] Merge deleted-order refund-only reporting and proportional final-bill item/category revenue with two-decimal displays using SALEzy names; preserve existing filters, payment logic and safeguards. Refunds owed also appear in print/Excel; deleted rows are excluded from dues and membership bill-item aggregation.
+- [x] Pass 39 reporting/order/date/expense regression tests; populated demo shows sales 315.75, refund owed 120.00, Rice 105.25 + Wheat 210.50, and category revenue 315.75, with no page errors; latest build OK.
+- [ ] Verify real-store retained deleted-order payment data and reporting: authenticated connected-store access is unavailable; the package assumes status=deleted retains payment fields, and no deletion/refund execution workflow was installed.
+
 # Uploaded plan eligibility update
 - [x] Merge Starter/Pro inventory variant access and Pro-only Settings/Subscription add-on purchases using SALEzy names, preserving owned add-ons and unrelated features; Local variant eligibility remains unchanged.
 - [x] Pass 43 eligibility, purchase-event, ownership and variant regression tests; preview Starter variant inputs/info and Starter → Pro module Subscribe visibility with no page errors. Latest build OK; live payments and authorized real-store saving remain unverified, and trusted payment authorization was not changed by this frontend package.

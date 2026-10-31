@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Uploaded order-deletion update
+- [ ] Merge SALEzy admin deletion, counter requests, notifications and history through a server-authorized transactional path; preserve retail/offline/reporting rules.
+- [ ] Test calculations, permissions and preview interactions; supply the connected-store SQL update and identify live-store deployment blockers.
+
 # Variant expiry and final draft saving
 - [x] Present and obtain approval for independent variant dates and pending-draft saving.
 - [x] Build optional per-variant MFG/expiry dates with explicit inheritance controls, View stock date/status display, variant-level Near Expiry entries and automatic final draft collection. Stable item keys preserve unrelated drafts when deleting an item; explicit date storage is preflighted before writes and never silently discarded. Existing expiry selling policy and plan access unchanged.

@@ -1,8 +1,9 @@
 # Default promotion discount
 
 # Uploaded order-deletion update
-- [ ] Merge SALEzy admin deletion, counter requests, notifications and history through a server-authorized transactional path; preserve retail/offline/reporting rules.
-- [ ] Test calculations, permissions and preview interactions; supply the connected-store SQL update and identify live-store deployment blockers.
+- [x] Merge SALEzy admin deletion, counter requests, password-gated bell/history and counter decision notices through a deployed server-verified function and service-only connected-host transaction. Preserve retail/offline/reporting rules; Local data never routes to this function.
+- [x] Pass 31 deletion/refund/offline tests; populated demo verifies direct deletion with retained history and counter request active until approval. Deployed function rejects counter approval (403) and missing admin password (401); latest build OK.
+- [ ] Apply the supplied connected-store order-deletion SQL and verify authenticated live-store deletion, approval, dues reversal and transaction rollback. This project's migration tools cannot modify the separate shared store service; no production deletion was attempted. Counter notices require opening/unlocking its deletion panel; the admin bell is password-gated rather than an unauthenticated live badge.
 
 # Variant expiry and final draft saving
 - [x] Present and obtain approval for independent variant dates and pending-draft saving.

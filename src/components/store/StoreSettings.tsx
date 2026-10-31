@@ -2753,6 +2753,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         open={addonDialogKey !== null}
         onOpenChange={(v) => { if (!v) setAddonDialogKey(null); }}
         addonKey={addonDialogKey}
+        canPurchase={isPro && !tierLoading}
       />
 
       {/* Headless add-on purchase listener — opens Razorpay directly when AddonRequiredDialog dispatches the event */}

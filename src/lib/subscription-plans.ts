@@ -2,6 +2,14 @@
 
 export type PlanTier = "starter" | "pro" | "local";
 
+/** Stock-tracked inventory variants are available on cloud retail plans only. */
+export const canUseInventoryVariants = (tier: PlanTier | null): boolean =>
+  tier === "starter" || tier === "pro";
+
+/** Purchases fail closed while the active store entitlement is loading. */
+export const canPurchaseStoreAddons = (tier: PlanTier | null, loading = false): boolean =>
+  tier === "pro" && !loading;
+
 /** Signup add-ons are selectable only on explicitly selected Pro plans. */
 export const canSelectSignupAddons = (planId?: string | null): boolean =>
   typeof planId === "string" && /^pro_\d+$/.test(planId);
@@ -67,6 +75,7 @@ export const STARTER_FEATURES = [
   "Basic Reports & Export",
   "Combo & Occasion Catalogs",
   "Item Variants & Modifiers",
+  "Inventory Variants (Size, Colour, Weight)",
   "Store Manager App",
   "Priority Support",
 ];
@@ -77,7 +86,6 @@ export const PRO_FEATURES = [
   "Counter & Staff Performance Analytics",
   "Advanced Customer Insights",
   "Customer Lifetime Value Tracking",
-  "Inventory Variants (Size, Colour, Weight)",
 ];
 
 // Features included in the Local (Desktop) plan — all data stays on the user's PC.
@@ -125,7 +133,7 @@ export const LOCAL_HIDDEN_TABS = [
   "softwares", // Connected add-ons (cloud only)
 ];
 
-// Optional add-ons (sold separately from Starter / Pro)
+// Optional add-ons (purchased separately on Pro; existing ownership is preserved)
 export type AddonKey = "whatsapp_bill" | "loyalty_card" | "membership" | "virtual_wallet";
 
 export interface AddonDefinition {

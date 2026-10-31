@@ -85,14 +85,16 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   addonKey: AddonKey | null;
+  canPurchase: boolean;
 }
 
-export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => {
+export const AddonRequiredDialog = ({ open, onOpenChange, addonKey, canPurchase }: Props) => {
   if (!addonKey) return null;
   const info = ADDON_INFO[addonKey];
   const Hero = info.Hero;
 
   const handleSubscribe = () => {
+    if (!canPurchase) return;
     onOpenChange(false);
     // Trigger the headless AddonPurchaseSection (mounted in StoreSettings)
     // to open Razorpay directly for this add-on.
@@ -154,7 +156,11 @@ export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => 
           <div className="flex items-center gap-2 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-sm text-amber-800 dark:text-amber-200">
             <Lock className="w-4 h-4 shrink-0" />
             <span>
-              This feature is locked. Subscribe to the <b>{info.tagline}</b> add-on to enable it for your store.
+              {canPurchase ? (
+                <>This feature is locked. Subscribe to the <b>{info.tagline}</b> add-on to enable it for your store.</>
+              ) : (
+                <>Add-ons are available only on Pro plans. Upgrade your store to Pro to buy the <b>{info.tagline}</b> add-on.</>
+              )}
             </span>
           </div>
         </div>
@@ -163,9 +169,11 @@ export const AddonRequiredDialog = ({ open, onOpenChange, addonKey }: Props) => 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Maybe Later
           </Button>
-          <Button onClick={handleSubscribe} size="lg">
-            Subscribe to {info.tagline}
-          </Button>
+          {canPurchase && (
+            <Button onClick={handleSubscribe} size="lg">
+              Subscribe to {info.tagline}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

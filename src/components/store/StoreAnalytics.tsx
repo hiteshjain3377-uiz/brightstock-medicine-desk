@@ -1,4 +1,5 @@
 import { ReturnsAnalyticsCard } from "./ReturnsAnalyticsCard";
+import { lineBillRevenue, formatReportCurrency } from "@/lib/report-calculations";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -175,7 +176,7 @@ const CustomTooltip = ({
         {/* Revenue */}
         <div className="flex justify-between items-center">
           <span className="text-muted-foreground">Revenue:</span>
-          <span className="font-bold">{cs}{revenueValue.toLocaleString()}</span>
+          <span className="font-bold">{formatReportCurrency(revenueValue, cs)}</span>
         </div>
         {totalRevenue > 0 && (
           <div className="flex justify-between items-center text-xs">
@@ -216,7 +217,7 @@ const CustomTooltip = ({
         {type !== 'category' && ordersValue > 0 && (
           <div className="flex justify-between items-center pt-1 border-t border-border/50">
             <span className="text-muted-foreground">Avg Order:</span>
-            <span className="font-medium">{cs}{avgOrderValue.toFixed(0)}</span>
+            <span className="font-medium">{formatReportCurrency(avgOrderValue, cs)}</span>
           </div>
         )}
       </div>
@@ -545,7 +546,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
           const existing = itemMap.get(item.item_name) || { quantity: 0, revenue: 0 };
           itemMap.set(item.item_name, {
             quantity: existing.quantity + item.quantity,
-            revenue: existing.revenue + Number(item.total_price)
+            revenue: existing.revenue + lineBillRevenue(order, item)
           });
         });
       });
@@ -708,7 +709,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
             if (catData) {
               categoryMap.set(catalogItem.category_id, {
                 ...catData,
-                revenue: catData.revenue + Number(item.total_price),
+                revenue: catData.revenue + lineBillRevenue(order, item),
                 count: catData.count + item.quantity
               });
             }
@@ -728,7 +729,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
   };
 
 
-  const formatCurrency = (value: number) => `${cs}${value.toLocaleString()}`;
+  const formatCurrency = (value: number) => formatReportCurrency(value, cs);
 
   const todayChange = revenue.yesterdayRevenue > 0 
     ? ((revenue.today - revenue.yesterdayRevenue) / revenue.yesterdayRevenue * 100).toFixed(1)
@@ -1372,7 +1373,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
                             <div className="space-y-2 text-sm">
                               <div className="flex justify-between items-center">
                                 <span className="text-muted-foreground">Revenue:</span>
-                                <span className="font-bold">{cs}{data.revenue.toLocaleString()}</span>
+                                <span className="font-bold">{formatCurrency(data.revenue)}</span>
                               </div>
                               <div className="flex justify-between items-center text-xs">
                                 <span className="text-muted-foreground">% of Online Sales:</span>
@@ -1462,7 +1463,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
                           <div className="space-y-2 text-sm">
                             <div className="flex justify-between items-center">
                               <span className="text-muted-foreground">Revenue:</span>
-                              <span className="font-bold">{cs}{data.revenue.toLocaleString()}</span>
+                              <span className="font-bold">{formatCurrency(data.revenue)}</span>
                             </div>
                             <div className="flex justify-between items-center text-xs">
                               <span className="text-muted-foreground">% of Total:</span>

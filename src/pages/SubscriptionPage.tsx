@@ -15,7 +15,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { addMonths } from "date-fns";
-import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { STARTER_FEATURES, PRO_FEATURES, LOCAL_FEATURES, canPurchaseStoreAddons, type SubscriptionPlan } from "@/lib/subscription-plans";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialog";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { syncSubscriptionAndTransactionById } from "@/lib/superadmin-sync";
@@ -50,6 +51,8 @@ const SubscriptionPage = () => {
   const { toast } = useToast();
   const { starterPlans, proPlans, localPlans } = useDbPlans();
   const [storeId, setStoreId] = useState<string | null>(null);
+  const { tier, isLoading: tierLoading } = useSubscriptionTier(storeId);
+  const canBuyAddons = canPurchaseStoreAddons(tier, tierLoading);
   const { currencySymbol: cs, adjustPrice } = useStoreCurrencyPricing(storeId);
   const [store, setStore] = useState<StoreData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -651,16 +654,18 @@ const SubscriptionPage = () => {
                                         <span className="text-lg font-bold">{cs}{adjustPrice(price).toLocaleString()}</span>
                                         <span className="text-[11px] text-white/80 ml-1">/12mo</span>
                                       </div>
-                                      <button
+                                      <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        disabled={!canBuyAddons}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: addon.key }));
                                         }}
-                                        className="px-3 py-1 bg-white text-[11px] font-semibold rounded-full hover:bg-white/90 transition-colors"
-                                        style={{ color: ADDON_HIGHLIGHT }}
+                                        className="px-3 py-1 text-[11px] font-semibold"
                                       >
-                                        Buy Add-on
-                                      </button>
+                                        {canBuyAddons ? "Buy Add-on" : "Pro plan required"}
+                                      </Button>
                                     </div>
                                   </>
                                 ) : (

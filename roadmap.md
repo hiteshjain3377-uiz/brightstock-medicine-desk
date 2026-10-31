@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Uploaded plan eligibility update
+- [x] Merge Starter/Pro inventory variant access and Pro-only Settings/Subscription add-on purchases using SALEzy names, preserving owned add-ons and unrelated features; Local variant eligibility remains unchanged.
+- [x] Pass 43 eligibility, purchase-event, ownership and variant regression tests; preview Starter variant inputs/info and Starter → Pro module Subscribe visibility with no page errors. Latest build OK; live payments and authorized real-store saving remain unverified, and trusted payment authorization was not changed by this frontend package.
+
 # Inventory form layout
 - [x] Widen Add Inventory Item into two columns, match variant barcode generation to the item field, and add variant use-case information. Preview verified two desktop columns, info opening, generated barcode, variant addition and separate controls for extra items; 16 variant tests pass and build OK. Saving rules are unchanged; real-store persistence was not exercised.
 

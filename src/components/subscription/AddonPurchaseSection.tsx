@@ -7,8 +7,9 @@ import { Loader2, Puzzle, Check, MessageSquare, Gift, Crown, Wallet } from "luci
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { ADDON_CATALOG, type AddonKey } from "@/lib/subscription-plans";
+import { ADDON_CATALOG, canPurchaseStoreAddons, type AddonKey } from "@/lib/subscription-plans";
 import { useStoreAddons } from "@/hooks/useStoreAddons";
+import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
 import { addMonths } from "date-fns";
 import { enableStoreAddonFeatures } from "@/lib/addon-activation";
 
@@ -48,6 +49,8 @@ const loadRazorpayScript = (): Promise<boolean> =>
 
 const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headless = false }: Props) => {
   const { toast } = useToast();
+  const { tier, isLoading: tierLoading } = useSubscriptionTier(storeId);
+  const canBuyAddons = canPurchaseStoreAddons(tier, tierLoading);
   const { hasAddon, isLoading: addonsLoading, refetch } = useStoreAddons(storeId) as any;
   const [plans, setPlans] = useState<AddonPlan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,6 +71,10 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
   }, [storeId]);
 
   const startRazorpayPurchase = async (plan: AddonPlan) => {
+    if (!canBuyAddons) {
+      toast({ title: "Pro plan required", description: "Add-ons are available only on Pro plans. Upgrade to Pro to buy or renew add-ons.", variant: "destructive" });
+      return;
+    }
     if (!storeId) {
       toast({ title: "Store not selected", description: "Please select a store first.", variant: "destructive" });
       return;
@@ -222,7 +229,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
     };
     window.addEventListener("open-addon-purchase", handler as EventListener);
     return () => window.removeEventListener("open-addon-purchase", handler as EventListener);
-  }, [plans, storeId, storeMeta]);
+  }, [plans, storeId, storeMeta, canBuyAddons]);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -237,7 +244,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
     fetchPlans();
   }, []);
 
-  if (loading || addonsLoading) {
+  if (loading || addonsLoading || tierLoading) {
     return (
       <div className="flex items-center justify-center py-8">
         <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
@@ -261,7 +268,7 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
           Power-up your store with add-ons
         </h2>
         <p className="text-sm text-muted-foreground mt-2">
-          Sold separately — works on top of your Starter or Pro plan.
+          Sold separately — purchases and renewals require a Pro plan. Existing active add-ons remain available.
         </p>
       </div>
 
@@ -321,11 +328,11 @@ const AddonPurchaseSection = ({ storeId, currencySymbol: cs, adjustPrice, headle
                       className="w-full rounded-full"
                       variant={owned ? "outline" : "default"}
                       onClick={() => startRazorpayPurchase(plan)}
-                      disabled={!storeId || isProcessing}
+                      disabled={!storeId || isProcessing || !canBuyAddons}
                     >
                       {isProcessing ? (
                         <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Opening payment…</>
-                      ) : owned ? "Renew Add-on" : "Buy Add-on"}
+                      ) : !canBuyAddons ? "Pro plan required" : owned ? "Renew Add-on" : "Buy Add-on"}
                     </Button>
                   </>
                 ) : (

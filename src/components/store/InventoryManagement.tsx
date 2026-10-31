@@ -35,6 +35,7 @@ import { PurchaseUnitSelect } from "./PurchaseUnitSelect";
 import { generateUniqueBarcode } from "@/lib/barcode-generator";
 import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
+import { canUseInventoryVariants } from "@/lib/subscription-plans";
 import { VariantChips, VariantStockMatrix, type StockVariant } from "./VariantStockMatrix";
 import { saveItemVariants } from "@/lib/variant-persistence";
 import { getVariantStockAlerts, totalVariantStock, validateVariantRows, type VariantOption, type VariantRow } from "@/lib/variants";
@@ -127,7 +128,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [invTab, setInvTab] = useState("inventory");
   const [historyKey, setHistoryKey] = useState(0);
   const [nearDays, setNearDays] = useState(() => getNearExpiryDays(storeId));
-  const { isPro: canUseVariants } = useSubscriptionTier(storeId);
+  const { tier } = useSubscriptionTier(storeId);
+  const canUseVariants = canUseInventoryVariants(tier);
   const [variantsByItem, setVariantsByItem] = useState<Record<string, StockVariant[]>>({});
   type VariantDraft = { name: string; price: string; stock: string; barcode: string; low_stock_threshold: string };
   const EMPTY_DRAFT: VariantDraft = { name: "", price: "", stock: "", barcode: "", low_stock_threshold: "" };
@@ -470,10 +472,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               <p className="font-semibold">When to use variants</p>
               <p>Use variants when the same item comes in different sizes, colours or package weights: for example, a T-shirt in M and L, or Rice in 1kg and 5kg packs.</p>
               <p>Each variant keeps its own price, stock, barcode and low-stock alert. Scanning its barcode in POS selects that specific variant.</p>
-              <p className="text-muted-foreground">Variants are optional and available on Pro. Leave this section empty for an item with no variations.</p>
+              <p className="text-muted-foreground">Variants are optional and available on Starter and Pro. Leave this section empty for an item with no variations.</p>
             </PopoverContent>
           </Popover>
-          {!canUseVariants && <span className="text-xs text-muted-foreground">Pro plan only</span>}
+          {!canUseVariants && <span className="text-xs text-muted-foreground">Starter or Pro plan required</span>}
         </div>
         {rows.map((r, i) => (
           <div key={r.id ?? i} className="flex flex-wrap items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">

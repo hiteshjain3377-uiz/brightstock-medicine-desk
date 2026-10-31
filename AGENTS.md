@@ -15,6 +15,7 @@
 - Store the default promotion as a reserved per-store row in `salezy_promo_codes`; use existing promotion fields so no new schema or unrelated store settings are required.
 - Calculate default promotions through `src/lib/default-promotion.ts` and snapshot their type/value in the order's promotion label; order edits and reprints must preserve the original configuration.
 - Classify expense spend through `src/lib/expense-spend.ts`; expense reporting stays read-only to prevent purchases from mutating inventory or POS.
+- Keep cash-register sales/refund aggregation and proportional final-bill line revenue in `src/lib/report-calculations.ts`; shared tested calculations prevent deleted bills from re-entering sales and item/category totals from diverging.
 - Keep cloud offline cache and durable UUID write queues in the SALEzy offline namespace; Local-plan operations stay on the existing per-store adapter so reconnect cannot upload Local data.
 - Drain offline queues only for the mounted authorized staff store, with parent-before-child retries and exact scoped snapshots; this prevents cross-store replay and stale-day substitution.
 - Render sync status in staff headers using active-store grouped action counts; never expose another store's queue or allow financial bills/lines to be discarded, so status controls preserve offline accounting safeguards.

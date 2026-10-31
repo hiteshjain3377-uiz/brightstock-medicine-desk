@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Uploaded cash register and analytics updates
+- [ ] Merge deleted-order refund-only reporting and proportional final-bill item/category revenue with two-decimal displays using SALEzy names; preserve existing filters, payment logic and safeguards.
+- [ ] Run reporting regression tests and check populated report screens; document any real-store verification limitations.
+
 # Uploaded plan eligibility update
 - [x] Merge Starter/Pro inventory variant access and Pro-only Settings/Subscription add-on purchases using SALEzy names, preserving owned add-ons and unrelated features; Local variant eligibility remains unchanged.
 - [x] Pass 43 eligibility, purchase-event, ownership and variant regression tests; preview Starter variant inputs/info and Starter → Pro module Subscribe visibility with no page errors. Latest build OK; live payments and authorized real-store saving remain unverified, and trusted payment authorization was not changed by this frontend package.

@@ -474,7 +474,7 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
     // Fetch all accepted/completed orders for the year (including accepted, preparing, ready, completed, delivered)
     const { data: ordersRaw, error: ordersErr } = await supabase
       .from("salezy_orders")
-      .select("*")
+      .select("*").neq("status", "deleted")
       .eq("store_id", storeId)
       .in("status", ["accepted", "preparing", "ready", "completed", "delivered"])
       .gte("created_at", yearStart);

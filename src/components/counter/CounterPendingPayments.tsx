@@ -63,7 +63,7 @@ export const CounterPendingPayments = ({ storeId, counterName }: CounterPendingP
   const fetchPendingPayments = async () => {
     const { data } = await supabase
       .from("salezy_orders")
-      .select("*")
+      .select("*").neq("status", "deleted")
       .eq("store_id", storeId)
       .gte("created_at", `${today}T00:00:00`)
       .in("status", ["pending", "accepted", "preparing", "ready", "served", "completed"])

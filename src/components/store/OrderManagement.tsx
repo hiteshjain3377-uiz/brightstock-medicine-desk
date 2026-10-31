@@ -46,6 +46,7 @@ import { getDiscountBreakdownLines, getDisplayDiscountAmount, splitGst } from "@
 import { EditOrderDialog } from "./EditOrderDialog";
 import { Pencil } from "lucide-react";
 import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
+import { DeleteOrderDialog, DeletedOrdersHistory, DeleteIcon } from "./OrderDeletionUI";
 
 
 interface Order {
@@ -155,6 +156,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
 
   // Edit Order (add-only)
   const [editOrder, setEditOrder] = useState<Order | null>(null);
+  const [deleteOrder, setDeleteOrder] = useState<Order | null>(null);
   const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
   useEffect(() => subscribeKotBillMode(setKotMode), []);
 
@@ -255,6 +257,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       .from("salezy_orders")
       .select("*")
       .eq("store_id", storeId)
+      .neq("status", "deleted")
       .gte("created_at", dateFrom.toISOString())
       .lte("created_at", dateTo.toISOString())
       .order("created_at", { ascending: false })
@@ -269,7 +272,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
     const pending = (await getUnsyncedRows(storeId, "orders")).filter(o => o.created_at >= dateFrom.toISOString() && o.created_at <= dateTo.toISOString());
     const merged = new Map((data || []).map((o: any) => [o.id, o]));
     for (const row of pending) merged.set(row.id, { ...merged.get(row.id), ...row, pending_sync: true });
-    const rows = Array.from(merged.values()).sort((a: any,b: any) => String(b.created_at).localeCompare(String(a.created_at)));
+    const rows = Array.from(merged.values()).filter((o: any) => o.status !== "deleted").sort((a: any,b: any) => String(b.created_at).localeCompare(String(a.created_at)));
     if (rows.length > 0) {
       setOrders(rows.map((o: any) => ({
         ...o,
@@ -962,7 +965,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </div>
 
       <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-        <TabsList className="w-full grid grid-cols-3 sm:grid-cols-5 h-auto gap-1 p-1">
+        <TabsList className="w-full grid grid-cols-3 sm:grid-cols-6 h-auto gap-1 p-1">
           <TabsTrigger value="all" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">
             ALL ({orderCounts.all})
           </TabsTrigger>
@@ -978,8 +981,11 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
           <TabsTrigger value="completed" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap text-blue-500">
             COMPLETED ({orderCounts.completed})
           </TabsTrigger>
+          <TabsTrigger value="deleted" className="w-full px-1 text-[11px] sm:text-sm whitespace-nowrap">Deleted Orders</TabsTrigger>
         </TabsList>
       </Tabs>
+      {statusFilter === "deleted" && <DeletedOrdersHistory storeId={storeId} onChanged={() => { void fetchOrders(); }} />}
+      <DeleteOrderDialog order={deleteOrder} storeId={storeId} mode="admin" onClose={() => setDeleteOrder(null)} onDone={() => { void fetchOrders(); }} />
 
       {/* Orders Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1034,6 +1040,9 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                         Edit
                       </Button>
                     )}
+                    <Button size="sm" variant="ghost" disabled={!isOnline || Boolean((order as any).pending_sync)} aria-label={`Delete order ${order.order_number}`} title="Delete order" onClick={() => setDeleteOrder(order)}>
+                      <DeleteIcon className="h-4 w-4 text-destructive" />
+                    </Button>
                   </div>
                 </div>
 

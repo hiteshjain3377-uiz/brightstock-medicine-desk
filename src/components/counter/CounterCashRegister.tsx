@@ -194,7 +194,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
     const { data: orders } = await cq<any[]>(ck(storeId, "cash_register:sales", `${counterName}|${day}`), () =>
       (supabase as any)
         .from("salezy_orders")
-        .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount")
+        .select("total_amount, amount_paid, wallet_paid_amount, payment_method, payment_status, due_amount").neq("status", "deleted")
         .eq("store_id", storeId)
         .gte("created_at", bdStart)
         .lt("created_at", bdEnd)
@@ -263,7 +263,7 @@ export const CounterCashRegister = ({ storeId, counterName, storeName }: Counter
       try {
         const { data: paidOrders, error: orderErr } = await (supabase as any)
           .from("salezy_orders")
-          .select("id")
+          .select("id").neq("status", "deleted")
           .eq("store_id", storeId)
           .gte("created_at", bdStart)
           .lt("created_at", bdEnd)

@@ -48,6 +48,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { callSessions, clearSessionToken, describeDevice } from "@/lib/admin-session";
+import { DeletionRequestsBell } from "@/components/store/OrderDeletionUI";
 import { isDemoMode as isDemoSession } from "@/lib/demo-supabase";
 import { refreshStorageMode } from "@/lib/storage-mode";
 import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
@@ -546,7 +547,7 @@ const AdminDashboard = () => {
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className="p-6">
-            {!isLocal && <div className="mb-4 flex justify-end"><SyncStatusChip /></div>}
+            {!isLocal && <div className="mb-4 flex justify-end items-center gap-2"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>

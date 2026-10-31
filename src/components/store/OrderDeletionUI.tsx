@@ -55,10 +55,18 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<OrderDeletion | null>(null);
   const currency = useCurrency(storeId);
+  const { toast } = useToast();
   const reload = useCallback(async (a: DeletionAccess) => {
-    try { setRows(await deletionAction(a, "list") || []); setError(""); }
+    try {
+      const next: OrderDeletion[] = await deletionAction(a, "list") || [];
+      setRows(next); setError("");
+      if (a.mode === "counter") for (const row of next.filter(r => r.status !== "pending" && !r.counter_seen)) {
+        toast({ title: row.status === "approved" ? `Deletion approved: #${row.order_number}` : `Deletion rejected: #${row.order_number}`, description: row.status === "approved" ? "The order has been removed." : "The order stays active." });
+        await deletionAction(a, "seen", { request_id: row.id });
+      }
+    }
     catch (e) { setError(e instanceof Error ? e.message : "History unavailable"); }
-  }, []);
+  }, [toast]);
   useEffect(() => {
     setAccess(null); setRows([]); setPassword(""); setSelected(null);
   }, [storeId, mode, counterName]);
@@ -70,7 +78,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const unlock = async () => {
     setBusy(true);
     const a = { storeId, mode, password, counterName };
-    try { const data = await deletionAction(a, "list"); setRows(data || []); setAccess(a); setPassword(""); setError(""); }
+    try { await deletionAction(a, "list"); setAccess(a); setPassword(""); await reload(a); setError(""); }
     catch (e) { setError(e instanceof Error ? e.message : "History unavailable"); }
     finally { setBusy(false); }
   };
@@ -90,6 +98,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
       <Input type="password" aria-label="History password" placeholder={mode === "admin" ? "Store admin password" : "Counter password"} value={password} onChange={e => setPassword(e.target.value)} />
       <Button disabled={busy || !password} onClick={unlock}>{busy ? "Verifying…" : "Open deletion history"}</Button>
     </div> : <>
+      <p className="text-sm font-medium">{rows.filter(r => r.status === "pending").length} pending deletion requests</p>
       <div className="flex flex-wrap gap-2">
         <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="max-w-xs" />
         {(["all", "pending", "approved", "rejected"] as const).map(f => <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{f === "approved" ? "Deleted" : f[0].toUpperCase() + f.slice(1)}</Button>)}

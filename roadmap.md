@@ -1,8 +1,8 @@
 # Default promotion discount
 
 # Uploaded exact header bell and sync
-- [ ] Match header spacing, compact pending-request bell and badge, and the inline all-synced indicator without bypassing password access or offline queue safeguards.
-- [ ] Verify pending/empty bell states, details and sync states in the preview; run deletion/offline regression tests.
+- [x] Match header spacing, compact pending-request bell and badge, and the inline all-synced indicator without bypassing password access or offline queue safeguards. Preserve SALEzy theme tokens; badge begins after password unlock and refreshes while closed.
+- [x] Pass 33 deletion/offline regression tests; populated preview verifies genuine inline synced state, 40px bell, password gate, pending badge/list, request review/approval and badge clearing with no page errors. Latest build OK; real-store checks still require the previously supplied deletion SQL and authorized access.
 
 # Uploaded deletion dialog and history presentation
 - [x] Merge the uploaded action-row delete button, destructive Deleted Orders tab, hidden active grid, and detailed audit display into SALEzy while retaining password verification and existing deletion safeguards; no unsafe reference helper or new SQL imported.

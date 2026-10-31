@@ -132,7 +132,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     if (openRows.length > 0) {
       let oQuery = (supabase as any)
         .from("salezy_orders")
-        .select("total_amount, amount_paid, payment_method, payment_status, counter_name, created_at")
+        .select("total_amount, amount_paid, payment_method, payment_status, counter_name, created_at").neq("status", "deleted")
         .eq("store_id", storeId)
         .in("payment_status", ["paid", "partial"])
         .in("status", ["accepted", "completed", "preparing", "ready", "served"])
@@ -169,7 +169,7 @@ export const CashHistoryReport = ({ storeId, counterName }: CashHistoryReportPro
     // Aggregate dues (khata) for every row from salezy_orders.due_amount
     let dQuery = (supabase as any)
       .from("salezy_orders")
-      .select("due_amount, counter_name, created_at")
+      .select("due_amount, counter_name, created_at").neq("status", "deleted")
       .eq("store_id", storeId)
       .gte("created_at", fromIso)
       .lt("created_at", toIso)

@@ -91,7 +91,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
       const [{ data: ord }, { data: due }, { data: rep }] = await Promise.all([
         (supabase as any)
           .from("salezy_orders")
-          .select("id,total_amount,amount_paid,due_amount,payment_method,payment_status,created_at,status")
+          .select("id,total_amount,amount_paid,due_amount,payment_method,payment_status,created_at,status").neq("status", "deleted")
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
           .in("payment_status", ["paid", "partial", "due"])
@@ -101,7 +101,7 @@ export const CounterAnalytics = ({ storeId, counterName }: Props) => {
           .order("created_at", { ascending: false }),
         (supabase as any)
           .from("salezy_orders")
-          .select("due_amount")
+          .select("due_amount").neq("status", "deleted")
           .eq("store_id", storeId)
           .eq("counter_name", counterName)
           .gte("created_at", from)

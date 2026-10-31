@@ -226,7 +226,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       const [ordersRes, stampsRes, remindersRes, membershipsRes, plansRes, membershipModuleRes, duesRes, walletsRes] = await Promise.all([
         supabase
           .from("salezy_orders")
-          .select("customer_name, customer_phone, total_amount, payment_status")
+          .select("customer_name, customer_phone, total_amount, payment_status").neq("status", "deleted")
           .eq("store_id", storeId)
           .or("customer_phone.neq.,customer_name.neq."),
         supabase
@@ -577,7 +577,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
         // Ensure no other customer already has this phone
         const { data: clash } = await (supabase as any)
           .from("salezy_orders")
-          .select("id")
+          .select("id").neq("status", "deleted")
           .eq("store_id", storeId)
           .eq("customer_phone", newPhone)
           .limit(1);

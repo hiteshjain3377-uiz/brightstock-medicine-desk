@@ -176,7 +176,7 @@ const CustomTooltip = ({
         {/* Revenue */}
         <div className="flex justify-between items-center">
           <span className="text-muted-foreground">Revenue:</span>
-          <span className="font-bold">{formatReportCurrency(revenueValue, cs)}</span>
+          <span className="font-bold">{cs}{revenueValue.toLocaleString()}</span>
         </div>
         {totalRevenue > 0 && (
           <div className="flex justify-between items-center text-xs">
@@ -217,7 +217,7 @@ const CustomTooltip = ({
         {type !== 'category' && ordersValue > 0 && (
           <div className="flex justify-between items-center pt-1 border-t border-border/50">
             <span className="text-muted-foreground">Avg Order:</span>
-            <span className="font-medium">{formatReportCurrency(avgOrderValue, cs)}</span>
+            <span className="font-medium">{cs}{avgOrderValue.toFixed(0)}</span>
           </div>
         )}
       </div>

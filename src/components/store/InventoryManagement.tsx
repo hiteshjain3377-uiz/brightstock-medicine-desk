@@ -1386,7 +1386,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <div key={ex.form_key} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 border-t border-border pt-4 mt-5">
                     <div className="col-span-full flex items-center justify-between">
                       <span className="text-sm font-semibold">Extra Item {i + 2}</span>
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts(all => { const next = { ...all }; delete next[ex.form_key]; return next; }); }}>
+                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove item ${i + 2}`} onClick={() => { setExtraItems(list => list.filter((_, j) => j !== i)); setExtraVariants(all => all.filter((_, j) => j !== i)); setVariantDrafts(all => { const next = { ...all }; delete next[ex.form_key]; return next; }); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>

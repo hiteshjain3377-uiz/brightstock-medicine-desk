@@ -123,7 +123,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
         <p className="text-sm">Payment: {selected?.order_snapshot?.payment_method} · {selected?.order_snapshot?.payment_status}</p>
         <p className="text-sm">Customer: {selected?.order_snapshot?.customer_name || "—"}</p>
         {selected?.reviewed_by && <p className="text-sm">Reviewed by {selected.reviewed_by} · {date(selected.reviewed_at)}</p>}
-        {(selected?.order_snapshot?.items || []).map((item: any, i: number) => <div key={i} className="flex justify-between gap-3 text-sm"><span className="min-w-0 break-words">{item.quantity} × {item.item_name || item.name}{item.variant_label ? ` (${item.variant_label})` : ""}</span><span>{money(Number(item.total_price || 0))}</span></div>)}
+        {(selected?.order_snapshot?.items || []).map((item: any, i: number) => <div key={i} className="flex justify-between gap-3 text-sm"><span className="min-w-0 break-words">{item.quantity} × {item.item_name || item.name}{item.variant_label ? ` (${item.variant_label})` : ""}</span><span>{money(Number(item.total_price ?? (Number(item.unit_price ?? item.price) || 0) * Number(item.quantity || 0)))}</span></div>)}
         {Number(selected?.refund_amount) > 0 && <p className="text-sm text-destructive">Refund owed: {money(selected?.refund_amount || 0)}</p>}
         {Number(selected?.dues_reversed) > 0 && <p className="text-sm">Dues removed: {money(selected?.dues_reversed || 0)}</p>}
         {mode === "admin" && selected?.status === "pending" && <DialogFooter><Button variant="outline" disabled={busy} onClick={() => decide("reject")}>Reject request</Button><Button variant="destructive" disabled={busy} onClick={() => decide("approve")}>Approve deletion</Button></DialogFooter>}

@@ -32,6 +32,7 @@ import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-walle
 import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/store/BillFormatSelector";
 import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
+import { DeleteOrderDialog, DeletedOrdersHistory, DeleteIcon } from "@/components/store/OrderDeletionUI";
 
 const formatToken = (n: number | null | undefined) =>
   n == null ? "" : `T-${String(n).padStart(3, "0")}`;
@@ -80,11 +81,12 @@ interface OrderItem {
 
 interface CounterOrdersTabProps {
   storeId: string;
+  counterName: string;
 }
 
 type TabFilter = "all" | "pending" | "accepted" | "rejected" | "completed";
 
-export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
+export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps) => {
   const cs = useCurrency(storeId);
   const { isOnline } = useConnectivity();
   useEffect(() => { if (storeId) void syncBillQrFromDb(storeId); }, [storeId]);
@@ -94,6 +96,8 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
   const [returnsByOrder, setReturnsByOrder] = useState<Map<string, OrderReturnSummary>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [deleteOrder, setDeleteOrder] = useState<Order | null>(null);
+  const [showDeletionHistory, setShowDeletionHistory] = useState(false);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
   const [storeSettings, setStoreSettings] = useState<any>(null);
@@ -169,6 +173,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
       .from("salezy_orders")
       .select("*")
       .eq("store_id", storeId)
+      .neq("status", "deleted")
       .gte("created_at", activeRange.start)
       .lte("created_at", activeRange.end)
       .order("created_at", { ascending: false })
@@ -183,7 +188,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
     const pending = (await getUnsyncedRows(storeId, "orders")).filter(o => o.created_at >= activeRange.start && o.created_at <= activeRange.end);
     const merged = new Map((data || []).map((o: any) => [o.id, o]));
     for (const row of pending) merged.set(row.id, { ...merged.get(row.id), ...row, pending_sync: true });
-    const rows = Array.from(merged.values()).sort((a: any,b: any) => String(b.created_at).localeCompare(String(a.created_at)));
+    const rows = Array.from(merged.values()).filter((o: any) => o.status !== "deleted").sort((a: any,b: any) => String(b.created_at).localeCompare(String(a.created_at)));
     if (rows.length > 0) {
       setOrders(rows.map((o: any) => ({
         ...o,
@@ -777,6 +782,7 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
 
                 {/* Actions */}
                 <div className="flex flex-wrap gap-2 pt-1">
+                  <Button size="sm" variant="outline" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-4 w-4 mr-1 text-destructive" />Request deletion</Button>
                   <Button size="sm" variant="outline" className="flex-1 min-w-[90px]" onClick={() => viewOrderDetails(order)}>
                     <Eye className="w-3 h-3 mr-1" /> View
                   </Button>
@@ -1023,6 +1029,9 @@ export const CounterOrdersTab = ({ storeId }: CounterOrdersTabProps) => {
           )}
         </DialogContent>
       </Dialog>
+      <Button variant="outline" onClick={() => setShowDeletionHistory(v => !v)}>Deletion requests &amp; decisions</Button>
+      {showDeletionHistory && <DeletedOrdersHistory storeId={storeId} mode="counter" counterName={counterName} onChanged={() => { void fetchOrders(); }} />}
+      <DeleteOrderDialog order={deleteOrder} storeId={storeId} mode="counter" counterName={counterName} onClose={() => setDeleteOrder(null)} onDone={() => { void fetchOrders(); }} />
     </div>
   );
 };

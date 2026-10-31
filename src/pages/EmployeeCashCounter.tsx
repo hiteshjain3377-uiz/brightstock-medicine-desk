@@ -378,7 +378,7 @@ const EmployeeCashCounter = () => {
         )}
         {activeTab === "orders" && (
           <div className="p-4 space-y-4">
-            <CounterOrdersTab storeId={storeId} />
+            <CounterOrdersTab storeId={storeId} counterName={decodedCounterName} />
           </div>
         )}
         {activeTab === "customers" && (

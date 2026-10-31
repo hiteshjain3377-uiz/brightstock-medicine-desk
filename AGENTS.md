@@ -1,4 +1,5 @@
 # Architecture rules
+- Route order deletion and audit reads through the password-verified Cloud function and service-only connected-host transaction; client storage must never authorize deletion or expose customer snapshots.
 - Mount the POS camera dialog once outside the repeated cart layouts, with unique region IDs and serialized camera teardown; this keeps mobile previews and pending permission requests from creating competing streams.
 - Keep counter installation identity in the shared counter-PWA helper with direct encoded per-counter start URLs and no Admin fallback; iPhone installs use a manifest-free static document carrying a validated counter query, independent of browser storage, while early head protection and runtime cleanup preserve Admin isolation.
 - Merge counter enhancements into the existing shared retail components and authorized-store offline lifecycle; bundled café adapters, static amount-less billing QRs and plan bypasses must not replace SALEzy safeguards.

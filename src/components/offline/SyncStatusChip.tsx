@@ -53,6 +53,13 @@ export function SyncStatusChip({ className }: { className?: string }) {
     finally { setBusy(false); }
   }
 
+  if (synced) return (
+    <span className={cn("inline-flex items-center gap-1.5 text-[11px] text-muted-foreground", className)}>
+      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--green-subtle-foreground))]" />
+      All changes synced
+    </span>
+  );
+
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
       <Button variant="ghost" size="sm" className={cn("h-auto min-h-7 max-w-full gap-1.5 px-2 py-1 text-[11px] font-normal", attention ? "text-destructive" : "text-muted-foreground", className)}>

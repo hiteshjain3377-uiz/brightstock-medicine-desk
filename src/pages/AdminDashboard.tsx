@@ -543,11 +543,11 @@ const AdminDashboard = () => {
 
         {/* Main Content - with left margin for fixed sidebar */}
         <main className={cn(
-          "min-h-screen pt-20 lg:pt-0 transition-all duration-300",
+          "min-h-screen min-w-0 pt-20 lg:pt-0 transition-all duration-300",
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
-          <div className="p-6">
-            {!isLocal && <div className="mb-4 flex justify-end items-center gap-2"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
+          <div className={cn("min-w-0", activeTab === "dashboard" ? "p-6" : "p-3 pb-24 sm:p-5 sm:pb-24 lg:p-6 lg:pb-24")}>
+            {!isLocal && <div className="flex justify-end items-center gap-1 mb-2"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>

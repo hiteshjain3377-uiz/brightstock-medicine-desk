@@ -1,8 +1,10 @@
 # Default promotion discount
 
 # Variant expiry and final draft saving
-- [ ] Present a plan for item-wise optional variant manufacture/expiry dates, variant expiry visibility and saving pending variant drafts; implementation waits for user approval.
-- [ ] After approval, build and test independent variant dates and final draft inclusion across first/additional items and editing, preserving existing stock, barcode and plan safeguards.
+- [x] Present and obtain approval for independent variant dates and pending-draft saving.
+- [x] Build optional per-variant MFG/expiry dates with explicit inheritance controls, View stock date/status display, variant-level Near Expiry entries and automatic final draft collection. Stable item keys preserve unrelated drafts when deleting an item; explicit date storage is preflighted before writes and never silently discarded. Existing expiry selling policy and plan access unchanged.
+- [x] Pass 65 variant/date/persistence/plan/offline regression tests; populated demo verifies separate date save/readback, final draft saving on add and edit, multiple pending items, deletion isolation, invalid-entry preservation, exact variant expiry alerts and phone form without horizontal overflow. Latest build OK; generic local/demo rows and cached variant snapshots preserve date fields.
+- [ ] Apply `docs/host-migrations/2026-10-31_salezy_variant_dates.sql` and verify real-store date save/readback: operational data uses a separate connected store service that this project's Cloud tools cannot modify or authenticate. Supplied downloadable update; no irrelevant Cloud migration was applied.
 
 # Uploaded cash register and analytics updates
 - [x] Merge deleted-order refund-only reporting and proportional final-bill item/category revenue with two-decimal displays using SALEzy names; preserve existing filters, payment logic and safeguards. Refunds owed also appear in print/Excel; deleted rows are excluded from dues and membership bill-item aggregation.

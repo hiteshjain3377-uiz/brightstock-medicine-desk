@@ -3426,3 +3426,12 @@ NOTIFY pgrst, 'reload schema';
 ALTER TABLE public.salezy_stores
   ADD COLUMN IF NOT EXISTS prices_include_gst boolean NOT NULL DEFAULT false;
 NOTIFY pgrst, 'reload schema';
+
+-- Independent variant dates; existing variants retain item-date inheritance.
+ALTER TABLE public.salezy_item_variants
+  ADD COLUMN IF NOT EXISTS manufacture_date date,
+  ADD COLUMN IF NOT EXISTS expiry_date date,
+  ADD COLUMN IF NOT EXISTS use_item_dates boolean NOT NULL DEFAULT true;
+COMMENT ON COLUMN public.salezy_item_variants.use_item_dates IS
+  'True inherits parent item dates; false uses only variant dates, including null for explicitly undated variants.';
+NOTIFY pgrst, 'reload schema';

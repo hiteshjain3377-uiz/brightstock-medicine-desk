@@ -3,8 +3,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { buildStockMatrix, variantStockState } from "@/lib/variants";
+import { effectiveVariantDates, type VariantDates } from "@/lib/variant-entry";
+import { expiryState, expiryLabel, formatExpiryDate } from "@/lib/inventory-expiry";
 
-export interface StockVariant {
+export interface StockVariant extends VariantDates {
   id: string;
   name: string;
   stock?: number | null;
@@ -27,8 +29,9 @@ export const VariantChips = ({ variants, threshold }: { variants: StockVariant[]
   </div>
 );
 
-export const VariantStockMatrix = ({ open, onOpenChange, itemName, variants, threshold }: {
+export const VariantStockMatrix = ({ open, onOpenChange, itemName, variants, threshold, itemDates = {}, nearDays = 2 }: {
   open: boolean; onOpenChange: (o: boolean) => void; itemName: string; variants: StockVariant[]; threshold: number;
+  itemDates?: VariantDates; nearDays?: number;
 }) => {
   const optionNames = useMemo(() => {
     const names: string[] = [];
@@ -82,6 +85,21 @@ export const VariantStockMatrix = ({ open, onOpenChange, itemName, variants, thr
             ))}
           </div>
         )}
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-muted-foreground"><th className="p-2">Variant</th><th className="p-2">Stock</th><th className="p-2">MFG Date</th><th className="p-2">Expiry Date</th><th className="p-2">Status</th></tr></thead>
+            <tbody>{variants.map(v => {
+              const dates = effectiveVariantDates(v, itemDates);
+              const state = expiryState(dates.expiry_date, nearDays);
+              return <tr key={v.id} className="border-t border-border">
+                <td className="p-2">{v.name}</td><td className="p-2">{v.stock ?? "—"}</td>
+                <td className="p-2 whitespace-nowrap">{formatExpiryDate(dates.manufacture_date)}</td>
+                <td className="p-2 whitespace-nowrap">{formatExpiryDate(dates.expiry_date)}</td>
+                <td className={cn("p-2", state === "expired" && "text-destructive", state === "near" && "text-primary")}>{expiryLabel(dates.expiry_date)}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
       </DialogContent>
     </Dialog>
   );

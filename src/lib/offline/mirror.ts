@@ -61,7 +61,8 @@ async function mirrorStore(storeId: string) {
 
       // ---- Inventory ----
       cq(ck(storeId, "inv:categories"), () => sb.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order")),
-      cq(ck(storeId, "inv:tracked_items"), () => sb.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date").eq("store_id", storeId).not("stock", "is", null).order("name")),
+      cq(ck(storeId, "inv:tracked_items"), () => sb.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date").eq("store_id", storeId).not("stock", "is", null).order("name")),
+      cq(ck(storeId, "inv:variants"), () => sb.from("salezy_item_variants").select("*").eq("store_id", storeId).order("display_order")),
       cq(ck(storeId, "inv:item_names"), () => sb.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name")),
 
       // ---- Customers used for POS autocomplete ----

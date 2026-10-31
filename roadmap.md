@@ -1,8 +1,8 @@
 # Default promotion discount
 
 # Uploaded deletion dialog and history presentation
-- [ ] Merge the uploaded action-row delete button, destructive Deleted Orders tab, hidden active grid, and detailed audit display into SALEzy while retaining password verification and existing deletion safeguards.
-- [ ] Run deletion/report regression tests and verify the updated dialog and history in the preview.
+- [x] Merge the uploaded action-row delete button, destructive Deleted Orders tab, hidden active grid, and detailed audit display into SALEzy while retaining password verification and existing deletion safeguards; no unsafe reference helper or new SQL imported.
+- [x] Pass 22 deletion/report regression tests; populated preview verifies outlined action-row delete, required password, hidden active grid, audit cards and complete detail display with no page errors. Latest build OK; live-store verification still depends on the previously supplied connected-store SQL and authorized access.
 
 # Uploaded order-deletion update
 - [x] Merge SALEzy admin deletion, counter requests, password-gated bell/history and counter decision notices through a deployed server-verified function and service-only connected-host transaction. Preserve retail/offline/reporting rules; Local data never routes to this function.

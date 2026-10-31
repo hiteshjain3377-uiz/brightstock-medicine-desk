@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Variant expiry and final draft saving
+- [ ] Present a plan for item-wise optional variant manufacture/expiry dates, variant expiry visibility and saving pending variant drafts; implementation waits for user approval.
+- [ ] After approval, build and test independent variant dates and final draft inclusion across first/additional items and editing, preserving existing stock, barcode and plan safeguards.
+
 # Uploaded cash register and analytics updates
 - [x] Merge deleted-order refund-only reporting and proportional final-bill item/category revenue with two-decimal displays using SALEzy names; preserve existing filters, payment logic and safeguards. Refunds owed also appear in print/Excel; deleted rows are excluded from dues and membership bill-item aggregation.
 - [x] Pass 39 reporting/order/date/expense regression tests; populated demo shows sales 315.75, refund owed 120.00, Rice 105.25 + Wheat 210.50, and category revenue 315.75, with no page errors; latest build OK.

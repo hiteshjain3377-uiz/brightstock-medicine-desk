@@ -15,6 +15,8 @@ All files are **idempotent** — safe to re-run.
 
 ## Run order
 
+For an existing connected SALEzy store service, apply `2026-10-31_salezy_variant_dates.sql` to enable independent variant MFG/expiry dates. This is an external-host update; it is not applied by this project's Cloud tools. Existing grants and policies are unchanged.
+
 | # | File | Date | Purpose |
 |---|------|------|---------|
 | 1 | `000_baseline.sql`         | 2026-05-17 | Consolidated schema baseline (customer dues, orders/bill_records dues columns, ledger, RPC). |

@@ -45,6 +45,7 @@ describe("add-on purchase entry points", () => {
     mocks.tier = tier;
     render(<AddonPurchaseSection {...props} />);
     expect(await screen.findByRole("button", { name: "Pro plan required" })).toBeDisabled();
+    await act(async () => {});
     act(() => window.dispatchEvent(new CustomEvent("open-addon-purchase", { detail: "whatsapp_bill" })));
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Pro plan required" })));
     expect(mocks.invoke).not.toHaveBeenCalled();

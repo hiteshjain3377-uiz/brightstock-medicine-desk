@@ -14,7 +14,7 @@ vi.mock("@/hooks/useSubscriptionTier", () => ({
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock("@/hooks/useStoreAddons", () => ({
-  useStoreAddons: () => ({ hasAddon: () => mocks.owned, isLoading: false, refetch: vi.fn() }),
+  useStoreAddons: () => ({ hasAddon: (key: string) => mocks.owned && key === "whatsapp_bill", isLoading: false, refetch: vi.fn() }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: mocks.invoke } } }));
 vi.mock("@/lib/supabase", () => ({

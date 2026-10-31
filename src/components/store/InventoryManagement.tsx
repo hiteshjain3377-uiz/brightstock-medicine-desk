@@ -411,6 +411,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       toast({ title: "Two items or variants have the same barcode", variant: "destructive" });
       return;
     }
+    if (entries.some(e => e.rows.some(r => r.use_item_dates === false))) {
+      const { error } = await supabase.from("salezy_item_variants").select("manufacture_date, expiry_date, use_item_dates" as never).eq("store_id", storeId).limit(1);
+      if (error) {
+        toast({ title: "Variant dates could not be saved", description: "The connected store must support variant dates. Your entries are still here; retry after the store update or connection is restored.", variant: "destructive" });
+        return;
+      }
+    }
     let saved = 0;
     for (const [idx, e] of entries.entries()) {
       let payload: Record<string, unknown>;

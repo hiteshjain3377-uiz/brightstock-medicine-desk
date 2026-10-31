@@ -56,8 +56,9 @@ export function DeleteOrderDialog({ order, storeId, mode, counterName, onClose, 
   </Dialog>;
 }
 
-export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onChanged }: {
+export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onChanged, compact = false, onPendingCount }: {
   storeId: string; mode?: DeletionMode; counterName?: string; onChanged?: () => void;
+  compact?: boolean; onPendingCount?: (count: number) => void;
 }) {
   const [password, setPassword] = useState("");
   const [access, setAccess] = useState<DeletionAccess | null>(null);
@@ -84,6 +85,9 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
     setAccess(null); setRows([]); setPassword(""); setSelected(null);
   }, [storeId, mode, counterName]);
   useEffect(() => {
+    onPendingCount?.(access && access.storeId === storeId && !error ? rows.filter(r => r.status === "pending").length : 0);
+  }, [access, storeId, rows, error, onPendingCount]);
+  useEffect(() => {
     if (!access) return;
     const id = setInterval(() => { void reload(access); onChanged?.(); }, 20000);
     return () => clearInterval(id);
@@ -105,12 +109,25 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const list = rows.filter(r => (filter === "all" || r.status === filter) && `${r.order_number} ${r.reason} ${r.requested_by}`.toLowerCase().includes(query.toLowerCase()));
   const money = (value: number) => `${currency}${Number(value || 0).toFixed(2)}`;
   const date = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
-  return <div className="space-y-4">
+  return <div className={compact ? "space-y-3" : "space-y-4"}>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {!access ? <div className="flex flex-wrap gap-2 max-w-md">
+    {!access ? <div className={`flex flex-wrap gap-2 max-w-md ${compact ? "p-3" : ""}`}>
       <Input type="password" aria-label="History password" placeholder={mode === "admin" ? "Store admin password" : "Counter password"} value={password} onChange={e => setPassword(e.target.value)} />
       <Button disabled={busy || !password} onClick={unlock}>{busy ? "Verifying…" : "Open deletion history"}</Button>
-    </div> : <>
+    </div> : compact ? <>
+      <div className="max-h-80 overflow-y-auto">
+        {!rows.some(r => r.status === "pending") && <p className="p-4 text-sm text-muted-foreground">No pending requests.</p>}
+        {rows.filter(r => r.status === "pending").map(r => (
+          <Button key={r.id} variant="ghost" className="w-full h-auto whitespace-normal rounded-none text-left justify-start p-3 border-b border-border hover:bg-muted text-sm font-normal" onClick={() => setSelected(r)}>
+            <span className="space-y-0.5 min-w-0 break-words">
+              <span className="block"><b>{r.counter_name || r.requested_by}</b> has requested to delete Order #{r.order_number} worth {money(r.order_amount)}.</span>
+              <span className="block text-xs text-muted-foreground">{date(r.created_at)} · Reason: {r.reason}</span>
+            </span>
+          </Button>
+        ))}
+      </div>
+      <Button variant="ghost" size="sm" className="mx-3 mb-3" onClick={() => { setAccess(null); setRows([]); }}>Lock history</Button>
+    </> : <>
       <p className="text-sm font-medium">{rows.filter(r => r.status === "pending").length} pending deletion requests</p>
       <div className="flex flex-wrap gap-2">
         <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="max-w-xs" />
@@ -160,7 +177,17 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
 }
 
 export function DeletionRequestsBell({ storeId }: { storeId: string }) {
-  return <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="Deletion requests" title="Deletion requests"><Bell className="h-5 w-5" /></Button></PopoverTrigger><PopoverContent align="end" className="w-[min(640px,calc(100vw-2rem))] max-h-[80dvh] overflow-y-auto"><h2 className="font-semibold mb-3">Deletion requests</h2><DeletedOrdersHistory storeId={storeId} /></PopoverContent></Popover>;
+  const [pendingCount, setPendingCount] = useState(0);
+  useEffect(() => { setPendingCount(0); }, [storeId]);
+  return <Popover><PopoverTrigger asChild>
+    <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Deletion requests" title="Deletion requests">
+      <Bell className="h-5 w-5" />
+      {pendingCount > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center px-1">{pendingCount}</span>}
+    </Button>
+  </PopoverTrigger><PopoverContent forceMount align="end" className="w-80 max-w-[calc(100vw-2rem)] p-0 data-[state=closed]:hidden">
+    <h2 className="p-3 border-b border-border font-medium text-sm">Deletion requests</h2>
+    <DeletedOrdersHistory key={storeId} storeId={storeId} compact onPendingCount={setPendingCount} />
+  </PopoverContent></Popover>;
 }
 
 export { Trash2 as DeleteIcon };

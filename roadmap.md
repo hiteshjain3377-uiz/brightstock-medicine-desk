@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Uploaded complete order-deletion update (second package)
+- [ ] Compare and merge missing deletion/history/report changes using SALEzy names; retain password-verified transactions, Local isolation and existing retail features.
+- [ ] Run affected regression tests and verify the updated Orders flow in the preview; document any connected-store setup limitations.
+
 # Uploaded exact header bell and sync
 - [x] Match header spacing, compact pending-request bell and badge, and the inline all-synced indicator without bypassing password access or offline queue safeguards. Preserve SALEzy theme tokens; badge begins after password unlock and refreshes while closed.
 - [x] Pass 33 deletion/offline regression tests; populated preview verifies genuine inline synced state, 40px bell, password gate, pending badge/list, request review/approval and badge clearing with no page errors. Latest build OK; real-store checks still require the previously supplied deletion SQL and authorized access.

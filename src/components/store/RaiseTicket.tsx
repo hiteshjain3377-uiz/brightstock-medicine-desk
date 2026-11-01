@@ -1,3 +1,6 @@
+import { useWebpSelection } from "@/hooks/useWebpSelection";
+import { prepareUploadedImage, IMAGE_LIMITS } from "@/lib/image-webp";
+import { blockAppRefresh } from "@/lib/app-update";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,12 +52,12 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const [replies, setReplies] = useState<Reply[]>([]);
   const [newReply, setNewReply] = useState("");
   const [isLoadingReplies, setIsLoadingReplies] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const attachment = useWebpSelection(message => toast({ title: "Image conversion failed", description: message, variant: "destructive" }));
+  const { file: imageFile, preview: imagePreview } = attachment;
   const replyFileInputRef = useRef<HTMLInputElement>(null);
-  const [replyImage, setReplyImage] = useState<File | null>(null);
-  const [replyImagePreview, setReplyImagePreview] = useState<string | null>(null);
+  const replyAttachment = useWebpSelection(message => toast({ title: "Image conversion failed", description: message, variant: "destructive" }));
+  const { file: replyImage, preview: replyImagePreview } = replyAttachment;
   const [isSendingReply, setIsSendingReply] = useState(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [latestAdminReplyAt, setLatestAdminReplyAt] = useState<Record<string, string>>({});
   const lastSeenKey = `SALEzy-ticket-lastseen-${storeId}`;
   const [lastSeen, setLastSeen] = useState<Record<string, string>>(() => {
@@ -173,56 +176,26 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast({
-          title: "File too large",
-          description: "Please select an image under 5MB.",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+    if (file && !isSubmitting) void attachment.select(file);
+    e.target.value = "";
   };
 
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
+  const removeImage = () => { attachment.clear(); if (fileInputRef.current) fileInputRef.current.value = ""; };
 
   const uploadImage = async (): Promise<string | null> => {
     if (!imageFile) return null;
-
     setIsUploading(true);
-    const fileExt = imageFile.name.split('.').pop();
-    const fileName = `${storeId}/${Date.now()}.${fileExt}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from("salezy-bills")
-      .upload(fileName, imageFile);
-
-    if (uploadError) {
-      console.error("Upload error:", uploadError);
-      setIsUploading(false);
-      return null;
-    }
-
-    const { data } = supabase.storage.from("salezy-bills").getPublicUrl(fileName);
-    setIsUploading(false);
-    return data.publicUrl;
+    try {
+      const converted = await prepareUploadedImage(imageFile, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
+      const fileName = `${storeId}/${Date.now()}-${crypto.randomUUID()}.webp`;
+      const { error } = await supabase.storage.from("salezy-bills").upload(fileName, converted, { contentType: converted.type });
+      if (error) throw error;
+      return supabase.storage.from("salezy-bills").getPublicUrl(fileName).data.publicUrl;
+    } finally { setIsUploading(false); }
   };
 
   const handleSubmitTicket = async () => {
+    if (isSubmitting || attachment.busy) return;
     if (!newTicket.subject.trim() || !newTicket.description.trim()) {
       toast({
         title: "Missing information",
@@ -233,7 +206,8 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     }
 
     setIsSubmitting(true);
-    
+    const unblock = blockAppRefresh();
+    try {
     let imageUrl: string | null = null;
     if (imageFile) {
       imageUrl = await uploadImage();
@@ -269,56 +243,38 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       setActiveTab("tickets");
       fetchTickets();
     }
-    setIsSubmitting(false);
+    } catch (error) {
+      toast({ title: "Ticket not sent", description: error instanceof Error ? error.message : "Image upload failed. Please retry.", variant: "destructive" });
+    } finally { unblock(); setIsSubmitting(false); }
   };
 
   const handleReplyImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Max 5MB allowed", variant: "destructive" });
-      return;
-    }
-    setReplyImage(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setReplyImagePreview(reader.result as string);
-    reader.readAsDataURL(file);
-    if (replyFileInputRef.current) replyFileInputRef.current.value = "";
+    if (file && !isSendingReply) void replyAttachment.select(file);
+    e.target.value = "";
   };
 
   const handleSendReply = async () => {
-    if ((!newReply.trim() && !replyImage) || !selectedTicket) return;
+    if (isSendingReply || replyAttachment.busy || (!newReply.trim() && !replyImage) || !selectedTicket) return;
     setIsSendingReply(true);
-
-    let imageUrl: string | null = null;
-    if (replyImage) {
-      const ext = replyImage.name.split(".").pop();
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("salezy-bills")
-        .upload(`ticket-reply-store-${Date.now()}.${ext}`, replyImage);
-      if (uploadError) {
-        toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
-        setIsSendingReply(false);
-        return;
+    const unblock = blockAppRefresh();
+    try {
+      let imageUrl: string | null = null;
+      if (replyImage) {
+        const converted = await prepareUploadedImage(replyImage, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
+        const { data, error } = await supabase.storage.from("salezy-bills")
+          .upload(`ticket-reply-store-${Date.now()}-${crypto.randomUUID()}.webp`, converted, { contentType: converted.type });
+        if (error) throw error;
+        imageUrl = supabase.storage.from("salezy-bills").getPublicUrl(data.path).data.publicUrl;
       }
-      const { data: urlData } = supabase.storage.from("salezy-bills").getPublicUrl(uploadData.path);
-      imageUrl = urlData.publicUrl;
-    }
-
-    const { error } = await supabase.from("salezy_ticket_replies").insert({
-      ticket_id: selectedTicket.id,
-      message: newReply || "📎 Image attached",
-      is_admin_reply: false,
-      image_url: imageUrl
-    });
-
-    if (!error) {
-      setNewReply("");
-      setReplyImage(null);
-      setReplyImagePreview(null);
-      fetchReplies(selectedTicket.id);
-    }
-    setIsSendingReply(false);
+      const { error } = await supabase.from("salezy_ticket_replies").insert({
+        ticket_id: selectedTicket.id, message: newReply || "📎 Image attached", is_admin_reply: false, image_url: imageUrl,
+      });
+      if (error) throw error;
+      setNewReply(""); replyAttachment.clear(); await fetchReplies(selectedTicket.id);
+    } catch (error) {
+      toast({ title: "Reply not sent", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+    } finally { unblock(); setIsSendingReply(false); }
   };
 
   const viewTicketDetails = (ticket: Ticket) => {
@@ -414,9 +370,11 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                 ref={fileInputRef}
                 accept="image/*"
                 onChange={handleImageSelect}
+                disabled={isSubmitting || attachment.busy}
                 className="hidden"
               />
               
+              {attachment.busy && <Loader size="sm" className="text-primary" />}
               {imagePreview ? (
                 <div className="relative inline-block">
                   <img 
@@ -430,6 +388,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                     size="icon"
                     className="absolute -top-2 -right-2 h-6 w-6"
                     onClick={removeImage}
+                    disabled={isSubmitting || attachment.busy}
                   >
                     <X className="w-3 h-3" />
                   </Button>
@@ -438,6 +397,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                 <Button
                   type="button"
                   variant="outline"
+                  disabled={isSubmitting || attachment.busy}
                   onClick={() => fileInputRef.current?.click()}
                   className="flex items-center gap-2"
                 >
@@ -545,14 +505,14 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                       {replyImagePreview && (
                         <div className="relative inline-block">
                           <img src={replyImagePreview} alt="Preview" className="max-w-[120px] max-h-[80px] rounded-md border border-border object-cover" />
-                          <Button type="button" variant="default" size="icon" className="absolute -top-2 -right-2 h-5 w-5" onClick={() => { setReplyImage(null); setReplyImagePreview(null); }}>
+                          <Button type="button" variant="default" size="icon" className="absolute -top-2 -right-2 h-5 w-5" onClick={replyAttachment.clear} disabled={isSendingReply || replyAttachment.busy}>
                             <X className="w-3 h-3" />
                           </Button>
                         </div>
                       )}
                       <div className="flex gap-2">
                         <input type="file" ref={replyFileInputRef} accept="image/*" onChange={handleReplyImageSelect} className="hidden" />
-                        <Button type="button" variant="ghost" size="icon" onClick={() => replyFileInputRef.current?.click()} className="shrink-0">
+                        <Button type="button" variant="ghost" size="icon" disabled={isSendingReply || replyAttachment.busy} onClick={() => replyFileInputRef.current?.click()} className="shrink-0">
                           <ImagePlus className="w-4 h-4" />
                         </Button>
                         <Input
@@ -561,8 +521,8 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
                           onChange={(e) => setNewReply(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && !isSendingReply && handleSendReply()}
                         />
-                        <Button size="icon" onClick={handleSendReply} disabled={isSendingReply}>
-                          {isSendingReply ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                        <Button size="icon" onClick={handleSendReply} disabled={isSendingReply || replyAttachment.busy}>
+                          {isSendingReply || replyAttachment.busy ? <Loader size="sm" className="text-primary-foreground" /> : <Send className="w-4 h-4" />}
                         </Button>
                       </div>
                     </div>

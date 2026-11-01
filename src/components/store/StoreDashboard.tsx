@@ -248,7 +248,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
         demo={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demoExpiry") === "1"}
       />
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      <div data-admin-page-header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
            <p className="text-3xl font-semibold text-muted-foreground mt-64">HII!!</p>
            <h2 className="text-5xl font-semibold text-muted-foreground tracking-tight uppercase">{storeName || "Store"}</h2>

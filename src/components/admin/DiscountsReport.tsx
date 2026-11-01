@@ -245,7 +245,7 @@ export const DiscountsReport = ({ storeId }: Props) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
+      <div data-admin-page-header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
             <Percent className="h-5 w-5 text-primary" /> Discounts

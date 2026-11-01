@@ -1,3 +1,6 @@
+# All admin tab header alignment
+- [ ] Align persistent notification/sync controls with every page heading, preserving actions and polling; verify tab navigation.
+
 # Default promotion discount
 
 # Upload loading indicator

@@ -558,7 +558,7 @@ export const PromotionManagement = ({ storeId, onNavigateToSettings }: Promotion
 
   return (
     <div className="space-y-6">
-      <div>
+      <div data-admin-page-header>
         <h2 className="text-2xl font-bold">
           Promotions
         </h2>

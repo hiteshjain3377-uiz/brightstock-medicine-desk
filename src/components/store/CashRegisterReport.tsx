@@ -1015,7 +1015,7 @@ export const CashRegisterReport = ({ storeId, onOpenPOSForCounter, defaultTab, h
   return (
     <div className="space-y-6" ref={reportRef}>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div data-admin-page-header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold">
             {activeTab === "counters" ? "Cash Counters" : activeTab === "history" ? "Cash History" : "Cash Register Report"}

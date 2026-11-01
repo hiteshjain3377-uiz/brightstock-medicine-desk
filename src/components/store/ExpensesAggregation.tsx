@@ -348,7 +348,7 @@ export function ExpensesAggregation({ storeId, storeName }: { storeId: string; s
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div data-admin-page-header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Expenses</h2>
           <p className="text-sm text-muted-foreground">

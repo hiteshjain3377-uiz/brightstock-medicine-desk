@@ -7,6 +7,11 @@ const scope = { storeId: "store-a", mode: "admin", counterName: null };
 const token = async (mode: "admin" | "counter" = "admin", expiresAt = 2000) => signStaffSession({ storeId: "store-a", mode, counterName: mode === "counter" ? "Counter 1" : null, expiresAt, fingerprint: await credentialFingerprint(credential, secret) }, secret);
 describe("reason-only deletion authorization", () => {
   it("authorizes a signed admin login without re-entering a password", async () => expect(await verifyStaffSession(await token(), secret, scope, credential, 1000)).toBe(true));
+  it("allows notification and history reads with the verified admin sign-in", async () => {
+    expect(canPerformDeletionAction("admin", "list")).toBe(true);
+    expect(await verifyStaffSession(await token(), secret, scope, credential, 1000)).toBe(true);
+    expect(await verifyStaffSession("", secret, scope, credential, 1000)).toBe(false);
+  });
   it("authorizes the signed counter only to request, not delete", async () => {
     expect(await verifyStaffSession(await token("counter"), secret, { ...scope, mode: "counter", counterName: "Counter 1" }, credential, 1000)).toBe(true);
     expect(canPerformDeletionAction("counter", "request")).toBe(true);

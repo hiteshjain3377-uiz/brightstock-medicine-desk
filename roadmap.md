@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Direct deletion notifications and history
+- [x] Auto-load pending notifications and Deleted Orders through the existing verified staff session; removed repeated history password/lock controls. All 36 authorization/deletion/report tests pass; populated demo verifies direct notifications, closed badge refresh, reason-only deletion, direct audit readback and request approval with no page errors; build OK. Live-store verification remains blocked on the connected-store SQL and authorized access below.
+
 # Reason-only deletion and counter order controls
 - [x] Replace repeated deletion passwords with 12-hour server-signed store/mode/counter tokens verified against current credentials; issue proofs at sign-in, clear admin proofs at logout, retain admin-only deletion/approval and counter request-only access. Deployed both functions; absent sign-in returns 401 and counter approval returns 403.
 - [x] Show View, Delete, Bill on counter cards and remove the counter deletion decisions section. All 35 authorization/deletion/report tests pass; populated demo verifies reason-only admin deletion with audit readback and counter request submission with order retained. No page errors; build OK. Existing counter sessions must sign in again once; passwordless counters cannot authorize requests. Live-store verification still requires the earlier connected-store SQL and authorized access tracked below.
@@ -19,7 +22,7 @@
 # Uploaded order-deletion update
 - [x] Merge SALEzy admin deletion, counter requests, password-gated bell/history and counter decision notices through a deployed server-verified function and service-only connected-host transaction. Preserve retail/offline/reporting rules; Local data never routes to this function.
 - [x] Pass 31 deletion/refund/offline tests; populated demo verifies direct deletion with retained history and counter request active until approval. Deployed function rejects counter approval (403) and missing admin password (401); latest build OK.
-- [ ] Apply the supplied connected-store order-deletion SQL and verify authenticated live-store deletion, approval, dues reversal and transaction rollback. This project's migration tools cannot modify the separate shared store service; no production deletion was attempted. Counter notices require opening/unlocking its deletion panel; the admin bell is password-gated rather than an unauthenticated live badge.
+- [ ] Apply the supplied connected-store order-deletion SQL and verify authenticated live-store deletion, approval, dues reversal and transaction rollback. This project's migration tools cannot modify the separate shared store service; no production deletion was attempted. Admin bell/history now auto-load using verified staff sessions; the removed counter decisions section stays removed.
 
 # Variant expiry and final draft saving
 - [x] Present and obtain approval for independent variant dates and pending-draft saving.

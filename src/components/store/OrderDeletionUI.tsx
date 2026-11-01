@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bell, Eye, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,45 +58,39 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   storeId: string; mode?: DeletionMode; counterName?: string; onChanged?: () => void;
   compact?: boolean; onPendingCount?: (count: number) => void;
 }) {
-  const [password, setPassword] = useState("");
-  const [access, setAccess] = useState<DeletionAccess | null>(null);
+  const access = useMemo<DeletionAccess>(() => ({ storeId, mode, counterName }), [storeId, mode, counterName]);
   const [rows, setRows] = useState<OrderDeletion[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<OrderDeletion | null>(null);
   const currency = useCurrency(storeId);
   const { toast } = useToast();
-  const reload = useCallback(async (a: DeletionAccess) => {
+  const reload = useCallback(async (a: DeletionAccess, isCurrent: () => boolean = () => true) => {
     try {
       const next: OrderDeletion[] = await deletionAction(a, "list") || [];
+      if (!isCurrent()) return;
       setRows(next); setError("");
       if (a.mode === "counter") for (const row of next.filter(r => r.status !== "pending" && !r.counter_seen)) {
         toast({ title: row.status === "approved" ? `Deletion approved: #${row.order_number}` : `Deletion rejected: #${row.order_number}`, description: row.status === "approved" ? "The order has been removed." : "The order stays active." });
         await deletionAction(a, "seen", { request_id: row.id });
       }
     }
-    catch (e) { setError(e instanceof Error ? e.message : "History unavailable"); }
+    catch (e) { if (isCurrent()) { setRows([]); setError(e instanceof Error ? e.message : "History unavailable"); } }
+    finally { if (isCurrent()) setLoading(false); }
   }, [toast]);
   useEffect(() => {
-    setAccess(null); setRows([]); setPassword(""); setSelected(null);
-  }, [storeId, mode, counterName]);
+    let current = true;
+    setRows([]); setError(""); setSelected(null); setLoading(true);
+    void reload(access, () => current);
+    const id = setInterval(() => { void reload(access, () => current); }, 20000);
+    return () => { current = false; clearInterval(id); };
+  }, [access, reload]);
   useEffect(() => {
-    onPendingCount?.(access && access.storeId === storeId && !error ? rows.filter(r => r.status === "pending").length : 0);
-  }, [access, storeId, rows, error, onPendingCount]);
-  useEffect(() => {
-    if (!access) return;
-    const id = setInterval(() => { void reload(access); onChanged?.(); }, 20000);
-    return () => clearInterval(id);
-  }, [access, reload, onChanged]);
-  const unlock = async () => {
-    setBusy(true);
-    const a = { storeId, mode, password, counterName };
-    try { await deletionAction(a, "list"); setAccess(a); setPassword(""); await reload(a); setError(""); }
-    catch (e) { setError(e instanceof Error ? e.message : "History unavailable"); }
-    finally { setBusy(false); }
-  };
+    onPendingCount?.(!loading && !error ? rows.filter(r => r.status === "pending").length : 0);
+  }, [rows, error, loading, onPendingCount]);
   const decide = async (action: "approve" | "reject") => {
     if (!access || !selected) return;
     setBusy(true);
@@ -109,10 +103,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const date = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
   return <div className={compact ? "space-y-3" : "space-y-4"}>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {!access ? <div className={`flex flex-wrap gap-2 max-w-md ${compact ? "p-3" : ""}`}>
-      <Input type="password" aria-label="History password" placeholder={mode === "admin" ? "Store admin password" : "Counter password"} value={password} onChange={e => setPassword(e.target.value)} />
-      <Button disabled={busy || !password} onClick={unlock}>{busy ? "Verifying…" : "Open deletion history"}</Button>
-    </div> : compact ? <>
+    {loading ? <p role="status" className="p-4 text-sm text-muted-foreground">{compact ? "Loading deletion requests…" : "Loading deleted orders…"}</p> : error ? <Button variant="outline" className={compact ? "m-3" : ""} onClick={() => { setLoading(true); void reload(access); }}>Retry</Button> : compact ? <>
       <div className="max-h-80 overflow-y-auto">
         {!rows.some(r => r.status === "pending") && <p className="p-4 text-sm text-muted-foreground">No pending requests.</p>}
         {rows.filter(r => r.status === "pending").map(r => (
@@ -124,13 +115,12 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
           </Button>
         ))}
       </div>
-      <Button variant="ghost" size="sm" className="mx-3 mb-3" onClick={() => { setAccess(null); setRows([]); }}>Lock history</Button>
     </> : <>
       <p className="text-sm font-medium">{rows.filter(r => r.status === "pending").length} pending deletion requests</p>
       <div className="flex flex-wrap gap-2">
         <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="max-w-xs" />
         {(["all", "approved", "pending", "rejected"] as const).map(f => <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{f === "approved" ? "Deleted" : f[0].toUpperCase() + f.slice(1)}</Button>)}
-        <Button variant="ghost" onClick={() => { setAccess(null); setRows([]); }}>Lock history</Button>
+        <Button variant="ghost" disabled={busy} onClick={() => { setLoading(true); void reload(access); }}>Refresh</Button>
       </div>
       {!list.length && <p className="py-6 text-sm text-muted-foreground">No deletion records yet.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

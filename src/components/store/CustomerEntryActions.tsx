@@ -99,10 +99,10 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
   };
 
   return <>
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" aria-busy={busy || uploading}>
       <Button variant="outline" size="sm" onClick={downloadTemplate}><Download className="mr-2 h-4 w-4" />Download Template</Button>
-      <Button variant="outline" size="sm" disabled={busy || uploading} onClick={() => inputRef.current?.click()}><Upload className="mr-2 h-4 w-4" />Upload Template</Button>
-      <Button size="sm" onClick={() => { setError(""); setOpen(true); }}><UserPlus className="mr-2 h-4 w-4" />Add Customer</Button>
+      <Button variant="outline" size="sm" disabled={busy || uploading} onClick={() => inputRef.current?.click()}>{uploading || (busy && uploadOpen) ? <Loader size="sm" className="mr-2" /> : <Upload className="mr-2 h-4 w-4" />}Upload Template</Button>
+      <Button size="sm" disabled={busy || uploading} onClick={() => { setError(""); setOpen(true); }}><UserPlus className="mr-2 h-4 w-4" />Add Customer</Button>
       <input ref={inputRef} type="file" accept=".csv,.xlsx" aria-label="Upload customer template" className="hidden" onChange={event => { const file = event.target.files?.[0]; if (file) void readTemplate(file); }} />
     </div>
     <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
@@ -111,18 +111,18 @@ export function CustomerEntryActions({ storeId, existingPhones, onSaved }: {
           <div className="space-y-2"><Label htmlFor="new-customer-name">Customer Name</Label><Input id="new-customer-name" required maxLength={100} value={name} disabled={busy} onChange={event => setName(event.target.value)} autoComplete="name" /></div>
           <div className="space-y-2"><Label htmlFor="new-customer-phone">Phone Number</Label><Input id="new-customer-phone" type="tel" required maxLength={30} value={phone} disabled={busy} onChange={event => setPhone(event.target.value)} autoComplete="tel" placeholder="10-digit phone number" /></div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Add Customer"}</Button></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" disabled={busy}>{busy && <Loader size="sm" className="mr-2 text-primary-foreground" />}{busy ? "Saving…" : "Add Customer"}</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
     <Dialog open={uploadOpen} onOpenChange={value => { if (!busy && !uploading) setUploadOpen(value); }}>
-      <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Upload Customers</DialogTitle><DialogDescription>Customer Name · Phone Number</DialogDescription></DialogHeader>
-        {uploading ? <div className="flex items-center gap-3 py-4"><Loader /><span>Reading template…</span></div> : preview && <div className="space-y-3">
+      <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto" aria-busy={busy || uploading}><DialogHeader><DialogTitle>Upload Customers</DialogTitle><DialogDescription>Customer Name · Phone Number</DialogDescription></DialogHeader>
+        {uploading || busy ? <div className="flex items-center justify-center gap-3 border-y border-border py-3"><Loader aria-label={uploading ? "Reading customer template" : "Uploading customers"} /><span className="text-sm text-muted-foreground">{uploading ? "Reading template…" : "Uploading customers…"}</span></div> : preview && <div className="space-y-3">
           <p className="text-sm">{preview.entries.length} new customers · {preview.skipped} duplicates skipped</p>
           {preview.errors.length > 0 ? <div role="alert" className="space-y-1 text-sm text-destructive">{preview.errors.slice(0, 20).map(message => <p key={message}>{message}</p>)}<p>Correct the template and upload again. No customers have been added.</p></div> : <div className="max-h-64 overflow-auto rounded-md border"><table className="w-full text-sm"><thead className="bg-muted"><tr><th className="p-2 text-left">Customer Name</th><th className="p-2 text-left">Phone Number</th></tr></thead><tbody>{preview.entries.slice(0, 50).map(entry => <tr key={entry.phone} className="border-t"><td className="p-2 break-words">{entry.name}</td><td className="p-2">{entry.phone}</td></tr>)}</tbody></table></div>}
         </div>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <DialogFooter><Button variant="outline" disabled={busy || uploading} onClick={() => setUploadOpen(false)}>Cancel</Button><Button disabled={busy || uploading || !preview?.entries.length || !!preview.errors.length} onClick={importCustomers}>{busy ? "Adding…" : "Add Customers"}</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" disabled={busy || uploading} onClick={() => setUploadOpen(false)}>Cancel</Button><Button disabled={busy || uploading || !preview?.entries.length || !!preview.errors.length} onClick={importCustomers}>{busy && <Loader size="sm" className="mr-2 text-primary-foreground" />}{busy ? "Adding…" : "Add Customers"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </>;

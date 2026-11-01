@@ -1,3 +1,7 @@
+# Customer entry and bulk upload
+- [ ] Add name/phone-only customer entry, downloadable template and validated bulk upload using existing store-scoped persistence; preserve balances and order totals.
+- [ ] Test validation/duplicates and verify download, upload and single-customer readback.
+
 # Subscription invoice state-based GST
 - [x] Use the registered store state through the shared software invoice tax helper: West Bengal CGST/SGST 9% each, other Indian states IGST 18%; preview/print/PDF resolve the same snapshot before use. Legacy missing-state and non-Indian treatment, POS billing and signup/payment flows remain unchanged.
 - [x] All 15 tax/signup/payment tests pass. Populated demo Settings > Invoice History verifies Orissa IGST 18% (359.82 on 1999) and West Bengal CGST/SGST 9% each (179.91 each), with unchanged 2358.82 total, no page errors and latest build OK.

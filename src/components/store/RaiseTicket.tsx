@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -448,7 +449,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
             </div>
 
             <Button onClick={handleSubmitTicket} disabled={isSubmitting || isUploading} className="w-full">
-              {isSubmitting || isUploading ? (
+              {isUploading ? <Loader size="sm" className="mr-2 text-primary-foreground" /> : isSubmitting ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
                 <Send className="w-4 h-4 mr-2" />

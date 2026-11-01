@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Upload loading indicator
+- [ ] Add the supplied soft sphere-style loader in SALEzy colours to Excel and other file-upload busy states without changing upload logic; verify inventory upload and cleanup.
+
 # Installed-app online updates
 - [x] Add a single preview-guarded Workbox registrar checking the published worker on opening, foreground return and reconnection (30-second event deduplication, no polling). Clean installed staff apps refresh after updated worker activation; any document interaction, active POS cart, dialog or durable queue defers refresh. Existing counter metadata, Local data and messaging workers remain untouched; staff navigation is network-first with offline fallback.
 - [x] All 57 update/counter/offline regression tests pass; registrar tests exercise opening, foreground, activation deferral and scoped worker cleanup. Browser confirms populated SALEzy demo loads with no page errors and zero preview workers; latest build OK.

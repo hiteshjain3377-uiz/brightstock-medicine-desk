@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -392,7 +393,7 @@ const TicketManagement = () => {
                       </Button>
                     </label>
                     <Button onClick={handleSendReply} disabled={(!newReply.trim() && !replyImage) || uploadingImage}>
-                      {uploadingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                      {uploadingImage ? <Loader size="sm" className="text-primary-foreground" /> : <Send className="w-4 h-4" />}
                     </Button>
                   </div>
                 </CardContent>

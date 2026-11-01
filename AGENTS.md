@@ -1,4 +1,5 @@
 # Architecture rules
+- Use the shared token-coloured canvas Loader for file-upload busy states; its reduced-motion handling and unmount cleanup avoid shader dependencies or changes to upload persistence.
 - Use the single guarded Workbox app-shell registrar for online open/foreground/reconnect checks; refresh installed staff apps only after activation and a clean document/empty durable queues, preserving counter metadata and network-first staff navigation. Conservative edit deferral prevents silent loss across existing forms.
 - Build deletion CSVs from the verified, scoped history via the shared export helper; never read audit snapshots directly from the client, and preserve spreadsheet formula protection.
 - Route order deletion and automatic audit reads through server-signed, store/mode/counter-scoped staff proofs issued after password verification at sign-in; recheck current credentials and active counters server-side, preserve the service-only connected-host transaction, and keep the header panel mounted so its scoped badge refreshes while closed without another password prompt. Stored role flags never authorize actions.

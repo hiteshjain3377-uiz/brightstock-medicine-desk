@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
@@ -1470,7 +1471,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   >
                     {isUploadingLogo ? (
                       <>
-                        <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                        <Loader size="sm" className="mr-1" />
                         Uploading...
                       </>
                     ) : (

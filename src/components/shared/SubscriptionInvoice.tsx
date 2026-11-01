@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Printer, Loader2, Download } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { subscriptionInvoiceTax } from "@/lib/subscription-invoice-tax";
 
 export interface InvoiceSubscription {
   id: string;
@@ -122,6 +123,7 @@ const SubscriptionInvoice = ({
   const printRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [snapshot, setSnapshot] = useState<InvoiceSnapshot | null>(null);
+  const [loadingDetails, setLoadingDetails] = useState(true);
 
   const subscriptionId = subscription?.id;
   const isAddonSub = !!subscription?.plan_type?.startsWith("addon_");
@@ -130,8 +132,8 @@ const SubscriptionInvoice = ({
   useEffect(() => {
     if (!open || !subscriptionId) return;
 
-    // Show whatever was frozen at issue time immediately…
-    if (storedSnapshot?.seller) setSnapshot(storedSnapshot);
+    setLoadingDetails(true);
+    setSnapshot(storedSnapshot?.seller ? storedSnapshot : null);
 
     let active = true;
     (async () => {
@@ -178,9 +180,15 @@ const SubscriptionInvoice = ({
 
       const frozenSeller = storedSnapshot?.seller;
       const frozenBuyer = storedSnapshot?.buyer;
+      const tax = subscriptionInvoiceTax({
+        state: store.address_state || frozenBuyer?.state,
+        country: store.address_country || frozenBuyer?.country,
+        fallbackGstPercent: Number(storedSnapshot?.gstPercent ?? s.subscription_gst_percent ?? 18),
+        fallbackTaxType: storedSnapshot?.taxType ?? ((s.gst_tax_type as InvoiceSnapshot["taxType"]) || "cgst_sgst"),
+      });
 
       const built: InvoiceSnapshot = {
-        // Seller/tax details stay frozen once issued.
+        // Retain seller details; determine Indian software GST from the registered buyer state.
         seller: frozenSeller ?? {
           name: s.company_name || DEFAULT_SELLER.name,
           tagline: DEFAULT_SELLER.tagline,
@@ -205,14 +213,14 @@ const SubscriptionInvoice = ({
           pincode: store.address_pincode || frozenBuyer?.pincode || "",
         },
         sacCode: storedSnapshot?.sacCode || s.invoice_sac_code || "998315",
-        gstPercent: Number(storedSnapshot?.gstPercent ?? s.subscription_gst_percent ?? 18),
-        taxType:
-          storedSnapshot?.taxType ?? ((s.gst_tax_type as InvoiceSnapshot["taxType"]) || "cgst_sgst"),
+        gstPercent: tax.gstPercent,
+        taxType: tax.taxType,
         issuedAt: storedSnapshot?.issuedAt || new Date().toISOString(),
       };
 
       if (!active) return;
       setSnapshot(built);
+      setLoadingDetails(false);
 
       // Freeze the details onto the record so future views never drift.
       try {
@@ -513,11 +521,11 @@ const SubscriptionInvoice = ({
           <DialogTitle className="flex flex-wrap items-center justify-between gap-2">
             <span>Subscription Invoice</span>
             <div className="flex items-center gap-1.5">
-              <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
+              <Button variant="outline" size="sm" onClick={handlePrint} disabled={loadingDetails} className="gap-1.5">
                 <Printer className="w-3.5 h-3.5" />
                 Print
               </Button>
-              <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={downloading} className="gap-1.5">
+              <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={downloading || loadingDetails} className="gap-1.5">
                 {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                 Download
               </Button>
@@ -525,6 +533,12 @@ const SubscriptionInvoice = ({
           </DialogTitle>
         </DialogHeader>
 
+        {loadingDetails ? (
+          <div className="flex justify-center py-16" role="status" aria-label="Loading invoice">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+        <>
         {/* On-screen preview — the exact same A4 markup used for print / PDF, scaled to fit. */}
         <div className="px-2 sm:px-4 pb-4 bg-[#f3f2ed] overflow-auto" style={{ maxHeight: "calc(95vh - 70px)" }}>
           <div className="flex justify-center" style={{ height: `calc(297mm * 0.62)` }}>
@@ -533,6 +547,8 @@ const SubscriptionInvoice = ({
             </div>
           </div>
         </div>
+        </>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -824,7 +824,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" aria-busy={isUploading}>
       <div className="flex flex-col items-start gap-4">
         <div>
           <h2 className="text-2xl font-bold">
@@ -871,6 +871,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </div>
         </div>
       </div>
+
+      {isUploading && (
+        <div className="flex items-center justify-center gap-3 border-y border-border py-3">
+          <Loader aria-label="Uploading inventory Excel sheet" />
+          <span className="text-sm text-muted-foreground">Uploading inventory…</span>
+        </div>
+      )}
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <TabsList className="flex-wrap h-auto">

@@ -9,8 +9,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
-import { supabase as edgeClient } from "@/integrations/supabase/client";
-import { isDemoMode as isDemoLogoUpload } from "@/lib/demo-supabase";
+import { uploadStoreLogo } from "@/lib/store-logo-upload";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -871,19 +870,14 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       const dataBase64 = await imageDataUrl(converted);
 
-      const { data: uploadRes, error: uploadError } = await (isDemoLogoUpload() ? supabase : edgeClient).functions.invoke(
-        "upload-public-asset",
-        {
-          body: {
+      const { data: uploadRes, error: uploadError } = await uploadStoreLogo({
             bucket: "store-logos",
             fileName,
             contentType: converted.type,
             dataBase64,
             storeId,
             accessCode,
-          },
-        }
-      );
+      });
 
       if (uploadError || !uploadRes?.success) {
         throw new Error(uploadError?.message || uploadRes?.error || "Upload failed");

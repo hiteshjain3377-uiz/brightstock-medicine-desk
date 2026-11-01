@@ -705,18 +705,18 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
           <p>No orders found</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredOrders.map(order => (
             <div
               key={order.id}
-              className="bg-card border border-border rounded-lg p-4 hover:border-primary/50 transition-colors space-y-3"
+              className="min-w-0 bg-card border border-border rounded-lg p-4 hover:border-primary/50 transition-colors"
             >
               {/* Header */}
-              <div className="flex justify-between items-start mb-2">
-                <div>
+              <div className="flex justify-between items-start gap-3 mb-2">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     {getOrderTypeIcon(order.order_type)}
-                    <span className="font-mono font-bold">{order.order_number}</span>
+                    <span className="min-w-0 font-mono font-bold text-sm break-all">{order.order_number}</span>
                     {returnsByOrder.get(order.id) && (
                       <Badge variant="outline" className="border-primary/40 text-primary text-[10px]">
                         Returned · {returnsByOrder.get(order.id)!.qty} item{returnsByOrder.get(order.id)!.qty === 1 ? "" : "s"}
@@ -730,7 +730,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                     )}
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-1">
+                <div className="flex shrink-0 flex-col items-end gap-1">
                   <Badge className={getStatusColor(order.status)}>
                     {order.status?.toUpperCase()}
                   </Badge>
@@ -747,32 +747,32 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
               <div className="mb-3">{getPlatformBadge(order)}</div>
 
                 {/* Customer info */}
-                {order.customer_name && (
-                  <div className="text-sm text-muted-foreground">
-                    <p>{order.customer_name}</p>
+                {(order.customer_name || order.customer_phone) && (
+                  <div className="text-sm text-muted-foreground mb-3 break-words">
+                    {order.customer_name && <p>{order.customer_name}</p>}
                     {order.customer_phone && <p>{maskPhoneNumber(order.customer_phone)}</p>}
                   </div>
                 )}
 
                 {/* Time & Amount */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-sm text-muted-foreground flex items-center gap-1 min-w-0">
+                    <Clock className="w-3 h-3 shrink-0" />
                     {format(new Date(order.created_at), "dd MMM yyyy, h:mm a")}
                   </span>
-                  <span className="text-lg font-bold">{cs}{order.total_amount.toLocaleString()}</span>
+                  <span className="text-lg font-bold shrink-0">{cs}{order.total_amount.toLocaleString()}</span>
                 </div>
 
                 {/* Khata badges */}
                 {((Number(order.due_amount) || 0) > 0 || (Number(order.previous_dues_cleared) || 0) > 0) && (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 mb-3">
                     {(Number(order.due_amount) || 0) > 0 && (
-                      <Badge variant="secondary" className="bg-red-100 text-red-700 border border-red-200">
+                      <Badge variant="secondary" className="bg-destructive/10 text-destructive border border-destructive/20">
                         On Khata: {cs}{Number(order.due_amount).toFixed(2)}
                       </Badge>
                     )}
                     {(Number(order.previous_dues_cleared) || 0) > 0 && (
-                      <Badge variant="secondary" className="bg-green-100 text-green-700 border border-green-200">
+                      <Badge variant="secondary" className="bg-green-subtle text-green-subtle-foreground border border-green-subtle">
                         Cleared: {cs}{Number(order.previous_dues_cleared).toFixed(2)}
                       </Badge>
                     )}
@@ -780,10 +780,10 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                 )}
 
                 {/* Actions */}
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 pt-1">
-                  <Button size="sm" variant="outline" className="min-w-0" onClick={() => viewOrderDetails(order)}><Eye className="w-3 h-3 mr-1" />View</Button>
-                  <Button size="sm" variant="outline" className="text-destructive border-destructive/40 hover:bg-destructive/10" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-3 w-3 mr-1" />Delete</Button>
-                  <Button size="sm" variant="outline" className="min-w-0" onClick={() => handleFormatPrint(order)}><FileText className="w-3 h-3 mr-1" />Bill</Button>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_2.5rem] gap-2">
+                  <Button size="sm" variant="outline" className="min-w-0 h-9" onClick={() => viewOrderDetails(order)}><Eye className="w-4 h-4 mr-1" />View</Button>
+                  <Button size="sm" variant="outline" className="min-w-0 h-9" onClick={() => handleFormatPrint(order)}><FileText className="w-4 h-4 mr-1" />Bill</Button>
+                  <Button size="icon" variant="outline" className="h-9 w-10 text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive" aria-label={`Request deletion of order ${order.order_number}`} title="Request order deletion" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-4 w-4" /></Button>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
 

@@ -503,6 +503,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
 
   const getOrderTypeIcon = (type: string) => {
     switch (type) {
+      case "in_store":
       case "dine_in": return <ShoppingBag className="w-4 h-4" />;
       case "takeaway": return <Coffee className="w-4 h-4" />;
       case "delivery": return <Truck className="w-4 h-4" />;

@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Installed-app online updates
+- [ ] Check for a newer published staff app on opening, foreground return and reconnection; refresh installed apps safely without disrupting bills, edits, counter identity, offline queues or preview.
+- [ ] Test event checks, update safety and preview/public exclusions; verify the existing app remains usable. Real-device published update delivery requires publication and hardware.
+
 # Current Deleted Orders upload
 - [x] Merge the responsible-use notice, uploaded BISIONN logo and filtered CSV export into SALEzy's Deleted Orders view; preserve verified-session reads, reason-only deletion and retail audit details. Export only the currently authorized history (up to 500 records), without importing direct client audit reads. All 42 export/deletion/authorization/report tests pass; populated demo verifies deletion-to-audit readback, filtered CSV download and SALEzy notice. Hosted logo returns an image; local browser verification uses that hosted image because localhost lacks the asset proxy. Build OK; live-store checks remain blocked on previously tracked connected-store access/SQL.
 

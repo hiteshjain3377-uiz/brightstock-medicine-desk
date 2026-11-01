@@ -1,8 +1,8 @@
 # Default promotion discount
 
 # Reason-only deletion and counter order controls
-- [ ] Replace repeated deletion passwords with server-verified staff login tokens; retain admin-only deletion/approval and counter request-only access.
-- [ ] Show View, Delete, Bill on counter cards and remove the counter deletion decisions section; test authorization and verify the preview flow.
+- [x] Replace repeated deletion passwords with 12-hour server-signed store/mode/counter tokens verified against current credentials; issue proofs at sign-in, clear admin proofs at logout, retain admin-only deletion/approval and counter request-only access. Deployed both functions; absent sign-in returns 401 and counter approval returns 403.
+- [x] Show View, Delete, Bill on counter cards and remove the counter deletion decisions section. All 35 authorization/deletion/report tests pass; populated demo verifies reason-only admin deletion with audit readback and counter request submission with order retained. No page errors; build OK. Existing counter sessions must sign in again once; passwordless counters cannot authorize requests. Live-store verification still requires the earlier connected-store SQL and authorized access tracked below.
 
 # Uploaded complete order-deletion update (second package)
 - [x] Compare the complete package: existing SALEzy deletion UI, counter requests and report exclusions already cover the requested flow. Correct SQL dues fallback for zero/negative values and refund-report parity for completed/partial payments; retain password-verified transactions, Local isolation and existing retail features. Do not import unsafe client writes or public snapshot permissions.

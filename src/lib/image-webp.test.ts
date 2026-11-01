@@ -12,7 +12,7 @@ function webp(chunk = "VP8L", payload = [0, 0, 0, 0]) {
 }
 const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 function file(bytes: Uint8Array, name = "photo.png") {
-  const value = new File([bytes], name, { type: "image/png" });
+  const value = new File([new Uint8Array(bytes).buffer], name, { type: "image/png" });
   Object.defineProperty(value, "arrayBuffer", { value: async () => bytes.buffer });
   return value;
 }

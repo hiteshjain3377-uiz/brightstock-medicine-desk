@@ -408,7 +408,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
               <p className="text-xs text-muted-foreground">Max file size: 5MB</p>
             </div>
 
-            <Button onClick={handleSubmitTicket} disabled={isSubmitting || isUploading} className="w-full">
+            <Button onClick={handleSubmitTicket} disabled={isSubmitting || isUploading || attachment.busy} className="w-full">
               {isUploading ? <Loader size="sm" className="mr-2 text-primary-foreground" /> : isSubmitting ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (

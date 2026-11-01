@@ -346,9 +346,9 @@ const TicketManagement = () => {
                   {replyImagePreview && (
                     <div className="relative inline-block">
                       <img src={replyImagePreview} alt="Preview" className="h-16 rounded border" />
-                      <button onClick={clearReplyImage} className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground rounded-full p-0.5">
+                      <Button type="button" size="icon" onClick={clearReplyImage} disabled={uploadingImage || attachment.busy} aria-label="Remove attachment" className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full">
                         <X className="w-3 h-3" />
-                      </button>
+                      </Button>
                     </div>
                   )}
 

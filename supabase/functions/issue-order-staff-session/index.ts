@@ -24,7 +24,8 @@ Deno.serve(async req => {
     }
     if (!expected || String(expected).trim() !== b.password.trim()) return json({ error: "Incorrect staff password." }, 403);
     const expiresAt = Date.now() + 12 * 60 * 60 * 1000;
-    const token = await signStaffSession({ storeId: b.store_id, mode: b.mode, counterName, expiresAt, fingerprint: await credentialFingerprint(String(expected).trim()) }, getHostServiceRoleKey());
+    const secret = getHostServiceRoleKey();
+    const token = await signStaffSession({ storeId: b.store_id, mode: b.mode, counterName, expiresAt, fingerprint: await credentialFingerprint(String(expected).trim(), secret) }, secret);
     return json({ token, expiresAt });
   } catch { return json({ error: "Staff verification unavailable" }, 503); }
 });

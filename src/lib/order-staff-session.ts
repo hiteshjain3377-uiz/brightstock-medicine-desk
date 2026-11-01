@@ -2,6 +2,9 @@ import { supabase as cloud } from "@/integrations/supabase/client";
 import { isDemoMode } from "@/lib/demo-supabase";
 import type { DeletionMode } from "./order-deletion-access";
 const key = (storeId: string, mode: DeletionMode, counterName?: string) => `salezy:order-staff:${storeId}:${mode}:${counterName || ""}`;
+export function clearOrderStaffToken(storeId: string, mode: DeletionMode, counterName?: string) {
+  sessionStorage.removeItem(key(storeId, mode, counterName));
+}
 export function getOrderStaffToken(storeId: string, mode: DeletionMode, counterName?: string): string | undefined {
   try {
     const saved = JSON.parse(sessionStorage.getItem(key(storeId, mode, counterName)) || "null");

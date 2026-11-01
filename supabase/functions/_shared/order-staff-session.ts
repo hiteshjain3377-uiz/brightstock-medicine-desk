@@ -8,8 +8,8 @@ async function key(secret: string) {
   if (!secret) throw new Error("Session signing unavailable");
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
-export async function credentialFingerprint(credential: string) {
-  return encode(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(credential))));
+export async function credentialFingerprint(credential: string, secret: string) {
+  return encode(new Uint8Array(await crypto.subtle.sign("HMAC", await key(secret), encoder.encode(`credential:${credential}`))));
 }
 export async function signStaffSession(claims: StaffClaims, secret: string) {
   const payload = encode(encoder.encode(JSON.stringify(claims)));
@@ -25,6 +25,6 @@ export async function verifyStaffSession(token: string, secret: string, scope: {
     if (!await crypto.subtle.verify("HMAC", await key(secret), decode(signature), encoder.encode(payload))) return false;
     const c: StaffClaims = JSON.parse(new TextDecoder().decode(decode(payload)));
     return c.storeId === scope.storeId && c.mode === scope.mode && c.counterName === (scope.mode === "counter" ? scope.counterName : null)
-      && Number.isFinite(c.expiresAt) && c.expiresAt > now && c.fingerprint === await credentialFingerprint(credential);
+      && Number.isFinite(c.expiresAt) && c.expiresAt > now && c.fingerprint === await credentialFingerprint(credential, secret);
   } catch { return false; }
 }

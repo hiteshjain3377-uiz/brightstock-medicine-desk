@@ -4,7 +4,7 @@ import { canPerformDeletionAction } from "./order-deletion-access";
 const secret = "isolated-test-signing-secret-not-a-live-key";
 const credential = "isolated-test-password";
 const scope = { storeId: "store-a", mode: "admin", counterName: null };
-const token = async (mode: "admin" | "counter" = "admin", expiresAt = 2000) => signStaffSession({ storeId: "store-a", mode, counterName: mode === "counter" ? "Counter 1" : null, expiresAt, fingerprint: await credentialFingerprint(credential) }, secret);
+const token = async (mode: "admin" | "counter" = "admin", expiresAt = 2000) => signStaffSession({ storeId: "store-a", mode, counterName: mode === "counter" ? "Counter 1" : null, expiresAt, fingerprint: await credentialFingerprint(credential, secret) }, secret);
 describe("reason-only deletion authorization", () => {
   it("authorizes a signed admin login without re-entering a password", async () => expect(await verifyStaffSession(await token(), secret, scope, credential, 1000)).toBe(true));
   it("authorizes the signed counter only to request, not delete", async () => {

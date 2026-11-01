@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { generateStoreAccessCode } from "@/lib/access-codes";
+import { normalizeCountryStates, storeRegistrationDetails } from "@/lib/store-registration-details";
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { STARTER_FEATURES, PRO_FEATURES, ADDON_CATALOG, canSelectSignupAddons, type AddonKey } from "@/lib/subscription-plans";
 import { syncStoreById } from "@/lib/superadmin-sync";
@@ -97,6 +98,8 @@ const StoreSignup = () => {
   const [storeEmail, setStoreEmail] = useState("");
   const [storeContactNumber, setStoreContactNumber] = useState("");
   const [storeWhatsappNumber, setStoreWhatsappNumber] = useState("");
+  const [storeGstNumber, setStoreGstNumber] = useState("");
+  const [storeState, setStoreState] = useState("");
 
   const [ownerName, setOwnerName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
@@ -194,6 +197,8 @@ const StoreSignup = () => {
 
   // Country-based currency & price adjustment
   const selectedCountry = supportedCountries.find((c: any) => c.id === selectedCountryId);
+  const countryStates = normalizeCountryStates(selectedCountry?.states);
+  const changeCountry = (id: string) => { setSelectedCountryId(id); setStoreState(""); };
   const cs = selectedCountry?.currency_symbol || "₹";
 
   const adjustPrice = (basePrice: number) => {
@@ -322,6 +327,7 @@ const StoreSignup = () => {
         storeEmail: storeEmail.trim().toLowerCase(),
         storeContactNumber: storeContactNumber.trim() || null,
         storeWhatsappNumber: storeWhatsappNumber.trim() || null,
+        ...storeRegistrationDetails(storeGstNumber, storeState),
         ownerName: ownerName.trim(),
         ownerEmail: ownerEmail.trim().toLowerCase() || null,
         ownerContactNumber: ownerContactNumber.trim() || null,
@@ -518,6 +524,7 @@ const StoreSignup = () => {
           owner_whatsapp_number: ownerWhatsappNumber.trim() || null,
           contact_number: storeContactNumber.trim() || null,
           business_whatsapp_number: storeWhatsappNumber.trim() || null,
+          ...storeRegistrationDetails(storeGstNumber, storeState),
           second_owner_name: secondOwnerName.trim() || null,
           second_owner_email: secondOwnerEmail.trim().toLowerCase() || null,
           second_owner_contact_number: secondOwnerContactNumber.trim() || null,
@@ -529,6 +536,7 @@ const StoreSignup = () => {
             const sc = supportedCountries.find((c: any) => c.id === selectedCountryId);
             return sc ? {
               country_name: sc.country_name,
+              address_country: sc.country_name,
               country_code: sc.country_code,
               currency: sc.currency_code,
               currency_symbol: sc.currency_symbol,
@@ -882,8 +890,8 @@ const StoreSignup = () => {
                       {supportedCountries.length > 0 && (
                         <div className="space-y-2">
                           <Label className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> Country *</Label>
-                          <Select value={selectedCountryId} onValueChange={setSelectedCountryId}>
-                            <SelectTrigger>
+                          <Select value={selectedCountryId} onValueChange={changeCountry}>
+                            <SelectTrigger aria-label="Country">
                               <SelectValue placeholder="Select Country" />
                             </SelectTrigger>
                             <SelectContent>
@@ -896,6 +904,17 @@ const StoreSignup = () => {
                           </Select>
                         </div>
                       )}
+                      <div className="space-y-2">
+                        <Label htmlFor="storeState">State</Label>
+                        <Select value={storeState} onValueChange={setStoreState} disabled={countryStates.length === 0}>
+                          <SelectTrigger id="storeState" aria-label="State"><SelectValue placeholder={countryStates.length ? "Select State" : "No states configured"} /></SelectTrigger>
+                          <SelectContent>{countryStates.map((state) => <SelectItem key={state} value={state}>{state}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="storeGstNumber">Store GST No.</Label>
+                        <Input id="storeGstNumber" value={storeGstNumber} onChange={(e) => setStoreGstNumber(e.target.value.toUpperCase())} maxLength={15} placeholder="GST registration number" />
+                      </div>
                       <div className="space-y-2">
                         <Label htmlFor="storeEmail">Store Email ID *</Label>
                         <Input id="storeEmail" type="email" placeholder="e.g., store@example.com" value={storeEmail} onChange={(e) => setStoreEmail(e.target.value)} />

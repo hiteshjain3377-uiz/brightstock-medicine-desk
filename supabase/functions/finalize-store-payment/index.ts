@@ -5,6 +5,7 @@
 
 import { createHostClient } from "../_shared/host-client.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
+import { storeRegistrationDetails } from "../_shared/store-registration-details.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -152,6 +153,7 @@ Deno.serve(async (req) => {
       owner_whatsapp_number: sd.ownerWhatsappNumber || null,
       contact_number: sd.storeContactNumber || null,
       business_whatsapp_number: sd.storeWhatsappNumber || null,
+      ...storeRegistrationDetails(sd.gst_number, sd.address_state),
       second_owner_name: sd.secondOwnerName || null,
       second_owner_email: sd.secondOwnerEmail
         ? String(sd.secondOwnerEmail).trim().toLowerCase()
@@ -165,6 +167,7 @@ Deno.serve(async (req) => {
     if (sd.country) {
       Object.assign(storeRow, {
         country_name: sd.country.country_name,
+        address_country: sd.country.country_name,
         country_code: sd.country.country_code,
         currency: sd.country.currency_code,
         currency_symbol: sd.country.currency_symbol,

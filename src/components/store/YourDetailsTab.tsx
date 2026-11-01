@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Loader2, Save, Store as StoreIcon, UserCircle, Users } from "lucide-react";
 import { syncStoreById } from "@/lib/superadmin-sync";
+import { storeRegistrationDetails } from "@/lib/store-registration-details";
 
 interface YourDetailsTabProps {
   storeId: string;
@@ -17,6 +18,9 @@ interface DetailsForm {
   email: string;
   contact_number: string;
   business_whatsapp_number: string;
+  gst_number: string;
+  address_state: string;
+  country_name: string;
   owner_name: string;
   owner_email: string;
   owner_contact_number: string;
@@ -32,6 +36,9 @@ const EMPTY: DetailsForm = {
   email: "",
   contact_number: "",
   business_whatsapp_number: "",
+  gst_number: "",
+  address_state: "",
+  country_name: "",
   owner_name: "",
   owner_email: "",
   owner_contact_number: "",
@@ -54,7 +61,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
       const { data, error } = await supabase
         .from("salezy_stores")
         .select(
-          "name, email, contact_number, business_whatsapp_number, owner_name, owner_email, owner_contact_number, owner_whatsapp_number, second_owner_name, second_owner_email, second_owner_contact_number, second_owner_whatsapp_number"
+          "name, email, contact_number, business_whatsapp_number, gst_number, address_state, country_name, owner_name, owner_email, owner_contact_number, owner_whatsapp_number, second_owner_name, second_owner_email, second_owner_contact_number, second_owner_whatsapp_number"
         )
         .eq("id", storeId)
         .maybeSingle();
@@ -67,6 +74,9 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
           email: data.email ?? "",
           contact_number: data.contact_number ?? "",
           business_whatsapp_number: data.business_whatsapp_number ?? "",
+          gst_number: data.gst_number ?? "",
+          address_state: data.address_state ?? "",
+          country_name: data.country_name ?? "",
           owner_name: data.owner_name ?? "",
           owner_email: data.owner_email ?? "",
           owner_contact_number: data.owner_contact_number ?? "",
@@ -108,6 +118,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
         email: form.email.trim().toLowerCase(),
         contact_number: form.contact_number.trim() || null,
         business_whatsapp_number: form.business_whatsapp_number.trim() || null,
+        ...storeRegistrationDetails(form.gst_number, form.address_state),
         owner_name: form.owner_name.trim(),
         owner_email: form.owner_email.trim().toLowerCase() || null,
         owner_contact_number: form.owner_contact_number.trim() || null,
@@ -163,6 +174,19 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
           <div className="space-y-2">
             <Label htmlFor="store-email">Store Email *</Label>
             <Input id="store-email" type="email" value={form.email} onChange={set("email")} />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="store-country">Country</Label>
+            <Input id="store-country" value={form.country_name} readOnly />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="store-state">State</Label>
+            <Input id="store-state" value={form.address_state} onChange={set("address_state")} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="store-gst">Store GST No.</Label>
+            <Input id="store-gst" value={form.gst_number} onChange={set("gst_number")} maxLength={15} />
           </div>
 
           <div className="space-y-2">

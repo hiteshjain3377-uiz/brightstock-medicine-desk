@@ -3435,3 +3435,12 @@ ALTER TABLE public.salezy_item_variants
 COMMENT ON COLUMN public.salezy_item_variants.use_item_dates IS
   'True inherits parent item dates; false uses only variant dates, including null for explicitly undated variants.';
 NOTIFY pgrst, 'reload schema';
+
+-- Country-managed signup states. Existing country grants and policies remain unchanged.
+ALTER TABLE public.salezy_supported_countries ADD COLUMN IF NOT EXISTS states text[] NOT NULL DEFAULT '{}';
+COMMENT ON COLUMN public.salezy_supported_countries.states IS 'HeadAdmin-configured state names offered on both store signup pages for this country.';
+ALTER TABLE public.salezy_stores
+  ADD COLUMN IF NOT EXISTS gst_number text,
+  ADD COLUMN IF NOT EXISTS address_state text,
+  ADD COLUMN IF NOT EXISTS address_country text;
+NOTIFY pgrst, 'reload schema';

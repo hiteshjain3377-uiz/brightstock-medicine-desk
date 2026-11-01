@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Pencil, Trash2, Globe, Loader2 } from "lucide-react";
 import { COUNTRY_LIST, type CountryInfo } from "@/lib/country-data";
+import { normalizeCountryStates } from "@/lib/store-registration-details";
 
 interface Country {
   id: string;
@@ -24,6 +25,7 @@ interface Country {
   price_step_down_percentage: number;
   is_active: boolean;
   created_at: string;
+  states?: string[];
 }
 
 interface FormData {
@@ -35,6 +37,7 @@ interface FormData {
   adjustment_type: "none" | "step_up" | "step_down";
   adjustment_percentage: number;
   is_active: boolean;
+  states: string[];
 }
 
 const emptyForm: FormData = {
@@ -46,6 +49,7 @@ const emptyForm: FormData = {
   adjustment_type: "none",
   adjustment_percentage: 0,
   is_active: true,
+  states: [],
 };
 
 const CountryManagement = () => {
@@ -56,6 +60,7 @@ const CountryManagement = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<FormData>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [stateName, setStateName] = useState("");
   const [countrySuggestions, setCountrySuggestions] = useState<CountryInfo[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestionsRef = useRef<HTMLDivElement>(null);
@@ -77,6 +82,7 @@ const CountryManagement = () => {
   const openAdd = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setStateName("");
     setDialogOpen(true);
   };
 
@@ -93,7 +99,9 @@ const CountryManagement = () => {
       adjustment_type: adjType,
       adjustment_percentage: adjPct,
       is_active: c.is_active,
+      states: normalizeCountryStates(c.states),
     });
+    setStateName("");
     setDialogOpen(true);
   };
 
@@ -113,12 +121,15 @@ const CountryManagement = () => {
       price_step_up_percentage: form.adjustment_type === "step_up" ? form.adjustment_percentage : 0,
       price_step_down_percentage: form.adjustment_type === "step_down" ? form.adjustment_percentage : 0,
       is_active: form.is_active,
+      states: normalizeCountryStates([...form.states, stateName]),
     };
 
     if (editingId) {
       const { error } = await supabase.from("salezy_supported_countries").update(record).eq("id", editingId);
       if (error) {
-        toast({ title: "Error updating country", variant: "destructive" });
+        toast({ title: "Error updating country", description: error.message, variant: "destructive" });
+        setSaving(false);
+        return;
       } else {
         toast({ title: "Country updated" });
       }
@@ -126,6 +137,8 @@ const CountryManagement = () => {
       const { error } = await supabase.from("salezy_supported_countries").insert(record);
       if (error) {
         toast({ title: "Error adding country", description: error.message, variant: "destructive" });
+        setSaving(false);
+        return;
       } else {
         toast({ title: "Country added" });
       }
@@ -188,6 +201,7 @@ const CountryManagement = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Country</TableHead>
+                  <TableHead>States</TableHead>
                   <TableHead>Symbol</TableHead>
                   <TableHead>Currency</TableHead>
                   <TableHead>Price Adjustment</TableHead>
@@ -199,6 +213,7 @@ const CountryManagement = () => {
                 {countries.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell className="font-medium">{c.country_name} ({c.country_code})</TableCell>
+                    <TableCell className="max-w-56 whitespace-normal">{normalizeCountryStates(c.states).join(", ") || "—"}</TableCell>
                     <TableCell>{c.currency_symbol}</TableCell>
                     <TableCell>{c.currency_code}</TableCell>
                     <TableCell>{getAdjustmentLabel(c)}</TableCell>
@@ -226,7 +241,7 @@ const CountryManagement = () => {
 
         {/* Add/Edit Dialog */}
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingId ? "Edit Country" : "Add Country"}</DialogTitle>
             </DialogHeader>
@@ -295,6 +310,16 @@ const CountryManagement = () => {
                   <Label>Country Code *</Label>
                   <Input placeholder="e.g. US" value={form.country_code} onChange={e => setForm({ ...form, country_code: e.target.value })} maxLength={3} readOnly={!!form.country_name && COUNTRY_LIST.some(c => c.name === form.country_name)} />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="country-state">States</Label>
+                <div className="flex gap-2">
+                  <Input id="country-state" placeholder="e.g. West Bengal" value={stateName} onChange={(e) => setStateName(e.target.value)} onKeyDown={(e) => {
+                    if (e.key === "Enter") { e.preventDefault(); setForm((current) => ({ ...current, states: normalizeCountryStates([...current.states, stateName]) })); setStateName(""); }
+                  }} />
+                  <Button type="button" variant="outline" size="icon" aria-label="Add state" disabled={!stateName.trim()} onClick={() => { setForm((current) => ({ ...current, states: normalizeCountryStates([...current.states, stateName]) })); setStateName(""); }}><Plus className="w-4 h-4" /></Button>
+                </div>
+                <div className="flex flex-wrap gap-2">{form.states.map((state) => <span key={state} className="inline-flex items-center gap-1 border rounded-md pl-2 text-sm">{state}<Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={`Remove ${state}`} onClick={() => setForm((current) => ({ ...current, states: current.states.filter((name) => name !== state) }))}><Trash2 className="w-3 h-3" /></Button></span>)}</div>
               </div>
               <div className="space-y-2">
                 <Label>Currency Name *</Label>

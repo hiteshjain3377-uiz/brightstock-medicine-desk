@@ -15,10 +15,13 @@ All files are **idempotent** — safe to re-run.
 
 ## Run order
 
+For country-managed signup states, apply `2026-11-01_salezy_signup_states.sql` to the connected SALEzy store service before saving state lists. Both signup pages retain Store GST No. and State in the existing store details; paid signups retain these values in their pending signup payload too. This project's Cloud database does not contain these connected-service tables, so the update is supplied here rather than applied to an unrelated database.
+
 For an existing connected SALEzy store service, apply `2026-10-31_salezy_variant_dates.sql` to enable independent variant MFG/expiry dates. This is an external-host update; it is not applied by this project's Cloud tools. Existing grants and policies are unchanged.
 
 | # | File | Date | Purpose |
 |---|------|------|---------|
+| 8 | `2026-11-01_salezy_signup_states.sql` | 2026-11-01 | Country-owned state options and existing store GST/address fields for signup. |
 | 1 | `000_baseline.sql`         | 2026-05-17 | Consolidated schema baseline (customer dues, orders/bill_records dues columns, ledger, RPC). |
 | 2 | `000_baseline_buckets.sql` | 2026-05-17 | Storage buckets + RLS (`store-logos`, `bills`, `software-logos`, `employee-faces`). |
 | 3 | `2026-05-18_local_plan_types.sql` | 2026-05-18 | Allow `local_3` / `local_6` / `local_12` in `SALEzy_store_subscriptions.plan_type`. |

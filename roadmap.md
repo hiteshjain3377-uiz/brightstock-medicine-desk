@@ -1,3 +1,8 @@
+# Automatic WebP image uploads
+- [x] Review the uploaded converter source and map SALEzy image-selection and storage paths.
+- [ ] Present the conversion plan and wait for approval before changing application upload behaviour.
+- [ ] After approval, implement shared conversion across image uploads, preserve existing storage/authorization and non-upload image flows, and verify conversion plus saved-image readback.
+
 # Customer entry and bulk upload
 - [x] Add Download Template (CSV), Upload Template (CSV/XLSX) and Add Customer with name/phone-only entry, validation, preview and duplicate skipping. Store contact-only rows through the existing Local/demo-aware client and merge them into the directory without creating orders or overwriting balances.
 - [x] All 17 customer validation/name regression tests pass. Browser verifies the two-column download, single entry, bulk preview, duplicate skipping and Refresh readback with zero orders/revenue for new contacts and no page errors; latest build OK.

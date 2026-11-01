@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ convert: vi.fn(), data: vi.fn() }));
-vi.mock("@/lib/image-webp", () => ({ IMAGE_LIMITS: { ticket: 5242880 }, prepareUploadedImage: state.convert, imageDataUrl: state.data }));
+vi.mock("@/lib/image-webp", () => ({ prepareUploadedImage: state.convert, imageDataUrl: state.data }));
 import { useWebpSelection } from "./useWebpSelection";
 beforeEach(() => { state.convert.mockReset(); state.data.mockReset(); });
 it("retains the selected file after a failed conversion and retries successfully", async () => {

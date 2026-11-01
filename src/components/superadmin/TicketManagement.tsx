@@ -1,5 +1,5 @@
 import { useWebpSelection } from "@/hooks/useWebpSelection";
-import { prepareUploadedImage, IMAGE_LIMITS } from "@/lib/image-webp";
+import { prepareUploadedImage } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -117,7 +117,7 @@ const TicketManagement = () => {
     try {
       let imageUrl: string | null = null;
       if (replyImage) {
-        const converted = await prepareUploadedImage(replyImage, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
+        const converted = await prepareUploadedImage(replyImage);
         const fileName = `ticket-reply-${Date.now()}-${crypto.randomUUID()}.webp`;
         const { error } = await supabase.storage.from("salezy-bills").upload(fileName, converted, { contentType: converted.type });
         if (error) throw error;

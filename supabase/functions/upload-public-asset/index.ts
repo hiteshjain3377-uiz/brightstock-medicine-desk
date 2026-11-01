@@ -7,7 +7,6 @@ const corsHeaders = {
 
 const ALLOWED_BUCKETS = new Set(['store-logos', 'software-logos'])
 const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml', 'image/gif'])
-const MAX_BYTES = 2 * 1024 * 1024 // 2MB
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -66,7 +65,6 @@ Deno.serve(async (req) => {
     return json({ error: 'invalid_base64' }, 400)
   }
   if (bytes.byteLength === 0) return json({ error: 'empty_file' }, 400)
-  if (bytes.byteLength > MAX_BYTES) return json({ error: 'file_too_large' }, 400)
 
   // Validate WebP uploads without changing generated payment QR PNG support.
   if (contentType === 'image/webp' || /\.webp$/i.test(fileName)) {

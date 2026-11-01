@@ -1,4 +1,4 @@
-import { prepareUploadedImage, imageDataUrl, IMAGE_LIMITS } from "@/lib/image-webp";
+import { prepareUploadedImage, imageDataUrl } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X, AlertCircle, Sparkles } from "lucide-react";
@@ -78,7 +78,7 @@ interface Props {
 }
 
 const compressImage = async (file: File): Promise<string> => imageDataUrl(await prepareUploadedImage(file, {
-  maxSourceBytes: IMAGE_LIMITS.catalog, maxOutputBytes: 3 * 1024 * 1024, maxEdge: 1600,
+  maxOutputBytes: 3 * 1024 * 1024, maxEdge: 1600,
 }));
 
 export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Props) => {
@@ -141,10 +141,6 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
     if (preparing || extracting || importing) return;
     if (!file.type.startsWith("image/")) {
       toast({ title: "Not an image", description: "Please choose a JPG or PNG photo.", variant: "destructive" });
-      return;
-    }
-    if (file.size > IMAGE_LIMITS.catalog) {
-      toast({ title: "Image too large", description: "Please upload a photo under 8 MB.", variant: "destructive" });
       return;
     }
     setError(null);
@@ -235,7 +231,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
     const tips: string[] = [];
     const m = message.toLowerCase();
     if (status === 413 || m.includes("too large")) {
-      tips.push("The photo is over 8 MB — resize or re-shoot at lower resolution.");
+      tips.push("The converted photo exceeds the image-reading service capacity — try a lower-resolution photo.");
       tips.push("On phones, share as \"Medium\" quality instead of \"Original\".");
     } else if (status === 429 || m.includes("rate limit") || m.includes("busy")) {
       tips.push("AI service is rate-limited. Wait 20–30 seconds and click Retry.");

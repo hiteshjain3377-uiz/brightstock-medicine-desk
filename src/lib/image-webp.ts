@@ -1,7 +1,6 @@
 import { blockAppRefresh } from "./app-update";
 
-export const IMAGE_LIMITS = { logo: 2 * 1024 * 1024, ticket: 5 * 1024 * 1024, catalog: 8 * 1024 * 1024 };
-export interface ImagePolicy { maxSourceBytes?: number; maxOutputBytes?: number; maxEdge?: number }
+export interface ImagePolicy { maxOutputBytes?: number; maxEdge?: number }
 
 const text = (bytes: Uint8Array, start: number, length: number) => String.fromCharCode(...bytes.slice(start, start + length));
 export function isWebp(bytes: Uint8Array): boolean {
@@ -84,9 +83,6 @@ export function prepareUploadedImage(file: File, policy: ImagePolicy = {}): Prom
 
 async function convert(file: File, policy: ImagePolicy): Promise<File> {
   if (!file.size) throw new Error("This image is empty. Choose another image.");
-  if (policy.maxSourceBytes && file.size > policy.maxSourceBytes) {
-    throw new Error(`Choose an image under ${policy.maxSourceBytes / (1024 * 1024)} MB.`);
-  }
   const kind = inspectImage(new Uint8Array(await file.arrayBuffer()));
   const decoded = await decodeImage(file);
   const canvas = document.createElement("canvas");

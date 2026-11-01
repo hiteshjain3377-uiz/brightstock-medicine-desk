@@ -31,11 +31,12 @@ describe("online update registrar", () => {
     Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistrations: vi.fn().mockResolvedValue([]) } });
   });
   it("checks on open and foreground, then defers activation when existing work was edited", async () => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(100_000);
     const { setupAppUpdates } = await import("./app-update");
     await setupAppUpdates();
     expect(mocks.register).toHaveBeenCalledTimes(1);
     expect(mocks.update).toHaveBeenCalledTimes(1);
-    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
+    clock.mockReturnValue(160_000);
     document.dispatchEvent(new Event("visibilitychange"));
     await vi.waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(2));
     document.dispatchEvent(new Event("input"));

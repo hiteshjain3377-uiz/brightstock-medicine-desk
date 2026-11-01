@@ -449,3 +449,34 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Scoped to the admin shell: shared counter pages keep their own layout. */
+.admin-status-shell:not(.admin-aligned-content) {
+  padding-top: 2.75rem;
+}
+
+.admin-aligned-content [data-admin-page-header] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding-right: var(--admin-status-space, 12rem);
+}
+
+.admin-aligned-content [data-admin-page-header] > div {
+  min-width: 0;
+}
+
+.admin-aligned-content [data-admin-page-header] h1,
+.admin-aligned-content [data-admin-page-header] h2,
+.admin-aligned-content [data-admin-page-header] p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  .admin-aligned-content [data-admin-page-header] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}

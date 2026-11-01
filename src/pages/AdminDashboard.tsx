@@ -2,7 +2,7 @@ import { cq, ck } from "@/lib/offline/cached-query";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { SyncStatusChip } from "@/components/offline/SyncStatusChip";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import salezyLogo from "@/assets/salezy-logo.png";
 import salezyIcon from "@/assets/salezy-icon.png";
 import { useNavigate } from "react-router-dom";
@@ -71,6 +71,8 @@ const AdminDashboard = () => {
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
   const [linkedBranches, setLinkedBranches] = useState<Array<{ storeId: string; label: string; prefix: string }>>([]);
+  const contentShellRef = useRef<HTMLDivElement>(null);
+  const statusActionsRef = useRef<HTMLDivElement>(null);
   const activeTabRef = useRef(activeTab);
   useEffect(() => {
     activeTabRef.current = activeTab;
@@ -290,6 +292,38 @@ const AdminDashboard = () => {
     setMobileCatalogOpen(false);
   };
 
+  // Keep the same mounted notification panel, even when a banner or delayed
+  // page load moves the heading. Only its position and reserved space change.
+  useLayoutEffect(() => {
+    const shell = contentShellRef.current;
+    const actions = statusActionsRef.current;
+    if (!shell || !actions || isLocal) return;
+    let frame = 0;
+    const align = () => {
+      const header = shell.querySelector<HTMLElement>("[data-admin-page-header]");
+      shell.classList.toggle("admin-aligned-content", Boolean(header));
+      shell.style.setProperty("--admin-status-space", `${actions.offsetWidth + 16}px`);
+      actions.style.top = header ? `${header.getBoundingClientRect().top - shell.getBoundingClientRect().top}px` : "0px";
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(align);
+    };
+    align();
+    const resize = new ResizeObserver(schedule);
+    resize.observe(shell);
+    resize.observe(actions);
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(shell, { childList: true, subtree: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutations.disconnect();
+      window.removeEventListener("resize", schedule);
+    };
+  }, [activeTab, storeData?.id, tierLoading, isLocal, isOnHold]);
+
   if (!storeData || tierLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -311,7 +345,7 @@ const AdminDashboard = () => {
       case "analytics":
         return (
           <div className="space-y-4">
-            <div>
+            <div data-admin-page-header>
               <h2 className="text-xl font-bold">Analytics</h2>
               <p className="text-sm text-muted-foreground">Track your store performance and insights</p>
             </div>
@@ -321,7 +355,7 @@ const AdminDashboard = () => {
       case "pos":
         return (
           <div className="space-y-4">
-            <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div data-admin-page-header className="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <h2 className="text-xl font-bold">POS Billing</h2>
                 <p className="text-sm text-muted-foreground">Create and manage orders from the counter</p>
@@ -338,7 +372,7 @@ const AdminDashboard = () => {
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
       case "unique-items":
-        return <UniqueItemsList storeId={storeData.id} branches={linkedBranches} reserveHeaderActions={!isLocal} />;
+        return <UniqueItemsList storeId={storeData.id} branches={linkedBranches} />;
       case "customers":
         return <CustomerManagement storeId={storeData.id} />;
       case "discounts":
@@ -550,8 +584,8 @@ const AdminDashboard = () => {
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className={cn("min-w-0", activeTab === "dashboard" ? "p-6" : "p-3 pb-24 sm:p-5 sm:pb-24 lg:p-6 lg:pb-24")}>
-            <div className="relative min-w-0">
-            {!isLocal && <div className={cn("flex justify-end items-center gap-1", activeTab === "unique-items" && !isOnHold ? "absolute right-0 top-0 max-w-44 sm:max-w-48" : "mb-2")}><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
+            <div ref={contentShellRef} className={cn("relative min-w-0", !isLocal && "admin-status-shell")}>
+            {!isLocal && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-44 sm:max-w-48 justify-end items-center gap-1"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>

@@ -27,6 +27,7 @@ interface UniqueItem {
 interface Props {
   storeId: string;
   branches?: Array<{ storeId: string; label: string; prefix?: string | null }>;
+  reserveHeaderActions?: boolean;
 }
 
 const EXTENDED_COLUMNS = "id, name, category_id, barcode, sku, hsn_code, tax_mode, gst_rate, batch_number, manufacture_date, expiry_date, stock, price, purchase_unit";
@@ -45,7 +46,7 @@ const missingColumnFrom = (error: any): string | null => {
 };
 
 
-export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
+export const UniqueItemsList = ({ storeId, branches = [], reserveHeaderActions = false }: Props) => {
   const [items, setItems] = useState<UniqueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -213,8 +214,8 @@ export const UniqueItemsList = ({ storeId, branches = [] }: Props) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className={reserveHeaderActions ? "flex items-start justify-between gap-4 pr-44 sm:pr-48" : "flex flex-col sm:flex-row sm:items-center justify-between gap-4"}>
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold">Unique Items</h2>
           <p className="text-sm text-muted-foreground mt-1">Consolidated list of unique products in your inventory</p>
         </div>

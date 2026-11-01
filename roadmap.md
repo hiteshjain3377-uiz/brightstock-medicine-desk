@@ -1,7 +1,9 @@
 # Automatic WebP image uploads
 - [x] Review the uploaded converter source and map SALEzy image-selection and storage paths.
 - [x] Present the conversion plan and obtain approval before changing application upload behaviour.
-- [ ] After approval, implement shared conversion across image uploads, preserve existing storage/authorization and non-upload image flows, and verify conversion plus saved-image readback.
+- [x] Implement shared conversion for store/software logos, new/replacement banners, ticket attachments/replies and catalog-photo extraction. Preserve QR PNGs, scanner/face inputs, existing images, storage routing and authorization. Deployed WebP-signature validation in the asset function; invalid WebP returns 400.
+- [x] All 43 conversion/selection/QR/update/scanner tests pass; Chromium/Firefox/WebKit verify genuine WebP, transparency and dimensions. Isolated browser flows verify all seven stored-image operations and catalog extraction, plus form-preserving unsupported-file retry, saved store-logo reopening and phone/tablet ticket display; latest build OK.
+- [ ] Verify authenticated live uploads and catalog extraction on the separate connected service: this Cloud instance has none of the three operational image buckets, and connected-service credentials/settings are unavailable. Physical installed-device verification also remains unavailable; no production images were uploaded or replaced.
 
 # Customer entry and bulk upload
 - [x] Add Download Template (CSV), Upload Template (CSV/XLSX) and Add Customer with name/phone-only entry, validation, preview and duplicate skipping. Store contact-only rows through the existing Local/demo-aware client and merge them into the directory without creating orders or overwriting balances.

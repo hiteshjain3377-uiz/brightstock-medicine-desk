@@ -5,7 +5,7 @@
 
 import { createHostClient } from "../_shared/host-client.ts";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
-import { storeRegistrationDetails } from "../../../src/lib/store-registration-details.ts";
+import { storeRegistrationDetails } from "../_shared/store-registration-details.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

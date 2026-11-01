@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("./app-update", () => ({ blockAppRefresh: () => state.unblock }));
 const state = vi.hoisted(() => ({ unblock: vi.fn() }));
-import { IMAGE_LIMITS, imageDimensions, inspectImage, isWebp, prepareUploadedImage } from "./image-webp";
+import { imageDimensions, inspectImage, isWebp, prepareUploadedImage } from "./image-webp";
 
 function webp(chunk = "VP8L", payload = [0, 0, 0, 0]) {
   const bytes = new Uint8Array(20 + payload.length + payload.length % 2);
@@ -18,9 +18,6 @@ function file(bytes: Uint8Array, name = "photo.png") {
 }
 beforeEach(() => { vi.restoreAllMocks(); state.unblock.mockClear(); });
 describe("WebP upload rules", () => {
-  it("keeps the existing 2MB logo, 5MB ticket and 8MB catalog source limits", () => {
-    expect(IMAGE_LIMITS).toEqual({ logo: 2097152, ticket: 5242880, catalog: 8388608 });
-  });
   it("recognizes real WebP bytes and rejects renamed PNG bytes", () => {
     expect(isWebp(webp())).toBe(true); expect(isWebp(png)).toBe(false);
   });
@@ -42,8 +39,13 @@ describe("WebP upload rules", () => {
     expect(imageDimensions(600, 1200)).toEqual({ width: 600, height: 1200 });
   });
   it("rejects excessive decoded dimensions", () => { expect(() => imageDimensions(10000, 10000)).toThrow("too large"); });
-  it("rejects source bytes above the current limit before decoding and releases refresh blocker", async () => {
-    await expect(prepareUploadedImage(file(png), { maxSourceBytes: 4 })).rejects.toThrow("under");
+  it.each([2097153, 5242881, 8388609])("accepts a %i-byte original above former image limits and releases refresh blocker", async (size) => {
+    const source = file(webp(), "large.webp");
+    Object.defineProperty(source, "size", { value: size });
+    vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({ width: 1, height: 1, close: vi.fn() }));
+    const result = await prepareUploadedImage(source);
+    expect(result.type).toBe("image/webp");
+    expect(result.size).toBeGreaterThan(0);
     expect(state.unblock).toHaveBeenCalledOnce();
   });
   it("sets actual WebP MIME/extension, requests orientation-aware decoding and cleans resources", async () => {

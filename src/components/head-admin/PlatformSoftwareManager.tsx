@@ -1,4 +1,4 @@
-import { prepareUploadedImage, imageDataUrl, IMAGE_LIMITS } from "@/lib/image-webp";
+import { prepareUploadedImage, imageDataUrl } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
@@ -126,7 +126,7 @@ const PlatformSoftwareManager = () => {
     setUploading(true);
     const unblock = blockAppRefresh();
     try {
-      const converted = await prepareUploadedImage(file, { maxSourceBytes: IMAGE_LIMITS.logo, maxOutputBytes: IMAGE_LIMITS.logo });
+      const converted = await prepareUploadedImage(file);
       const creds = getHeadAdminCreds();
       if (!creds) throw new Error("Session expired. Please sign in to Head Admin again.");
       const { data: uploadRes, error } = await edgeClient.functions.invoke("upload-public-asset", {
@@ -365,7 +365,7 @@ const PlatformSoftwareManager = () => {
                   ) : (
                     <>
                       <Upload className="w-4 h-4" />
-                      <span className="text-sm">Upload Logo (max 2MB)</span>
+                      <span className="text-sm">Upload Logo</span>
                     </>
                   )}
                 </Button>

@@ -1,5 +1,6 @@
 # Architecture rules
 - Convert selected persisted-image uploads and catalog-photo payloads through the shared WebP helper before their existing transports; opt-in integration preserves QR PNGs, biometric/scanner inputs, Local/demo routing and authorization.
+- Image selection has no source-byte cutoff; validate and convert first, retaining decoded-pixel safety and catalog service output budgets rather than rejecting original file sizes.
 - Route General-settings logo uploads through the tested store-logo-upload helper to managed Cloud functions while retaining demo interception and shared-client store writes; data hosts do not host that function.
 - Save contact-only customer entry/imports into existing store-scoped customer rows through the Local/demo-aware client and merge them into the order-derived directory; never create orders or overwrite balances to register a customer.
 - Resolve software subscription invoice GST through the shared state-based tax helper using registered buyer details; preview, print and PDF share the same resolved snapshot, without changing POS taxes or signup payment amounts.

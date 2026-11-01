@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { IMAGE_LIMITS, imageDataUrl, prepareUploadedImage } from "@/lib/image-webp";
+import { imageDataUrl, prepareUploadedImage } from "@/lib/image-webp";
 
 /** Preserve failed selections for retry; never permit sending the original format as a fallback. */
 export function useWebpSelection(reportError: (message: string) => void) {
@@ -14,7 +14,7 @@ export function useWebpSelection(reportError: (message: string) => void) {
     const current = ++version.current;
     setFile(source); setPreview(null); setBusy(true);
     try {
-      const converted = await prepareUploadedImage(source, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
+      const converted = await prepareUploadedImage(source);
       const url = await imageDataUrl(converted);
       if (mounted.current && version.current === current) { setFile(converted); setPreview(url); }
     } catch (error) {

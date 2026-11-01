@@ -1,4 +1,4 @@
-import { prepareUploadedImage, imageDataUrl, IMAGE_LIMITS } from "@/lib/image-webp";
+import { prepareUploadedImage, imageDataUrl } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
 import { getStaticUpiQr, syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { cq, ck, writeCached } from "@/lib/offline/cached-query";
@@ -846,20 +846,10 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       return;
     }
 
-    // Validate file size (max 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      toast({
-        title: "File Too Large",
-        description: "Logo must be smaller than 2MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsUploadingLogo(true);
     const unblock = blockAppRefresh();
     try {
-      const converted = await prepareUploadedImage(file, { maxSourceBytes: IMAGE_LIMITS.logo, maxOutputBytes: IMAGE_LIMITS.logo });
+      const converted = await prepareUploadedImage(file);
       const fileExt = "webp";
       const fileName = `${storeId}-logo-${Date.now()}.${fileExt}`;
 
@@ -1476,7 +1466,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                     )}
                   </Button>
                   <p className="text-xs text-muted-foreground">
-                    Max 2MB, JPG/PNG
+                    JPG, PNG, BMP, WebP
                   </p>
                 </div>
               </div>

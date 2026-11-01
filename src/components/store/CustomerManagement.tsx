@@ -31,6 +31,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CustomerEntryActions } from "./CustomerEntryActions";
 
 type Tier = "bronze" | "silver" | "gold";
 const TIER_STYLES: Record<Tier, string> = {
@@ -258,7 +259,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
           .eq("store_id", storeId),
         (supabase as any)
           .from("salezy_customers")
-          .select("id, phone, wallet_balance")
+          .select("id, name, phone, wallet_balance")
           .eq("store_id", storeId),
       ]);
 
@@ -301,6 +302,13 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
 
       // Group by phone number
       const customerMap = new Map<string, Customer>();
+      ((walletsRes as any)?.data || []).forEach((contact: { name: string; phone: string }) => {
+        if (!contact.phone) return;
+        customerMap.set(contact.phone, {
+          name: contact.name || "Unknown", phone: contact.phone,
+          total_orders: 0, total_spent: 0, stamps: stampsMap.get(contact.phone) || 0,
+        });
+      });
       (ordersRes.data || []).forEach((order) => {
         const phone = customerKeyForOrder(order.customer_phone, order.customer_name);
         if (!phone) return;
@@ -785,13 +793,14 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       <div data-admin-page-header className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Customers</h2>
-          <p className="text-muted-foreground">Customer data from orders</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => { fetchCustomers(); fetchDuesStats(); }}>
           <RefreshCcw className="w-4 h-4 mr-2" />
           Refresh
         </Button>
       </div>
+
+      <CustomerEntryActions key={storeId} storeId={storeId} existingPhones={customers.map(customer => customer.phone)} onSaved={fetchCustomers} />
 
       {/* Stats */}
       <div className={`grid grid-cols-2 sm:grid-cols-3 ${isPro ? (walletEnabled ? "lg:grid-cols-5" : "lg:grid-cols-4") : "lg:grid-cols-3"} gap-4`}>

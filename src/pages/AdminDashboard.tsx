@@ -72,6 +72,7 @@ const AdminDashboard = () => {
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
   const [linkedBranches, setLinkedBranches] = useState<Array<{ storeId: string; label: string; prefix: string }>>([]);
   const contentShellRef = useRef<HTMLDivElement>(null);
+  const [contentShell, setContentShell] = useState<HTMLDivElement | null>(null);
   const statusActionsRef = useRef<HTMLDivElement>(null);
   const activeTabRef = useRef(activeTab);
   useEffect(() => {
@@ -295,7 +296,7 @@ const AdminDashboard = () => {
   // Keep the same mounted notification panel, even when a banner or delayed
   // page load moves the heading. Only its position and reserved space change.
   useLayoutEffect(() => {
-    const shell = contentShellRef.current;
+    const shell = contentShell;
     const actions = statusActionsRef.current;
     if (!shell || !actions || isLocal) return;
     let frame = 0;
@@ -322,7 +323,7 @@ const AdminDashboard = () => {
       mutations.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [activeTab, storeData?.id, tierLoading, isLocal, isOnHold]);
+  }, [contentShell, activeTab, storeData?.id, tierLoading, isLocal, isOnHold]);
 
   if (!storeData || tierLoading) {
     return (
@@ -584,7 +585,7 @@ const AdminDashboard = () => {
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className={cn("min-w-0", activeTab === "dashboard" ? "p-6" : "p-3 pb-24 sm:p-5 sm:pb-24 lg:p-6 lg:pb-24")}>
-            <div ref={contentShellRef} className={cn("relative min-w-0", !isLocal && "admin-status-shell")}>
+            <div ref={setContentShell} className={cn("relative min-w-0", !isLocal && "admin-status-shell")}>
             {!isLocal && <div ref={statusActionsRef} className="admin-status-actions absolute right-0 top-0 flex max-w-44 sm:max-w-48 justify-end items-center gap-1"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">

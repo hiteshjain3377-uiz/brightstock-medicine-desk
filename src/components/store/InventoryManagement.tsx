@@ -826,7 +826,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   return (
     <div className="space-y-6" aria-busy={isUploading}>
       <div className="flex flex-col items-start gap-4">
-        <div>
+        <div data-admin-page-header>
           <h2 className="text-2xl font-bold">
             Inventory Management
           </h2>

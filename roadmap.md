@@ -1,3 +1,6 @@
+# All admin tab header alignment
+- [x] Align persistent notification/sync controls with every marked admin page heading through measured reserved space, preserving actions and polling. Browser verified all 13 visible tabs with matching heading/status positions and no page errors; hidden modules receive the same presentation without restoring their navigation.
+
 # Default promotion discount
 
 # Upload loading indicator

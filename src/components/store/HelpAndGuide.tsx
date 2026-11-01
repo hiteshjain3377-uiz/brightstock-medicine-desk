@@ -75,7 +75,7 @@ export const HelpAndGuide = ({ storeId, storeName }: HelpAndGuideProps = {}) => 
 
   return (
     <div className="space-y-6">
-      <div>
+      <div data-admin-page-header>
         <h1 className="text-2xl font-bold">Help & Support</h1>
         <p className="text-muted-foreground">Access guides and raise support tickets</p>
       </div>

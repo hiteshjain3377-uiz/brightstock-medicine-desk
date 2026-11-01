@@ -132,7 +132,7 @@ const QRCodeManager = ({ storeId }: QRCodeManagerProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="text-center">
+      <div data-admin-page-header className="text-center">
         <h2 className="text-2xl font-bold">QR Code Manager</h2>
         <p className="text-muted-foreground mt-1">
           Share this QR code so customers can open your digital catalog

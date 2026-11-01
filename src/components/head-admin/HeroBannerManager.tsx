@@ -1,3 +1,5 @@
+import { prepareUploadedImage } from "@/lib/image-webp";
+import { blockAppRefresh } from "@/lib/app-update";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
@@ -74,42 +76,35 @@ const BannerSection = ({
     setLoading(false);
   };
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast({ title: "Invalid file", description: "Please upload an image file.", variant: "destructive" });
-      return;
-    }
-
+  const saveBannerImage = async (file: File, banner?: Banner) => {
+    if (uploading) return;
     setUploading(true);
-    const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
-    const { error: uploadError } = await supabase.storage
-      .from("salezy-store-logos")
-      .upload(fileName, file, { upsert: true });
+    const unblock = blockAppRefresh();
+    try {
+      const converted = await prepareUploadedImage(file);
+      const fileName = `${filePrefix}-${Date.now()}-${crypto.randomUUID()}.webp`;
+      const { error: uploadError } = await supabase.storage.from("salezy-store-logos")
+        .upload(fileName, converted, { upsert: true, contentType: converted.type });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("salezy-store-logos").getPublicUrl(fileName);
+      const nextOrder = banners.length ? Math.max(...banners.map(b => b.display_order)) + 1 : displayOrderOffset;
+      const result = await callManage(banner ? "update" : "insert", tableName, {
+        ...(banner ? { id: banner.id } : {}),
+        payload: { image_url: data.publicUrl, ...(banner ? {} : { display_order: nextOrder }) },
+      });
+      if (result.error) throw new Error(result.error.message);
+      toast({ title: banner ? "Banner updated" : "Banner added" });
+      await fetchBanners();
+    } catch (error) {
+      toast({ title: "Upload failed", description: error instanceof Error ? error.message : "Could not save banner. Please try again.", variant: "destructive" });
+    } finally { unblock(); setUploading(false); }
+  };
 
-    if (uploadError) {
-      toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
-      setUploading(false);
-      return;
-    }
-
-    const { data: urlData } = supabase.storage.from("salezy-store-logos").getPublicUrl(fileName);
-    const nextOrder = banners.length > 0 ? Math.max(...banners.map(b => b.display_order)) + 1 : displayOrderOffset;
-
-    const { error: insertError } = await callManage("insert", tableName, {
-      payload: { image_url: urlData.publicUrl, display_order: nextOrder },
-    });
-
-    if (insertError) {
-      toast({ title: "Error", description: insertError.message || "Could not save banner.", variant: "destructive" });
-    } else {
-      toast({ title: "Banner added" });
-      fetchBanners();
-    }
-    setUploading(false);
-    e.target.value = "";
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget, file = input.files?.[0];
+    if (!file) return;
+    await saveBannerImage(file);
+    input.value = "";
   };
 
   const toggleBanner = async (banner: Banner) => {
@@ -134,30 +129,10 @@ const BannerSection = ({
   };
 
   const updateImage = async (banner: Banner, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.currentTarget, file = input.files?.[0];
     if (!file) return;
-
-    const fileName = `${filePrefix}-${Date.now()}.${file.name.split('.').pop()}`;
-    const { error: uploadError } = await supabase.storage
-      .from("salezy-store-logos")
-      .upload(fileName, file, { upsert: true });
-
-    if (uploadError) {
-      toast({ title: "Upload failed", variant: "destructive" });
-      return;
-    }
-
-    const { data: urlData } = supabase.storage.from("salezy-store-logos").getPublicUrl(fileName);
-    const { error } = await callManage("update", tableName, {
-      id: banner.id,
-      payload: { image_url: urlData.publicUrl },
-    });
-
-    if (!error) {
-      toast({ title: "Banner updated" });
-      fetchBanners();
-    }
-    e.target.value = "";
+    await saveBannerImage(file, banner);
+    input.value = "";
   };
 
   const inputId = `upload-${filePrefix}-${tableName}`;
@@ -219,7 +194,7 @@ const BannerSection = ({
                   </div>
                   <div className="flex items-center gap-2">
                     <Label htmlFor={`update-${filePrefix}-${tableName}-${banner.id}`} className="cursor-pointer">
-                      <Button variant="outline" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild disabled={uploading}>
                         <span>Replace</span>
                       </Button>
                     </Label>
@@ -229,6 +204,7 @@ const BannerSection = ({
                       accept="image/*"
                       className="hidden"
                       onChange={(e) => updateImage(banner, e)}
+                      disabled={uploading}
                     />
                     <Switch checked={banner.is_active} onCheckedChange={() => toggleBanner(banner)} />
                     <Button variant="ghost" size="icon" className="text-primary" onClick={() => setDeleteTarget(banner)}>

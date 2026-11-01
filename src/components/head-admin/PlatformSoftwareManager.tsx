@@ -1,3 +1,5 @@
+import { prepareUploadedImage, imageDataUrl, IMAGE_LIMITS } from "@/lib/image-webp";
+import { blockAppRefresh } from "@/lib/app-update";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { supabase as edgeClient } from "@/integrations/supabase/client";
@@ -120,54 +122,27 @@ const PlatformSoftwareManager = () => {
   };
 
   const handleUploadLogo = async (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      toast({ title: "Invalid file", description: "Please upload an image file.", variant: "destructive" });
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Max 2MB allowed.", variant: "destructive" });
-      return;
-    }
-
+    if (uploading) return;
     setUploading(true);
-    const ext = (file.name.split(".").pop() || "png").toLowerCase();
-    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-    const creds = getHeadAdminCreds();
-    if (!creds) {
-      toast({ title: "Session expired", description: "Please sign in to Head Admin again.", variant: "destructive" });
-      setUploading(false);
-      return;
-    }
-
-    const dataBase64: string = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-
-    const { data: uploadRes, error } = await edgeClient.functions.invoke("upload-public-asset", {
-      body: {
-        bucket: "software-logos",
-        fileName,
-        contentType: file.type,
-        dataBase64,
-        headAdminAccessCode: creds.accessCode,
-        headAdminPassword: creds.password,
-      },
-    });
-
-    if (error || !uploadRes?.success) {
-      toast({ title: "Upload failed", description: error?.message || uploadRes?.error || "Unknown error", variant: "destructive" });
-      setUploading(false);
-      return;
-    }
-
-    setFormLogoUrl(uploadRes.publicUrl as string);
-    setUseCustomLogo(true);
-    setUploading(false);
-    toast({ title: "Logo uploaded" });
+    const unblock = blockAppRefresh();
+    try {
+      const converted = await prepareUploadedImage(file, { maxSourceBytes: IMAGE_LIMITS.logo, maxOutputBytes: IMAGE_LIMITS.logo });
+      const creds = getHeadAdminCreds();
+      if (!creds) throw new Error("Session expired. Please sign in to Head Admin again.");
+      const { data: uploadRes, error } = await edgeClient.functions.invoke("upload-public-asset", {
+        body: {
+          bucket: "software-logos", fileName: `${Date.now()}-${crypto.randomUUID()}.webp`,
+          contentType: converted.type, dataBase64: await imageDataUrl(converted),
+          headAdminAccessCode: creds.accessCode, headAdminPassword: creds.password,
+        },
+      });
+      if (error || !uploadRes?.success) throw new Error(error?.message || uploadRes?.error || "Upload failed");
+      setFormLogoUrl(uploadRes.publicUrl as string);
+      setUseCustomLogo(true);
+      toast({ title: "Logo uploaded" });
+    } catch (error) {
+      toast({ title: "Upload failed", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+    } finally { unblock(); setUploading(false); }
   };
 
   const removeLogo = () => {

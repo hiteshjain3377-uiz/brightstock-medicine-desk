@@ -338,7 +338,7 @@ const AdminDashboard = () => {
       case "inventory":
         return <InventoryManagement storeId={storeData.id} />;
       case "unique-items":
-        return <UniqueItemsList storeId={storeData.id} branches={linkedBranches} />;
+        return <UniqueItemsList storeId={storeData.id} branches={linkedBranches} reserveHeaderActions={!isLocal} />;
       case "customers":
         return <CustomerManagement storeId={storeData.id} />;
       case "discounts":
@@ -550,7 +550,8 @@ const AdminDashboard = () => {
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         )}>
           <div className={cn("min-w-0", activeTab === "dashboard" ? "p-6" : "p-3 pb-24 sm:p-5 sm:pb-24 lg:p-6 lg:pb-24")}>
-            {!isLocal && <div className="flex justify-end items-center gap-1 mb-2"><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
+            <div className="relative min-w-0">
+            {!isLocal && <div className={cn("flex justify-end items-center gap-1", activeTab === "unique-items" && !isOnHold ? "absolute right-0 top-0 max-w-44 sm:max-w-48" : "mb-2")}><DeletionRequestsBell storeId={storeData.id} /><SyncStatusChip /></div>}
             {isLocal && (
               <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
                 <p className="font-semibold">Local plan — data storage rolling out per feature</p>
@@ -571,6 +572,7 @@ const AdminDashboard = () => {
             ) : (
               renderContent()
             )}
+            </div>
           </div>
         </main>
 

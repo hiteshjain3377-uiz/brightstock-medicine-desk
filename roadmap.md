@@ -1,3 +1,7 @@
+# Subscription invoice state-based GST
+- [ ] Use the registered store state for software invoice tax: West Bengal CGST/SGST 9% each, other Indian states IGST 18%; preserve unrelated POS billing and existing signup/payment flows.
+- [ ] Test tax rules and verify invoice-history rendering; live connected-store access remains unavailable.
+
 # Store signup GST and state
 - [x] Add country-managed state options to Add/Edit Country, GST/State on both signup pages, direct creation and pending-payload/finalization mappings, and saved Your Details fields. Deployed payment finalization; existing country pricing, OTP, add-on and payment routing unchanged.
 - [x] All 13 signup/helper/payment regression tests pass, including paid activation with exact GST/state. Browser verifies Add/Edit Country retains pending state without plus, both pages offer only the selected country's states and clear previous selections, and isolated demo Your Details saves/reads back GST/state with no page errors; latest build OK.

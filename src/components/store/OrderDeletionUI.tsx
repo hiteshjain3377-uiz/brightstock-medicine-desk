@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Bell, Eye, Trash2 } from "lucide-react";
+import { Bell, Download, Eye, Loader2, Trash2 } from "lucide-react";
+import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/hooks/useCurrency";
 import { deletionAction, type OrderDeletion, type DeletionAccess } from "@/lib/order-deletion";
 import { type DeletionMode } from "@/lib/order-deletion-access";
+import { deletionRecordsCsv, downloadDeletionCsv, filterDeletionRecords } from "@/lib/order-deletion-export";
+import { OrderDeletionNotice } from "./OrderDeletionNotice";
 
 const AuditLine = ({ label, value }: { label: string; value: string }) => (
   <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
@@ -66,6 +69,8 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<OrderDeletion | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [preparedCsv, setPreparedCsv] = useState<{ csv: string; filename: string } | null>(null);
   const currency = useCurrency(storeId);
   const { toast } = useToast();
   const reload = useCallback(async (a: DeletionAccess, isCurrent: () => boolean = () => true) => {
@@ -91,6 +96,16 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   useEffect(() => {
     onPendingCount?.(!loading && !error ? rows.filter(r => r.status === "pending").length : 0);
   }, [rows, error, loading, onPendingCount]);
+  useEffect(() => { setPreparedCsv(null); }, [access, filter, query, rows]);
+  const prepareExport = async () => {
+    if (exporting || loading || error) return;
+    setExporting(true);
+    try {
+      const records = filterDeletionRecords(rows, filter, query);
+      if (!records.length) { toast({ title: "No matching deletion records to export" }); return; }
+      setPreparedCsv({ csv: deletionRecordsCsv(records, currency), filename: `salezy-deleted-orders-${storeId}-${format(new Date(), "yyyy-MM-dd-HHmmss")}.csv` });
+    } finally { setExporting(false); }
+  };
   const decide = async (action: "approve" | "reject") => {
     if (!access || !selected) return;
     setBusy(true);
@@ -98,10 +113,11 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
     catch (e) { setError(e instanceof Error ? e.message : "Could not update request"); }
     finally { setBusy(false); }
   };
-  const list = rows.filter(r => (filter === "all" || r.status === filter) && `${r.order_number} ${r.reason} ${r.requested_by}`.toLowerCase().includes(query.toLowerCase()));
+  const list = filterDeletionRecords(rows, filter, query);
   const money = (value: number) => `${currency}${Number(value || 0).toFixed(2)}`;
   const date = (value: string | null) => value ? new Date(value).toLocaleString() : "—";
   return <div className={compact ? "space-y-3" : "space-y-4"}>
+    {!compact && <div className="flex items-center gap-2"><h3 className="text-sm font-medium">Deleted Orders</h3><OrderDeletionNotice /></div>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {loading ? <p role="status" className="p-4 text-sm text-muted-foreground">{compact ? "Loading deletion requests…" : "Loading deleted orders…"}</p> : error ? <Button variant="outline" className={compact ? "m-3" : ""} onClick={() => { setLoading(true); void reload(access); }}>Retry</Button> : compact ? <>
       <div className="max-h-80 overflow-y-auto">
@@ -117,10 +133,14 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
       </div>
     </> : <>
       <p className="text-sm font-medium">{rows.filter(r => r.status === "pending").length} pending deletion requests</p>
-      <div className="flex flex-wrap gap-2">
-        <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="max-w-xs" />
+      <div className="flex flex-wrap items-center gap-2">
+        <Input aria-label="Search deletions" placeholder="Search order, person or reason" value={query} onChange={e => setQuery(e.target.value)} className="h-9 w-full sm:w-80 sm:max-w-xs" />
         {(["all", "approved", "pending", "rejected"] as const).map(f => <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{f === "approved" ? "Deleted" : f[0].toUpperCase() + f.slice(1)}</Button>)}
         <Button variant="ghost" disabled={busy} onClick={() => { setLoading(true); void reload(access); }}>Refresh</Button>
+        <Button size="sm" variant="outline" className="lg:ml-auto" disabled={exporting || !storeId} onClick={() => preparedCsv ? downloadDeletionCsv(preparedCsv.csv, preparedCsv.filename) : void prepareExport()}>
+          {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+          {exporting ? "Preparing…" : preparedCsv ? "Download CSV" : "Export CSV"}
+        </Button>
       </div>
       {!list.length && <p className="py-6 text-sm text-muted-foreground">No deletion records yet.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

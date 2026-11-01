@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Reason-only deletion and counter order controls
+- [ ] Replace repeated deletion passwords with server-verified staff login tokens; retain admin-only deletion/approval and counter request-only access.
+- [ ] Show View, Delete, Bill on counter cards and remove the counter deletion decisions section; test authorization and verify the preview flow.
+
 # Uploaded complete order-deletion update (second package)
 - [x] Compare the complete package: existing SALEzy deletion UI, counter requests and report exclusions already cover the requested flow. Correct SQL dues fallback for zero/negative values and refund-report parity for completed/partial payments; retain password-verified transactions, Local isolation and existing retail features. Do not import unsafe client writes or public snapshot permissions.
 - [x] Pass 39 financial/deletion/offline tests and isolated PostgreSQL transaction assertions for four dues cases and service-only access. Preview verifies required password, active-order removal and retained audit/item details with no page errors; build OK. Real-store transaction verification remains blocked on applying the corrected connected-store SQL and authorized access, as tracked below.

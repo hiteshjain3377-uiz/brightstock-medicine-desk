@@ -1,5 +1,9 @@
 # Default promotion discount
 
+# Uploaded complete order-deletion update (second package)
+- [x] Compare the complete package: existing SALEzy deletion UI, counter requests and report exclusions already cover the requested flow. Correct SQL dues fallback for zero/negative values and refund-report parity for completed/partial payments; retain password-verified transactions, Local isolation and existing retail features. Do not import unsafe client writes or public snapshot permissions.
+- [x] Pass 39 financial/deletion/offline tests and isolated PostgreSQL transaction assertions for four dues cases and service-only access. Preview verifies required password, active-order removal and retained audit/item details with no page errors; build OK. Real-store transaction verification remains blocked on applying the corrected connected-store SQL and authorized access, as tracked below.
+
 # Uploaded exact header bell and sync
 - [x] Match header spacing, compact pending-request bell and badge, and the inline all-synced indicator without bypassing password access or offline queue safeguards. Preserve SALEzy theme tokens; badge begins after password unlock and refreshes while closed.
 - [x] Pass 33 deletion/offline regression tests; populated preview verifies genuine inline synced state, 40px bell, password gate, pending badge/list, request review/approval and badge clearing with no page errors. Latest build OK; real-store checks still require the previously supplied deletion SQL and authorized access.

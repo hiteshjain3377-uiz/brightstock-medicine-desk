@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
+import { getOrderStaffToken, issueOrderStaffSession } from "@/lib/order-staff-session";
+import { isDemoMode } from "@/lib/demo-supabase";
 import { CounterCashRegister } from "@/components/counter/CounterCashRegister";
 import { CounterPendingPayments } from "@/components/counter/CounterPendingPayments";
 import { POSBilling } from "@/components/store/POSBilling";
@@ -158,7 +160,7 @@ const EmployeeCashCounter = () => {
       setRequiresPassword(true);
       // Check if already authenticated in this session
       const sessionKey = `counter_auth_${storeId}_${decodedCounterName}`;
-      if (sessionStorage.getItem(sessionKey) === "true") {
+      if (sessionStorage.getItem(sessionKey) === "true" && (isDemoMode() || getOrderStaffToken(storeId, "counter", decodedCounterName))) {
         setIsAuthenticated(true);
       }
     } else {
@@ -185,7 +187,10 @@ const EmployeeCashCounter = () => {
       .single();
 
     if (data && data.password === passwordInput.trim()) {
+      try { await issueOrderStaffSession(storeId, "counter", passwordInput.trim(), decodedCounterName); }
+      catch { setPasswordError("Sign-in verification unavailable. Please try again."); return; }
       setIsAuthenticated(true);
+      setPasswordInput("");
       setPasswordError("");
       const sessionKey = `counter_auth_${storeId}_${decodedCounterName}`;
       sessionStorage.setItem(sessionKey, "true");

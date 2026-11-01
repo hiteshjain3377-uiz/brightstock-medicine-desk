@@ -48,6 +48,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";
 import { setCurrentLocalStoreId } from "@/lib/current-local-store";
 import { callSessions, clearSessionToken, describeDevice } from "@/lib/admin-session";
+import { clearOrderStaffToken } from "@/lib/order-staff-session";
 import { DeletionRequestsBell } from "@/components/store/OrderDeletionUI";
 import { isDemoMode as isDemoSession } from "@/lib/demo-supabase";
 import { refreshStorageMode } from "@/lib/storage-mode";
@@ -256,6 +257,7 @@ const AdminDashboard = () => {
     if (!storeData?.id || isDemoSession()) return;
     const id = storeData.id;
     const kick = () => {
+      clearOrderStaffToken(id, "admin");
       clearSessionToken();
       localStorage.removeItem("currentStore");
       setCurrentLocalStoreId(null);
@@ -275,6 +277,7 @@ const AdminDashboard = () => {
   }, [storeData?.id, navigate, toast]);
 
   const handleLogout = () => {
+    if (storeData?.id) clearOrderStaffToken(storeData.id, "admin");
     localStorage.removeItem("currentStore");
     clearSessionToken();
     setCurrentLocalStoreId(null);

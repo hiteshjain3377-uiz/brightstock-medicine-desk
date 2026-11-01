@@ -1,10 +1,7 @@
-import { useWebpSelection } from "@/hooks/useWebpSelection";
-import { prepareUploadedImage, IMAGE_LIMITS } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TicketPlus, Send, MessageSquare, Clock, CheckCircle2, AlertCircle, Loader2, ImagePlus, X } from "lucide-react";
+import { TicketPlus, Send, MessageSquare, Clock, CheckCircle2, AlertCircle, Loader2, ImagePlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
@@ -43,20 +40,13 @@ interface Reply {
 
 const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState("new");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [replies, setReplies] = useState<Reply[]>([]);
   const [newReply, setNewReply] = useState("");
   const [isLoadingReplies, setIsLoadingReplies] = useState(false);
-  const attachment = useWebpSelection(message => toast({ title: "Image conversion failed", description: message, variant: "destructive" }));
-  const { file: imageFile, preview: imagePreview } = attachment;
-  const replyFileInputRef = useRef<HTMLInputElement>(null);
-  const replyAttachment = useWebpSelection(message => toast({ title: "Image conversion failed", description: message, variant: "destructive" }));
-  const { file: replyImage, preview: replyImagePreview } = replyAttachment;
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [latestAdminReplyAt, setLatestAdminReplyAt] = useState<Record<string, string>>({});
   const lastSeenKey = `SALEzy-ticket-lastseen-${storeId}`;
@@ -174,28 +164,8 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     setIsLoadingReplies(false);
   };
 
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file && !isSubmitting) void attachment.select(file);
-    e.target.value = "";
-  };
-
-  const removeImage = () => { attachment.clear(); if (fileInputRef.current) fileInputRef.current.value = ""; };
-
-  const uploadImage = async (): Promise<string | null> => {
-    if (!imageFile) return null;
-    setIsUploading(true);
-    try {
-      const converted = await prepareUploadedImage(imageFile, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
-      const fileName = `${storeId}/${Date.now()}-${crypto.randomUUID()}.webp`;
-      const { error } = await supabase.storage.from("salezy-bills").upload(fileName, converted, { contentType: converted.type });
-      if (error) throw error;
-      return supabase.storage.from("salezy-bills").getPublicUrl(fileName).data.publicUrl;
-    } finally { setIsUploading(false); }
-  };
-
   const handleSubmitTicket = async () => {
-    if (isSubmitting || attachment.busy) return;
+    if (isSubmitting) return;
     if (!newTicket.subject.trim() || !newTicket.description.trim()) {
       toast({
         title: "Missing information",
@@ -208,11 +178,6 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
     setIsSubmitting(true);
     const unblock = blockAppRefresh();
     try {
-    let imageUrl: string | null = null;
-    if (imageFile) {
-      imageUrl = await uploadImage();
-    }
-
     const { data: createdTicket, error } = await supabase.from("salezy_support_tickets").insert({
       store_id: storeId,
       store_name: storeName,
@@ -220,7 +185,7 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
       description: newTicket.description,
       priority: newTicket.priority,
       status: "open",
-      image_url: imageUrl
+      image_url: null
     }).select("id").single();
 
     if (error) {
@@ -239,39 +204,24 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
         description: "Our support team will respond soon."
       });
       setNewTicket({ subject: "", description: "", priority: "medium" });
-      removeImage();
       setActiveTab("tickets");
       fetchTickets();
     }
     } catch (error) {
-      toast({ title: "Ticket not sent", description: error instanceof Error ? error.message : "Image upload failed. Please retry.", variant: "destructive" });
+      toast({ title: "Ticket not sent", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
     } finally { unblock(); setIsSubmitting(false); }
   };
 
-  const handleReplyImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file && !isSendingReply) void replyAttachment.select(file);
-    e.target.value = "";
-  };
-
   const handleSendReply = async () => {
-    if (isSendingReply || replyAttachment.busy || (!newReply.trim() && !replyImage) || !selectedTicket) return;
+    if (isSendingReply || !newReply.trim() || !selectedTicket) return;
     setIsSendingReply(true);
     const unblock = blockAppRefresh();
     try {
-      let imageUrl: string | null = null;
-      if (replyImage) {
-        const converted = await prepareUploadedImage(replyImage, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
-        const { data, error } = await supabase.storage.from("salezy-bills")
-          .upload(`ticket-reply-store-${Date.now()}-${crypto.randomUUID()}.webp`, converted, { contentType: converted.type });
-        if (error) throw error;
-        imageUrl = supabase.storage.from("salezy-bills").getPublicUrl(data.path).data.publicUrl;
-      }
       const { error } = await supabase.from("salezy_ticket_replies").insert({
-        ticket_id: selectedTicket.id, message: newReply || "📎 Image attached", is_admin_reply: false, image_url: imageUrl,
+        ticket_id: selectedTicket.id, message: newReply, is_admin_reply: false, image_url: null,
       });
       if (error) throw error;
-      setNewReply(""); replyAttachment.clear(); await fetchReplies(selectedTicket.id);
+      setNewReply(""); await fetchReplies(selectedTicket.id);
     } catch (error) {
       toast({ title: "Reply not sent", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
     } finally { unblock(); setIsSendingReply(false); }
@@ -362,59 +312,9 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
               />
             </div>
 
-            {/* Image Upload Section */}
-            <div className="space-y-2">
-              <Label>Attach Screenshot (Optional)</Label>
-              <input
-                type="file"
-                ref={fileInputRef}
-                accept="image/*"
-                onChange={handleImageSelect}
-                disabled={isSubmitting || attachment.busy}
-                className="hidden"
-              />
-              
-              {attachment.busy && <Loader size="sm" className="text-primary" />}
-              {imagePreview ? (
-                <div className="relative inline-block">
-                  <img 
-                    src={imagePreview} 
-                    alt="Preview" 
-                    className="max-w-[200px] max-h-[150px] rounded-lg border border-border object-cover"
-                  />
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="icon"
-                    className="absolute -top-2 -right-2 h-6 w-6"
-                    onClick={removeImage}
-                    disabled={isSubmitting || attachment.busy}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isSubmitting || attachment.busy}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2"
-                >
-                  <ImagePlus className="w-4 h-4" />
-                  Add Screenshot
-                </Button>
-              )}
-              <p className="text-xs text-muted-foreground">Max file size: 5MB</p>
-            </div>
-
-            <Button onClick={handleSubmitTicket} disabled={isSubmitting || isUploading || attachment.busy} className="w-full">
-              {isUploading ? <Loader size="sm" className="mr-2 text-primary-foreground" /> : isSubmitting ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Send className="w-4 h-4 mr-2" />
-              )}
-              {isUploading ? "Uploading..." : "Submit Ticket"}
+            <Button onClick={handleSubmitTicket} disabled={isSubmitting} className="w-full">
+              {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+              Submit Ticket
             </Button>
           </TabsContent>
 
@@ -502,27 +402,15 @@ const RaiseTicket = ({ storeId, storeName }: RaiseTicketProps) => {
 
                   {selectedTicket.status !== "closed" && (
                     <div className="p-3 border-t border-border space-y-2">
-                      {replyImagePreview && (
-                        <div className="relative inline-block">
-                          <img src={replyImagePreview} alt="Preview" className="max-w-[120px] max-h-[80px] rounded-md border border-border object-cover" />
-                          <Button type="button" variant="default" size="icon" className="absolute -top-2 -right-2 h-5 w-5" onClick={replyAttachment.clear} disabled={isSendingReply || replyAttachment.busy}>
-                            <X className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      )}
                       <div className="flex gap-2">
-                        <input type="file" ref={replyFileInputRef} accept="image/*" onChange={handleReplyImageSelect} className="hidden" />
-                        <Button type="button" variant="ghost" size="icon" disabled={isSendingReply || replyAttachment.busy} onClick={() => replyFileInputRef.current?.click()} className="shrink-0">
-                          <ImagePlus className="w-4 h-4" />
-                        </Button>
                         <Input
                           placeholder="Type your reply..."
                           value={newReply}
                           onChange={(e) => setNewReply(e.target.value)}
                           onKeyDown={(e) => e.key === "Enter" && !isSendingReply && handleSendReply()}
                         />
-                        <Button size="icon" onClick={handleSendReply} disabled={isSendingReply || replyAttachment.busy}>
-                          {isSendingReply || replyAttachment.busy ? <Loader size="sm" className="text-primary-foreground" /> : <Send className="w-4 h-4" />}
+                        <Button size="icon" onClick={handleSendReply} disabled={isSendingReply}>
+                          {isSendingReply ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                         </Button>
                       </div>
                     </div>

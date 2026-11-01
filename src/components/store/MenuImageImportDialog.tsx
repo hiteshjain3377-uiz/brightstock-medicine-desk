@@ -403,7 +403,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
               </p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> JPG or PNG (HEIC not supported)</li>
-                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Under 8 MB, ideally 1–4 MB</li>
+                <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Clear, readable item names and prices</li>
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Sharp focus — text clearly readable</li>
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Bright, even lighting, no shadows</li>
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Shot straight-on, not tilted</li>
@@ -412,7 +412,6 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
                 <li className="flex gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" /> Printed text (handwritten is unreliable)</li>
               </ul>
               <p className="text-[11px] text-muted-foreground mt-2">
-                Tip: on phones, share as "Medium" quality rather than "Original" to stay under 8 MB.
                 For long catalogs, upload one section at a time for the cleanest results.
               </p>
             </div>

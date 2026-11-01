@@ -1,4 +1,5 @@
 # Architecture rules
+- Resolve software subscription invoice GST through the shared state-based tax helper using registered buyer details; preview, print and PDF share the same resolved snapshot, without changing POS taxes or signup payment amounts.
 - Keep country-specific signup states on the existing supported-country record and map GST/state through the shared registration-details helper into existing store fields on direct and paid-finalization paths; this preserves country pricing and pending-payment routing without duplicating store metadata.
 - Use the shared token-coloured canvas Loader for file-upload busy states; its reduced-motion handling and unmount cleanup avoid shader dependencies or changes to upload persistence.
 - Use the single guarded Workbox app-shell registrar for online open/foreground/reconnect checks; refresh installed staff apps only after activation and a clean document/empty durable queues, preserving counter metadata and network-first staff navigation. Conservative edit deferral prevents silent loss across existing forms.

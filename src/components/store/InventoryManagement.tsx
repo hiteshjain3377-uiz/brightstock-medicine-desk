@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { ExtractorInfoDialog } from "@/components/store/ExtractorInfoDialog";
 import geminiLogo from "@/assets/gemini-logo.png.asset.json";
 import { Input } from "@/components/ui/input";
@@ -823,7 +824,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" aria-busy={isUploading}>
       <div className="flex flex-col items-start gap-4">
         <div>
           <h2 className="text-2xl font-bold">
@@ -840,7 +841,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Download className="w-4 h-4 mr-1" /> Template
           </Button>
           <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
-            <Upload className="w-4 h-4 mr-1" /> {isUploading ? "Uploading..." : "Bulk Upload"}
+            {isUploading ? <Loader size="sm" className="mr-1" /> : <Upload className="w-4 h-4 mr-1" />} {isUploading ? "Uploading..." : "Bulk Upload"}
           </Button>
           <input ref={fileInputRef} type="file" accept=".xlsx,.xls" onChange={handleExcelUpload} className="hidden" />
           <Button variant="outline" size="sm" onClick={() => setShowAlertConfig(true)}>
@@ -870,6 +871,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </div>
         </div>
       </div>
+
+      {isUploading && (
+        <div className="flex items-center justify-center gap-3 border-y border-border py-3">
+          <Loader aria-label="Uploading inventory Excel sheet" />
+          <span className="text-sm text-muted-foreground">Uploading inventory…</span>
+        </div>
+      )}
 
       <Tabs value={invTab} onValueChange={setInvTab} className="space-y-6">
         <TabsList className="flex-wrap h-auto">

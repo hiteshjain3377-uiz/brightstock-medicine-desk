@@ -4,6 +4,7 @@ import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -385,7 +386,7 @@ const PlatformSoftwareManager = () => {
                   disabled={uploading}
                 >
                   {uploading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader />
                   ) : (
                     <>
                       <Upload className="w-4 h-4" />

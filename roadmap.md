@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Upload loading indicator
+- [x] Add a soft animated sphere-style shared loader in SALEzy colours to inventory Excel, catalog image import, store logo, ticket attachment and management image-upload busy states without changing upload logic. Browser verified inventory Excel upload, imported-item readback, empty-file cleanup and blue rendered sphere with no page errors; 16 installed-app safeguard tests pass and latest build OK. Other services' actual uploads were not exercised.
+
 # Installed-app online updates
 - [x] Add a single preview-guarded Workbox registrar checking the published worker on opening, foreground return and reconnection (30-second event deduplication, no polling). Clean installed staff apps refresh after updated worker activation; any document interaction, active POS cart, dialog or durable queue defers refresh. Existing counter metadata, Local data and messaging workers remain untouched; staff navigation is network-first with offline fallback.
 - [x] All 57 update/counter/offline regression tests pass; registrar tests exercise opening, foreground, activation deferral and scoped worker cleanup. Browser confirms populated SALEzy demo loads with no page errors and zero preview workers; latest build OK.

@@ -4,6 +4,7 @@ import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Plus, Trash2, Image, Loader2 } from "lucide-react";
@@ -177,7 +178,7 @@ const BannerSection = ({
               <Label htmlFor={inputId} className="cursor-pointer">
                 <Button asChild disabled={uploading}>
                   <span>
-                    {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
+                    {uploading ? <Loader size="sm" className="mr-2 text-primary-foreground" /> : <Plus className="w-4 h-4 mr-2" />}
                     Add Banner
                   </span>
                 </Button>

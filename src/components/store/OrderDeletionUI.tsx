@@ -68,7 +68,7 @@ export function DeletedOrdersHistory({ storeId, mode = "admin", counterName, onC
   const [selected, setSelected] = useState<OrderDeletion | null>(null);
   const currency = useCurrency(storeId);
   const { toast } = useToast();
-  const reload = useCallback(async (a: DeletionAccess, isCurrent = () => true) => {
+  const reload = useCallback(async (a: DeletionAccess, isCurrent: () => boolean = () => true) => {
     try {
       const next: OrderDeletion[] = await deletionAction(a, "list") || [];
       if (!isCurrent()) return;

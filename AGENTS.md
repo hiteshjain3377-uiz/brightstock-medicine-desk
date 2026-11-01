@@ -1,4 +1,5 @@
 # Architecture rules
+- Convert selected persisted-image uploads and catalog-photo payloads through the shared WebP helper before their existing transports; opt-in integration preserves QR PNGs, biometric/scanner inputs, Local/demo routing and authorization.
 - Save contact-only customer entry/imports into existing store-scoped customer rows through the Local/demo-aware client and merge them into the order-derived directory; never create orders or overwrite balances to register a customer.
 - Resolve software subscription invoice GST through the shared state-based tax helper using registered buyer details; preview, print and PDF share the same resolved snapshot, without changing POS taxes or signup payment amounts.
 - Keep country-specific signup states on the existing supported-country record and map GST/state through the shared registration-details helper into existing store fields on direct and paid-finalization paths; this preserves country pricing and pending-payment routing without duplicating store metadata.

@@ -10,7 +10,8 @@ import { getStorageModeSync } from "@/lib/storage-mode";
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
 import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
 import { POSCouponBrowser } from "./POSCouponBrowser";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { blockAppRefresh } from "@/lib/app-update";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2, TicketPercent } from "lucide-react";
 import { CameraBarcodeScanner } from "./CameraBarcodeScanner";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
@@ -227,6 +228,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const scanInputRef = useRef<HTMLInputElement>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
+  useLayoutEffect(() => {
+    if (cart.length === 0) return;
+    return blockAppRefresh();
+  }, [cart.length]);
   const [bargainEnabled, setBargainEnabled] = useState(false);
   const [pricesIncludeGst, setPricesIncludeGst] = useState(false);
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});

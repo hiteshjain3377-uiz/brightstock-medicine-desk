@@ -31,6 +31,19 @@ describe("final bill item/category revenue", () => {
 });
 
 describe("deleted cash register orders", () => {
+  it("keeps completed payments refund-only and caps malformed partial collections", () => {
+    const { summary, perCounter } = summarizeCashRegisterSales([
+      { status: "deleted", total_amount: 120, payment_status: "completed", payment_method: "cash", is_counter_origin: true, counter_name: "Counter 1" },
+      { status: "deleted", total_amount: 120, payment_status: "partial", amount_paid: 200 },
+      { status: "deleted", total_amount: 120, payment_status: "partial", amount_paid: -10 },
+      { status: "deleted", total_amount: -20, payment_status: "paid" },
+    ]);
+    expect(summary.refundTotal).toBe(240);
+    expect(summary.refundCount).toBe(2);
+    expect(summary.totalSales).toBe(0);
+    expect(summary.cashOrderCount).toBe(0);
+    expect(perCounter.size).toBe(0);
+  });
   it.each(["cash", "upi", "card", "wallet", "other"])("keeps a deleted %s bill refund-only", payment_method => {
     const result = summarizeCashRegisterSales([{
       status: "deleted", total_amount: 120, payment_status: "paid", payment_method,

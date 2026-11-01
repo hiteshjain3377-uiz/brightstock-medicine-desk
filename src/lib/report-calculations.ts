@@ -67,7 +67,10 @@ export function summarizeCashRegisterSales(orders: CashReportOrder[]) {
       : order.payment_status === "due" ? 0 : Number(order.amount_paid || 0);
     // Deleted bills retain only the refund owed, never sales or method counts.
     if (order.status === "deleted") {
-      if (paidAmt > 0) { summary.refundTotal += paidAmt; summary.refundCount++; }
+      const paymentStatus = (order.payment_status || "").toLowerCase();
+      const refund = ["paid", "completed"].includes(paymentStatus) ? Math.max(bill, 0)
+        : paymentStatus === "partial" ? Math.min(Math.max(Number(order.amount_paid) || 0, 0), Math.max(bill, 0)) : 0;
+      if (refund > 0) { summary.refundTotal += refund; summary.refundCount++; }
       return;
     }
     summary.totalOrders++;

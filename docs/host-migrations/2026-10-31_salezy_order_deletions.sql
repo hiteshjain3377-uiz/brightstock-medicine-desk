@@ -57,7 +57,9 @@ BEGIN
  END IF;
  paid := CASE WHEN lower(o.payment_status) IN ('paid','completed') THEN GREATEST(o.total_amount,0) WHEN lower(o.payment_status)='partial' THEN LEAST(GREATEST(COALESCE((to_jsonb(o)->>'amount_paid')::numeric,0),0),GREATEST(o.total_amount,0)) ELSE 0 END;
  IF lower(o.payment_status) IN ('due','partial') AND COALESCE(o.customer_phone,'')<>'' THEN
-  owed := GREATEST(COALESCE((to_jsonb(o)->>'due_amount')::numeric,o.total_amount-COALESCE((to_jsonb(o)->>'amount_paid')::numeric,0)),0);
+  owed := CASE WHEN COALESCE((to_jsonb(o)->>'due_amount')::numeric,0)>0
+   THEN (to_jsonb(o)->>'due_amount')::numeric
+   ELSE GREATEST(COALESCE(o.total_amount,0)-COALESCE((to_jsonb(o)->>'amount_paid')::numeric,0),0) END;
   SELECT balance INTO balance_now FROM public.salezy_customer_dues WHERE store_id=_store_id AND customer_phone=o.customer_phone FOR UPDATE;
   IF FOUND THEN
    cut := LEAST(GREATEST(balance_now,0),owed);

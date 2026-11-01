@@ -301,7 +301,7 @@ const AdminDashboard = () => {
     let frame = 0;
     const align = () => {
       const header = shell.querySelector<HTMLElement>("[data-admin-page-header]");
-      shell.classList.toggle("admin-aligned-content", Boolean(header));
+      shell.toggleAttribute("data-admin-aligned", Boolean(header));
       shell.style.setProperty("--admin-status-space", `${actions.offsetWidth + 16}px`);
       actions.style.top = header ? `${header.getBoundingClientRect().top - shell.getBoundingClientRect().top}px` : "0px";
     };

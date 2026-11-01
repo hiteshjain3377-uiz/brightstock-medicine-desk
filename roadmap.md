@@ -1,6 +1,7 @@
 # Store signup GST and state
-- [ ] Add country-managed state options, both signup fields and all creation/finalization persistence paths.
-- [ ] Verify configured state selection, saved store detail readback and signup regressions; supply any required connected-store schema update.
+- [x] Add country-managed state options to Add/Edit Country, GST/State on both signup pages, direct creation and pending-payload/finalization mappings, and saved Your Details fields. Deployed payment finalization; existing country pricing, OTP, add-on and payment routing unchanged.
+- [x] All 13 signup/helper/payment regression tests pass, including paid activation with exact GST/state. Browser verifies Add/Edit Country retains pending state without plus, both pages offer only the selected country's states and clear previous selections, and isolated demo Your Details saves/reads back GST/state with no page errors; latest build OK.
+- [ ] Apply supplied `2026-11-01_salezy_signup_states.sql` to the separate connected store service and verify real signup-to-store readback. Cloud read confirms these operational tables are not in this project's database; connected-service schema changes and authenticated real-store signup are unavailable here.
 
 # All admin tab header alignment
 - [x] Align persistent notification/sync controls with every marked admin page heading through measured reserved space, preserving actions and polling. Browser verified all 13 visible tabs with matching heading/status positions and no page errors; hidden modules receive the same presentation without restoring their navigation.

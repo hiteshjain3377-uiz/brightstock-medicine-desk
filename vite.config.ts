@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
     react(),
     mode === "development" && componentTagger(),
     VitePWA({
-      injectRegister: false,
+      injectRegister: null,
       registerType: "autoUpdate",
       selfDestroying: false,
       devOptions: { enabled: false },
@@ -61,11 +61,20 @@ export default defineConfig(({ mode }) => {
         clientsClaim: true,
         skipWaiting: true,
         // Only staff routes receive the offline shell; public deep links stay network-only.
-        navigateFallback: "index.html",
-        navigateFallbackAllowlist: [/^\/(admin|cash-counter|counter-app|shared)(\/|$)/],
-        navigateFallbackDenylist: [/^\/(catalog|bill|loyalty|loyalty-card|loyality-card|membership-card|wallet|reserve|create-store|store-signup)(\/|$)/],
+        navigateFallback: undefined,
         globPatterns: ["**/*.{html,js,css,ico,png,svg,woff2}"],
         runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => request.mode === "navigate" &&
+              /^\/(admin|cash-counter|counter-app|shared)(\/|$)/.test(url.pathname),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "salezy-staff-navigations",
+              networkTimeoutSeconds: 3,
+              precacheFallback: { fallbackURL: "index.html" },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: "CacheFirst",

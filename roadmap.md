@@ -1,5 +1,8 @@
 # Default promotion discount
 
+# Direct deletion notifications and history
+- [ ] Auto-load pending notifications and Deleted Orders through the existing verified staff session, remove repeated history password/lock controls, and verify request review and deleted-record readback.
+
 # Reason-only deletion and counter order controls
 - [x] Replace repeated deletion passwords with 12-hour server-signed store/mode/counter tokens verified against current credentials; issue proofs at sign-in, clear admin proofs at logout, retain admin-only deletion/approval and counter request-only access. Deployed both functions; absent sign-in returns 401 and counter approval returns 403.
 - [x] Show View, Delete, Bill on counter cards and remove the counter deletion decisions section. All 35 authorization/deletion/report tests pass; populated demo verifies reason-only admin deletion with audit readback and counter request submission with order retained. No page errors; build OK. Existing counter sessions must sign in again once; passwordless counters cannot authorize requests. Live-store verification still requires the earlier connected-store SQL and authorized access tracked below.

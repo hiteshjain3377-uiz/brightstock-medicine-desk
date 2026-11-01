@@ -1,3 +1,6 @@
+import { useWebpSelection } from "@/hooks/useWebpSelection";
+import { prepareUploadedImage, IMAGE_LIMITS } from "@/lib/image-webp";
+import { blockAppRefresh } from "@/lib/app-update";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,8 +45,8 @@ const TicketManagement = () => {
   const [selectedTicket, setSelectedTicket] = useState<TicketData | null>(null);
   const [replies, setReplies] = useState<Reply[]>([]);
   const [newReply, setNewReply] = useState("");
-  const [replyImage, setReplyImage] = useState<File | null>(null);
-  const [replyImagePreview, setReplyImagePreview] = useState<string | null>(null);
+  const attachment = useWebpSelection(message => toast({ title: "Image conversion failed", description: message, variant: "destructive" }));
+  const { file: replyImage, preview: replyImagePreview } = attachment;
   const [uploadingImage, setUploadingImage] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingReplies, setIsLoadingReplies] = useState(false);
@@ -108,46 +111,27 @@ const TicketManagement = () => {
   };
 
   const handleSendReply = async () => {
-    if ((!newReply.trim() && !replyImage) || !selectedTicket) return;
-
-    let imageUrl: string | null = null;
-
-    if (replyImage) {
-      setUploadingImage(true);
-      const fileExt = replyImage.name.split('.').pop();
-      const fileName = `ticket-reply-${Date.now()}.${fileExt}`;
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from("salezy-bills")
-        .upload(fileName, replyImage);
-      
-      if (uploadError) {
-        toast({ title: "Image upload failed", description: uploadError.message, variant: "destructive" });
-        setUploadingImage(false);
-        return;
+    if (uploadingImage || attachment.busy || (!newReply.trim() && !replyImage) || !selectedTicket) return;
+    setUploadingImage(true);
+    const unblock = blockAppRefresh();
+    try {
+      let imageUrl: string | null = null;
+      if (replyImage) {
+        const converted = await prepareUploadedImage(replyImage, { maxSourceBytes: IMAGE_LIMITS.ticket, maxOutputBytes: IMAGE_LIMITS.ticket });
+        const fileName = `ticket-reply-${Date.now()}-${crypto.randomUUID()}.webp`;
+        const { error } = await supabase.storage.from("salezy-bills").upload(fileName, converted, { contentType: converted.type });
+        if (error) throw error;
+        imageUrl = supabase.storage.from("salezy-bills").getPublicUrl(fileName).data.publicUrl;
       }
-
-      const { data: urlData } = supabase.storage.from("salezy-bills").getPublicUrl(fileName);
-      imageUrl = urlData.publicUrl;
-      setUploadingImage(false);
-    }
-
-    const { error } = await supabase
-      .from("salezy_ticket_replies" as any)
-      .insert({
-        ticket_id: selectedTicket.id,
-        message: newReply.trim() || (imageUrl ? "Image attached" : ""),
-        is_admin_reply: true,
-        image_url: imageUrl,
+      const { error } = await supabase.from("salezy_ticket_replies" as any).insert({
+        ticket_id: selectedTicket.id, message: newReply.trim() || (imageUrl ? "Image attached" : ""),
+        is_admin_reply: true, image_url: imageUrl,
       } as any);
-
-    if (error) {
-      toast({ title: "Failed to send reply", description: error.message, variant: "destructive" });
-    } else {
-      setNewReply("");
-      setReplyImage(null);
-      setReplyImagePreview(null);
-      fetchReplies(selectedTicket.id);
-    }
+      if (error) throw error;
+      setNewReply(""); attachment.clear(); await fetchReplies(selectedTicket.id);
+    } catch (error) {
+      toast({ title: "Reply not sent", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+    } finally { unblock(); setUploadingImage(false); }
   };
 
   const handleStatusChange = async (ticketId: string, newStatus: string) => {
@@ -168,20 +152,10 @@ const TicketManagement = () => {
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Max 5MB", variant: "destructive" });
-      return;
-    }
-    setReplyImage(file);
-    setReplyImagePreview(URL.createObjectURL(file));
+    if (file && !uploadingImage) void attachment.select(file);
+    e.target.value = "";
   };
-
-  const clearReplyImage = () => {
-    setReplyImage(null);
-    if (replyImagePreview) URL.revokeObjectURL(replyImagePreview);
-    setReplyImagePreview(null);
-  };
+  const clearReplyImage = () => attachment.clear();
 
   const filteredTickets = tickets.filter((ticket) => {
     const matchesStatus = statusFilter === "all" || ticket.status === statusFilter;
@@ -372,9 +346,9 @@ const TicketManagement = () => {
                   {replyImagePreview && (
                     <div className="relative inline-block">
                       <img src={replyImagePreview} alt="Preview" className="h-16 rounded border" />
-                      <button onClick={clearReplyImage} className="absolute -top-1.5 -right-1.5 bg-primary text-primary-foreground rounded-full p-0.5">
+                      <Button type="button" size="icon" onClick={clearReplyImage} disabled={uploadingImage || attachment.busy} aria-label="Remove attachment" className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full">
                         <X className="w-3 h-3" />
-                      </button>
+                      </Button>
                     </div>
                   )}
 
@@ -387,13 +361,13 @@ const TicketManagement = () => {
                       className="flex-1"
                     />
                     <label className="cursor-pointer">
-                      <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
+                      <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} disabled={uploadingImage || attachment.busy} />
                       <Button type="button" variant="outline" size="icon" asChild>
                         <span><Paperclip className="h-4 w-4" /></span>
                       </Button>
                     </label>
-                    <Button onClick={handleSendReply} disabled={(!newReply.trim() && !replyImage) || uploadingImage}>
-                      {uploadingImage ? <Loader size="sm" className="text-primary-foreground" /> : <Send className="w-4 h-4" />}
+                    <Button onClick={handleSendReply} disabled={(!newReply.trim() && !replyImage) || uploadingImage || attachment.busy}>
+                      {uploadingImage || attachment.busy ? <Loader size="sm" className="text-primary-foreground" /> : <Send className="w-4 h-4" />}
                     </Button>
                   </div>
                 </CardContent>

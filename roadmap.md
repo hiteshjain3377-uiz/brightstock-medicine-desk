@@ -1,6 +1,6 @@
 # Automatic WebP image uploads
 - [x] Review the uploaded converter source and map SALEzy image-selection and storage paths.
-- [ ] Present the conversion plan and wait for approval before changing application upload behaviour.
+- [x] Present the conversion plan and obtain approval before changing application upload behaviour.
 - [ ] After approval, implement shared conversion across image uploads, preserve existing storage/authorization and non-upload image flows, and verify conversion plus saved-image readback.
 
 # Customer entry and bulk upload

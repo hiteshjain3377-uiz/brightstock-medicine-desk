@@ -1,3 +1,5 @@
+import { prepareUploadedImage, imageDataUrl, IMAGE_LIMITS } from "@/lib/image-webp";
+import { blockAppRefresh } from "@/lib/app-update";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image as ImageIcon, Upload, Loader2, Trash2, CheckCircle2, X, AlertCircle, Sparkles } from "lucide-react";
 import {
@@ -75,83 +77,16 @@ interface Props {
   onApprove: (categories: ExtractedCategory[]) => Promise<void> | void;
 }
 
-const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
-
-const readFileAsDataUrl = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(new Error("Failed to read file"));
-    r.readAsDataURL(file);
-  });
-
-// Downscale/re-encode the image to keep the JSON payload well under the
-// Edge Function request-body limit. Base64 inflates bytes ~33%, and the
-// Functions runtime rejects requests over a few MB, which surfaces to the
-// client as "Failed to send a request to the Edge Function". A ~1600px
-// JPEG at quality 0.82 comfortably fits while staying readable for OCR.
-const MAX_EDGE = 1600;
-const TARGET_MAX_BYTES = 3 * 1024 * 1024; // ~3 MB source → ~4 MB base64
-
-const compressImage = async (file: File): Promise<string> => {
-  // Small files that are already JPEG/PNG and under the target size — send as-is.
-  if (file.size <= TARGET_MAX_BYTES && /jpeg|jpg|png|webp/i.test(file.type)) {
-    return readFileAsDataUrl(file);
-  }
-  const bitmap = await (async () => {
-    if ("createImageBitmap" in window) {
-      try {
-        return await createImageBitmap(file);
-      } catch {
-        /* fall through to <img> path */
-      }
-    }
-    const url = URL.createObjectURL(file);
-    try {
-      const img = new Image();
-      img.decoding = "async";
-      await new Promise<void>((res, rej) => {
-        img.onload = () => res();
-        img.onerror = () => rej(new Error("Could not decode image"));
-        img.src = url;
-      });
-      return img;
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  })();
-
-  const w = (bitmap as ImageBitmap).width ?? (bitmap as HTMLImageElement).naturalWidth;
-  const h = (bitmap as ImageBitmap).height ?? (bitmap as HTMLImageElement).naturalHeight;
-  if (!w || !h) throw new Error("Could not read image dimensions");
-  const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
-  const tw = Math.max(1, Math.round(w * scale));
-  const th = Math.max(1, Math.round(h * scale));
-
-  const canvas = document.createElement("canvas");
-  canvas.width = tw;
-  canvas.height = th;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D not supported");
-  ctx.drawImage(bitmap as CanvasImageSource, 0, 0, tw, th);
-  if ("close" in bitmap && typeof (bitmap as ImageBitmap).close === "function") {
-    (bitmap as ImageBitmap).close();
-  }
-
-  // Try decreasing quality until we hit the target size.
-  for (const q of [0.82, 0.7, 0.6, 0.5]) {
-    const dataUrl = canvas.toDataURL("image/jpeg", q);
-    // dataUrl length ≈ base64 payload length; keep < ~4 MB
-    if (dataUrl.length < 4_000_000) return dataUrl;
-  }
-  return canvas.toDataURL("image/jpeg", 0.45);
-};
-
+const compressImage = async (file: File): Promise<string> => imageDataUrl(await prepareUploadedImage(file, {
+  maxSourceBytes: IMAGE_LIMITS.catalog, maxOutputBytes: 3 * 1024 * 1024, maxEdge: 1600,
+}));
 
 export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Props) => {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [categories, setCategories] = useState<ExtractedCategory[]>([]);
@@ -190,30 +125,35 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
     setError(null);
     setErrorStatus(null);
     setLastDataUrl(null);
+    setSelectedImage(null);
     setExtracting(false);
     setImporting(false);
     if (fileRef.current) fileRef.current.value = "";
   };
 
   const handleClose = (v: boolean) => {
+    if (preparing || extracting) return;
     if (!v) reset();
     onOpenChange(v);
   };
 
-  const handlePickFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const prepareAndExtract = async (file: File) => {
+    if (preparing || extracting || importing) return;
     if (!file.type.startsWith("image/")) {
       toast({ title: "Not an image", description: "Please choose a JPG or PNG photo.", variant: "destructive" });
       return;
     }
-    if (file.size > MAX_BYTES) {
+    if (file.size > IMAGE_LIMITS.catalog) {
       toast({ title: "Image too large", description: "Please upload a photo under 8 MB.", variant: "destructive" });
       return;
     }
     setError(null);
     setErrorStatus(null);
     setCategories([]);
+    setSelectedImage(file);
+    setLastDataUrl(null);
+    setPreparing(true);
+    const unblock = blockAppRefresh();
     try {
       const dataUrl = await compressImage(file);
       setImagePreview(dataUrl);
@@ -221,7 +161,13 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
       await runExtract(dataUrl);
     } catch (err) {
       setError((err as Error).message || "Could not read the image.");
-    }
+    } finally { unblock(); setPreparing(false); if (fileRef.current) fileRef.current.value = ""; }
+  };
+
+  const handlePickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) void prepareAndExtract(file);
+    e.target.value = "";
   };
 
 
@@ -302,7 +248,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
       tips.push("If the catalog is handwritten or stylised, type items in manually instead.");
     } else if (status === 400 || m.includes("data url") || m.includes("provide")) {
       tips.push("The file didn't upload correctly. Choose the image again.");
-      tips.push("Only JPG or PNG are supported — HEIC files must be converted first.");
+      tips.push("Choose a still JPG, PNG, BMP or WebP photo; HEIC, SVG and animated images are not supported.");
     } else if (status === 500 || m.includes("not configured")) {
       tips.push("AI service is not configured on this project. Contact support.");
     } else if (status === 502 || m.includes("ai service error") || m.includes("empty response")) {
@@ -439,11 +385,12 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
             <Button
               variant="outline"
               onClick={() => fileRef.current?.click()}
-              disabled={extracting || importing}
+              disabled={preparing || extracting || importing}
             >
               <Upload className="w-4 h-4 mr-2" />
               {imagePreview ? "Choose different image" : "Choose catalog image"}
             </Button>
+            {preparing && <Loader size="sm" className="text-primary" />}
             {imagePreview && (
               <img
                 src={imagePreview}
@@ -527,6 +474,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
                 </ul>
               </div>
               <div className="flex gap-2 pl-6 pt-1">
+                {!lastDataUrl && selectedImage && <Button size="sm" variant="outline" disabled={preparing || extracting} onClick={() => void prepareAndExtract(selectedImage)}>Retry image</Button>}
                 {lastDataUrl && (
                   <Button
                     size="sm"
@@ -547,7 +495,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
                   size="sm"
                   variant="ghost"
                   onClick={() => fileRef.current?.click()}
-                  disabled={extracting}
+                  disabled={preparing || extracting}
                 >
                   Choose different image
                 </Button>

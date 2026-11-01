@@ -68,6 +68,17 @@ Deno.serve(async (req) => {
   if (bytes.byteLength === 0) return json({ error: 'empty_file' }, 400)
   if (bytes.byteLength > MAX_BYTES) return json({ error: 'file_too_large' }, 400)
 
+  // Validate WebP uploads without changing generated payment QR PNG support.
+  if (contentType === 'image/webp' || /\.webp$/i.test(fileName)) {
+    const signature = (offset: number, length: number) => String.fromCharCode(...bytes.slice(offset, offset + length))
+    if (contentType !== 'image/webp' || !/\.webp$/i.test(fileName) || bytes.length < 20 ||
+        signature(0, 4) !== 'RIFF' || signature(8, 4) !== 'WEBP' ||
+        !['VP8 ', 'VP8L', 'VP8X'].includes(signature(12, 4)) ||
+        new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true) + 8 !== bytes.length) {
+      return json({ error: 'invalid_webp_image' }, 400)
+    }
+  }
+
   const admin = createClient(hostUrl, hostKey, { auth: { persistSession: false } })
   const storageBucket = bucket === 'store-logos' ? 'salezy-store-logos' : 'salezy-software-logos'
 

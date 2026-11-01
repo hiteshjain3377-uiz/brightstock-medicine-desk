@@ -1,3 +1,5 @@
+import { prepareUploadedImage, imageDataUrl, IMAGE_LIMITS } from "@/lib/image-webp";
+import { blockAppRefresh } from "@/lib/app-update";
 import { getStaticUpiQr, syncStaticUpiQr } from "@/lib/upi-qr-cache";
 import { cq, ck, writeCached } from "@/lib/offline/cached-query";
 import { offlineDb } from "@/lib/offline/db";
@@ -831,7 +833,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   // Logo upload handler
   const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || isUploadingLogo) return;
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
@@ -854,9 +856,10 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     }
 
     setIsUploadingLogo(true);
-
+    const unblock = blockAppRefresh();
     try {
-      const fileExt = (file.name.split('.').pop() || 'png').toLowerCase();
+      const converted = await prepareUploadedImage(file, { maxSourceBytes: IMAGE_LIMITS.logo, maxOutputBytes: IMAGE_LIMITS.logo });
+      const fileExt = "webp";
       const fileName = `${storeId}-logo-${Date.now()}.${fileExt}`;
 
       // Read current store credentials (set on admin login) to authorize the upload server-side
@@ -864,13 +867,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       const accessCode = stored ? (JSON.parse(stored)?.access_code ?? "") : "";
       if (!accessCode) throw new Error("Missing store credentials. Please sign in again.");
 
-      // Convert file to base64
-      const dataBase64: string = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
+      const dataBase64 = await imageDataUrl(converted);
 
       const { data: uploadRes, error: uploadError } = await supabase.functions.invoke(
         "upload-public-asset",
@@ -878,7 +875,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           body: {
             bucket: "store-logos",
             fileName,
-            contentType: file.type,
+            contentType: converted.type,
             dataBase64,
             storeId,
             accessCode,
@@ -913,10 +910,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       console.error("Logo upload error:", error);
       toast({
         title: "Upload Failed",
-        description: "Failed to upload logo. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to upload logo. Please try again.",
         variant: "destructive",
       });
     } finally {
+      unblock();
       setIsUploadingLogo(false);
       // Reset file input
       if (logoInputRef.current) {

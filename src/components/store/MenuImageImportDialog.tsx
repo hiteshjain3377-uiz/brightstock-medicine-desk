@@ -86,6 +86,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
   const fileRef = useRef<HTMLInputElement>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [categories, setCategories] = useState<ExtractedCategory[]>([]);
@@ -124,20 +125,20 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
     setError(null);
     setErrorStatus(null);
     setLastDataUrl(null);
+    setSelectedImage(null);
     setExtracting(false);
     setImporting(false);
     if (fileRef.current) fileRef.current.value = "";
   };
 
   const handleClose = (v: boolean) => {
-    if (preparing || extracting || importing) return;
+    if (preparing || extracting) return;
     if (!v) reset();
     onOpenChange(v);
   };
 
-  const handlePickFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || preparing || extracting || importing) return;
+  const prepareAndExtract = async (file: File) => {
+    if (preparing || extracting || importing) return;
     if (!file.type.startsWith("image/")) {
       toast({ title: "Not an image", description: "Please choose a JPG or PNG photo.", variant: "destructive" });
       return;
@@ -149,6 +150,8 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
     setError(null);
     setErrorStatus(null);
     setCategories([]);
+    setSelectedImage(file);
+    setLastDataUrl(null);
     setPreparing(true);
     const unblock = blockAppRefresh();
     try {
@@ -159,6 +162,12 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
     } catch (err) {
       setError((err as Error).message || "Could not read the image.");
     } finally { unblock(); setPreparing(false); if (fileRef.current) fileRef.current.value = ""; }
+  };
+
+  const handlePickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) void prepareAndExtract(file);
+    e.target.value = "";
   };
 
 
@@ -465,6 +474,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
                 </ul>
               </div>
               <div className="flex gap-2 pl-6 pt-1">
+                {!lastDataUrl && selectedImage && <Button size="sm" variant="outline" disabled={preparing || extracting} onClick={() => void prepareAndExtract(selectedImage)}>Retry image</Button>}
                 {lastDataUrl && (
                   <Button
                     size="sm"
@@ -485,7 +495,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
                   size="sm"
                   variant="ghost"
                   onClick={() => fileRef.current?.click()}
-                  disabled={extracting}
+                  disabled={preparing || extracting}
                 >
                   Choose different image
                 </Button>

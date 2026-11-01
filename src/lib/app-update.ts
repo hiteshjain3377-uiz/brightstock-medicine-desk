@@ -30,13 +30,13 @@ export async function setupAppUpdates() {
   let pending = false;
   let refreshing = false;
   let notified = false;
-  // Conservative protection for every existing form, including custom selects.
-  // Once edited, this document is never automatically discarded; the next clean opening updates.
+  // Conservative protection for existing forms and button-triggered async writes.
+  // Once used, this document is never automatically discarded; the next clean opening updates.
   const markEditing = () => { editing = true; };
   document.addEventListener("input", markEditing, true);
   document.addEventListener("change", markEditing, true);
   document.addEventListener("click", event => {
-    if (event.target instanceof Element && event.target.closest('[role="option"], [role="switch"], [role="checkbox"], [contenteditable="true"]')) markEditing();
+    if (event.target instanceof Element && event.target.closest('button, a, [role="button"], [role="option"], [role="switch"], [role="checkbox"], [contenteditable="true"]')) markEditing();
   }, true);
 
   const refreshIfSafe = async () => {

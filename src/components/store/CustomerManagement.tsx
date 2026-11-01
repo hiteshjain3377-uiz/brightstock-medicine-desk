@@ -793,6 +793,7 @@ export const CustomerManagement = ({ storeId }: CustomerManagementProps) => {
       <div data-admin-page-header className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Customers</h2>
+          <p className="text-sm text-muted-foreground">Customer data from orders</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => { fetchCustomers(); fetchDuesStats(); }}>
           <RefreshCcw className="w-4 h-4 mr-2" />

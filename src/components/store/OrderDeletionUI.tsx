@@ -29,16 +29,15 @@ export function DeleteOrderDialog({ order, storeId, mode, counterName, onClose, 
   storeId: string; mode: DeletionMode; counterName?: string; onClose: () => void; onDone: () => void;
 }) {
   const [reason, setReason] = useState("");
-  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const { toast } = useToast();
   const currency = useCurrency(storeId);
-  useEffect(() => { setReason(""); setPassword(""); }, [order?.id]);
+  useEffect(() => { setReason(""); }, [order?.id]);
   const submit = async () => {
     if (!order || busy) return;
     setBusy(true);
     try {
-      await deletionAction({ storeId, mode, password, counterName }, mode === "admin" ? "delete" : "request", { order_id: order.id, reason });
+      await deletionAction({ storeId, mode, counterName }, mode === "admin" ? "delete" : "request", { order_id: order.id, reason });
       toast({ title: mode === "admin" ? "Order deleted" : "Deletion request sent to admin" });
       onDone(); onClose();
     } catch (e) { toast({ title: "Could not complete deletion", description: e instanceof Error ? e.message : "Please try again", variant: "destructive" }); }
@@ -50,8 +49,7 @@ export function DeleteOrderDialog({ order, storeId, mode, counterName, onClose, 
         <DialogDescription>{mode === "admin" ? "The original bill stays in Deleted Orders. Collected payments remain refunds owed; no refund is sent automatically." : "The order stays active until the store admin approves."}</DialogDescription></DialogHeader>
       <p className="text-sm">Amount: <b>{currency}{Number(order?.total_amount || 0).toFixed(2)}</b></p>
       <Textarea aria-label="Deletion reason" placeholder="Reason for deleting (required)" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} />
-      <Input type="password" autoComplete="current-password" aria-label={mode === "admin" ? "Store admin password" : "Counter password"} placeholder={mode === "admin" ? "Store admin password" : "Counter password"} value={password} onChange={e => setPassword(e.target.value)} />
-      <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={busy || !reason.trim() || !password} onClick={submit}>{busy ? "Saving…" : mode === "admin" ? "Delete order" : "Send request"}</Button></DialogFooter>
+      <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={busy || !reason.trim()} onClick={submit}>{busy ? "Saving…" : mode === "admin" ? "Delete order" : "Send request"}</Button></DialogFooter>
     </DialogContent>
   </Dialog>;
 }

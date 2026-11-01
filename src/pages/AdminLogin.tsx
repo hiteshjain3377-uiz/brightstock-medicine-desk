@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { issueOrderStaffSession } from "@/lib/order-staff-session";
 import { activateStoreIfMainPlanActive, getActiveMainSubscription } from "@/lib/store-subscription-status";
 
 import { ForgotPasswordDialog } from "@/components/admin/ForgotPasswordDialog";
@@ -209,6 +210,9 @@ const AdminLogin = () => {
       return;
     }
 
+    // Authorize sensitive order actions once, at sign-in, on the server.
+    try { await issueOrderStaffSession(store.id, "admin", password); }
+    catch { setIsLoading(false); toast({ title: "Sign-in verification unavailable", description: "Please try again.", variant: "destructive" }); return; }
     // Store authenticated, now check subscription
     setAuthenticatedStore(store);
     setIsLoading(false);

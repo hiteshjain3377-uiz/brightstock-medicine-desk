@@ -8,6 +8,7 @@ import { isDemoMode } from "@/lib/demo-supabase";
 import { isOnlineNow } from "@/lib/offline/connectivity";
 import { getStorageModeSync } from "@/lib/storage-mode";
 import { canPerformDeletionAction, type DeletionMode } from "./order-deletion-access";
+import { resolveOrderStaffToken } from "./order-staff-session";
 
 export const DELETED_ORDER_STATUS = "deleted";
 const T = "salezy_order_deletions";
@@ -69,14 +70,15 @@ export function deletionBlockReason(o: OrderLike, existing: Pick<OrderDeletion, 
 }
 
 
-export interface DeletionAccess { storeId: string; mode: DeletionMode; password: string; counterName?: string }
+export interface DeletionAccess { storeId: string; mode: DeletionMode; password?: string; counterName?: string }
 export async function deletionAction(access: DeletionAccess, action: string, extra: Record<string, unknown> = {}): Promise<any> {
   if (!canPerformDeletionAction(access.mode, action)) throw new Error("Only the store admin can decide deletion requests.");
   if (!isOnlineNow()) throw new Error("Reconnect before deleting or requesting deletion. Offline bills cannot be deleted.");
   if (!isDemoMode() && getStorageModeSync(access.storeId) === "local") throw new Error("Deletion approval is unavailable for on-device Local-plan bills. No Local data has been sent.");
   if (!isDemoMode()) {
+    const staffToken = access.password ? undefined : await resolveOrderStaffToken(access.storeId, access.mode, access.counterName);
     const { data, error } = await cloud.functions.invoke("manage-order-deletions", { body: {
-      ...extra, action, store_id: access.storeId, mode: access.mode, password: access.password, counter_name: access.counterName,
+      ...extra, action, store_id: access.storeId, mode: access.mode, password: access.password, staff_token: staffToken, counter_name: access.counterName,
     } });
     if (error) {
       let message = error.message;

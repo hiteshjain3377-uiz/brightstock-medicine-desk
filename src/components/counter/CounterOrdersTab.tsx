@@ -32,7 +32,7 @@ import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-walle
 import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/store/BillFormatSelector";
 import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
-import { DeleteOrderDialog, DeletedOrdersHistory, DeleteIcon } from "@/components/store/OrderDeletionUI";
+import { DeleteOrderDialog, DeleteIcon } from "@/components/store/OrderDeletionUI";
 
 const formatToken = (n: number | null | undefined) =>
   n == null ? "" : `T-${String(n).padStart(3, "0")}`;
@@ -97,7 +97,6 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
   const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [deleteOrder, setDeleteOrder] = useState<Order | null>(null);
-  const [showDeletionHistory, setShowDeletionHistory] = useState(false);
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<TabFilter>("all");
   const [storeSettings, setStoreSettings] = useState<any>(null);
@@ -781,11 +780,12 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                 )}
 
                 {/* Actions */}
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 pt-1">
+                  <Button size="sm" variant="outline" className="min-w-0" onClick={() => viewOrderDetails(order)}><Eye className="w-3 h-3 mr-1" />View</Button>
+                  <Button size="sm" variant="outline" className="text-destructive border-destructive/40 hover:bg-destructive/10" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-3 w-3 mr-1" />Delete</Button>
+                  <Button size="sm" variant="outline" className="min-w-0" onClick={() => handleFormatPrint(order)}><FileText className="w-3 h-3 mr-1" />Bill</Button>
+                </div>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  <Button size="sm" variant="outline" disabled={!isOnline || Boolean((order as any).pending_sync)} onClick={() => setDeleteOrder(order)}><DeleteIcon className="h-4 w-4 mr-1 text-destructive" />Request deletion</Button>
-                  <Button size="sm" variant="outline" className="flex-1 min-w-[90px]" onClick={() => viewOrderDetails(order)}>
-                    <Eye className="w-3 h-3 mr-1" /> View
-                  </Button>
 
                   {order.status === "pending" && (
                     <>
@@ -807,15 +807,6 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                     </>
                   )}
 
-                  {["accepted","preparing","ready","served","completed"].includes(order.status) && (() => {
-                    const fmt = effectiveBillFormat(storeSettings?.default_bill_format);
-                    const isKotCombo = fmt === "kot_thermal58" || fmt === "kot_thermal80";
-                    return (
-                      <Button size="sm" variant="outline" className="flex-1 min-w-[90px]" onClick={() => handleFormatPrint(order)}>
-                        <FileText className="w-3 h-3 mr-1" /> {isKotCombo ? "Order Ticket + Bill" : "Bill"}
-                      </Button>
-                    );
-                  })()}
 
                   {order.customer_phone && ["accepted","preparing","ready","served","completed"].includes(order.status) && order.payment_status === "paid" && (
                     <Button size="sm" variant="outline" className="text-green-600 border-green-500/40 hover:bg-green-500/10" onClick={() => handleSendWhatsApp(order)} title="Share bill on WhatsApp">
@@ -1029,8 +1020,6 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
           )}
         </DialogContent>
       </Dialog>
-      <Button variant="outline" onClick={() => setShowDeletionHistory(v => !v)}>Deletion requests &amp; decisions</Button>
-      {showDeletionHistory && <DeletedOrdersHistory storeId={storeId} mode="counter" counterName={counterName} onChanged={() => { void fetchOrders(); }} />}
       <DeleteOrderDialog order={deleteOrder} storeId={storeId} mode="counter" counterName={counterName} onClose={() => setDeleteOrder(null)} onDone={() => { void fetchOrders(); }} />
     </div>
   );

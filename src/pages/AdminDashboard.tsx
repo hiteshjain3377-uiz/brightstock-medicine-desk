@@ -71,7 +71,6 @@ const AdminDashboard = () => {
   const [activeCounterName, setActiveCounterName] = useState<string | undefined>(undefined);
   const [cashCountersEnabled, setCashCountersEnabled] = useState(false);
   const [linkedBranches, setLinkedBranches] = useState<Array<{ storeId: string; label: string; prefix: string }>>([]);
-  const contentShellRef = useRef<HTMLDivElement>(null);
   const [contentShell, setContentShell] = useState<HTMLDivElement | null>(null);
   const statusActionsRef = useRef<HTMLDivElement>(null);
   const activeTabRef = useRef(activeTab);

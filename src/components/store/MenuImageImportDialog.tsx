@@ -9,6 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/ui/loader";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -477,7 +478,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
           {extracting && (
             <div className="rounded-lg border border-primary/40 bg-primary/5 p-3 space-y-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-primary animate-pulse" />
+                <Loader size="sm" aria-label="Reading catalog image" />
                 <span className="text-sm font-medium text-foreground">
                   {extractionSteps[extractionStep]}
                   {attempt > 0 ? ` (attempt ${attempt + 1})` : ""}…
@@ -719,7 +720,7 @@ export const CatalogImageImportDialog = ({ open, onOpenChange, onApprove }: Prop
           <Button onClick={handleApprove} disabled={!canApprove}>
             {importing ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Importing…
+                <Loader size="sm" className="mr-2 text-primary-foreground" aria-label="Importing catalog" /> Importing…
               </>
             ) : (
               <>

@@ -1,4 +1,5 @@
 # Architecture rules
+- Save contact-only customer entry/imports into existing store-scoped customer rows through the Local/demo-aware client and merge them into the order-derived directory; never create orders or overwrite balances to register a customer.
 - Resolve software subscription invoice GST through the shared state-based tax helper using registered buyer details; preview, print and PDF share the same resolved snapshot, without changing POS taxes or signup payment amounts.
 - Keep country-specific signup states on the existing supported-country record and map GST/state through the shared registration-details helper into existing store fields on direct and paid-finalization paths; this preserves country pricing and pending-payment routing without duplicating store metadata.
 - Use the shared token-coloured canvas Loader for file-upload busy states; its reduced-motion handling and unmount cleanup avoid shader dependencies or changes to upload persistence.

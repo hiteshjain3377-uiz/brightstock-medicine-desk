@@ -1,3 +1,8 @@
+# Customer entry and bulk upload
+- [x] Add Download Template (CSV), Upload Template (CSV/XLSX) and Add Customer with name/phone-only entry, validation, preview and duplicate skipping. Store contact-only rows through the existing Local/demo-aware client and merge them into the directory without creating orders or overwriting balances.
+- [x] All 17 customer validation/name regression tests pass. Browser verifies the two-column download, single entry, bulk preview, duplicate skipping and Refresh readback with zero orders/revenue for new contacts and no page errors; latest build OK.
+- [ ] Verify live-store customer writes and server validation/tenant policies: the operational customer table resides on the separate connected store service, whose authenticated access and schema/policies cannot be managed here. No real customer data was imported during verification.
+
 # Subscription invoice state-based GST
 - [x] Use the registered store state through the shared software invoice tax helper: West Bengal CGST/SGST 9% each, other Indian states IGST 18%; preview/print/PDF resolve the same snapshot before use. Legacy missing-state and non-Indian treatment, POS billing and signup/payment flows remain unchanged.
 - [x] All 15 tax/signup/payment tests pass. Populated demo Settings > Invoice History verifies Orissa IGST 18% (359.82 on 1999) and West Bengal CGST/SGST 9% each (179.91 each), with unchanged 2358.82 total, no page errors and latest build OK.

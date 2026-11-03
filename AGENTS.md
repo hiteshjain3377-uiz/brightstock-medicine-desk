@@ -1,4 +1,5 @@
 # Architecture rules
+- Share the saved store GST on/off control and `pos-gst-pricing` helper in POS and Settings; Off gates bill/line tax to zero, On extracts included tax, and receipt totals never add included GST again. Preserve scoped Local/demo clients and exact offline setting snapshots.
 - Convert selected persisted-image uploads and catalog-photo payloads through the shared WebP helper before their existing transports; opt-in integration preserves QR PNGs, biometric/scanner inputs, Local/demo routing and authorization.
 - Image selection has no source-byte cutoff; validate and convert first, retaining decoded-pixel safety and catalog service output budgets rather than rejecting original file sizes.
 - Route General-settings logo uploads through the tested store-logo-upload helper to managed Cloud functions while retaining demo interception and shared-client store writes; data hosts do not host that function.

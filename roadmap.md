@@ -1,3 +1,8 @@
+# Uploaded POS GST module
+- [x] Merge the uploaded GST Pricing switch into SALEzy POS and Settings; Off removes GST, On extracts included GST, retain scoped storage, offline reads and receipt totals.
+- [x] All 32 GST/order/offline calculation tests pass; populated demo verifies switch save/reopening, GST on/off, cash checkout and receipt at ₹3500 without double-charging included GST; no page errors and build OK.
+- [ ] Verify live-store persistence: authenticated access to the separate store service is unavailable. Demo Orders directory readback also remains unverified (its existing list returns no rows); payment confirmation and receipt were verified.
+
 # Automatic WebP image uploads
 - [x] Review the uploaded converter source and map SALEzy image-selection and storage paths.
 - [x] Present the conversion plan and obtain approval before changing application upload behaviour.

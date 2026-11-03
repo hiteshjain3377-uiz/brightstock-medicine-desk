@@ -47,6 +47,7 @@ import { EditOrderDialog } from "./EditOrderDialog";
 import { Pencil } from "lucide-react";
 import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
 import { DeleteOrderDialog, DeletedOrdersHistory, DeleteIcon } from "./OrderDeletionUI";
+import { canChangeOrderPaymentMode, changeOrderPaymentMode, ORDER_PAYMENT_MODES, type OrderPaymentMode } from "@/lib/order-payment-mode";
 
 
 interface Order {
@@ -157,6 +158,26 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   // Edit Order (add-only)
   const [editOrder, setEditOrder] = useState<Order | null>(null);
   const [deleteOrder, setDeleteOrder] = useState<Order | null>(null);
+  const [paymentOrder, setPaymentOrder] = useState<Order | null>(null);
+  const [nextPaymentMode, setNextPaymentMode] = useState<OrderPaymentMode>("cash");
+  const [savingPaymentMode, setSavingPaymentMode] = useState(false);
+  const savePaymentMode = async () => {
+    if (!paymentOrder || savingPaymentMode) return;
+    setSavingPaymentMode(true);
+    try {
+      const mode = await changeOrderPaymentMode(storeId, paymentOrder, nextPaymentMode);
+      const apply = (o: Order | null) => o?.id === paymentOrder.id ? { ...o, payment_method: mode } : o;
+      setOrders(current => current.map(o => o.id === paymentOrder.id ? { ...o, payment_method: mode } : o));
+      setSelectedOrder(apply);
+      setReceiptOrder(apply);
+      setPaymentOrder(null);
+      toast({ title: "Payment mode updated", description: `${paymentOrder.order_number} · ${mode.toUpperCase()}` });
+    } catch (error) {
+      toast({ title: "Could not change payment mode", description: error instanceof Error ? error.message : "Please try again.", variant: "destructive" });
+    } finally {
+      setSavingPaymentMode(false);
+    }
+  };
   const [kotMode, setKotMode] = useState<boolean>(shouldShowToken());
   useEffect(() => subscribeKotBillMode(setKotMode), []);
 
@@ -1022,11 +1043,21 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                     <Badge className={getStatusColor(order.status)}>
                       {order.status?.toUpperCase()}
                     </Badge>
-                    {order.payment_method && order.status === "accepted" && (
+                    {order.payment_method && !canChangeOrderPaymentMode(order) && (
                       <Badge variant="outline" className="text-xs flex items-center gap-1">
                         {getPaymentMethodIcon(order.payment_method)}
                         {order.payment_method.toUpperCase()}
                       </Badge>
+                    )}
+                    {canChangeOrderPaymentMode(order) && (
+                      <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs"
+                        aria-label={`Change payment mode for ${order.order_number}`}
+                        title="Change payment mode"
+                        onClick={() => { setPaymentOrder(order); setNextPaymentMode(order.payment_method?.toLowerCase() as OrderPaymentMode); }}>
+                        {getPaymentMethodIcon(order.payment_method)}
+                        {order.payment_method?.toUpperCase()}
+                        <Pencil className="h-3 w-3" />
+                      </Button>
                     )}
                     {isEditableOrder(order) && (
                       <Button
@@ -1526,6 +1557,20 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
       </Dialog>
 
       {/* Edit Order (add-only) */}
+      <Dialog open={!!paymentOrder} onOpenChange={open => { if (!open && !savingPaymentMode) setPaymentOrder(null); }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader><DialogTitle>Change payment mode</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{paymentOrder?.order_number}</p>
+          <Select value={nextPaymentMode} onValueChange={value => setNextPaymentMode(value as OrderPaymentMode)} disabled={savingPaymentMode}>
+            <SelectTrigger aria-label="Payment mode"><SelectValue /></SelectTrigger>
+            <SelectContent>{ORDER_PAYMENT_MODES.map(mode => <SelectItem key={mode} value={mode}>{mode === "upi" ? "UPI" : mode === "cash" ? "Cash" : "Card"}</SelectItem>)}</SelectContent>
+          </Select>
+          <DialogFooter>
+            <Button variant="outline" disabled={savingPaymentMode} onClick={() => setPaymentOrder(null)}>Cancel</Button>
+            <Button disabled={savingPaymentMode || nextPaymentMode === paymentOrder?.payment_method?.toLowerCase()} onClick={() => void savePaymentMode()}>{savingPaymentMode ? "Saving…" : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <EditOrderDialog
         open={!!editOrder}
         storeId={storeId}

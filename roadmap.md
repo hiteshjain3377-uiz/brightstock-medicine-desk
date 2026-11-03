@@ -1,6 +1,7 @@
 # Order-card payment mode correction
 - [x] Add cash/UPI/card correction directly on admin order cards without changing bill amounts, payment status, dues or wallet debits.
-- [ ] Run payment/report tests and verify saved UPI-to-cash readback in the order card and View dialog.
+- [x] All 16 payment/report tests pass; populated demo verifies UPI-to-cash save, Cash in View and Refresh readback, with no page errors and build OK.
+- [ ] Verify live-store corrections: authenticated access to the separate connected store service remains unavailable; demo persistence and scoped-update tests passed.
 
 # Uploaded POS GST module
 - [x] Merge the uploaded GST Pricing switch into SALEzy POS and Settings; Off removes GST, On extracts included GST, retain scoped storage, offline reads and receipt totals.

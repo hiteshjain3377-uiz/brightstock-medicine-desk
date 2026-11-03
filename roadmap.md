@@ -1,3 +1,7 @@
+# Demo add-on dispatch error
+- [x] Prevent all demo add-on events from reaching live functions and validate dispatcher UUIDs before querying the connected service.
+- [x] Eight dispatch/payment tests pass; deployed invalid UUID returns 400 rather than 500. Populated demo renders with zero live add-on requests and no page errors; build OK.
+
 # Order-card payment mode correction
 - [x] Add cash/UPI/card correction directly on admin order cards without changing bill amounts, payment status, dues or wallet debits.
 - [x] All 16 payment/report tests pass; populated demo verifies UPI-to-cash save, Cash in View and Refresh readback, with no page errors and build OK.

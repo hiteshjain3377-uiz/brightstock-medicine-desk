@@ -13,6 +13,7 @@ import {
   decryptApiKey,
 } from "../_shared/addon-integration.ts";
 import { getHostUrl, getHostServiceRoleKey } from "../_shared/host-client.ts";
+import { validateAddonPushInput } from "../_shared/addon-push-input.ts";
 
 const HOST_URL = getHostUrl();
 const HOST_KEY = getHostServiceRoleKey();
@@ -36,10 +37,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { store_id, event, data, addon_slug } = await req.json();
-    if (!store_id || !event) {
-      return jsonResponse({ error: "store_id and event are required" }, 400);
-    }
+    const body = await req.json().catch(() => null);
+    const validationError = validateAddonPushInput(body);
+    if (validationError) return jsonResponse({ error: validationError }, 400);
+    const { store_id, event, data, addon_slug } = body;
 
     const admin = createClient(HOST_URL, HOST_KEY, {
       auth: { persistSession: false },

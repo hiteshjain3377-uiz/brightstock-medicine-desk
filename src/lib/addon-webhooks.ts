@@ -3,6 +3,7 @@
 // call it once per (software_id) connection that the store has active for this event.
 import { supabase as edgeClient } from "@/integrations/supabase/client";
 import { getStorageModeSync } from "@/lib/storage-mode";
+import { isDemoMode, DEMO_STORE_ID } from "@/lib/demo-supabase";
 
 export type AddonEvent =
   | "order.completed"
@@ -27,7 +28,7 @@ export async function fireAddonEvent(
   event: AddonEvent,
   data: Record<string, any>,
 ): Promise<void> {
-  if (!storeId) return;
+  if (!storeId || isDemoMode() || storeId === DEMO_STORE_ID) return;
   if (getStorageModeSync(storeId) === "local") return;
   try {
     // New generic dispatcher reads installed_addons itself, so we just fire once per store.

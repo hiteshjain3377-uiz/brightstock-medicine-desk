@@ -1,3 +1,6 @@
+# Mobile and tablet subscription notices
+- [ ] Match the supplied expiry island and expiring-plan notice on mobile/tablet only; preserve desktop layout, renewal actions, subscription checks and SALEzy routing.
+
 # Restore independent GST price treatment
 - [x] Restore Settings → Modules → GST Pricing Inclusive/Exclusive independently of POS GST on/off; preserve legacy gates and scoped offline snapshots. All 18 GST/guidance tests pass; demo verifies independent save/readback and ₹3500 exclusive pricing → ₹4130 with 18% GST; no page errors and build OK.
 - [ ] Apply supplied independent GST flag SQL to the separate connected store service and verify real-store saves; its table is not hosted in this Cloud instance and authenticated service access is unavailable. Existing legacy GST behavior remains available until applied.

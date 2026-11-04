@@ -30,10 +30,10 @@ export const settingsModuleKnowledge: SettingsModuleKnowledge[] = [
     notes: ["Turn the module off to stop entering new bargain prices. Existing saved orders retain their original and sold prices.", "Bargaining changes the item price; it is not the same as an order-level promotion discount.", "The field accepts nonnegative prices, including zero and amounts above the original. Clear the field to restore the regular price. Membership purchases do not use this field."],
   },
   {
-    id: "gst-pricing", title: "GST Pricing",
+    id: "gst-pricing", title: "GST Pricing Inclusive/Exclusive",
     keywords: ["gst pricing", "prices include gst", "include gst", "exclude gst", "inclusive gst", "exclusive gst", "tax inclusive", "tax exclusive", "gst included", "gst on top"],
     purpose: "Choose whether entered item prices already contain GST or GST is added on top at checkout.",
-    setup: ["Open Settings → Modules → GST Pricing.", "Turn Prices Include GST on for GST-inclusive prices, or off for GST-exclusive prices. Off is the default. The switch saves immediately."],
+    setup: ["Open Settings → Modules → GST Pricing Inclusive/Exclusive.", "Turn Prices Include GST on for GST-inclusive prices, or off for GST-exclusive prices. The switch saves immediately.", "The separate GST Pricing control in POS enables or disables GST. When disabled, neither pricing mode charges GST."],
     usage: ["On: an item priced ₹118 at 18% contains ₹100 taxable value and ₹18 GST; the total stays ₹118 before other charges or discounts.", "Off: an item priced ₹100 at 18% adds ₹18 GST; the total becomes ₹118 before other charges or discounts.", "Check the subtotal, CGST, SGST and final total in POS before completing the order."],
     benefits: ["Match billing to how your store quotes prices to customers.", "Show the tax breakdown without adding GST twice to an inclusive price."],
     notes: ["This switch changes price treatment, not the GST percentage. Items use the incoming Expenses/XPNDly tax percentage when available, then their own GST rate, then the store default; a 0% item rate remains 0%.", "An item explicitly marked tax-inclusive retains that treatment. Review imported item tax details before changing pricing policy.", "The setting does not rewrite the tax already saved on past orders."],

@@ -1,5 +1,6 @@
 import { canSaveCheckoutOffline } from "@/lib/offline/checkout-policy";
 import { posGstPricing } from "@/lib/pos-gst-pricing";
+import { readPosGstSettings } from "@/lib/pos-gst-settings";
 import { GstPricingModeCard } from "./GstPricingModeCard";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { useConnectivity, isOnlineNow } from "@/lib/offline/connectivity";
@@ -236,6 +237,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   }, [cart.length]);
   const [bargainEnabled, setBargainEnabled] = useState(false);
   const [pricesIncludeGst, setPricesIncludeGst] = useState(false);
+  const [gstEnabled, setGstEnabled] = useState(false);
   const [gstPricingOpen, setGstPricingOpen] = useState(false);
   const gstPricingReadRef = useRef(0);
   const [bargainDrafts, setBargainDrafts] = useState<Record<string, string>>({});
@@ -244,8 +246,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const request = ++gstPricingReadRef.current;
     cq(ck(storeId, "store:bargain"), () => (supabase as any).from("salezy_stores").select("bargain_price_enabled").eq("id", storeId).maybeSingle(), { fresh: true })
       .then(({ data }: any) => { if (active) setBargainEnabled(!!data?.bargain_price_enabled); });
-    cq(ck(storeId, "store:gst_mode"), () => (supabase as any).from("salezy_stores").select("prices_include_gst").eq("id", storeId).maybeSingle(), { fresh: true })
-      .then(({ data }: any) => { if (active && request === gstPricingReadRef.current) setPricesIncludeGst(!!data?.prices_include_gst); });
+    readPosGstSettings(storeId).then((settings) => {
+      if (active && request === gstPricingReadRef.current) {
+        setPricesIncludeGst(settings.prices_include_gst);
+        setGstEnabled(settings.gst_enabled);
+      }
+    }).catch(() => {});
     return () => { active = false; };
   }, [storeId]);
   const applyBargain = (cartId: string, raw: string) => {
@@ -1066,7 +1072,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   // Per-item tax: an item's own tax % (set in Inventory) wins; otherwise the
   // store default GST. Mixed carts use a value-weighted effective rate.
   const getLineGstPercent = (item: CartItem) => {
-    if (!pricesIncludeGst) return 0;
+    if (!gstEnabled) return 0;
     if (item.isMembership || !item.catalogItem) return storeSettings?.gst_percentage || 0;
     const ci = item.catalogItem as any;
     // Price already includes tax (Expenses software "inclusive") → add nothing.
@@ -1079,7 +1085,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     return storeSettings?.gst_percentage || 0;
   };
   const getEffectiveGstPercent = () => {
-    if (!pricesIncludeGst) return 0;
+    if (!gstEnabled) return 0;
     const storePct = storeSettings?.gst_percentage || 0;
     const packing = getPackingCharge();
     let base = packing, weighted = packing * storePct;
@@ -1222,14 +1228,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   // Amount after cascaded discounts (prices as entered).
   const getAfterDiscount = () => Math.max(0, round2(getPreDiscountTaxableBase() - getTotalDiscount()));
 
-  // GST Off charges no tax; On extracts included GST from the discounted price.
-  const getGSTAmount = () => posGstPricing(pricesIncludeGst, getAfterDiscount(), getEffectiveGstPercent()).gstAmount;
+  // GST enablement and inclusive/exclusive price treatment are independent.
+  const getGSTAmount = () => posGstPricing(gstEnabled, getAfterDiscount(), getEffectiveGstPercent(), pricesIncludeGst).gstAmount;
 
   // Net taxable value (excluding GST).
-  const getNetTaxable = () => posGstPricing(pricesIncludeGst, getAfterDiscount(), getEffectiveGstPercent()).netTaxable;
+  const getNetTaxable = () => posGstPricing(gstEnabled, getAfterDiscount(), getEffectiveGstPercent(), pricesIncludeGst).netTaxable;
 
   // Final total: keep two decimal precision, no rupee rounding.
-  const getTotal = () => posGstPricing(pricesIncludeGst, getAfterDiscount(), getEffectiveGstPercent()).total;
+  const getTotal = () => posGstPricing(gstEnabled, getAfterDiscount(), getEffectiveGstPercent(), pricesIncludeGst).total;
 
   const getMilestoneMembershipPromoInput = () => {
     const info = getMembershipDiscountInfo();
@@ -1527,7 +1533,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       total_price: item.totalPrice,
       // Exact GST % and amount charged on this line, so returns can reverse it precisely.
       gst_rate: round2(getLineGstPercent(item)),
-      tax_amount: posGstPricing(pricesIncludeGst, item.totalPrice, getLineGstPercent(item)).gstAmount,
+      tax_amount: posGstPricing(gstEnabled, item.totalPrice, getLineGstPercent(item), pricesIncludeGst).gstAmount,
       modifiers: item.modifiers.length > 0 ? item.modifiers : null,
       special_instructions: item.specialInstructions || null,
       ...(item.bargainUnitPrice != null
@@ -1700,7 +1706,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     // This is what we charge, print, and persist — preventing any further drift
     // between POS dialog, receipt PDF, and WhatsApp e-bill.
     const recomputedTotal = round2(
-      Math.max(0, snapSubtotal + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward)
+      Math.max(0, snapSubtotal + snapPacking - snapMilestone - snapLoyalty - snapMembership - snapPromo - snapStampReward) + (pricesIncludeGst ? 0 : snapGst)
     );
     const liveTotal = getTotal();
     if (!moneyEquals(recomputedTotal, liveTotal)) {
@@ -2448,9 +2454,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <Dialog open={gstPricingOpen} onOpenChange={setGstPricingOpen}>
             <DialogContent className="max-w-xl p-0 max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
               <DialogHeader className="sr-only"><DialogTitle>GST Pricing</DialogTitle></DialogHeader>
-              <GstPricingModeCard storeId={storeId} embedded onSaved={(include) => {
+              <GstPricingModeCard storeId={storeId} embedded onSaved={(settings) => {
                 ++gstPricingReadRef.current;
-                setPricesIncludeGst(include);
+                setPricesIncludeGst(settings.prices_include_gst);
+                setGstEnabled(settings.gst_enabled);
               }} />
             </DialogContent>
           </Dialog>

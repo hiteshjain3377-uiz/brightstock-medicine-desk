@@ -1,5 +1,6 @@
 # Restore independent GST price treatment
-- [ ] Restore Settings → Modules → GST Pricing Inclusive/Exclusive independently of POS GST on/off, preserve scoped storage and verify both price treatments.
+- [x] Restore Settings → Modules → GST Pricing Inclusive/Exclusive independently of POS GST on/off; preserve legacy gates and scoped offline snapshots. All 18 GST/guidance tests pass; demo verifies independent save/readback and ₹3500 exclusive pricing → ₹4130 with 18% GST; no page errors and build OK.
+- [ ] Apply supplied independent GST flag SQL to the separate connected store service and verify real-store saves; its table is not hosted in this Cloud instance and authenticated service access is unavailable. Existing legacy GST behavior remains available until applied.
 
 # Demo add-on dispatch error
 - [x] Prevent all demo add-on events from reaching live functions and validate dispatcher UUIDs before querying the connected service.

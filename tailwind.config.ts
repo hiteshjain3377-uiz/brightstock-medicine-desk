@@ -34,6 +34,12 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        "subscription-warning": {
+          DEFAULT: "hsl(var(--subscription-warning))",
+          foreground: "hsl(var(--subscription-warning-foreground))",
+          border: "hsl(var(--subscription-warning-border))",
+          text: "hsl(var(--subscription-warning-text))",
+        },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",

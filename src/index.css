@@ -30,6 +30,11 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
+    --subscription-warning: 48 96% 53%;
+    --subscription-warning-foreground: 26 83% 14%;
+    --subscription-warning-border: 28 73% 26%;
+    --subscription-warning-text: 41 96% 40%;
+
     --border: 0 0% 90%;
     --input: 0 0% 88%;
     --ring: 211 100% 23%;
@@ -106,6 +111,11 @@
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
+
+    --subscription-warning: 48 96% 53%;
+    --subscription-warning-foreground: 26 83% 14%;
+    --subscription-warning-border: 28 73% 26%;
+    --subscription-warning-text: 48 96% 53%;
 
     --border: 0 0% 15%;
     --input: 0 0% 15%;

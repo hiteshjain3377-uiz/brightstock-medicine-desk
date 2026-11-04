@@ -130,9 +130,9 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
   const hasExpired = items.some((i) => i.daysLeft <= 0);
 
   return (
-    <Alert variant="default" className="border-primary/50 bg-primary/5">
+    <Alert variant="default" className="border-destructive/50 bg-destructive/5 lg:border-primary/50 lg:bg-primary/5">
       <AlertTriangle className="h-5 w-5" />
-      <AlertTitle className="flex items-center gap-2">
+      <AlertTitle className="min-w-0 leading-snug lg:leading-none">
         {hasExpired
           ? "Action needed — some plans have expired"
           : `${items.length} plan${items.length > 1 ? "s" : ""} expiring soon`}
@@ -142,22 +142,24 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
           {items.map((i) => (
             <div
               key={`${i.kind}-${i.label}`}
-              className="flex items-center justify-between gap-3 text-sm"
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 text-sm lg:flex lg:items-center lg:justify-between"
             >
-              <span className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5" />
-                <span className="font-medium">{i.label}</span>
-                <span className="text-muted-foreground">
-                  · ends {format(new Date(i.endDate), "dd MMM yyyy")}
+              <span className="flex min-w-0 items-start gap-2 lg:items-center">
+                <Clock className="mt-0.5 w-3.5 h-3.5 shrink-0 lg:mt-0" />
+                <span className="min-w-0 lg:flex lg:items-center lg:gap-2">
+                  <span className="block break-words font-medium">{i.label}</span>
+                  <span className="block text-xs text-muted-foreground lg:text-sm">
+                    <span className="hidden lg:inline">· </span>ends <span className="whitespace-nowrap">{format(new Date(i.endDate), "dd MMM yyyy")}</span>
+                  </span>
                 </span>
               </span>
               <span
                 className={`font-semibold whitespace-nowrap ${
                   i.daysLeft <= 0
-                    ? "text-primary"
+                    ? "text-destructive lg:text-primary"
                     : i.daysLeft <= 7
-                      ? "text-primary"
-                      : "text-yellow-600 dark:text-yellow-500"
+                      ? "text-destructive lg:text-primary"
+                      : "text-subscription-warning-text"
                 }`}
               >
                 {i.daysLeft <= 0 ? "Expired" : `${i.daysLeft} days left`}
@@ -168,7 +170,7 @@ export const ExpiryAlertBanner = ({ storeId, thresholdDays = 30, demo = false }:
         <Button
           size="sm"
           variant="default"
-          className="mt-3"
+          className="mt-3 max-lg:bg-destructive max-lg:text-destructive-foreground max-lg:hover:bg-destructive/90"
           onClick={() => {
             const onlyAddons = items.length > 0 && items.every((i) => i.kind === "addon");
             if (onlyAddons) {

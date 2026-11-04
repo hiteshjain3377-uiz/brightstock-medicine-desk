@@ -1,3 +1,6 @@
+# Restore independent GST price treatment
+- [ ] Restore Settings → Modules → GST Pricing Inclusive/Exclusive independently of POS GST on/off, preserve scoped storage and verify both price treatments.
+
 # Demo add-on dispatch error
 - [x] Prevent all demo add-on events from reaching live functions and validate dispatcher UUIDs before querying the connected service.
 - [x] Eight dispatch/payment tests pass; deployed invalid UUID returns 400 rather than 500. Populated demo renders with zero live add-on requests and no page errors; build OK.

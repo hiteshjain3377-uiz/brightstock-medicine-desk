@@ -1,3 +1,7 @@
+# Uploaded inclusive/exclusive GST update
+- [x] Merge compatible GST settings reliability and bill taxable-value corrections using SALEzy names; preserve independent POS enablement, stored totals and Local/demo isolation. Keep the existing two controls rather than the upload's removal of the enablement gate.
+- [x] All 46 GST/order/guidance tests pass; demo verifies saved inclusive default, POS GST enabled readback, cash checkout at ₹3500 and receipt taxable ₹2966.10 with CGST/SGST ₹266.95 each; no page errors and build OK. Live-store verification remains blocked on the previously tracked connected-service access and SQL.
+
 # Mobile and tablet subscription notices
 - [x] Match the supplied expiry island and expiring-plan notice on mobile/tablet only; preserve desktop layout, renewal actions, subscription checks and SALEzy routing. Browser verifies 320/375/768/1024/1280px layouts with no horizontal overflow or page errors; 19 subscription regression tests pass and build OK. Demo renewal retains the existing sign-in redirect; real-store renewal was not exercised.
 

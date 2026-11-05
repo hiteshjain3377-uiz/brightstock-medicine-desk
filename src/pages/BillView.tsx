@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import bisionnWordmarkSrc from "@/assets/bisionn-logo.png";
 const bisionnWordmark = { url: bisionnWordmarkSrc };
-import { getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
+import { displayTaxableValue, getDiscountBreakdownLines, getDiscountBreakdownTotal, getDisplayDiscountAmount, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface BillRecord {
   id: string;
@@ -279,7 +279,7 @@ const BillView = () => {
               {/* Totals */}
               {(() => {
                 const preDiscountTotal = (subtotalNum || 0) + packNum;
-                const taxableValue = Math.max(0, preDiscountTotal - (breakdownTotal > 0 ? breakdownTotal : discNum));
+                const taxableValue = displayTaxableValue(Math.max(0, preDiscountTotal - (breakdownTotal > 0 ? breakdownTotal : discNum)), gstNum, bill.order_total);
                 const showPct = storeGstPercent > 0;
                 const fp = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
                 const g = gstNum > 0 ? splitGst(gstNum, storeGstPercent) : null;

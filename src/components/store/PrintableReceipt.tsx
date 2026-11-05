@@ -1,7 +1,7 @@
 import { upiQrDataUrl } from "@/lib/qr";
 import { forwardRef } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
-import { getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
+import { displayTaxableValue, getDiscountBreakdownLines, getDuesBlock, safeNum, splitGst } from "@/lib/order-math";
 
 interface ReceiptItem {
   name: string;
@@ -203,7 +203,7 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
         {(() => {
           const discountTotal = discountLines.reduce((s, l) => s + l.amount, 0);
           const preDiscountTotal = subtotal + packingCharge;
-          const taxableValue = Math.max(0, preDiscountTotal - discountTotal);
+          const taxableValue = displayTaxableValue(Math.max(0, preDiscountTotal - discountTotal), gstAmount, total);
           const fmtPct = (p: number) => (Number.isInteger(p) ? p.toString() : p.toFixed(1));
           const gstSplit = gstPercent > 0 ? splitGst(gstAmount, gstPercent) : null;
           return (
@@ -237,11 +237,14 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
                       <span style={{ whiteSpace: "nowrap" }}>-{currencySymbol}{line.amount.toFixed(2)}</span>
                     </div>
                   ))}
-                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold" }}>
-                    <span>Taxable Value:</span>
-                    <span>{currencySymbol}{taxableValue.toFixed(2)}</span>
-                  </div>
                 </>
+              )}
+
+              {(discountLines.length > 0 || gstAmount > 0) && (
+                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold" }}>
+                  <span>Taxable Value:</span>
+                  <span>{currencySymbol}{taxableValue.toFixed(2)}</span>
+                </div>
               )}
 
               {gstSplit && (

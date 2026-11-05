@@ -29,7 +29,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { generateBillPdfAndSendWhatsApp } from "@/lib/whatsapp-bill";
 import { encodeCustomerId } from "@/lib/customer-id";
 import { buildWalletUrl, buildWalletWhatsAppMessage } from "@/lib/customer-wallet";
-import { getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
+import { displayTaxableValue, getDisplayDiscountAmount, getDiscountBreakdownLines, splitGst } from "@/lib/order-math";
 import { printInFormat } from "@/components/store/BillFormatSelector";
 import { effectiveBillFormat, shouldShowToken, subscribeKotBillMode } from "@/lib/kot-bill-mode";
 import { DeleteOrderDialog, DeleteIcon } from "@/components/store/OrderDeletionUI";
@@ -903,7 +903,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                 const taxAmt = Number(selectedOrder.tax_amount || 0);
                 const discountVal = getDisplayDiscountAmount(getOrderDiscountInput(selectedOrder));
                 const preDiscountTotal = subtotalVal + packingVal;
-                const taxableValue = Math.max(0, preDiscountTotal - discountVal);
+                const taxableValue = displayTaxableValue(Math.max(0, preDiscountTotal - discountVal), taxAmt, selectedOrder.total_amount);
                 const gstSplit = taxAmt > 0 ? splitGst(taxAmt, storeSettings?.gst_percentage || 0) : null;
                 return (
                   <div className="border-t pt-3 space-y-1 text-sm">
@@ -929,10 +929,12 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
                             <span className="tabular-nums text-right whitespace-nowrap">-{cs}{line.amount.toFixed(2)}</span>
                           </div>
                         ))}
-                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-medium pt-1">
-                          <span>Taxable Value</span>
-                          <span className="tabular-nums text-right whitespace-nowrap">{cs}{taxableValue.toFixed(2)}</span>
-                        </div>
+                      </div>
+                    )}
+                    {(discountVal > 0 || taxAmt > 0) && (
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 font-medium pt-1">
+                        <span>Taxable Value</span>
+                        <span className="tabular-nums text-right whitespace-nowrap">{cs}{taxableValue.toFixed(2)}</span>
                       </div>
                     )}
                     {gstSplit && (

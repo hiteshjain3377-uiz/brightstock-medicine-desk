@@ -1,3 +1,7 @@
+# Uploaded inclusive/exclusive GST update
+- [ ] Merge compatible GST settings reliability and bill taxable-value corrections using SALEzy names; preserve independent POS enablement, stored totals and Local/demo isolation.
+- [ ] Run GST regressions and verify the populated POS flow.
+
 # Mobile and tablet subscription notices
 - [x] Match the supplied expiry island and expiring-plan notice on mobile/tablet only; preserve desktop layout, renewal actions, subscription checks and SALEzy routing. Browser verifies 320/375/768/1024/1280px layouts with no horizontal overflow or page errors; 19 subscription regression tests pass and build OK. Demo renewal retains the existing sign-in redirect; real-store renewal was not exercised.
 

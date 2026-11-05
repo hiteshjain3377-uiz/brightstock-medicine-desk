@@ -1,3 +1,6 @@
+# Per-bill POS GST treatment
+- [ ] Replace POS tax enablement with a bill-only inclusive/exclusive switch, initialize from Settings and reset on completion; verify GST totals, default preservation and mobile/tablet layout.
+
 # Uploaded inclusive/exclusive GST update
 - [x] Merge compatible GST settings reliability and bill taxable-value corrections using SALEzy names; preserve independent POS enablement, stored totals and Local/demo isolation. Keep the existing two controls rather than the upload's removal of the enablement gate.
 - [x] All 46 GST/order/guidance tests pass; demo verifies saved inclusive default, POS GST enabled readback, cash checkout at ₹3500 and receipt taxable ₹2966.10 with CGST/SGST ₹266.95 each; no page errors and build OK. Live-store verification remains blocked on the previously tracked connected-service access and SQL.

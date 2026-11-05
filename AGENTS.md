@@ -1,7 +1,7 @@
 # Architecture rules
 - Skip outbound add-on events for demo routes/demo store IDs and Local stores; validate dispatcher store UUIDs before host queries so simulated data never reaches real integrations.
 - Correct order payment modes with a store-scoped optimistic update of only payment_method; cash/UPI/card corrections preserve bill, dues and wallet fields, and cash reports derive classifications from the saved order. Cloud corrections require connectivity; Local/demo retain their existing adapters.
-- Keep POS GST enablement independent from Settings inclusive/exclusive treatment through shared GST settings and calculation helpers; legacy missing flags retain their prior gate, Off zeros tax, and receipts add only exclusive GST. Preserve scoped Local/demo clients and exact offline snapshots.
+- Resolve POS price treatment from the saved Settings default plus a bill-only override, resetting overrides with completed bills; always apply applicable GST rates through the shared bill helper and add only exclusive GST to receipts, preserving historical snapshots and Local/demo isolation.
 - Derive displayed taxable values from saved bill amounts through order-math, not current store settings, so inclusive GST is removed once and historical totals remain unchanged.
 - Convert selected persisted-image uploads and catalog-photo payloads through the shared WebP helper before their existing transports; opt-in integration preserves QR PNGs, biometric/scanner inputs, Local/demo routing and authorization.
 - Image selection has no source-byte cutoff; validate and convert first, retaining decoded-pixel safety and catalog service output budgets rather than rejecting original file sizes.

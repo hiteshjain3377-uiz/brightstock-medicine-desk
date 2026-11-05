@@ -68,7 +68,7 @@ export function GstPricingModeCard({ storeId, onSaved, embedded = false }: { sto
           <div className="space-y-1 min-w-0">
             <Label htmlFor={toggleId} className="font-medium">{embedded ? "Enable GST" : "Prices Include GST"}</Label>
             <p className="text-sm text-muted-foreground">
-              {embedded ? (include ? "On · GST applies using your inclusive/exclusive setting" : "Off · No GST") : "When enabled, item prices already include GST (₹118 at 18% → bill ₹118, ₹18 GST shown inside). When off, GST is added on top (₹100 at 18% → bill ₹118). Applies when GST is enabled in POS."}
+              {embedded ? (include ? "On · GST applies using your inclusive/exclusive setting" : "Off · No GST") : "On: prices include GST (₹118 at 18% → total ₹118). Off: GST is added on top (₹100 at 18% → total ₹118)."}
             </p>
           </div>
           <Switch className="shrink-0 ml-4" id={toggleId} checked={include} disabled={loading || saving || readError} onCheckedChange={save} />

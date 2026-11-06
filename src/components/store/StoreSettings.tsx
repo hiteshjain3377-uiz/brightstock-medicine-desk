@@ -1338,7 +1338,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
+        <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 lg:overflow-visible">
           <TabsList className="inline-flex w-max lg:grid lg:w-full lg:grid-cols-7">
             <TabsTrigger value="subscription-overview" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />

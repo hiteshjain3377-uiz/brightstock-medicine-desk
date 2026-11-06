@@ -1,3 +1,6 @@
+# Uploaded Your Details layout
+- [x] Apply the uploaded full-width Store, Owner and Second Owner field grids; retain unchanged SALEzy persistence, registration helpers, federation sync and logged-in devices. Add a single outer grid track and keep settings tabs scrollable through tablet sizes to prevent clipping. Four registration tests pass; 1280/768/375px browser checks show all fields, no horizontal overflow or page errors; build OK. No saving logic or schema changes.
+
 # Per-bill POS GST treatment
 - [x] Replace POS tax enablement with a bill-only inclusive/exclusive switch, initialize from Settings and reset on completion. 32 GST/guidance tests pass; desktop/mobile/tablet checks verify both defaults and overrides, no Settings writes, and an exclusive ₹3500 cash checkout/receipt at ₹4130 with ₹630 GST. Next bill restores the Settings default; no page errors and build OK. Real-store verification remains unavailable due to existing connected-service access limitations.
 

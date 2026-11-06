@@ -1,3 +1,6 @@
+# Uploaded Your Details layout
+- [ ] Apply the exact uploaded full-width Store, Owner and Second Owner field grids while retaining existing SALEzy persistence and federation safeguards; verify desktop, tablet and mobile layout.
+
 # Per-bill POS GST treatment
 - [x] Replace POS tax enablement with a bill-only inclusive/exclusive switch, initialize from Settings and reset on completion. 32 GST/guidance tests pass; desktop/mobile/tablet checks verify both defaults and overrides, no Settings writes, and an exclusive ₹3500 cash checkout/receipt at ₹4130 with ₹630 GST. Next bill restores the Settings default; no page errors and build OK. Real-store verification remains unavailable due to existing connected-service access limitations.
 

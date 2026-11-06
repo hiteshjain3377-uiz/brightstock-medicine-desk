@@ -152,7 +152,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-6">
       {/* Store Information */}
       <Card>
         <CardHeader>
@@ -162,20 +162,18 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
           </CardTitle>
           <CardDescription>Update your store contact details</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
+        <CardContent className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4 items-start">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-name">Store Name (locked)</Label>
             <Input id="store-name" value={form.name} disabled readOnly />
             <p className="text-xs text-muted-foreground">
               Store name cannot be changed. Contact Head Admin if a change is required.
             </p>
           </div>
-
-          <div className="space-y-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-email">Store Email *</Label>
             <Input id="store-email" type="email" value={form.email} onChange={set("email")} />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="store-country">Country</Label>
             <Input id="store-country" value={form.country_name} readOnly />
@@ -184,17 +182,15 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
             <Label htmlFor="store-state">State</Label>
             <Input id="store-state" value={form.address_state} onChange={set("address_state")} />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-gst">Store GST No.</Label>
             <Input id="store-gst" value={form.gst_number} onChange={set("gst_number")} maxLength={15} />
           </div>
-
-          <div className="space-y-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-contact">Store Contact Number</Label>
             <Input id="store-contact" type="tel" value={form.contact_number} onChange={set("contact_number")} />
           </div>
-
-          <div className="space-y-2">
+          <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="store-wa">Store WhatsApp Number</Label>
             <Input
               id="store-wa"
@@ -215,7 +211,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
           </CardTitle>
           <CardDescription>Primary owner details</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4 items-start">
           <div className="space-y-2">
             <Label htmlFor="owner-name">Owner Name *</Label>
             <Input id="owner-name" value={form.owner_name} onChange={set("owner_name")} />
@@ -246,7 +242,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
       </Card>
 
       {/* Second Owner Information */}
-      <Card className="md:col-span-2">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5" />
@@ -254,7 +250,7 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
           </CardTitle>
           <CardDescription>Optional secondary owner details</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4 grid gap-4 md:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-4 items-start">
           <div className="space-y-2">
             <Label htmlFor="so-name">Second Owner Name</Label>
             <Input id="so-name" value={form.second_owner_name} onChange={set("second_owner_name")} />
@@ -289,9 +285,9 @@ export const YourDetailsTab = ({ storeId, children }: YourDetailsTabProps & { ch
         </CardContent>
       </Card>
 
-      {children && <div className="md:col-span-2">{children}</div>}
+      {children && <div>{children}</div>}
 
-      <div className="md:col-span-2 flex justify-end">
+      <div className="flex justify-end">
         <Button onClick={handleSave} disabled={saving} className="gap-2">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save Changes

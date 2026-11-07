@@ -54,9 +54,9 @@ export function SyncStatusChip({ className }: { className?: string }) {
   }
 
   if (synced) return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[11px] text-muted-foreground", className)}>
+    <span title="All changes synced" aria-label="All changes synced" className={cn("inline-flex items-center gap-1.5 text-[11px] text-muted-foreground", className)}>
       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--green-subtle-foreground))]" />
-      All changes synced
+      <span className="sync-status-label">All changes synced</span>
     </span>
   );
 

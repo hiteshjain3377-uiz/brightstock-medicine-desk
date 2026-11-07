@@ -1,3 +1,7 @@
+# Uploaded GLAMzy POS design
+- [x] Match compatible search/grid spacing, bargain input, warning colours and GST information layout; preserve SALEzy scanning, retail actions, variants, payment calculations and persistence.
+- [x] Thirty GST/order regressions pass; demo item-to-checkout and phone/tablet cart/scanner checks pass without page errors or horizontal overflow. Production billing was not changed or exercised.
+
 # Uploaded Your Details layout
 - [x] Apply the uploaded full-width Store, Owner and Second Owner field grids; retain unchanged SALEzy persistence, registration helpers, federation sync and logged-in devices. Add a single outer grid track and keep settings tabs scrollable through tablet sizes to prevent clipping. Four registration tests pass; 1280/768/375px browser checks show all fields, no horizontal overflow or page errors; build OK. No saving logic or schema changes.
 

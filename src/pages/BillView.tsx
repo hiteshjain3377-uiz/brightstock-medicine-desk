@@ -212,7 +212,7 @@ const BillView = () => {
                 <div className="text-[11px] uppercase tracking-[0.2em] mt-1 opacity-90">{storeTagline}</div>
               )}
               {bill.store_address && (
-                <div className="text-[11px] mt-2 opacity-90 leading-snug">{bill.store_address}</div>
+                <div className="text-[11px] mt-2 opacity-90 leading-snug whitespace-break-spaces">{bill.store_address}</div>
               )}
               {bill.store_phone && <div className="text-[11px] mt-0.5 opacity-90">📞 {bill.store_phone}</div>}
               {storeGstNumber && <div className="text-[11px] mt-0.5 font-semibold tracking-wide opacity-95">GSTIN: {storeGstNumber}</div>}

@@ -24,7 +24,7 @@ export function PosBillGstControl({ inclusive, onChange, defaultInclusive }: { i
         <Switch id={id} className="shrink-0" checked={inclusive} onCheckedChange={onChange} />
       </div>
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
-        <DialogContent id={`${id}-information`} className="max-w-xl max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
+        <DialogContent id={`${id}-information`} className="z-[60] max-w-xl max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
           <DialogHeader className="pr-6 text-left">
             <DialogTitle className="flex items-center gap-2"><Info className="h-5 w-5 shrink-0" />GST Pricing Information</DialogTitle>
           </DialogHeader>

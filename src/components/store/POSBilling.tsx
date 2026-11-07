@@ -2399,7 +2399,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   );
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 max-w-full lg:overflow-hidden lg:h-[calc(100dvh-8rem)] pb-24 lg:pb-0">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-4 max-w-full pb-24 lg:pb-0">
 
       {/* Counter selector removed as requested */}
       {/* Catalog Section */}
@@ -2485,7 +2485,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         </div>
 
         {/* Catalog Items Grid */}
-        <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
+        <div className="min-w-0">
           <div
             className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pt-2 pr-1 sm:pr-4 pb-4 outline-none"
             tabIndex={-1}
@@ -2622,7 +2622,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       {/* Cart Section — Desktop only (mobile/tablet uses swipe-up Drawer below) */}
       <div
         style={{ ["--cart-w" as any]: `${cartWidth}px` }}
-        className="hidden lg:flex w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex-col lg:h-full lg:max-h-full"
+        className="hidden lg:flex lg:sticky lg:top-6 w-full lg:w-[var(--cart-w)] lg:shrink-0 self-start bg-card border border-border rounded-lg flex-col lg:h-[calc(100dvh-8rem)] lg:overflow-y-auto"
       >
         {cartPanelInner}
       </div>

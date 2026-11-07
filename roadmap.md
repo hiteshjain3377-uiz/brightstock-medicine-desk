@@ -1,4 +1,5 @@
 # Uploaded GLAMzy POS design
+- [ ] Remove the desktop catalog's fixed-height clipping and verify full bottom-row products and Add Order remain reachable without changing billing.
 - [x] Match compatible search/grid spacing, bargain input, warning colours and GST information layout; preserve SALEzy scanning, retail actions, variants, payment calculations and persistence.
 - [x] Thirty GST/order regressions pass; demo item-to-checkout and phone/tablet cart/scanner checks pass without page errors or horizontal overflow. Production billing was not changed or exercised.
 

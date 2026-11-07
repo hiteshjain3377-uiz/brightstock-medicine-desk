@@ -483,10 +483,33 @@ input[type="number"] {
 }
 
 @media (max-width: 639px) {
+  .admin-status-shell .admin-status-actions {
+    max-width: 4.5rem;
+  }
+
+  .admin-status-shell .admin-status-actions .sync-status-label {
+    display: none;
+  }
+
+  .admin-status-shell .admin-status-actions > button {
+    width: 2rem;
+    height: 2rem;
+  }
+
   [data-admin-aligned] [data-admin-page-header] {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
+    padding-right: 0;
+  }
+
+  [data-admin-aligned] [data-admin-page-header] > div {
+    width: 100%;
+  }
+
+  [data-admin-aligned] [data-admin-page-header] h1,
+  [data-admin-aligned] [data-admin-page-header] h2 {
+    padding-right: var(--admin-status-space, 5rem);
   }
 }

@@ -2143,7 +2143,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       }
                     }}
                   >
-                    <Trash2 className="w-4 h-4 text-primary" />
+                    <Trash2 className="w-4 h-4 text-destructive" />
                   </Button>
                 </div>
                 <div className="flex justify-between items-center">
@@ -2177,8 +2177,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                 </div>
                 {bargainEnabled && !item.isMembership && (
                   <div className="mt-2 flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">Bargain price / unit</span>
-                    <input
+                    <Label htmlFor={`bargain-${item.id}`} className="text-xs text-muted-foreground whitespace-nowrap">Bargain price / unit</Label>
+                    <Input
+                      id={`bargain-${item.id}`}
                       type="number"
                       inputMode="decimal"
                       min={0}
@@ -2191,7 +2192,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         setBargainDrafts(d => { const n = { ...d }; delete n[item.id]; return n; });
                       }}
                       onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-                      className="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-xs tabular-nums focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="h-7 w-full min-w-0 rounded-md px-2 text-xs tabular-nums"
                     />
                   </div>
                 )}
@@ -2426,8 +2427,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         {/* Search and Categories */}
         <div className="space-y-4 mb-4">
 
-          <div className="flex items-center gap-2">
-          <div className="relative flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-48">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
               placeholder="Search catalog items... (↓ to browse, Enter to add)"
@@ -2454,9 +2455,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           </Button>
           </div>
           <Dialog open={gstPricingOpen} onOpenChange={setGstPricingOpen}>
-            <DialogContent className="max-w-md p-0 max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
+            <DialogContent className="max-w-xl p-0 max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
               <DialogHeader className="sr-only"><DialogTitle>GST Pricing</DialogTitle></DialogHeader>
-              <PosBillGstControl inclusive={pricesIncludeGst} onChange={setBillGstOverride} />
+              <PosBillGstControl inclusive={pricesIncludeGst} onChange={setBillGstOverride} defaultInclusive={defaultPricesIncludeGst} />
             </DialogContent>
           </Dialog>
           
@@ -2486,7 +2487,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         {/* Catalog Items Grid */}
         <div className="flex-1 lg:overflow-y-auto overflow-x-hidden">
           <div
-            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pr-1 sm:pr-4 pb-4 outline-none"
+            className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pt-2 pr-1 sm:pr-4 pb-4 outline-none"
             tabIndex={-1}
             onKeyDown={handleCatalogGridKeyDown}
             role="grid"
@@ -2820,7 +2821,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         const endDate = (checkoutMembership as any).end_date;
                         const expired = endDate && new Date(endDate).getTime() < Date.now();
                         return endDate ? (
-                          <span className={`text-xs ${expired ? "text-primary font-medium" : "text-muted-foreground"}`}>
+                          <span className={`text-xs ${expired ? "text-destructive font-medium" : "text-muted-foreground"}`}>
                             · {expired ? "EXPIRED on" : "valid till"} {new Date(endDate).toLocaleDateString()}
                           </span>
                         ) : null;
@@ -2955,7 +2956,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           value={markDueInput}
                           onChange={(e) => setMarkDueInput(e.target.value.replace(/[^0-9.]/g, ""))}
                           onWheel={(e) => (e.target as HTMLInputElement).blur()}
-                          className={`h-9 ${exceeds || isNegative ? "border-primary focus-visible:ring-destructive" : ""}`}
+                          className={`h-9 ${exceeds || isNegative ? "border-destructive focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds || isNegative}
                         />
                         <Button
@@ -2970,12 +2971,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       </div>
                     </div>
                     {exceeds && (
-                      <div className="text-xs font-medium text-primary">
+                      <div className="text-xs font-medium text-destructive">
                         Due amount cannot exceed bill total of {cs}{total.toFixed(2)}.
                       </div>
                     )}
                     {isNegative && (
-                      <div className="text-xs font-medium text-primary">
+                      <div className="text-xs font-medium text-destructive">
                         Due amount must be zero or more.
                       </div>
                     )}
@@ -3051,7 +3052,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                           value={walletApplyInput}
                           onChange={(e) => setWalletApplyInput(e.target.value.replace(/[^0-9.]/g, ""))}
                           onWheel={(e) => (e.currentTarget as HTMLInputElement).blur()}
-                          className={`h-9 ${exceeds ? "border-primary focus-visible:ring-destructive" : ""}`}
+                          className={`h-9 ${exceeds ? "border-destructive focus-visible:ring-destructive" : ""}`}
                           aria-invalid={exceeds}
                         />
                         <Button
@@ -3101,7 +3102,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                         </div>
                       )}
                       {exceeds && (
-                        <div className="text-xs font-medium text-primary">
+                        <div className="text-xs font-medium text-destructive">
                           Cannot exceed {cs}{maxWallet.toFixed(2)} (wallet balance / payable amount).
                         </div>
                       )}
@@ -3602,7 +3603,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             })()}
 
             {existingMembership && (
-              <div className={`rounded-lg border p-3 text-sm ${membershipMode === "overwrite" ? "border-primary/40 bg-primary/10" : "border-amber-500/40 bg-amber-500/10"}`}>
+              <div className={`rounded-lg border p-3 text-sm ${membershipMode === "overwrite" ? "border-destructive/40 bg-destructive/10" : "border-amber-500/40 bg-amber-500/10"}`}>
                 {membershipMode === "extend" ? (
                   <>
                     <div className="font-medium">Active {existingMembership.tier.toUpperCase()} membership found</div>

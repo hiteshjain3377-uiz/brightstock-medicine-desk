@@ -3102,6 +3102,7 @@ export type Database = {
         Args: { _store_name: string }
         Returns: string
       }
+      lookup_barcode_catalog: { Args: { _barcode: string }; Returns: string }
       move_to_dlq: {
         Args: {
           dlq_name: string

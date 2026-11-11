@@ -85,11 +85,8 @@ export async function lookupItemByBarcode(barcode: string, storeId?: string): Pr
   } catch { /* fall through to catalog */ }
 
   try {
-    let { data } = await catalogClient.from("barcode_catalog").select("item_name").eq("barcode", code).limit(1);
-    if (!data || data.length === 0) {
-      ({ data } = await catalogClient.from("barcode_catalog").select("item_name").ilike("barcode", code).limit(1));
-    }
-    const name = data?.[0]?.item_name;
+    const { data } = await (catalogClient.rpc as any)("lookup_barcode_catalog", { _barcode: code });
+    const name = typeof data === "string" ? data : null;
     if (name) {
       return {
         name: String(name), price: "", stock: "", purchase_unit: "", sku: "", hsn_code: "",

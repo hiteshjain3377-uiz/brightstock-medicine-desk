@@ -153,10 +153,10 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
               className="absolute inset-0 w-2/3 h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12 pointer-events-none z-10"
             />
 
-            <div className="absolute inset-2 border-2 border-dashed border-[#5b9bf3]/80 rounded-md pointer-events-none" />
+            <div className="absolute inset-2 border-2 border-dashed border-primary/80 rounded-md pointer-events-none" />
 
             <div className="absolute bottom-6 left-6 w-20 h-7 pointer-events-none drop-shadow-lg">
-              <img src={walletBrandLogoWhite} alt="" className="w-full h-full object-contain object-left" />
+              <img src={walletBrandLogoWhite} alt="MEDIco wallet logo" className="w-full h-full object-contain object-left brightness-0 invert" />
             </div>
 
             <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center z-30">
@@ -164,7 +164,7 @@ export const InteractiveWallet = ({ compact = false }: InteractiveWalletProps) =
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-zinc-400 via-zinc-100 to-zinc-500 border border-zinc-300 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5),0_4px_10px_rgba(0,0,0,0.3)] flex items-center justify-center">
                   <div className="w-1.5 h-1.5 rounded-full bg-zinc-900/20" />
                 </div>
-                <div className="absolute inset-1 border-2 border-dashed border-[#5b9bf3]/70 rounded-l-md pointer-events-none" />
+                <div className="absolute inset-1 border-2 border-dashed border-primary/70 rounded-l-md pointer-events-none" />
               </div>
             </div>
 

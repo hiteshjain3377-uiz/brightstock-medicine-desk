@@ -325,7 +325,7 @@ const EmployeeCashCounter = () => {
         {navList()}
         {sidebarFooter}
       </aside>
-      <main className="flex-1 min-w-0 overflow-x-hidden">
+      <main className="flex-1 min-w-0 overflow-x-clip">
         <div className="lg:hidden sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-card px-3 py-2">
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Open counter menu"><Menu className="w-5 h-5" /></Button></SheetTrigger>

@@ -1,6 +1,6 @@
-import desktopAsset from "@/assets/features/features-retail-desktop.webp.asset.json";
-import tabletAsset from "@/assets/features/features-retail-tablet.webp.asset.json";
-import mobileAsset from "@/assets/features/features-retail-mobile.webp.asset.json";
+import desktopAsset from "@/assets/features/pharmacy-desktop.png.asset.json";
+import tabletAsset from "@/assets/features/pharmacy-tablet.png.asset.json";
+import mobileAsset from "@/assets/features/pharmacy-mobile.png.asset.json";
 const featuresBentoDesktop = desktopAsset.url;
 const featuresBentoTablet = tabletAsset.url;
 const featuresBentoMobile = mobileAsset.url;
@@ -55,21 +55,21 @@ export const FeaturesGrid = () => {
           {/* Desktop (1024px+) */}
           <img
             src={featuresBentoDesktop}
-            alt="MEDIco Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Catalog"
+            alt="MEDIco pharmacy features — desktop"
             className="hidden lg:block w-full h-auto rounded-2xl"
             loading="lazy"
           />
           {/* Tablet (640px–1023px) */}
           <img
             src={featuresBentoTablet}
-            alt="MEDIco Features"
+            alt="MEDIco pharmacy features — tablet"
             className="hidden sm:block lg:hidden w-full h-auto rounded-2xl"
             loading="lazy"
           />
           {/* Mobile (<640px) */}
           <img
             src={featuresBentoMobile}
-            alt="MEDIco Features"
+            alt="MEDIco pharmacy features — mobile"
             className="block sm:hidden w-full h-auto rounded-2xl"
             loading="lazy"
           />

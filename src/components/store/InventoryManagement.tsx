@@ -181,6 +181,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setCategories(cats || []);
 
     const pending = await getUnsyncedRows(storeId, "catalog_items");
+    // Optional read: hosts awaiting the medicine-fields update simply show "—".
+    const extras: Record<string, { manufacturer?: string | null; rack_location?: string | null }> = {};
+    try {
+      const { data: ex, error: exErr } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location").eq("store_id", storeId).not("stock", "is", null);
+      if (!exErr) (ex || []).forEach((r: any) => { extras[r.id] = r; });
+    } catch { /* column not available yet */ }
     const enriched = (catalogItems || []).map(item => ({
       ...item,
       ...(pending.find(r => r.id === item.id) || {}),
@@ -189,6 +195,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       is_bestseller: item.is_bestseller ?? false,
       is_available: pending.find(r => r.id === item.id)?.is_available ?? item.is_available ?? true,
       category_name: categoryMap[item.category_id] || "Uncategorized",
+      manufacturer: (pending.find(r => r.id === item.id) as any)?.manufacturer ?? extras[item.id]?.manufacturer ?? null,
+      rack_location: (pending.find(r => r.id === item.id) as any)?.rack_location ?? extras[item.id]?.rack_location ?? null,
     }));
     setItems(enriched);
     setLoading(false);
@@ -1033,7 +1041,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterStock} onValueChange={setFilterStock}>
@@ -1070,8 +1078,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
+                    <TableHead>Medicine Name</TableHead>
                     <TableHead>Category</TableHead>
+                    <TableHead>Manufacturer</TableHead>
+                    <TableHead>Rack</TableHead>
                     <TableHead>Price</TableHead>
                     <TableHead>Stock</TableHead>
                     <TableHead className="text-center">Available</TableHead>
@@ -1101,6 +1111,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <TableCell>
                         <Badge variant="secondary" className="text-xs">{item.category_name}</Badge>
                       </TableCell>
+                      <TableCell className="text-sm">{(item as any).manufacturer || "—"}</TableCell>
+                      <TableCell className="text-sm whitespace-nowrap">{(item as any).rack_location || "—"}</TableCell>
                       <TableCell className="font-medium">{cs}{item.price}</TableCell>
                       <TableCell>
                         {editingStock?.id === item.id ? (
@@ -1176,7 +1188,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             <Select value={filterCategory} onValueChange={setFilterCategory}>
               <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="all">All Categories</SelectItem>
-                {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -1214,7 +1226,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Item</TableHead>
+                        <TableHead>Medicine Name</TableHead>
                         <TableHead>Category</TableHead>
                         <TableHead>Stock</TableHead>
                         <TableHead>Expiry Date</TableHead>

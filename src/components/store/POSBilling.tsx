@@ -2463,11 +2463,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   );
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-stretch gap-4 max-w-full pb-24 lg:pb-0 lg:h-[calc(100dvh-8rem)] lg:overflow-hidden">
+    <div className="flex flex-col lg:flex-row lg:items-stretch gap-4 max-w-full pb-24 lg:pb-0 lg:h-[calc(100dvh-11.5rem)] lg:overflow-hidden">
 
       {/* Counter selector removed as requested */}
       {/* Catalog Section */}
-      <div data-pos-catalog-scroll className="flex-1 min-w-0 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+      <div data-pos-catalog-scroll className="pos-cart-items flex-1 min-w-0 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
         {/* Platform Phone Order — visible above catalog on mobile/tablet only */}
         <div className="lg:hidden mb-3 grid grid-cols-2 gap-2">
           <Button

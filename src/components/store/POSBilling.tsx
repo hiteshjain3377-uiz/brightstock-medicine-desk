@@ -15,6 +15,7 @@ import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, mat
 import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
 import { POSCouponBrowser } from "./POSCouponBrowser";
 import { POSMedicineSubstitutes } from "./POSMedicineSubstitutes";
+import { POSMedicineInfo } from "./POSMedicineInfo";
 import { shouldRedirectPosTyping } from "@/lib/pos-search-keyboard";
 import { remainingMedicineStock, type MedicineStockItem, type MedicineStockVariant } from "@/lib/medicine-substitutes";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
@@ -2173,9 +2174,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <div className="space-y-3">
             {cart.map(item => (
               <div key={item.id} className={`rounded-lg p-3 ${item.isMembership ? "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900" : "bg-muted/50"}`}>
-                <div className="flex justify-between items-start mb-2">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-sm">
+                <div className="flex justify-between items-start gap-2 mb-2">
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-sm break-words">
                       {item.isMembership ? item.customName : item.catalogItem?.name}
                       {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                     </h4>
@@ -2193,6 +2194,8 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       <p className="text-[11px] text-muted-foreground mt-0.5">Membership added — remove to skip charging it on this bill.</p>
                     )}
                   </div>
+                  <div className="flex items-center shrink-0 gap-1">
+                  {!item.isMembership && item.catalogItem && <POSMedicineInfo name={item.catalogItem.name} onReturnToSearch={focusMedicineSearch} />}
                   <Button
                     variant="ghost"
                     size="icon"
@@ -2206,6 +2209,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                   >
                     <Trash2 className="w-4 h-4 text-destructive" />
                   </Button>
+                  </div>
                 </div>
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 # Pharmacy demo, share preview and POS search
+- [x] Add information buttons to all selected POS medicine cards, including variants. Demo Cetirizine reads exact spreadsheet composition/uses/therapeutic class; unmatched Amlodipine shows missing information without inference. Action is explicitly absent from the source. Desktop/phone details, retained cart and search-focus restoration verified; 24 regressions pass. No store writes or schema changes.
 - [x] Redirect plain POS typing from category/cart/action controls to medicine search; barcode and checkout inputs, dialogs, shortcuts and multi-word names remain usable. Demo browser flow passes without runtime errors; 24 keyboard/medicine/GST tests pass.
 - [x] Set the exact supplied pharmacy image for static social metadata; public image returns 200. Publication and social-app cache refresh are still needed for previously shared links.
 - [x] Replace demo electronics, categories, packaging variants and linked demo orders with pharmacy examples; prices and quantities are illustrative only.

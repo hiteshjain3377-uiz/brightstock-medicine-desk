@@ -1,3 +1,7 @@
+# POS medicine substitutes — approval first
+- [x] Inspect existing POS search and the spreadsheet's substitute/information fields; prepare the plan for approval.
+- [ ] Build and verify only after the user approves the plan.
+
 # Supplied installation icon
 - [x] Replaced installation/counter icons, favicon and WhatsApp preview with the supplied MEDIco icon.
 

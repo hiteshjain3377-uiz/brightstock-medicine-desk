@@ -1,1 +1,0 @@
-ALTER TABLE public.customer_memberships ADD COLUMN IF NOT EXISTS birth_date date;

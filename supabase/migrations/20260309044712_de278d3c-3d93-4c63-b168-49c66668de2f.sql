@@ -1,1 +1,0 @@
-ALTER TABLE public.super_admin_settings ADD COLUMN registration_fee numeric NOT NULL DEFAULT 789;

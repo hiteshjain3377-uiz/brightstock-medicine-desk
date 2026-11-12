@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS created_via text NOT NULL DEFAULT 'local';

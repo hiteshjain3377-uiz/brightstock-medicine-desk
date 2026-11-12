@@ -1,1 +1,0 @@
-ALTER TABLE public.store_softwares DROP CONSTRAINT IF EXISTS store_softwares_store_id_platform_software_id_key;

@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN currency TEXT DEFAULT 'INR';

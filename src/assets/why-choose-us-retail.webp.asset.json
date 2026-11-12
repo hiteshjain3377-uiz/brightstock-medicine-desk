@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "2c35c395-e041-47f9-9196-ad19f410bb65",
-  "project_id": "9f3a04a6-0f6f-482d-a61b-1b80961f6696",
-  "url": "/__l5e/assets-v1/2c35c395-e041-47f9-9196-ad19f410bb65/why-choose-us-retail.webp",
-  "r2_key": "a/v1/9f3a04a6-0f6f-482d-a61b-1b80961f6696/2c35c395-e041-47f9-9196-ad19f410bb65/why-choose-us-retail.webp",
-  "original_filename": "why-choose-us-retail.webp",
-  "size": 55216,
   "content_type": "image/webp",
-  "created_at": "2026-10-05T21:36:15Z"
+  "created_at": "2026-10-05T21:36:15Z",
+  "original_filename": "why-choose-us-retail.webp",
+  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
+  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/2c35c395-e041-47f9-9196-ad19f410bb65/why-choose-us-retail.webp",
+  "size": 55216,
+  "url": "/__l5e/assets-v1/2c35c395-e041-47f9-9196-ad19f410bb65/why-choose-us-retail.webp",
+  "version": 1
 }

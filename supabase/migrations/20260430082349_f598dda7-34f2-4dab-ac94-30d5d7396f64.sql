@@ -1,1 +1,0 @@
-DELETE FROM public.addon_plans WHERE duration_months IN (3, 6);

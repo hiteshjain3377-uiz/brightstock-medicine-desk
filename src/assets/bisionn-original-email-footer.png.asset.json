@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "fec83ce2-04b0-42f4-84bc-b8297b8bbd61",
-  "project_id": "9f3a04a6-0f6f-482d-a61b-1b80961f6696",
-  "url": "/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png",
-  "r2_key": "a/v1/9f3a04a6-0f6f-482d-a61b-1b80961f6696/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png",
-  "original_filename": "bisionn-original-email-footer.png",
-  "size": 110147,
   "content_type": "image/png",
-  "created_at": "2026-10-24T18:39:04Z"
+  "created_at": "2026-10-24T18:39:04Z",
+  "original_filename": "bisionn-original-email-footer.png",
+  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
+  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png",
+  "size": 110147,
+  "url": "/__l5e/assets-v1/fec83ce2-04b0-42f4-84bc-b8297b8bbd61/bisionn-original-email-footer.png",
+  "version": 1
 }

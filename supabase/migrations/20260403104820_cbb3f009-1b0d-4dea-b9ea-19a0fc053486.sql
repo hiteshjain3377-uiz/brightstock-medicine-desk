@@ -1,1 +1,0 @@
-ALTER TABLE public.connected_products ADD COLUMN IF NOT EXISTS brand_color TEXT DEFAULT '#E53935';

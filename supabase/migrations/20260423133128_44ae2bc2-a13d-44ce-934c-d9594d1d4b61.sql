@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS customer_link_password text;

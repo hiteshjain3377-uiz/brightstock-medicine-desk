@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN created_by_executive_id uuid REFERENCES public.branch_executives(id) ON DELETE SET NULL DEFAULT NULL;

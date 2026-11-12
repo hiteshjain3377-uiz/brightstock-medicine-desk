@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN cash_counters_enabled boolean DEFAULT false;

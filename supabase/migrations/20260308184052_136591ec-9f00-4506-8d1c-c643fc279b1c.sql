@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN reservation_link_password text DEFAULT NULL;

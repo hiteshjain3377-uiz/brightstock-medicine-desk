@@ -1,1 +1,0 @@
-UPDATE public.stores SET created_via = 'hierarchy' WHERE id = 'f6014043-f44b-4ad0-93d9-ff9a0bc54cbf' AND name = 'MEET';

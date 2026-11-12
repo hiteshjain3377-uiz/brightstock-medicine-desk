@@ -1,1 +1,0 @@
-ALTER TABLE public.bill_records ADD COLUMN IF NOT EXISTS order_type TEXT;

@@ -1,1 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN accounting_link_password text DEFAULT NULL;

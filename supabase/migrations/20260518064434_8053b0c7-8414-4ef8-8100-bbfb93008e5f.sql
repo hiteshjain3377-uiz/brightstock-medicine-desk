@@ -1,2 +1,0 @@
-ALTER TABLE public.stores ADD COLUMN IF NOT EXISTS storage_mode TEXT NOT NULL DEFAULT 'cloud' CHECK (storage_mode IN ('cloud', 'local'));
-CREATE INDEX IF NOT EXISTS idx_stores_storage_mode ON public.stores(storage_mode);

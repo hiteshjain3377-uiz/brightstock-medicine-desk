@@ -1,1 +1,0 @@
-ALTER TABLE public.support_tickets ADD COLUMN image_url TEXT;

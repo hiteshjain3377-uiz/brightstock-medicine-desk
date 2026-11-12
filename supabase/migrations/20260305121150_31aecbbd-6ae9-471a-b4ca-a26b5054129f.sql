@@ -1,1 +1,0 @@
-ALTER TABLE public.expenses ADD COLUMN gst_rate numeric NOT NULL DEFAULT 0;

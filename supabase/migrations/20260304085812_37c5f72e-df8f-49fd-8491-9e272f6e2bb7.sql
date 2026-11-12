@@ -1,1 +1,0 @@
-ALTER TABLE public.expenses ADD COLUMN has_gst_bill boolean NOT NULL DEFAULT false;

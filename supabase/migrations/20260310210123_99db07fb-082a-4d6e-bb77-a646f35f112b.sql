@@ -1,1 +1,0 @@
-UPDATE stores SET catalog_bg_color = '#001635' WHERE catalog_bg_color = '#1f2937';

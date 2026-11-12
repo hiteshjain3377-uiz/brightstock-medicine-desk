@@ -1,1 +1,0 @@
-ALTER TABLE public.store_softwares ADD COLUMN custom_name text DEFAULT NULL;

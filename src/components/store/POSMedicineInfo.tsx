@@ -37,7 +37,7 @@ export function POSMedicineInfo({ name, onReturnToSearch }: { name: string; onRe
   ];
 
   return <>
-    <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-primary" aria-label={`Information about ${name}`} title="Medicine information" onClick={() => setOpen(true)}>
+    <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-primary/60 hover:text-primary" aria-label={`Information about ${name}`} title="Medicine information" onClick={() => setOpen(true)}>
       <Info className="h-4 w-4" />
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>

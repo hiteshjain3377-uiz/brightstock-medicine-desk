@@ -50,9 +50,10 @@ interface Props {
   categoryHidden: boolean;
   showAll: () => void;
   onAdd: (item: MedicineStockItem, variant?: MedicineStockVariant) => void;
+  onReturnToSearch: () => void;
 }
 
-export function POSMedicineSubstitutes({ storeId, query, items, rawItems, variants, cart, currency, isOnline, hasAvailableMatch, categoryHidden, showAll, onAdd }: Props) {
+export function POSMedicineSubstitutes({ storeId, query, items, rawItems, variants, cart, currency, isOnline, hasAvailableMatch, categoryHidden, showAll, onAdd, onReturnToSearch }: Props) {
   const [names, setNames] = useState<string[]>([]);
   const [original, setOriginal] = useState<MedicineReference | null>(null);
   const [loading, setLoading] = useState(false);
@@ -123,7 +124,7 @@ export function POSMedicineSubstitutes({ storeId, query, items, rawItems, varian
     </> : names.length ? <><h3 className="text-sm font-medium">Select the requested medicine</h3><div className="flex flex-col items-stretch gap-1">{names.map(name => <Button key={name} variant="ghost" className="justify-start h-auto min-h-10 text-left whitespace-normal break-words" onClick={() => setSelectedName(name)}>{name}</Button>)}</div></> : <p className="text-sm text-muted-foreground">No matching medicine in your inventory or the reference dataset.</p>}
 
     <Dialog open={!!panel} onOpenChange={open => { if (!open) setPanel(null); }}>
-      <DialogContent className="block space-y-4 w-[calc(100%-2rem)] max-w-3xl max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
+      <DialogContent onCloseAutoFocus={event => { event.preventDefault(); onReturnToSearch(); }} className="block space-y-4 w-[calc(100%-2rem)] max-w-3xl max-h-[85dvh] overflow-y-auto" aria-describedby={undefined}>
         <DialogHeader><DialogTitle>{panel?.review ? "Review medicine substitute" : "Medicine information"}</DialogTitle></DialogHeader>
         <div className="border border-border bg-muted/40 p-3 rounded-md text-sm flex gap-2 items-start"><ShieldAlert className="text-primary shrink-0 w-5 h-5" /><p>{SAFETY}</p></div>
         {detailLoading ? <p role="status">Loading medicine details…</p> : detailError ? <div role="alert" className="space-y-2"><p>{detailError}</p><Button variant="outline" onClick={() => setDetailRetry(n => n + 1)}>Retry details</Button></div> : panel && <div className={panel.review ? "grid md:grid-cols-2 gap-6" : "grid gap-6"}>

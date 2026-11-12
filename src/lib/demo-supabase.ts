@@ -41,7 +41,7 @@ function buildSeed(): Tables {
     created_at: nowIso,
     updated_at: nowIso,
   });
-  const categories = [cat("Electronics", 0), cat("Wearables", 1), cat("Accessories", 2), cat("Gadgets", 3)];
+  const categories = [cat("Tablet", 0), cat("Capsule", 1), cat("Syrup", 2), cat("Cream", 3)];
 
   const item = (
     cat_id: string,
@@ -71,59 +71,48 @@ function buildSeed(): Tables {
   });
 
   const items: Row[] = [
-    // Electronics
-    item(categories[0].id, "Smartphone X1", 45000, true, 25),
-    item(categories[0].id, "Laptop Pro 14", 85000, true, 10),
-    item(categories[0].id, "Tablet Air", 32000, true, 15),
-    item(categories[0].id, "Bluetooth Speaker", 4500, true, 40),
-    item(categories[0].id, "Gaming Console", 49999, true, 8),
-    // Wearables
-    item(categories[1].id, "Smart Watch S3", 12500, true, 30),
-    item(categories[1].id, "Fitness Band Z", 2999, true, 50),
-    item(categories[1].id, "Wireless Earbuds", 8999, true, 45),
-    item(categories[1].id, "Analog Men's Watch", 5500, true, 20),
-    // Accessories
-    item(categories[2].id, "Wireless Mouse", 1200, true, 60),
-    item(categories[2].id, "Mechanical Keyboard", 3500, true, 25),
-    item(categories[2].id, "USB-C Hub", 2200, true, 35),
-    item(categories[2].id, "Screen Guard", 499, true, 100),
-    item(categories[2].id, "Back Cover", 799, true, 80),
-    item(categories[2].id, "Laptop Bag", 2500, true, 15),
-    // Gadgets
-    item(categories[3].id, "Smart Plug", 999, true, 55),
-    item(categories[3].id, "Smart Bulb", 799, true, 70),
-    item(categories[3].id, "Power Bank 20k mAh", 1800, true, 40),
-    item(categories[3].id, "Action Camera", 15000, true, 12),
-    item(categories[3].id, "Mini Drone", 25000, true, 5),
+    // Illustrative pharmacy catalog; prices and quantities are demo values.
+    item(categories[0].id, "Paracetamol 500mg Tablet", 30, true, 25),
+    item(categories[0].id, "Cetirizine 10mg Tablet", 25, true, 10),
+    item(categories[0].id, "Metformin 500mg Tablet", 45, true, 15),
+    item(categories[0].id, "Amlodipine 5mg Tablet", 40, true, 40),
+    item(categories[0].id, "Vitamin C 500mg Tablet", 60, true, 8),
+    item(categories[1].id, "Amoxicillin 500mg Capsule", 85, true, 30),
+    item(categories[1].id, "Omeprazole 20mg Capsule", 55, true, 50),
+    item(categories[1].id, "Vitamin D3 60000 IU Capsule", 90, true, 45),
+    item(categories[1].id, "Doxycycline 100mg Capsule", 75, true, 20),
+    item(categories[2].id, "Paracetamol 120mg/5ml Suspension", 50, true, 60),
+    item(categories[2].id, "Cetirizine 5mg/5ml Syrup", 65, true, 25),
+    item(categories[2].id, "Lactulose Oral Solution", 150, true, 35),
+    item(categories[2].id, "Multivitamin Syrup", 110, true, 100),
+    item(categories[2].id, "Ambroxol 15mg/5ml Syrup", 80, true, 80),
+    item(categories[2].id, "Iron and Folic Acid Syrup", 95, true, 15),
+    item(categories[3].id, "Clotrimazole 1% Cream", 60, true, 55),
+    item(categories[3].id, "Hydrocortisone 1% Cream", 70, true, 70),
+    item(categories[3].id, "Mupirocin 2% Ointment", 120, true, 40),
+    item(categories[3].id, "Diclofenac Gel", 85, true, 12),
+    item(categories[3].id, "Calamine Lotion", 90, true, 5),
   ];
 
-  // Variants & modifiers (customize add-ons) for common items
-  const findItem = (n: string) => items.find((x: any) => x.name === n)!;
-  const variant = (item: any, name: string, price: number, order = 0) => ({
+  items.forEach((medicine, index) => { medicine.barcode = `DEMO-MED-${String(index + 1).padStart(3, "0")}`; });
+
+  // Packaging variants retain their own price and stock.
+  const findItem = (n: string) => {
+    const found = items.find(x => x.name === n);
+    if (!found) throw new Error(`Missing demo medicine: ${n}`);
+    return found;
+  };
+  const variant = (item: Row, name: string, price: number, stock: number, order = 0) => ({
     id: uuid(), store_id: storeId, catalog_item_id: item.id, name, price,
-    display_order: order, is_available: true, created_at: nowIso,
-  });
-  const modifier = (item: any, name: string, price: number, type = "addon") => ({
-    id: uuid(), store_id: storeId, catalog_item_id: item.id, name, price,
-    modifier_type: type, is_available: true, created_at: nowIso,
+    stock, use_item_dates: true, display_order: order, is_available: true, created_at: nowIso,
   });
   const itemVariants: Row[] = [
-    variant(findItem("Smartphone X1"), "64GB", 0, 0),
-    variant(findItem("Smartphone X1"), "128GB", 5000, 1),
-    variant(findItem("Smartphone X1"), "256GB", 10000, 2),
-    variant(findItem("Laptop Pro 14"), "8GB RAM", 0, 0),
-    variant(findItem("Laptop Pro 14"), "16GB RAM", 8000, 1),
-    variant(findItem("Smart Watch S3"), "Sport Band", 0, 0),
-    variant(findItem("Smart Watch S3"), "Leather Band", 1500, 1),
+    variant(findItem("Paracetamol 500mg Tablet"), "Strip of 10", 30, 15, 0),
+    variant(findItem("Paracetamol 500mg Tablet"), "Strip of 15", 45, 10, 1),
+    variant(findItem("Cetirizine 10mg Tablet"), "Strip of 10", 25, 10, 0),
+    variant(findItem("Amoxicillin 500mg Capsule"), "Strip of 10", 85, 30, 0),
   ];
-  const itemModifiers: Row[] = [
-    modifier(findItem("Smartphone X1"), "Extended Warranty (1 Yr)", 2500),
-    modifier(findItem("Smartphone X1"), "Screen Guard", 499),
-    modifier(findItem("Smartphone X1"), "Back Cover", 799),
-    modifier(findItem("Laptop Pro 14"), "Extended Warranty (2 Yrs)", 7500),
-    modifier(findItem("Laptop Pro 14"), "MS Office 365", 4500),
-    modifier(findItem("Wireless Earbuds"), "Insurance Plan", 999),
-  ];
+  const itemModifiers: Row[] = [];
 
 
 
@@ -217,12 +206,12 @@ function buildSeed(): Tables {
 
   // Active operations orders for today (accepted / packing / ready)
   const operationsPlan = [
-    { status: "packing", minsAgo: 4, table: null, picks: [["Smartphone X1", 1], ["Back Cover", 1]] },
-    { status: "packing", minsAgo: 9, table: null, picks: [["Wireless Mouse", 1], ["Mechanical Keyboard", 1]] },
-    { status: "accepted", minsAgo: 2, table: null, picks: [["Smart Watch S3", 1]] },
-    { status: "accepted", minsAgo: 1, table: null, picks: [["Power Bank 20k mAh", 2], ["USB-C Hub", 1]] },
-    { status: "ready", minsAgo: 14, table: null, picks: [["Laptop Pro 14", 1], ["Wireless Mouse", 1]] },
-    { status: "packing", minsAgo: 6, table: null, picks: [["Smart Bulb", 4], ["Smart Plug", 2]] },
+    { status: "packing", minsAgo: 4, table: null, picks: [["Paracetamol 500mg Tablet", 1], ["Ambroxol 15mg/5ml Syrup", 1]] },
+    { status: "packing", minsAgo: 9, table: null, picks: [["Paracetamol 120mg/5ml Suspension", 1], ["Cetirizine 5mg/5ml Syrup", 1]] },
+    { status: "accepted", minsAgo: 2, table: null, picks: [["Amoxicillin 500mg Capsule", 1]] },
+    { status: "accepted", minsAgo: 1, table: null, picks: [["Mupirocin 2% Ointment", 2], ["Lactulose Oral Solution", 1]] },
+    { status: "ready", minsAgo: 14, table: null, picks: [["Cetirizine 10mg Tablet", 1], ["Paracetamol 120mg/5ml Suspension", 1]] },
+    { status: "packing", minsAgo: 6, table: null, picks: [["Hydrocortisone 1% Cream", 4], ["Clotrimazole 1% Cream", 2]] },
   ];
   operationsPlan.forEach((k, idx) => {
     const oid = uuid();

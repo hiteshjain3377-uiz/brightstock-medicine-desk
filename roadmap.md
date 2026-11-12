@@ -1,3 +1,8 @@
+# Pharmacy demo, share preview and POS search
+- [x] Set the exact supplied pharmacy image for static social metadata; public image returns 200. Publication and social-app cache refresh are still needed for previously shared links.
+- [x] Replace demo electronics, categories, packaging variants and linked demo orders with pharmacy examples; prices and quantities are illustrative only.
+- [x] Focus POS search on opening and after successful keyboard, card, variant and barcode additions; desktop and phone checks pass with no runtime errors. Dialog closing also returns focus without interrupting open reviews.
+
 # POS medicine substitutes — approval first
 - [x] Inspect existing POS search and the spreadsheet's substitute/information fields; prepare the plan for approval.
 - [x] Built approved shared POS substitute search, explicit dataset links, information/comparison and pharmacist confirmation. Demo parent ₹17 and variant ₹21 sales reach receipts; phone/tablet/desktop layouts, offline cached/cold lookup, reconnect retry and category-hidden searches verified; 81 medicine/variant/GST/order/offline regression tests pass.

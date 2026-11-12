@@ -237,6 +237,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [searchQuery, setSearchQuery] = useState("");
   const [scanValue, setScanValue] = useState("");
   const scanInputRef = useRef<HTMLInputElement>(null);
+  const medicineSearchRef = useRef<HTMLInputElement>(null);
+  const focusMedicineSearch = () => requestAnimationFrame(() => {
+    const openDialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')).some(dialog => dialog.getClientRects().length > 0 && dialog.dataset.state !== "closed");
+    if (openDialog) return;
+    medicineSearchRef.current?.focus({ preventScroll: true });
+  });
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   useLayoutEffect(() => {
@@ -978,6 +984,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       cartCountRef.current = updated.length;
       setCart(updated);
     }
+    focusMedicineSearch();
   };
 
   // Barcode scanner: each scan adds the product; repeat scans increase quantity.
@@ -996,7 +1003,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (!parent) toast({ title: "Product not found", description: `No product with barcode ${code}`, variant: "destructive" });
       else if (vStock != null && Number(vStock) <= 0) toast({ title: "Out of stock", description: `${parent.name} – ${variantHit.name} is sold out`, variant: "destructive" });
       else handleAddItemClick(parent, variantHit);
-      if (raw === undefined) requestAnimationFrame(() => scanInputRef.current?.focus());
+      focusMedicineSearch();
       return;
     }
     const item = catalogItems.find(i => sameCode((i as any).barcode));
@@ -1007,11 +1014,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     } else {
       addToCart(item);
     }
-    if (raw === undefined) requestAnimationFrame(() => scanInputRef.current?.focus());
+    focusMedicineSearch();
   };
 
   useEffect(() => {
-    const t = setTimeout(() => scanInputRef.current?.focus(), 300);
+    const t = setTimeout(focusMedicineSearch, 300);
     return () => clearTimeout(t);
   }, []);
 
@@ -2466,7 +2473,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           <div className="relative flex-1 min-w-48">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search catalog items... (↓ to browse, Enter to add)"
+              ref={medicineSearchRef}
+              aria-label="Search medicines"
+              placeholder="Search medicines..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => {
@@ -2527,6 +2536,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             currency={cs} isOnline={isOnline} hasAvailableMatch={matchingMedicineItems.length > 0}
             categoryHidden={matchingMedicineItems.length > 0 && filteredItems.length === 0}
             showAll={() => setSelectedCategory("all")}
+            onReturnToSearch={focusMedicineSearch}
             onAdd={(selected, selectedVariant) => {
               const item = rawMedicineItems.find(item => item.id === selected.id && item.store_id === storeId);
               const variant = selectedVariant ? variants.find(variant => variant.id === selectedVariant.id && variant.catalog_item_id === item?.id) : undefined;
@@ -2716,7 +2726,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       {/* One camera session shared by desktop and mobile cart layouts. */}
       <CameraBarcodeScanner
         open={cameraOpen}
-        onOpenChange={(o) => { setCameraOpen(o); if (!o) requestAnimationFrame(() => scanInputRef.current?.focus()); }}
+        onOpenChange={(o) => { setCameraOpen(o); if (!o) focusMedicineSearch(); }}
         onDetected={(code) => handleBarcodeScan(code)}
       />
 
@@ -3719,7 +3729,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
       {/* Customization / Add-ons picker */}
       <Dialog open={!!modifierDialog} onOpenChange={(o) => { if (!o) setModifierDialog(null); }}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm" onCloseAutoFocus={event => { event.preventDefault(); focusMedicineSearch(); }}>
           <DialogHeader>
             <DialogTitle>
               {modifierDialog?.item.name}

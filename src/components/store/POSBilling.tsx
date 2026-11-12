@@ -60,7 +60,6 @@ import { round2, moneyEquals } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
 import { syncBillQrFromDb } from "@/lib/bill-qr-visibility";
 import { isReceiptPopupEnabled, syncReceiptPopupFromDb } from "@/lib/receipt-popup";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { PrintableReceipt, printReceipt } from "./PrintableReceipt";
 import { printInFormat } from "./BillFormatSelector";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -2163,7 +2162,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       </div>
 
       {/* Cart Items */}
-      <ScrollArea className="flex-1 min-h-0 p-4">
+      <div role="region" aria-label="Cart items" data-vaul-no-drag className="pos-cart-items flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4">
         {cart.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-50" />
@@ -2265,7 +2264,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
             ))}
           </div>
         )}
-      </ScrollArea>
+      </div>
 
       {/* Promo Code & Discounts - Pinned to Bottom */}
       {cart.length > 0 && (

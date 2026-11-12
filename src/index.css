@@ -3,6 +3,17 @@
 @tailwind components;
 @tailwind utilities;
 
+.pos-cart-items {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pos-cart-items::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

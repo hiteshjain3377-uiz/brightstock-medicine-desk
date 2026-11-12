@@ -1,4 +1,5 @@
 # Medicine inventory form
+- [x] Add all 21 pictured default medicine categories and custom entry; rename the button, dialog and save action to Add Medicine. Six tests pass; demo Tablet save/readback, reopening without duplicate options and phone-width overflow check pass; build OK. Live connected-store writes were not exercised; no schema update required for categories.
 - [x] Remove Veg/Bestseller table columns and match the medicine entry screenshot, including manufacturer/rack location and four inventory-only units. All 25 medicine/variant tests pass; desktop/phone demo add/edit reads back Generic manufacturer, A-12 and Pack, with no overflow or page errors; build OK. Historical brand/type/unit values remain untouched.
 - [ ] Apply the additive medicine inventory SQL on the separate connected store service and verify live saves; this project's Cloud database does not host salezy_catalog_items.
 

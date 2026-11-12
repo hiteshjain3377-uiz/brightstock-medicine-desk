@@ -34,6 +34,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { MedicineUnitSelect } from "./MedicineUnitSelect";
 import { medicineDetails } from "@/lib/medicine-inventory";
+import { medicineCategoryChoices, defaultMedicineCategoryName } from "@/lib/medicine-categories";
 import { generateUniqueBarcode } from "@/lib/barcode-generator";
 import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
@@ -425,7 +426,26 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       }
     }
     let saved = 0;
+    const resolvedCategories = new Map<string, string>();
     for (const [idx, e] of entries.entries()) {
+      const defaultName = defaultMedicineCategoryName(e.form.category_id);
+      if (defaultName) {
+        let categoryId = resolvedCategories.get(defaultName) ?? categories.find(c => c.name.trim().toLowerCase() === defaultName.toLowerCase())?.id;
+        if (!categoryId) {
+          const { data, error } = await supabase.from("salezy_catalog_categories")
+            .insert({ store_id: storeId, name: defaultName, display_order: categories.length + resolvedCategories.size })
+            .select("id, name").single();
+          if (error || !data) {
+            toast({ title: `Could not save category ${defaultName}`, description: "Your medicine entries have been kept. Please retry.", variant: "destructive" });
+            if (saved) void fetchData();
+            return;
+          }
+          categoryId = data.id;
+          setCategories(previous => [...previous, data as Category]);
+        }
+        resolvedCategories.set(defaultName, categoryId);
+        e.form = { ...e.form, category_id: categoryId };
+      }
       let payload: Record<string, unknown>;
       if (e.rows.length) {
         const total = totalVariantStock(e.rows.map(r => ({ stock: r.stock })));
@@ -855,7 +875,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </Button>
           
           <Button size="sm" onClick={() => { resetForm(); setEditItem(null); setAddDialogOpen(true); }}>
-            <Plus className="w-4 h-4 mr-1" /> Add Item
+            <Plus className="w-4 h-4 mr-1" /> Add Medicine
           </Button>
         </div>
           <div className="flex flex-col items-start lg:items-end gap-1 order-1 lg:order-2">
@@ -1263,7 +1283,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       <Dialog open={addDialogOpen} onOpenChange={v => { if (!v) { setAddDialogOpen(false); setEditItem(null); resetForm(); } }}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
           <DialogHeader>
-            <DialogTitle>{editItem ? "Edit Item" : "Add Inventory Item"}</DialogTitle>
+            <DialogTitle>{editItem ? "Edit Item" : "Add Medicine"}</DialogTitle>
           </DialogHeader>
           <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
@@ -1276,10 +1296,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <Label className="text-xs">Category *</Label>
                     {!isCreatingCategory ? (
                       <Select value={formData.category_id} onValueChange={v => v === "__new__" ? setIsCreatingCategory(true) : setFormData(f => ({ ...f, category_id: v }))}>
-                        <SelectTrigger><SelectValue placeholder="Category" /></SelectTrigger>
+                        <SelectTrigger aria-label="Medicine category"><SelectValue placeholder="Category" /></SelectTrigger>
                         <SelectContent>
-                          {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                          <SelectItem value="__new__">+ New Category</SelectItem>
+                          {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                          <SelectItem value="__new__">--- Other (Custom) ---</SelectItem>
                         </SelectContent>
                       </Select>
                     ) : (
@@ -1421,7 +1441,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => { setAddDialogOpen(false); setEditItem(null); resetForm(); }}>Cancel</Button>
-            <Button onClick={handleSaveItem}>{editItem ? "Update" : "Add Item"}</Button>
+            <Button onClick={handleSaveItem}>{editItem ? "Update" : "Add Medicine"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -17,8 +17,7 @@ import {
   Play,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import salezyDp from "@/assets/salezy-whatsapp-dp.png.asset.json";
-const salezyLogo = salezyDp.url;
+import { SOFTWARE_ICON_URL as salezyLogo } from "@/lib/brand";
 import { AddonTermsDialog, WHATSAPP_BILL_TERMS } from "@/components/AddonTermsDialog";
 
 const WhatsAppBillShowcase = () => {
@@ -177,13 +176,13 @@ const WhatsAppBillShowcase = () => {
                     <div className="w-9 h-9 rounded-full overflow-hidden border border-white/20 shadow-sm">
                       <img
                         src={salezyLogo}
-                        alt="SALEzy"
+                        alt="MEDIco"
                         className="w-full h-full object-cover"
                       />
                     </div>
                     <div>
                       <div className="font-bold text-xs tracking-tight">
-                        SALEzy
+                        MEDIco
                       </div>
                       <div className="text-[9px] text-emerald-200/70 flex items-center gap-1 font-semibold uppercase tracking-wider">
                         <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />

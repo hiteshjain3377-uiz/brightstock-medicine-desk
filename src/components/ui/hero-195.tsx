@@ -3,7 +3,7 @@ import { ArrowRight, LayoutDashboard, BarChart3, Receipt, ShoppingCart, Boxes } 
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import SALEzyLogo from "@/assets/salezy-logo.png";
+import { SOFTWARE_LOGO_URL as SALEzyLogo } from "@/lib/brand";
 
 const tabs = [
   {
@@ -54,7 +54,7 @@ export const Hero195 = () => {
   return (
     <section className="relative overflow-hidden">
       {/* Pink background block */}
-      <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-[hsl(209,84%,93%)] dark:bg-primary/10 -z-10" />
+      <div className="absolute inset-x-6 md:inset-x-12 lg:inset-x-16 top-6 md:top-12 lg:top-16 bottom-[45%] rounded-3xl bg-secondary dark:bg-primary/10 -z-10" />
 
       {/* Access In button - fixed top right, inside pink block */}
       <div className="absolute top-9 right-8 md:top-16 md:right-16 lg:top-20 lg:right-20 z-10">
@@ -74,13 +74,13 @@ export const Hero195 = () => {
           {/* Logo */}
           <img
             src={SALEzyLogo}
-            alt="SALEzy by Bisionn"
+            alt="MEDIco by Bisionn"
             className="mt-2 h-12 select-none sm:h-16"
           />
 
           {/* Heading */}
           <h1 className="max-w-3xl text-[1.25rem] font-semibold tracking-tight sm:text-4xl md:text-4xl lg:text-6xl text-foreground leading-[1.08]">
-            Retail Store{" "}
+            Pharmacy{" "}
             <br className="hidden sm:block" />
             Management{" "}
             <span className="text-primary">Made Simple</span>
@@ -88,8 +88,8 @@ export const Hero195 = () => {
 
           {/* Subtitle */}
           <p className="max-w-[20rem] text-[11px] text-muted-foreground sm:max-w-2xl sm:text-sm md:text-base leading-relaxed">
-            An all-in-one retail store management platform for modern
-            shops. Effortlessly manage billing, inventory, customers and
+            An all-in-one pharmacy management platform for modern
+            pharmacies. Effortlessly manage billing, inventory, customers and
             branches.
           </p>
 

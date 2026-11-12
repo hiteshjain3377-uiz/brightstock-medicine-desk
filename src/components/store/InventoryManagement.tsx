@@ -34,6 +34,8 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { MedicineUnitSelect } from "./MedicineUnitSelect";
 import { medicineDetails } from "@/lib/medicine-inventory";
+import { MedicineNameInput } from "./MedicineNameInput";
+import { medicineNameKey, previousMedicineDetails } from "@/lib/medicine-suggestions";
 import { medicineCategoryChoices, defaultMedicineCategoryName } from "@/lib/medicine-categories";
 import { generateUniqueBarcode } from "@/lib/barcode-generator";
 import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
@@ -127,6 +129,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   const [extraItems, setExtraItems] = useState<ItemForm[]>([]);
   const [dialogTab, setDialogTab] = useState<"basics" | "extras">("basics");
   const barcodeRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const nameLookups = useRef<Record<string, number>>({});
   const lookupTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const [lookingUp, setLookingUp] = useState<BlockKey | null>(null);
   const [generating, setGenerating] = useState<BlockKey | null>(null);
@@ -270,6 +273,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   };
 
   const resetForm = () => {
+    nameLookups.current = {};
     setFormData({ ...EMPTY_FORM });
     setExtraItems([]);
     setDialogTab("basics");
@@ -277,6 +281,20 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setExtraVariants([]);
     setVariantOptions([]);
     setVariantRows([]);
+  };
+
+  const fillPreviousMedicine = async (key: BlockKey, name: string) => {
+    if (editItem) return;
+    const savedName = allItemNames.find(value => medicineNameKey(value) === medicineNameKey(name));
+    if (!savedName) return;
+    const request = (nameLookups.current[String(key)] || 0) + 1;
+    nameLookups.current[String(key)] = request;
+    const { data, error } = await cq(ck(storeId, "inv:medicine_previous", savedName), () => supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).eq("name", savedName).order("created_at", { ascending: false }).limit(1).maybeSingle(), { fresh: true });
+    if (error || !data || nameLookups.current[String(key)] !== request) return;
+    const patch = previousMedicineDetails(data as Record<string, unknown>);
+    const apply = (form: ItemForm) => medicineNameKey(form.name) === medicineNameKey(name) ? { ...form, ...patch } : form;
+    if (key === "main") setFormData(apply);
+    else setExtraItems(list => list.map((form, index) => index === key ? apply(form) : form));
   };
 
   // ---- Barcode auto-fill / generation ----
@@ -898,7 +916,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center rounded-md border border-primary/70 bg-transparent px-3 md:px-2 text-xs md:text-[11px] font-medium text-primary transition-colors hover:bg-primary/5"
               >
-                SALEzy Receipt Scrapper
+                MEDIco Receipt Scrapper
               </a>
               <ExtractorInfoDialog />
             </div>
@@ -1293,7 +1311,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
       {/* Add/Edit Dialog */}
       <Dialog open={addDialogOpen} onOpenChange={v => { if (!v) { setAddDialogOpen(false); setEditItem(null); resetForm(); } }}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); setTimeout(() => barcodeRefs.current.main?.focus(), 30); }}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto" onOpenAutoFocus={e => { e.preventDefault(); document.getElementById("medicine-name")?.focus(); }}>
           <DialogHeader>
             <DialogTitle>{editItem ? "Edit Item" : "Add Medicine"}</DialogTitle>
           </DialogHeader>
@@ -1302,7 +1320,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 <div className="contents">
                   <div className="space-y-1.5">
                     <Label htmlFor="medicine-name" className="text-xs">Medicine Name *</Label>
-                    <Input id="medicine-name" value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Paracetamol 500mg Tablet" />
+                    <MedicineNameInput id="medicine-name" autoFocus value={formData.name} savedNames={allItemNames} onChange={name => setFormData(f => ({ ...f, name }))} onSelect={name => { void fillPreviousMedicine("main", name); }} />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Category *</Label>
@@ -1402,7 +1420,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       </Button>
                     </div>
                     <div className="contents">
-                      <Input value={ex.name} onChange={e => upd({ name: e.target.value })} aria-label={`Medicine Name ${i + 2}`} placeholder={`Medicine ${i + 2} name`} />
+                      <MedicineNameInput value={ex.name} savedNames={allItemNames} label={`Medicine Name ${i + 2}`} onChange={name => upd({ name })} onSelect={name => { void fillPreviousMedicine(i, name); }} />
                       <Select value={ex.category_id || "__shared__"} onValueChange={v => upd({ category_id: v === "__shared__" ? "" : v })}>
                         <SelectTrigger><SelectValue placeholder="Category (shared)" /></SelectTrigger>
                         <SelectContent>

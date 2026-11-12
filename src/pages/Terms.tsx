@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 const Terms = () => (
   <LegalPage title="Terms & Conditions" effectiveDate="April 22, 2026">
     <h2>1. Acceptance of Terms</h2>
-    <p>By accessing bisionn.in or using any of our Products (SALEzy, Salonfy, Attendy, etc.), you agree to be bound by these Terms & Conditions. If you do not agree, please discontinue use immediately.</p>
+    <p>By accessing bisionn.in or using any of our Products (MEDIco, Salonfy, Attendy, etc.), you agree to be bound by these Terms & Conditions. If you do not agree, please discontinue use immediately.</p>
 
     <h2>2. About Bisionn</h2>
     <p>Bisionn Technology Pvt. Ltd. is a technology company that builds and operates B2B SaaS products for businesses across industries including food & beverage, salon & wellness, attendance management, and more.</p>

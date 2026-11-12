@@ -3,8 +3,8 @@ import { isOnlineNow } from "@/lib/offline/connectivity";
 import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { SyncStatusChip } from "@/components/offline/SyncStatusChip";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import salezyLogo from "@/assets/salezy-logo.png";
-import salezyIcon from "@/assets/salezy-icon.png";
+import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
+import { SOFTWARE_ICON_URL as salezyIcon } from "@/lib/brand";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
@@ -405,10 +405,10 @@ const AdminDashboard = () => {
         <div className={cn("flex items-center", sidebarCollapsed && !isMobile ? "justify-center" : "justify-start")}>
           {(isMobile || !sidebarCollapsed) ? (
             <div className="overflow-hidden">
-              <img src={salezyLogo} alt="SALEzy" className="h-12" />
+              <img src={salezyLogo} alt="MEDIco" className="h-12" />
             </div>
           ) : (
-            <img src={salezyIcon} alt="SALEzy" className="h-10 w-10 object-contain" />
+            <img src={salezyIcon} alt="MEDIco" className="h-10 w-10 object-contain" />
           )}
         </div>
       </div>
@@ -540,7 +540,7 @@ const AdminDashboard = () => {
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-20 bg-card border-b border-border flex items-center justify-between px-4 z-50">
           <div className="flex items-center gap-3">
-            <img src={salezyLogo} alt="SALEzy" className="h-12" />
+            <img src={salezyLogo} alt="MEDIco" className="h-12" />
           </div>
           <Sheet open={mobileCatalogOpen} onOpenChange={setMobileCatalogOpen}>
             <SheetTrigger asChild>

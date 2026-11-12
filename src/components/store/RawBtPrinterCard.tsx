@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { getRawBtConfig, isAndroidDevice, saveRawBtConfig, tryPrintHtmlViaRawBt, type RawBtConfig } from "@/lib/rawbt-printer";
 
-const TEST_HTML = `<!DOCTYPE html><html><head><style>body{margin:0;font-family:'Courier New',monospace;color:#000;background:#fff}</style></head><body><div style="padding:6px;text-align:center;font-size:12px"><div style="font-weight:bold;font-size:15px">SALEzy</div><div>RawBT test print</div><div>${new Date().toLocaleString("en-IN")}</div><div>--------------------------</div><div>If you can read this, it works!</div></div></body></html>`;
+const TEST_HTML = `<!DOCTYPE html><html><head><style>body{margin:0;font-family:'Courier New',monospace;color:#000;background:#fff}</style></head><body><div style="padding:6px;text-align:center;font-size:12px"><div style="font-weight:bold;font-size:15px">MEDIco</div><div>RawBT test print</div><div>${new Date().toLocaleString("en-IN")}</div><div>--------------------------</div><div>If you can read this, it works!</div></div></body></html>`;
 
 const DEFAULT: RawBtConfig = { enabled: false, width: 58, cut: false, drawer: false };
 
@@ -37,7 +37,7 @@ export function RawBtPrinterCard() {
       </CardHeader>
       <CardContent className="space-y-3">
         {!android ? (
-          <p className="text-sm text-muted-foreground p-4 border rounded-lg">This option works only on Android devices. Open SALEzy on your Android POS machine to turn it on.</p>
+          <p className="text-sm text-muted-foreground p-4 border rounded-lg">This option works only on Android devices. Open MEDIco on your Android POS machine to turn it on.</p>
         ) : (
           <>
             <div className="flex items-center justify-between p-4 border rounded-lg gap-3 flex-wrap">

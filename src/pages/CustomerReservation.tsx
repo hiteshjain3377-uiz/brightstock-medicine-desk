@@ -1,3 +1,4 @@
+import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -251,7 +252,7 @@ const CustomerReservation = () => {
     );
   }
 
-  const primaryColor = store?.catalog_primary_color || "#003a77";
+  const primaryColor = store?.catalog_primary_color || SOFTWARE_PRIMARY_COLOR;
   const today = startOfDay(new Date());
 
   return (

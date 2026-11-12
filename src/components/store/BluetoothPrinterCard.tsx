@@ -10,7 +10,7 @@ import {
   saveBtPrinterConfig, tryPrintHtmlViaBluetooth, type BtPrinterConfig,
 } from "@/lib/bluetooth-printer";
 
-const TEST_HTML = `<!DOCTYPE html><html><head><style>body{margin:0;font-family:'Courier New',monospace;color:#000;background:#fff}</style></head><body><div style="padding:6px;text-align:center;font-size:12px"><div style="font-weight:bold;font-size:15px">SALEzy</div><div>Bluetooth test print</div><div>${new Date().toLocaleString("en-IN")}</div><div>--------------------------</div><div>If you can read this, it works!</div></div></body></html>`;
+const TEST_HTML = `<!DOCTYPE html><html><head><style>body{margin:0;font-family:'Courier New',monospace;color:#000;background:#fff}</style></head><body><div style="padding:6px;text-align:center;font-size:12px"><div style="font-weight:bold;font-size:15px">MEDIco</div><div>Bluetooth test print</div><div>${new Date().toLocaleString("en-IN")}</div><div>--------------------------</div><div>If you can read this, it works!</div></div></body></html>`;
 
 export function BluetoothPrinterCard() {
   const { toast } = useToast();

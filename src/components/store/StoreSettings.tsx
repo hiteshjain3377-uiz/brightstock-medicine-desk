@@ -1,3 +1,4 @@
+import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { drugLicenseSchema, normalizeDrugLicense, withStoreDrugLicense } from "@/lib/drug-license";
 import { prepareUploadedImage, imageDataUrl } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
@@ -329,7 +330,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     
     reservation_link_password: "",
     customer_link_password: "",
-    catalog_primary_color: "#003a77",
+    catalog_primary_color: SOFTWARE_PRIMARY_COLOR,
     catalog_bg_color: "#001635",
     catalog_logo_url: "",
     catalog_theme: "default",
@@ -602,7 +603,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           
           reservation_link_password: (data as any).reservation_link_password || "",
           customer_link_password: (data as any).customer_link_password || "",
-          catalog_primary_color: (data as any).catalog_primary_color || "#003a77",
+          catalog_primary_color: (data as any).catalog_primary_color || SOFTWARE_PRIMARY_COLOR,
           catalog_bg_color: (data as any).catalog_bg_color || "#001635",
           catalog_logo_url: (data as any).catalog_logo_url || "",
           catalog_theme: (data as any).catalog_theme || "default",
@@ -1786,7 +1787,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   key={fmt.value}
                   className={`flex flex-col items-center gap-2 p-4 border rounded-lg cursor-pointer transition-all ${
                     settings.default_bill_format === fmt.value
-                      ? "border-[#003a77] bg-[#003a77]/5 ring-1 ring-[#003a77]"
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border hover:border-muted-foreground/30"
                   }`}
                 >
@@ -2042,17 +2043,17 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Download className="w-5 h-5" />
-              Download SALEzy App
+              Download MEDIco App
             </CardTitle>
             <CardDescription>
-              Install SALEzy on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
+              Install MEDIco on your device for quick one-click access. Works on Windows, Mac, Android and iOS.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {isInstalled ? (
               <div className="flex items-center gap-2 text-green-600 font-medium">
                 <CheckCircle2 className="w-5 h-5" />
-                SALEzy is installed on your device
+                MEDIco is installed on your device
               </div>
             ) : (
               <>
@@ -2061,7 +2062,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                     if (canInstall) {
                       const accepted = await promptInstall();
                       if (accepted) {
-                        toast({ title: "SALEzy installed successfully!", description: "You can now launch SALEzy from your home screen or desktop." });
+                        toast({ title: "MEDIco installed successfully!", description: "You can now launch MEDIco from your home screen or desktop." });
                       }
                     } else {
                       toast({ title: "Install via browser", description: "Use Chrome or Edge and look for the install icon (⊕) in your browser's address bar. On iOS, use Safari → Share → Add to Home Screen." });
@@ -2255,12 +2256,12 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                   <Label>Theme Preset</Label>
                   <p className="text-xs text-muted-foreground">Select the theme style for your digital catalog</p>
                   <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => { handleChange("catalog_theme", "default"); handleChange("catalog_bg_color", "#001635"); handleChange("catalog_primary_color", "#003a77"); }}
+                    <button type="button" onClick={() => { handleChange("catalog_theme", "default"); handleChange("catalog_bg_color", "#001635"); handleChange("catalog_primary_color", SOFTWARE_PRIMARY_COLOR); }}
                       className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.catalog_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
                       <div className="relative group">
                         <div className="flex rounded-md overflow-hidden w-16 h-10 border border-border">
                           <div className="w-1/2 h-full" style={{ backgroundColor: "#001635" }} />
-                          <div className="w-1/2 h-full" style={{ backgroundColor: "#003a77" }} />
+                          <div className="w-1/2 h-full" style={{ backgroundColor: SOFTWARE_PRIMARY_COLOR }} />
                         </div>
                         <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme("default"); }}
                           className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
@@ -2332,7 +2333,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
               onApply={() => {
                 if (previewTheme) {
                   const themeMap: Record<string, { bg: string; primary: string }> = {
-                    default: { bg: "#001635", primary: "#003a77" },
+                    default: { bg: "#001635", primary: SOFTWARE_PRIMARY_COLOR },
                     comic: { bg: "#FFF9C4", primary: "#FF1744" },
                     minimal: { bg: "#FFFFFF", primary: "#111111" },
                     elegant: { bg: "#FFFDF7", primary: "#D4AF37" },

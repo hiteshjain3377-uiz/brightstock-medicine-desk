@@ -1131,7 +1131,7 @@ export const guideSections: GuideSection[] = [
       {
         tab: "Plan Overview",
         steps: [
-          "SALEzy offers three subscription tiers: Starter, Pro, and Local (Desktop).",
+          "MEDIco offers three subscription tiers: Starter, Pro, and Local (Desktop).",
           "Starter includes core POS, inventory, analytics, and digital catalog (1 theme).",
           "Pro includes everything in Starter PLUS Tables, Reservations, Operations Display (KDS), multiple counters, multiple catalog themes, geo-fencing, and advanced customer insights.",
           "Local is a desktop-only plan — all data stays on your PC via SQLite (no cloud).",
@@ -1192,7 +1192,7 @@ export const guideSections: GuideSection[] = [
         tab: "Check Status",
         steps: [
           "Your current plan and expiry date are shown on the Dashboard under 'Subscription Status'.",
-          "Ask the SALEzy Assistant: 'What is my current plan?'",
+          "Ask the MEDIco Assistant: 'What is my current plan?'",
           "If expiring within 28 days, you'll see a warning badge.",
           "If expired, the store is frozen and redirected to the subscription page — no data is deleted."
         ]
@@ -1273,14 +1273,14 @@ export const guideSections: GuideSection[] = [
   },
   {
     id: "assistant",
-    title: "SALEzy Assistant",
+    title: "MEDIco Assistant",
     icon: Bot,
     description: "AI-powered assistant to help you manage your store with natural language.",
     subGuides: [
       {
         tab: "Getting Started",
         steps: [
-          "Click the 'SALEzy Assistant' tab from the sidebar.",
+          "Click the 'MEDIco Assistant' tab from the sidebar.",
           "You'll see a chat interface — type your question or command.",
           "The assistant understands natural language, so just ask normally.",
           "Example: 'How do I add a catalog item?' or 'Show me today's orders'.",
@@ -1329,50 +1329,50 @@ export const guideSections: GuideSection[] = [
     id: "download-app",
     title: "Download & Install App",
     icon: Download,
-    description: "Install SALEzy on Windows, Mac, Android, and iOS devices.",
+    description: "Install MEDIco on Windows, Mac, Android, and iOS devices.",
     subGuides: [
       {
         tab: "Windows",
         steps: [
-          "Open SALEzy in Google Chrome or Microsoft Edge browser.",
+          "Open MEDIco in Google Chrome or Microsoft Edge browser.",
           "Look for the install icon (⊕) in the address bar at the top right.",
-          "Alternatively, click the 3-dot catalog (⋮) → 'Install SALEzy'.",
+          "Alternatively, click the 3-dot catalog (⋮) → 'Install MEDIco'.",
           "Click 'Install' in the confirmation popup.",
-          "SALEzy will now open as a standalone desktop app — no browser bars!",
-          "Find SALEzy in your Start Catalog or Desktop for quick access."
+          "MEDIco will now open as a standalone desktop app — no browser bars!",
+          "Find MEDIco in your Start Catalog or Desktop for quick access."
         ]
       },
       {
         tab: "Mac",
         steps: [
-          "Open SALEzy in Google Chrome browser.",
+          "Open MEDIco in Google Chrome browser.",
           "Click the install icon (⊕) in the address bar at the top right.",
-          "Or go to 3-dot catalog (⋮) → 'Install SALEzy'.",
+          "Or go to 3-dot catalog (⋮) → 'Install MEDIco'.",
           "Click 'Install' in the popup.",
-          "SALEzy appears in your Applications folder and Launchpad.",
+          "MEDIco appears in your Applications folder and Launchpad.",
           "Open it anytime like a native Mac app."
         ]
       },
       {
         tab: "Android",
         steps: [
-          "Open SALEzy in Google Chrome on your Android phone or tablet.",
+          "Open MEDIco in Google Chrome on your Android phone or tablet.",
           "You may see an 'Add to Home Screen' banner — tap it to install instantly.",
           "If no banner appears, tap the 3-dot catalog (⋮) at the top right.",
           "Tap 'Add to Home Screen' or 'Install App'.",
           "Tap 'Install' or 'Add' to confirm.",
-          "SALEzy icon will appear on your home screen — tap to open like any app."
+          "MEDIco icon will appear on your home screen — tap to open like any app."
         ]
       },
       {
         tab: "iOS / iPhone / iPad",
         steps: [
-          "Open SALEzy in Safari (must use Safari, not Chrome or other browsers).",
+          "Open MEDIco in Safari (must use Safari, not Chrome or other browsers).",
           "Tap the Share button (⬆️ square with arrow) at the bottom of the screen.",
           "Scroll down in the share catalog and tap 'Add to Home Screen'.",
           "Optionally edit the app name, then tap 'Add' in the top right.",
-          "SALEzy icon appears on your home screen.",
-          "Open it to use SALEzy as a full-screen app without Safari controls."
+          "MEDIco icon appears on your home screen.",
+          "Open it to use MEDIco as a full-screen app without Safari controls."
         ]
       },
       {
@@ -1388,7 +1388,7 @@ export const guideSections: GuideSection[] = [
       }
     ],
     tips: [
-      "Install SALEzy on your billing device for the best POS experience.",
+      "Install MEDIco on your billing device for the best POS experience.",
       "On iOS, you must use Safari — other browsers don't support 'Add to Home Screen'.",
       "The installed app updates automatically, so you always have the latest features."
     ]

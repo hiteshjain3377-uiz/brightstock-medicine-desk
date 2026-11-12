@@ -1,5 +1,5 @@
 import { useState } from "react";
-import salezyLogo from "@/assets/salezy-logo.png";
+import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,7 @@ const HeadAdminLogin = () => {
       <main className="flex-1 flex items-center justify-center px-6">
         <div className="w-full max-w-sm">
           <div className="text-center mb-10">
-            <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 mx-auto mb-4" />
+            <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-12 mx-auto mb-4" />
             <h2 className="text-xl font-medium text-foreground mb-2">Head Admin</h2>
             <p className="text-muted-foreground text-sm">Enter your credentials to continue</p>
           </div>

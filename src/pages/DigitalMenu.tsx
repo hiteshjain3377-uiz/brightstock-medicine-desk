@@ -1,3 +1,4 @@
+import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -382,7 +383,7 @@ const DigitalCatalog = () => {
       require_customer_details: (data as any).require_customer_details || false,
       whatsapp_bill_enabled: (data as any).whatsapp_bill_enabled || false,
       // Only the Default theme exists now; stores that had another theme fall back to Default colours
-      catalog_primary_color: ((data as any).catalog_theme || "default") === "default" ? ((data as any).catalog_primary_color || null) : "#003a77",
+      catalog_primary_color: ((data as any).catalog_theme || "default") === "default" ? ((data as any).catalog_primary_color || null) : SOFTWARE_PRIMARY_COLOR,
       catalog_bg_color: ((data as any).catalog_theme || "default") === "default" ? ((data as any).catalog_bg_color || null) : "#001635",
       catalog_text_color: (data as any).catalog_text_color || null,
       catalog_card_color: (data as any).catalog_card_color || null,
@@ -1238,8 +1239,8 @@ const DigitalCatalog = () => {
       {/* Background effects - only for default theme */}
       {!isComic && !isMinimal && !isElegant && !isCoffee && !isFresh && !isCloud && (
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.catalog_primary_color ? `${store.catalog_primary_color}12` : '#003a7712' }} />
-          <div className="absolute bottom-1/4 right-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.catalog_primary_color ? `${store.catalog_primary_color}12` : '#003a7712', animationDelay: "1.5s" }} />
+          <div className="absolute top-1/4 left-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.catalog_primary_color ? `${store.catalog_primary_color}12` : '#01a0a612' }} />
+          <div className="absolute bottom-1/4 right-1/4 w-48 md:w-96 h-48 md:h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: store.catalog_primary_color ? `${store.catalog_primary_color}12` : '#01a0a612', animationDelay: "1.5s" }} />
         </div>
       )}
 
@@ -1762,7 +1763,7 @@ const DigitalCatalog = () => {
                     fontWeight: 700,
                     borderRadius: '12px',
                   } : {
-                    backgroundColor: isSwapped ? '#003a77' : '#003a77',
+                    backgroundColor: isSwapped ? SOFTWARE_PRIMARY_COLOR : SOFTWARE_PRIMARY_COLOR,
                     color: '#FFFFFF',
                     borderRadius: '12px',
                   }}
@@ -2037,7 +2038,7 @@ const DigitalCatalog = () => {
                           <button
                             onClick={() => openCustomizeDialog(item)}
                             className="w-5 h-5 rounded-md flex items-center justify-center transition-colors"
-                            style={isComic ? { backgroundColor: '#FFD600', color: '#000' } : isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.1)' : '#E5E7EB', color: isSwapped ? '#FFFFFF' : '#6B7280' } : isElegant ? { backgroundColor: 'rgba(212, 175, 55, 0.15)', color: '#D4AF37', borderRadius: '2px' } : isCoffee ? { backgroundColor: 'rgba(112, 52, 36, 0.2)', color: '#703424' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)', color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { backgroundColor: 'rgba(124,185,232,0.15)', color: '#7CB9E8' } : { backgroundColor: isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)', color: isSwapped ? '#003a77' : '#003a77' }}
+                            style={isComic ? { backgroundColor: '#FFD600', color: '#000' } : isMinimal ? { backgroundColor: isSwapped ? 'rgba(255,255,255,0.1)' : '#E5E7EB', color: isSwapped ? '#FFFFFF' : '#6B7280' } : isElegant ? { backgroundColor: 'rgba(212, 175, 55, 0.15)', color: '#D4AF37', borderRadius: '2px' } : isCoffee ? { backgroundColor: 'rgba(112, 52, 36, 0.2)', color: '#703424' } : isFresh ? { backgroundColor: isSwapped ? 'rgba(19,66,48,0.15)' : 'rgba(255,246,213,0.15)', color: isSwapped ? '#134230' : '#fff6d5' } : isCloud ? { backgroundColor: 'rgba(124,185,232,0.15)', color: '#7CB9E8' } : { backgroundColor: isSwapped ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.1)', color: isSwapped ? SOFTWARE_PRIMARY_COLOR : SOFTWARE_PRIMARY_COLOR }}
                           >
                             <Plus className="h-2.5 w-2.5" />
                           </button>
@@ -2105,7 +2106,7 @@ const DigitalCatalog = () => {
                     className="h-full rounded-full transition-all duration-700"
                     style={{
                       width: `${Math.min(getNextMilestone()!.progress, 100)}%`,
-                      backgroundColor: isComic ? '#004a8f' : isMinimal ? (isSwapped ? '#FFFFFF' : '#111111') : isElegant ? '#D4AF37' : isCoffee ? '#5e2c1e' : isFresh ? (isSwapped ? '#fff6d5' : '#134230') : isCloud ? '#7CB9E8' : '#003a77'
+                      backgroundColor: isComic ? '#004a8f' : isMinimal ? (isSwapped ? '#FFFFFF' : '#111111') : isElegant ? '#D4AF37' : isCoffee ? '#5e2c1e' : isFresh ? (isSwapped ? '#fff6d5' : '#134230') : isCloud ? '#7CB9E8' : SOFTWARE_PRIMARY_COLOR
                     }}
                   />
                 </div>
@@ -2182,7 +2183,7 @@ const DigitalCatalog = () => {
                       : isCoffee ? { backgroundColor: '#38220F', color: '#ECE0D1', fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 700 }
                       : isFresh ? { backgroundColor: isSwapped ? '#fff6d5' : '#134230', color: isSwapped ? '#134230' : '#fff6d5', borderRadius: '999px', fontWeight: 600 }
                       : isCloud ? { backgroundColor: '#7CB9E8', color: '#FFFFFF', fontFamily: "'Quicksand', sans-serif", fontWeight: 700, borderRadius: '999px' }
-                      : { backgroundColor: '#003a77', color: '#FFFFFF', fontWeight: 600 }
+                      : { backgroundColor: SOFTWARE_PRIMARY_COLOR, color: '#FFFFFF', fontWeight: 600 }
                     }
                   >
                     {applyingPromo ? (
@@ -2689,7 +2690,7 @@ const DigitalCatalog = () => {
                 fontWeight: 700,
                 boxShadow: '0 4px 16px rgba(124, 185, 232, 0.35)',
               } : {
-                backgroundColor: '#003a77',
+                backgroundColor: SOFTWARE_PRIMARY_COLOR,
                 color: '#FFFFFF',
                 fontWeight: 600,
                 boxShadow: '0 4px 16px rgba(0, 58, 119, 0.3)',

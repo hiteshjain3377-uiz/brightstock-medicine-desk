@@ -1,3 +1,4 @@
+import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { useEffect, useRef, useState, MouseEvent } from "react";
 import { getGroupLoyalty, resolveWalletCustomer } from "@/lib/group-loyalty";
 import { useLocation, useParams } from "react-router-dom";
@@ -175,7 +176,7 @@ const LoyaltyCard = () => {
 
   const remaining = Math.max(data.stampsRequired - data.stamps, 0);
   const ready = remaining === 0 && data.stamps > 0;
-  const BRAND = "#003a77";
+  const BRAND = SOFTWARE_PRIMARY_COLOR;
 
   return (
     <div className="min-h-screen p-4 sm:p-6 flex items-center justify-center bg-white text-neutral-900">
@@ -309,10 +310,10 @@ function InteractiveLoyaltyCard({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#003a77]"
+        className="group relative w-full max-w-[440px] aspect-[1.57/1] rounded-3xl px-4 sm:px-8 py-4 sm:py-7 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-primary"
       >
         {/* Background Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#002d66] via-[#003a77] to-[#002d66] z-0" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-primary z-0" />
         {/* Texture overlay */}
         <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
         {/* Dynamic shine */}

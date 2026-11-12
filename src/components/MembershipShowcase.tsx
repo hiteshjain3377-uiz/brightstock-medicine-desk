@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ShieldCheck, Sparkles, Trophy, Play, Crown, Gift, Calendar, Percent } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import salezyLogo from "@/assets/salezy-logo.png";
+import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 import { AddonTermsDialog, LOYALTY_TERMS } from "@/components/AddonTermsDialog";
 
@@ -94,7 +94,7 @@ function MembershipCard({ tier, name, cardNumber, memberSince }: CardProps) {
       <div className="relative z-30 h-full flex flex-col justify-between text-white" style={{ transform: "translateZ(50px)" }}>
         <div className="flex justify-between items-start">
           <div className="space-y-1">
-            <img src={salezyLogo} alt="SALEzy" className="h-6 sm:h-8 w-auto object-contain brightness-0 invert opacity-90" />
+            <img src={salezyLogo} alt="MEDIco" className="h-6 sm:h-8 w-auto object-contain brightness-0 invert opacity-90" />
             <p className="text-base sm:text-xl font-bold tracking-tight">{config.title}</p>
           </div>
           <Icon className={`w-8 h-8 sm:w-10 sm:h-10 ${config.accent} drop-shadow-lg opacity-90`} />

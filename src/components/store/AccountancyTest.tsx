@@ -1,8 +1,8 @@
-// AccountancyTest — simulated "Accountancy add-on" embedded in SALEzy.
+// AccountancyTest — simulated "Accountancy add-on" embedded in MEDIco.
 //
 // Three modes:
 //   1. Branches  — manage a list of {label, apiKey} entries representing each
-//      SALEzy store this Accountancy account is connected to. Saved to
+//      MEDIco store this Accountancy account is connected to. Saved to
 //      localStorage under `accountancy_branches` (global, not per-store).
 //   2. Aggregate — fan out /verify and /sales to every saved branch and show
 //      combined totals + per-branch breakdown. This is the "Dominos sees all
@@ -311,7 +311,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
           <Plug className="w-5 h-5" /> Accountancy (Test Add-on)
         </h2>
         <p className="text-sm text-muted-foreground">
-          Simulates one Accountancy account that aggregates many SALEzy stores. Generate a key per
+          Simulates one Accountancy account that aggregates many MEDIco stores. Generate a key per
           store, connect it from <strong>My Softwares</strong>, then add it as a Branch below.
         </p>
       </div>
@@ -322,7 +322,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
             <KeyRound className="w-4 h-4" /> Generate API key for current store
           </CardTitle>
           <CardDescription>
-            One key = one SALEzy store. Generate, copy, and connect it from{" "}
+            One key = one MEDIco store. Generate, copy, and connect it from{" "}
             <strong>My Softwares</strong>. Then add it below as a branch.
           </CardDescription>
         </CardHeader>
@@ -356,7 +356,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
             <CardHeader>
               <CardTitle className="text-base">Add a branch</CardTitle>
               <CardDescription>
-                Each branch represents one connected SALEzy store. Paste the API key you used in
+                Each branch represents one connected MEDIco store. Paste the API key you used in
                 My Softwares for that store.
               </CardDescription>
             </CardHeader>
@@ -506,7 +506,7 @@ export const AccountancyTest = ({ storeId }: Props) => {
             <CardHeader>
               <CardTitle className="text-base">Single-key endpoint tester</CardTitle>
               <CardDescription>
-                Call any SALEzy endpoint with one key. Useful for debugging permissions or schemas.
+                Call any MEDIco endpoint with one key. Useful for debugging permissions or schemas.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">

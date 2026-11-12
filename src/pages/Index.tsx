@@ -1,6 +1,6 @@
 import bisionnLogo from "@/assets/bisionn-footer-logo-new.png.asset.json";
 import onionLogoAsset from "@/assets/onion-logo.png.asset.json";
-import whyChooseUsAsset from "@/assets/why-choose-us-retail.webp.asset.json";
+import whyChooseUsAsset from "@/assets/medico/why-choose-us.webp.asset.json";
 const whyChooseUsImage = whyChooseUsAsset.url;
 const whyChooseUsMobileImage = whyChooseUsAsset.url;
 import localRmsBanner from "@/assets/local-rms-banner.webp.asset.json";
@@ -26,7 +26,7 @@ import { AddonTermsDialog, LOCAL_PLAN_TERMS } from "@/components/AddonTermsDialo
 import { useDbPlans } from "@/hooks/useDbPlans";
 import { supabase } from "@/lib/supabase";
 
-const ADDON_HIGHLIGHT = "#003a77";
+const ADDON_HIGHLIGHT = "hsl(var(--primary))";
 
 const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
   whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },
@@ -458,7 +458,7 @@ const Index = () => {
             {/* Left Section - Copyright and Policy Links */}
             <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
               <p className="mb-1 text-white/80 text-[10px] sm:text-[11px] md:text-sm">
-                © 2025 SALEzy.
+                © 2025 MEDIco.
               </p>
               <div className="flex items-center gap-x-2 text-[10px] sm:text-[11px] md:text-sm whitespace-nowrap">
                 <span className="text-white/40">•</span>

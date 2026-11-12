@@ -12,11 +12,11 @@ export function ExtractorInfoDialog() {
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>How to use the SALEzy Receipt Scrapper</DialogTitle>
+          <DialogTitle>How to use the MEDIco Receipt Scrapper</DialogTitle>
           <DialogDescription>Turn a photo into ready-to-upload items using Gemini.</DialogDescription>
         </DialogHeader>
         <ol className="list-decimal pl-5 space-y-2 text-sm">
-          <li>Click the SALEzy Receipt Scrapper button to open it in Gemini.</li>
+          <li>Click the MEDIco Receipt Scrapper button to open it in Gemini.</li>
           <li>Upload a clear photo of the product list or receipt.</li>
           <li>Download the generated Excel file.</li>
           <li>Upload that file here using the Bulk Upload option.</li>

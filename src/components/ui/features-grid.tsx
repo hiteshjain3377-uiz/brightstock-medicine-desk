@@ -31,7 +31,7 @@ const addonFeatures = [
   {
     icon: WifiOff,
     title: "Works Offline & Desktop App",
-    description: "Keep billing without internet, or install SALEzy on your shop computer with data stored locally.",
+    description: "Keep billing without internet, or install MEDIco on your shop computer with data stored locally.",
   },
 ];
 
@@ -44,7 +44,7 @@ export const FeaturesGrid = () => {
             Features
           </span>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Powerful Tools for Modern Retail Stores
+            Powerful Tools for Modern Pharmacies
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
             Fast billing, barcode inventory, and smart analytics — 
@@ -55,21 +55,21 @@ export const FeaturesGrid = () => {
           {/* Desktop (1024px+) */}
           <img
             src={featuresBentoDesktop}
-            alt="SALEzy Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Catalog"
+            alt="MEDIco Features - Multi-Store Management, Analytics, Chatbot Support, Promotions, POS Billing, QR Code Digital Catalog"
             className="hidden lg:block w-full h-auto rounded-2xl"
             loading="lazy"
           />
           {/* Tablet (640px–1023px) */}
           <img
             src={featuresBentoTablet}
-            alt="SALEzy Features"
+            alt="MEDIco Features"
             className="hidden sm:block lg:hidden w-full h-auto rounded-2xl"
             loading="lazy"
           />
           {/* Mobile (<640px) */}
           <img
             src={featuresBentoMobile}
-            alt="SALEzy Features"
+            alt="MEDIco Features"
             className="block sm:hidden w-full h-auto rounded-2xl"
             loading="lazy"
           />
@@ -97,7 +97,7 @@ export const FeaturesGrid = () => {
           <div className="flex justify-end">
             <img
               src={S5}
-              alt="SALEzy Retail Management on Desktop"
+              alt="MEDIco Pharmacy Management on Desktop"
               className="w-full h-auto"
               loading="lazy"
             />

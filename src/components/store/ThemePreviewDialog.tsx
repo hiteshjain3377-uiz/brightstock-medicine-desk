@@ -1,3 +1,4 @@
+import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Star, Search, Plus, Minus, ChevronLeft, Wifi, Battery, Signal, X, Trash2, StickyNote, CheckCircle2, ArrowRight, Package } from "lucide-react";
@@ -213,7 +214,7 @@ const ThemePreviewDialog = ({ open, onOpenChange, theme, storeName, swapped = fa
         const fgMuted = swapped ? 'rgba(0,22,53,0.35)' : 'rgba(255,255,255,0.3)';
         const border = swapped ? 'rgba(0,22,53,0.15)' : 'rgba(255,255,255,0.1)';
         const cardBg = swapped ? 'rgba(0,22,53,0.05)' : 'rgba(255,255,255,0.05)';
-        const accent = '#003a77';
+        const accent = SOFTWARE_PRIMARY_COLOR;
         return {
           bg, fg, fgMuted, border, cardBg, accent,
           headerBg: bg, cartBg: accent, cartFg: "#FFF",

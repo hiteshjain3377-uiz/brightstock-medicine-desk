@@ -1729,7 +1729,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     setLastOrderData({
       orderNumber,
-      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
+      tokenNumber: (typeof window !== "undefined" && localStorage.getItem("MEDIco:kot_bill_mode_enabled") === "1") ? ((order as any)?.token_number ?? null) : null,
       snapshot: {
 
         items: cart.map(item => ({
@@ -1822,7 +1822,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   const handlePrintAndReset = () => {
     const rawFmt = storeSettings?.default_bill_format || "thermal58";
-    const kotOn = typeof window !== "undefined" && localStorage.getItem("SALEzy:kot_bill_mode_enabled") === "1";
+    const kotOn = typeof window !== "undefined" && localStorage.getItem("MEDIco:kot_bill_mode_enabled") === "1";
     const fmt = !kotOn && (rawFmt === "kot_thermal58" || rawFmt === "kot_thermal80")
       ? (rawFmt === "kot_thermal80" ? "thermal80" : "thermal58")
       : rawFmt;

@@ -27,7 +27,7 @@ import { activateStoreIfMainPlanActive } from "@/lib/store-subscription-status";
 import { ADDON_CATALOG } from "@/lib/subscription-plans";
 import { Puzzle } from "lucide-react";
 
-const ADDON_HIGHLIGHT = "#003a77";
+const ADDON_HIGHLIGHT = "hsl(var(--primary))";
 
 const ADDON_VIDEOS: Record<string, { src: string; title: string }> = {
   whatsapp_bill:  { src: "/videos/whatsapp-bill-sharing.mp4", title: "WhatsApp Bill Sharing — Demo" },

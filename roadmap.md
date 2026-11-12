@@ -1,3 +1,13 @@
+# Supplied installation icon
+- [ ] Replace MEDIco download/install icon and the pictured remaining branding with the newly uploaded icon.
+
+# Shared medicine-name suggestions
+- [ ] Focus Medicine Name on opening; reuse the selected store medicine’s prior stable fields, excluding stock, MFG/expiry and batch, and verify repeat entry.
+- [ ] Inspect the uploaded spreadsheet, provide its medicine names to every store and new store in Add Medicine prefix suggestions, and verify selection without auto-creating inventory.
+
+# MEDIco pharmacy branding
+- [ ] Apply the supplied software logo, teal palette, pharmacy wording and contact/error/Why Choose Us images; verify public pages and admin display without changing existing data or billing.
+
 # Medicine inventory form
 - [x] Add all 21 pictured default medicine categories and custom entry; rename the button, dialog and save action to Add Medicine. Six tests pass; demo Tablet save/readback, reopening without duplicate options and phone-width overflow check pass; build OK. Live connected-store writes were not exercised; no schema update required for categories.
 - [x] Remove Veg/Bestseller table columns and match the medicine entry screenshot, including manufacturer/rack location and four inventory-only units. All 25 medicine/variant tests pass; desktop/phone demo add/edit reads back Generic manufacturer, A-12 and Pack, with no overflow or page errors; build OK. Historical brand/type/unit values remain untouched.

@@ -1,12 +1,12 @@
-import icon192 from "@/assets/counter/salezy-counter-192.png.asset.json";
-import icon512 from "@/assets/counter/salezy-counter-512.png.asset.json";
-import appleIcon from "@/assets/counter/salezy-counter-180.png.asset.json";
+import icon192 from "@/assets/medico/install-192.png.asset.json";
+import icon512 from "@/assets/medico/install-512.png.asset.json";
+import appleIcon from "@/assets/medico/install-180.png.asset.json";
 import { counterTarget } from "../../public/counter-install.js";
 
 const TARGET_KEY = "salezy_counter_app_target";
 const MANIFEST_ID = "salezy-counter-manifest";
 export const COUNTER_ICON_URL = icon192.url;
-const COUNTER_THEME = "#003a77";
+const COUNTER_THEME = "#01a0a6";
 
 export interface CounterAppIdentity {
   storeId: string;
@@ -28,8 +28,8 @@ export function counterManifest(identity: CounterAppIdentity) {
   const path = counterStartUrl(identity);
   return {
     id: path,
-    name: `SALEzy Counter · ${identity.storeName?.trim() || identity.counterName} · ${identity.counterName}`,
-    short_name: "SALEzy Counter",
+    name: `MEDIco Counter · ${identity.storeName?.trim() || identity.counterName} · ${identity.counterName}`,
+    short_name: "MEDIco Counter",
     start_url: path,
     scope: path,
     display: "standalone",
@@ -84,10 +84,10 @@ export function applyCounterManifest(identity: CounterAppIdentity): () => void {
   }
   change('link[rel="apple-touch-icon"]', "link", "href", appleIcon.url, { rel: "apple-touch-icon" });
   change('link[rel="icon"]', "link", "href", icon192.url, { rel: "icon" });
-  change('meta[name="apple-mobile-web-app-title"]', "meta", "content", "SALEzy Counter", { name: "apple-mobile-web-app-title" });
+  change('meta[name="apple-mobile-web-app-title"]', "meta", "content", "MEDIco Counter", { name: "apple-mobile-web-app-title" });
   change('meta[name="theme-color"]', "meta", "content", COUNTER_THEME, { name: "theme-color" });
   const originalTitle = document.querySelector("title")?.getAttribute("data-salezy-original") ?? document.title;
-  document.title = `SALEzy Counter · ${identity.storeName?.trim() || ""} · ${identity.counterName}`;
+  document.title = `MEDIco Counter · ${identity.storeName?.trim() || ""} · ${identity.counterName}`;
   let link: HTMLLinkElement | undefined;
   if (!isIosDevice()) {
     link = document.createElement("link");

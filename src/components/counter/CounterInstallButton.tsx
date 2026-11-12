@@ -17,7 +17,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 /**
  * "Download Counter App" — installs the cash-counter shared link as its own
- * standalone app (separate from the SALEzy admin app). Uses the native install
+ * standalone app (separate from the MEDIco admin app). Uses the native install
  * prompt on Chrome/Edge/Android and shows manual steps on Safari/iOS and any
  * browser that doesn't fire `beforeinstallprompt`.
  */

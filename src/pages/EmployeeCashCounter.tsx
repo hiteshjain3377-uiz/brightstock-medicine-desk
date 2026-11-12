@@ -236,7 +236,7 @@ const EmployeeCashCounter = () => {
         <Card className="max-w-sm w-full">
           <CardContent className="pt-6 space-y-6">
             <div className="text-center">
-              <img src={COUNTER_ICON_URL} alt="SALEzy Counter" className="w-16 h-16 mx-auto mb-4" />
+              <img src={COUNTER_ICON_URL} alt="MEDIco Counter" className="w-16 h-16 mx-auto mb-4" />
               <h2 className="text-xl font-bold">{storeName}</h2>
               <p className="text-sm text-muted-foreground mt-1">{decodedCounterName}</p>
               <p className="text-sm text-muted-foreground mt-3">Enter the counter password to continue</p>
@@ -268,7 +268,7 @@ const EmployeeCashCounter = () => {
             </div>
 
             <CounterInstallButton />
-            <p className="text-[10px] text-muted-foreground text-center">Powered by SALEzy</p>
+            <p className="text-[10px] text-muted-foreground text-center">Powered by MEDIco</p>
           </CardContent>
         </Card>
       </div>
@@ -305,7 +305,7 @@ const EmployeeCashCounter = () => {
   );
   const sidebarHeader = (
     <div className="p-4 border-b border-border">
-      <img src={COUNTER_ICON_URL} alt="SALEzy Counter" className="w-12 h-12 mb-2" />
+      <img src={COUNTER_ICON_URL} alt="MEDIco Counter" className="w-12 h-12 mb-2" />
       <h1 className="text-base font-bold text-primary truncate">{storeName}</h1>
       <p className="text-xs text-muted-foreground mt-0.5 truncate">{decodedCounterName}</p>
       <div className="mt-2"><SyncStatusChip /></div>
@@ -314,7 +314,7 @@ const EmployeeCashCounter = () => {
   const sidebarFooter = (
     <div className="p-3 border-t border-border flex flex-col items-center gap-2">
       <CounterInstallButton compact />
-      <p className="text-[10px] text-muted-foreground">Powered by SALEzy</p>
+      <p className="text-[10px] text-muted-foreground">Powered by MEDIco</p>
     </div>
   );
   return (
@@ -335,7 +335,7 @@ const EmployeeCashCounter = () => {
               {sidebarFooter}
             </SheetContent>
           </Sheet>
-          <img src={COUNTER_ICON_URL} alt="SALEzy Counter" className="w-8 h-8 shrink-0" />
+          <img src={COUNTER_ICON_URL} alt="MEDIco Counter" className="w-8 h-8 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-primary truncate">{storeName}</p>
             <p className="text-xs text-muted-foreground truncate">{decodedCounterName} · {catalogItems.find(item => item.value === activeTab)?.label}</p>

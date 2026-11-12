@@ -1,3 +1,4 @@
+import { SOFTWARE_LOGO_URL } from "@/lib/brand";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
@@ -177,7 +178,7 @@ const SharedCustomerManagement = () => {
               <p className="text-xs text-muted-foreground">Customer Management</p>
             </div>
           </div>
-          <img src="/salezy-logo.png" alt="SALEzy" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          <img src={SOFTWARE_LOGO_URL} alt="MEDIco" className="h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         </div>
       </div>
       <div className="p-4 md:p-6">

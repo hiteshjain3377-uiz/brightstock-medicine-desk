@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { readCounterTarget, COUNTER_ICON_URL } from "@/lib/counter-pwa";
 
 /**
- * Launch screen for the installed "SALEzy Cash Counter" app.
+ * Launch screen for the installed "MEDIco Cash Counter" app.
  * Immediately forwards to the counter link that was installed on this device.
  */
 const CounterAppLauncher = () => {

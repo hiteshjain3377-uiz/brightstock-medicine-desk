@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import salezyLogo from "@/assets/salezy-logo.png";
+import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 import { useNavigate } from "react-router-dom";
 import { Store, ArrowLeft, Key, Loader2, Lock, Eye, EyeOff, CreditCard, Check, Crown, AlertCircle, Gift, Clock, Plus, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -346,7 +346,7 @@ const AdminLogin = () => {
       <main className="relative z-10 flex-1 flex items-center justify-center px-6">
         <div className="w-full max-w-md animate-fade-in">
           <div className="text-center mb-8">
-            <img src={salezyLogo} alt="SALEzy by Bisionn" className="h-12 mx-auto mb-4" />
+            <img src={salezyLogo} alt="MEDIco by Bisionn" className="h-12 mx-auto mb-4" />
             <h1 className="text-3xl font-bold text-foreground mb-2">Store Admin</h1>
             <p className="text-muted-foreground">
               Enter your credentials to continue

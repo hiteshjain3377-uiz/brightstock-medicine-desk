@@ -17,15 +17,15 @@ const DemoDashboard = () => {
     try {
       localStorage.setItem(
         "currentStore",
-        JSON.stringify({ id: DEMO_STORE_ID, name: "SALEzy Electronics" }),
+        JSON.stringify({ id: DEMO_STORE_ID, name: "MEDIco Electronics" }),
       );
-      localStorage.setItem(`SALEzy:storage-mode:${DEMO_STORE_ID}`, "cloud");
+      localStorage.setItem(`MEDIco:storage-mode:${DEMO_STORE_ID}`, "cloud");
     } catch {}
     setReady(true);
     return () => {
       try {
         localStorage.removeItem("currentStore");
-        localStorage.removeItem(`SALEzy:storage-mode:${DEMO_STORE_ID}`);
+        localStorage.removeItem(`MEDIco:storage-mode:${DEMO_STORE_ID}`);
       } catch {}
     };
   }, []);

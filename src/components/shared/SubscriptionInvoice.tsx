@@ -1,5 +1,6 @@
+import { SOFTWARE_PRIMARY_COLOR, SOFTWARE_SURFACE_COLOR } from "@/lib/brand";
 import { useEffect, useRef, useState } from "react";
-import SALEzyLogo from "@/assets/salezy-logo.png";
+import { SOFTWARE_LOGO_URL as SALEzyLogo } from "@/lib/brand";
 import bisionnLogo from "@/assets/bisionn-logo.png";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -59,12 +60,12 @@ interface SubscriptionInvoiceProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const ACCENT = "#003a77";
-const FOOTER_BG = "#ddedfc";
+const ACCENT = SOFTWARE_PRIMARY_COLOR;
+const FOOTER_BG = SOFTWARE_SURFACE_COLOR;
 
 const DEFAULT_SELLER = {
-  name: "SALEzy by Bisionn",
-  tagline: "Retail Management Platform",
+  name: "MEDIco by Bisionn",
+  tagline: "Pharmacy Management Platform",
   address: "",
   city: "",
   country: "",

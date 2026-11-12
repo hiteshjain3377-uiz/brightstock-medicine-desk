@@ -31,10 +31,10 @@ export default defineConfig(({ mode }) => {
       devOptions: { enabled: false },
       includeAssets: ["favicon.ico", "icons/SALEzy-icon-192.png", "icons/SALEzy-icon-512.png", "icons/apple-touch-icon.png"],
       manifest: {
-        name: "SALEzy by Bisionn",
-        short_name: "SALEzy",
-        description: "Store Management Software",
-        theme_color: "#003a77",
+        name: "MEDIco by Bisionn",
+        short_name: "MEDIco",
+        description: "Pharmacy Management Software",
+        theme_color: "#01a0a6",
         background_color: "#ffffff",
         display: "standalone",
         orientation: "portrait-primary",
@@ -42,13 +42,13 @@ export default defineConfig(({ mode }) => {
         scope: "/",
         icons: [
           {
-            src: "/icons/SALEzy-icon-192.png",
+            src: "/__l5e/assets-v1/ff1b8a31-4a11-4bb2-8d19-f9530699e198/medico-install-192.png",
             sizes: "192x192",
             type: "image/png",
             purpose: "any maskable",
           },
           {
-            src: "/icons/SALEzy-icon-512.png",
+            src: "/__l5e/assets-v1/eabae861-2ad6-43f2-813a-6380b44ef15c/medico-install-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any maskable",

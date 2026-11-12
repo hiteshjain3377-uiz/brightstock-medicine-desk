@@ -137,7 +137,7 @@ const getThemeConfig = (theme: string | null | undefined, swapped: boolean, cata
       };
     default: {
       // Default theme with optional custom colors
-      const primary = catalogPrimaryColor || '#003a77';
+      const primary = catalogPrimaryColor || 'hsl(var(--primary))';
       const bg = swapped ? '#FFFFFF' : (catalogBgColor || '#001635');
       const fg = swapped ? (catalogTextColor || '#111111') : (catalogTextColor || '#FFFFFF');
       const cardBg = catalogCardColor || (swapped ? '#F3F4F6' : 'rgba(255,255,255,0.06)');

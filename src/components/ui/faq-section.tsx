@@ -8,29 +8,29 @@ import { Badge } from "@/components/ui/badge";
 
 const faqs = [
   {
-    question: "What is SALEzy and how does it work?",
+    question: "What is MEDIco and how does it work?",
     answer:
-      "SALEzy is an all-in-one retail store management platform. It brings fast POS billing, barcode-based inventory, customer khata and dues, loyalty, GST invoices and analytics together — accessible from any device with no app download required.",
+      "MEDIco is an all-in-one pharmacy management platform. It brings fast POS billing, barcode-based inventory, customer khata and dues, loyalty, GST invoices and analytics together — accessible from any device with no app download required.",
   },
   {
     question: "Can I bill quickly using barcodes?",
     answer:
-      "Yes. Scan or paste a barcode to add products to the bill instantly. SALEzy can also generate unique barcodes for your items and print labels in your custom sticker size.",
+      "Yes. Scan or paste a barcode to add products to the bill instantly. MEDIco can also generate unique barcodes for your items and print labels in your custom sticker size.",
   },
   {
     question: "Can I manage multiple stores from one account?",
     answer:
-      "Absolutely. SALEzy's multi-store management lets you oversee inventory, sales, analytics, and staff across all your branches from a single dashboard.",
+      "Absolutely. MEDIco's multi-store management lets you oversee inventory, sales, analytics, and staff across all your branches from a single dashboard.",
   },
   {
-    question: "How does SALEzy help me manage stock?",
+    question: "How does MEDIco help me manage stock?",
     answer:
       "Every sale updates your stock automatically. Track units, batches, MFG and expiry dates, HSN and SKU codes, and get a clear view of what's selling and what needs restocking.",
   },
   {
     question: "Is there a free trial available?",
     answer:
-      "Yes! You can explore SALEzy with a free trial to experience all core features before committing to a subscription plan. No credit card required to get started.",
+      "Yes! You can explore MEDIco with a free trial to experience all core features before committing to a subscription plan. No credit card required to get started.",
   },
   {
     question: "How secure is my store data?",

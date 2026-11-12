@@ -3,7 +3,7 @@ import LegalPage from "./LegalPage";
 const Refund = () => (
   <LegalPage title="Cancellation & Refund Policy" effectiveDate="April 22, 2026">
     <h2>1. Overview</h2>
-    <p>At Bisionn Technology Pvt. Ltd., we want you to be fully satisfied with our Products. This policy outlines the conditions under which cancellations and refunds are processed for all our SaaS products including SALEzy, Salonfy, Attendy, and others.</p>
+    <p>At Bisionn Technology Pvt. Ltd., we want you to be fully satisfied with our Products. This policy outlines the conditions under which cancellations and refunds are processed for all our SaaS products including MEDIco, Salonfy, Attendy, and others.</p>
 
     <h2>2. Subscription Cancellation</h2>
     <h3>How to cancel</h3>

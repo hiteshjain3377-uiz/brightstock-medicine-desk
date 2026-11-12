@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Gift, Check, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import salezyLogo from "@/assets/salezy-logo.png";
+import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 import bisionnLogoLight from "@/assets/bisionn-logo-white.png";
 import { AddonTermsDialog, LOYALTY_TERMS } from "@/components/AddonTermsDialog";
 
@@ -88,10 +88,10 @@ const LoyaltyCardShowcase = () => {
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            className="group relative w-full max-w-2xl aspect-[1.5/1] sm:aspect-[1.6/1] rounded-3xl px-4 sm:px-10 py-4 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-[#003a77]"
+            className="group relative w-full max-w-2xl aspect-[1.5/1] sm:aspect-[1.6/1] rounded-3xl px-4 sm:px-10 py-4 sm:py-8 shadow-2xl overflow-hidden border border-white/10 cursor-pointer bg-primary"
           >
             {/* Background gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#003a77] via-[#004a8f] to-[#002a5f] z-0" />
+            <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-primary z-0" />
             <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none z-10 bg-black/20" />
 
             {/* Content */}
@@ -101,7 +101,7 @@ const LoyaltyCardShowcase = () => {
                 <div className="space-y-0.5 sm:space-y-1">
                   <img
                     src={salezyLogo}
-                    alt="SALEzy"
+                    alt="MEDIco"
                     className="h-6 sm:h-10 w-auto object-contain brightness-0 invert opacity-90"
                   />
                   <p className="text-sm sm:text-lg font-bold tracking-tight text-white/90">Loyalty Card</p>

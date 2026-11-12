@@ -1,8 +1,9 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import BrandFooter from "@/components/BrandFooter";
-import errorIllustration from "@/assets/404-error-illustration.png.asset.json";
-import salezyLogo from "@/assets/salezy-logo.png";
+import errorIllustration from "@/assets/medico/not-found.webp.asset.json";
+import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,10 +13,10 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-white text-foreground">
+    <div className="flex min-h-screen w-full flex-col bg-background text-foreground">
       <div className="text-center flex-1 flex flex-col items-center justify-center p-4 max-w-4xl w-full mx-auto">
         <a href="/" className="mb-1">
-          <img src={salezyLogo} alt="SALEzy logo" className="h-10 w-auto object-contain sm:h-12" />
+          <img src={salezyLogo} alt="MEDIco logo" className="h-10 w-auto object-contain sm:h-12" />
         </a>
         <div className="mb-4 w-full -mt-2">
           <img 
@@ -25,12 +26,7 @@ const NotFound = () => {
           />
         </div>
 
-        <a 
-          href="/" 
-          className="inline-flex items-center justify-center rounded-full bg-[#003a77] px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-[#003a77]/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          Go to Homepage
-        </a>
+        <Button asChild size="lg"><a href="/">Go to Homepage</a></Button>
       </div>
       <div className="w-full">
         <BrandFooter />

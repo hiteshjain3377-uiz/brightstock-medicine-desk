@@ -168,7 +168,7 @@ const AddonsShowcase = () => {
             All Add-on Features, in one place.
           </h1>
           <p className="mt-5 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Powerful retention, billing, and revenue add-ons that plug directly into your SALEzy store.
+            Powerful retention, billing, and revenue add-ons that plug directly into your MEDIco store.
             Pick exactly what you need — or bundle them together at a discounted combo price.
           </p>
         </div>
@@ -253,7 +253,7 @@ const AddonsShowcase = () => {
           {/* Left Section - Copyright and Policy Links */}
           <div className="flex flex-col items-center sm:items-start text-center sm:text-left">
             <p className="mb-1 text-white/80 text-[10px] sm:text-[11px] md:text-sm">
-              © 2025 SALEzy.
+              © 2025 MEDIco.
             </p>
             <div className="flex items-center gap-x-2 text-[10px] sm:text-[11px] md:text-sm whitespace-nowrap">
               <span className="text-white/40">•</span>

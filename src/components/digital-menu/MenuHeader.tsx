@@ -29,7 +29,7 @@ const CatalogHeader = ({ store, catalogPrimaryColor, catalogBgColor }: CatalogHe
             <div className="text-center">
               <h1
                 className="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight"
-                style={{ color: '#003a77' }}
+                style={{ color: 'hsl(var(--primary))' }}
               >
                 {store.name}
               </h1>
@@ -50,7 +50,7 @@ const CatalogHeader = ({ store, catalogPrimaryColor, catalogBgColor }: CatalogHe
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[10px] md:text-xs transition-colors hover:opacity-80"
-              style={{ color: catalogPrimaryColor || '#003a77' }}
+              style={{ color: catalogPrimaryColor || 'hsl(var(--primary))' }}
             >
               <MapPin className="h-3 w-3" />
               <span>View Location</span>

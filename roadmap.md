@@ -1,12 +1,12 @@
 # Supplied installation icon
-- [ ] Replace MEDIco download/install icon and the pictured remaining branding with the newly uploaded icon.
+- [x] Replaced installation/counter icons, favicon and WhatsApp preview with the supplied MEDIco icon.
 
 # Shared medicine-name suggestions
-- [ ] Focus Medicine Name on opening; reuse the selected store medicine’s prior stable fields, excluding stock, MFG/expiry and batch, and verify repeat entry.
-- [ ] Inspect the uploaded spreadsheet, provide its medicine names to every store and new store in Add Medicine prefix suggestions, and verify selection without auto-creating inventory.
+- [x] Medicine Name focuses first. Demo save/select readback restores manufacturer, rack, category and price while stock, MFG/expiry and batch stay empty; mobile has no overflow. Live-store readback awaits the existing connected-host field migration.
+- [x] Indexed 339,246 spreadsheet medicine names in shared lazy catalogue assets; prefix suggestion selection verified without seeding store inventory.
 
 # MEDIco pharmacy branding
-- [ ] Apply the supplied software logo, teal palette, pharmacy wording and contact/error/Why Choose Us images; verify public pages and admin display without changing existing data or billing.
+- [x] Applied supplied MEDIco logo, exact teal colours, pharmacy wording and requested images; public images, admin display and demo medicine flow verified; 53 regression tests pass.
 
 # Medicine inventory form
 - [x] Add all 21 pictured default medicine categories and custom entry; rename the button, dialog and save action to Add Medicine. Six tests pass; demo Tablet save/readback, reopening without duplicate options and phone-width overflow check pass; build OK. Live connected-store writes were not exercised; no schema update required for categories.

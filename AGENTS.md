@@ -46,4 +46,4 @@
 - Derive variant replenishment alerts through the shared variant helpers using persisted SKU thresholds with the inventory default as fallback; parent totals must never hide a low or sold-out SKU.
 - Resolve variant dates and collect pending entries through shared variant helpers before inventory writes; explicit independent dates must never inherit parent dates, and stable item draft keys prevent deleting one item from losing another item's entry.
 
-- Rebrand through shared logos/theme tokens, not store logos or data keys; lazy medicine-name shards and store-scoped autofill must never seed stock or reuse batch quantities/dates.
+- Branding preserves data keys; lazy medicine names/scoped autofill never seed stock or copy batches/dates.

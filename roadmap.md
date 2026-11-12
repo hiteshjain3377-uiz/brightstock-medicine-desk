@@ -1,6 +1,7 @@
 # POS medicine substitutes — approval first
 - [x] Inspect existing POS search and the spreadsheet's substitute/information fields; prepare the plan for approval.
-- [ ] Build and verify only after the user approves the plan.
+- [x] Built approved shared POS substitute search, explicit dataset links, information/comparison and pharmacist confirmation. Demo parent ₹17 and variant ₹21 sales reach receipts; phone/tablet/desktop layouts, offline cached/cold lookup, reconnect retry and category-hidden searches verified; 81 medicine/variant/GST/order/offline regression tests pass.
+- [ ] Verify authenticated live-store substitute checkout; session minting is blocked because the remixed project has no registered auth users, and separate store-service access remains unavailable. No real store stock or orders were changed.
 
 # Supplied installation icon
 - [x] Replaced installation/counter icons, favicon and WhatsApp preview with the supplied MEDIco icon.

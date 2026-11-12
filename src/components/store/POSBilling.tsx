@@ -14,6 +14,8 @@ import { getStorageModeSync } from "@/lib/storage-mode";
 import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, matchingCustomerNames } from "@/lib/customer-name-key";
 import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
 import { POSCouponBrowser } from "./POSCouponBrowser";
+import { POSMedicineSubstitutes } from "./POSMedicineSubstitutes";
+import { remainingMedicineStock, type MedicineStockItem, type MedicineStockVariant } from "@/lib/medicine-substitutes";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { blockAppRefresh } from "@/lib/app-update";
 import { Search, Plus, Minus, Trash2, ShoppingCart, CreditCard, Wallet, Banknote, Receipt, User, MapPin, Phone, ChefHat, Clock, Leaf, Star, Printer, Globe, MessageCircle, Award, Coins, ChevronUp, ScanBarcode, Camera, Undo2, TicketPercent } from "lucide-react";
@@ -77,7 +79,7 @@ interface Category {
   name: string;
 }
 
-interface CatalogItem {
+interface CatalogItem extends MedicineStockItem {
   id: string;
   category_id: string;
   name: string;
@@ -91,7 +93,7 @@ interface CatalogItem {
   display_order?: number | null;
 }
 
-interface ItemVariant {
+interface ItemVariant extends MedicineStockVariant {
   id: string;
   catalog_item_id: string;
   name: string;
@@ -200,6 +202,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   const [categories, setCategories] = useState<Category[]>([]);
   useEffect(() => { if (storeId) { void syncBillQrFromDb(storeId); void syncReceiptPopupFromDb(storeId); } }, [storeId]);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
+  const [rawMedicineItems, setRawMedicineItems] = useState<CatalogItem[]>([]);
+  const [rawMedicineVariants, setRawMedicineVariants] = useState<ItemVariant[]>([]);
+  const activeStoreRef = useRef(storeId);
+  activeStoreRef.current = storeId;
   const [variants, setVariants] = useState<ItemVariant[]>([]);
   const [modifiers, setModifiers] = useState<ItemModifier[]>([]);
   const [modifierDialog, setModifierDialog] = useState<{
@@ -588,7 +594,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const [catRes, itemRes, varRes, modRes, milestoneRes, promoRes, storeRes, loyaltyRes] = await Promise.all([
       cq(ck(storeId, "catalog:categories:active"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).eq("is_active", true).order("display_order"), { fresh: true }),
       cq(ck(storeId, "catalog:items"), () => supabase.from("salezy_catalog_items").select("*").eq("store_id", storeId).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "catalog:variants"), () => supabase.from("salezy_item_variants").select("*").eq("store_id", storeId).eq("is_available", true), { fresh: true }),
+      cq(ck(storeId, "catalog:variants:all"), () => supabase.from("salezy_item_variants").select("*").eq("store_id", storeId), { fresh: true }),
       cq(ck(storeId, "catalog:modifiers"), () => supabase.from("salezy_item_modifiers").select("*").eq("store_id", storeId), { fresh: true }),
       cq(ck(storeId, "discount_milestones"), () => supabase.from("salezy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }), { fresh: true }),
       cq(ck(storeId, "promo_codes"), () => supabase.from("salezy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true), { fresh: true }),
@@ -597,6 +603,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     ]);
     
     const pendingStock = await getUnsyncedRows(storeId, "catalog_items");
+    if (activeStoreRef.current !== storeId) return;
     const rawItems = (itemRes.data || []).map(item => ({ ...item, ...(pendingStock.find(r => r.id === item.id) || {}) })) as CatalogItem[];
     const displayableItems = getDisplayableCatalogItems(rawItems);
     const displayableItemIds = new Set(displayableItems.map((item) => item.id));
@@ -626,8 +633,10 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     );
 
     setCategories(catRes.data || []);
+    setRawMedicineItems(rawItems);
+    setRawMedicineVariants((varRes.data || []) as ItemVariant[]);
     setCatalogItems(displayableItems);
-    setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.catalog_item_id)));
+    setVariants((varRes.data || []).filter((variant) => displayableItemIds.has(variant.catalog_item_id) && variant.is_available !== false));
     setModifiers(uniqueDisplayableModifiers);
     setDiscountMilestones(milestoneRes.data || []);
     setDefaultPromotion((promoRes.data || []).find(p => p.code === DEFAULT_PROMOTION_CODE) || null);
@@ -820,6 +829,12 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+  const matchingMedicineItems = catalogItems.filter(item => {
+    if (item.store_id !== storeId || !item.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    const quantities = cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity }));
+    const skus = rawMedicineVariants.filter(row => row.catalog_item_id === item.id && row.store_id === storeId);
+    return skus.length ? skus.some(sku => sku.is_available !== false && remainingMedicineStock(item, sku, quantities) >= 1) : remainingMedicineStock(item, undefined, quantities) >= 1;
+  });
 
   useEffect(() => {
     setFocusedItemIdx(0);
@@ -905,6 +920,15 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     variant?: ItemVariant,
     selectedModifiers: { name: string; price: number }[] = [],
   ) => {
+    const stockCart = cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity }));
+    if ((variant && (variant.catalog_item_id !== item.id || variant.is_available === false)) || remainingMedicineStock(item, variant, stockCart) < 1) {
+      toast({ title: "Out of stock", description: "The selected medicine or variant has no remaining stock.", variant: "destructive" });
+      return;
+    }
+    if (!variant && rawMedicineVariants.some(row => row.catalog_item_id === item.id && row.store_id === storeId)) {
+      toast({ title: "Select a variant", description: "Choose a stocked variant for this medicine.", variant: "destructive" });
+      return;
+    }
     const basePrice = variant ? variant.price : item.price;
     const modsTotal = selectedModifiers.reduce((s, m) => s + (Number(m.price) || 0), 0);
     const price = basePrice + modsTotal;
@@ -1038,6 +1062,13 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       if (item.id === cartId) {
         if (item.isMembership) return item; // membership qty fixed at 1
         let newQty = Math.max(1, item.quantity + delta);
+        if (delta > 0 && item.catalogItem) {
+          const remaining = remainingMedicineStock(item.catalogItem, item.variant, cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity })));
+          if (remaining < delta) {
+            toast({ title: "Out of stock", description: "No additional stock remains for this medicine or variant.", variant: "destructive" });
+            return item;
+          }
+        }
         // Stock cap — total across cart lines for this catalog item must not exceed stock
         const mi = item.catalogItem;
         if (delta > 0 && mi && mi.stock !== null && mi.stock !== undefined) {
@@ -2490,6 +2521,18 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
         {/* Catalog Items Grid */}
         <div className="min-w-0">
+          <POSMedicineSubstitutes key={storeId} storeId={storeId} query={searchQuery}
+            items={rawMedicineItems} rawItems={rawMedicineItems} variants={rawMedicineVariants}
+            cart={cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity }))}
+            currency={cs} isOnline={isOnline} hasAvailableMatch={matchingMedicineItems.length > 0}
+            categoryHidden={matchingMedicineItems.length > 0 && filteredItems.length === 0}
+            showAll={() => setSelectedCategory("all")}
+            onAdd={(selected, selectedVariant) => {
+              const item = rawMedicineItems.find(item => item.id === selected.id && item.store_id === storeId);
+              const variant = selectedVariant ? variants.find(variant => variant.id === selectedVariant.id && variant.catalog_item_id === item?.id) : undefined;
+              if (!item || (selectedVariant && !variant)) return;
+              handleAddItemClick(item, variant);
+            }} />
           <div
             className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pt-2 pr-1 sm:pr-4 pb-4 outline-none"
             tabIndex={-1}

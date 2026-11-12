@@ -1,0 +1,2 @@
+# POS clinical reference
+- Keep clinical references in versioned lazy assets, not store rows; substitutes follow explicit dataset links through current-store stock and shared variant-date checks with pharmacist acknowledgement, so reference facts never imply verified equivalence.

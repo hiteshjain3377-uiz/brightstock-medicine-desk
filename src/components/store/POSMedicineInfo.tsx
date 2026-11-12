@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Info, RotateCcw, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { loadMedicineReference, referenceSource, type MedicineReference } from "@/lib/medicine-reference";
+import { loadMedicineReference, type MedicineReference } from "@/lib/medicine-reference";
 
 const NOT_PROVIDED = "Not provided in spreadsheet";
 
@@ -50,7 +50,6 @@ export function POSMedicineInfo({ name, onReturnToSearch }: { name: string; onRe
           <p className="text-xs text-muted-foreground">The supplied spreadsheet does not include an action field.</p>
         </>}
         <div className="flex items-start gap-2 border-t border-border pt-3 text-xs text-muted-foreground"><ShieldAlert className="h-4 w-4 shrink-0 text-primary" /><p>Reference information only. A pharmacist must verify prescription requirements and patient suitability before dispensing.</p></div>
-        <p className="text-xs text-muted-foreground break-words">Source: {referenceSource.source} · Version {referenceSource.version}. Missing information is not inferred.</p>
       </DialogContent>
     </Dialog>
   </>;

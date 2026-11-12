@@ -1,4 +1,5 @@
 # Architecture rules
+- Keep medicine unit choices scoped to Inventory and save manufacturer/rack location as independent item fields; never silently strip populated new fields on hosts awaiting the additive update or overwrite historical brand values.
 - Read optional store drug licenses through the shared store-scoped helper and render escaped license text on receipt paths; separate optional reads preserve billing on connected hosts awaiting the additive schema update.
 - Keep per-bill GST presentation and information in the shared PosBillGstControl while POS owns the saved default and override; imported visual references must not replace tax calculations or retail adapters.
 - Skip outbound add-on events for demo routes/demo store IDs and Local stores; validate dispatcher store UUIDs before host queries so simulated data never reaches real integrations.

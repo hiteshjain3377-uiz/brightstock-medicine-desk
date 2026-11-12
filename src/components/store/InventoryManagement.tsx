@@ -32,7 +32,8 @@ import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatE
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { PurchaseUnitSelect } from "./PurchaseUnitSelect";
+import { MedicineUnitSelect } from "./MedicineUnitSelect";
+import { medicineDetails } from "@/lib/medicine-inventory";
 import { generateUniqueBarcode } from "@/lib/barcode-generator";
 import { lookupItemByBarcode, isLookupCandidate } from "@/lib/barcode-lookup";
 import { useSubscriptionTier } from "@/hooks/useSubscriptionTier";
@@ -85,7 +86,8 @@ const EMPTY_FORM = {
   batch_number: "",
   manufacture_date: "",
   expiry_date: "",
-  brand: "",
+  manufacturer: "",
+  rack_location: "",
 };
 
 type ItemForm = typeof EMPTY_FORM;
@@ -358,7 +360,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       batch_number: f.batch_number.trim() || null,
       manufacture_date: f.manufacture_date || null,
       expiry_date: f.expiry_date || null,
-      brand: f.brand.trim() || null,
+      ...medicineDetails(f),
     };
   };
 
@@ -371,6 +373,9 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
       const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
       if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      if (["manufacturer", "rack_location"].includes(m[1]) && payload[m[1]]) {
+        return { id: undefined, error: { message: "Manufacturer and rack location need the connected store service update first. Your entries have been kept." } };
+      }
       delete payload[m[1]];
       res = await run();
     }
@@ -518,7 +523,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         ))}
         {canUseVariants && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-            <Input value={d.name} onChange={e => setD({ name: e.target.value })} placeholder="e.g. 200g, L, Red" aria-label="Variant name" />
+            <Input value={d.name} onChange={e => setD({ name: e.target.value })} placeholder="e.g. Pack of 10, 100ml" aria-label="Variant name" />
             <Input type="number" min="0" step="any" value={d.price} onChange={e => setD({ price: e.target.value })} placeholder={`${cs} Price`} aria-label="Variant price" />
             <Input type="number" min="0" step="any" value={d.stock} onChange={e => setD({ stock: e.target.value })} placeholder="Stock" aria-label="Variant stock" />
             <label className="text-xs text-muted-foreground">Alert at ≤
@@ -577,7 +582,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         batch_number: d.batch_number ?? "",
         manufacture_date: d.manufacture_date ?? "",
         expiry_date: d.expiry_date ?? "",
-        brand: d.brand ?? "",
+        manufacturer: d.manufacturer ?? "",
+        rack_location: d.rack_location ?? "",
       }));
       if (Array.isArray(d.variant_options) && d.variant_options.length) setVariantOptions(d.variant_options);
       else {
@@ -1047,8 +1053,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                     <TableHead>Item</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Price</TableHead>
-                    <TableHead className="text-center">Veg</TableHead>
-                    <TableHead className="text-center">Bestseller</TableHead>
                     <TableHead>Stock</TableHead>
                     <TableHead className="text-center">Available</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -1078,24 +1082,6 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         <Badge variant="secondary" className="text-xs">{item.category_name}</Badge>
                       </TableCell>
                       <TableCell className="font-medium">{cs}{item.price}</TableCell>
-                      <TableCell className="text-center">
-                        {item.is_vegetarian ? (
-                          <span className="inline-block w-4 h-4 border-2 border-green-600 rounded-sm">
-                            <span className="block w-2 h-2 bg-green-600 rounded-full m-auto mt-0.5" />
-                          </span>
-                        ) : (
-                          <span className="inline-block w-4 h-4 border-2 border-red-600 rounded-sm">
-                            <span className="block w-2 h-2 bg-red-600 rounded-full m-auto mt-0.5" />
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {item.is_bestseller && (
-                          <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-xs">
-                            <TrendingUp className="w-3 h-3 mr-1" /> Best
-                          </Badge>
-                        )}
-                      </TableCell>
                       <TableCell>
                         {editingStock?.id === item.id ? (
                           <div className="flex items-center gap-1">
@@ -1283,8 +1269,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                 <div className="contents">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Item Name *</Label>
-                    <Input value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Wireless Mouse" />
+                    <Label htmlFor="medicine-name" className="text-xs">Medicine Name *</Label>
+                    <Input id="medicine-name" value={formData.name} onChange={e => setFormData(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Paracetamol 500mg Tablet" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Category *</Label>
@@ -1309,27 +1295,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Item Type</Label>
-                  <div className="flex gap-2">
-                    {([["veg", "Veg"], ["nonveg", "Non-Veg"], ["na", "NA"]] as const).map(([val, label]) => (
-                      <Button key={val} type="button" size="sm"
-                        variant={formData.item_type === val ? "secondary" : "outline"}
-                        className={cn(formData.item_type === val && "ring-1 ring-primary")}
-                        onClick={() => setFormData(f => ({ ...f, item_type: val }))}>
-                        {val === "veg" && <span className="w-2 h-2 rounded-full bg-primary mr-1.5" />}
-                        {val === "nonveg" && <span className="w-2 h-2 rounded-full bg-destructive mr-1.5" />}
-                        {label}
-                      </Button>
-                    ))}
-                  </div>
-                  <p className="text-xs text-muted-foreground">NA shows no veg/non-veg marker in the list.</p>
+                  <Label htmlFor="medicine-manufacturer" className="text-xs">Manufacturer</Label>
+                  <Input id="medicine-manufacturer" value={formData.manufacturer} onChange={e => setFormData(f => ({ ...f, manufacturer: e.target.value }))} placeholder="Manufacturer" />
                 </div>
-
-                <div className="contents">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Brand</Label>
-                    <Input value={formData.brand} onChange={e => setFormData(f => ({ ...f, brand: e.target.value }))} placeholder="e.g. Haldiram, Levi's" />
-                  </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="medicine-rack" className="text-xs">Rack / Location</Label>
+                  <Input id="medicine-rack" value={formData.rack_location} onChange={e => setFormData(f => ({ ...f, rack_location: e.target.value }))} placeholder="e.g. A-12" />
                 </div>
 
                 <div className="contents">
@@ -1339,7 +1310,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Unit</Label>
-                    <PurchaseUnitSelect value={formData.purchase_unit} onChange={v => setFormData(f => ({ ...f, purchase_unit: v }))} />
+                    <MedicineUnitSelect value={formData.purchase_unit} onChange={v => setFormData(f => ({ ...f, purchase_unit: v }))} />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Selling Price/MRP ({cs}) *</Label>
@@ -1372,7 +1343,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
 
                 <div className="contents">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Batch</Label>
+                    <Label className="text-xs">Batch Number</Label>
                     <Input value={formData.batch_number} onChange={e => setFormData(f => ({ ...f, batch_number: e.target.value }))} placeholder="No." />
                   </div>
                   <div className="space-y-1.5">
@@ -1399,7 +1370,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       </Button>
                     </div>
                     <div className="contents">
-                      <Input value={ex.name} onChange={e => upd({ name: e.target.value })} placeholder={`Item ${i + 2} name`} />
+                      <Input value={ex.name} onChange={e => upd({ name: e.target.value })} aria-label={`Medicine Name ${i + 2}`} placeholder={`Medicine ${i + 2} name`} />
                       <Select value={ex.category_id || "__shared__"} onValueChange={v => upd({ category_id: v === "__shared__" ? "" : v })}>
                         <SelectTrigger><SelectValue placeholder="Category (shared)" /></SelectTrigger>
                         <SelectContent>
@@ -1408,21 +1379,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="flex gap-2">
-                      {([["veg", "Veg"], ["nonveg", "Non-Veg"], ["na", "NA"]] as const).map(([val, label]) => (
-                        <Button key={val} type="button" size="sm"
-                          variant={ex.item_type === val ? "secondary" : "outline"}
-                          className={cn(ex.item_type === val && "ring-1 ring-primary")}
-                          onClick={() => upd({ item_type: val })}>
-                          {val === "veg" && <span className="w-2 h-2 rounded-full bg-primary mr-1.5" />}
-                          {val === "nonveg" && <span className="w-2 h-2 rounded-full bg-destructive mr-1.5" />}
-                          {label}
-                        </Button>
-                      ))}
-                    </div>
+                    <div className="space-y-1.5"><Label htmlFor={`manufacturer-${ex.form_key}`} className="text-xs">Manufacturer</Label><Input id={`manufacturer-${ex.form_key}`} value={ex.manufacturer} onChange={e => upd({ manufacturer: e.target.value })} placeholder="Manufacturer" /></div>
+                    <div className="space-y-1.5"><Label htmlFor={`rack-${ex.form_key}`} className="text-xs">Rack / Location</Label><Input id={`rack-${ex.form_key}`} value={ex.rack_location} onChange={e => upd({ rack_location: e.target.value })} placeholder="e.g. A-12" /></div>
                     <div className="contents">
                       <div className="space-y-1.5"><Label className="text-xs">Stock</Label><Input type="number" min="0" step="any" value={ex.stock} onChange={e => upd({ stock: e.target.value })} placeholder="Shared" /></div>
-                      <div className="space-y-1.5"><Label className="text-xs">Unit</Label><PurchaseUnitSelect value={ex.purchase_unit} onChange={v => upd({ purchase_unit: v })} /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">Unit</Label><MedicineUnitSelect value={ex.purchase_unit} onChange={v => upd({ purchase_unit: v })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Selling Price/MRP ({cs})</Label><Input type="number" min="0" step="any" value={ex.price} onChange={e => upd({ price: e.target.value })} placeholder="Shared" /></div>
                     </div>
                     <div className="contents">
@@ -1434,7 +1395,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                       <div className="space-y-1.5"><Label className="text-xs">Tax %</Label><Input type="number" min="0" max="100" step="any" value={ex.gst_rate ?? ""} onChange={e => upd({ gst_rate: e.target.value })} placeholder="Shared" /></div>
                     </div>
                     <div className="contents">
-                      <div className="space-y-1.5"><Label className="text-xs">Batch</Label><Input value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="Shared" /></div>
+                      <div className="space-y-1.5"><Label className="text-xs">Batch Number</Label><Input value={ex.batch_number} onChange={e => upd({ batch_number: e.target.value })} placeholder="Shared" /></div>
                       <div className="space-y-1.5"><Label className="text-xs">MFG Date</Label><Input type="date" value={ex.manufacture_date} onChange={e => upd({ manufacture_date: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label className="text-xs">Expiry Date</Label><Input type="date" value={ex.expiry_date} onChange={e => upd({ expiry_date: e.target.value })} /></div>
                     </div>

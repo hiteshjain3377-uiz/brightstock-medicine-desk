@@ -1,3 +1,7 @@
+# Medicine inventory form
+- [x] Remove Veg/Bestseller table columns and match the medicine entry screenshot, including manufacturer/rack location and four inventory-only units. All 25 medicine/variant tests pass; desktop/phone demo add/edit reads back Generic manufacturer, A-12 and Pack, with no overflow or page errors; build OK. Historical brand/type/unit values remain untouched.
+- [ ] Apply the additive medicine inventory SQL on the separate connected store service and verify live saves; this project's Cloud database does not host salezy_catalog_items.
+
 # Store drug license
 - [x] Add optional General settings field and shared license display on POS, reprints, counter receipts, digital bills and stock-out receipts; preserve Local/demo adapters. Demo General save/reopening and cash checkout receipt verified on desktop and phone; billing total remains ₹4130 with ₹630 GST.
 - [ ] Apply docs/host-migrations/2026-11-12_salezy_drug_license.sql to the separate connected store service and verify live-store saving; this Cloud instance does not host salezy_stores and cannot apply that update. Do not migrate the unrelated stores table.

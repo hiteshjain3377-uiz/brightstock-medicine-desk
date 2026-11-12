@@ -1,3 +1,4 @@
+import { drugLicenseHtml } from "@/lib/drug-license";
 import { upiQrDataUrl } from "@/lib/qr";
 import { useState } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
@@ -95,6 +96,7 @@ interface PrintData {
     upiName?: string | null;
     logoUrl?: string | null;
     gstNumber?: string | null;
+    drugLicenseNumber?: string | null;
   };
   receipt: {
     orderNumber: string;
@@ -285,6 +287,7 @@ function renderReceiptBody(
           ${store.address ? `<p style="margin:2px 0;font-size:11px;color:#666;">${store.address}</p>` : ""}
           ${store.phone ? `<p style="margin:2px 0;font-size:11px;color:#666;">Tel: ${store.phone}</p>` : ""}
           ${store.gstNumber ? `<p style="margin:2px 0;font-size:11px;font-weight:bold;">GSTIN: ${store.gstNumber}</p>` : ""}
+          ${drugLicenseHtml(store.drugLicenseNumber) ? `<p style="margin:2px 0;font-size:11px;font-weight:bold;overflow-wrap:anywhere;">${drugLicenseHtml(store.drugLicenseNumber)}</p>` : ""}
           <p style="margin:8px 0 0;font-size:14px;font-weight:bold;letter-spacing:2px;">TAX INVOICE</p>
         </div>
 
@@ -379,6 +382,7 @@ function renderReceiptBody(
           ${store.address ? `<div style="font-size:8px;">${store.address}</div>` : ""}
           ${store.phone ? `<div style="font-size:8px;">Tel: ${store.phone}</div>` : ""}
           ${store.gstNumber ? `<div style="font-size:8px;font-weight:bold;">GSTIN: ${store.gstNumber}</div>` : ""}
+          ${drugLicenseHtml(store.drugLicenseNumber) ? `<div style="font-size:8px;font-weight:bold;overflow-wrap:anywhere;">${drugLicenseHtml(store.drugLicenseNumber)}</div>` : ""}
         </div>
 
         ${receipt.tokenNumber != null ? `<div style="border:1px solid #000;text-align:center;padding:2px 0;margin-bottom:4px;"><div style="font-size:8px;letter-spacing:1px;">TOKEN</div><div style="font-size:18px;font-weight:bold;line-height:1;">T-${String(receipt.tokenNumber).padStart(3,"0")}</div></div>` : ""}

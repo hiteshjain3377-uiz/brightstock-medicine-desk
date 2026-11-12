@@ -1,3 +1,7 @@
+# Store drug license
+- [x] Add optional General settings field and shared license display on POS, reprints, counter receipts, digital bills and stock-out receipts; preserve Local/demo adapters. Demo General save/reopening and cash checkout receipt verified on desktop and phone; billing total remains ₹4130 with ₹630 GST.
+- [ ] Apply docs/host-migrations/2026-11-12_salezy_drug_license.sql to the separate connected store service and verify live-store saving; this Cloud instance does not host salezy_stores and cannot apply that update. Do not migrate the unrelated stores table.
+
 # Uploaded GLAMzy POS design
 - [x] Remove the desktop catalog's fixed-height clipping; full bottom-row products scroll into view and the sticky cart keeps Add Order reachable. Desktop 1516×901 and phone 393×852 demo item-to-checkout checks pass; build OK. Billing logic unchanged.
 - [x] Match compatible search/grid spacing, bargain input, warning colours and GST information layout; preserve SALEzy scanning, retail actions, variants, payment calculations and persistence.

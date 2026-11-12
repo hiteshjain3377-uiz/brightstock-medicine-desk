@@ -1,3 +1,4 @@
+import { drugLicenseHtml } from "@/lib/drug-license";
 import { printHtmlDocument } from "@/lib/print-html";
 
 export interface StockOutPrintRow {
@@ -49,7 +50,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 export interface PrintOpts {
   storeName: string;
-  store?: { logoUrl?: string | null; tagline?: string | null; address?: string | null; phone?: string | null; gstNumber?: string | null };
+  store?: { logoUrl?: string | null; tagline?: string | null; address?: string | null; phone?: string | null; gstNumber?: string | null; drugLicenseNumber?: string | null };
   periodLabel: string;
   printedBy?: string;
   currency: string;
@@ -87,6 +88,7 @@ export function printStockOutSummary(rows: StockOutPrintRow[], o: PrintOpts) {
     ${s.address ? `<div style="font-size: 8px;white-space:pre-wrap">${esc(s.address)}</div>` : ""}
     ${s.phone ? `<div style="font-size: 8px">Tel: ${esc(s.phone)}</div>` : ""}
     ${s.gstNumber ? `<div style="font-size: 8px;font-weight:bold">GSTIN: ${esc(s.gstNumber)}</div>` : ""}
+    ${drugLicenseHtml(s.drugLicenseNumber) ? `<div style="font-size:8px;font-weight:bold;overflow-wrap:anywhere">${drugLicenseHtml(s.drugLicenseNumber)}</div>` : ""}
   </div>`);
 
   const title = `<div style="border:1px solid #000;text-align:center;padding:2px 0;margin:0 0 4px 0">

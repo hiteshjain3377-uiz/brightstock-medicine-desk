@@ -137,7 +137,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
   const doPrint = () => {
     let by = "";
     try { by = localStorage.getItem(`salezy:stockout-by:${storeId}`) || ""; } catch { /* ignore */ }
-    printStockOutSummary(filtered, { storeName: storeName || "Store", store: storeInfo ? { logoUrl: storeInfo.logo_url, tagline: storeInfo.tagline, address: storeInfo.address, phone: storeInfo.phone, gstNumber: storeInfo.gst_number } : undefined, periodLabel, printedBy: by, currency: cs, mode: printMode, paper });
+    printStockOutSummary(filtered, { storeName: storeName || "Store", store: storeInfo ? { logoUrl: storeInfo.logo_url, tagline: storeInfo.tagline, address: storeInfo.address, phone: storeInfo.phone, gstNumber: storeInfo.gst_number, drugLicenseNumber: storeInfo.drug_license_number } : undefined, periodLabel, printedBy: by, currency: cs, mode: printMode, paper });
   };
 
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });

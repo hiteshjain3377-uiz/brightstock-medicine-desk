@@ -1,3 +1,4 @@
+import { withStoreDrugLicense } from "@/lib/drug-license";
 import { canSaveCheckoutOffline } from "@/lib/offline/checkout-policy";
 import { billGstPricing, resolveBillGstMode } from "@/lib/pos-bill-gst";
 import { readPosGstSettings } from "@/lib/pos-gst-settings";
@@ -161,6 +162,7 @@ interface StoreSettings {
   contact_number: string | null;
   gst_percentage: number;
   gst_number: string | null;
+  drug_license_number: string | null;
   takeaway_packing_charge: number;
   upi_id: string | null;
   upi_name: string | null;
@@ -590,7 +592,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       cq(ck(storeId, "catalog:modifiers"), () => supabase.from("salezy_item_modifiers").select("*").eq("store_id", storeId), { fresh: true }),
       cq(ck(storeId, "discount_milestones"), () => supabase.from("salezy_discount_milestones").select("*").eq("store_id", storeId).order("threshold", { ascending: true }), { fresh: true }),
       cq(ck(storeId, "promo_codes"), () => supabase.from("salezy_promo_codes").select("*").eq("store_id", storeId).eq("is_active", true), { fresh: true }),
-      cq(ck(storeId, "store:pos_settings"), () => supabase.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(), { fresh: true }),
+      cq(ck(storeId, "store:pos_settings"), () => withStoreDrugLicense(supabase.from("salezy_stores").select("name, tagline, address, contact_number, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, logo_url, require_customer_details, whatsapp_bill_enabled, business_whatsapp_number, slug, default_bill_format, kot_bill_print_delay_ms").eq("id", storeId).maybeSingle(), storeId), { fresh: true }),
       cq(ck(storeId, "loyalty_discounts"), () => supabase.from("salezy_loyalty_discounts").select("*").eq("store_id", storeId).order("visit_threshold", { ascending: true }), { fresh: true }),
     ]);
     
@@ -644,6 +646,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         contact_number: storeRes.data.contact_number,
         gst_percentage: storeRes.data.gst_percentage || 0,
         gst_number: (storeRes.data as any).gst_number || null,
+        drug_license_number: storeRes.data.drug_license_number || null,
         takeaway_packing_charge: storeRes.data.takeaway_packing_charge || 0,
         upi_id: storeRes.data.upi_id,
         upi_name: storeRes.data.upi_name,
@@ -1837,6 +1840,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
           upiName: storeSettings.upi_name,
           logoUrl: storeSettings.logo_url,
           gstNumber: storeSettings.gst_number,
+                    drugLicenseNumber: storeSettings.drug_license_number,
         },
         receipt: {
           orderNumber: lastOrderData.orderNumber,
@@ -3421,6 +3425,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                     upiName: storeSettings.upi_name,
                     logoUrl: storeSettings.logo_url,
                     gstNumber: storeSettings.gst_number,
+                    drugLicenseNumber: storeSettings.drug_license_number,
                   }}
                   receipt={{
                     orderNumber: lastOrderData.orderNumber,

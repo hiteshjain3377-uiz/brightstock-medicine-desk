@@ -1,3 +1,4 @@
+import { withStoreDrugLicense } from "@/lib/drug-license";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { updateRow, getUnsyncedRows } from "@/lib/offline/writes";
 import { isOnlineNow, useConnectivity } from "@/lib/offline/connectivity";
@@ -128,11 +129,11 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
   }, [storeId]);
 
   const fetchStoreSettings = async () => {
-    const { data } = await cq(ck(storeId, "store:counter_settings"), () => supabase
+    const { data } = await cq(ck(storeId, "store:counter_settings"), () => withStoreDrugLicense(supabase
       .from("salezy_stores")
       .select("name, tagline, address, contact_number, gst_percentage, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
-      .single(), { fresh: true });
+      .single(), storeId), { fresh: true });
     if (data) setStoreSettings(data);
   };
 
@@ -442,6 +443,7 @@ export const CounterOrdersTab = ({ storeId, counterName }: CounterOrdersTabProps
         upiId: storeSettings.upi_id,
         upiName: storeSettings.upi_name,
         logoUrl: storeSettings.logo_url,
+        drugLicenseNumber: storeSettings.drug_license_number,
       },
       receipt: {
         orderNumber: order.order_number,

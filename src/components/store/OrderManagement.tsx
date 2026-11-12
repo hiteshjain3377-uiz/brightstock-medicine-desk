@@ -1,3 +1,4 @@
+import { withStoreDrugLicense } from "@/lib/drug-license";
 import { cq, ck } from "@/lib/offline/cached-query";
 import { updateRow, getUnsyncedRows } from "@/lib/offline/writes";
 import { isOnlineNow, useConnectivity } from "@/lib/offline/connectivity";
@@ -111,6 +112,7 @@ interface StoreSettings {
   contact_number: string | null;
   gst_percentage: number;
   gst_number: string | null;
+  drug_license_number: string | null;
   upi_id: string | null;
   upi_name: string | null;
   logo_url: string | null;
@@ -231,11 +233,11 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
   };
 
   const fetchStoreSettings = async () => {
-    const { data } = await cq(ck(storeId, "store:order_settings"), () => supabase
+    const { data } = await cq(ck(storeId, "store:order_settings"), () => withStoreDrugLicense(supabase
       .from("salezy_stores")
       .select("name, tagline, address, contact_number, gst_percentage, gst_number, upi_id, upi_name, logo_url, slug, default_bill_format, kot_bill_print_delay_ms")
       .eq("id", storeId)
-      .single(), { fresh: true });
+      .single(), storeId), { fresh: true });
     
     if (data) {
       setStoreSettings({
@@ -245,6 +247,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         contact_number: data.contact_number,
         gst_percentage: data.gst_percentage || 0,
         gst_number: (data as any).gst_number || null,
+        drug_license_number: data.drug_license_number || null,
         upi_id: data.upi_id,
         upi_name: data.upi_name,
         logo_url: (data as any).logo_url,
@@ -493,6 +496,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
         upiName: storeSettings.upi_name,
         logoUrl: storeSettings.logo_url,
         gstNumber: storeSettings.gst_number,
+                    drugLicenseNumber: storeSettings.drug_license_number,
       },
       receipt: {
         orderNumber: order.order_number,
@@ -1541,6 +1545,7 @@ export const OrderManagement = ({ storeId }: OrderManagementProps) => {
                   upiName: storeSettings.upi_name,
                   logoUrl: storeSettings.logo_url,
                   gstNumber: storeSettings.gst_number,
+                    drugLicenseNumber: storeSettings.drug_license_number,
                 }}
               />
             </div>

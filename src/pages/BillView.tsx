@@ -1,3 +1,4 @@
+import { withStoreDrugLicense } from "@/lib/drug-license";
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -52,6 +53,7 @@ const BillView = () => {
   const [notFound, setNotFound] = useState(false);
   const [currencySymbol, setCurrencySymbol] = useState("₹");
   const [storeTagline, setStoreTagline] = useState<string | null>(null);
+  const [storeDrugLicense, setStoreDrugLicense] = useState<string | null>(null);
   const [storeGstNumber, setStoreGstNumber] = useState<string | null>(null);
   const [storeGstPercent, setStoreGstPercent] = useState<number>(0);
 
@@ -103,11 +105,12 @@ const BillView = () => {
           items: Array.isArray((match as any).items) ? ((match as any).items as BillRecord["items"]) : null,
         };
         setBill(parsed as BillRecord);
-        const { data: storeData } = await supabase
+        const { data: storeData } = await withStoreDrugLicense(supabase
           .from("salezy_stores")
           .select("currency_symbol, tagline, gst_percentage, gst_number")
           .eq("id", parsed.store_id)
-          .maybeSingle();
+          .maybeSingle(), parsed.store_id);
+        setStoreDrugLicense(storeData?.drug_license_number || null);
         if (storeData?.currency_symbol) setCurrencySymbol(storeData.currency_symbol);
         if (storeData?.tagline) setStoreTagline(storeData.tagline);
         if ((storeData as any)?.gst_percentage) setStoreGstPercent(Number((storeData as any).gst_percentage) || 0);
@@ -216,6 +219,7 @@ const BillView = () => {
               )}
               {bill.store_phone && <div className="text-[11px] mt-0.5 opacity-90">📞 {bill.store_phone}</div>}
               {storeGstNumber && <div className="text-[11px] mt-0.5 font-semibold tracking-wide opacity-95">GSTIN: {storeGstNumber}</div>}
+              {storeDrugLicense && <div className="text-[11px] mt-0.5 font-semibold break-words">Drug License No.: {storeDrugLicense}</div>}
 
               <div className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full bg-white/20 backdrop-blur">
                 <span className="w-1.5 h-1.5 rounded-full bg-white" />

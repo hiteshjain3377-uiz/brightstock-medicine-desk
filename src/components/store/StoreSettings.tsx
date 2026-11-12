@@ -1,3 +1,4 @@
+import { drugLicenseSchema, normalizeDrugLicense, withStoreDrugLicense } from "@/lib/drug-license";
 import { prepareUploadedImage, imageDataUrl } from "@/lib/image-webp";
 import { blockAppRefresh } from "@/lib/app-update";
 import { getStaticUpiQr, syncStaticUpiQr } from "@/lib/upi-qr-cache";
@@ -82,6 +83,7 @@ interface StoreSettings {
   google_review_url: string;
   gst_percentage: number;
   gst_number: string;
+  drug_license_number: string;
   takeaway_packing_charge: number;
   upi_id: string;
   upi_name: string;
@@ -283,6 +285,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   const faceCanvasRef = useRef<HTMLCanvasElement>(null);
   const faceStreamRef = useRef<MediaStream | null>(null);
   
+  const savedDrugLicense = useRef<string | null>(null);
   const [settings, setSettings] = useState<StoreSettings>({
     name: "",
     tagline: "",
@@ -296,6 +299,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
     google_review_url: "",
     gst_percentage: 0,
     gst_number: "",
+    drug_license_number: "",
     takeaway_packing_charge: 0,
     upi_id: "",
     upi_name: "",
@@ -539,15 +543,16 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const fetchSettings = async () => {
     try {
-      const { data, error } = await cq(ck(storeId, "store:settings"), () => supabase
+      const { data, error } = await cq(ck(storeId, "store:settings"), () => withStoreDrugLicense(supabase
         .from("salezy_stores")
         .select("name, tagline, address, contact_number, google_location_url, google_review_url, gst_percentage, gst_number, takeaway_packing_charge, upi_id, upi_name, catalog_access_type, catalog_access_radius, catalog_open_time, catalog_close_time, latitude, longitude, zomato_api_key, swiggy_api_key, other_platform_name, other_platform_api_key, operations_display_enabled, logo_url, require_customer_details, whatsapp_bill_enabled, wallet_enabled, business_whatsapp_number, currency, cash_counters_enabled, catalog_link_password, inventory_link_password, orders_link_password, operations_link_password, reservation_link_password, customer_link_password, catalog_primary_color, catalog_bg_color, catalog_logo_url, catalog_theme, catalog_colors_swapped, slug")
         .eq("id", storeId)
-        .maybeSingle(), { fresh: true });
+        .maybeSingle(), storeId), { fresh: true });
 
       if (error) throw error;
 
       if (data) {
+        savedDrugLicense.current = normalizeDrugLicense(data.drug_license_number);
         void syncStaticUpiQr(storeId, data.upi_id, data.upi_name || data.name || "");
         setSettings({
           name: data.name || "",
@@ -562,6 +567,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           google_review_url: (data as any).google_review_url || "",
           gst_percentage: data.gst_percentage || 0,
           gst_number: (data as any).gst_number || "",
+          drug_license_number: data.drug_license_number || "",
           takeaway_packing_charge: data.takeaway_packing_charge || 0,
           upi_id: data.upi_id || "",
           upi_name: data.upi_name || "",
@@ -660,6 +666,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
   const handleSave = async () => {
     if (tierLoading) return;
+    const licenseResult = drugLicenseSchema.safeParse(settings.drug_license_number);
+    if (!licenseResult.success) {
+      toast({ title: "Invalid drug license number", description: licenseResult.error.issues[0]?.message, variant: "destructive" });
+      return;
+    }
     // Check if starter user selected pro-only features
     if (!isPro) {
       const proFeaturesSelected: string[] = [];
@@ -692,6 +703,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         Math.min(10000, Number(settings.kot_bill_print_delay_ms) || 1800)
       );
 
+      const savedLicense = normalizeDrugLicense(licenseResult.data);
+      const licenseChanged = savedLicense !== savedDrugLicense.current;
       const basePayload: Record<string, unknown> = {
           name: settings.name,
           tagline: settings.tagline,
@@ -705,6 +718,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           google_review_url: settings.google_review_url,
           gst_percentage: settings.gst_percentage,
           gst_number: settings.gst_number?.trim() || null,
+          ...(licenseChanged || savedLicense ? { drug_license_number: savedLicense } : {}),
           takeaway_packing_charge: settings.takeaway_packing_charge,
           upi_id: settings.upi_id,
           upi_name: settings.upi_name,
@@ -758,6 +772,8 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       }
 
       if (error) throw error;
+      savedDrugLicense.current = savedLicense;
+      await writeCached(ck(storeId, "store:drug_license"), { drug_license_number: savedLicense });
 
       try {
         localStorage.setItem(
@@ -794,7 +810,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
         try {
           const cached = await offlineDb.cached_reads.get(ck(storeId, name));
           if (cached?.payload && typeof cached.payload === "object") {
-            await writeCached(ck(storeId, name), { ...cached.payload, name: settings.name, upi_id: settings.upi_id, upi_name: settings.upi_name });
+            await writeCached(ck(storeId, name), { ...cached.payload, name: settings.name, upi_id: settings.upi_id, upi_name: settings.upi_name, drug_license_number: savedLicense });
           }
         } catch { /* Device cache is optional; the saved store remains authoritative. */ }
       }));
@@ -807,7 +823,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
       console.error("Error saving settings:", error);
       toast({
         title: "Error",
-        description: "Failed to save settings",
+        description: String((error as { message?: string })?.message || "").includes("drug_license_number") ? "Drug license saving needs the connected store service update first. Your settings were not saved." : "Failed to save settings",
         variant: "destructive",
       });
     } finally {
@@ -1660,6 +1676,11 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
                 maxLength={20}
               />
               <p className="text-xs text-muted-foreground">If provided, displayed on all bills below the store phone number</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="drug_license_number">Drug License Number (Optional)</Label>
+              <Input id="drug_license_number" value={settings.drug_license_number} onChange={(e) => handleChange("drug_license_number", e.target.value)} maxLength={200} />
             </div>
 
             <div className="space-y-2">

@@ -1,3 +1,4 @@
+import { normalizeDrugLicense } from "@/lib/drug-license";
 import { upiQrDataUrl } from "@/lib/qr";
 import { forwardRef } from "react";
 import { isBillQrEnabled } from "@/lib/bill-qr-visibility";
@@ -48,6 +49,7 @@ interface StoreInfo {
   address?: string | null;
   phone?: string | null;
   gstNumber?: string | null;
+  drugLicenseNumber?: string | null;
   upiId?: string | null;
   upiName?: string | null;
   logoUrl?: string | null;
@@ -129,6 +131,9 @@ export const PrintableReceipt = forwardRef<HTMLDivElement, PrintableReceiptProps
           )}
           {store.gstNumber && (
             <div style={{ fontSize: "8px", fontWeight: "bold" }}>GSTIN: {store.gstNumber}</div>
+          )}
+          {normalizeDrugLicense(store.drugLicenseNumber) && (
+            <div className="text-[8px] font-bold break-words">Drug License No.: {normalizeDrugLicense(store.drugLicenseNumber)}</div>
           )}
         </div>
 

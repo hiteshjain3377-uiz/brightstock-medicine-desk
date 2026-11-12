@@ -15,6 +15,7 @@ import { resolveDuesKey, customerKeyForOrder, customerSuggestionsFromOrders, mat
 import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/promo-code-suggestions";
 import { POSCouponBrowser } from "./POSCouponBrowser";
 import { POSMedicineSubstitutes } from "./POSMedicineSubstitutes";
+import { shouldRedirectPosTyping } from "@/lib/pos-search-keyboard";
 import { remainingMedicineStock, type MedicineStockItem, type MedicineStockVariant } from "@/lib/medicine-substitutes";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { blockAppRefresh } from "@/lib/app-update";
@@ -490,6 +491,23 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     if (counterName) setSelectedCounter(counterName);
   }, [counterName]);
 
+  useEffect(() => {
+    const redirectTyping = (event: KeyboardEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const editing = !!target?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"]');
+      const modalOpen = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')).some(dialog => dialog.getClientRects().length > 0 && dialog.dataset.state !== "closed");
+      const search = medicineSearchRef.current;
+      if (!search || !shouldRedirectPosTyping(event, editing, modalOpen)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      search.focus({ preventScroll: true });
+      setSearchQuery(previous => previous + event.key);
+      requestAnimationFrame(() => search.setSelectionRange(search.value.length, search.value.length));
+    };
+    window.addEventListener("keydown", redirectTyping, true);
+    return () => window.removeEventListener("keydown", redirectTyping, true);
+  }, []);
+
   // Global Space shortcut → open "Add Order" (Complete Order) dialog.
   // Capture phase is intentional: focused buttons fire their own keyboard click
   // later, so Space must be intercepted before any variant/add-on chip sees it.
@@ -512,6 +530,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (!isSpaceShortcut(e)) return;
+      if (isTypingTarget(e.target)) return;
       if (isCheckoutOpen || couponBrowserOpen) return;
       if (cartCountRef.current === 0) return;
       stopSpaceActivation(e);

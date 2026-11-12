@@ -1,4 +1,5 @@
 # Pharmacy demo, share preview and POS search
+- [x] Redirect plain POS typing from category/cart/action controls to medicine search; barcode and checkout inputs, dialogs, shortcuts and multi-word names remain usable. Demo browser flow passes without runtime errors; 24 keyboard/medicine/GST tests pass.
 - [x] Set the exact supplied pharmacy image for static social metadata; public image returns 200. Publication and social-app cache refresh are still needed for previously shared links.
 - [x] Replace demo electronics, categories, packaging variants and linked demo orders with pharmacy examples; prices and quantities are illustrative only.
 - [x] Focus POS search on opening and after successful keyboard, card, variant and barcode additions; desktop and phone checks pass with no runtime errors. Dialog closing also returns focus without interrupting open reviews.

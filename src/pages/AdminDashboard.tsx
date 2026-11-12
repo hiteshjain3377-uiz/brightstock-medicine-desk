@@ -4,7 +4,7 @@ import { useOfflineStore } from "@/hooks/useOfflineStore";
 import { SyncStatusChip } from "@/components/offline/SyncStatusChip";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { SOFTWARE_LOGO_URL as salezyLogo } from "@/lib/brand";
-import { SOFTWARE_ICON_URL as salezyIcon } from "@/lib/brand";
+import pharmacySidebarLogo from "@/assets/medico/sidebar-pharmacy.webp.asset.json";
 import { useNavigate } from "react-router-dom";
 import { 
   LogOut, LayoutDashboard, UtensilsCrossed, 
@@ -408,7 +408,7 @@ const AdminDashboard = () => {
               <img src={salezyLogo} alt="MEDIco" className="h-12" />
             </div>
           ) : (
-            <img src={salezyIcon} alt="MEDIco" className="h-10 w-10 object-contain" />
+            <img src={pharmacySidebarLogo.url} alt="MEDIco pharmacy" className="h-10 w-10 object-contain" />
           )}
         </div>
       </div>
@@ -567,6 +567,7 @@ const AdminDashboard = () => {
             size="icon"
             className="absolute top-20 -right-3 h-6 w-6 rounded-full border border-border bg-card shadow-sm hover:bg-muted z-10"
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {sidebarCollapsed ? (
               <ChevronRight className="h-3 w-3" />

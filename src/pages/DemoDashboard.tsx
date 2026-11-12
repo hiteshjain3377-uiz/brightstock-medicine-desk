@@ -17,7 +17,7 @@ const DemoDashboard = () => {
     try {
       localStorage.setItem(
         "currentStore",
-        JSON.stringify({ id: DEMO_STORE_ID, name: "MEDIco Electronics" }),
+        JSON.stringify({ id: DEMO_STORE_ID, name: "MEDIco Pharmacy" }),
       );
       localStorage.setItem(`MEDIco:storage-mode:${DEMO_STORE_ID}`, "cloud");
     } catch {}

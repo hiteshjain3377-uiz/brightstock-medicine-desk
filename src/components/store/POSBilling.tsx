@@ -2463,7 +2463,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   );
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-stretch gap-4 max-w-full pb-24 lg:pb-0 lg:h-[calc(100dvh-11.5rem)] lg:overflow-hidden">
+    <div className="flex flex-col lg:flex-row lg:items-stretch gap-4 max-w-full pb-24 lg:pb-0 lg:h-[calc(100dvh-7rem)] lg:overflow-hidden">
 
       {/* Counter selector removed as requested */}
       {/* Catalog Section */}

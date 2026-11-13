@@ -1,4 +1,5 @@
 import { ReturnsAnalyticsCard } from "./ReturnsAnalyticsCard";
+import { ManufacturerSales } from "./ManufacturerSales";
 import { lineBillRevenue, formatReportCurrency } from "@/lib/report-calculations";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1430,6 +1431,8 @@ export function StoreAnalytics({ storeId }: StoreAnalyticsProps) {
           </CardContent>
         </Card>
       </div>
+
+      <ManufacturerSales storeId={storeId} from={dateRange.from} to={dateRange.to} currency={cs} />
 
       {/* Charts Row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

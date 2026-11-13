@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { StockOutDialog, type StockOutTarget } from "./StockOutDialog";
 import { StockOutHistory } from "./StockOutHistory";
 import { CustomerReturnsTab } from "./CustomerReturnsTab";
+import { SlowMovingStock } from "./SlowMovingStock";
 import { getNearExpiryDays, setNearExpiryDays, expiryState, expiryLabel, formatExpiryDate, daysUntilExpiry } from "@/lib/inventory-expiry";
 import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
@@ -69,6 +70,9 @@ interface InventoryItem {
   manufacture_date?: string | null;
   packaging?: Record<string, any> | null;
   medicine_batches?: unknown;
+  created_at?: string | null;
+  manufacturer?: string | null;
+  rack_location?: string | null;
 }
 
 interface Category {
@@ -193,7 +197,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     setLoading(true);
     const [{ data: cats }, { data: catalogItems }, { data: allItems }] = await Promise.all([
       cq(ck(storeId, "inv:categories"), () => supabase.from("salezy_catalog_categories").select("id, name").eq("store_id", storeId).order("display_order"), { fresh: true }),
-      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
+      cq(ck(storeId, "inv:tracked_items"), () => supabase.from("salezy_catalog_items").select("id, name, description, price, is_veg, is_vegetarian, is_bestseller, is_available, stock, category_id, expiry_date, manufacture_date, created_at").eq("store_id", storeId).not("stock", "is", null).order("name"), { fresh: true }),
       cq(ck(storeId, "inv:item_names"), () => supabase.from("salezy_catalog_items").select("name").eq("store_id", storeId).order("name"), { fresh: true }),
     ]);
     setAllItemNames((allItems || []).map(i => i.name));
@@ -1025,6 +1029,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
             )}
           </TabsTrigger>
           <TabsTrigger value="stock-out-history">Stock Out History</TabsTrigger>
+          <TabsTrigger value="slow-moving">Dead / Slow-Moving Stock</TabsTrigger>
           <TabsTrigger value="customer-returns">Customer Returns</TabsTrigger>
         </TabsList>
         <TabsContent value="inventory" className="space-y-6 mt-0">
@@ -1403,6 +1408,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="slow-moving" className="mt-0">
+          <SlowMovingStock storeId={storeId} items={items} />
         </TabsContent>
 
         <TabsContent value="customer-returns" className="mt-0">

@@ -1,3 +1,8 @@
+# Pharmacy sales and stock reports
+- [x] Add Top Manufacturers/Brands revenue rankings to Analytics using its selected dates; include shares, bill counts and unassigned sales.
+- [x] Add a separate Dead / Slow-Moving Stock Inventory tab with 30/60/90-day filters, current stock, last sale, manufacturer/rack search and aged never-sold medicines.
+- [x] All 21 reporting tests pass; populated demo manufacturer readback, 75-day stock inclusion at 30/60 and exclusion at 90, rack search and phone layout verified without page errors; build OK. Live-store access remains unavailable as tracked below; no store data or schema changes.
+
 # Pharmacy demo, share preview and POS search
 - [x] Add information buttons to all selected POS medicine cards, including variants. Demo Cetirizine reads exact spreadsheet composition/uses/therapeutic class; unmatched Amlodipine shows missing information without inference. Action is explicitly absent from the source. Desktop/phone details, retained cart and search-focus restoration verified; 24 regressions pass. No store writes or schema changes.
 - [x] Redirect plain POS typing from category/cart/action controls to medicine search; barcode and checkout inputs, dialogs, shortcuts and multi-word names remain usable. Demo browser flow passes without runtime errors; 24 keyboard/medicine/GST tests pass.

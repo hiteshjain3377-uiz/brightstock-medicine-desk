@@ -16,6 +16,7 @@ import { activePromoCodes, matchingPromoCodes, meetsPromoMinimum } from "@/lib/p
 import { POSCouponBrowser } from "./POSCouponBrowser";
 import { POSMedicineSubstitutes } from "./POSMedicineSubstitutes";
 import { POSMedicineInfo } from "./POSMedicineInfo";
+import { packagingFromRow, hasPackaging, linePrice, baseUnitsForSale, unitLabel } from "@/lib/medicine-packaging";
 import { shouldRedirectPosTyping } from "@/lib/pos-search-keyboard";
 import { remainingMedicineStock, type MedicineStockItem, type MedicineStockVariant } from "@/lib/medicine-substitutes";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
@@ -123,12 +124,25 @@ interface CartItem {
   membershipId?: string;
   /** Negotiated per-unit price (Bargain Price feature). Undefined = regular price. */
   bargainUnitPrice?: number;
+  /** Strip/pack vs loose units for medicines with packing details (base item only). */
+  sellMode?: "pack" | "loose";
 }
+
+/** Packing for a cart line; variants and unpacked medicines sell 1 unit per quantity. */
+const linePacking = (item: Pick<CartItem, "catalogItem" | "variant">) =>
+  item.catalogItem && !item.variant && hasPackaging(item.catalogItem as any) ? packagingFromRow(item.catalogItem as any) : null;
+/** Base stock units used by a cart line (1 strip of 10 = 10). */
+const cartLineUnits = (item: CartItem) => {
+  const pk = linePacking(item);
+  return pk ? baseUnitsForSale(item.quantity, item.sellMode ?? "pack", pk) : item.quantity;
+};
+const stockRows = (cart: CartItem[]) => cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: cartLineUnits(row) }));
 
 /** Regular (list) unit price of a cart line, including modifiers. */
 const regularUnitPrice = (item: CartItem) => {
   if (item.isMembership) return item.totalPrice / Math.max(1, item.quantity);
-  const base = item.variant ? item.variant.price : (item.catalogItem?.price || 0);
+  const pk = linePacking(item);
+  const base = item.variant ? item.variant.price : pk ? linePrice(item.catalogItem?.price || 0, item.sellMode ?? "pack", pk) : (item.catalogItem?.price || 0);
   const mods = (item.modifiers || []).reduce((s, m) => s + (Number(m.price) || 0), 0);
   return base + mods;
 };
@@ -856,7 +870,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
   });
   const matchingMedicineItems = catalogItems.filter(item => {
     if (item.store_id !== storeId || !item.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-    const quantities = cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity }));
+    const quantities = stockRows(cart);
     const skus = rawMedicineVariants.filter(row => row.catalog_item_id === item.id && row.store_id === storeId);
     return skus.length ? skus.some(sku => sku.is_available !== false && remainingMedicineStock(item, sku, quantities) >= 1) : remainingMedicineStock(item, undefined, quantities) >= 1;
   });
@@ -938,15 +952,20 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
 
   // Total quantity of a catalog item already in cart (across all variants)
   const getCartQtyForItem = (itemId: string) =>
-    cart.reduce((sum, c) => sum + (c.catalogItem?.id === itemId ? c.quantity : 0), 0);
+    cart.reduce((sum, c) => sum + (c.catalogItem?.id === itemId ? cartLineUnits(c) : 0), 0);
 
   const addToCart = (
     item: CatalogItem,
     variant?: ItemVariant,
     selectedModifiers: { name: string; price: number }[] = [],
   ) => {
-    const stockCart = cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity }));
-    if ((variant && (variant.catalog_item_id !== item.id || variant.is_available === false)) || remainingMedicineStock(item, variant, stockCart) < 1) {
+    const stockCart = stockRows(cart);
+    const pk = !variant && hasPackaging(item as any) ? packagingFromRow(item as any) : null;
+    const leftUnits = remainingMedicineStock(item, variant, stockCart);
+    // Sell a full pack when possible; fall back to loose units if only part of a pack remains.
+    const sellMode: "pack" | "loose" = pk && pk.units_per_pack > 1 && pk.allow_loose_sale && leftUnits < pk.units_per_pack ? "loose" : "pack";
+    const unitsNeeded = pk ? baseUnitsForSale(1, sellMode, pk) : 1;
+    if ((variant && (variant.catalog_item_id !== item.id || variant.is_available === false)) || leftUnits < unitsNeeded) {
       toast({ title: "Out of stock", description: "The selected medicine or variant has no remaining stock.", variant: "destructive" });
       return;
     }
@@ -954,14 +973,14 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       toast({ title: "Select a variant", description: "Choose a stocked variant for this medicine.", variant: "destructive" });
       return;
     }
-    const basePrice = variant ? variant.price : item.price;
+    const basePrice = variant ? variant.price : pk ? linePrice(item.price, sellMode, pk) : item.price;
     const modsTotal = selectedModifiers.reduce((s, m) => s + (Number(m.price) || 0), 0);
     const price = basePrice + modsTotal;
     // Stock enforcement — block if adding 1 more would exceed available stock.
     // null stock = unlimited (untracked).
     if (item.stock !== null && item.stock !== undefined) {
       const alreadyInCart = getCartQtyForItem(item.id);
-      if (alreadyInCart + 1 > item.stock) {
+      if (alreadyInCart + unitsNeeded > item.stock) {
         toast({
           title: "Out of stock",
           description: `Only ${item.stock} ${item.name} available in stock.`,
@@ -978,6 +997,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
     const existingIndex = cart.findIndex(c => {
       if (c.catalogItem?.id !== item.id) return false;
       if (c.variant?.id !== variant?.id) return false;
+      if ((c.sellMode ?? "pack") !== sellMode) return false;
       const cKey = (c.modifiers || [])
         .map(m => `${m.name.trim().toLowerCase()}:${Number(m.price || 0).toFixed(2)}`)
         .sort()
@@ -999,6 +1019,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         quantity: 1,
         modifiers: selectedModifiers,
         totalPrice: price,
+        ...(pk ? { sellMode } : {}),
       }];
       cartCountRef.current = updated.length;
       setCart(updated);
@@ -1089,8 +1110,9 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         if (item.isMembership) return item; // membership qty fixed at 1
         let newQty = Math.max(1, item.quantity + delta);
         if (delta > 0 && item.catalogItem) {
-          const remaining = remainingMedicineStock(item.catalogItem, item.variant, cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity })));
-          if (remaining < delta) {
+          const remaining = remainingMedicineStock(item.catalogItem, item.variant, stockRows(cart));
+          const pkq = linePacking(item);
+          if (remaining < (pkq ? baseUnitsForSale(delta, item.sellMode ?? "pack", pkq) : delta)) {
             toast({ title: "Out of stock", description: "No additional stock remains for this medicine or variant.", variant: "destructive" });
             return item;
           }
@@ -1099,16 +1121,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         const mi = item.catalogItem;
         if (delta > 0 && mi && mi.stock !== null && mi.stock !== undefined) {
           const otherLinesQty = cart.reduce(
-            (s, c) => s + (c.id !== cartId && c.catalogItem?.id === mi.id ? c.quantity : 0),
+            (s, c) => s + (c.id !== cartId && c.catalogItem?.id === mi.id ? cartLineUnits(c) : 0),
             0,
           );
-          if (otherLinesQty + newQty > mi.stock) {
+          const per = cartLineUnits({ ...item, quantity: 1 });
+          if (otherLinesQty + newQty * per > mi.stock) {
             toast({
               title: "Out of stock",
               description: `Only ${mi.stock} ${mi.name} available in stock.`,
               variant: "destructive",
             });
-            newQty = Math.max(1, mi.stock - otherLinesQty);
+            newQty = Math.max(1, Math.floor((mi.stock - otherLinesQty) / per));
           }
         }
         const unitPrice = effectiveUnitPrice(item);
@@ -1116,6 +1139,19 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
       }
       return item;
     }));
+  };
+
+  const setLineSellMode = (cartId: string, mode: "pack" | "loose") => {
+    const line = cart.find(c => c.id === cartId);
+    const pk = line && linePacking(line);
+    if (!line || !pk || (line.sellMode ?? "pack") === mode) return;
+    const next = { ...line, sellMode: mode, quantity: 1, bargainUnitPrice: undefined };
+    const others = stockRows(cart.filter(c => c.id !== cartId));
+    if (remainingMedicineStock(line.catalogItem!, undefined, others) < cartLineUnits(next)) {
+      toast({ title: "Out of stock", description: `Not enough stock to sell a full ${pk.pack_unit}.`, variant: "destructive" });
+      return;
+    }
+    setCart(cart.map(c => c.id === cartId ? { ...next, totalPrice: round2(regularUnitPrice(next)) } : c));
   };
 
   const removeFromCart = (cartId: string) => {
@@ -1582,8 +1618,11 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         ? (item.customName || "Membership")
         : item.variant
           ? `${item.catalogItem!.name} (${item.variant.name})`
-          : item.catalogItem!.name,
+          : linePacking(item) && linePacking(item)!.units_per_pack > 1
+            ? `${item.catalogItem!.name} (${unitLabel((item.sellMode ?? "pack") === "loose" ? linePacking(item)!.base_unit : linePacking(item)!.pack_unit, item.quantity)})`
+            : item.catalogItem!.name,
       quantity: item.quantity,
+      ...(linePacking(item) && cartLineUnits(item) !== item.quantity ? { stock_units: cartLineUnits(item), sell_unit: item.sellMode ?? "pack" } : {}),
       unit_price: item.isMembership
         ? item.totalPrice
         : item.bargainUnitPrice != null
@@ -2179,6 +2218,17 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
                       {item.isMembership ? item.customName : item.catalogItem?.name}
                       {item.variant && <span className="text-muted-foreground"> ({item.variant.name})</span>}
                     </h4>
+                    {(() => { const pk = linePacking(item); if (!pk || pk.units_per_pack <= 1) return null; const mode = item.sellMode ?? "pack";
+                      return pk.allow_loose_sale ? (
+                        <div className="mt-1 inline-flex rounded-md border border-border overflow-hidden text-[11px]" role="group" aria-label="Sell as">
+                          {(["pack", "loose"] as const).map(m => (
+                            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setLineSellMode(item.id, m)}
+                              className={`px-2 py-0.5 ${mode === m ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}>
+                              {m === "pack" ? `${pk.pack_unit} of ${pk.units_per_pack}` : `Loose ${pk.base_unit}`}
+                            </button>
+                          ))}
+                        </div>
+                      ) : <p className="text-[11px] text-muted-foreground mt-0.5">{pk.pack_unit} of {pk.units_per_pack} {unitLabel(pk.base_unit, pk.units_per_pack)}</p>; })()}
                     {!item.isMembership && item.modifiers.length > 0 && (
                       <div className="mt-1 space-y-0.5">
                         {item.modifiers.map((mod) => (
@@ -2554,7 +2604,7 @@ export const POSBilling = ({ storeId, counterName, hideCounterSelector }: POSBil
         <div className="min-w-0">
           <POSMedicineSubstitutes key={storeId} storeId={storeId} query={searchQuery}
             items={rawMedicineItems} rawItems={rawMedicineItems} variants={rawMedicineVariants}
-            cart={cart.filter(row => row.catalogItem).map(row => ({ itemId: row.catalogItem?.id || "", variantId: row.variant?.id, quantity: row.quantity }))}
+            cart={stockRows(cart)}
             currency={cs} isOnline={isOnline} hasAvailableMatch={matchingMedicineItems.length > 0}
             categoryHidden={matchingMedicineItems.length > 0 && filteredItems.length === 0}
             showAll={() => setSelectedCategory("all")}

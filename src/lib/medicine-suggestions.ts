@@ -25,7 +25,13 @@ export async function loadMedicineNames(query: string): Promise<string[]> {
 }
 
 /** Copy only stable store-owned fields; new batch quantities and dates stay untouched. */
-export function previousMedicineDetails(record: Record<string, unknown>): Record<string, string> {
+export function previousMedicineDetails(record: Record<string, unknown>): Record<string, string | boolean> {
   const fields = ["category_id", "purchase_unit", "price", "barcode", "hsn_code", "gst_rate", "sku", "manufacturer", "rack_location"];
-  return Object.fromEntries(fields.map(field => [field, record[field] == null ? "" : String(record[field])]));
+  const out: Record<string, string | boolean> = Object.fromEntries(fields.map(field => [field, record[field] == null ? "" : String(record[field])]));
+  if (record.base_unit) {
+    for (const f of ["base_unit", "pack_unit", "units_per_pack", "packs_per_box", "content_size_value", "content_size_unit"]) out[f] = record[f] == null ? "" : String(record[f]);
+    out.allow_loose_sale = record.allow_loose_sale === true;
+    out.packaging_touched = true;
+  }
+  return out;
 }

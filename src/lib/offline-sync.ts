@@ -66,6 +66,7 @@ export async function syncPendingOrders(): Promise<{ synced: number; failed: num
             variant_id: item.variant_id || null,
             modifiers: item.modifiers || null,
             special_instructions: item.special_instructions || null,
+            ...(item.stock_units != null ? { stock_units: item.stock_units, sell_unit: item.sell_unit ?? null } : {}),
           }));
 
           const { error: itemsError } = await supabase.from("salezy_order_items").upsert(orderItems, { onConflict: "id" });

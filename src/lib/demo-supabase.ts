@@ -96,6 +96,14 @@ function buildSeed(): Tables {
 
   items.forEach((medicine, index) => { medicine.barcode = `DEMO-MED-${String(index + 1).padStart(3, "0")}`; });
 
+  // Strip/loose packing examples (stock is counted in the smallest unit).
+  const pack = (n: string, p: Row) => { const row = items.find(i => i.name === n); if (row) Object.assign(row, p); };
+  const strip10 = { base_unit: "Tablet", pack_unit: "Strip", units_per_pack: 10, packs_per_box: 10, allow_loose_sale: true, content_size_value: null, content_size_unit: null };
+  pack("Metformin 500mg Tablet", { ...strip10, stock: 150 });
+  pack("Amlodipine 5mg Tablet", { ...strip10, stock: 186 });
+  pack("Ambroxol 15mg/5ml Syrup", { base_unit: "Bottle", pack_unit: "Carton", units_per_pack: 1, packs_per_box: null, allow_loose_sale: false, content_size_value: 100, content_size_unit: "ml" });
+  pack("Clotrimazole 1% Cream", { base_unit: "Tube", pack_unit: "Box", units_per_pack: 1, packs_per_box: null, allow_loose_sale: false, content_size_value: 15, content_size_unit: "gm" });
+
   // Packaging variants retain their own price and stock.
   const findItem = (n: string) => {
     const found = items.find(x => x.name === n);

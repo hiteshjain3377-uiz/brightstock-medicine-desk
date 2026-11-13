@@ -15,6 +15,8 @@ All files are **idempotent** — safe to re-run.
 
 ## Run order
 
+For strip/pack and loose medicine selling, apply `2026-11-13_salezy_medicine_packaging.sql` to the connected store service. Until then, medicines with more than one unit per pack cannot be saved (entries are kept) and everything else works as before.
+
 For country-managed signup states, apply `2026-11-01_salezy_signup_states.sql` to the connected SALEzy store service before saving state lists. Both signup pages retain Store GST No. and State in the existing store details; paid signups retain these values in their pending signup payload too. This project's Cloud database does not contain these connected-service tables, so the update is supplied here rather than applied to an unrelated database.
 
 For an existing connected SALEzy store service, apply `2026-10-31_salezy_variant_dates.sql` to enable independent variant MFG/expiry dates. This is an external-host update; it is not applied by this project's Cloud tools. Existing grants and policies are unchanged.

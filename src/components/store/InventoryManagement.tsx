@@ -33,6 +33,8 @@ import * as XLSX from "xlsx";
 import { useCurrency } from "@/hooks/useCurrency";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { MedicineUnitSelect } from "./MedicineUnitSelect";
+import { MedicinePackagingFields, formToPackaging, packagingBaseUnits } from "./MedicinePackagingFields";
+import { presetForCategory, packagingFromRow, packagingPayload, formatStock, hasPackaging, type StockEntryMode } from "@/lib/medicine-packaging";
 import { medicineDetails } from "@/lib/medicine-inventory";
 import { MedicineNameInput } from "./MedicineNameInput";
 import { medicineNameKey, previousMedicineDetails } from "@/lib/medicine-suggestions";
@@ -61,6 +63,7 @@ interface InventoryItem {
   category_name?: string;
   expiry_date?: string | null;
   manufacture_date?: string | null;
+  packaging?: Record<string, any> | null;
 }
 
 interface Category {
@@ -91,6 +94,17 @@ const EMPTY_FORM = {
   expiry_date: "",
   manufacturer: "",
   rack_location: "",
+  base_unit: "",
+  pack_unit: "",
+  units_per_pack: "1",
+  packs_per_box: "",
+  content_size_value: "",
+  content_size_unit: "",
+  allow_loose_sale: false,
+  stock_mode: "loose" as StockEntryMode,
+  stock_qty: "",
+  packaging_touched: false,
+  original_units_per_pack: "",
 };
 
 type ItemForm = typeof EMPTY_FORM;
@@ -187,8 +201,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
     // Optional read: hosts awaiting the medicine-fields update simply show "—".
     const extras: Record<string, { manufacturer?: string | null; rack_location?: string | null }> = {};
     try {
-      const { data: ex, error: exErr } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location").eq("store_id", storeId).not("stock", "is", null);
+      const { data: ex, error: exErr } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location, base_unit, pack_unit, units_per_pack, packs_per_box, allow_loose_sale").eq("store_id", storeId).not("stock", "is", null);
       if (!exErr) (ex || []).forEach((r: any) => { extras[r.id] = r; });
+      else {
+        const { data: ex2 } = await (supabase.from("salezy_catalog_items") as any).select("id, manufacturer, rack_location").eq("store_id", storeId).not("stock", "is", null);
+        (ex2 || []).forEach((r: any) => { extras[r.id] = r; });
+      }
     } catch { /* column not available yet */ }
     const enriched = (catalogItems || []).map(item => ({
       ...item,
@@ -200,6 +218,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       category_name: categoryMap[item.category_id] || "Uncategorized",
       manufacturer: (pending.find(r => r.id === item.id) as any)?.manufacturer ?? extras[item.id]?.manufacturer ?? null,
       rack_location: (pending.find(r => r.id === item.id) as any)?.rack_location ?? extras[item.id]?.rack_location ?? null,
+      packaging: { ...(extras[item.id] || {}), ...((pending.find(r => r.id === item.id) as any) || {}) },
     }));
     setItems(enriched);
     setLoading(false);
@@ -368,7 +387,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
   );
 
   const buildPayload = (f: ItemForm): Record<string, unknown> => {
-    const stockNum = parseFloat(f.stock);
+    const packed = !!f.base_unit;
+    const stockNum = packed && f.stock_qty !== "" ? packagingBaseUnits(f) : parseFloat(f.stock);
     const vegFlag = f.item_type === "veg" ? true : f.item_type === "nonveg" ? false : null;
     return {
       store_id: storeId,
@@ -388,6 +408,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       manufacture_date: f.manufacture_date || null,
       expiry_date: f.expiry_date || null,
       ...medicineDetails(f),
+      ...(packed ? packagingPayload(formToPackaging(f)) : {}),
     };
   };
 
@@ -400,6 +421,10 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       const msg = `${res.error.message ?? ""} ${res.error.details ?? ""}`;
       const m = msg.match(/Could not find the '([^']+)' column/i) || msg.match(/column "([^"]+)"/i);
       if (!m || !(m[1] in payload) || ["name", "price", "stock", "category_id", "store_id"].includes(m[1])) break;
+      const PACK_COLS = ["base_unit", "pack_unit", "units_per_pack", "packs_per_box", "content_size_value", "content_size_unit", "allow_loose_sale"];
+      if (PACK_COLS.includes(m[1]) && (Number(payload.units_per_pack) > 1 || payload.allow_loose_sale)) {
+        return { id: undefined, error: { message: "Strip/loose packing needs the connected store service update first. Your entries have been kept." } };
+      }
       if (["manufacturer", "rack_location"].includes(m[1]) && payload[m[1]]) {
         return { id: undefined, error: { message: "Manufacturer and rack location need the connected store service update first. Your entries have been kept." } };
       }
@@ -407,6 +432,28 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       res = await run();
     }
     return { id: (editId ?? res.data?.id) as string | undefined, error: res.error };
+  };
+
+  const changeMainCategory = (id: string) => {
+    const name = medicineCategoryChoices(categories).find(c => c.id === id)?.name;
+    const preset = presetForCategory(name);
+    setFormData(f => {
+      const next = { ...f, category_id: id };
+      const apply = !f.packaging_touched || !f.base_unit || window.confirm("Apply new category defaults for the packing fields?");
+      if (!apply) return next;
+      const pr = preset ?? { base_unit: "Piece", pack_unit: "Box", units_per_pack: 1, allow_loose_sale: false, content_size_unit: null };
+      return { ...next, base_unit: pr.base_unit, pack_unit: pr.pack_unit, units_per_pack: String(pr.units_per_pack), allow_loose_sale: pr.allow_loose_sale,
+        content_size_unit: pr.content_size_unit ?? "", packs_per_box: "", packaging_touched: false,
+        stock_mode: (pr.units_per_pack > 1 ? "pack" : "loose") as StockEntryMode };
+    });
+  };
+
+  const updatePackaging = (patch: Partial<ItemForm>) => {
+    if (patch.units_per_pack !== undefined && formData.original_units_per_pack && patch.units_per_pack !== formData.original_units_per_pack
+      && Number(formData.stock_qty) > 0 && patch.units_per_pack !== "" && formData.units_per_pack === formData.original_units_per_pack) {
+      toast({ title: "Pack size changed", description: `Total stock stays ${formData.stock_qty} ${formData.base_unit || "units"}; strip/pack counts will be recalculated.` });
+    }
+    setFormData(f => ({ ...f, ...patch, packaging_touched: true }));
   };
 
   const handleSaveItem = async () => {
@@ -430,6 +477,11 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
       } });
     }
     for (const e of entries) {
+      if (e.form.base_unit || (e.form.form_key === "main" && e.form.stock_qty !== "")) {
+        const per = Math.floor(Number(e.form.units_per_pack));
+        if (!per || per < 1) { toast({ title: `${e.label}: units per pack must be a whole number of at least 1`, variant: "destructive" }); return; }
+        e.form = { ...e.form, stock: e.form.stock_qty === "" ? "" : String(packagingBaseUnits(e.form)) };
+      }
       const f = e.form;
       if (e.rows.length) {
         const err = !f.name.trim() || !f.category_id ? "Please fill Name and Category" : validateVariantRows(e.rows);
@@ -630,6 +682,12 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
         expiry_date: d.expiry_date ?? "",
         manufacturer: d.manufacturer ?? "",
         rack_location: d.rack_location ?? "",
+        ...(hasPackaging(d) ? (() => { const pk = packagingFromRow(d); return {
+          base_unit: pk.base_unit, pack_unit: pk.pack_unit, units_per_pack: String(pk.units_per_pack),
+          packs_per_box: pk.packs_per_box ? String(pk.packs_per_box) : "", content_size_value: pk.content_size_value == null ? "" : String(pk.content_size_value),
+          content_size_unit: pk.content_size_unit ?? "", allow_loose_sale: pk.allow_loose_sale, packaging_touched: true,
+          original_units_per_pack: String(pk.units_per_pack), stock_mode: "loose" as StockEntryMode, stock_qty: d.stock == null ? "" : String(d.stock),
+        }; })() : { stock_qty: d.stock == null ? "" : String(d.stock), stock_mode: "loose" as StockEntryMode }),
       }));
       if (Array.isArray(d.variant_options) && d.variant_options.length) setVariantOptions(d.variant_options);
       else {
@@ -1161,7 +1219,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                               "bg-green-500/10 text-green-700"
                             )}
                           >
-                            {item.stock === null ? "∞ Unlimited" : item.stock}
+                            <span title={item.stock === null ? undefined : `${item.stock} total units`}>{item.stock === null ? "∞ Unlimited" : hasPackaging(item.packaging) ? formatStock(item.stock, packagingFromRow(item.packaging)) : item.stock}</span>
                           </button>
                         )}
                       </TableCell>
@@ -1325,7 +1383,7 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <div className="space-y-1.5">
                     <Label className="text-xs">Category *</Label>
                     {!isCreatingCategory ? (
-                      <Select value={formData.category_id} onValueChange={v => v === "__new__" ? setIsCreatingCategory(true) : setFormData(f => ({ ...f, category_id: v }))}>
+                      <Select value={formData.category_id} onValueChange={v => v === "__new__" ? setIsCreatingCategory(true) : changeMainCategory(v)}>
                         <SelectTrigger aria-label="Medicine category"><SelectValue placeholder="Category" /></SelectTrigger>
                         <SelectContent>
                           {medicineCategoryChoices(categories).map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -1353,20 +1411,13 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <Input id="medicine-rack" value={formData.rack_location} onChange={e => setFormData(f => ({ ...f, rack_location: e.target.value }))} placeholder="e.g. A-12" />
                 </div>
 
-                <div className="contents">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Stock *</Label>
-                    <Input type="number" min="0" step="any" value={formData.stock} onChange={e => setFormData(f => ({ ...f, stock: e.target.value }))} placeholder="Qty" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Unit</Label>
-                    <MedicineUnitSelect value={formData.purchase_unit} onChange={v => setFormData(f => ({ ...f, purchase_unit: v }))} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Selling Price/MRP ({cs}) *</Label>
-                    <Input type="number" min="0" step="any" value={formData.price} onChange={e => setFormData(f => ({ ...f, price: e.target.value }))} placeholder="Price" />
-                  </div>
-                </div>
+                <MedicinePackagingFields
+                  value={formData}
+                  price={formData.price}
+                  editing={!!editItem}
+                  onChange={updatePackaging}
+                  priceInput={<Input type="number" min="0" step="any" value={formData.price} onChange={e => setFormData(f => ({ ...f, price: e.target.value }))} placeholder="Price" aria-label="MRP" />}
+                />
 
                 <div className="contents">
                   <div className="space-y-1.5">
@@ -1387,8 +1438,8 @@ export const InventoryManagement = ({ storeId }: InventoryManagementProps) => {
                   <div className="space-y-1.5">
                     <Label className="text-xs">Tax %</Label>
                     <Input type="number" min="0" max="100" step="any" value={formData.gst_rate} onChange={e => setFormData(f => ({ ...f, gst_rate: e.target.value }))} placeholder="Store default" />
+                    <p className="text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
                   </div>
-                  <p className="self-end pb-2 text-[11px] text-muted-foreground">Leave empty to use the store GST % from Settings.</p>
                 </div>
 
                 <div className="contents">

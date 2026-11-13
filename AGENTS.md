@@ -47,3 +47,4 @@
 - Resolve variant dates and collect pending entries through shared variant helpers before inventory writes; explicit independent dates must never inherit parent dates, and stable item draft keys prevent deleting one item from losing another item's entry.
 
 - Branding preserves data keys; lazy medicine names/scoped autofill never seed stock or copy batches/dates.
+- Store medicine stock in whole base units with packing (units per pack, loose flag) on the catalog row via `src/lib/medicine-packaging.ts`; POS lines record consumed base units so strip and loose sales deduct exactly, and unpacked rows keep behaving as 1 unit per quantity.

@@ -1,5 +1,4 @@
 # Architecture rules
-- Keep medicine category defaults scoped to Inventory through the shared choices helper; reuse saved category IDs and create selected defaults through the existing store-scoped Local/demo-aware adapter only when saving, so opening the form never populates the catalog.
 - Keep medicine unit choices scoped to Inventory and save manufacturer/rack location as independent item fields; never silently strip populated new fields on hosts awaiting the additive update or overwrite historical brand values.
 - Read optional store drug licenses through the shared store-scoped helper and render escaped license text on receipt paths; separate optional reads preserve billing on connected hosts awaiting the additive schema update.
 - Keep per-bill GST presentation and information in the shared PosBillGstControl while POS owns the saved default and override; imported visual references must not replace tax calculations or retail adapters.

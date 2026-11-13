@@ -47,4 +47,4 @@
 
 - Branding preserves data keys; lazy medicine names/scoped autofill never seed stock or copy batches/dates.
 - Medicine stock is whole base units; packing lives on catalog rows via medicine-packaging and POS lines record consumed units for exact strip/loose deduction.
-- Store medicine batches and extra pack sizes as JSON on catalog rows via medicine-batches/medicine-packaging helpers; stock stays the base-unit batch total and the host trigger deducts batches first-expiry-first so POS lines only report consumed units.
+- Medicine batches/pack sizes are catalog-row JSON; stock is the base-unit batch total, host trigger deducts FEFO.

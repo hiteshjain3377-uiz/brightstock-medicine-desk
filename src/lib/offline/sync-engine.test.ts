@@ -55,7 +55,7 @@ describe("durable SALEzy synchronization", () => {
     state.online = true; await runSync();
     expect(state.calls.map(c => c.table)).toEqual(["medico_orders", "medico_order_items"]);
     expect(await offlineDb.sync_queue.count()).toBe(0);
-    expect(Object.values(TABLE_FOR_ENTITY).every(t => t.startsWith("salezy_"))).toBe(true);
+    expect(Object.values(TABLE_FOR_ENTITY).every(t => t.startsWith("medico_"))).toBe(true);
   });
   it("keeps items queued when the parent fails", async () => {
     const order = await insertRow("store-a", "orders", { order_number: "SALE-3" });

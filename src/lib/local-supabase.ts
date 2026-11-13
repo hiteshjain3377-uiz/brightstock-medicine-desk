@@ -274,11 +274,11 @@ function makeBuilder(state: BuilderState): LocalBuilder {
       if (state.limit) rows = rows.slice(0, state.limit);
 
       // Nested select: "*, items:medico_order_items(*)" — perform follow-up join
-      if (state.selectCols && /\b\w+:salezy_\w+\(/.test(state.selectCols)) {
-        const matches = [...state.selectCols.matchAll(/(\w+):salezy_(\w+)\(/g)];
+      if (state.selectCols && /\b\w+:medico_\w+\(/.test(state.selectCols)) {
+        const matches = [...state.selectCols.matchAll(/(\w+):medico_(\w+)\(/g)];
         for (const m of matches) {
           const alias = m[1];
-          const childTable = TABLE_MAP[`salezy_${m[2]}`];
+          const childTable = TABLE_MAP[`medico_${m[2]}`];
           if (!childTable) continue;
           const cdb = await ensureStore(state.storeId, childTable);
           const childAll = (await cdb.getAll(childTable)) as Record<string, unknown>[];

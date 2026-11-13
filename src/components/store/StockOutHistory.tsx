@@ -123,7 +123,7 @@ export function StockOutHistory({ storeId, refreshKey }: { storeId: string; refr
   const markReceived = async (r: Row) => {
     let by = "";
     try { by = localStorage.getItem(`salezy:stockout-by:${storeId}`) || ""; } catch { /* ignore */ }
-    const { data, error } = await (supabase as any).rpc("mark_salezy_stock_out_refund_received", { _id: r.id, _store_id: storeId, _by: by || null, _mode: null });
+    const { data, error } = await (supabase as any).rpc("mark_medico_stock_out_refund_received", { _id: r.id, _store_id: storeId, _by: by || null, _mode: null });
     if (error || data?.status !== "ok") {
       toast({ title: "Couldn't update refund", description: error?.message || "Needs internet and the latest database setup.", variant: "destructive" });
       return;

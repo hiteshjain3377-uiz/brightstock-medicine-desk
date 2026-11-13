@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "753cf958-65dd-45c4-b698-d464890c91d2",
-  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
-  "url": "/__l5e/assets-v1/753cf958-65dd-45c4-b698-d464890c91d2/medicine-reference-e0d2f334c62d5958-details-32.json",
-  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/753cf958-65dd-45c4-b698-d464890c91d2/medicine-reference-e0d2f334c62d5958-details-32.json",
-  "original_filename": "medicine-reference-e0d2f334c62d5958-details-32.json",
-  "size": 1749712,
   "content_type": "application/json",
-  "created_at": "2026-11-12T11:14:06Z"
+  "created_at": "2026-11-12T11:14:06Z",
+  "original_filename": "medicine-reference-e0d2f334c62d5958-details-32.json",
+  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
+  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/753cf958-65dd-45c4-b698-d464890c91d2/medicine-reference-e0d2f334c62d5958-details-32.json",
+  "size": 1749712,
+  "url": "/__l5e/assets-v1/753cf958-65dd-45c4-b698-d464890c91d2/medicine-reference-e0d2f334c62d5958-details-32.json",
+  "version": 1
 }

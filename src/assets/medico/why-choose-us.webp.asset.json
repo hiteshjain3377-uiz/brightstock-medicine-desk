@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "dd68bff1-70ac-4d12-bb72-cc78ecb41b5d",
-  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
-  "url": "/__l5e/assets-v1/dd68bff1-70ac-4d12-bb72-cc78ecb41b5d/pharmacy-why-choose-us.webp",
-  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/dd68bff1-70ac-4d12-bb72-cc78ecb41b5d/pharmacy-why-choose-us.webp",
-  "original_filename": "pharmacy-why-choose-us.webp",
-  "size": 210836,
   "content_type": "image/webp",
-  "created_at": "2026-11-12T09:39:53Z"
+  "created_at": "2026-11-12T09:39:53Z",
+  "original_filename": "pharmacy-why-choose-us.webp",
+  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
+  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/dd68bff1-70ac-4d12-bb72-cc78ecb41b5d/pharmacy-why-choose-us.webp",
+  "size": 210836,
+  "url": "/__l5e/assets-v1/dd68bff1-70ac-4d12-bb72-cc78ecb41b5d/pharmacy-why-choose-us.webp",
+  "version": 1
 }

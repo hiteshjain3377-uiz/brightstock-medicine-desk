@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "fd4ad298-cd16-427d-ba13-cf2f2757c353",
-  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
-  "url": "/__l5e/assets-v1/fd4ad298-cd16-427d-ba13-cf2f2757c353/medicine-catalogue-16.json",
-  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/fd4ad298-cd16-427d-ba13-cf2f2757c353/medicine-catalogue-16.json",
-  "original_filename": "medicine-catalogue-16.json",
-  "size": 45040,
   "content_type": "application/json",
-  "created_at": "2026-11-12T09:52:15Z"
+  "created_at": "2026-11-12T09:52:15Z",
+  "original_filename": "medicine-catalogue-16.json",
+  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
+  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/fd4ad298-cd16-427d-ba13-cf2f2757c353/medicine-catalogue-16.json",
+  "size": 45040,
+  "url": "/__l5e/assets-v1/fd4ad298-cd16-427d-ba13-cf2f2757c353/medicine-catalogue-16.json",
+  "version": 1
 }

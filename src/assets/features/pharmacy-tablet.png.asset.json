@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "7fa0fc28-4328-41c4-b3fd-c828a191c20f",
-  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
-  "url": "/__l5e/assets-v1/7fa0fc28-4328-41c4-b3fd-c828a191c20f/pharmacy-features-tablet.png",
-  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/7fa0fc28-4328-41c4-b3fd-c828a191c20f/pharmacy-features-tablet.png",
-  "original_filename": "pharmacy-features-tablet.png",
-  "size": 177062,
   "content_type": "image/webp",
-  "created_at": "2026-11-12T10:08:22Z"
+  "created_at": "2026-11-12T10:08:22Z",
+  "original_filename": "pharmacy-features-tablet.png",
+  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
+  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/7fa0fc28-4328-41c4-b3fd-c828a191c20f/pharmacy-features-tablet.png",
+  "size": 177062,
+  "url": "/__l5e/assets-v1/7fa0fc28-4328-41c4-b3fd-c828a191c20f/pharmacy-features-tablet.png",
+  "version": 1
 }

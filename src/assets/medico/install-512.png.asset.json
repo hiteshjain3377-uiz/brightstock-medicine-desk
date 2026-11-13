@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "eabae861-2ad6-43f2-813a-6380b44ef15c",
-  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
-  "url": "/__l5e/assets-v1/eabae861-2ad6-43f2-813a-6380b44ef15c/medico-install-512.png",
-  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/eabae861-2ad6-43f2-813a-6380b44ef15c/medico-install-512.png",
-  "original_filename": "medico-install-512.png",
-  "size": 49303,
   "content_type": "image/png",
-  "created_at": "2026-11-12T09:49:32Z"
+  "created_at": "2026-11-12T09:49:32Z",
+  "original_filename": "medico-install-512.png",
+  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
+  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/eabae861-2ad6-43f2-813a-6380b44ef15c/medico-install-512.png",
+  "size": 49303,
+  "url": "/__l5e/assets-v1/eabae861-2ad6-43f2-813a-6380b44ef15c/medico-install-512.png",
+  "version": 1
 }

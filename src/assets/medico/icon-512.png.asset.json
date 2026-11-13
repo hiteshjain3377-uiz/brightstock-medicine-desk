@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "04b82042-1f3d-44a3-a3bc-d1c10a652943",
-  "project_id": "884b1859-4e74-43bb-844e-f7a56d3559fe",
-  "url": "/__l5e/assets-v1/04b82042-1f3d-44a3-a3bc-d1c10a652943/medico-icon-512.png",
-  "r2_key": "a/v1/884b1859-4e74-43bb-844e-f7a56d3559fe/04b82042-1f3d-44a3-a3bc-d1c10a652943/medico-icon-512.png",
-  "original_filename": "medico-icon-512.png",
-  "size": 53695,
   "content_type": "image/png",
-  "created_at": "2026-11-12T09:41:12Z"
+  "created_at": "2026-11-12T09:41:12Z",
+  "original_filename": "medico-icon-512.png",
+  "project_id": "1ae4631d-6294-4b13-8f80-8f3c2771f01d",
+  "r2_key": "a/v1/1ae4631d-6294-4b13-8f80-8f3c2771f01d/04b82042-1f3d-44a3-a3bc-d1c10a652943/medico-icon-512.png",
+  "size": 53695,
+  "url": "/__l5e/assets-v1/04b82042-1f3d-44a3-a3bc-d1c10a652943/medico-icon-512.png",
+  "version": 1
 }

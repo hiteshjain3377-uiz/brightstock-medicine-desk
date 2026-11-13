@@ -22,7 +22,7 @@ import { Loader } from "@/components/ui/loader";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Globe, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Palette, BookOpen, Settings2, Smartphone, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
+import { Save, Store, MapPin, Phone, Receipt, CreditCard, Loader2, Shield, Clock, CheckCircle2, Link2, Eye, EyeOff, ChefHat, KeyRound, Camera, UserCircle, RefreshCcw, Upload, ImageIcon, X, Coins, Search, Monitor, UtensilsCrossed, Package, ClipboardList, Settings2, ToggleLeft, CalendarDays, Download, Users, Crown, Wallet, Copy, Check, Fingerprint } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CURRENCIES, getCurrencySymbol, getCurrencyByCode } from "@/lib/currencies";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -30,8 +30,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { MultiStoreManagement } from "./MultiStoreManagement";
-import ThemePreview from "./ThemePreview";
-import ThemePreviewDialog from "./ThemePreviewDialog";
 import { SubscriptionStatus } from "./SubscriptionStatus";
 import { AddonExpiryStatus } from "./AddonExpiryStatus";
 import { HoldStoreCard } from "./HoldStoreCard";
@@ -343,7 +341,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [storeSlug, setStoreSlug] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
-  const [previewTheme, setPreviewTheme] = useState<string | null>(null);
 
   // Stamp Card Reward module toggle (stored in stamp_settings.is_enabled)
   const [stampModuleEnabled, setStampModuleEnabled] = useState(false);
@@ -1356,7 +1353,7 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
 
       <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 -mx-2 px-2 overflow-x-auto sm:mx-0 sm:px-0 lg:overflow-visible">
-          <TabsList className="inline-flex w-max lg:grid lg:w-full lg:grid-cols-7">
+          <TabsList className="inline-flex w-max lg:grid lg:w-full lg:grid-cols-6">
             <TabsTrigger value="subscription-overview" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <CreditCard className="w-3.5 h-3.5 hidden sm:inline" />
               Subscription
@@ -1368,11 +1365,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
             <TabsTrigger value="your-details" className="gap-1.5 text-xs sm:text-sm whitespace-nowrap">
               <IdCard className="w-3.5 h-3.5 hidden sm:inline" />
               Your Details
-            </TabsTrigger>
-            <TabsTrigger value="digital-catalog" disabled={isLocal} className="gap-1.5 text-xs sm:text-sm whitespace-nowrap data-[disabled]:opacity-60 data-[disabled]:cursor-not-allowed">
-              <BookOpen className="w-3.5 h-3.5 hidden sm:inline" />
-              Digital Catalog
-              {isLocal && <Lock className="w-3 h-3 ml-1 text-muted-foreground" />}
             </TabsTrigger>
             <TabsTrigger
               value="modules"
@@ -2109,245 +2101,6 @@ export const StoreSettings = ({ storeId, storeCreatedAt, onOperationsSettingChan
           <YourDetailsTab storeId={storeId}>
             <LoggedInDevices storeId={storeId} />
           </YourDetailsTab>
-        </TabsContent>
-
-        {/* Tab 2: Digital Catalog */}
-        <TabsContent value="digital-catalog">
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Catalog Access Control */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
-              Digital Catalog Access Control
-            </CardTitle>
-            <CardDescription>Control how and when customers can access your digital catalog</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Operating Hours */}
-            <div className="p-4 border rounded-lg space-y-4">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-500" />
-                <Label className="font-medium flex items-center gap-1.5">
-                  Catalog Operating Hours
-                  {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                </Label>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="open_time" className="text-sm text-muted-foreground">Opening Time</Label>
-                  <Input
-                    id="open_time"
-                    type="time"
-                    value={settings.catalog_open_time}
-                    onChange={(e) => handleChange("catalog_open_time", e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="close_time" className="text-sm text-muted-foreground">Closing Time</Label>
-                  <Input
-                    id="close_time"
-                    type="time"
-                    value={settings.catalog_close_time}
-                    onChange={(e) => handleChange("catalog_close_time", e.target.value)}
-                  />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Leave empty for 24/7 access. Catalog will be blocked outside these hours.
-              </p>
-              {settings.catalog_open_time && settings.catalog_close_time && (
-                <div className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 dark:bg-blue-950 p-2 rounded">
-                  <Clock className="w-3 h-3" />
-                  <span>Catalog accessible from {settings.catalog_open_time} to {settings.catalog_close_time}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Access Type */}
-            <RadioGroup
-              value={settings.catalog_access_type}
-              onValueChange={(value) => handleChange("catalog_access_type", value)}
-              className="grid gap-4"
-            >
-              <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-muted/50 transition-colors">
-                <RadioGroupItem value="full_access" id="full_access" className="mt-1" />
-                <div className="flex-1">
-                  <Label htmlFor="full_access" className="flex items-center gap-2 cursor-pointer font-medium">
-                    <Globe className="w-4 h-4 text-green-500" />
-                    Full Access (No Restrictions)
-                  </Label>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Anyone with the catalog link can access it from anywhere. Best for delivery and online orders.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-3 p-4 border rounded-lg hover:bg-muted/50 transition-colors">
-                <RadioGroupItem value="location_based" id="location_based" className="mt-1" />
-                <div className="flex-1">
-                  <Label htmlFor="location_based" className="flex items-center gap-2 cursor-pointer font-medium">
-                    <MapPin className="w-4 h-4 text-blue-500" />
-                    Location Based Access
-                    {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                  </Label>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Catalog only accessible within a specified radius of your store. Best for in-store only.
-                  </p>
-                  {settings.catalog_access_type === "location_based" && (
-                    <div className="mt-3 space-y-4 p-4 bg-muted/50 rounded-lg">
-                      <div className="space-y-2">
-                        <Label htmlFor="location_url">Google Maps URL</Label>
-                        <Input
-                          id="location_url"
-                          value={settings.google_location_url}
-                          onChange={(e) => handleChange("google_location_url", e.target.value)}
-                          placeholder="https://maps.google.com/..."
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Paste your store's Google Maps link. Coordinates will be auto-extracted.
-                        </p>
-                        {settings.latitude && settings.longitude && (
-                          <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950 p-2 rounded">
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>Lat: {settings.latitude.toFixed(6)}, Lng: {settings.longitude.toFixed(6)}</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="radius">Access Radius (km)</Label>
-                        <Input
-                          id="radius"
-                          type="number"
-                          min="0.1"
-                          max="10"
-                          step="0.1"
-                          value={settings.catalog_access_radius}
-                          onChange={(e) => handleChange("catalog_access_radius", parseFloat(e.target.value) || 2)}
-                          className="max-w-[150px]"
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Customers must be within {settings.catalog_access_radius}km to access the catalog.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-            </RadioGroup>
-          </CardContent>
-        </Card>
-
-        {/* Digital Catalog Theme */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Palette className="w-5 h-5" />
-              Digital Catalog Theme
-            </CardTitle>
-            <CardDescription>Customize the look of your digital catalog for customers</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6">
-              {/* Left: Theme Preset + Swap Colors */}
-              <div className="space-y-4">
-                <div className="space-y-3">
-                  <Label>Theme Preset</Label>
-                  <p className="text-xs text-muted-foreground">Select the theme style for your digital catalog</p>
-                  <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => { handleChange("catalog_theme", "default"); handleChange("catalog_bg_color", "#001635"); handleChange("catalog_primary_color", SOFTWARE_PRIMARY_COLOR); }}
-                      className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border-2 transition-all ${settings.catalog_theme === "default" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-muted-foreground/40"}`}>
-                      <div className="relative group">
-                        <div className="flex rounded-md overflow-hidden w-16 h-10 border border-border">
-                          <div className="w-1/2 h-full" style={{ backgroundColor: "#001635" }} />
-                          <div className="w-1/2 h-full" style={{ backgroundColor: SOFTWARE_PRIMARY_COLOR }} />
-                        </div>
-                        <button type="button" onClick={(e) => { e.stopPropagation(); setPreviewTheme("default"); }}
-                          className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-md">
-                          <Eye className="w-3.5 h-3.5 text-white" />
-                        </button>
-                      </div>
-                      <span className="text-[10px] font-medium text-muted-foreground">Default</span>
-                    </button>
-                  </div>
-                </div>
-
-                {(settings.catalog_theme === "default" || settings.catalog_theme === "comic" || settings.catalog_theme === "minimal" || settings.catalog_theme === "elegant" || settings.catalog_theme === "coffee" || settings.catalog_theme === "fresh" || settings.catalog_theme === "cloud") && (
-                  <div className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="space-y-0.5">
-                      <Label className="font-medium text-sm flex items-center gap-2">
-                        <Palette className="w-4 h-4" />
-                        Swap Colors
-                        {!isPro && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
-                      </Label>
-                      <p className="text-xs text-muted-foreground">
-                        Switch background and accent colors
-                      </p>
-                    </div>
-                    <Switch
-                      checked={settings.catalog_colors_swapped}
-                      onCheckedChange={(checked) => handleChange("catalog_colors_swapped", checked)}
-                    />
-                  </div>
-                )}
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  onClick={() => setPreviewTheme(settings.catalog_theme)}
-                >
-                  <Smartphone className="w-4 h-4" />
-                  Interactive Mobile Preview
-                </Button>
-              </div>
-
-              {/* Right: Theme Preview */}
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2">
-                  <Eye className="w-4 h-4" />
-                  Theme Preview
-                </Label>
-                <p className="text-xs text-muted-foreground">Preview of how your digital catalog will look</p>
-                <div className="w-[280px]">
-                  <ThemePreview
-                    theme={settings.catalog_theme}
-                    storeName={settings.name}
-                    swapped={settings.catalog_colors_swapped}
-                  />
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-            <ThemePreviewDialog
-              open={!!previewTheme}
-              onOpenChange={(open) => { if (!open) setPreviewTheme(null); }}
-              theme={previewTheme || settings.catalog_theme}
-              storeName={settings.name}
-              swapped={settings.catalog_colors_swapped}
-              onApply={() => {
-                if (previewTheme) {
-                  const themeMap: Record<string, { bg: string; primary: string }> = {
-                    default: { bg: "#001635", primary: SOFTWARE_PRIMARY_COLOR },
-                    comic: { bg: "#FFF9C4", primary: "#FF1744" },
-                    minimal: { bg: "#FFFFFF", primary: "#111111" },
-                    elegant: { bg: "#FFFDF7", primary: "#D4AF37" },
-                    coffee: { bg: "#ddc4a6", primary: "#703424" },
-                    fresh: { bg: "#134230", primary: "#fff6d5" },
-                    cloud: { bg: "#F5F0E8", primary: "#7CB9E8" },
-                  };
-                  const t = themeMap[previewTheme] || themeMap.default;
-                  handleChange("catalog_theme", previewTheme);
-                  handleChange("catalog_bg_color", t.bg);
-                  handleChange("catalog_primary_color", t.primary);
-                }
-              }}
-            />
         </TabsContent>
 
         {/* Tab 3: Modules */}

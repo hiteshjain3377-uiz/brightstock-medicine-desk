@@ -2423,7 +2423,7 @@ CREATE TRIGGER trg_medico_contact_query_comments_sync
 -- =============================================================================
 -- 7. Email queue wrappers (pgmq) — no table-name changes needed
 -- =============================================================================
-CREATE OR REPLACE FUNCTION public.enqueue_email(queue_name text, payload jsonb)
+CREATE OR REPLACE FUNCTION public.medico_enqueue_email(queue_name text, payload jsonb)
 RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   RETURN pgmq.send(queue_name, payload);
@@ -2433,7 +2433,7 @@ EXCEPTION WHEN undefined_table THEN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.read_email_batch(queue_name text, batch_size integer, vt integer)
+CREATE OR REPLACE FUNCTION public.medico_read_email_batch(queue_name text, batch_size integer, vt integer)
 RETURNS TABLE(msg_id bigint, read_ct integer, message jsonb)
 LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
@@ -2444,7 +2444,7 @@ EXCEPTION WHEN undefined_table THEN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.delete_email(queue_name text, message_id bigint)
+CREATE OR REPLACE FUNCTION public.medico_delete_email(queue_name text, message_id bigint)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   RETURN pgmq.delete(queue_name, message_id);
@@ -2453,7 +2453,7 @@ EXCEPTION WHEN undefined_table THEN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.move_to_dlq(source_queue text, dlq_name text, message_id bigint, payload jsonb)
+CREATE OR REPLACE FUNCTION public.medico_move_to_dlq(source_queue text, dlq_name text, message_id bigint, payload jsonb)
 RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER AS $$
 DECLARE new_id BIGINT;
 BEGIN
@@ -3625,19 +3625,19 @@ ALTER TABLE public.medico_cash_register
 -- ---------------------------------------------------------------------------
 -- updated_at maintenance
 -- ---------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.set_updated_at_counter_expenses()
+CREATE OR REPLACE FUNCTION public.medico_set_updated_at_counter_expenses()
 RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN NEW.updated_at = now(); RETURN NEW; END; $f$;
 
 DROP TRIGGER IF EXISTS trg_medico_counter_expenses_updated_at ON public.medico_counter_expenses;
 CREATE TRIGGER trg_medico_counter_expenses_updated_at
   BEFORE UPDATE ON public.medico_counter_expenses
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at_counter_expenses();
+  FOR EACH ROW EXECUTE FUNCTION public.medico_set_updated_at_counter_expenses();
 
 DROP TRIGGER IF EXISTS trg_medico_counter_expense_categories_updated_at ON public.medico_counter_expense_categories;
 CREATE TRIGGER trg_medico_counter_expense_categories_updated_at
   BEFORE UPDATE ON public.medico_counter_expense_categories
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at_counter_expenses();
+  FOR EACH ROW EXECUTE FUNCTION public.medico_set_updated_at_counter_expenses();
 
 -- ---------------------------------------------------------------------------
 -- Realtime

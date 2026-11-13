@@ -283,7 +283,7 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
           <div className="absolute top-0 right-0 w-20 h-20 bg-chart-2/5 rounded-bl-[100%]" />
           <CardContent className="p-4 md:p-5">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Orders</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Bills</span>
               <div className="w-8 h-8 rounded-lg bg-chart-2/10 flex items-center justify-center">
                 <ShoppingBag className="w-4 h-4 text-chart-2" />
               </div>
@@ -308,13 +308,13 @@ export const StoreDashboard = ({ storeId, storeName }: StoreDashboardProps) => {
           <div className="absolute top-0 right-0 w-20 h-20 bg-chart-3/5 rounded-bl-[100%]" />
           <CardContent className="p-4 md:p-5">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Avg Order</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Avg Bill Value</span>
               <div className="w-8 h-8 rounded-lg bg-chart-3/10 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-chart-3" />
               </div>
             </div>
             <div className="text-2xl md:text-3xl font-bold tracking-tight">{cs}{stats.avgOrderValue.toFixed(0)}</div>
-            <p className="text-xs text-muted-foreground mt-2">Per order average</p>
+            <p className="text-xs text-muted-foreground mt-2">Per bill average</p>
           </CardContent>
         </Card>
 

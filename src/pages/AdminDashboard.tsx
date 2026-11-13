@@ -98,7 +98,7 @@ const AdminDashboard = () => {
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "analytics", label: "Analytics", icon: BarChart3 },
     { id: "pos", label: "POS", icon: ShoppingCart },
-    { id: "orders", label: "Orders", icon: ClipboardList },
+    { id: "orders", label: "Sales History", icon: ClipboardList },
     { id: "cashregister", label: "Cash Register", icon: Wallet },
     ...(cashCountersEnabled && counterLimit > 0 ? [{ id: "cashcounters", label: "Cash Counters", icon: Monitor }] : []),
     { id: "qrcodes", label: "QR Catalog", icon: QrCode },

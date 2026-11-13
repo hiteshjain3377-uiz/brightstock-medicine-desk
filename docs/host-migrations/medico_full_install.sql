@@ -6,17 +6,13 @@
 -- Does not touch medico_/menufy_/crm_ items. Safe to re-run. Run once in the SQL Editor.
 -- ==========================================================================
 -- ==========================================================================
--- MEDIco FULL INSTALL for the shared Bisionn project
--- Every table uses the medico_ prefix, every storage folder salezy-,
--- and every SALEzy function medico_. Safe to re-run. Run once in the SQL Editor.
--- ==========================================================================
 
 
 -- ##### from 000_pre_baseline_base_tables.sql #####
 
 -- ============================================================================
 -- PRE-BASELINE: Base medico_* table skeletons for NEW host Supabase project
--- Auto-generated from old SALEzy project's public schema.
+-- Auto-generated from old MEDIco project's public schema.
 -- Run this FIRST on the new project, then 000_baseline.sql, then the dated migrations.
 -- Fully idempotent: every CREATE TABLE uses IF NOT EXISTS.
 -- ============================================================================
@@ -300,8 +296,8 @@ CREATE TABLE IF NOT EXISTS public.medico_food_aggregators (
 CREATE TABLE IF NOT EXISTS public.medico_head_admin_settings (
 
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    access_code text DEFAULT 'SALEZY-BISIONN-008'::text NOT NULL,
-    password text DEFAULT 'SALEZY-BISIONN-008'::text NOT NULL,
+    access_code text DEFAULT 'MEDICO-BISIONN-008'::text NOT NULL,
+    password text DEFAULT 'MEDICO-BISIONN-008'::text NOT NULL,
     admin_name text DEFAULT 'Head Admin'::text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
@@ -1219,7 +1215,7 @@ ALTER TABLE public.medico_webhook_logs ENABLE ROW LEVEL SECURITY;
 -- ##### from 000_baseline.sql #####
 
 -- ============================================================================
--- HOST BASELINE — Consolidated schema for the SALEzy host Supabase project
+-- HOST BASELINE — Consolidated schema for the MEDIco host Supabase project
 -- Generated: 2026-05-17
 --
 -- Run this entire script on ANY Supabase project that should act as the host
@@ -1237,7 +1233,7 @@ ALTER TABLE public.medico_webhook_logs ENABLE ROW LEVEL SECURITY;
 -- bootstrap prompts run directly against the host before this baseline file
 -- existed. If you are setting up a TRULY empty Supabase project, run those
 -- earlier prompts first (see docs/accountancy-app-bootstrap-prompt.md and the
--- salon/SALEzy bootstrap prompts) and THEN run this file.
+-- salon/MEDIco bootstrap prompts) and THEN run this file.
 --
 -- From this date forward, every new backend change is captured as a dated
 -- file in docs/host-migrations/ — run them in chronological order after this
@@ -1426,15 +1422,15 @@ GRANT EXECUTE ON FUNCTION public.medico_apply_customer_due(uuid,text,text,uuid,t
 -- ##### from 000_baseline_buckets.sql #####
 
 -- ============================================================================
--- HOST BASELINE — Storage buckets (SALEzy)
+-- HOST BASELINE — Storage buckets (MEDIco)
 -- Generated: 2026-05-17 (updated 2026-05-21)
 --
--- Idempotent. Run on any Supabase project that should host SALEzy assets.
+-- Idempotent. Run on any Supabase project that should host MEDIco assets.
 --
--- NOTE: Buckets are prefixed with `salezy-` so this project can be shared with
+-- NOTE: Buckets are prefixed with `medico-` so this project can be shared with
 -- other softwares (addon1-*, salon-*, expense-*, crm-*, superadmin-*) without
 -- bucket-name collisions. The migrate-to-new-host edge function writes into
--- these `salezy-*` bucket names.
+-- these `medico-*` bucket names.
 --
 -- If you previously ran an older version of this file that created
 -- unprefixed buckets (store-logos, bills, software-logos, employee-faces),
@@ -1458,51 +1454,51 @@ ON CONFLICT (id) DO NOTHING;
 
 
 -- Public read access for public buckets -------------------------------------
-DROP POLICY IF EXISTS "Public read salezy-store-logos"     ON storage.objects;
-CREATE POLICY "Public read salezy-store-logos"
+DROP POLICY IF EXISTS "Public read medico-store-logos"     ON storage.objects;
+CREATE POLICY "Public read medico-store-logos"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'medico-store-logos');
 
-DROP POLICY IF EXISTS "Public read salezy-bills"           ON storage.objects;
-CREATE POLICY "Public read salezy-bills"
+DROP POLICY IF EXISTS "Public read medico-bills"           ON storage.objects;
+CREATE POLICY "Public read medico-bills"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'medico-bills');
 
-DROP POLICY IF EXISTS "Public read salezy-software-logos"  ON storage.objects;
-CREATE POLICY "Public read salezy-software-logos"
+DROP POLICY IF EXISTS "Public read medico-software-logos"  ON storage.objects;
+CREATE POLICY "Public read medico-software-logos"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'medico-software-logos');
 
 
--- Writable from anon/service for public buckets (SALEzy uploads use anon) ----
-DROP POLICY IF EXISTS "Public write salezy-store-logos"    ON storage.objects;
-CREATE POLICY "Public write salezy-store-logos"
+-- Writable from anon/service for public buckets (MEDIco uploads use anon) ----
+DROP POLICY IF EXISTS "Public write medico-store-logos"    ON storage.objects;
+CREATE POLICY "Public write medico-store-logos"
   ON storage.objects FOR ALL
   USING (bucket_id = 'medico-store-logos')
   WITH CHECK (bucket_id = 'medico-store-logos');
 
-DROP POLICY IF EXISTS "Public write salezy-bills"          ON storage.objects;
-CREATE POLICY "Public write salezy-bills"
+DROP POLICY IF EXISTS "Public write medico-bills"          ON storage.objects;
+CREATE POLICY "Public write medico-bills"
   ON storage.objects FOR ALL
   USING (bucket_id = 'medico-bills')
   WITH CHECK (bucket_id = 'medico-bills');
 
-DROP POLICY IF EXISTS "Public write salezy-software-logos" ON storage.objects;
-CREATE POLICY "Public write salezy-software-logos"
+DROP POLICY IF EXISTS "Public write medico-software-logos" ON storage.objects;
+CREATE POLICY "Public write medico-software-logos"
   ON storage.objects FOR ALL
   USING (bucket_id = 'medico-software-logos')
   WITH CHECK (bucket_id = 'medico-software-logos');
 
 
--- salezy-employee-faces: authenticated-only (service_role bypasses RLS) ------
-DROP POLICY IF EXISTS "Auth read salezy-employee-faces"    ON storage.objects;
-CREATE POLICY "Auth read salezy-employee-faces"
+-- medico-employee-faces: authenticated-only (service_role bypasses RLS) ------
+DROP POLICY IF EXISTS "Auth read medico-employee-faces"    ON storage.objects;
+CREATE POLICY "Auth read medico-employee-faces"
   ON storage.objects FOR SELECT
   TO authenticated
   USING (bucket_id = 'medico-employee-faces');
 
-DROP POLICY IF EXISTS "Auth write salezy-employee-faces"   ON storage.objects;
-CREATE POLICY "Auth write salezy-employee-faces"
+DROP POLICY IF EXISTS "Auth write medico-employee-faces"   ON storage.objects;
+CREATE POLICY "Auth write medico-employee-faces"
   ON storage.objects FOR ALL
   TO authenticated
   USING (bucket_id = 'medico-employee-faces')
@@ -1653,9 +1649,9 @@ CREATE TABLE IF NOT EXISTS public.medico_customer_wallet_transactions (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_cwt_customer
+CREATE INDEX IF NOT EXISTS idx_medico_cwt_customer
   ON public.medico_customer_wallet_transactions(customer_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_salezy_cwt_store
+CREATE INDEX IF NOT EXISTS idx_medico_cwt_store
   ON public.medico_customer_wallet_transactions(store_id, created_at DESC);
 
 ALTER TABLE public.medico_customer_wallet_transactions ENABLE ROW LEVEL SECURITY;
@@ -1854,7 +1850,7 @@ $$;
 -- ##### from 2026-05-21_menufy_auth_scaffold.sql #####
 
 -- =============================================================================
--- Phase 4 — Per-software auth isolation: SALEzy scaffold
+-- Phase 4 — Per-software auth isolation: MEDIco scaffold
 -- =============================================================================
 -- Run this in the NEW project (tgvnfnsrmbupoginoyqm) SQL editor AFTER Phase 3
 -- cutover. Idempotent — safe to re-run.
@@ -1862,19 +1858,19 @@ $$;
 -- What this does:
 --   1. Creates `medico_app_role` enum with three values: head_admin,
 --      store_admin, employee.
---   2. Creates `medico_profiles` (1:1 with auth.users for SALEzy members).
+--   2. Creates `medico_profiles` (1:1 with auth.users for MEDIco members).
 --   3. Creates `medico_user_roles` (many-to-many, the ONLY source of truth
 --      for roles — never store roles on profiles).
 --   4. Creates `public.medico_has_role(uuid, medico_app_role)` security-definer
 --      function — use this in every medico_* RLS policy to avoid recursion.
 --   5. Adds `medico_handle_new_user` trigger that creates a `medico_profiles`
 --      row when an auth.users row is inserted with raw_user_meta_data->>'app'
---      = 'SALEzy'. (No-op for users that belong to other softwares.)
+--      = 'MEDIco'. (No-op for users that belong to other softwares.)
 --   6. RLS on the two new tables.
 --
 -- What this DOES NOT do (intentional — keeps current login flows working):
 --   - Does NOT rewrite existing medico_* table RLS to require a
---     medico_profiles row. Today SALEzy auth still uses access_code +
+--     medico_profiles row. Today MEDIco auth still uses access_code +
 --     admin_password via the `verify-head-admin-login` edge function and the
 --     medico_stores table; no rows exist in auth.users for store admins yet.
 --   - Does NOT migrate any current admin/employee to Supabase Auth. That is
@@ -1920,8 +1916,8 @@ CREATE INDEX IF NOT EXISTS medico_profiles_store_id_idx
 ALTER TABLE public.medico_profiles ENABLE ROW LEVEL SECURITY;
 
 -- updated_at trigger (reuses existing public.medico_update_updated_at_column)
-DROP TRIGGER IF EXISTS trg_salezy_profiles_updated_at ON public.medico_profiles;
-CREATE TRIGGER trg_salezy_profiles_updated_at
+DROP TRIGGER IF EXISTS trg_medico_profiles_updated_at ON public.medico_profiles;
+CREATE TRIGGER trg_medico_profiles_updated_at
   BEFORE UPDATE ON public.medico_profiles
   FOR EACH ROW EXECUTE FUNCTION public.medico_update_updated_at_column();
 
@@ -1975,7 +1971,7 @@ AS $$
   );
 $$;
 
--- Convenience: is this auth user a SALEzy member at all?
+-- Convenience: is this auth user a MEDIco member at all?
 CREATE OR REPLACE FUNCTION public.medico_is_member(_user_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -1987,8 +1983,8 @@ AS $$
 $$;
 
 -- 5. Auto-create profile on signup ---------------------------------------
--- Only fires when the new user's metadata marks them as a SALEzy user
--- (raw_user_meta_data->>'app' = 'SALEzy'). Other softwares' signups are ignored.
+-- Only fires when the new user's metadata marks them as a MEDIco user
+-- (raw_user_meta_data->>'app' = 'MEDIco'). Other softwares' signups are ignored.
 CREATE OR REPLACE FUNCTION public.medico_handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -1996,7 +1992,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF (NEW.raw_user_meta_data->>'app') = 'SALEzy' THEN
+  IF (NEW.raw_user_meta_data->>'app') = 'MEDIco' THEN
     INSERT INTO public.medico_profiles (user_id, email, display_name, store_id)
     VALUES (
       NEW.id,
@@ -2010,8 +2006,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS on_auth_user_created_salezy ON auth.users;
-CREATE TRIGGER on_auth_user_created_salezy
+DROP TRIGGER IF EXISTS on_auth_user_created_medico ON auth.users;
+CREATE TRIGGER on_auth_user_created_medico
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.medico_handle_new_user();
 
@@ -2126,8 +2122,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_salezy_stores_autofill_access_code ON public.medico_stores;
-CREATE TRIGGER trg_salezy_stores_autofill_access_code
+DROP TRIGGER IF EXISTS trg_medico_stores_autofill_access_code ON public.medico_stores;
+CREATE TRIGGER trg_medico_stores_autofill_access_code
   BEFORE INSERT ON public.medico_stores
   FOR EACH ROW EXECUTE FUNCTION public.medico_autofill_store_access_code();
 
@@ -2147,8 +2143,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_salezy_stores_generate_slug ON public.medico_stores;
-CREATE TRIGGER trg_salezy_stores_generate_slug
+DROP TRIGGER IF EXISTS trg_medico_stores_generate_slug ON public.medico_stores;
+CREATE TRIGGER trg_medico_stores_generate_slug
   BEFORE INSERT ON public.medico_stores
   FOR EACH ROW EXECUTE FUNCTION public.medico_generate_store_slug();
 
@@ -2175,8 +2171,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_salezy_order_items_deduct_stock ON public.medico_order_items;
-CREATE TRIGGER trg_salezy_order_items_deduct_stock
+DROP TRIGGER IF EXISTS trg_medico_order_items_deduct_stock ON public.medico_order_items;
+CREATE TRIGGER trg_medico_order_items_deduct_stock
   AFTER INSERT ON public.medico_order_items
   FOR EACH ROW EXECUTE FUNCTION public.medico_deduct_stock_on_order();
 
@@ -2392,8 +2388,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_salezy_contact_queries_validate ON public.medico_contact_queries;
-CREATE TRIGGER trg_salezy_contact_queries_validate
+DROP TRIGGER IF EXISTS trg_medico_contact_queries_validate ON public.medico_contact_queries;
+CREATE TRIGGER trg_medico_contact_queries_validate
   BEFORE INSERT OR UPDATE ON public.medico_contact_queries
   FOR EACH ROW EXECUTE FUNCTION public.medico_validate_contact_query();
 
@@ -2419,8 +2415,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_salezy_contact_query_comments_sync ON public.medico_contact_query_comments;
-CREATE TRIGGER trg_salezy_contact_query_comments_sync
+DROP TRIGGER IF EXISTS trg_medico_contact_query_comments_sync ON public.medico_contact_query_comments;
+CREATE TRIGGER trg_medico_contact_query_comments_sync
   AFTER INSERT OR DELETE ON public.medico_contact_query_comments
   FOR EACH ROW EXECUTE FUNCTION public.medico_sync_contact_query_comment_preview();
 
@@ -2484,7 +2480,7 @@ $$;
 -- ##### from 2026-05-21_menufy_rls_policies.sql #####
 
 -- =====================================================================
--- SALEzy host RLS policies
+-- MEDIco host RLS policies
 -- Run this on the NEW HOST Supabase project (the one whose URL/keys are
 -- in NEW_HOST_SUPABASE_URL / NEW_HOST_PUBLISHABLE_KEY).
 --
@@ -2507,7 +2503,7 @@ BEGIN
     SELECT tablename
     FROM pg_tables
     WHERE schemaname = 'public'
-      AND tablename LIKE 'salezy\_%' ESCAPE '\'
+      AND tablename LIKE 'medico\_%' ESCAPE '\'
   LOOP
     -- Ensure RLS is on (it already is, but harmless)
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
@@ -2587,7 +2583,7 @@ ALTER TABLE public.medico_stores
 ALTER TABLE public.medico_stores
   ADD COLUMN IF NOT EXISTS hold_started_at timestamptz NULL;
 
-CREATE INDEX IF NOT EXISTS idx_salezy_stores_is_on_hold
+CREATE INDEX IF NOT EXISTS idx_medico_stores_is_on_hold
   ON public.medico_stores (is_on_hold)
   WHERE is_on_hold = true;
 
@@ -2655,7 +2651,7 @@ ALTER TABLE public.medico_stores
 
 -- Adds an optional company GST number to the Head Admin settings.
 -- Configured in HeadAdmin Dashboard → Settings, and printed on every
--- subscription / e-invoice in the FROM block (SALEzy by Bisionn).
+-- subscription / e-invoice in the FROM block (MEDIco by Bisionn).
 
 ALTER TABLE public.medico_head_admin_settings
   ADD COLUMN IF NOT EXISTS company_gst_number text;
@@ -2680,7 +2676,7 @@ ALTER TABLE public.medico_orders
   ADD COLUMN IF NOT EXISTS kot_printed   boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS bill_printed  boolean NOT NULL DEFAULT false;
 
-CREATE INDEX IF NOT EXISTS idx_salezy_orders_store_token_created
+CREATE INDEX IF NOT EXISTS idx_medico_orders_store_token_created
   ON public.medico_orders (store_id, created_at DESC)
   WHERE token_number IS NOT NULL;
 
@@ -2747,8 +2743,8 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_assign_salezy_order_token ON public.medico_orders;
-CREATE TRIGGER trg_assign_salezy_order_token
+DROP TRIGGER IF EXISTS trg_assign_medico_order_token ON public.medico_orders;
+CREATE TRIGGER trg_assign_medico_order_token
   BEFORE INSERT ON public.medico_orders
   FOR EACH ROW
   EXECUTE FUNCTION public.medico_assign_order_token();
@@ -2941,9 +2937,9 @@ BEGIN
 END;
 $function$;
 
-DROP TRIGGER IF EXISTS trg_salezy_cash_register_business_date
+DROP TRIGGER IF EXISTS trg_medico_cash_register_business_date
   ON public.medico_cash_register;
-CREATE TRIGGER trg_salezy_cash_register_business_date
+CREATE TRIGGER trg_medico_cash_register_business_date
   BEFORE INSERT ON public.medico_cash_register
   FOR EACH ROW
   EXECUTE FUNCTION public.medico_set_cash_register_business_date();
@@ -2970,7 +2966,7 @@ CREATE TABLE IF NOT EXISTS public.medico_counter_expense_categories (
   updated_at  timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_salezy_counter_expense_categories_store_name
+CREATE UNIQUE INDEX IF NOT EXISTS uq_medico_counter_expense_categories_store_name
   ON public.medico_counter_expense_categories(store_id, lower(name));
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.medico_counter_expense_categories TO authenticated;
@@ -3002,9 +2998,9 @@ CREATE TABLE IF NOT EXISTS public.medico_counter_expenses (
   updated_at     timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_counter_expenses_store_date
+CREATE INDEX IF NOT EXISTS idx_medico_counter_expenses_store_date
   ON public.medico_counter_expenses(store_id, business_date DESC);
-CREATE INDEX IF NOT EXISTS idx_salezy_counter_expenses_counter
+CREATE INDEX IF NOT EXISTS idx_medico_counter_expenses_counter
   ON public.medico_counter_expenses(store_id, counter_name, business_date DESC);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.medico_counter_expenses TO authenticated;
@@ -3032,13 +3028,13 @@ CREATE OR REPLACE FUNCTION public.medico_set_updated_at_counter_expenses()
 RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN NEW.updated_at = now(); RETURN NEW; END; $f$;
 
-DROP TRIGGER IF EXISTS trg_salezy_counter_expenses_updated_at ON public.medico_counter_expenses;
-CREATE TRIGGER trg_salezy_counter_expenses_updated_at
+DROP TRIGGER IF EXISTS trg_medico_counter_expenses_updated_at ON public.medico_counter_expenses;
+CREATE TRIGGER trg_medico_counter_expenses_updated_at
   BEFORE UPDATE ON public.medico_counter_expenses
   FOR EACH ROW EXECUTE FUNCTION public.medico_set_updated_at_counter_expenses();
 
-DROP TRIGGER IF EXISTS trg_salezy_counter_expense_categories_updated_at ON public.medico_counter_expense_categories;
-CREATE TRIGGER trg_salezy_counter_expense_categories_updated_at
+DROP TRIGGER IF EXISTS trg_medico_counter_expense_categories_updated_at ON public.medico_counter_expense_categories;
+CREATE TRIGGER trg_medico_counter_expense_categories_updated_at
   BEFORE UPDATE ON public.medico_counter_expense_categories
   FOR EACH ROW EXECUTE FUNCTION public.medico_set_updated_at_counter_expenses();
 
@@ -3129,7 +3125,7 @@ CREATE TABLE IF NOT EXISTS public.medico_pending_store_payments (
   amount numeric NOT NULL, currency text NOT NULL DEFAULT 'INR', status text NOT NULL DEFAULT 'pending',
   created_store_id uuid, payment_id text, paid_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
-CREATE INDEX IF NOT EXISTS idx_salezy_pending_store_payments_order_id ON public.medico_pending_store_payments(razorpay_order_id);
+CREATE INDEX IF NOT EXISTS idx_medico_pending_store_payments_order_id ON public.medico_pending_store_payments(razorpay_order_id);
 GRANT ALL ON public.medico_pending_store_payments TO service_role;
 ALTER TABLE public.medico_pending_store_payments ENABLE ROW LEVEL SECURITY;
 CREATE TABLE IF NOT EXISTS public.medico_dashboard_banners (
@@ -3138,12 +3134,12 @@ CREATE TABLE IF NOT EXISTS public.medico_dashboard_banners (
 GRANT SELECT ON public.medico_dashboard_banners TO anon, authenticated;
 GRANT ALL ON public.medico_dashboard_banners TO service_role;
 ALTER TABLE public.medico_dashboard_banners ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "salezy banners public read" ON public.medico_dashboard_banners;
-CREATE POLICY "salezy banners public read" ON public.medico_dashboard_banners FOR SELECT USING (true);
+DROP POLICY IF EXISTS "medico banners public read" ON public.medico_dashboard_banners;
+CREATE POLICY "medico banners public read" ON public.medico_dashboard_banners FOR SELECT USING (true);
 
 -- Data API access for every medico_ table (the app uses its own access-code login)
 DO $$ DECLARE r record; BEGIN
-  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'salezy\_%' LOOP
+  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename LIKE 'medico\_%' LOOP
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO anon, authenticated', r.tablename);
     EXECUTE format('GRANT ALL ON public.%I TO service_role', r.tablename);
   END LOOP;
@@ -3153,13 +3149,13 @@ END $$;
 -- Signup gate password (service_role only)
 CREATE TABLE IF NOT EXISTS public.medico_store_signup_gate_settings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  password text NOT NULL DEFAULT 'START-SALEZY',
+  password text NOT NULL DEFAULT 'START-MEDICO',
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 GRANT ALL ON public.medico_store_signup_gate_settings TO service_role;
 ALTER TABLE public.medico_store_signup_gate_settings ENABLE ROW LEVEL SECURITY;
 INSERT INTO public.medico_store_signup_gate_settings (password)
-SELECT 'START-SALEZY' WHERE NOT EXISTS (SELECT 1 FROM public.medico_store_signup_gate_settings);
+SELECT 'START-MEDICO' WHERE NOT EXISTS (SELECT 1 FROM public.medico_store_signup_gate_settings);
 
 NOTIFY pgrst, 'reload schema';
 
@@ -3167,21 +3163,21 @@ NOTIFY pgrst, 'reload schema';
 
 -- Head Admin credentials
 ALTER TABLE public.medico_head_admin_settings
-  ALTER COLUMN access_code SET DEFAULT 'SALEZY-BISIONN-008',
-  ALTER COLUMN password    SET DEFAULT 'SALEZY-BISIONN-008';
+  ALTER COLUMN access_code SET DEFAULT 'MEDICO-BISIONN-008',
+  ALTER COLUMN password    SET DEFAULT 'MEDICO-BISIONN-008';
 
 UPDATE public.medico_head_admin_settings
-SET access_code = 'SALEZY-BISIONN-008',
-    password    = 'SALEZY-BISIONN-008',
+SET access_code = 'MEDICO-BISIONN-008',
+    password    = 'MEDICO-BISIONN-008',
     updated_at  = now()
 WHERE id IS NOT NULL;
 
 INSERT INTO public.medico_head_admin_settings (access_code, password)
-SELECT 'SALEZY-BISIONN-008', 'SALEZY-BISIONN-008'
+SELECT 'MEDICO-BISIONN-008', 'MEDICO-BISIONN-008'
 WHERE NOT EXISTS (SELECT 1 FROM public.medico_head_admin_settings);
 
 NOTIFY pgrst, 'reload schema';
--- SALEzy: Unique Items tab (barcode / SKU / HSN / tax fields on catalog items)
+-- MEDIco: Unique Items tab (barcode / SKU / HSN / tax fields on catalog items)
 -- Safe to run more than once. Run in the shared project's SQL Editor.
 ALTER TABLE public.medico_catalog_items
   ADD COLUMN IF NOT EXISTS barcode text,
@@ -3221,18 +3217,18 @@ DO $$ BEGIN
 END $$;
 NOTIFY pgrst, 'reload schema';
 
--- ===== 2026-09-29_salezy_bargain_price.sql =====
--- SALEzy: Bargain Price feature (run once in the shared project's SQL Editor; safe to re-run)
+-- ===== 2026-09-29_medico_bargain_price.sql =====
+-- MEDIco: Bargain Price feature (run once in the shared project's SQL Editor; safe to re-run)
 ALTER TABLE public.medico_stores      ADD COLUMN IF NOT EXISTS bargain_price_enabled boolean NOT NULL DEFAULT false;
 ALTER TABLE public.medico_orders      ADD COLUMN IF NOT EXISTS bargain_original_total numeric(12,2);
 ALTER TABLE public.medico_order_items ADD COLUMN IF NOT EXISTS original_unit_price numeric(12,2);
 NOTIFY pgrst, 'reload schema';
--- SALEzy: "Payment QR on Bill" + "Order Receipt Pop-up" module toggles (run once in the shared project's SQL Editor; safe to re-run)
+-- MEDIco: "Payment QR on Bill" + "Order Receipt Pop-up" module toggles (run once in the shared project's SQL Editor; safe to re-run)
 ALTER TABLE public.medico_stores ADD COLUMN IF NOT EXISTS bill_qr_enabled boolean NOT NULL DEFAULT true;
 ALTER TABLE public.medico_stores ADD COLUMN IF NOT EXISTS receipt_popup_enabled boolean NOT NULL DEFAULT true;
 NOTIFY pgrst, 'reload schema';
 
--- ===== 2026-10-05_salezy_label_print_settings.sql =====
+-- ===== 2026-10-05_medico_label_print_settings.sql =====
 -- Per-store barcode label / printer settings (custom size, margins, scale, field toggles).
 ALTER TABLE public.medico_stores
   ADD COLUMN IF NOT EXISTS label_print_settings jsonb;
@@ -3240,7 +3236,7 @@ COMMENT ON COLUMN public.medico_stores.label_print_settings IS
   'Barcode sticker settings for this store only (JSON).';
 NOTIFY pgrst, 'reload schema';
 
--- SALEzy: Inventory stock-out history + item expiry date. Safe to re-run. Purely additive.
+-- MEDIco: Inventory stock-out history + item expiry date. Safe to re-run. Purely additive.
 
 ALTER TABLE public.medico_catalog_items ADD COLUMN IF NOT EXISTS expiry_date date;
 
@@ -3259,7 +3255,7 @@ CREATE TABLE IF NOT EXISTS public.medico_inventory_stock_outs (
   created_at       timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_inventory_stock_outs_store_created
+CREATE INDEX IF NOT EXISTS idx_medico_inventory_stock_outs_store_created
   ON public.medico_inventory_stock_outs(store_id, created_at DESC);
 
 GRANT SELECT, INSERT ON public.medico_inventory_stock_outs TO authenticated;
@@ -3267,16 +3263,16 @@ GRANT SELECT, INSERT ON public.medico_inventory_stock_outs TO anon;
 GRANT ALL ON public.medico_inventory_stock_outs TO service_role;
 ALTER TABLE public.medico_inventory_stock_outs ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "salezy stock outs read" ON public.medico_inventory_stock_outs;
-CREATE POLICY "salezy stock outs read" ON public.medico_inventory_stock_outs
+DROP POLICY IF EXISTS "medico stock outs read" ON public.medico_inventory_stock_outs;
+CREATE POLICY "medico stock outs read" ON public.medico_inventory_stock_outs
   FOR SELECT TO anon, authenticated USING (true);
-DROP POLICY IF EXISTS "salezy stock outs insert" ON public.medico_inventory_stock_outs;
-CREATE POLICY "salezy stock outs insert" ON public.medico_inventory_stock_outs
+DROP POLICY IF EXISTS "medico stock outs insert" ON public.medico_inventory_stock_outs;
+CREATE POLICY "medico stock outs insert" ON public.medico_inventory_stock_outs
   FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 NOTIFY pgrst, 'reload schema';
 -- 2026-10-15 — Stock-out cost snapshot + supplier return money tracking (shared backend)
--- Idempotent and purely additive. Run once after 2026-10-14_salezy_inventory_stock_out_expiry.sql.
+-- Idempotent and purely additive. Run once after 2026-10-14_medico_inventory_stock_out_expiry.sql.
 
 ALTER TABLE public.medico_inventory_stock_outs
   ADD COLUMN IF NOT EXISTS unit_cost numeric(12,2),
@@ -3291,7 +3287,7 @@ ALTER TABLE public.medico_inventory_stock_outs
 
 -- Entries stay read/insert only. The single allowed change (marking a
 -- pending refund as received) goes through this function.
-CREATE OR REPLACE FUNCTION public.mark_salezy_stock_out_refund_received(_id uuid, _store_id uuid, _by text DEFAULT NULL, _mode text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.mark_medico_stock_out_refund_received(_id uuid, _store_id uuid, _by text DEFAULT NULL, _mode text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -3310,10 +3306,10 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.mark_salezy_stock_out_refund_received(uuid, uuid, text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.mark_medico_stock_out_refund_received(uuid, uuid, text, text) TO anon, authenticated, service_role;
 
 NOTIFY pgrst, 'reload schema';
--- 2026-10-16 — SALEzy customer returns (separate from stock-outs). Safe to re-run. Purely additive.
+-- 2026-10-16 — MEDIco customer returns (separate from stock-outs). Safe to re-run. Purely additive.
 
 CREATE TABLE IF NOT EXISTS public.medico_customer_returns (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -3340,27 +3336,27 @@ CREATE TABLE IF NOT EXISTS public.medico_customer_returns (
   created_at         timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_customer_returns_store_created
+CREATE INDEX IF NOT EXISTS idx_medico_customer_returns_store_created
   ON public.medico_customer_returns(store_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_salezy_customer_returns_order
+CREATE INDEX IF NOT EXISTS idx_medico_customer_returns_order
   ON public.medico_customer_returns(order_id);
 
 GRANT SELECT, INSERT ON public.medico_customer_returns TO anon, authenticated;
 GRANT ALL ON public.medico_customer_returns TO service_role;
 ALTER TABLE public.medico_customer_returns ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "salezy customer returns read" ON public.medico_customer_returns;
-CREATE POLICY "salezy customer returns read" ON public.medico_customer_returns
+DROP POLICY IF EXISTS "medico customer returns read" ON public.medico_customer_returns;
+CREATE POLICY "medico customer returns read" ON public.medico_customer_returns
   FOR SELECT TO anon, authenticated USING (true);
-DROP POLICY IF EXISTS "salezy customer returns insert" ON public.medico_customer_returns;
-CREATE POLICY "salezy customer returns insert" ON public.medico_customer_returns
+DROP POLICY IF EXISTS "medico customer returns insert" ON public.medico_customer_returns;
+CREATE POLICY "medico customer returns insert" ON public.medico_customer_returns
   FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 NOTIFY pgrst, 'reload schema';
 
 
--- ===== 2026-10-16_salezy_store_admin_sessions.sql =====
--- SALEzy: logged-in devices for store admins
+-- ===== 2026-10-16_medico_store_admin_sessions.sql =====
+-- MEDIco: logged-in devices for store admins
 CREATE TABLE IF NOT EXISTS public.medico_store_admin_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   store_id uuid NOT NULL,
@@ -3376,14 +3372,14 @@ GRANT ALL ON public.medico_store_admin_sessions TO service_role;
 ALTER TABLE public.medico_store_admin_sessions ENABLE ROW LEVEL SECURITY;
 
 
--- 2026-10-17_salezy_customer_gst_receipts
+-- 2026-10-17_medico_customer_gst_receipts
 -- Optional customer GST registration, retained for reprinting and e-receipts.
 ALTER TABLE public.medico_orders ADD COLUMN IF NOT EXISTS customer_gst_number text;
 ALTER TABLE public.medico_bill_records ADD COLUMN IF NOT EXISTS customer_gst_number text;
 COMMENT ON COLUMN public.medico_orders.customer_gst_number IS 'Optional customer GST registration number; does not affect tax calculations.';
 NOTIFY pgrst, 'reload schema';
 
--- 2026-10-17_salezy_customer_gstin_validation
+-- 2026-10-17_medico_customer_gstin_validation
 -- Includes the optional columns so this can also be run before the GST field update.
 ALTER TABLE public.medico_orders ADD COLUMN IF NOT EXISTS customer_gst_number text;
 ALTER TABLE public.medico_bill_records ADD COLUMN IF NOT EXISTS customer_gst_number text;
@@ -3429,7 +3425,7 @@ UPDATE public.medico_customer_returns
  WHERE line_tax_amount IS NULL;
 
 NOTIFY pgrst, 'reload schema';
--- SALEzy: Item prices include / exclude GST (Settings → Modules). Safe to re-run.
+-- MEDIco: Item prices include / exclude GST (Settings → Modules). Safe to re-run.
 ALTER TABLE public.medico_stores
   ADD COLUMN IF NOT EXISTS prices_include_gst boolean NOT NULL DEFAULT false;
 NOTIFY pgrst, 'reload schema';
@@ -3530,7 +3526,7 @@ SET business_date = public.medico_business_date_for_timestamp(
 WHERE expense.business_date IS DISTINCT FROM
   public.medico_business_date_for_timestamp(expense.store_id, expense.created_at);
 
-CREATE OR REPLACE FUNCTION public.set_salezy_cash_register_business_date()
+CREATE OR REPLACE FUNCTION public.set_medico_cash_register_business_date()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = public
@@ -3544,12 +3540,12 @@ BEGIN
 END;
 $function$;
 
-DROP TRIGGER IF EXISTS trg_salezy_cash_register_business_date
+DROP TRIGGER IF EXISTS trg_medico_cash_register_business_date
   ON public.medico_cash_register;
-CREATE TRIGGER trg_salezy_cash_register_business_date
+CREATE TRIGGER trg_medico_cash_register_business_date
   BEFORE INSERT ON public.medico_cash_register
   FOR EACH ROW
-  EXECUTE FUNCTION public.set_salezy_cash_register_business_date();
+  EXECUTE FUNCTION public.set_medico_cash_register_business_date();
 -- ##### from 2026-09-17_counter_cash_expenses.sql #####
 -- 2026-09-17 — Counter cash expenses (shared backend)
 --
@@ -3571,7 +3567,7 @@ CREATE TABLE IF NOT EXISTS public.medico_counter_expense_categories (
   updated_at  timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_salezy_counter_expense_categories_store_name
+CREATE UNIQUE INDEX IF NOT EXISTS uq_medico_counter_expense_categories_store_name
   ON public.medico_counter_expense_categories(store_id, lower(name));
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.medico_counter_expense_categories TO authenticated;
@@ -3603,9 +3599,9 @@ CREATE TABLE IF NOT EXISTS public.medico_counter_expenses (
   updated_at     timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_counter_expenses_store_date
+CREATE INDEX IF NOT EXISTS idx_medico_counter_expenses_store_date
   ON public.medico_counter_expenses(store_id, business_date DESC);
-CREATE INDEX IF NOT EXISTS idx_salezy_counter_expenses_counter
+CREATE INDEX IF NOT EXISTS idx_medico_counter_expenses_counter
   ON public.medico_counter_expenses(store_id, counter_name, business_date DESC);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.medico_counter_expenses TO authenticated;
@@ -3633,13 +3629,13 @@ CREATE OR REPLACE FUNCTION public.set_updated_at_counter_expenses()
 RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN NEW.updated_at = now(); RETURN NEW; END; $f$;
 
-DROP TRIGGER IF EXISTS trg_salezy_counter_expenses_updated_at ON public.medico_counter_expenses;
-CREATE TRIGGER trg_salezy_counter_expenses_updated_at
+DROP TRIGGER IF EXISTS trg_medico_counter_expenses_updated_at ON public.medico_counter_expenses;
+CREATE TRIGGER trg_medico_counter_expenses_updated_at
   BEFORE UPDATE ON public.medico_counter_expenses
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at_counter_expenses();
 
-DROP TRIGGER IF EXISTS trg_salezy_counter_expense_categories_updated_at ON public.medico_counter_expense_categories;
-CREATE TRIGGER trg_salezy_counter_expense_categories_updated_at
+DROP TRIGGER IF EXISTS trg_medico_counter_expense_categories_updated_at ON public.medico_counter_expense_categories;
+CREATE TRIGGER trg_medico_counter_expense_categories_updated_at
   BEFORE UPDATE ON public.medico_counter_expense_categories
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at_counter_expenses();
 
@@ -3718,9 +3714,9 @@ ALTER TABLE public.medico_stores
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-09-25_salezy_access_rules_fix.sql #####
+-- ##### from 2026-09-25_medico_access_rules_fix.sql #####
 -- 2026-09-25 — Fix: medico_* tables had security switched on but no access
--- rules (an earlier step looked for mixed-case "medico_" names and matched
+-- rules (an earlier step looked for mixed-case "MEDIco_" names and matched
 -- nothing). Without rules the app reads nothing (e.g. "Invalid store code").
 -- Applies the same open rules as before to every lowercase medico_ table.
 -- Idempotent: safe to re-run. Touches only medico_* tables.
@@ -3728,7 +3724,7 @@ DO $$
 DECLARE t text;
 BEGIN
   FOR t IN SELECT tablename FROM pg_tables
-           WHERE schemaname = 'public' AND tablename LIKE 'salezy\_%' ESCAPE '\'
+           WHERE schemaname = 'public' AND tablename LIKE 'medico\_%' ESCAPE '\'
   LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO anon, authenticated;', t);
@@ -3750,7 +3746,7 @@ DECLARE f record;
 BEGIN
   FOR f IN SELECT p.oid::regprocedure AS sig FROM pg_proc p
            JOIN pg_namespace n ON n.oid = p.pronamespace
-           WHERE n.nspname = 'public' AND p.proname LIKE 'salezy\_%' ESCAPE '\'
+           WHERE n.nspname = 'public' AND p.proname LIKE 'medico\_%' ESCAPE '\'
              AND p.prokind = 'f'
              AND pg_get_function_result(p.oid) <> 'trigger'
   LOOP
@@ -3760,29 +3756,29 @@ END $$;
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-09-25_salezy_head_admin_credentials.sql #####
+-- ##### from 2026-09-25_medico_head_admin_credentials.sql #####
 -- ============================================================
 -- RUN ONCE IN THE SHARED (HOST) PROJECT SQL EDITOR
--- Sets SALEzy Head Admin access code + password. Safe to re-run.
+-- Sets MEDIco Head Admin access code + password. Safe to re-run.
 -- ============================================================
 ALTER TABLE public.medico_head_admin_settings
-  ALTER COLUMN access_code SET DEFAULT 'SALEZY-BISIONN-008',
-  ALTER COLUMN password    SET DEFAULT 'SALEZY-BISIONN-008';
+  ALTER COLUMN access_code SET DEFAULT 'MEDICO-BISIONN-008',
+  ALTER COLUMN password    SET DEFAULT 'MEDICO-BISIONN-008';
 
 UPDATE public.medico_head_admin_settings
-SET access_code = 'SALEZY-BISIONN-008',
-    password    = 'SALEZY-BISIONN-008',
+SET access_code = 'MEDICO-BISIONN-008',
+    password    = 'MEDICO-BISIONN-008',
     updated_at  = now()
 WHERE id IS NOT NULL;
 
 INSERT INTO public.medico_head_admin_settings (access_code, password)
-SELECT 'SALEZY-BISIONN-008', 'SALEZY-BISIONN-008'
+SELECT 'MEDICO-BISIONN-008', 'MEDICO-BISIONN-008'
 WHERE NOT EXISTS (SELECT 1 FROM public.medico_head_admin_settings);
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-09-25_salezy_unique_items.sql #####
--- SALEzy: Unique Items tab (barcode / SKU / HSN / tax fields on catalog items)
+-- ##### from 2026-09-25_medico_unique_items.sql #####
+-- MEDIco: Unique Items tab (barcode / SKU / HSN / tax fields on catalog items)
 -- Safe to run more than once. Run in the shared project's SQL Editor.
 ALTER TABLE public.medico_catalog_items
   ADD COLUMN IF NOT EXISTS barcode text,
@@ -3804,15 +3800,15 @@ EXCEPTION WHEN duplicate_object OR undefined_object THEN NULL; END $$;
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-09-29_salezy_bargain_price.sql #####
--- SALEzy: Bargain Price feature (run once in the shared project's SQL Editor; safe to re-run)
+-- ##### from 2026-09-29_medico_bargain_price.sql #####
+-- MEDIco: Bargain Price feature (run once in the shared project's SQL Editor; safe to re-run)
 ALTER TABLE public.medico_stores      ADD COLUMN IF NOT EXISTS bargain_price_enabled boolean NOT NULL DEFAULT false;
 ALTER TABLE public.medico_orders      ADD COLUMN IF NOT EXISTS bargain_original_total numeric(12,2);
 ALTER TABLE public.medico_order_items ADD COLUMN IF NOT EXISTS original_unit_price numeric(12,2);
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-09-29_salezy_inventory_unit.sql #####
--- SALEzy: Add Item dialog (Unit + decimal stock on catalog items). Safe to re-run.
+-- ##### from 2026-09-29_medico_inventory_unit.sql #####
+-- MEDIco: Add Item dialog (Unit + decimal stock on catalog items). Safe to re-run.
 ALTER TABLE public.medico_catalog_items ADD COLUMN IF NOT EXISTS purchase_unit text;
 ALTER TABLE public.medico_catalog_items
   ADD COLUMN IF NOT EXISTS barcode text,
@@ -3830,13 +3826,13 @@ DO $$ BEGIN
 END $$;
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-05_salezy_bill_qr_and_receipt_popup.sql #####
--- SALEzy: "Payment QR on Bill" + "Order Receipt Pop-up" module toggles (run once in the shared project's SQL Editor; safe to re-run)
+-- ##### from 2026-10-05_medico_bill_qr_and_receipt_popup.sql #####
+-- MEDIco: "Payment QR on Bill" + "Order Receipt Pop-up" module toggles (run once in the shared project's SQL Editor; safe to re-run)
 ALTER TABLE public.medico_stores ADD COLUMN IF NOT EXISTS bill_qr_enabled boolean NOT NULL DEFAULT true;
 ALTER TABLE public.medico_stores ADD COLUMN IF NOT EXISTS receipt_popup_enabled boolean NOT NULL DEFAULT true;
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-05_salezy_label_print_settings.sql #####
+-- ##### from 2026-10-05_medico_label_print_settings.sql #####
 -- Per-store barcode label / printer settings (custom size, margins, scale, field toggles).
 ALTER TABLE public.medico_stores
   ADD COLUMN IF NOT EXISTS label_print_settings jsonb;
@@ -3844,8 +3840,8 @@ COMMENT ON COLUMN public.medico_stores.label_print_settings IS
   'Barcode sticker settings for this store only (JSON).';
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-14_salezy_inventory_stock_out_expiry.sql #####
--- SALEzy: Inventory stock-out history + item expiry date. Safe to re-run. Purely additive.
+-- ##### from 2026-10-14_medico_inventory_stock_out_expiry.sql #####
+-- MEDIco: Inventory stock-out history + item expiry date. Safe to re-run. Purely additive.
 
 ALTER TABLE public.medico_catalog_items ADD COLUMN IF NOT EXISTS expiry_date date;
 
@@ -3864,7 +3860,7 @@ CREATE TABLE IF NOT EXISTS public.medico_inventory_stock_outs (
   created_at       timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_inventory_stock_outs_store_created
+CREATE INDEX IF NOT EXISTS idx_medico_inventory_stock_outs_store_created
   ON public.medico_inventory_stock_outs(store_id, created_at DESC);
 
 GRANT SELECT, INSERT ON public.medico_inventory_stock_outs TO authenticated;
@@ -3872,18 +3868,18 @@ GRANT SELECT, INSERT ON public.medico_inventory_stock_outs TO anon;
 GRANT ALL ON public.medico_inventory_stock_outs TO service_role;
 ALTER TABLE public.medico_inventory_stock_outs ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "salezy stock outs read" ON public.medico_inventory_stock_outs;
-CREATE POLICY "salezy stock outs read" ON public.medico_inventory_stock_outs
+DROP POLICY IF EXISTS "medico stock outs read" ON public.medico_inventory_stock_outs;
+CREATE POLICY "medico stock outs read" ON public.medico_inventory_stock_outs
   FOR SELECT TO anon, authenticated USING (true);
-DROP POLICY IF EXISTS "salezy stock outs insert" ON public.medico_inventory_stock_outs;
-CREATE POLICY "salezy stock outs insert" ON public.medico_inventory_stock_outs
+DROP POLICY IF EXISTS "medico stock outs insert" ON public.medico_inventory_stock_outs;
+CREATE POLICY "medico stock outs insert" ON public.medico_inventory_stock_outs
   FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-15_salezy_stock_out_cost_returns.sql #####
+-- ##### from 2026-10-15_medico_stock_out_cost_returns.sql #####
 -- 2026-10-15 — Stock-out cost snapshot + supplier return money tracking (shared backend)
--- Idempotent and purely additive. Run once after 2026-10-14_salezy_inventory_stock_out_expiry.sql.
+-- Idempotent and purely additive. Run once after 2026-10-14_medico_inventory_stock_out_expiry.sql.
 
 ALTER TABLE public.medico_inventory_stock_outs
   ADD COLUMN IF NOT EXISTS unit_cost numeric(12,2),
@@ -3898,7 +3894,7 @@ ALTER TABLE public.medico_inventory_stock_outs
 
 -- Entries stay read/insert only. The single allowed change (marking a
 -- pending refund as received) goes through this function.
-CREATE OR REPLACE FUNCTION public.mark_salezy_stock_out_refund_received(_id uuid, _store_id uuid, _by text DEFAULT NULL, _mode text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.mark_medico_stock_out_refund_received(_id uuid, _store_id uuid, _by text DEFAULT NULL, _mode text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -3917,12 +3913,12 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.mark_salezy_stock_out_refund_received(uuid, uuid, text, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.mark_medico_stock_out_refund_received(uuid, uuid, text, text) TO anon, authenticated, service_role;
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-16_salezy_customer_returns.sql #####
--- 2026-10-16 — SALEzy customer returns (separate from stock-outs). Safe to re-run. Purely additive.
+-- ##### from 2026-10-16_medico_customer_returns.sql #####
+-- 2026-10-16 — MEDIco customer returns (separate from stock-outs). Safe to re-run. Purely additive.
 
 CREATE TABLE IF NOT EXISTS public.medico_customer_returns (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -3949,26 +3945,26 @@ CREATE TABLE IF NOT EXISTS public.medico_customer_returns (
   created_at         timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_salezy_customer_returns_store_created
+CREATE INDEX IF NOT EXISTS idx_medico_customer_returns_store_created
   ON public.medico_customer_returns(store_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_salezy_customer_returns_order
+CREATE INDEX IF NOT EXISTS idx_medico_customer_returns_order
   ON public.medico_customer_returns(order_id);
 
 GRANT SELECT, INSERT ON public.medico_customer_returns TO anon, authenticated;
 GRANT ALL ON public.medico_customer_returns TO service_role;
 ALTER TABLE public.medico_customer_returns ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "salezy customer returns read" ON public.medico_customer_returns;
-CREATE POLICY "salezy customer returns read" ON public.medico_customer_returns
+DROP POLICY IF EXISTS "medico customer returns read" ON public.medico_customer_returns;
+CREATE POLICY "medico customer returns read" ON public.medico_customer_returns
   FOR SELECT TO anon, authenticated USING (true);
-DROP POLICY IF EXISTS "salezy customer returns insert" ON public.medico_customer_returns;
-CREATE POLICY "salezy customer returns insert" ON public.medico_customer_returns
+DROP POLICY IF EXISTS "medico customer returns insert" ON public.medico_customer_returns;
+CREATE POLICY "medico customer returns insert" ON public.medico_customer_returns
   FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-16_salezy_store_admin_sessions.sql #####
--- SALEzy: logged-in devices for store admins
+-- ##### from 2026-10-16_medico_store_admin_sessions.sql #####
+-- MEDIco: logged-in devices for store admins
 CREATE TABLE IF NOT EXISTS public.medico_store_admin_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   store_id uuid NOT NULL,
@@ -3983,13 +3979,13 @@ CREATE INDEX IF NOT EXISTS medico_store_admin_sessions_store_id_idx ON public.me
 GRANT ALL ON public.medico_store_admin_sessions TO service_role;
 ALTER TABLE public.medico_store_admin_sessions ENABLE ROW LEVEL SECURITY;
 
--- ##### from 2026-10-17_salezy_customer_gst_receipts.sql #####
+-- ##### from 2026-10-17_medico_customer_gst_receipts.sql #####
 -- Optional customer GST registration, retained for reprinting and e-receipts.
 ALTER TABLE public.medico_orders ADD COLUMN IF NOT EXISTS customer_gst_number text;
 ALTER TABLE public.medico_bill_records ADD COLUMN IF NOT EXISTS customer_gst_number text;
 COMMENT ON COLUMN public.medico_orders.customer_gst_number IS 'Optional customer GST registration number; does not affect tax calculations.';
 NOTIFY pgrst, 'reload schema';
--- ##### from 2026-10-17_salezy_customer_gstin_validation.sql #####
+-- ##### from 2026-10-17_medico_customer_gstin_validation.sql #####
 -- Includes the optional columns so this can also be run before the GST field update.
 ALTER TABLE public.medico_orders ADD COLUMN IF NOT EXISTS customer_gst_number text;
 ALTER TABLE public.medico_bill_records ADD COLUMN IF NOT EXISTS customer_gst_number text;
@@ -4012,13 +4008,13 @@ CREATE OR REPLACE TRIGGER validate_customer_gstin
 BEFORE INSERT OR UPDATE OF customer_gst_number ON public.medico_bill_records
 FOR EACH ROW EXECUTE FUNCTION public.medico_validate_customer_gstin();
 NOTIFY pgrst, 'reload schema';
--- ##### from 2026-10-23_salezy_prices_include_gst.sql #####
--- SALEzy: Item prices include / exclude GST (Settings → Modules). Safe to re-run.
+-- ##### from 2026-10-23_medico_prices_include_gst.sql #####
+-- MEDIco: Item prices include / exclude GST (Settings → Modules). Safe to re-run.
 ALTER TABLE public.medico_stores
   ADD COLUMN IF NOT EXISTS prices_include_gst boolean NOT NULL DEFAULT false;
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-23_salezy_return_gst.sql #####
+-- ##### from 2026-10-23_medico_return_gst.sql #####
 -- 2026-10-23 — Exact GST per sold line and per returned line, so Accountancy can
 -- reverse the exact GST on customer returns. Safe to re-run. Purely additive.
 
@@ -4044,8 +4040,8 @@ UPDATE public.medico_customer_returns
 
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-31_salezy_order_deletions.sql #####
--- Apply ONLY to the connected SALEzy inventory/order host. Existing SALEzy tables required.
+-- ##### from 2026-10-31_medico_order_deletions.sql #####
+-- Apply ONLY to the connected MEDIco inventory/order host. Existing MEDIco tables required.
 -- No anonymous/client access to customer audit snapshots or decisions.
 CREATE TABLE IF NOT EXISTS public.medico_order_deletions (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), store_id uuid NOT NULL, order_id uuid NOT NULL,
@@ -4126,8 +4122,8 @@ REVOKE ALL ON FUNCTION public.medico_manage_order_deletion(uuid,text,text,text,u
 GRANT EXECUTE ON FUNCTION public.medico_manage_order_deletion(uuid,text,text,text,uuid,uuid,text) TO service_role;
 NOTIFY pgrst, 'reload schema';
 
--- ##### from 2026-10-31_salezy_variant_dates.sql #####
--- Apply to the connected SALEzy store service, not the separate app Cloud.
+-- ##### from 2026-10-31_medico_variant_dates.sql #####
+-- Apply to the connected MEDIco store service, not the separate app Cloud.
 -- Additive and safe to rerun. Existing variants retain item-date inheritance.
 ALTER TABLE public.medico_item_variants
   ADD COLUMN IF NOT EXISTS manufacture_date date,
@@ -4141,8 +4137,8 @@ COMMENT ON COLUMN public.medico_item_variants.manufacture_date IS
 COMMENT ON COLUMN public.medico_item_variants.expiry_date IS
   'Independent variant expiry date, used only when use_item_dates is false.';
 NOTIFY pgrst, 'reload schema';
--- ##### from 2026-11-01_salezy_signup_states.sql #####
--- Apply to the connected SALEzy store service, not the isolated Cloud project.
+-- ##### from 2026-11-01_medico_signup_states.sql #####
+-- Apply to the connected MEDIco store service, not the isolated Cloud project.
 -- Country-specific state options share the existing country's grants and policies.
 ALTER TABLE public.medico_supported_countries
   ADD COLUMN IF NOT EXISTS states text[] NOT NULL DEFAULT '{}';
@@ -4155,16 +4151,16 @@ ALTER TABLE public.medico_stores
   ADD COLUMN IF NOT EXISTS address_state text,
   ADD COLUMN IF NOT EXISTS address_country text;
 NOTIFY pgrst, 'reload schema';
--- ##### from 2026-11-04_salezy_independent_pos_gst.sql #####
+-- ##### from 2026-11-04_medico_independent_pos_gst.sql #####
 -- Apply to the connected store service that owns medico_stores.
 -- NULL preserves the prior GST on/off value until explicitly saved.
 ALTER TABLE public.medico_stores ADD COLUMN IF NOT EXISTS gst_enabled boolean DEFAULT NULL;
 COMMENT ON COLUMN public.medico_stores.gst_enabled IS 'Independent POS GST on/off flag. NULL uses legacy prices_include_gst gate; prices_include_gst now controls inclusive/exclusive treatment only.';
--- ##### from 2026-11-12_salezy_drug_license.sql #####
+-- ##### from 2026-11-12_medico_drug_license.sql #####
 -- Apply to the connected store service, not the application's managed Cloud database.
 ALTER TABLE public.medico_stores ADD COLUMN IF NOT EXISTS drug_license_number text;
 COMMENT ON COLUMN public.medico_stores.drug_license_number IS 'Optional store drug license displayed on customer bills and receipts.';
-CREATE OR REPLACE FUNCTION public.validate_salezy_store_drug_license()
+CREATE OR REPLACE FUNCTION public.validate_medico_store_drug_license()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   NEW.drug_license_number := NULLIF(btrim(NEW.drug_license_number), '');
@@ -4175,17 +4171,17 @@ BEGIN
   RETURN NEW;
 END;
 $$;
-CREATE OR REPLACE TRIGGER validate_salezy_store_drug_license
+CREATE OR REPLACE TRIGGER validate_medico_store_drug_license
 BEFORE INSERT OR UPDATE OF drug_license_number ON public.medico_stores
-FOR EACH ROW EXECUTE FUNCTION public.validate_salezy_store_drug_license();
--- ##### from 2026-11-12_salezy_medicine_inventory.sql #####
+FOR EACH ROW EXECUTE FUNCTION public.validate_medico_store_drug_license();
+-- ##### from 2026-11-12_medico_medicine_inventory.sql #####
 -- Apply on the connected store service hosting medico_catalog_items, not Cloud menu_items.
 -- Additive: preserve historical brand, item-type and unit values.
 ALTER TABLE public.medico_catalog_items
   ADD COLUMN IF NOT EXISTS manufacturer text,
   ADD COLUMN IF NOT EXISTS rack_location text;
 NOTIFY pgrst, 'reload schema';
--- ##### from 2026-11-13_salezy_medicine_batches_pack_sizes.sql #####
+-- ##### from 2026-11-13_medico_medicine_batches_pack_sizes.sql #####
 -- MEDIco: batch-level expiry and extra pack sizes. Idempotent, additive.
 -- medicine_batches: [{id, batch_number, expiry_date (YYYY-MM-DD), qty (base units)}]
 -- pack_options:     [{units, price, label}] extra sizes sold from the same base-unit stock.
@@ -4254,7 +4250,7 @@ BEGIN
 END;
 $$;
 
--- ##### from 2026-11-13_salezy_medicine_packaging.sql #####
+-- ##### from 2026-11-13_medico_medicine_packaging.sql #####
 -- MEDIco: strip/pack and loose medicine selling. Idempotent, additive.
 -- Stock stays in whole BASE units (tablets, bottles...). Existing rows behave exactly as before
 -- (units_per_pack = 1, loose sale off).
